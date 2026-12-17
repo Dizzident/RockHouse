@@ -1,4 +1,5 @@
 #include "RHVisitor.h"
+#include "RHBuilder.h"
 #include "RHEnvironment.h"
 #include "RHMenu.h"
 #include "Camera/CameraComponent.h"
@@ -116,6 +117,7 @@ void ARHVisitor::TickDesktop(float Dt)
 	APlayerController* PC = Cast<APlayerController>(GetController());
 	if (Pressed({ EKeys::Tab, EKeys::Gamepad_Special_Right }, "Menu")) ShowMenu(!bMenu);
 	if (Pressed({ EKeys::F, EKeys::Gamepad_FaceButton_Top }, "Torch")) ToggleTorch();
+	if (Pressed({ EKeys::B, EKeys::Gamepad_FaceButton_Right }, "Build")) if (ARHBuilder* B = ARHBuilder::Get(this)) B->Toggle();
 	if (Pressed({ EKeys::L, EKeys::Gamepad_FaceButton_Left }, "Bolt")) if (ARHEnvironment* E = ARHEnvironment::Get(this)) E->Strike();
 	const FKey Num[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight };
 	for (int32 I = 0; I < 8; ++I) if (Pressed({ Num[I] }, FName("Place", I + 1))) GoTo(I);
@@ -138,6 +140,7 @@ void ARHVisitor::TickVR(float Dt)
 
 	if (Pressed({ EKeys::OculusTouch_Left_Menu_Click, EKeys::OculusTouch_Left_Y_Click, EKeys::OculusTouch_Right_B_Click, EKeys::ValveIndex_Left_B_Click, EKeys::ValveIndex_Right_B_Click }, "Menu")) ShowMenu(!bMenu);
 	if (Pressed({ EKeys::OculusTouch_Left_X_Click, EKeys::ValveIndex_Left_A_Click }, "Torch")) ToggleTorch();
+	if (Pressed({ EKeys::OculusTouch_Right_Thumbstick_Click, EKeys::ValveIndex_Right_Thumbstick_Click }, "Build")) if (ARHBuilder* B = ARHBuilder::Get(this)) B->Toggle();
 	const bool bTrig = Down({ EKeys::OculusTouch_Right_Trigger_Click, EKeys::ValveIndex_Right_Trigger_Click, EKeys::OculusTouch_Right_A_Click, EKeys::ValveIndex_Right_A_Click }); bool& H = Held.FindOrAdd("Trig");
 	if (bMenu && bTrig && !H) Pointer->PressPointerKey(EKeys::LeftMouseButton); if (!bTrig && H) Pointer->ReleasePointerKey(EKeys::LeftMouseButton); H = bTrig;
 
@@ -171,7 +174,7 @@ void ARHGameMode::BeginPlay()
 	if (!FParse::Value(FCommandLine::Get(), TEXT("RHOut="), OutDir)) OutDir = FPaths::ProjectSavedDir() / TEXT("Shots");
 	TArray<TSharedPtr<FJsonValue>> L; if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), L)) return;
 	auto Vec = [](const TSharedPtr<FJsonObject>& O, const TCHAR* K) { const TArray<TSharedPtr<FJsonValue>>& A = O->GetArrayField(K); return FVector(A[0]->AsNumber(), A[1]->AsNumber(), A[2]->AsNumber()); };
-	for (const TSharedPtr<FJsonValue>& J : L) { const TSharedPtr<FJsonObject> O = J->AsObject(); FShot S; S.Name = O->GetStringField(TEXT("name")); S.Eye = Vec(O, TEXT("eye")); S.Target = Vec(O, TEXT("target")); O->TryGetNumberField(TEXT("season"), S.Season); O->TryGetNumberField(TEXT("weather"), S.Weather); O->TryGetNumberField(TEXT("hour"), S.Hour); O->TryGetNumberField(TEXT("lamps"), S.Lamps); O->TryGetNumberField(TEXT("flash"), S.Flash); Shots.Add(S); }
+	for (const TSharedPtr<FJsonValue>& J : L) { const TSharedPtr<FJsonObject> O = J->AsObject(); FShot S; S.Name = O->GetStringField(TEXT("name")); S.Eye = Vec(O, TEXT("eye")); S.Target = Vec(O, TEXT("target")); O->TryGetNumberField(TEXT("season"), S.Season); O->TryGetNumberField(TEXT("weather"), S.Weather); O->TryGetNumberField(TEXT("hour"), S.Hour); O->TryGetNumberField(TEXT("lamps"), S.Lamps); O->TryGetNumberField(TEXT("flash"), S.Flash); O->TryGetNumberField(TEXT("build"), S.Build); O->TryGetNumberField(TEXT("toggle"), S.Toggle); O->TryGetNumberField(TEXT("menu"), S.Menu); Shots.Add(S); }
 	Wait = 6;
 }
 
@@ -186,8 +189,8 @@ void ARHGameMode::Tick(float Dt)
 		if (S.Flash > 0 && Wait < .15f && !bTaken) { if (E) E->Strike(S.Flash); bTaken = true; Wait = .10f; }
 	}
 	Wait -= Dt; if (Wait > 0) return;
-	if (Shots.IsValidIndex(Shot) && Frames >= 0) { UE_LOG(LogTemp, Display, TEXT("RHSHOT %s frame %.2f ms gpu %.2f ms"), *Shots[Shot].Name, FrameSum / FMath::Max(Frames, 1), GpuSum / FMath::Max(Frames, 1)); FScreenshotRequest::RequestScreenshot(OutDir / Shots[Shot].Name + TEXT(".png"), false, false); Frames = -1; Wait = .4f; return; }
+	if (Shots.IsValidIndex(Shot) && Frames >= 0) { UE_LOG(LogTemp, Display, TEXT("RHSHOT %s frame %.2f ms gpu %.2f ms"), *Shots[Shot].Name, FrameSum / FMath::Max(Frames, 1), GpuSum / FMath::Max(Frames, 1)); FScreenshotRequest::RequestScreenshot(OutDir / Shots[Shot].Name + TEXT(".png"), Shots[Shot].Menu > 0, false); Frames = -1; Wait = .4f; return; }
 	if (++Shot >= Shots.Num()) { UE_LOG(LogTemp, Display, TEXT("RHSHOT done")); FPlatformMisc::RequestExit(false); Shots.Empty(); return; }
-	if (E) { const FShot& S = Shots[Shot]; E->SetSeason((ERHSeason)S.Season); E->SetWeather((ERHWeather)S.Weather); E->SetHour(S.Hour); E->SetLamps(S.Lamps != 0); E->Settle(); }
+	if (E) { const FShot& S = Shots[Shot]; E->SetSeason((ERHSeason)S.Season); E->SetWeather((ERHWeather)S.Weather); E->SetHour(S.Hour); E->SetLamps(S.Lamps != 0); E->Settle(); if (ARHBuilder* B = ARHBuilder::Get(this)) { B->Jump(S.Build); if (S.Toggle) { B->Seconds = S.Toggle; B->Toggle(); } } if (ARHVisitor* Who = Cast<ARHVisitor>(UGameplayStatics::GetPlayerPawn(this, 0))) if (Who->bMenu != (S.Menu > 0)) Who->ShowMenu(S.Menu > 0); }
 	Frames = 0; FrameSum = GpuSum = 0; bTaken = false; Wait = 2.5f;
 }

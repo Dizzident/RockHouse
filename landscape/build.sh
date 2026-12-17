@@ -11,4 +11,4 @@ py trees.py; py plants.py; bl rocks.py
 py terrain.py; py hardscape.py; py placement.py
 bl impostors.py; py imppost.py; py groundtex.py
 py verify.py
-if [[ "${1:-}" == --previews ]]; then bl sheet.py; bl preview.py -- window approach drive aerial gate lake path window:autumn approach:autumn drive:autumn aerial:autumn drive:snow approach:snow window:winter side:spring; fi
+if [[ "${1:-}" == --previews ]]; then bl sheet.py; bl preview.py -- window approach drive aerial gate lake path window:autumn approach:autumn drive:autumn aerial:autumn lake:autumn drive:snow approach:snow path:snow window:winter side:spring; fi

@@ -53,6 +53,6 @@ public:
 	virtual void Tick(float Dt) override;
 private:
 	/** -RHShots=file.json -RHOut=folder: photograph a list of views, report frame times and quit. */
-	struct FShot { FString Name; FVector Eye, Target; int32 Season = 1, Weather = 0; float Hour = 10.5f; int32 Lamps = 1; float Flash = 0; };
+	struct FShot { FString Name; FVector Eye, Target; int32 Season = 1, Weather = 0; float Hour = 10.5f; int32 Lamps = 1; float Flash = 0, Build = 1, Toggle = 0, Menu = 0; };
 	TArray<FShot> Shots; int32 Shot = -1; float Wait = 0; FString OutDir; double FrameSum = 0, GpuSum = 0; int32 Frames = 0; bool bTaken = false;
 };

@@ -5,7 +5,7 @@ import unreal as U
 ROOT = os.path.abspath(os.path.join(U.Paths.convert_relative_path_to_full(U.Paths.project_dir()), "../..")); OUT = ROOT + "/out"
 W = "/Game/World"; EAL = U.EditorAssetLibrary; MEL = U.MaterialEditingLibrary; AT = U.AssetToolsHelpers.get_asset_tools()
 F1, F2, F3, F4 = (getattr(U.CustomMaterialOutputType, f"CMOT_FLOAT{k}") for k in (1, 2, 3, 4)); MP = U.MaterialProperty
-SCALARS = dict(Spring=0, Autumn=0, LeafDrop=0, Snow=0, TreeSnow=0, Ice=0, Cloud=.15, Rain=0, SnowFall=0, Wet=0, Wind=.3, WindPhase=0, RainPhase=0, Storm=0, Flash=0, Lamps=1, SunUp=1, Day=1, Baked=1)
+SCALARS = dict(Build=1, Yard=0, RayTraced=0, Spring=0, Autumn=0, LeafDrop=0, Snow=0, TreeSnow=0, Ice=0, Cloud=.15, Rain=0, SnowFall=0, Wet=0, Wind=.3, WindPhase=0, RainPhase=0, Storm=0, Flash=0, Lamps=1, SunUp=1, Day=1, Baked=1)
 VECTORS = dict(Eye=(0, 0, 0, 0), SkyColor=(.6, .7, 1, 0), ToSun=(.4, .4, .8, 0), ToMoon=(0, .6, .7, 0), SunColor=(7, 6.6, 6, 0), LampColor=(1, .8, .6, 0))
 
 
@@ -82,8 +82,9 @@ def texture(file, folder="Tex", kind="color", wrap=True):
         if EAL.get_metadata_tag(t, "rh") == stamp: return t
     k = U.AssetImportTask(); [k.set_editor_property(a, b) for a, b in dict(filename=file, destination_path=f"{W}/{folder}", destination_name=n, automated=True, replace_existing=True, save=False).items()]; AT.import_asset_tasks([k]); t = EAL.load_asset(path)
     if not t: U.log_error(f"RH import failed {file}"); return None
-    C = U.TextureCompressionSettings; t.set_editor_property("srgb", kind == "color"); t.set_editor_property("compression_settings", {"color": C.TC_DEFAULT, "normal": C.TC_NORMALMAP, "normal_dx": C.TC_NORMALMAP, "mask": C.TC_MASKS, "hdr": C.TC_HDR_COMPRESSED}[kind])
+    C = U.TextureCompressionSettings; t.set_editor_property("srgb", kind == "color"); t.set_editor_property("compression_settings", {"color": C.TC_DEFAULT, "normal": C.TC_NORMALMAP, "normal_dx": C.TC_NORMALMAP, "mask": C.TC_MASKS, "hdr": C.TC_HDR_COMPRESSED, "data": C.TC_HDR_F32}[kind])
     if kind == "normal": t.set_editor_property("flip_green_channel", True)
+    if kind == "data": t.set_editor_property("mip_gen_settings", U.TextureMipGenSettings.TMGS_NO_MIPMAPS); t.set_editor_property("filter", U.TextureFilter.TF_NEAREST); t.set_editor_property("never_stream", True)
     if kind == "hdr": t.set_editor_property("mip_gen_settings", U.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE)
     a = U.TextureAddress.TA_WRAP if wrap else U.TextureAddress.TA_CLAMP; t.set_editor_property("address_x", a); t.set_editor_property("address_y", a); EAL.set_metadata_tag(t, "rh", stamp); EAL.save_loaded_asset(t); return t
 

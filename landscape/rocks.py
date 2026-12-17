@@ -31,7 +31,7 @@ for nm, (a, idx, size, mean, keep) in R.items():
     if tx not in done:
         done[tx] = 1; fs = {k: next(f for f in (S / a).rglob("*.jpg") if k in f.name) for k in ("diff", "nor_gl")}; fs["arm"] = next(f for f in (S / a).rglob("*.jpg") if "arm" in f.name or "rough" in f.name); d = px(fs["diff"])[..., :3]
         if mean: g = L(d); lum = (g @ np.array([.2126, .7152, .0722], "f4"))[..., None]; t = L(np.array(mean) / 255.); mk = lum > .004; gm = g[mk[..., 0]].mean(0); lm = lum[mk].mean(); d = G(np.clip(keep * g / gm * t + (1 - keep) * t * (lum / lm) ** .9, 0, 1))
-        elif nm[0] == "b": g = L(d); lum = (g @ np.array([.2126, .7152, .0722], "f4"))[..., None]; d = G(np.clip(.75 * g + .25 * lum, 0, 1) * 1.1)
+        elif nm[0] == "b": g = L(d); lum = (g @ np.array([.2126, .7152, .0722], "f4"))[..., None]; w = np.clip((g[..., 0:1] - g[..., 1:2]) / np.maximum(lum, .01) * 2.5 + .25, 0, .85); d = G(np.clip((1 - w) * g + w * lum * np.array([1.06, 1., .93]), 0, 1) * 1.1)          # brown rock to grey granite, moss stays green
         save(d, OUT / f"textures/T_{tx}_albedo.png"); save(px(fs["nor_gl"])[..., :3], OUT / f"textures/T_{tx}_normal.png"); r = px(fs["arm"])[..., 1:2]; save(np.repeat(r, 3, 2), OUT / f"textures/T_{tx}_rough.png")
     info[nm] = dict(texture=tx, size_m=size, height_m=round(float(H), 2), tris=tris); print("ROCK", nm, info[nm])
 json.dump(info, open(OUT / "_build/rocks.json", "w"), indent=1)

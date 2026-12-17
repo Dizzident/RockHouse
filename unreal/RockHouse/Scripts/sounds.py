@@ -56,3 +56,9 @@ def night():
     save("night", loop(x + low(noise(n, 1), 1800)[:, None] * .003), .4)
 rain(); wind(); birds(); night()
 for k in range(3): thunder(f"thunder_near{k}", True); thunder(f"thunder_far{k}", False)
+def stone(name):
+    """A heavy block set down: dull body, a few short ringing modes, grit."""
+    n = int(.7 * SR); t = np.arange(n) / SR; x = low(noise(n, 1), 300) * np.exp(-t * 26) * .9 + band(noise(n, .3), 1500, 7000) * np.exp(-t * 70) * .35 + band(noise(n, .5), 900, 5000) * np.exp(-np.abs(t - .05) * 45) * .10
+    for f in rng.uniform(350, 2600, 7): x += np.sin(2 * np.pi * f * t) * np.exp(-t * rng.uniform(25, 70)) * rng.uniform(.05, .25) * (700 / f) ** .4
+    save(name, x * np.minimum(t * 900, 1), .7)
+for k in range(4): stone(f"stone{k}")

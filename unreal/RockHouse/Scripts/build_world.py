@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.join(U.Paths.convert_relative_path_to_full(U.Paths.pr
 import rh, materials; importlib.reload(rh); importlib.reload(materials)
 from rh import *
 
-STAGES = set((os.environ.get("RH_STAGES") or "house,sounds,land,apron,plants,level").split(",")); L, V, LM = OUT + "/landscape", OUT + "/viewer", OUT + "/lightmaps"
+STAGES = set((os.environ.get("RH_STAGES") or "house,sounds,land,apron,pieces,plants,level").split(",")); L, V, LM = OUT + "/landscape", OUT + "/viewer", OUT + "/lightmaps"
 FT = 30.48; loc = lambda x, y, z: U.Vector(x * FT, -y * FT, z * FT); SMS = U.get_editor_subsystem(U.StaticMeshEditorSubsystem); has = os.path.exists
 TILE = {"sandstone": (2.2, 1.2), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "flags": (1.82, 1.22), "counter": (.8, .8), "weave": (.25, .25)}; ROUGH = {"granite": .5, "granite_roof": .55}; PH = OUT + "/textures_photo"; SHINE = dict(flags=.55, counter=.35, oak=.8, oak_door=.8, wood=.75, oak_floor=.62, granite=1, granite_roof=1)
 
@@ -42,7 +42,7 @@ def house():
             else: tx["Tex"] = texture(f)
         if atlas in bake: tx["LampBake"], tx["SkyBake"] = bake[atlas]
         glow = m.get("emissiveFactor", [0, 0, 0]); s = m.get("extensions", {}).get("KHR_materials_emissive_strength", {}).get("emissiveStrength", 1); k = "granite_roof" if "granite_roof" in slot else "granite" if "granite" in slot else base or ""
-        photo = "Nrm" in tx; sc = dict(Rough=SHINE.get(k, 1) if photo else p.get("roughnessFactor", 1), Metal=p.get("metallicFactor", 1), Bump=1 if photo else 0, Outdoor=1, LampScale=A["atlases"][atlas].get("lamp_scale", 1) if atlas in bake else 1, GlowLamps=1)
+        photo = "Nrm" in tx; sc = dict(Rough=SHINE.get(k, 1) if photo else p.get("roughnessFactor", 1), Metal=p.get("metallicFactor", 1), Bump=1 if photo else 0, Outdoor=1, Live=atlas == "exterior", LampScale=A["atlases"][atlas].get("lamp_scale", 1) if atlas in bake else 1, GlowLamps=1)
         if slot == "V_screen": tx["Tex"] = texture(OUT + "/stills/exterior_south.png"); sc["GlowTex"] = 1; glow = [1.2, 1.2, 1.2]; tint = [1, 1, 1]; s = 1
         mats[key] = instance(key, M, tx, sc, dict(UVScale=(*scale, 0, 0), Tint=(*tint, 1), Glow=(*[g * s for g in glow], 0))); return mats[key]
     for n, me in ms.items():
@@ -61,7 +61,7 @@ def finish(me, complex_=False, shadow_lod=None):
 def sounds():
     for f in sorted(os.listdir(OUT + "/sounds")):
         n = f[:-4]; k = U.AssetImportTask(); [k.set_editor_property(a, b) for a, b in dict(filename=f"{OUT}/sounds/{f}", destination_path=f"{W}/Sound", destination_name=n, automated=True, replace_existing=True, save=False).items()]; AT.import_asset_tasks([k])
-        w = EAL.load_asset(f"{W}/Sound/{n}"); w.set_editor_property("looping", not n.startswith("thunder")); EAL.save_loaded_asset(w)
+        w = EAL.load_asset(f"{W}/Sound/{n}"); w.set_editor_property("looping", not n.startswith(("thunder", "stone"))); EAL.save_loaded_asset(w)
 
 
 def info(): return json.load(open(L + "/materials.json"))
@@ -83,6 +83,20 @@ def land():
         for n, me in meshes(f"{L}/{f}.glb", "Land").items():
             for i, s in enumerate(me.get_editor_property("static_materials")): me.set_material(i, by[str(s.get_editor_property("imported_material_slot_name")).split(".")[0]])
             finish(me, complex_=f not in ("lake", "terrain_far"))
+
+
+def pieces():
+    """The shell as loose stones and steel, from rockhouse/pieces.py."""
+    D = OUT + "/pieces"; M = materials.piece(texture(D + "/data.exr", kind="data"), noise_tex()); ph = json.load(open(PH + "/slots.json")); tint = dict(stainless=(.60, .61, .63, 1))
+    for n, me in meshes(D + "/pieces.glb", "Pieces").items():
+        k = n[2:]; t = {"granite_smooth": "granite_d"}.get(k, k)
+        if t == "sandstone": i = instance("piece_" + k, M, dict(Tex=texture(D + "/P_sawn.jpg"), Nrm=texture(D + "/P_sawn_n.png", kind="normal"), Rgh=texture(D + "/P_sawn_r.jpg", kind="mask")), dict(Rough=1), dict(UVScale=(1 / 1.6, 1 / 1.6, 0, 0)))
+        elif t in ph: i = instance("piece_" + k, M, dict(Tex=texture(f"{PH}/P_{t}.jpg"), Nrm=texture(f"{PH}/P_{t}_n.png", kind="normal_dx"), Rgh=texture(f"{PH}/P_{t}_r.jpg", kind="mask")), dict(Rough=SHINE.get(k[:-2], 1), MinRough=.5 if "roof" in k else .3), dict(UVScale=(1 / ph[t][0], 1 / ph[t][1], 0, 0)))
+        else: i = instance("piece_" + k, M, {}, dict(Rough=.32, Metal=1), dict(Tint=tint[k]))
+        [me.set_material(j, i) for j in range(len(me.get_editor_property("static_materials")))]; me.set_editor_property("positive_bounds_extension", U.Vector(9000, 9000, 3000)); me.set_editor_property("negative_bounds_extension", U.Vector(9000, 9000, 3000)); EAL.save_loaded_asset(me)
+    G = info()["ground"]["bedrock"]; R = instance("rock_cut", materials.ground(noise_tex()), tset(G), dict(Puddles=0, Tile=G["metre_uv_scale"]))
+    for n, me in meshes(D + "/rock.glb", "Rock").items(): me.set_material(0, R); finish(me, complex_=True)
+    U.log("RH pieces ready")
 
 
 def apron():
@@ -124,12 +138,16 @@ def level():
     def put(me, folder): a = EAS.spawn_actor_from_object(me, U.Vector(0, 0, 0)); a.set_folder_path(folder); a.set_actor_label(me.get_name()); return a
     allm = lambda d: [x for x in (EAL.load_asset(p) for p in EAL.list_assets(f"{W}/{d}")) if isinstance(x, U.StaticMesh)] if EAL.does_directory_exist(f"{W}/{d}") else []
     for me in allm("House"):
-        a = put(me, "House"); c = a.static_mesh_component; n = me.get_name(); c.set_editor_property("cast_shadow", "glass" not in n)
+        a = put(me, "House"); a.tags = ["House"] + (["Twin"] if "granite" in me.get_name() and "sill" not in me.get_name() else []); c = a.static_mesh_component; n = me.get_name(); c.set_editor_property("cast_shadow", "glass" not in n)
         if "glass" in n: c.set_collision_profile_name("BlockAll")
         if n.startswith("F_"): c.set_editor_property("cast_shadow", True)
-    for me in allm("Site"): put(me, "Land")
+    for me in allm("Site"): put(me, "Land").tags = ["House"]
+    for me in allm("Rock"): put(me, "Pieces").tags = ["Pieces"]
+    for me in allm("Pieces"):
+        a = put(me, "Pieces"); a.tags = ["Pieces"] + (["Skin"] if "granite" in me.get_name() and "smooth" not in me.get_name() else []); c = a.static_mesh_component; c.set_collision_enabled(U.CollisionEnabled.NO_COLLISION); c.set_editor_property("visible_in_ray_tracing", False); c.set_editor_property("affect_dynamic_indirect_lighting", False); c.set_editor_property("shadow_cache_invalidation_behavior", U.ShadowCacheInvalidationBehavior.ALWAYS)
     for me in allm("Land"): a = put(me, "Land"); (a.static_mesh_component.set_editor_property("cast_shadow", False) if "far" in me.get_name() or me.get_name() == "lake" else None)
     E = EAS.spawn_actor_from_class(U.RHEnvironment, U.Vector(0, 0, 0)); load = EAL.load_asset; snd = lambda n: load(f"{W}/Sound/{n}")
+    B = EAS.spawn_actor_from_class(U.RHBuilder, U.Vector(0, 0, 0)); B.set_editor_property("params", collection()); B.set_editor_property("stone_sounds", [snd(f"stone{i}") for i in range(4)])
     noise = noise_tex(); sky = materials.sky(noise); pr = materials.precipitation()
     for k, v in dict(params=collection(), rain_material=pr["M_Rain"], snow_material=pr["M_SnowFall"], bolt_material=pr["M_Bolt"], rain_sound=snd("rain"), wind_sound=snd("wind"), bird_sound=snd("birds"), night_sound=snd("night"), thunder_near=[snd(f"thunder_near{i}") for i in range(3)], thunder_far=[snd(f"thunder_far{i}") for i in range(3)]).items(): E.set_editor_property(k, v)
     lay = json.load(open(V + "/layout.json")); E.set_editor_property("lamp_spots", [U.Vector4(*l["p"], l["size"]) for l in lay["lights"]]); E.set_editor_property("lamp_watts", [l["w"] for l in lay["lights"]])
@@ -145,6 +163,6 @@ def level():
     s = EAS.spawn_actor_from_class(U.PlayerStart, loc(56, 62, 2)); s.set_actor_rotation(U.Rotator(0, 0, 90), False); LES.save_current_level(); U.log("RH level saved")
 
 
-for st in ("house", "sounds", "land", "apron", "plants", "level"):
+for st in ("house", "sounds", "land", "apron", "pieces", "plants", "level"):
     if st in STAGES: U.log(f"RH stage {st}"); globals()[st]()
 U.log("RH done")

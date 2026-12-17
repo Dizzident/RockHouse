@@ -1,4 +1,5 @@
 """Master materials. Light indoors and on stone = colour x (lamp bake x lamps + sky bake x sky colour) + live sun."""
+import json, os
 import unreal as U
 from rh import *
 
@@ -13,7 +14,7 @@ def keep(*names):
     import hashlib, inspect
     def wrap(fn):
         def run(*a):
-            h = hashlib.md5((inspect.getsource(fn) + COMMON + NOISE + SEASON + WIND + SNOWTOP + repr([x.get_name() if hasattr(x, "get_name") else str(x) for x in a])).encode()).hexdigest(); paths = [f"{W}/{n}" for n in names]
+            h = hashlib.md5((inspect.getsource(fn) + COMMON + NOISE + SEASON + WIND + SNOWTOP + PIECE + repr(sorted(SCALARS) + sorted(VECTORS)) + repr([x.get_name() if hasattr(x, "get_name") else str(x) for x in a])).encode()).hexdigest(); paths = [f"{W}/{n}" for n in names]
             if all(EAL.does_asset_exist(q) and EAL.get_metadata_tag(EAL.load_asset(q), "rh") == h for q in paths): m = [EAL.load_asset(q) for q in paths]; return m[0] if len(m) == 1 else dict(zip(names, m))
             r = fn(*a)
             for q in paths: x = EAL.load_asset(q); EAL.set_metadata_tag(x, "rh", h); EAL.save_loaded_asset(x)
@@ -40,12 +41,12 @@ float R = saturate(Rough * Texture2DSample(Rgh, RghSampler, u).r), M = Metal; R 
 float wet = Wet * open * Stone; A *= lerp(1, .55, wet * .9); R = lerp(R, .16 + .25 * nf, wet * .85); N = lerp(N, float3(0, 0, 1), wet * .5 * saturate(WN.z));
 float snow = saturate((WN.z - .38 + (nz - .5) * .35) * 4) * open * smoothstep(0, .6, Snow * 1.5 - nz * .5); snow = max(snow, saturate((WN.z + .12) * 2) * (nf > .62) * .35 * open * Snow);
 A = lerp(A, float3(.80, .84, .90), snow); R = lerp(R, .8, snow); M *= 1 - snow; N = lerp(N, float3(0, 0, 1), snow);
-float3 L = Lm * LampScale * LampC + Sk * SkyC; float3 F0 = lerp(.04, A, M); float nv = saturate(dot(WN, CV));
+float live = Live * Rays; float3 L = Lm * LampScale * LampC + Sk * SkyC * (1 - live); float3 F0 = lerp(.04, A, M); float nv = saturate(dot(WN, CV));
 float4 r = R * float4(-1, -.0275, -.572, .022) + float4(1, .0425, 1.04, -.04); float a4 = min(r.x * r.x, exp2(-9.28 * nv)) * r.x + r.y; float2 AB = float2(-1.04, 1.04) * a4 + r.zw;
-Em = Baked * (A * (1 - M) * L + (F0 * AB.x + AB.y) * L * lerp(1.0, .8, R)) + Glow * lerp(1, Lamps, GlowLamps) * lerp(1, A, GlowTex);
-Ro = R; Me = M; No = N; AO = 1 - Baked; return A;
-""", F3, dict(Em=F3, Ro=F1, Me=F1, No=F3, AO=F1), Tex=g.texobj("Tex", white()), UV=g.uv(0), Tint=g.vector("Tint", (1, 1, 1)), Nrm=g.texobj("Nrm", flat(), "NORMAL"), Rgh=g.texobj("Rgh", white_mask(), "MASKS"), UVScale=g.vector("UVScale", (1, 1, 0)), Bump=g.scalar("Bump", 1), Rough=g.scalar("Rough", .5), Metal=g.scalar("Metal", 0), Stone=g.scalar("Outdoor", 1), Noise=g.texobj("Noise", noise, "MASKS"),
-        WN=wn, WP=wp, CV=cv, Lm=(lm, "RGB"), Sk=(sk, "RGB"), LampScale=g.scalar("LampScale", 1), LampC=(g.p("LampColor"), ""), SkyC=(g.p("SkyColor"), ""), Wet=g.p("Wet"), Snow=g.p("Snow"), Lamps=g.p("Lamps"), Baked=g.p("Baked"), Glow=g.vector("Glow", (0, 0, 0)), GlowLamps=g.scalar("GlowLamps", 1), GlowTex=g.scalar("GlowTex", 0))
+Em = Baked * (A * (1 - M) * L + (F0 * AB.x + AB.y) * L * lerp(1.0, .8, R) * lerp(1, smoothstep(.30, .45, R), Rays)) + Glow * lerp(1, Lamps, GlowLamps) * lerp(1, A, GlowTex);
+Ro = R; Me = M; No = N; AO = 1 - Baked * (1 - live); return A;
+""", F3, dict(Em=F3, Ro=F1, Me=F1, No=F3, AO=F1), Tex=g.texobj("Tex", white()), UV=g.uv(0), Tint=g.vector("Tint", (1, 1, 1)), Nrm=g.texobj("Nrm", flat(), "NORMAL"), Rgh=g.texobj("Rgh", white_mask(), "MASKS"), UVScale=g.vector("UVScale", (1, 1, 0)), Bump=g.scalar("Bump", 1), Rough=g.scalar("Rough", .5), Metal=g.scalar("Metal", 0), Stone=g.scalar("Outdoor", 1), Live=g.scalar("Live", 0), Noise=g.texobj("Noise", noise, "MASKS"),
+        WN=wn, WP=wp, CV=cv, Lm=(lm, "RGB"), Sk=(sk, "RGB"), LampScale=g.scalar("LampScale", 1), LampC=(g.p("LampColor"), ""), SkyC=(g.p("SkyColor"), ""), Wet=g.p("Wet"), Snow=g.p("Snow"), Lamps=g.p("Lamps"), Baked=g.p("Baked"), Rays=g.p("RayTraced"), Glow=g.vector("Glow", (0, 0, 0)), GlowLamps=g.scalar("GlowLamps", 1), GlowTex=g.scalar("GlowTex", 0))
     g.out(BASE_COLOR=(c, "return"), EMISSIVE_COLOR=(c, "Em"), ROUGHNESS=(c, "Ro"), METALLIC=(c, "Me"), NORMAL=(c, "No"), AMBIENT_OCCLUSION=(c, "AO")); return g.done()
 
 
@@ -56,17 +57,47 @@ WIND = """
 float g = VC.g * Sway; float3 o = float3(0, 0, 0); float t = Phase; float k = dot(WP.xy, float2(.0011, .0017)) + PR * 6.28;
 float gust = .55 + .45 * sin(t * .31 + k * .6); o.xy = float2(.83, .55) * (sin(t * .9 + k) * .7 + .45) * gust * g * 34 * Wind; o.z = -abs(o.x) * .12;
 o += float3(sin(t * 5.1 + WP.y * .05 + VC.r * 40), cos(t * 4.3 + WP.x * .05 + VC.r * 60), sin(t * 4.7 + WP.x * .06)) * g * 2.2 * Flutter * Wind;
-return o;
+CLEARED
 """
+# While the house is in pieces, anything growing where the stone is stacked shrinks into the ground
+YARDS = json.load(open(OUT + "/pieces/pieces.json"))["yards"] if os.path.exists(OUT + "/pieces/pieces.json") else {}
+CLEARED = "bool yard = " + (" || ".join(f"(At.x > {(x0 - 4) * 30.48:.0f} && At.x < {(x1 + 4) * 30.48:.0f} && -At.y > {(y0 - 4) * 30.48:.0f} && -At.y < {(y1 + 4) * 30.48:.0f})" for v in YARDS.values() for x0, y0, x1, y1 in v) or "false") + "; return yard && Yard > 0 ? lerp(o, At - float3(0, 0, 60) - WP, Yard) : o;"
+WIND = WIND.replace("CLEARED", CLEARED)
 
 
-def wind(g, flutter): return g.custom(WIND, F3, VC=(g.node("VertexColor"), ""), WP=g.node("WorldPosition"), PR=g.node("PerInstanceRandom"), Phase=g.p("WindPhase"), Wind=g.p("Wind"), Sway=g.scalar("Sway", 1), Flutter=g.scalar("Flutter", flutter))
+def root(g):
+    """World position of this plant's foot."""
+    return g.once("root", lambda: (lambda t: (MEL.connect_material_expressions(g.node("Constant3Vector", constant=U.LinearColor(0, 0, 0, 0)), "", t, ""), t)[1])(g.node("TransformPosition", transform_source_type=U.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_LOCAL, transform_type=U.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD)))
+
+
+def wind(g, flutter): return g.custom(WIND, F3, At=root(g), Yard=g.p("Yard"), VC=(g.node("VertexColor"), ""), WP=g.node("WorldPosition"), PR=g.node("PerInstanceRandom"), Phase=g.p("WindPhase"), Wind=g.p("Wind"), Sway=g.scalar("Sway", 1), Flutter=g.scalar("Flutter", flutter))
 
 
 SEASON = """
 float r = VC.r, pr = frac(PR * 7.31), l = LUM(T.rgb) / max(LUM(Mean), .001); float3 a0 = pr < ShareA ? A0 : B0, a1 = pr < ShareA ? A1 : B1, a2 = pr < ShareA ? A2 : B2; float3 fall = (r < .5 ? lerp(a0, a1, r * 2) : lerp(a1, a2, r * 2 - 1)) * l;
 float turn = saturate(Autumn * 1.35 - frac(PR * 3.7) * .35) * Turns; fall = lerp(LUM(fall), fall, .84) * .92; float3 C = T.rgb * Hue * lerp(1, SpringTint, Spring); C = lerp(C, fall, turn); C = lerp(C, C * WinterTint, Snow);
 """
+
+
+PIECE = """
+int r = UV.y < 0 ? (int)round(-UV.y - 1) : (int)round(UV.y) - 2, i = (int)round(UV.x) * 4; float4 a = Data.Load(int3(i, r, 0)), b = Data.Load(int3(i + 1, r, 0)), q = Data.Load(int3(i + 2, r, 0)), s = Data.Load(int3(i + 3, r, 0));
+float k = saturate((Build - a.w) / b.w), f = smoothstep(0, .74, k), g = smoothstep(.74, 1, k); q *= q.w < 0 ? -1 : 1; float an = acos(min(q.w, 1)) * (1 - smoothstep(.08, .62, k)); q = float4(q.xyz / sqrt(max(1 - q.w * q.w, 1e-8)) * sin(an), cos(an));
+#define TURN(v) ((v) + 2 * cross(q.xyz, cross(q.xyz, (v)) + q.w * (v)))
+"""
+
+
+@keep("M_Piece")
+def piece(data, noise):
+    """One stone or steel member among thousands. Each vertex knows its piece; the data texture holds where that piece belongs, where it waits, and when it moves.
+    It flies to a point above its seat, then slides down the last few feet the way the mason would lower it, so the key drops into its pocket."""
+    g = Mat("M_Piece", tangent_space_normal=False); d = g.texobj("Data", data, "LINEAR_COLOR"); here = g.node("WorldPosition"); still = g.node("WorldPosition", world_position_shader_offset=U.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS)
+    move = g.custom(PIECE + """float3 C = a.xyz * 100, over = C + s.xyz * 100, P = k <= .74 ? lerp(b.xyz * 100, over, f) + float3(0, 0, s.w * 400 * f * (1 - f)) : lerp(over, C, g); return k >= 1 ? 0 : TURN(WP - C) + P - WP;""", F3, Data=d, UV=g.uv(0), Build=g.p("Build"), WP=still)
+    c = g.custom(COMMON + PIECE + """
+float3 X = float3(WP.x, -WP.y, WP.z) / 100, m = abs(WN); float2 u; float3 T, B2; if (m.x > m.y && m.x > m.z) { u = X.yz; T = float3(0, -1, 0); B2 = float3(0, 0, 1); } else if (m.y > m.z) { u = X.xz; T = float3(1, 0, 0); B2 = float3(0, 0, 1); } else { u = X.xy; T = float3(1, 0, 0); B2 = float3(0, -1, 0); }
+float id = UV.x + r * 128; u = u * UVScale.xy + frac(id * .377); float3 A = Texture2DSample(Tex, TexSampler, u).rgb * Tint * lerp(.93, 1.07, frac(id * .618)); float2 n = (Texture2DSample(Nrm, NrmSampler, u).rg * 2 - 1) * Bump;
+float3 N = normalize(TURN(WN + T * n.x - B2 * n.y)); float R = saturate(Rough * Texture2DSample(Rgh, RghSampler, u).r); A *= lerp(1, .6, Wet * .9 * (1 - Metal)); R = lerp(R, .28, Wet * .7); float nz = Texture2DSample(Noise, NoiseSampler, WP.xy / 700).r; float sn = saturate((N.z - .38 + (nz - .5) * .35) * 4) * smoothstep(0, .6, Snow * 1.5 - nz * .5); No = N; Ro = max(lerp(R, .8, sn), lerp(MinRough, .24, Wet)); Me = Metal * (1 - sn); return lerp(A, float3(.80, .84, .90), sn);
+""", F3, dict(Ro=F1, Me=F1, No=F3), Data=d, UV=g.uv(0), Build=g.p("Build"), WP=still, WN=g.node("VertexNormalWS"), Tex=g.texobj("Tex", white()), Nrm=g.texobj("Nrm", flat(), "NORMAL"), Rgh=g.texobj("Rgh", white_mask(), "MASKS"), UVScale=g.vector("UVScale", (1, 1, 0)), Tint=g.vector("Tint", (1, 1, 1)), Bump=g.scalar("Bump", 1), Rough=g.scalar("Rough", 1), Metal=g.scalar("Metal", 0), MinRough=g.scalar("MinRough", .3), Noise=g.texobj("Noise", noise, "MASKS"), Wet=g.p("Wet"), Snow=g.p("Snow"))
+    g.out(BASE_COLOR=(c, "return"), ROUGHNESS=(c, "Ro"), METALLIC=(c, "Me"), NORMAL=(c, "No"), WORLD_POSITION_OFFSET=move); return g.done()
 
 
 @keep("M_Foliage")
@@ -98,7 +129,7 @@ def impostor():
     t = g.node("TextureSampleParameter2D", parameter_name="Tex", texture=white()); MEL.connect_material_expressions(u, "", t, "UVs")
     c = g.custom("Al = T.a; return T.rgb * lerp(.85, 1.15, frac(PR * 9.1)) * lerp(1, .8, Wet) * lerp(1, float3(1.6, 1.5, 1.2), Spring * (Rows > 3));", F3, dict(Al=F1), T=(t, "RGBA"), PR=pr, Wet=g.p("Wet"), Spring=g.p("Spring"), Rows=g.scalar("Rows", 4))
     n = g.custom("return normalize(lerp(WN * (F > 0 ? 1 : -1), float3(0, 0, 1), .55));", F3, WN=g.node("VertexNormalWS"), F=g.node("TwoSidedSign")); g.m.set_editor_property("tangent_space_normal", False)
-    g.out(BASE_COLOR=(c, "return"), OPACITY_MASK=(c, "Al"), NORMAL=n, ROUGHNESS=g.scalar("Rough", .85), SPECULAR=g.scalar("Spec", .15)); return g.done("INSTANCED_STATIC_MESHES")
+    g.out(BASE_COLOR=(c, "return"), OPACITY_MASK=(c, "Al"), NORMAL=n, ROUGHNESS=g.scalar("Rough", .85), SPECULAR=g.scalar("Spec", .15), WORLD_POSITION_OFFSET=g.custom("float3 o = 0; " + CLEARED, F3, At=root(g), Yard=g.p("Yard"), WP=g.node("WorldPosition"))); return g.done("INSTANCED_STATIC_MESHES")
 
 
 SNOWTOP = """
@@ -113,8 +144,8 @@ def ground(noise):
     """One textured surface with snow, wet and puddles: driveway, path, walls, boulders, apron."""
     g = Mat("M_Surface"); t = g.node("TextureSampleParameter2D", parameter_name="Tex", texture=white()); n = g.node("TextureSampleParameter2D", parameter_name="NormalTex", texture=flat(), sampler_type=U.MaterialSamplerType.SAMPLERTYPE_NORMAL); r = g.node("TextureSampleParameter2D", parameter_name="RoughTex", texture=white_mask(), sampler_type=U.MaterialSamplerType.SAMPLERTYPE_MASKS); u = g.custom("return UV * Tile;", F2, UV=g.uv(0), Tile=g.scalar("Tile", 1))
     for x in (t, n, r): MEL.connect_material_expressions(u, "", x, "UVs")
-    c = g.custom("float3 C = T * Tint; float3 N = Nt; float R = Rt;" + SNOWTOP + "Ro = R; No = N; return C;", F3, dict(Ro=F1, No=F3), T=(t, "RGB"), Nt=(n, "RGB"), Rt=(r, "R"), Tint=g.vector("Tint", (1, 1, 1)), WN=g.node("VertexNormalWS"), WP=g.node("WorldPosition"), Noise=g.texobj("Noise", noise, "MASKS"), Puddles=g.scalar("Puddles", .5), Melt=g.scalar("Melt", 0), Wet=g.p("Wet"), Snow=g.p("Snow"))
-    g.out(BASE_COLOR=(c, "return"), ROUGHNESS=(c, "Ro"), NORMAL=(c, "No")); return g.done("INSTANCED_STATIC_MESHES")
+    c = g.custom("float3 C = T * Tint; float3 N = Nt; float R = max(Rt, .58);" + SNOWTOP + "Ro = R; No = N; return C;", F3, dict(Ro=F1, No=F3), T=(t, "RGB"), Nt=(n, "RGB"), Rt=(r, "R"), Tint=g.vector("Tint", (1, 1, 1)), WN=g.node("VertexNormalWS"), WP=g.node("WorldPosition"), Noise=g.texobj("Noise", noise, "MASKS"), Puddles=g.scalar("Puddles", .5), Melt=g.scalar("Melt", 0), Wet=g.p("Wet"), Snow=g.p("Snow"))
+    g.out(BASE_COLOR=(c, "return"), ROUGHNESS=(c, "Ro"), NORMAL=(c, "No"), WORLD_POSITION_OFFSET=g.custom("float3 o = 0; " + CLEARED.replace("float3(0, 0, 60)", "float3(0, 0, 260)"), F3, At=root(g), Yard=g.p("Yard"), WP=g.node("WorldPosition"))); return g.done("INSTANCED_STATIC_MESHES")
 
 
 @keep("M_Terrain")

@@ -25,6 +25,8 @@ class ROCKHOUSE_API ARHEnvironment : public AActor
 	GENERATED_BODY()
 public:
 	ARHEnvironment();
+	/** True on the monitor with ray tracing; false in the headset and in fast mode. */
+	static bool RayTracedMode();
 	static ARHEnvironment* Get(const UObject* World);
 	virtual void BeginPlay() override;
 	virtual void Tick(float Dt) override;

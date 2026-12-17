@@ -1,4 +1,5 @@
 #include "RHEnvironment.h"
+#include "RHBuilder.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/AudioComponent.h"
 #include "Components/DirectionalLightComponent.h"
@@ -38,14 +39,20 @@ ARHEnvironment::ARHEnvironment()
 	Atmosphere = CreateDefaultSubobject<USkyAtmosphereComponent>(TEXT("Atmosphere")); Atmosphere->SetupAttachment(RootComponent);
 	HeightFog = CreateDefaultSubobject<UExponentialHeightFogComponent>(TEXT("Fog")); HeightFog->SetupAttachment(RootComponent);
 	Post = CreateDefaultSubobject<UPostProcessComponent>(TEXT("Post")); Post->SetupAttachment(RootComponent); Post->bUnbound = true;
-	Dome = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Dome")); Dome->SetupAttachment(RootComponent); Dome->SetCollisionEnabled(ECollisionEnabled::NoCollision); Dome->SetCastShadow(false);
+	Dome = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Dome")); Dome->SetupAttachment(RootComponent); Dome->SetCollisionEnabled(ECollisionEnabled::NoCollision); Dome->SetCastShadow(false); Dome->bVisibleInRayTracing = false; Dome->bAffectDynamicIndirectLighting = false;	// or light rays would hit the dome instead of the sky
 	RainMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("RainMesh")); SnowMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("SnowMesh")); Bolt = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Bolt"));
-	for (UProceduralMeshComponent* M : { RainMesh.Get(), SnowMesh.Get(), Bolt.Get() }) { M->SetupAttachment(RootComponent); M->SetUsingAbsoluteLocation(true); M->SetCollisionEnabled(ECollisionEnabled::NoCollision); M->SetCastShadow(false); }
+	for (UProceduralMeshComponent* M : { RainMesh.Get(), SnowMesh.Get(), Bolt.Get() }) { M->SetupAttachment(RootComponent); M->SetUsingAbsoluteLocation(true); M->SetCollisionEnabled(ECollisionEnabled::NoCollision); M->SetCastShadow(false); M->bVisibleInRayTracing = false; M->bAffectDynamicIndirectLighting = false; }
 	auto Sound = [this](const TCHAR* N) { UAudioComponent* A = CreateDefaultSubobject<UAudioComponent>(N); A->SetupAttachment(RootComponent); A->bAutoActivate = false; A->bAllowSpatialization = false; return A; };
 	RainAudio = Sound(TEXT("RainAudio")); WindAudio = Sound(TEXT("WindAudio")); BirdAudio = Sound(TEXT("BirdAudio")); NightAudio = Sound(TEXT("NightAudio"));
 }
 
 ARHEnvironment* ARHEnvironment::Get(const UObject* World) { TActorIterator<ARHEnvironment> It(World->GetWorld()); return It ? *It : nullptr; }
+
+bool ARHEnvironment::RayTracedMode()
+{
+	const IConsoleVariable* GI = IConsoleManager::Get().FindConsoleVariable(TEXT("r.DynamicGlobalIlluminationMethod")), * Fwd = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ForwardShading"));
+	return GI && Fwd && GI->GetInt() == 1 && Fwd->GetInt() == 0;
+}
 
 void ARHEnvironment::BeginPlay()
 {
@@ -58,8 +65,9 @@ void ARHEnvironment::BeginPlay()
 	FPostProcessSettings& P = Post->Settings;
 	P.bOverride_AutoExposureMethod = true; P.AutoExposureMethod = AEM_Manual; P.bOverride_AutoExposureApplyPhysicalCameraExposure = true; P.AutoExposureApplyPhysicalCameraExposure = false; P.bOverride_AutoExposureBias = true;
 	P.bOverride_VignetteIntensity = true; P.VignetteIntensity = 0;
-	const IConsoleVariable* GI = IConsoleManager::Get().FindConsoleVariable(TEXT("r.DynamicGlobalIlluminationMethod")), * Fwd = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ForwardShading"));
-	bRayTraced = GI && Fwd && GI->GetInt() == 1 && Fwd->GetInt() == 0; Scalar("Baked", bRayTraced ? 0 : 1); if (bRayTraced) BuildLamps();
+	bRayTraced = RayTracedMode(); Scalar("RayTraced", bRayTraced ? 1 : 0);
+	// Room light stays the path-traced bake, which is cleaner than anything live; rays add the reflections. -RHLiveLamps lights the rooms live instead.
+	const bool bLive = bRayTraced && FParse::Param(FCommandLine::Get(), TEXT("RHLiveLamps")); Scalar("Baked", bLive ? 0 : 1); if (bLive) BuildLamps();
 	UpdateTargets(); Settle();
 }
 
@@ -102,7 +110,7 @@ void ARHEnvironment::Tick(float Dt)
 	FVector Eye = Ft(56, 60, 4);
 	if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0)) if (PC->PlayerCameraManager) Eye = PC->PlayerCameraManager->GetCameraLocation();
 	const FVector M(Eye.X / FT, -Eye.Y / FT, Eye.Z / FT);
-	const bool bIn = M.X > -1 && M.X < 113 && M.Y > -.5f && M.Y < 36.5f && M.Z < 40;
+	const ARHBuilder* Site = ARHBuilder::Get(this); const bool bIn = (!Site || Site->IsWhole()) && M.X > -1 && M.X < 113 && M.Y > -.5f && M.Y < 36.5f && M.Z < 40;
 	Indoors = FMath::FInterpTo(Indoors, bIn ? 1.f : 0.f, Dt, 2.f);
 
 	// lightning
