@@ -123,8 +123,8 @@ class Scene:
         for sg in (1, -1):
             q = [(Lr, T), (Lr, .04)] if sg > 0 else [(Lr, .04), (Lr, T)]
             pr += [(18 + sg * (d * cs + n * sn), zr - d * sn + n * cs) for d, n in q]
-        x = h.roof_zones[0][0]; rd = []
-        while x < h.roof_zones[-1][1] - .02: rd.append(prism_x(pr, x, min(x + 4.5, h.roof_zones[-1][1]) - gap)); x += 4.5
+        x = h.roof_zones[0][0] - .03; rd = []
+        while x < h.roof_zones[-1][1] - .02: rd.append(prism_x(pr, x, min(x + 4.5, h.roof_zones[-1][1] + .03 + gap) - gap)); x += 4.5
         self.add("granite_ridge", "granite_roof", union(rd))
         # planks (soffit) and ribs
         z = h.z_plank; PK = []
@@ -168,7 +168,7 @@ class Scene:
         self.add("floor_basement_unfinished", "flags", box(56, 0, B - .17, b, 36, B) + box(b + 2, 0, B - .17, h.L, 36, B) + box(0, 25, B - .17, W, 36, B)); self.add("floor_basement_lobby", "oak_floor", box(a, 0, B - .17, 56, 36, B)); self.add("floor_theater", "carpet", box(0, 0, B - .17, W, 25, B))
         # ceilings
         self.add("ceilings", "ceiling", union([box(0, 0, 12, W, 36, 12.1), box(b + 2, 0, 12, h.L, 36, 12.1), box(0, 0, 26, W, 36, 26.1), box(b + 2, 0, 26, h.L, 36, 26.1), box(a, 0, 24, b, 26, 24.1), box(a, 25.9, 24, b, 26, 26.1), box(a, 26, 26, b, 36, 26.1), box(st["x1"] + .2, 26, 12, b, 36, 12.1), box(a, 31, 12, b, 36, 12.1)])); self.add("ceiling_theater", "dark_panel", box(0, 0, -2, W, 25, -1.9)); self.add("ceiling_lobby", "ceiling", box(a, 0, -2, 56, 36, -1.9) - hole)
-        self.add("gallery_fascia", "oak", box(st["x1"] + .2, 25.8, 11.9, b - f, 26, 14.02) + box(st["x1"], 26, 11.9, st["x1"] + .2, 31, 14.02) + box(st["x0"], 31, 11.9, st["x1"] + .2, 31.15, 14.02))
+        self.add("gallery_fascia", "oak", box(st["x1"] + .2, 25.8, 11.9, b - f, 26, 14.02) + box(st["x1"], 26, 11.9, st["x1"] + .2, 31, 14.02) + box(st["x0"], 30.97, 11.9, st["x1"] + .2, 31.15, 14.02))
         self.add("gallery_deck_under", "drywall", box(st["x1"] + .2, 26, 12.1, b - f, 35.3, 13.8))
         # steel beams visible in the unfinished basement
         s = h.p["steel_sections"]["B2"]; d, bf = s["d"] / 304.8, s["b"] / 304.8; BM = []

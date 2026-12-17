@@ -204,7 +204,7 @@ def tube(P, r, mat, c="furniture"):
 
 def sofa(x0, y0, x1, y1, z, back, mat="fabric", n=3):
     """back: side of the backrest, one of N S E W."""
-    bx("sofa_base", mat, x0, y0, z + .25, x1, y1, z + 1.0, .1, seg=3); t = .75; r = {"N": (x0, y1 - t, x1, y1), "S": (x0, y0, x1, y0 + t), "E": (x1 - t, y0, x1, y1), "W": (x0, y0, x0 + t, y1)}[back]; bx("sofa_back", mat, r[0], r[1], z + .5, r[2], r[3], z + 2.5, .16, seg=4)
+    bx("sofa_base", mat, x0 + .08, y0 + .08, z + .28, x1 - .08, y1 - .08, z + 1.0, .1, seg=3); t, e = .75, .04; r = {"N": (x0 + e, y1 - t, x1 - e, y1 - e), "S": (x0 + e, y0 + e, x1 - e, y0 + t), "E": (x1 - t, y0 + e, x1 - e, y1 - e), "W": (x0 + e, y0 + e, x0 + t, y1 - e)}[back]; bx("sofa_back", mat, r[0], r[1], z + .5, r[2], r[3], z + 2.5, .16, seg=4)
     lx = back in "NS"
     for s in (0, 1):
         if lx: a = x0 if s == 0 else x1 - .7; bx("arm", mat, a, y0, z + .25, a + .7, y1, z + 1.9, .15, seg=4)
@@ -292,7 +292,7 @@ def theater():
         pass
     for x in np.arange(4, 35, 5.2): bx("apanel", "dark_panel", x, .7, B + 1, x + 4, .86, B + 10, .02); bx("apanel", "dark_panel", x, 24.45, B + 1, x + 4, 24.6, B + 10, .02) if x < 28 else None; cyl("sconce", "lamp", x - .6, .95, B + 6.2, B + 7, .1) if x > 5 else None
     for k, (x0, h) in enumerate(((13, 0), (19.5, 1), (26, 2))):
-        if h: bx("riser", "carpet", x0 - 1, 5.2, B, 31.2, 24.6, B + h, .02); bx("strip", "lamp", x0 - 1.03, 5.3, B + h - .12, x0 - 1.0, 24.5, B + h - .08, 0)
+        if h: bx("riser", "carpet", x0 - 1, 5.2 + .02 * (h == 1), B, 31.2 - .02 * (h == 1), 24.5, B + h, .02); bx("strip", "lamp", x0 - 1.03, 5.3, B + h - .12, x0 - 1.0, 24.5, B + h - .08, 0)
         for j in range(5):
             y = 6.4 + 3.5 * j; z = B + h; bx("seat", "leather", x0, y + .35, z + .3, x0 + 2.4, y + 2.45, z + 1.5, .18, seg=4); bx("sback", "leather", x0 + 2.1, y + .3, z + .8, x0 + 2.9, y + 2.5, z + 3.5, .22, seg=4)
             for q in (y, y + 2.4): bx("sarm", "leather", x0 - .1, q, z + .1, x0 + 2.8, q + .4, z + 2.0, .12, seg=3)

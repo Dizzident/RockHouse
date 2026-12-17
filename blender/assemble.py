@@ -12,7 +12,7 @@ SHOTS = {
     "04_kitchen": (17, [(5, "Kitchen", "Open to the hall. 14'-7\" granite island with sink, 5 ft gas range")]),
     "05_pantry": (7, [(2, "Walk-in pantry", "81 sq ft, off the kitchen")]),
     "06_stairs_balcony": (19, [(.5, "Stair", "24 risers with a mid landing"), (10, "Balcony hallway", "The bannister overlooks the hall and joins both wings")]),
-    "07_bedroom": (11, [(5, "Bedroom 4", "407 sq ft, 12 ft ceiling. One of four")]),
+    "07_bedroom": (11, [(6, "Bedroom 4", "407 sq ft, 12 ft ceiling. One of four")]),
     "08_theater": (10, [(1, "Movie theater", "Basement, 15 seats on three levels")]),
     "09_interlock": (18, [(.5, "Granite interlock: wall", "Keys drop into the sandstone. No sealant"), (9.5, "Granite interlock: roof", "18 in blocks lap like shingles and drain outward")]),
 }
