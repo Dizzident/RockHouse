@@ -1,0 +1,530 @@
+"""Lightmaps for the real-time house: two Cycles bakes (lamps, uniform sky) per atlas plus house.glb with a second UV channel.
+
+  blender -b <copy of rockhouse.blend> -P blender/bake_light.py -- --quality draft|final [--stage prep,bake,post,check] [--work DIR]
+
+prep   same meshes as export_viewer.py (its functions are reused), finds faces nobody can see, unwraps and packs UV1, writes house_lm.glb
+bake   Cycles: validity (texels buried in other solids), lamps, sky; raw float images go to --work as .npy
+post   discards buried texels, OpenImageDenoise lightmap filter, dilation, half-float EXR, atlases.json, ready.json
+check  rasterises UV1 and counts overlapping texels
+Values are irradiance / pi (scene-linear Rec.709): outgoing diffuse radiance = albedo * value."""
+import argparse
+import ctypes
+import json
+import math
+import os
+import sys
+import time
+from pathlib import Path
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+ROOT = Path(__file__).resolve().parent.parent; F = .3048
+ap = argparse.ArgumentParser(); ap.add_argument("--quality", default="draft"); ap.add_argument("--stage", default="prep,bake,post,check"); ap.add_argument("--work", default="/tmp/bake_light"); ap.add_argument("--out", default=str(ROOT / "out" / "lightmaps")); ap.add_argument("--only", default="")
+ap.add_argument("--spp", type=float, default=1, help="multiplies all sample counts"); ap.add_argument("--shots", default=""); ap.add_argument("--size", type=int, default=960)
+A = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []); WORK = Path(A.work); OUT = Path(A.out); WORK.mkdir(parents=True, exist_ok=True); OUT.mkdir(parents=True, exist_ok=True)
+DRAFT = A.quality == "draft"; SRC = bpy.data.filepath
+PAD = 4                                                                     # texels kept free on every side of an island (8 between islands)
+# atlas: (resolution, finest texel in metres the packer may use)
+ATLAS = {"interior": (4096, .020), "furniture": (4096, .012), "exterior": (2048, .06)}
+SPP = {k: max(1, int(v * A.spp)) for k, v in (dict(valid=64, lamps=64, sky=64) if DRAFT else dict(valid=512, lamps=2048, sky=2048)).items()}
+EXTERIOR = ("H_granite_", "H_entry_steps", "H_sandstone_planks", "H_sandstone_ribs"); GLASS = ("H_glass", "H_glass_big")
+# relative texel size inside an atlas (1 = the atlas texel)
+REL = {"H_joists_basement": 2, "H_steel_beams_basement": 2, "H_sandstone_walls": 1.5, "H_granite_sills": .6, "H_entry_steps": .6, "H_floor_basement_unfinished": 1.5}
+
+
+def atlas_of(n): return None if n in GLASS else "furniture" if n.startswith("F_") else "exterior" if n.startswith(EXTERIOR) else "interior"
+
+
+def log(*a): print(f"[{time.strftime('%H:%M:%S')}]", *a, flush=True)
+
+
+# ------------------------------------------------------------------ geometry
+def viewer_module():
+    """export_viewer.py without its final main() call."""
+    p = ROOT / "blender" / "export_viewer.py"; src = p.read_text().rstrip(); assert src.endswith("main()"); ns = {"__file__": str(p), "__name__": "export_viewer"}; exec(compile(src[:-len("main()")], str(p), "exec"), ns); return ns
+
+
+def open_doors():
+    for nm, hx, s in (("door_front_L", 53.0, -1), ("door_front_R", 59.0, 1)): o = bpy.data.objects[nm]; c = Vector((hx * F, 35.75 * F, 0)); o.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(s * math.radians(88), 4, "Z") @ Matrix.Translation(-c)
+    bpy.context.view_layer.update()
+
+
+def build_objects():
+    """The 53 H_ and 9 F_ objects of house.glb, and for every face the original Blender material (for bounce light)."""
+    import types
+    ev = viewer_module(); C = bpy.data.collections; open_doors(); orig = {}; house, rooms = [], {}; dg = bpy.context.evaluated_depsgraph_get()
+    ev["bpy"] = types.SimpleNamespace(data=bpy.data, ops=bpy.ops, context=types.SimpleNamespace(evaluated_depsgraph_get=lambda: dg, scene=bpy.context.scene, view_layer=bpy.context.view_layer))       # one evaluation for all objects: minutes -> seconds
+    def proc(o):
+        t = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); k = np.zeros(len(t.polygons), int); t.polygons.foreach_get("material_index", k)
+        names = [m.name for m in t.materials] or ["black"]; me = ev["process"](o); assert len(me.polygons) == len(k); return me, [names[min(i, len(names) - 1)] for i in k]
+    for o in list(C["house"].objects): me, m = proc(o); house.append(ev["join"]("H_" + o.name, [me])); orig["H_" + o.name] = m
+    for o in list(C["furniture"].objects) + [o for o in C["lights"].objects if o.type in ("MESH", "CURVE")]:
+        me, m = proc(o)
+        if not len(me.polygons): continue
+        co = np.array([v.co for v in me.vertices]) / F; x, z = co[:, 0].mean(), co[:, 2].min(); lv = "B" if z < -1.95 else ("2" if z > 11.96 and not (38 < x < 74 and co[:, 1].mean() < 26) else "1"); rooms.setdefault(f"F_{lv}_{'W' if x < 37 else 'H' if x < 75 else 'E'}", []).append((me, m))
+    for k, ms in sorted(rooms.items()): house.append(ev["join"](k, [a for a, _ in ms])); orig[k] = [q for _, b in ms for q in b]
+    for o in house: assert len(o.data.polygons) == len(orig[o.name]), o.name
+    return house, orig
+
+
+def arrays(o):
+    """Vertices, loop vertex index, loop start and total per face, normals, smooth flags."""
+    me = o.data; nv, nl, nf = len(me.vertices), len(me.loops), len(me.polygons); v = np.empty(nv * 3, "f4"); me.vertices.foreach_get("co", v); lv = np.empty(nl, "i4"); me.loops.foreach_get("vertex_index", lv); s = np.empty(nf, "i4"); me.polygons.foreach_get("loop_start", s); t = np.empty(nf, "i4"); me.polygons.foreach_get("loop_total", t); n = np.empty(nf * 3, "f4"); me.polygons.foreach_get("normal", n); sm = np.empty(nf, bool); me.polygons.foreach_get("use_smooth", sm)
+    return dict(v=v.reshape(-1, 3).astype("f8"), lv=lv, s=s, t=t, n=n.reshape(-1, 3).astype("f8"), smooth=sm)
+
+
+def merged(name, parts, uvs, mats=None, slots=None):
+    """One mesh out of many array dicts. uvs: per part loop UVs; mats: per part face material index."""
+    nv = np.cumsum([0] + [len(p["v"]) for p in parts]); nl = np.cumsum([0] + [len(p["lv"]) for p in parts]); me = bpy.data.meshes.new(name); V = np.concatenate([p["v"] for p in parts]); L = np.concatenate([p["lv"] + nv[i] for i, p in enumerate(parts)]); S = np.concatenate([p["s"] + nl[i] for i, p in enumerate(parts)]); T = np.concatenate([p["t"] for p in parts])
+    me.vertices.add(len(V)); me.vertices.foreach_set("co", V.astype("f4").ravel()); me.loops.add(len(L)); me.loops.foreach_set("vertex_index", L.astype("i4")); me.polygons.add(len(S)); me.polygons.foreach_set("loop_start", S.astype("i4"))
+    for m in slots or []: me.materials.append(m)
+    if mats is not None: me.polygons.foreach_set("material_index", np.concatenate(mats).astype("i4"))
+    me.polygons.foreach_set("use_smooth", np.concatenate([p["smooth"] for p in parts])); me.update(calc_edges=True); assert not me.validate(), "mesh needed repair"
+    u = me.uv_layers.new(name="UVLM"); u.data.foreach_set("uv", np.concatenate(uvs).astype("f4").ravel()); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
+
+
+# ------------------------------------------------------------------ Cycles
+def gpu():
+    p = bpy.context.preferences.addons["cycles"].preferences; p.compute_device_type = "OPTIX"; p.get_devices()
+    for d in p.devices: d.use = d.type == "OPTIX"
+    s = bpy.context.scene; s.render.engine = "CYCLES"; c = s.cycles; c.device = "GPU"; c.use_adaptive_sampling = False; c.use_denoising = False; c.max_bounces = 10; c.diffuse_bounces = 8; c.glossy_bounces = 4; c.transmission_bounces = 4; c.transparent_max_bounces = 24; c.sample_clamp_direct = 0; c.sample_clamp_indirect = 10; c.caustics_reflective = c.caustics_refractive = False; c.use_light_tree = True; c.use_auto_tile = True; c.tile_size = 2048; s.render.use_persistent_data = False
+
+
+def world(up, down=None):
+    """Uniform world: radiance `up` above the horizon, `down` (default black) below."""
+    w = bpy.data.worlds.new("bake"); bpy.context.scene.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); o = t.nodes.new("ShaderNodeOutputWorld"); b = t.nodes.new("ShaderNodeBackground"); t.links.new(b.outputs[0], o.inputs[0]); b.inputs[0].default_value = (1, 1, 1, 1)
+    if down is not None and down == up: b.inputs[1].default_value = up; return
+    g = t.nodes.new("ShaderNodeNewGeometry"); s = t.nodes.new("ShaderNodeSeparateXYZ"); m = t.nodes.new("ShaderNodeMath"); m.operation = "LESS_THAN"; m.inputs[1].default_value = 0; k = t.nodes.new("ShaderNodeMath"); k.operation = "MULTIPLY"; k.inputs[1].default_value = up
+    t.links.new(g.outputs["Incoming"], s.inputs[0]); t.links.new(s.outputs[2], m.inputs[0]); t.links.new(m.outputs[0], k.inputs[0]); t.links.new(k.outputs[0], b.inputs[1])     # Incoming points back to the viewer, so z < 0 is the upper hemisphere
+
+
+def simple(name, build):
+    m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); o = t.nodes.new("ShaderNodeOutputMaterial"); t.links.new(build(t), o.inputs[0]); return m
+
+
+def white_first(t, rest):
+    """White diffuse where the bake starts (so every surface, metals too, records irradiance / pi); `rest` for all later hits."""
+    lp = t.nodes.new("ShaderNodeLightPath"); w = t.nodes.new("ShaderNodeBsdfDiffuse"); w.inputs[0].default_value = (1, 1, 1, 1); x = t.nodes.new("ShaderNodeMixShader"); t.links.new(lp.outputs["Is Camera Ray"], x.inputs[0])
+    if rest: t.links.new(rest, x.inputs[1])
+    t.links.new(w.outputs[0], x.inputs[2]); return x.outputs[0]
+
+
+def ray_test(name, *fns):
+    """Emits fn(node_tree, light_path) to later rays (one function per colour channel): the bake then averages fn over the cosine-weighted hemisphere."""
+    def b(t):
+        lp = t.nodes.new("ShaderNodeLightPath"); e = t.nodes.new("ShaderNodeEmission"); c = t.nodes.new("ShaderNodeCombineColor"); t.links.new(c.outputs[0], e.inputs[0])
+        for i, fn in enumerate(fns): t.links.new(fn(t, lp), c.inputs[i])
+        return white_first(t, e.outputs[0])
+    m = simple(name, b); m.cycles.emission_sampling = "NONE"; return m
+
+
+def mnode(t, op, a, b):
+    m = t.nodes.new("ShaderNodeMath"); m.operation = op
+    for i, q in enumerate((a, b)):
+        if hasattr(q, "node"): t.links.new(q, m.inputs[i])
+        else: m.inputs[i].default_value = q
+    return m.outputs[0]
+
+
+def bake(o, size, spp, seed=0):
+    """Diffuse light (direct + indirect, no colour) of object o through its active UV layer."""
+    img = bpy.data.images.new("target", size, size, float_buffer=True, alpha=False); img.colorspace_settings.name = "Non-Color"
+    for m in {m for m in o.data.materials if m}: n = m.node_tree.nodes.get("BAKE") or m.node_tree.nodes.new("ShaderNodeTexImage"); n.name = "BAKE"; n.image = img; m.node_tree.nodes.active = n; [setattr(q, "select", q == n) for q in m.node_tree.nodes]
+    bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o; s = bpy.context.scene; s.cycles.samples = spp; s.cycles.seed = seed; t0 = time.time()
+    for k in range(6):
+        try: bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, margin=0, use_clear=True, target="IMAGE_TEXTURES"); break
+        except RuntimeError as e:
+            log("bake failed, retry in 60 s:", e)
+            if k == 5: raise
+            time.sleep(60)
+    a = np.empty(size * size * 4, "f4"); img.pixels.foreach_get(a); bpy.data.images.remove(img); log(f"  baked {o.name} {size}px {spp} spp in {time.time() - t0:.1f} s"); return a.reshape(size, size, 4)[..., :3].copy()
+
+
+# ------------------------------------------------------------------ which faces can be seen
+def eyes(objs):
+    """Viewer positions in every room (3 heights per storey) and around the house, minus those inside a solid."""
+    from mathutils.bvhtree import BVHTree
+    rng = np.random.default_rng(3); P = []
+    for z0, hs in ((-14, (1.2, 4, 6.5, 10.5)), (0, (1.2, 4, 6.5, 11)), (14, (1.2, 4, 6.5, 11))):
+        for x in np.arange(1.5, 111.5, 2.5):
+            for y in np.arange(1.5, 35, 2.5):
+                for h in hs: P.append((x + rng.uniform(-.8, .8), y + rng.uniform(-.7, .7), z0 + h + rng.uniform(-.4, .4)))
+    for z in (0, 5, 14, 30, 60, 110):
+        for d in (4, 14, 40, 100):
+            for x in np.linspace(-3.5 - d, 115.5 + d, 22): P += [(x, -19 - d, z), (x, 48 + d, z)]
+            for y in np.linspace(-19 - d, 48 + d, 14): P += [(-6 - d, y, z), (118 + d, y, z)]
+    for x in np.arange(40, 73, 3): P += [(x, y, z) for y in (-15, -11, -7) for z in (2, 5, 12)]                       # porch
+    P = [Vector(p) * F for p in P if not (37 < p[0] < 75 and 0 < p[1] < 26.5 and 23.5 < p[2] < 30)]; V, Q = [], []
+    for o in objs:
+        if o.name not in GLASS: a = arrays(o); k = len(V); V += a["v"].tolist(); Q += [(a["lv"][s:s + t] + k).tolist() for s, t in zip(a["s"], a["t"])]
+    T = BVHTree.FromPolygons(V, Q); dirs = [Vector(d).normalized() for d in ((1, .13, .07), (-1, .11, .05), (.09, 1, .06), (.07, -1, -.08), (.05, .07, 1), (.06, .04, -1))]; keep = []
+    for p in P:
+        back = 0
+        for d in dirs: _, n, _, _ = T.ray_cast(p, d); back += n is not None and n.dot(d) > 0
+        if back < 2: keep.append(p)
+    log("viewer positions", len(P), "->", len(keep)); return keep
+
+
+def visibility(objs, arr):
+    """Per face: can any viewer position see it, and is it more than the inside of a thin crack?"""
+    n = sum(len(arr[o.name]["s"]) for o in objs); B = 6; side = math.ceil(math.sqrt(n)); size = 2 ** math.ceil(math.log2(side * B)); per = size // B; uvs = []; k = 0
+    for o in objs:
+        a = arr[o.name]; uv = np.zeros((len(a["lv"]), 2)); nf = len(a["s"]); i = np.arange(k, k + nf); org = np.stack([i % per, i // per], 1) * B + .6; w = B - 1.2
+        for t, corners in ((3, ((0, 0), (1, 0), (0, 1))), (4, ((0, 0), (1, 0), (1, 1), (0, 1)))):
+            f = np.flatnonzero(a["t"] == t)
+            for j, c in enumerate(corners): uv[a["s"][f] + j] = org[f] + np.array(c) * w
+        for f in np.flatnonzero(a["t"] > 4): q = np.arange(a["t"][f]) * 2 * np.pi / a["t"][f]; uv[a["s"][f]:a["s"][f] + a["t"][f]] = org[f] + (np.stack([np.cos(q), np.sin(q)], 1) * .5 + .5) * w
+        uvs.append(uv); k += nf
+    sc = bpy.context.scene; wm = simple("vis_white", lambda t: white_first(t, None)); gm = simple("vis_glass", lambda t: t.nodes.new("ShaderNodeBsdfTransparent").outputs[0]); far = ray_test("vis_far", lambda t, lp: mnode(t, "GREATER_THAN", lp.outputs["Ray Length"], .10))
+    idx = [np.full(len(arr[o.name]["s"]), int(o.name in GLASS)) for o in objs]; m = merged("vis", [arr[o.name] for o in objs], [u / size for u in uvs], idx, [wm, gm]); col = bpy.data.collections.new("eyes"); sc.collection.children.link(col)
+    for p in eyes(objs): d = bpy.data.lights.new("eye", "POINT"); d.energy = 100; d.shadow_soft_size = 0; q = bpy.data.objects.new("eye", d); q.location = p; col.objects.link(q)
+    world(0, 0); sc.cycles.max_bounces = 0; see = bake(m, size, 128 if DRAFT else 1024).max(2)
+    bpy.data.batch_remove(list(col.objects)); bpy.data.batch_remove([d for d in bpy.data.lights if d.name.startswith("eye")])
+    m.data.materials[0] = far; world(1, 1); sc.cycles.max_bounces = 1; far_ = bake(m, size, 64)[..., 0]; cov = coverage(size, np.concatenate(uvs) / size, np.concatenate([arr[o.name]["s"] + q for o, q in zip(objs, np.cumsum([0] + [len(arr[o.name]["lv"]) for o in objs]))]), np.concatenate([arr[o.name]["t"] for o in objs])) > 0; bpy.data.objects.remove(m); gpu()
+    blk = lambda a: a[:per * B, :per * B].reshape(per, B, per, B).transpose(0, 2, 1, 3).reshape(-1, B * B)[:n]
+    S_, D_, K_ = blk(see), blk(far_), blk(cov); ext = np.concatenate([np.full(len(arr[o.name]["s"]), atlas_of(o.name) == "exterior") for o in objs]); mean, top = (D_ * K_).sum(1) / np.maximum(K_.sum(1), 1), (D_ * K_).max(1); vis = (S_.max(1) > 0) & np.where(ext, (mean > .06) | (top > .5), top > .02)            # the walls of a 1 cm joint see almost nothing further than 10 cm away
+    out = {}; k = 0
+    for o in objs: nf = len(arr[o.name]["s"]); out[o.name] = vis[k:k + nf]; k += nf
+    return out
+
+
+# ------------------------------------------------------------------ unwrap
+class UF:
+    def __init__(s, n): s.p = list(range(n))
+    def f(s, a):
+        p = s.p
+        while p[a] != a: p[a] = p[p[a]]; a = p[a]
+        return a
+    def u(s, a, b): a, b = s.f(a), s.f(b); s.p[max(a, b)] = min(a, b)
+
+
+def basis(n):
+    """Axes in a plane: horizontal and up for walls and slopes, x and y for floors."""
+    if abs(n[2]) > .999: return np.array([1., 0, 0]), np.array([0, 1., 0])
+    u = np.array([-n[1], n[0], 0]); u /= np.linalg.norm(u); u = u if abs(u.max()) >= abs(u.min()) else -u; v = np.cross(n, u); return u, v if v[2] > 0 else -v
+
+
+def charts(a, vis, soft, gap):
+    """Islands of one object: (faces, u axis, v axis, (u0, v0, u1, v1)). soft: bevels and round parts stay attached to the side they face most."""
+    F_ = np.flatnonzero(vis); n = a["n"]; uf = UF(len(a["s"])); edge = {}; lv, s, t, V = a["lv"], a["s"], a["t"], a["v"]; dom = np.abs(n).argmax(1) * 2 + (n[np.arange(len(n)), np.abs(n).argmax(1)] > 0)
+    for f in F_:
+        L = lv[s[f]:s[f] + t[f]].tolist()
+        for i, x in enumerate(L):
+            y = L[i - 1]; k = (x, y) if x < y else (y, x); g = edge.get(k)
+            if g is None: edge[k] = f
+            elif (dom[f] == dom[g]) if soft else (n[f] @ n[g] > .9998): uf.u(f, g)
+    comp = {}; hid = {}
+    for f in F_: comp.setdefault(uf.f(f), []).append(f)
+    for f in np.flatnonzero(~vis):
+        L = lv[s[f]:s[f] + t[f]].tolist()
+        for i, x in enumerate(L): y = L[i - 1]; hid.setdefault((x, y) if x < y else (y, x), []).append(f)
+    used = set()
+    C = []; planes = {}
+    def box(fs, u, v): q = V[np.concatenate([lv[s[f]:s[f] + t[f]] for f in fs])]; pu, pv = q @ u, q @ v; return np.array([pu.min(), pv.min(), pu.max(), pv.max()])
+    for fs in comp.values():
+        nn = n[fs]; flat = (nn @ nn[0]).min() > .9998
+        if flat:
+            u, v = basis(nn[0]); B = box(fs, u, v); todo = list(fs)                # unseen faces of the same plane that fit inside the island's rectangle cost nothing: take them along
+            while todo and hid:
+                f = todo.pop(); L = lv[s[f]:s[f] + t[f]].tolist()
+                for i, x in enumerate(L):
+                    y = L[i - 1]
+                    for g in hid.get((x, y) if x < y else (y, x), ()):
+                        if g in used or n[g] @ nn[0] < .9998: continue
+                        b = box([g], u, v)
+                        if (b[:2] >= B[:2] - 1e-4).all() and (b[2:] <= B[2:] + 1e-4).all(): used.add(g); fs.append(g); todo.append(g)
+            d = V[lv[s[fs[0]]]] @ nn[0]; planes.setdefault(tuple(np.round(nn[0], 2) + 0.), []).append((d, fs, u, v, box(fs, u, v)))
+        else: ax = dom[fs[0]] // 2; e = np.eye(3); u, v = [e[i] for i in range(3) if i != ax]; C.append((fs, u, v, box(fs, u, v)))
+    for L in planes.values():                                                   # neighbours in one plane (stone blocks, book spines) share an island
+        L.sort(key=lambda q: q[0]); i = 0
+        while i < len(L):
+            j = i + 1
+            while j < len(L) and L[j][0] - L[j - 1][0] < .002: j += 1
+            G = L[i:j]; i = j; u, v = G[0][2], G[0][3]; B = np.array([box(g[1], u, v) for g in G]) if len(G) > 1 else np.array([G[0][4]]); U = UF(len(G)); mem = {k: [k] for k in range(len(G))}
+            if 1 < len(G) < 6000:
+                for p in range(len(G)):
+                    near = np.flatnonzero((B[:, 0] <= B[p, 2] + gap) & (B[:, 2] >= B[p, 0] - gap) & (B[:, 1] <= B[p, 3] + gap) & (B[:, 3] >= B[p, 1] - gap))
+                    for q in near[near > p]:
+                        x, y = U.f(p), U.f(int(q))
+                        if x == y: continue
+                        X, Y = B[mem[x]], B[mem[y]]; w = np.minimum(X[:, None, 2:], Y[None, :, 2:]) - np.maximum(X[:, None, :2], Y[None, :, :2])
+                        if (w.min(2) > 1e-4).any(): continue                     # would overlap
+                        hull = np.r_[np.minimum(X[:, :2].min(0), Y[:, :2].min(0)), np.maximum(X[:, 2:].max(0), Y[:, 2:].max(0))]; ar = lambda Z: np.prod(Z[:, 2:] - Z[:, :2] + 2 * gap, 1).sum()
+                        if np.prod(hull[2:] - hull[:2]) > 2.2 * (ar(X) + ar(Y)): continue       # would waste space
+                        r = min(x, y); U.u(x, y); mem[r] = mem[x] + mem[y] if r == x else mem[y] + mem[x]
+            for k in {U.f(k) for k in range(len(G))}: m = mem[k]; b = B[m]; C.append(([f for q in m for f in G[q][1]], u, v, np.r_[b[:, :2].min(0), b[:, 2:].max(0)]))
+    return C
+
+
+def pack(sizes, W):
+    """Skyline packing of (w, h) boxes in a square of side W. Returns positions or None."""
+    H = np.zeros(W, int); pos = np.zeros((len(sizes), 2), int)
+    for i in sorted(range(len(sizes)), key=lambda i: (-sizes[i][1], -sizes[i][0])):
+        w, h = sizes[i]
+        if w > W: return None
+        m = H; k = 1
+        while 2 * k <= w: m = np.maximum(m[:-k], m[k:]); k *= 2
+        if w > k: m = np.maximum(m[:len(m) - (w - k)], m[w - k:])
+        x = int(m.argmin()); y = int(m[x])
+        if y + h > W: return None
+        H[x:x + w] = y + h; pos[i] = x, y
+    return pos
+
+
+def unwrap(objs, arr, vis):
+    """UV1 for every object. Hidden faces collapse to one point in a small patch at the corner of their atlas."""
+    info = {}; uv1 = {o.name: np.zeros((len(arr[o.name]["lv"]), 2)) for o in objs}; patch = 16
+    for at, (res, fine) in ATLAS.items():
+        L = []
+        for o in objs:
+            if atlas_of(o.name) == at: L += [(o.name, REL.get(o.name, 1), *c) for c in charts(arr[o.name], vis[o.name], at == "furniture", .03 if at == "exterior" else .012)]
+        dim = np.array([c[5][2:] - c[5][:2] for c in L]); rel = np.array([c[1] for c in L])[:, None]
+        def layout(ts): n = np.maximum(1, np.ceil(dim / (ts * rel) - 1e-6)).astype(int); rot = n[:, 1] > n[:, 0]; w = np.where(rot[:, None], n[:, ::-1], n); p = pack([(patch, patch)] + [tuple(q) for q in (w + 1 + 2 * PAD).tolist()], res); return n, rot, p
+        lo, hi = fine, fine; r = layout(hi)
+        while r[2] is None: lo = hi; hi *= 1.25; r = layout(hi)
+        while hi / lo > 1.01:
+            mid = math.sqrt(lo * hi); q = layout(mid)
+            if q[2] is None: lo = mid
+            else: hi = mid; r = q
+        n, rot, pos = r; area = 0; placed = {o.name: np.zeros(len(arr[o.name]["s"]), bool) for o in objs}
+        for (nm, _, fs, u, v, b), k, ro, p in zip(L, n, rot, pos[1:]):
+            a = arr[nm]; li = np.concatenate([np.arange(a["s"][f], a["s"][f] + a["t"][f]) for f in fs]); P = a["v"][a["lv"][li]]; d = np.maximum(b[2:] - b[:2], 1e-9); q = np.stack([P @ u - b[0], P @ v - b[1]], 1) / d * (k + .04) + .48       # island edges fall on texel centres (+ 2 % of a texel)
+            uv1[nm][li] = (q[:, ::-1] if ro else q) / res + (p + PAD) / res; area += np.prod(k + 1); placed[nm][fs] = True
+        for o in objs:
+            if atlas_of(o.name) == at: a = arr[o.name]; h = np.repeat(~placed[o.name], a["t"]); uv1[o.name][h] = (pos[0] + patch / 2) / res
+        used = int((pos[:, 1] + np.r_[patch, np.where(rot, n[:, 0], n[:, 1]) + 1 + 2 * PAD]).max()); info[at] = dict(resolution=res, texel_m=round(hi, 5), islands=len(L), used_rows=used, island_texels=int(area), hidden_patch=[int(pos[0][0]), int(pos[0][1]), patch]); log("atlas", at, info[at])
+    return uv1, info
+
+
+def prep():
+    t0 = time.time(); objs, orig = build_objects(); log("objects", len(objs), f"{time.time() - t0:.0f} s"); arr = {o.name: arrays(o) for o in objs}; keep = {o.name for o in objs}; lamps = [o.name for o in bpy.data.collections["lights"].objects if o.type == "LIGHT" and o.data.type == "AREA"]
+    vl = bpy.context.view_layer.layer_collection.children
+    for c in vl: c.exclude = True
+    vl["lights"].exclude = False
+    for o in bpy.data.collections["lights"].objects: o.hide_render = True
+    for o in objs: o.hide_render = True
+    gpu(); vis = visibility(objs, arr)
+    for o in objs: ar = np.empty(len(o.data.polygons), "f4"); o.data.polygons.foreach_get("area", ar); print(f"   {o.name:32s} faces {len(ar):6d} seen {int(vis[o.name].sum()):6d}  area {ar.sum():8.1f} m2 seen {ar[vis[o.name]].sum():8.1f}")
+    uv1, info = unwrap(objs, arr, vis)
+    for o in objs: l = o.data.uv_layers.new(name="UVLM", do_init=False); l.data.foreach_set("uv", uv1[o.name].astype("f4").ravel()); o.data.uv_layers.active_index = 0; o.data.uv_layers[0].active_render = True; o.hide_render = False
+    viewer_module()["export"](OUT / "house_lm.glb", objs)
+    # bake scene: one mesh per atlas with the original materials, glass, ground, porch, lamps
+    slots = sorted({m for o in objs for m in orig[o.name]}); ix = {m: i for i, m in enumerate(slots)}
+    for at in [*ATLAS, None]:
+        g = [o for o in objs if atlas_of(o.name) == at]; b = merged("BAKE_" + (at or "glass"), [arr[o.name] for o in g], [uv1[o.name] for o in g], [np.array([ix[m] for m in orig[o.name]]) for o in g], [bpy.data.materials[m] for m in slots])
+        used = np.unique(np.concatenate([[ix[m] for m in orig[o.name]] for o in g]))
+        mi = np.empty(len(b.data.polygons), "i4"); b.data.polygons.foreach_get("material_index", mi); b.data.materials.clear(); [b.data.materials.append(bpy.data.materials[slots[i]]) for i in used]; b.data.polygons.foreach_set("material_index", np.searchsorted(used, mi).astype("i4"))
+    porch = bpy.data.objects["porch"]; p = porch.copy(); p.data = porch.data.copy(); p.name = "BAKE_porch"; bpy.context.scene.collection.objects.link(p)
+    R = 1500; hx, hy = (-2.5, 114.5), (-2.5, 38.5); X, Y = (-R, *hx, R), (-R, *hy, R); V = [(x * F, y * F, -1.5 * F) for y in Y for x in X]; me = bpy.data.meshes.new("ground20"); me.from_pydata(V, [], [(j * 4 + i, j * 4 + i + 1, j * 4 + i + 5, j * 4 + i + 4) for j in range(3) for i in range(3) if (i, j) != (1, 1)]); gm = simple("ground20", lambda t: t.nodes.new("ShaderNodeBsdfDiffuse").outputs[0]); next(n for n in gm.node_tree.nodes if n.type == "BSDF_DIFFUSE").inputs[0].default_value = (.2, .2, .2, 1); me.materials.append(gm); bpy.context.scene.collection.objects.link(bpy.data.objects.new("BAKE_ground", me))
+    for o in objs: bpy.data.objects.remove(o)
+    for n in lamps: bpy.data.objects[n].hide_render = False
+    json.dump(dict(atlases=info, objects={k: atlas_of(k) for k in uv1}, lamps=len(lamps)), open(WORK / f"prep_{A.quality}.json", "w")); bpy.ops.wm.save_as_mainfile(filepath=str(WORK / f"bake_{A.quality}.blend")); log(f"prep done in {time.time() - t0:.0f} s")
+
+
+# ------------------------------------------------------------------ bake
+def whiten(mats):
+    """Real colours for bounces, white where the bake (or a camera ray) starts."""
+    for m in mats:
+        t = m.node_tree; o = next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output); s = o.inputs[0].links[0].from_socket; t.links.new(white_first(t, s), o.inputs[0])
+
+
+def lamps_on(k):
+    """Area lights and emissive fixtures times k; the theater screen and stove flames always off."""
+    for n in ("lamp", "downlight", "screen", "flame"):
+        m = bpy.data.materials.get(n)
+        if m: b = next(q for q in m.node_tree.nodes if q.type == "BSDF_PRINCIPLED").inputs["Emission Strength"]; m["es"] = m.get("es", b.default_value); b.default_value = m["es"] * k if n in ("lamp", "downlight") else 0
+    for o in bpy.data.collections["lights"].objects:
+        if o.type == "LIGHT" and o.data.type == "AREA": o["e"] = o.get("e", o.data.energy); o.data.energy = o["e"] * k; o.hide_render = k == 0
+
+
+def do_bake():
+    bpy.ops.wm.open_mainfile(filepath=str(WORK / f"bake_{A.quality}.blend")); gpu(); sc = bpy.context.scene; info = json.load(open(WORK / f"prep_{A.quality}.json")); B = {a: bpy.data.objects["BAKE_" + a] for a in ATLAS}; mats = {m for o in B.values() for m in o.data.materials}; T = json.load(open(WORK / f"times_{A.quality}.json")) if (WORK / f"times_{A.quality}.json").exists() else {}; only = [x for x in A.only.split(",") if x]
+    whiten(mats)
+    def run(kind):
+        for a, o in B.items():
+            if only and f"{kind}_{a}" not in only: continue
+            t0 = time.time(); x = bake(o, info["atlases"][a]["resolution"], SPP[kind], seed=7); np.save(WORK / f"{A.quality}_{kind}_{a}.npy", x.astype("f4")); T[f"{kind}_{a}"] = round(time.time() - t0, 1); json.dump(T, open(WORK / f"times_{A.quality}.json", "w")); p = x[x.max(2) > 0]; log(kind, a, "mean", p.mean(0) if len(p) else 0, "max", x.max())
+    lamps_on(1); world(0, 0); run("lamps")
+    lamps_on(0); world(1); run("sky")
+    # validity: share of rays that start inside another solid (first hit is a back face, or a touching face)
+    bad = ray_test("valid", lambda t, lp: mnode(t, "MAXIMUM", t.nodes.new("ShaderNodeNewGeometry").outputs["Backfacing"], mnode(t, "LESS_THAN", lp.outputs["Ray Length"], .0015)), lambda t, lp: mnode(t, "LESS_THAN", lp.outputs["Ray Length"], .04))      # second channel: something within 4 cm
+    for o in B.values(): o.data.materials.clear(); o.data.materials.append(bad); o.data.polygons.foreach_set("material_index", np.zeros(len(o.data.polygons), "i4"))
+    world(0, 0); sc.cycles.max_bounces = 1; run("valid")
+
+
+# ------------------------------------------------------------------ post
+def coverage(size, uv, starts, totals):
+    """How many islands cover each texel centre, by scanline over triangles (fan)."""
+    cnt = np.zeros((size, size), "u1"); P = uv * size - .5
+    for s, t in zip(starts.tolist(), totals.tolist()):
+        q = P[s:s + t]; lo = np.ceil(q.min(0)).astype(int); hi = np.floor(q.max(0)).astype(int)
+        if (hi < lo).any(): continue
+        xs = np.arange(lo[0], hi[0] + 1)[None, :]; ys = np.arange(lo[1], hi[1] + 1)[:, None]; r = np.roll(q, -1, 0); ar = ((q[:, 0] * r[:, 1] - r[:, 0] * q[:, 1]).sum())
+        if abs(ar) < 1e-9: continue
+        sg = 1 if ar > 0 else -1; ins = np.ones((ys.size, xs.size), bool)
+        for (x0, y0), (x1, y1) in zip(q, r): e = sg * ((x1 - x0) * (ys - y0) - (y1 - y0) * (xs - x0)); ins &= (e > 0) | ((e == 0) & ((sg * (y1 - y0) > 0) | ((y1 == y0) & (sg * (x1 - x0) < 0))))        # top-left rule
+        cnt[lo[1]:hi[1] + 1, lo[0]:hi[0] + 1] += ins
+    return cnt
+
+
+def dilate(a, ok, steps):
+    """Grow valid texels into invalid ones (mean of valid neighbours), then fill the rest from a coarse pyramid."""
+    a = np.where(ok[..., None], a, 0).astype("f4"); ok = ok.copy()
+    for _ in range(steps):
+        s = np.zeros_like(a); w = np.zeros(ok.shape, "f4"); src = a * ok[..., None]
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if dx or dy: k = 1. if not dx or not dy else .5; s += k * np.roll(src, (dy, dx), (0, 1)); w += k * np.roll(ok, (dy, dx), (0, 1))
+        new = ~ok & (w > 0); a[new] = s[new] / w[new][:, None]; ok |= new
+        if not new.any(): break
+    if not ok.all():
+        pyr = [(a * ok[..., None], ok.astype("f4"))]
+        while pyr[-1][1].shape[0] > 1: c, w = pyr[-1]; n = c.shape[0] // 2; pyr.append((c.reshape(n, 2, n, 2, 3).sum((1, 3)), w.reshape(n, 2, n, 2).sum((1, 3))))
+        cur = pyr[-1][0] / np.maximum(pyr[-1][1], 1e-9)[..., None]
+        for c, w in pyr[-2::-1]: up = cur.repeat(2, 0).repeat(2, 1); m = np.minimum(w, 1)[..., None]; cur = np.where(w[..., None] > 0, c / np.maximum(w, 1e-9)[..., None], up)
+        a = np.where(ok[..., None], a, cur)
+    return a.astype("f4")
+
+
+def reflect(a, ok, reach=10):
+    """Fill the surroundings of the islands with their mirror image: same noise as inside, so the denoiser works right up to the edge (smeared edge texels would pass as detail)."""
+    out = np.where(ok[..., None], a, 0).astype("f4"); have = ok.copy(); grown = ok.copy()
+    for k in range(1, reach + 1):
+        g = grown.copy()
+        for ax in (0, 1):
+            for d in (1, -1): g |= np.roll(grown, d, ax)
+        ring = g & ~grown; grown = g; m = 2 * k - 1
+        for q in (m, max(1, m // 2), 1):
+            for d in ((q, 0), (-q, 0), (0, q), (0, -q), (q, q), (q, -q), (-q, q), (-q, -q)): t = ring & ~have & np.roll(ok, d, (0, 1)); out[t] = np.roll(a, d, (0, 1))[t]; have |= t
+    return dilate(out, have, 4)
+
+
+class OIDN:
+    """OpenImageDenoise 2.x, filter for lightmaps, on the CPU (leaves the GPU to others)."""
+    def __init__(s):
+        s.l = L = ctypes.CDLL("libOpenImageDenoise.so.2"); P = ctypes.c_void_p; S = ctypes.c_size_t
+        for f, r, a in (("oidnNewDevice", P, [ctypes.c_int]), ("oidnCommitDevice", None, [P]), ("oidnNewFilter", P, [P, ctypes.c_char_p]), ("oidnSetSharedFilterImage", None, [P, ctypes.c_char_p, P, ctypes.c_int, S, S, S, S, S]), ("oidnSetFilterBool", None, [P, ctypes.c_char_p, ctypes.c_bool]), ("oidnCommitFilter", None, [P]), ("oidnExecuteFilter", None, [P]), ("oidnGetDeviceError", ctypes.c_int, [P, ctypes.POINTER(ctypes.c_char_p)]), ("oidnReleaseFilter", None, [P])): q = getattr(L, f); q.restype = r; q.argtypes = a
+        s.d = L.oidnNewDevice(1); L.oidnCommitDevice(s.d)
+    def __call__(s, a):
+        a = np.ascontiguousarray(a, "f4"); out = np.empty_like(a); h, w = a.shape[:2]; f = s.l.oidnNewFilter(s.d, b"RTLightmap")
+        for n, x in ((b"color", a), (b"output", out)): s.l.oidnSetSharedFilterImage(f, n, x.ctypes.data, 3, w, h, 0, 0, 0)
+        s.l.oidnSetFilterBool(f, b"directional", False); s.l.oidnCommitFilter(f); s.l.oidnExecuteFilter(f); e = ctypes.c_char_p(); c = s.l.oidnGetDeviceError(s.d, ctypes.byref(e)); s.l.oidnReleaseFilter(f)
+        if c: raise RuntimeError(e.value)
+        return out
+
+
+def save_exr(path, a):
+    """a: rows bottom-up (Blender order). Written as RGB half float, ZIP."""
+    import OpenImageIO as oi
+    h, w = a.shape[:2]; s = oi.ImageSpec(w, h, 3, "half"); s.attribute("compression", "zip"); s.attribute("oiio:ColorSpace", "Linear"); tmp = path.with_suffix(".tmp.exr"); o = oi.ImageOutput.create(str(tmp)); assert o.open(str(tmp), s), o.geterror(); assert o.write_image(np.ascontiguousarray(a[::-1], "f4")), o.geterror(); o.close(); os.replace(tmp, path)
+
+
+def uv_of(o, layer="UVLM"): a = np.empty(len(o.data.loops) * 2, "f4"); o.data.uv_layers[layer].data.foreach_get("uv", a); return a.reshape(-1, 2).astype("f8")
+
+
+def post():
+    bpy.ops.wm.open_mainfile(filepath=str(WORK / f"bake_{A.quality}.blend")); info = json.load(open(WORK / f"prep_{A.quality}.json")); dn = OIDN(); files = ["house_lm.glb"]; (OUT / "ready.json").unlink(missing_ok=True)
+    for at, I in info["atlases"].items():
+        o = bpy.data.objects["BAKE_" + at]; a = arrays(o); res = I["resolution"]; cov = coverage(res, uv_of(o), a["s"], a["t"]); I["overlapping_texels"] = int((cov > 1).sum()); I["covered_texels"] = int((cov > 0).sum()); f, near = np.moveaxis(np.load(WORK / f"{A.quality}_valid_{at}.npy")[..., :2], 2, 0); buried = (cov > 0) & ((f > .6) | (near > .9)); ok = (cov > 0) & ~buried
+        if at != "exterior":                                                    # texels half behind a cabinet or panel: take the open side's value
+            g = buried.copy()
+            for d in ((0, 1), (0, -1), (1, 0), (-1, 0)): g |= np.roll(buried, d, (0, 1))
+            ok &= ~(g & (near > .35))
+        I["buried_texels"] = int(((cov > 0) & ~ok).sum()); I["files"] = {}
+        x, y, p = I["hidden_patch"]
+        for kind in ("lamps", "sky"):
+            r = np.load(WORK / f"{A.quality}_{kind}_{at}.npy"); r = r / np.maximum(1 - f, .4)[..., None]; r = np.nan_to_num(r, nan=0, posinf=0, neginf=0); d = np.maximum(dn(reflect(r, ok)), 0); d = dilate(d, ok, 12); d[y:y + p, x:x + p] = .25 * np.median(d[ok], 0); q = d[ok].max(1); nm = f"lm_{kind}_{at}.exr"; save_exr(OUT / nm, d); files.append(nm)
+            I["files"][kind] = nm; I[f"{kind}_max"] = round(float(q.max()), 4); I[f"{kind}_p99"] = round(float(np.percentile(q, 99)), 4); I[f"{kind}_median"] = round(float(np.median(q)), 4); log(nm, "max", q.max(), "p99", np.percentile(q, 99), "overlap", I["overlapping_texels"])
+    from collections import Counter
+    json.dump(dict(quality=A.quality, units="irradiance / pi, linear Rec.709; diffuse radiance = albedo * value", scale=dict(lamps=1.0, sky=1.0), uv_channel=1, samples=SPP, padding_texels=PAD, relative_texel=REL, objects=info["objects"], atlases=info["atlases"], bake_seconds=json.load(open(WORK / f"times_{A.quality}.json"))), open(OUT / "atlases.json", "w"), indent=1)
+    json.dump(dict(quality=A.quality, files=files + ["atlases.json"], bytes={f: (OUT / f).stat().st_size for f in files}, time=time.strftime("%Y-%m-%d %H:%M:%S")), open(OUT / "ready.json", "w"), indent=1); log("ready", Counter(info["objects"].values()))
+
+
+def check():
+    """Independent of the bake: read house_lm.glb back and rasterise TEXCOORD_1 per atlas."""
+    bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=str(OUT / "house_lm.glb")); J = json.load(open(OUT / "atlases.json")); tot = {}
+    ms = {o.name: o for o in bpy.data.objects if o.type == "MESH"}; assert set(ms) == set(J["objects"]), set(ms) ^ set(J["objects"])
+    for at, I in J["atlases"].items():
+        r = I["resolution"]; c = np.zeros((r, r), "u2"); lo, hi = 9, -9
+        for n, o in ms.items():
+            if J["objects"][n] != at: continue
+            a = arrays(o); uv = uv_of(o, o.data.uv_layers[1].name); c += coverage(r, uv, a["s"], a["t"]); lo, hi = min(lo, uv.min()), max(hi, uv.max())
+        log(f"check {at}: covered {int((c > 0).sum())} overlapping {int((c > 1).sum())} uv range {lo:.5f}..{hi:.5f}")
+
+
+# ------------------------------------------------------------------ preview: lightmapped copy against a direct render
+SKY, LAMP = 3.0, 1.0                                                        # sky radiance and lamp factor of the comparison
+MORE = {"stair": ((50, 4.5, 5.6), (40.5, 20, 6.5), 18, 1.2), "bedroom_w": ((15.5, 21.5, 19.6), (4, 8, 16.2), 17, 1.5), "dining": ((78.5, 22, 5.4), (85, 9, 2.2), 18, 1.3), "lobby": ((54, 3, -8.5), (44, 20, -10), 17, 1.5), "porch_up": ((56, -13, 3.8), (72, 0, 10), 18, .3), "bath": ((7, 34, 19.5), (2, 26, 15.5), 17, 1.5), "sofa_floor": ((58, 6.5, 4.5), (50, 11, .3), 24, 1.2), "wall_close": ((8, -9, 3.5), (20, -3.5, 4), 22, .3)}
+DEFAULT = ("great_hall", "great_hall_up", "kitchen", "bedroom", "bedroom_w", "stair", "balcony", "theater", "exterior_south", "exterior_north")
+
+
+def shots():
+    sys.path.insert(0, str(ROOT / "blender")); import stills; S = {**stills.SHOTS, **MORE}; return [(n, *S[n]) for n in (A.shots.split(",") if A.shots else DEFAULT)], stills.aim
+
+
+def setup(spp, denoise):
+    s = bpy.context.scene; gpu(); s.cycles.samples = spp; s.cycles.use_denoising = denoise
+    if denoise: s.cycles.denoiser = "OPENIMAGEDENOISE"
+    r = s.render; r.resolution_x, r.resolution_y, r.resolution_percentage = A.size, A.size * 9 // 16, 100
+    if not s.camera: cd = bpy.data.cameras.new("cam"); cd.clip_start = .05; cd.clip_end = 4000; s.camera = bpy.data.objects.new("cam", cd); s.collection.objects.link(s.camera)
+    s.view_settings.view_transform = "AgX"; s.view_settings.look = "None"; return s
+
+
+def shoot(s, tag, exr):
+    S, aim = shots(); d = WORK / "shots"; d.mkdir(exist_ok=True); f = s.render.image_settings; f.file_format = "OPEN_EXR" if exr else "PNG"; f.color_mode = "RGB"; f.color_depth = "32" if exr else "8"
+    for n, e, t, l, x in S:
+        if "direct" in tag and (d / f"{n}_{tag}.{'exr' if exr else 'png'}").exists(): continue        # reference already rendered: delete the folder to redo
+        aim(s.camera, e, t, l); s.view_settings.exposure = x - 1.0; s.render.filepath = str(d / f"{n}_{tag}.{'exr' if exr else 'png'}"); bpy.ops.render.render(write_still=True); log("shot", n, tag)
+
+
+def preview():
+    bpy.ops.wm.open_mainfile(filepath=SRC); blend = str(WORK / f"bake_{A.quality}.blend")
+    # direct render of the original scene (own materials, gloss and all): sun off, uniform sky, flat ground, doors open
+    open_doors(); col = bpy.data.collections; [setattr(o, "hide_render", True) for o in col["site"].objects if o.name != "porch"]; bpy.data.objects["sun"].hide_render = True; lamps_on(LAMP); world(SKY)
+    with bpy.data.libraries.load(blend) as (a, b): b.objects = ["BAKE_ground"]
+    bpy.context.scene.collection.objects.link(b.objects[0]); shoot(setup(400, True), "direct", False)
+    # the same light on white surfaces, for numbers
+    bpy.ops.wm.open_mainfile(filepath=blend); whiten({m for at in ATLAS for m in bpy.data.objects["BAKE_" + at].data.materials}); lamps_on(LAMP); world(SKY); shoot(setup(400, False), "light_direct", True)
+    # lightmapped copy in an empty scene
+    bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=str(OUT / "house_lm.glb")); J = json.load(open(OUT / "atlases.json")); T = {}; W = []
+    for at, I in J["atlases"].items(): T[at] = [bpy.data.images.load(str(OUT / I["files"][k])) for k in ("lamps", "sky")]; [setattr(i.colorspace_settings, "name", "Non-Color") for i in T[at]]
+    done = {}
+    for o in [o for o in bpy.data.objects if o.type == "MESH"]:
+        at = J["objects"][o.name]; uvn = o.data.uv_layers[1].name
+        for sl in o.material_slots:
+            k = (sl.material.name, at, uvn)
+            if k not in done:
+                m = sl.material.copy(); done[k] = m; t = m.node_tree; b = next(n for n in t.nodes if n.type == "BSDF_PRINCIPLED"); out = next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL")
+                if at is None: g = t.nodes.new("ShaderNodeBsdfTransparent"); g.inputs[0].default_value = (.93, .96, .95, 1); t.links.new(g.outputs[0], out.inputs[0]); sl.material = m; continue
+                uv = t.nodes.new("ShaderNodeUVMap"); uv.uv_map = uvn; em = []
+                for img, f in zip(T[at], (LAMP, SKY)): i = t.nodes.new("ShaderNodeTexImage"); i.image = img; t.links.new(uv.outputs[0], i.inputs[0]); v = t.nodes.new("ShaderNodeVectorMath"); v.operation = "SCALE"; v.inputs[3].default_value = f; t.links.new(i.outputs[0], v.inputs[0]); em.append(v.outputs[0])
+                ad = t.nodes.new("ShaderNodeVectorMath"); ad.operation = "ADD"; t.links.new(em[0], ad.inputs[0]); t.links.new(em[1], ad.inputs[1]); mu = t.nodes.new("ShaderNodeVectorMath"); mu.operation = "MULTIPLY"; t.links.new(ad.outputs[0], mu.inputs[0]); c = b.inputs["Base Color"]
+                if c.links: t.links.new(c.links[0].from_socket, mu.inputs[1])
+                else: mu.inputs[1].default_value = tuple(c.default_value)[:3]
+                e = t.nodes.new("ShaderNodeEmission"); t.links.new(mu.outputs[0], e.inputs[0]); fin = e.outputs[0]
+                if b.inputs["Emission Strength"].default_value > 0: e2 = t.nodes.new("ShaderNodeEmission"); e2.inputs[0].default_value = b.inputs["Emission Color"].default_value; e2.inputs[1].default_value = b.inputs["Emission Strength"].default_value * (0 if "screen" in m.name else 1); s2 = t.nodes.new("ShaderNodeAddShader"); t.links.new(fin, s2.inputs[0]); t.links.new(e2.outputs[0], s2.inputs[1]); fin = s2.outputs[0]
+                t.links.new(fin, out.inputs[0]); W.append((m, mu, c.links[0].from_socket if c.links else None, fin, e.outputs[0], out))
+            sl.material = done[k]
+    with bpy.data.libraries.load(blend) as (a, b): b.objects = ["BAKE_ground", "BAKE_porch"]
+    for o in b.objects: o.data.materials.clear(); o.data.materials.append(simple("flat", lambda t: t.nodes.new("ShaderNodeEmission").outputs[0])); n = o.data.materials[0].node_tree.nodes; next(q for q in n if q.type == "EMISSION").inputs[0].default_value = (.2 * SKY * .9,) * 3 + (1,); bpy.context.scene.collection.objects.link(o)
+    world(SKY); s = setup(32, False); s.cycles.max_bounces = 0; s.cycles.transparent_max_bounces = 24; shoot(s, "lightmap", False)
+    for m, mu, sock, fin, e, out in W:
+        for l in list(mu.inputs[1].links): m.node_tree.links.remove(l)
+        mu.inputs[1].default_value = (1, 1, 1); m.node_tree.links.new(e, out.inputs[0])
+    shoot(s, "light_lightmap", True); compare()
+
+
+def compare():
+    """Side-by-side PNGs (left direct, right lightmap) and relative error of the light alone."""
+    import OpenImageIO as oi
+    from PIL import Image
+    d = WORK / "shots"; pv = OUT / "preview"; pv.mkdir(exist_ok=True); rep = {}
+    for n, *_ in shots()[0]:
+        a, b = (Image.open(d / f"{n}_{k}.png").convert("RGB") for k in ("direct", "lightmap")); w = Image.new("RGB", (a.width * 2 + 8, a.height), "white"); w.paste(a, (0, 0)); w.paste(b, (a.width + 8, 0)); w.save(pv / f"{n}.jpg", quality=92)
+        x, y = (oi.ImageBuf(str(d / f"{n}_{k}.exr")).get_pixels(oi.FLOAT)[..., :3] for k in ("light_direct", "light_lightmap")); k = 6; h, ww = x.shape[0] // k * k, x.shape[1] // k * k; q = lambda z: z[:h, :ww].reshape(h // k, k, ww // k, k, 3).mean((1, 3)).mean(-1); x, y = q(x), q(y); ok = (x > .02) & (x < SKY * .98); r = (y[ok] / x[ok]); rep[n] = dict(mean_ratio=round(float(y[ok].mean() / x[ok].mean()), 3), median_ratio=round(float(np.median(r)), 3), p05=round(float(np.percentile(r, 5)), 3), p95=round(float(np.percentile(r, 95)), 3)); log("compare", n, rep[n])
+        z = np.log2(np.where(ok, y / np.maximum(x, 1e-6), 1)).clip(-1, 1); im = np.stack([1 - np.maximum(-z, 0), 1 - np.abs(z), 1 - np.maximum(z, 0)], -1); Image.fromarray((im * 255).astype("u1")).resize((a.width, a.height), 0).save(d / f"{n}_err.png")
+    json.dump(dict(sky=SKY, lamps=LAMP, quality=A.quality, note="light on white surfaces, lightmap / direct path tracing, 6 px blocks", shots=rep), open(pv / f"compare_{A.quality}.json", "w"), indent=1)
+
+
+for st in A.stage.split(","): log("==", st); {"prep": prep, "bake": do_bake, "post": post, "check": check, "preview": preview, "compare": compare}[st]()

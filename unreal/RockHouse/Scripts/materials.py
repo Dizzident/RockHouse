@@ -1,0 +1,189 @@
+"""Master materials. Light indoors and on stone = colour x (lamp bake x lamps + sky bake x sky colour) + live sun."""
+import unreal as U
+from rh import *
+
+COMMON = """
+#define LUM(c) dot(c, float3(.3, .59, .11))
+"""
+NOISE = "float2 q = {p}; float nz = Texture2DSample(Noise, NoiseSampler, q).r;"
+
+
+def keep(*names):
+    """Skip building when the function's source is unchanged since the saved assets were made."""
+    import hashlib, inspect
+    def wrap(fn):
+        def run(*a):
+            h = hashlib.md5((inspect.getsource(fn) + COMMON + NOISE + SEASON + WIND + SNOWTOP + repr([x.get_name() if hasattr(x, "get_name") else str(x) for x in a])).encode()).hexdigest(); paths = [f"{W}/{n}" for n in names]
+            if all(EAL.does_asset_exist(q) and EAL.get_metadata_tag(EAL.load_asset(q), "rh") == h for q in paths): m = [EAL.load_asset(q) for q in paths]; return m[0] if len(m) == 1 else dict(zip(names, m))
+            r = fn(*a)
+            for q in paths: x = EAL.load_asset(q); EAL.set_metadata_tag(x, "rh", h); EAL.save_loaded_asset(x)
+            U.log(f"RH built {names}"); return r
+        return run
+    return wrap
+
+
+def white(): return EAL.load_asset("/Engine/EngineResources/WhiteSquareTexture")
+def white_mask(): return texture(OUT + "/textures/white.png", kind="mask")
+def black(): return EAL.load_asset("/Engine/EngineResources/Black")
+def flat(): return EAL.load_asset("/Engine/EngineMaterials/DefaultNormal")
+
+
+@keep("M_House")
+def house(noise):
+    g = Mat("M_House"); wn, wp, cv = g.node("VertexNormalWS"), g.node("WorldPosition"), g.node("CameraVectorWS")
+    lm = g.node("TextureSampleParameter2D", parameter_name="LampBake", texture=black_hdr(), sampler_type=U.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR); sk = g.node("TextureSampleParameter2D", parameter_name="SkyBake", texture=black_hdr(), sampler_type=U.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+    for t in (lm, sk): MEL.connect_material_expressions(g.uv(1), "", t, "UVs")
+    c = g.custom(COMMON + """
+float2 u = UV * UVScale.xy; float3 A = Texture2DSample(Tex, TexSampler, u).rgb * Tint; float3 N; N.xy = (Texture2DSample(Nrm, NrmSampler, u).rg * 2 - 1) * Bump; N.z = sqrt(saturate(1 - dot(N.xy, N.xy)));
+float open = smoothstep(.36, .62, LUM(Sk)); float nz = Texture2DSample(Noise, NoiseSampler, WP.xy / 700).r, nf = Texture2DSample(Noise, NoiseSampler, WP.xy / 90 + WP.z / 130).r;
+float R = saturate(Rough * Texture2DSample(Rgh, RghSampler, u).r), M = Metal; R = max(R, .5 * open * Stone * (1 - M));
+float wet = Wet * open * Stone; A *= lerp(1, .55, wet * .9); R = lerp(R, .16 + .25 * nf, wet * .85); N = lerp(N, float3(0, 0, 1), wet * .5 * saturate(WN.z));
+float snow = saturate((WN.z - .38 + (nz - .5) * .35) * 4) * open * smoothstep(0, .6, Snow * 1.5 - nz * .5); snow = max(snow, saturate((WN.z + .12) * 2) * (nf > .62) * .35 * open * Snow);
+A = lerp(A, float3(.80, .84, .90), snow); R = lerp(R, .8, snow); M *= 1 - snow; N = lerp(N, float3(0, 0, 1), snow);
+float3 L = Lm * LampScale * LampC + Sk * SkyC; float3 F0 = lerp(.04, A, M); float nv = saturate(dot(WN, CV));
+float4 r = R * float4(-1, -.0275, -.572, .022) + float4(1, .0425, 1.04, -.04); float a4 = min(r.x * r.x, exp2(-9.28 * nv)) * r.x + r.y; float2 AB = float2(-1.04, 1.04) * a4 + r.zw;
+Em = Baked * (A * (1 - M) * L + (F0 * AB.x + AB.y) * L * lerp(1.0, .8, R)) + Glow * lerp(1, Lamps, GlowLamps) * lerp(1, A, GlowTex);
+Ro = R; Me = M; No = N; AO = 1 - Baked; return A;
+""", F3, dict(Em=F3, Ro=F1, Me=F1, No=F3, AO=F1), Tex=g.texobj("Tex", white()), UV=g.uv(0), Tint=g.vector("Tint", (1, 1, 1)), Nrm=g.texobj("Nrm", flat(), "NORMAL"), Rgh=g.texobj("Rgh", white_mask(), "MASKS"), UVScale=g.vector("UVScale", (1, 1, 0)), Bump=g.scalar("Bump", 1), Rough=g.scalar("Rough", .5), Metal=g.scalar("Metal", 0), Stone=g.scalar("Outdoor", 1), Noise=g.texobj("Noise", noise, "MASKS"),
+        WN=wn, WP=wp, CV=cv, Lm=(lm, "RGB"), Sk=(sk, "RGB"), LampScale=g.scalar("LampScale", 1), LampC=(g.p("LampColor"), ""), SkyC=(g.p("SkyColor"), ""), Wet=g.p("Wet"), Snow=g.p("Snow"), Lamps=g.p("Lamps"), Baked=g.p("Baked"), Glow=g.vector("Glow", (0, 0, 0)), GlowLamps=g.scalar("GlowLamps", 1), GlowTex=g.scalar("GlowTex", 0))
+    g.out(BASE_COLOR=(c, "return"), EMISSIVE_COLOR=(c, "Em"), ROUGHNESS=(c, "Ro"), METALLIC=(c, "Me"), NORMAL=(c, "No"), AMBIENT_OCCLUSION=(c, "AO")); return g.done()
+
+
+def black_hdr(): return texture(OUT + "/lightmaps/lm_lamps_exterior.exr", "Bake", "hdr", False)
+
+
+WIND = """
+float g = VC.g * Sway; float3 o = float3(0, 0, 0); float t = Phase; float k = dot(WP.xy, float2(.0011, .0017)) + PR * 6.28;
+float gust = .55 + .45 * sin(t * .31 + k * .6); o.xy = float2(.83, .55) * (sin(t * .9 + k) * .7 + .45) * gust * g * 34 * Wind; o.z = -abs(o.x) * .12;
+o += float3(sin(t * 5.1 + WP.y * .05 + VC.r * 40), cos(t * 4.3 + WP.x * .05 + VC.r * 60), sin(t * 4.7 + WP.x * .06)) * g * 2.2 * Flutter * Wind;
+return o;
+"""
+
+
+def wind(g, flutter): return g.custom(WIND, F3, VC=(g.node("VertexColor"), ""), WP=g.node("WorldPosition"), PR=g.node("PerInstanceRandom"), Phase=g.p("WindPhase"), Wind=g.p("Wind"), Sway=g.scalar("Sway", 1), Flutter=g.scalar("Flutter", flutter))
+
+
+SEASON = """
+float r = VC.r, pr = frac(PR * 7.31), l = LUM(T.rgb) / max(LUM(Mean), .001); float3 a0 = pr < ShareA ? A0 : B0, a1 = pr < ShareA ? A1 : B1, a2 = pr < ShareA ? A2 : B2; float3 fall = (r < .5 ? lerp(a0, a1, r * 2) : lerp(a1, a2, r * 2 - 1)) * l;
+float turn = saturate(Autumn * 1.35 - frac(PR * 3.7) * .35) * Turns; fall = lerp(LUM(fall), fall, .84) * .92; float3 C = T.rgb * Hue * lerp(1, SpringTint, Spring); C = lerp(C, fall, turn); C = lerp(C, C * WinterTint, Snow);
+"""
+
+
+@keep("M_Foliage")
+def foliage():
+    g = Mat("M_Foliage", blend_mode=U.BlendMode.BLEND_MASKED, shading_model=U.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE, two_sided=True, opacity_mask_clip_value=.33, use_alpha_to_coverage=True)
+    t = g.node("TextureSampleParameter2D", parameter_name="Tex", texture=white()); MEL.connect_material_expressions(g.uv(0), "", t, "UVs")
+    n = g.node("TextureSampleParameter2D", parameter_name="NormalTex", texture=flat(), sampler_type=U.MaterialSamplerType.SAMPLERTYPE_NORMAL); MEL.connect_material_expressions(g.uv(0), "", n, "UVs")
+    c = g.custom(COMMON + SEASON + """
+float snow = saturate((WN.z + .25) * 1.4) * saturate(TreeSnow * 1.35 - VC.r * .45) * Holds; C = lerp(C, float3(.80, .85, .92), snow);
+float ao = lerp(.42, 1, VC.b); C *= lerp(1, .8, Wet); Al = T.a * (r < LeafDrop * Drops * 1.12 - Keep ? 0 : 1); Sub = C * float3(1.15, 1.1, .6) * ao * (1 - snow * .6) * Through; Ao = ao; Ro = lerp(.62, .32, Wet * .7); return C;
+""", F3, dict(Al=F1, Sub=F3, Ao=F1, Ro=F1), T=(t, "RGBA"), VC=(g.node("VertexColor"), ""), PR=g.node("PerInstanceRandom"), WN=g.node("VertexNormalWS"), Mean=g.vector("Mean", (.07, .12, .03)), Hue=g.vector("Hue", (1, 1, 1)), ShareA=g.scalar("ShareA", .5), Turns=g.scalar("Turns", 0), Drops=g.scalar("Drops", 0), Keep=g.scalar("Keep", 0), Holds=g.scalar("HoldsSnow", .7), Through=g.scalar("Through", .8),
+        A0=g.vector("A0", (1, 1, 1)), A1=g.vector("A1", (1, 1, 1)), A2=g.vector("A2", (1, 1, 1)), B0=g.vector("B0", (1, 1, 1)), B1=g.vector("B1", (1, 1, 1)), B2=g.vector("B2", (1, 1, 1)), SpringTint=g.vector("SpringTint", (1, 1, 1)), WinterTint=g.vector("WinterTint", (1, 1, 1)),
+        Autumn=g.p("Autumn"), Spring=g.p("Spring"), LeafDrop=g.p("LeafDrop"), Snow=g.p("Snow"), TreeSnow=g.p("TreeSnow"), Wet=g.p("Wet"))
+    g.out(BASE_COLOR=(c, "return"), OPACITY_MASK=(c, "Al"), SUBSURFACE_COLOR=(c, "Sub"), AMBIENT_OCCLUSION=(c, "Ao"), ROUGHNESS=(c, "Ro"), NORMAL=(n, "RGB"), SPECULAR=g.scalar("Spec", .25), WORLD_POSITION_OFFSET=wind(g, 1)); return g.done("INSTANCED_STATIC_MESHES")
+
+
+@keep("M_Bark")
+def bark():
+    g = Mat("M_Bark"); t = g.node("TextureSampleParameter2D", parameter_name="Tex", texture=white()); n = g.node("TextureSampleParameter2D", parameter_name="NormalTex", texture=flat(), sampler_type=U.MaterialSamplerType.SAMPLERTYPE_NORMAL); r = g.node("TextureSampleParameter2D", parameter_name="RoughTex", texture=white_mask(), sampler_type=U.MaterialSamplerType.SAMPLERTYPE_MASKS)
+    c = g.custom("""float snow = saturate((WN.z - .25) * 2.2) * TreeSnow; snow = max(snow, saturate(dot(WN.xy, float2(-.8, .5)) - .55) * .8 * TreeSnow); float3 C = lerp(T * lerp(1, .6, Wet), float3(.8, .85, .92), snow); Ro = lerp(Rt * lerp(1, .6, Wet), .8, snow); Ao = lerp(.5, 1, VC.b); return C;""", F3, dict(Ro=F1, Ao=F1), T=(t, "RGB"), Rt=(r, "R"), WN=g.node("VertexNormalWS"), VC=(g.node("VertexColor"), ""), TreeSnow=g.p("TreeSnow"), Wet=g.p("Wet"))
+    g.out(BASE_COLOR=(c, "return"), ROUGHNESS=(c, "Ro"), AMBIENT_OCCLUSION=(c, "Ao"), NORMAL=(n, "RGB"), WORLD_POSITION_OFFSET=wind(g, 0)); return g.done("INSTANCED_STATIC_MESHES")
+
+
+@keep("M_Impostor")
+def impostor():
+    """Two crossed pictures of a whole tree. Atlas rows: broadleaf summer, autumn, bare, snow; evergreen summer, snow."""
+    g = Mat("M_Impostor", blend_mode=U.BlendMode.BLEND_MASKED, two_sided=True, opacity_mask_clip_value=.33); pr = g.node("PerInstanceRandom")
+    u = g.custom("""float r; if (Rows > 3) { r = Autumn * 1.35 - frac(PR * 3.7) * .35 > .5 ? 1 : 0; if (Drop > .35 + PR * .5) r = TreeSnow > .3 + PR * .4 ? 3 : 2; } else r = TreeSnow > .25 + PR * .4 ? 1 : 0; return UV + float2(0, r / Rows);""", F2, UV=g.uv(0), Rows=g.scalar("Rows", 4), PR=pr, Autumn=g.p("Autumn"), Drop=g.p("LeafDrop"), TreeSnow=g.p("TreeSnow"))
+    t = g.node("TextureSampleParameter2D", parameter_name="Tex", texture=white()); MEL.connect_material_expressions(u, "", t, "UVs")
+    c = g.custom("Al = T.a; return T.rgb * lerp(.85, 1.15, frac(PR * 9.1)) * lerp(1, .8, Wet) * lerp(1, float3(1.6, 1.5, 1.2), Spring * (Rows > 3));", F3, dict(Al=F1), T=(t, "RGBA"), PR=pr, Wet=g.p("Wet"), Spring=g.p("Spring"), Rows=g.scalar("Rows", 4))
+    n = g.custom("return normalize(lerp(WN * (F > 0 ? 1 : -1), float3(0, 0, 1), .55));", F3, WN=g.node("VertexNormalWS"), F=g.node("TwoSidedSign")); g.m.set_editor_property("tangent_space_normal", False)
+    g.out(BASE_COLOR=(c, "return"), OPACITY_MASK=(c, "Al"), NORMAL=n, ROUGHNESS=g.scalar("Rough", .85), SPECULAR=g.scalar("Spec", .15)); return g.done("INSTANCED_STATIC_MESHES")
+
+
+SNOWTOP = """
+float nz = Texture2DSample(Noise, NoiseSampler, WP.xy / 900).r, nf = Texture2DSample(Noise, NoiseSampler, WP.xy / 130).r; float puddle = Wet * smoothstep(.56, .68, nz) * Puddles * saturate(WN.z * 8 - 7);
+C *= lerp(1, .62, Wet); R = lerp(R, .45, Wet * .6); R = lerp(R, .05, puddle); C *= 1 - .35 * puddle; N = lerp(N, float3(0, 0, 1), puddle);
+float s = smoothstep(0, .5, Snow * 1.6 - nz * .75 - Melt) * saturate((WN.z - .45) * 4); C = lerp(C, float3(.80, .84, .90) * (.95 + .08 * nf), s); R = lerp(R, .72, s); N = lerp(N, normalize(float3((nf - .5) * .25, (nz - .5) * .25, 1)), s);
+"""
+
+
+@keep("M_Surface")
+def ground(noise):
+    """One textured surface with snow, wet and puddles: driveway, path, walls, boulders, apron."""
+    g = Mat("M_Surface"); t = g.node("TextureSampleParameter2D", parameter_name="Tex", texture=white()); n = g.node("TextureSampleParameter2D", parameter_name="NormalTex", texture=flat(), sampler_type=U.MaterialSamplerType.SAMPLERTYPE_NORMAL); r = g.node("TextureSampleParameter2D", parameter_name="RoughTex", texture=white_mask(), sampler_type=U.MaterialSamplerType.SAMPLERTYPE_MASKS); u = g.custom("return UV * Tile;", F2, UV=g.uv(0), Tile=g.scalar("Tile", 1))
+    for x in (t, n, r): MEL.connect_material_expressions(u, "", x, "UVs")
+    c = g.custom("float3 C = T * Tint; float3 N = Nt; float R = Rt;" + SNOWTOP + "Ro = R; No = N; return C;", F3, dict(Ro=F1, No=F3), T=(t, "RGB"), Nt=(n, "RGB"), Rt=(r, "R"), Tint=g.vector("Tint", (1, 1, 1)), WN=g.node("VertexNormalWS"), WP=g.node("WorldPosition"), Noise=g.texobj("Noise", noise, "MASKS"), Puddles=g.scalar("Puddles", .5), Melt=g.scalar("Melt", 0), Wet=g.p("Wet"), Snow=g.p("Snow"))
+    g.out(BASE_COLOR=(c, "return"), ROUGHNESS=(c, "Ro"), NORMAL=(c, "No")); return g.done("INSTANCED_STATIC_MESHES")
+
+
+@keep("M_Terrain")
+def terrain(noise, tx):
+    """Grass, forest floor, rock and gravel by vertex colour. tx: {kind: (albedo, normal, rough, metres)}"""
+    g = Mat("M_Terrain"); wp = g.node("WorldPosition"); inp = {}; code = "float3 C = 0, N = 0; float R = 0; float4 w = float4(VC.r, VC.g, VC.b, saturate(1 - VC.r - VC.g - VC.b)); float br = Texture2DSample(Noise, NoiseSampler, WP.xy / 2300).r; float bs = Texture2DSample(Noise, NoiseSampler, WP.xy / 260).r; w = pow(max(w, 0) + .0001, 1) * (1 + (float4(bs, br, 1 - bs, 1 - br) - .5) * 1.2); w = max(w - max(max(w.x, w.y), max(w.z, w.w)) * .35, 0); w /= dot(w, 1);\n"
+    for i, (k, ch) in enumerate((("rock", "x"), ("forest", "y"), ("gravel", "z"), ("grass", "w"))):
+        a, n, r, m = tx[k]; inp[f"A{i}"] = g.texobj(f"A{i}", a); inp[f"N{i}"] = g.texobj(f"N{i}", n, "NORMAL"); inp[f"Q{i}"] = g.texobj(f"Q{i}", r, "MASKS")
+        code += f"{{ float2 u = WP.xy / {m * 100:.1f}; float2 u2 = u * .23 + br * .07; float3 c = lerp(Texture2DSample(A{i}, A{i}Sampler, u).rgb, Texture2DSample(A{i}, A{i}Sampler, u2).rgb, .42); C += c * w.{ch}; float3 n; n.xy = Texture2DSample(N{i}, N{i}Sampler, u).xy * 2 - 1; n.z = sqrt(saturate(1 - dot(n.xy, n.xy))); N += n * w.{ch}; R += Texture2DSample(Q{i}, Q{i}Sampler, u).r * w.{ch}; }}\n"
+    code += "C *= lerp(.82, 1.18, br); float3 dry = LUM(C) * float3(1.55, 1.18, .55); C = lerp(C, dry, w.w * (Autumn * .55 + Snow * .6)); C = lerp(C, C * float3(.85, 1.12, .7), w.w * Spring * .5); C = lerp(C, float3(.36, .13, .03) * (.4 + bs), w.y * Autumn * smoothstep(.45, .62, bs) * .75); N = normalize(N);\n" + SNOWTOP + "Ro = R; No = N; return C;"
+    c = g.custom(COMMON + code, F3, dict(Ro=F1, No=F3), VC=(g.node("VertexColor"), ""), WP=wp, WN=g.node("VertexNormalWS"), Noise=g.texobj("Noise", noise, "MASKS"), Puddles=g.scalar("Puddles", .35), Melt=g.scalar("Melt", 0), Wet=g.p("Wet"), Snow=g.p("Snow"), Autumn=g.p("Autumn"), Spring=g.p("Spring"), **inp)
+    g.out(BASE_COLOR=(c, "return"), ROUGHNESS=(c, "Ro"), NORMAL=(c, "No"), SPECULAR=g.scalar("Spec", .3)); g.m.set_editor_property("tangent_space_normal", True); return g.done()
+
+
+@keep("M_Lake")
+def lake(noise):
+    g = Mat("M_Lake"); c = g.custom("""
+float2 u = WP.xy; float t = Phase; float3 n = 0; float s = .35 + Wind; float d = length(CP - WP) / 100; float fade = 1 / (1 + d * .012);
+float amp = .06 + .94 * exp(-d / 55);
+for (int i = 0; i < 4; ++i) { float f = 1.0 / (2600.0 / pow(2.1, i)); float2 dir = float2(cos(i * 1.9 + .4), sin(i * 1.9 + .4)); float2 p = u * f + dir * t * (.018 + .012 * i); float e = .006; float a = Texture2DSample(Noise, NoiseSampler, p).r; n.xy += float2(a - Texture2DSample(Noise, NoiseSampler, p + float2(e, 0)).r, a - Texture2DSample(Noise, NoiseSampler, p + float2(0, e)).r) * (6 - i) * (i == 0 ? 1 : amp); }
+float3 N = normalize(float3(n.xy * s * 2.0 * amp, 1)); float ring = 0;
+if (Rain > .01 && d < 60) { float2 c = u / 55; float2 id = floor(c), q = frac(c) - .5; float h = frac(sin(dot(id, float2(12.9, 78.2))) * 43758.5), ph = frac(t * .9 + h); float r = length(q); ring = sin((r - ph * .5) * 60) * exp(-pow((r - ph * .5) * 18, 2)) * (1 - ph) * Rain; N = normalize(N + float3(q / max(r, .01) * ring * .6, 0)); }
+float nz = Texture2DSample(Noise, NoiseSampler, u / 3000).r, nf = Texture2DSample(Noise, NoiseSampler, u / 240).r; float ice = smoothstep(.15, .6, Ice); float cover = ice * saturate(.45 + nz * 1.1);
+float3 C = lerp(float3(.010, .020, .021), lerp(float3(.20, .27, .30), float3(.80, .84, .90), cover), ice); Ro = lerp(lerp(.06, .30, saturate(Wind * .4 + d * .004)), lerp(.12, .75, cover), ice); No = normalize(lerp(N, float3((nf - .5) * .2, (nz - .5) * .2, 1), ice)); return C;
+""", F3, dict(Ro=F1, No=F3), WP=g.node("WorldPosition"), CP=g.node("CameraPositionWS"), Noise=g.texobj("Noise", noise, "MASKS"), Phase=g.p("RainPhase"), Wind=g.p("Wind"), Rain=g.p("Rain"), Ice=g.p("Ice"))
+    g.out(BASE_COLOR=(c, "return"), ROUGHNESS=(c, "Ro"), NORMAL=(c, "No")); return g.done()
+
+
+@keep("M_Sky")
+def sky(noise):
+    g = Mat("M_Sky", shading_model=U.MaterialShadingModel.MSM_UNLIT, two_sided=True, is_sky=True); at = g.node("SkyAtmosphereViewLuminance"); sd = g.node("SkyAtmosphereLightDiskLuminance")
+    c = g.custom(COMMON + """
+float3 D = normalize(WP - CP); float up = saturate(D.z); float3 C = At * 1.0 + Disk * (1 - smoothstep(.2, .8, Cloud));
+float night = 1 - Day; float3 c = floor(D * 190); float3 f = frac(D * 190) - .5; float h = frac(sin(dot(c, float3(12.9898, 78.233, 37.719))) * 43758.5453); C += (h > .9965) * saturate(1 - length(f) * 3.2) * (.25 + h * 1.2 - 1) * 3.0 * night * saturate(D.z * 5) * (1 - Cloud);
+float m = dot(D, normalize(ToMoon)); C += night * (1 - Cloud) * (smoothstep(.99988, .99992, m) * float3(1.1, 1.08, 1.0) + pow(saturate(m), 900) * .10 * float3(.6, .7, 1)); C += night * float3(.0035, .006, .014);
+float2 p = D.xy / (D.z + .12) * .33; float2 dr = float2(.0016, .0009) * Phase; float a = Texture2DSample(Noise, NoiseSampler, p * .55 + dr).r * .60 + Texture2DSample(Noise, NoiseSampler, p * 1.7 + dr * 1.7).r * .28 + Texture2DSample(Noise, NoiseSampler, p * 5.1 + dr * 2.6).r * .12;
+float a2 = Texture2DSample(Noise, NoiseSampler, p * .55 + dr + ToSun.xy * .03).r * .65 + Texture2DSample(Noise, NoiseSampler, p * 1.7 + dr * 1.7 + ToSun.xy * .03).r * .35;
+float th = lerp(.74, -.35, Cloud); float dens = smoothstep(th, th + lerp(.22, .34, Cloud), a) * smoothstep(-.02, .10, D.z); float over = smoothstep(.6, .95, Cloud);
+float lit = saturate(.62 + (a - a2) * 3.2); float toward = pow(saturate(dot(D, normalize(ToSun))), 6); float3 cs = SunC / 7.5 * SunUp * (lit * .95 + toward * .7) + SkyC * lerp(.62, .72 - .42 * Storm, over) * lerp(.75, 1.12, a); cs = lerp(cs, SkyC * lerp(.5, 1.0, a) * (1 - .5 * Storm), over);
+float fl = Flash * (.35 + .9 * Texture2DSample(Noise, NoiseSampler, p * .4 + .37).r) * (.35 + Cloud); cs += float3(.62, .72, 1) * fl * lerp(.14, .8, Day); C = lerp(C, cs, dens * lerp(.94, 1, over)); C = lerp(C, SkyC * (.60 + Flash * .3), saturate(1 - D.z * 7) * over * .85);
+return max(C, 0);
+""", F3, At=at, Disk=sd, WP=g.node("WorldPosition"), CP=g.node("CameraPositionWS"), Noise=g.texobj("Noise", noise, "MASKS"), Cloud=g.p("Cloud"), Day=g.p("Day"), Phase=g.p("WindPhase"), ToSun=(g.p("ToSun"), ""), ToMoon=(g.p("ToMoon"), ""), SunC=(g.p("SunColor"), ""), SkyC=(g.p("SkyColor"), ""), SunUp=g.p("SunUp"), Storm=g.p("Storm"), Flash=g.p("Flash"))
+    g.out(EMISSIVE_COLOR=c); return g.done()
+
+
+@keep("M_Glass")
+def glass():
+    g = Mat("M_Glass", blend_mode=U.BlendMode.BLEND_TRANSLUCENT, shading_model=U.MaterialShadingModel.MSM_UNLIT, two_sided=True); c = g.custom("""
+float nv = abs(dot(normalize(WN), CV)); float f = .05 + .95 * pow(1 - nv, 5); float3 R = reflect(-CV, normalize(WN)); float3 sky = lerp(SkyC * .30, SkyC, smoothstep(-.15, .35, R.z)); Al = saturate(f * .9 + .03); float out_ = smoothstep(.2, 1, 1); return sky * f * .9 + float3(.004, .008, .007) * LampC;
+""", F3, dict(Al=F1), WN=g.node("VertexNormalWS"), CV=g.node("CameraVectorWS"), SkyC=(g.p("SkyColor"), ""), LampC=(g.p("LampColor"), ""))
+    g.out(EMISSIVE_COLOR=(c, "return"), OPACITY=(c, "Al")); return g.done()
+
+
+@keep("M_Rain", "M_SnowFall", "M_Bolt")
+def precipitation():
+    r = {}
+    # The mesh holds unit-cube points; wrap them round the viewer, let them fall, and drop anything under the roof.
+    base = """
+float3 B = float3({b}, {b}, {h}); float3 q = LP; float sp = {speed} * (.8 + .4 * S.x); float3 drift = float3(.83, .55, 0) * Wind * {drift}; q -= (Eye - drift * T) / B; q.z -= T * sp / B.z; float3 P = (frac(q) - .5) * B; {wobble}
+float3 wp = Eye + P; float2 ft = float2(wp.x, -wp.y) / 30.48; float z = wp.z / 30.48; bool under = ft.x > -5 && ft.x < 117 && ft.y > -4.6 && ft.y < 40.6 && z < 62; bool porch = ft.x > 34 && ft.x < 78 && ft.y > -17.6 && ft.y <= 0 && z < 62;
+float keep = (S.y < Amt) && !under && !porch;
+"""
+    for n, col, b, h, speed, drift, wob, shape, alpha in (
+            ("M_Rain", "SkyC * .75 + .05", 1500, 1100, 820, 330, "", "float3 ax = normalize(float3(.83, .55, 0) * Wind * 330 - float3(0, 0, 820)); float3 sd = normalize(cross(ax, -P)); P += sd * (UV.x - .5) * .55 + ax * (UV.y - .5) * 26;", "saturate(1 - abs(UV.x - .5) * 2) * .17 * smoothstep(60, 200, D) * (1 - smoothstep(500, 760, D))"),
+            ("M_SnowFall", "SkyC * .95 + .02", 1300, 1000, 105, 190, "P.xy += float2(sin(T * 1.3 + S.x * 60), cos(T * 1.1 + S.x * 90)) * 14;", "float3 f = normalize(P); float3 sd = normalize(cross(float3(0, 0, 1), f)); P += (sd * (UV.x - .5) + cross(f, sd) * (UV.y - .5)) * (.7 + 1.1 * S.x);", "smoothstep(1, .35, length(UV - .5) * 2) * .92 * smoothstep(50, 160, D) * (1 - smoothstep(480, 650, D))")):
+        g = Mat(n, blend_mode=U.BlendMode.BLEND_TRANSLUCENT, shading_model=U.MaterialShadingModel.MSM_UNLIT, two_sided=True); wp = g.node("WorldPosition"); eye = (g.p("Eye"), "")
+        o = g.custom(base.format(b=b, h=h, speed=speed, drift=drift, wobble=wob) + shape + "return keep ? Eye + P - WP : float3(0, 0, -100000);", F3, LP=g.node("LocalPosition"), UV=g.uv(0), S=g.uv(1), Eye=eye, WP=wp, T=g.p("RainPhase"), Wind=g.p("Wind"), Amt=g.p("Rain" if n == "M_Rain" else "SnowFall"))
+        a = g.custom(f"float D = distance(WP, Eye); return {alpha};", F1, UV=g.uv(0), WP=wp, Eye=eye); e = g.custom(f"return {col} + Flash * .8;", F3, SkyC=(g.p("SkyColor"), ""), Flash=g.p("Flash")); g.out(EMISSIVE_COLOR=e, OPACITY=a, WORLD_POSITION_OFFSET=o); r[n] = g.done()
+    g = Mat("M_Bolt", blend_mode=U.BlendMode.BLEND_ADDITIVE, shading_model=U.MaterialShadingModel.MSM_UNLIT, two_sided=True); g.out(EMISSIVE_COLOR=g.custom("float x = abs(UV.x - .5) * 2; return (float3(.75, .82, 1) * exp(-x * x * 5) * 14 + exp(-x * x * 60) * 90) * saturate(Flash * 2);", F3, UV=g.uv(0), Flash=g.p("Flash"))); r["M_Bolt"] = g.done()
+    if not EAL.does_asset_exist(f"{W}/M_Glow"):                         # held by a C++ class, so it can only be made once
+        g = Mat("M_Glow", shading_model=U.MaterialShadingModel.MSM_UNLIT, two_sided=True); g.out(EMISSIVE_COLOR=g.vector("Color", (1.6, .75, .2))); g.done()
+    return r

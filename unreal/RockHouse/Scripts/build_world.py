@@ -1,0 +1,150 @@
+"""Builds every asset and the level from out/lightmaps, out/landscape and out/sounds.
+Run inside the editor (execute_python) or: UnrealEditor-Cmd RockHouse.uproject -run=pythonscript -script=Scripts/build_world.py
+RH_STAGES=comma list limits the work: house,sounds,land,plants,level"""
+import importlib, json, os, sys, random
+import unreal as U
+sys.path.insert(0, os.path.join(U.Paths.convert_relative_path_to_full(U.Paths.project_dir()), "Scripts"))
+import rh, materials; importlib.reload(rh); importlib.reload(materials)
+from rh import *
+
+STAGES = set((os.environ.get("RH_STAGES") or "house,sounds,land,apron,plants,level").split(",")); L, V, LM = OUT + "/landscape", OUT + "/viewer", OUT + "/lightmaps"
+FT = 30.48; loc = lambda x, y, z: U.Vector(x * FT, -y * FT, z * FT); SMS = U.get_editor_subsystem(U.StaticMeshEditorSubsystem); has = os.path.exists
+TILE = {"sandstone": (2.2, 1.2), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "flags": (1.82, 1.22), "counter": (.8, .8), "weave": (.25, .25)}; ROUGH = {"granite": .5, "granite_roof": .55}; PH = OUT + "/textures_photo"; SHINE = dict(flags=.55, counter=.35, oak=.8, oak_door=.8, wood=.75, oak_floor=.62, granite=1, granite_roof=1)
+
+
+def noise_tex():
+    """Tileable fractal noise, made once with numpy outside the editor."""
+    return texture(OUT + "/textures/noise.png", kind="mask")
+
+
+def glb_json(p):
+    import struct
+    with open(p, "rb") as f: h = f.read(20); return json.loads(f.read(struct.unpack("<I", h[12:16])[0]))
+
+
+def srgb_factor(m): return m.get("pbrMetallicRoughness", {}).get("baseColorFactor", [1, 1, 1, 1])[:3]
+
+
+def house():
+    noise = noise_tex(); M = materials.house(noise); glass = materials.glass(); src = LM + "/house_lm.glb"; J = glb_json(src); A = json.load(open(LM + "/atlases.json")); ob = A["objects"]; ms = meshes(src, "House"); mats = {}
+    bake = {a: (texture(f"{LM}/lm_lamps_{a}.exr", "Bake", "hdr", False), texture(f"{LM}/lm_sky_{a}.exr", "Bake", "hdr", False)) for a in A["atlases"]}
+    img = {i: im.get("name", "") for i, im in enumerate(J.get("images", []))}; G = {m["name"]: m for m in J["materials"]}
+    def mat(slot, atlas):
+        if slot.startswith("V_glass"): return glass
+        key = f"{slot}_{atlas}"
+        if key in mats: return mats[key]
+        m = G[slot]; p = m.get("pbrMetallicRoughness", {}); tx = {}; tint = srgb_factor(m); base = None
+        scale = (1, 1)
+        if "baseColorTexture" in p:
+            base = img[J["textures"][p["baseColorTexture"]["index"]]["source"]]; f = f"{OUT}/textures/{base}.jpg"; base = base.split(".")[0]; ph = json.load(open(PH + "/slots.json")); scale = (1, 1)
+            if base in ph:
+                tx.update(Tex=texture(f"{PH}/P_{base}.jpg"), Nrm=texture(f"{PH}/P_{base}_n.png", kind="normal_dx"), Rgh=texture(f"{PH}/P_{base}_r.jpg", kind="mask")); scale = [o / n for o, n in zip(TILE.get(base, (1, 1)), ph[base])]
+            else: tx["Tex"] = texture(f)
+        if atlas in bake: tx["LampBake"], tx["SkyBake"] = bake[atlas]
+        glow = m.get("emissiveFactor", [0, 0, 0]); s = m.get("extensions", {}).get("KHR_materials_emissive_strength", {}).get("emissiveStrength", 1); k = "granite_roof" if "granite_roof" in slot else "granite" if "granite" in slot else base or ""
+        photo = "Nrm" in tx; sc = dict(Rough=SHINE.get(k, 1) if photo else p.get("roughnessFactor", 1), Metal=p.get("metallicFactor", 1), Bump=1 if photo else 0, Outdoor=1, LampScale=A["atlases"][atlas].get("lamp_scale", 1) if atlas in bake else 1, GlowLamps=1)
+        if slot == "V_screen": tx["Tex"] = texture(OUT + "/stills/exterior_south.png"); sc["GlowTex"] = 1; glow = [1.2, 1.2, 1.2]; tint = [1, 1, 1]; s = 1
+        mats[key] = instance(key, M, tx, sc, dict(UVScale=(*scale, 0, 0), Tint=(*tint, 1), Glow=(*[g * s for g in glow], 0))); return mats[key]
+    for n, me in ms.items():
+        a = ob.get(n) or ob.get(n.replace("H_", "H_", 1)); a = a.get("atlas") if isinstance(a, dict) else a
+        for i, s in enumerate(me.get_editor_property("static_materials")): me.set_material(i, mat(str(s.get_editor_property("imported_material_slot_name")), a))
+        finish(me, complex_=not n.startswith(("H_bannister_bal", "H_stair_bal")))
+    U.log(f"RH house {len(ms)} meshes, {len(mats)} materials")
+
+
+def finish(me, complex_=False, shadow_lod=None):
+    b = me.get_editor_property("body_setup")
+    if b: b.set_editor_property("collision_trace_flag", U.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE if complex_ else U.CollisionTraceFlag.CTF_USE_DEFAULT)
+    me.set_editor_property("light_map_coordinate_index", 1); EAL.save_loaded_asset(me)
+
+
+def sounds():
+    for f in sorted(os.listdir(OUT + "/sounds")):
+        n = f[:-4]; k = U.AssetImportTask(); [k.set_editor_property(a, b) for a, b in dict(filename=f"{OUT}/sounds/{f}", destination_path=f"{W}/Sound", destination_name=n, automated=True, replace_existing=True, save=False).items()]; AT.import_asset_tasks([k])
+        w = EAL.load_asset(f"{W}/Sound/{n}"); w.set_editor_property("looping", not n.startswith("thunder")); EAL.save_loaded_asset(w)
+
+
+def info(): return json.load(open(L + "/materials.json"))
+
+
+def tset(d, big=2048):
+    """Textures of one slot: {Tex, NormalTex, RoughTex}."""
+    r = dict(Tex=texture(f"{L}/{d['albedo']}"), NormalTex=texture(f"{L}/{d['normal']}", kind="normal"))
+    if "roughness" in d: r["RoughTex"] = texture(f"{L}/{d['roughness']}", kind="mask")
+    return r
+
+
+def land():
+    noise = noise_tex(); I = info(); G = I["ground"]; four = {k: (*[tset(G[v])[q] for q in ("Tex", "NormalTex", "RoughTex")], G[v]["tile_size_m"]) for k, v in dict(rock="bedrock", forest="forest_floor", gravel="gravel", grass="meadow").items()}
+    T = materials.terrain(noise, four); S = materials.ground(noise); lake = materials.lake(noise)
+    surf = lambda n, g, **k: instance(n, S, tset(G[g]), dict(Tile=G[g]["metre_uv_scale"], **k))
+    by = dict(setts=surf("setts", "setts", Puddles=.6, Melt=.12), stone=surf("stone", "drystone", Puddles=0), flagstone=surf("flagstone", "flagstone", Puddles=.4, Melt=.1), granite=surf("granite", "bedrock", Puddles=0), water=lake, terrain=T)
+    for f in ("terrain_near", "terrain_far", "driveway", "path", "walls", "lake"):
+        for n, me in meshes(f"{L}/{f}.glb", "Land").items():
+            for i, s in enumerate(me.get_editor_property("static_materials")): me.set_material(i, by[str(s.get_editor_property("imported_material_slot_name")).split(".")[0]])
+            finish(me, complex_=f not in ("lake", "terrain_far"))
+
+
+def apron():
+    """Stone apron, walk and porch floor from the house model, which are not part of the light bake."""
+    f = lambda k, kind: texture(f"{PH}/P_flags{k}", kind=kind); M = instance("apron", materials.ground(noise_tex()), dict(Tex=f(".jpg", "color"), NormalTex=f("_n.png", "normal_dx"), RoughTex=f("_r.jpg", "mask")), dict(Puddles=.35), dict(Tint=(.62, .62, .62, 1)))
+    for n, me in meshes(V + "/site.glb", "Site").items():
+        if n in ("S_apron", "S_walk", "S_porch"): [me.set_material(i, M) for i in range(len(me.get_editor_property("static_materials")))]; finish(me, complex_=True)
+        else: EAL.delete_asset(me.get_path_name())
+
+
+def plants():
+    F, B, IM = materials.foliage(), materials.bark(), materials.impostor(); S = json.load(open(L + "/seasons.json")); I = info()["meshes"]; R = materials.ground(noise_tex()); cache = {}
+    def mat(name, slot):
+        d = I[name]["slots"][slot]; sp = I[name].get("species"); key = os.path.basename(d["albedo"])[2:-4].replace("_albedo", "")
+        if key in cache: return cache[key]
+        if slot in ("leaf", "needle"):
+            s = S[sp]; v = s["autumn"].get("variants"); v = list(v.values()) if v else None; m = s["atlas_mean_linear"]
+            t3 = lambda q: [tuple(x) + (1,) for x in (q.get("targets_linear") or [[c * n for c, n in zip(t, m)] for t in q["tints"]])]; a, b = (t3(v[0]), t3(v[1 if len(v) > 1 else 0])) if v else ([tuple(m) + (1,)] * 3,) * 2; small = I[name]["height_m"] < 2.5
+            vec = dict(Mean=(*m, 1), A0=a[0], A1=a[1], A2=a[2], B0=b[0], B1=b[1], B2=b[2], SpringTint=(*s["spring"]["tint"], 1), WinterTint=(*(s["winter"].get("tint") or [1, 1, 1]), 1))
+            cache[key] = instance(key, F, tset(d), dict(Turns=1 if v else 0, Drops=float(s["drops_leaves"]), Keep=s["winter"].get("winter_keep", 0), HoldsSnow=.62 if slot == "needle" else .5, ShareA=v[0]["share"] / (v[0]["share"] + v[1]["share"]) if v and len(v) > 1 else 1, Sway=.35 if small else 1), dict(vec, Hue=(1.22, 1.02, .55, 1) if slot == "needle" else (1.08, 1, .85, 1)))
+        elif slot == "impostor": cache[key] = instance(key, IM, dict(Tex=tset(d)["Tex"]), dict(Rows=2 if S[sp]["evergreen"] else 4))
+        elif slot == "bark" and "species" in I[name]: cache[key] = instance(key, B, tset(d))
+        else: cache[key] = instance(key, R, tset(d), dict(Puddles=0))
+        return cache[key]
+    def dress(me, n): [me.set_material(i, mat(n, str(s.get_editor_property("imported_material_slot_name")).split(".")[0])) for i, s in enumerate(me.get_editor_property("static_materials"))]
+    for n in I:
+        if EAL.does_directory_exist(f"{W}/Plants/{n}"): EAL.delete_directory(f"{W}/Plants/{n}")
+        ms = [list(meshes(f"{L}/{n}_LOD{i}.glb", f"Plants/{n}/L{i}").values())[0] for i in range(len(I[n]["tris"]))]; me = ms[0]
+        for i, x in enumerate(ms[1:], 1): SMS.set_lod_from_static_mesh(me, i, x, 0, True)
+        dress(me, n); SMS.set_lod_screen_sizes(me, {4: [1, .50, .22, .085], 3: [1, .25, .07], 2: [1, .16], 1: [1]}[len(ms)]); finish(me)
+        if len(ms) == 4: dress(ms[3], n); finish(ms[3])
+    U.log(f"RH plants {len(I)}")
+
+
+def level():
+    P = f"/Game/Maps/RockHouse"; LES = U.get_editor_subsystem(U.LevelEditorSubsystem); EAS = U.get_editor_subsystem(U.EditorActorSubsystem)
+    if EAL.does_asset_exist(P): LES.load_level(P); [EAS.destroy_actor(a) for a in EAS.get_all_level_actors() if not isinstance(a, (U.WorldSettings, U.Brush))]
+    else: LES.new_level(P)
+    def put(me, folder): a = EAS.spawn_actor_from_object(me, U.Vector(0, 0, 0)); a.set_folder_path(folder); a.set_actor_label(me.get_name()); return a
+    allm = lambda d: [x for x in (EAL.load_asset(p) for p in EAL.list_assets(f"{W}/{d}")) if isinstance(x, U.StaticMesh)] if EAL.does_directory_exist(f"{W}/{d}") else []
+    for me in allm("House"):
+        a = put(me, "House"); c = a.static_mesh_component; n = me.get_name(); c.set_editor_property("cast_shadow", "glass" not in n)
+        if "glass" in n: c.set_collision_profile_name("BlockAll")
+        if n.startswith("F_"): c.set_editor_property("cast_shadow", True)
+    for me in allm("Site"): put(me, "Land")
+    for me in allm("Land"): a = put(me, "Land"); (a.static_mesh_component.set_editor_property("cast_shadow", False) if "far" in me.get_name() or me.get_name() == "lake" else None)
+    E = EAS.spawn_actor_from_class(U.RHEnvironment, U.Vector(0, 0, 0)); load = EAL.load_asset; snd = lambda n: load(f"{W}/Sound/{n}")
+    noise = noise_tex(); sky = materials.sky(noise); pr = materials.precipitation()
+    for k, v in dict(params=collection(), rain_material=pr["M_Rain"], snow_material=pr["M_SnowFall"], bolt_material=pr["M_Bolt"], rain_sound=snd("rain"), wind_sound=snd("wind"), bird_sound=snd("birds"), night_sound=snd("night"), thunder_near=[snd(f"thunder_near{i}") for i in range(3)], thunder_far=[snd(f"thunder_far{i}") for i in range(3)]).items(): E.set_editor_property(k, v)
+    lay = json.load(open(V + "/layout.json")); E.set_editor_property("lamp_spots", [U.Vector4(*l["p"], l["size"]) for l in lay["lights"]]); E.set_editor_property("lamp_watts", [l["w"] for l in lay["lights"]])
+    d = E.get_editor_property("dome"); d.set_static_mesh(load("/Engine/BasicShapes/Sphere")); d.set_material(0, sky); d.set_editor_property("relative_scale3d", U.Vector(6000, 6000, 6000))
+    if has(L + "/placement.json"):
+        pl = json.load(open(L + "/placement.json")); fo = EAS.spawn_actor_from_class(U.RHForest, U.Vector(0, 0, 0)); tot = 0
+        for k, items in pl.items():
+            if k.startswith("_"): continue
+            far = k.startswith("far_"); n = k[4:] if far else k; me = load(f"{W}/Plants/{n}/L{3 if far else 0}/{n}_LOD{3 if far else 0}")
+            if not me: U.log_warning(f"RH no mesh for {k}"); continue
+            flat = [float(x) for i in items for x in i[:5]]; fo.add_kind(me, flat, far); tot += len(items)
+        U.log(f"RH placed {tot} plants")
+    s = EAS.spawn_actor_from_class(U.PlayerStart, loc(56, 62, 2)); s.set_actor_rotation(U.Rotator(0, 0, 90), False); LES.save_current_level(); U.log("RH level saved")
+
+
+for st in ("house", "sounds", "land", "apron", "plants", "level"):
+    if st in STAGES: U.log(f"RH stage {st}"); globals()[st]()
+U.log("RH done")

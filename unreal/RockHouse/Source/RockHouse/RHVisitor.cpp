@@ -1,0 +1,193 @@
+#include "RHVisitor.h"
+#include "RHEnvironment.h"
+#include "RHMenu.h"
+#include "Camera/CameraComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/PostProcessComponent.h"
+#include "Components/SpotLightComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/WidgetComponent.h"
+#include "Components/WidgetInteractionComponent.h"
+#include "Dom/JsonObject.h"
+#include "DynamicRHI.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/StaticMesh.h"
+#include "EngineUtils.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "HeadMountedDisplayFunctionLibrary.h"
+#include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
+#include "MotionControllerComponent.h"
+#include "ProceduralMeshComponent.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+#include "UObject/ConstructorHelpers.h"
+#include "UnrealClient.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/SOverlay.h"
+
+static constexpr float FT = 30.48f, HALF = 86;
+static FVector Ft(const FVector& P) { return FVector(P.X, -P.Y, P.Z) * FT; }
+
+const TArray<FRHPlace>& ARHVisitor::Places()
+{
+	static const TArray<FRHPlace> P = { { TEXT("Front door"), { 56, 62, -1.5 }, 270 }, { TEXT("Great hall"), { 58, 29, 0 }, 270 }, { TEXT("Kitchen"), { 94, 22, 0 }, 320 }, { TEXT("Balcony"), { 58, 29.5, 14 }, 270 },
+		{ TEXT("Primary bedroom"), { 14, 21, 14 }, 230 }, { TEXT("Theater"), { 33, 3, -14 }, 180 }, { TEXT("Basement"), { 64, 18, -14 }, 0 }, { TEXT("South porch"), { 56, -22, -1.5 }, 90 } };
+	return P;
+}
+
+ARHVisitor::ARHVisitor()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	GetCapsuleComponent()->InitCapsuleSize(24, HALF); GetCapsuleComponent()->SetCollisionProfileName(TEXT("Pawn"));
+	UCharacterMovementComponent* M = GetCharacterMovement(); M->MaxStepHeight = 40; M->SetWalkableFloorAngle(50); M->MaxWalkSpeed = 260; M->BrakingDecelerationWalking = 1600; M->MaxAcceleration = 1600; M->bUseFlatBaseForFloorChecks = true; M->PerchRadiusThreshold = 12;
+	bUseControllerRotationYaw = false;
+	VROrigin = CreateDefaultSubobject<USceneComponent>(TEXT("VROrigin")); VROrigin->SetupAttachment(GetCapsuleComponent()); VROrigin->SetRelativeLocation(FVector(0, 0, -HALF));
+	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera")); Camera->SetupAttachment(VROrigin); Camera->SetFieldOfView(85);
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cyl(TEXT("/Engine/BasicShapes/Cylinder")); static ConstructorHelpers::FObjectFinder<UMaterialInterface> Glow(TEXT("/Game/World/M_Glow")); GlowMaterial = Glow.Object;
+	for (int32 I = 0; I < 2; ++I)
+	{
+		Hand[I] = CreateDefaultSubobject<UMotionControllerComponent>(I ? TEXT("RightHand") : TEXT("LeftHand")); Hand[I]->SetupAttachment(VROrigin); Hand[I]->SetTrackingMotionSource(I ? TEXT("RightAim") : TEXT("LeftAim"));
+		HandMesh[I] = CreateDefaultSubobject<UStaticMeshComponent>(I ? TEXT("RightMesh") : TEXT("LeftMesh")); HandMesh[I]->SetupAttachment(Hand[I]); HandMesh[I]->SetStaticMesh(Cyl.Object); HandMesh[I]->SetRelativeScale3D(FVector(.032f, .032f, .12f)); HandMesh[I]->SetRelativeRotation(FRotator(90, 0, 0)); HandMesh[I]->SetRelativeLocation(FVector(-6, 0, 0)); HandMesh[I]->SetCollisionEnabled(ECollisionEnabled::NoCollision); HandMesh[I]->SetVisibility(false);
+	}
+	Pointer = CreateDefaultSubobject<UWidgetInteractionComponent>(TEXT("Pointer")); Pointer->SetupAttachment(Hand[1]); Pointer->InteractionDistance = 600; Pointer->bShowDebug = false; Pointer->InteractionSource = EWidgetInteractionSource::World;
+	Laser = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Laser")); Laser->SetupAttachment(Hand[1]); Laser->SetStaticMesh(Cyl.Object); Laser->SetRelativeScale3D(FVector(.003f, .003f, 1.2f)); Laser->SetRelativeRotation(FRotator(90, 0, 0)); Laser->SetRelativeLocation(FVector(60, 0, 0)); Laser->SetCollisionEnabled(ECollisionEnabled::NoCollision); Laser->SetCastShadow(false); Laser->SetVisibility(false); Laser->SetMaterial(0, GlowMaterial);
+	Panel = CreateDefaultSubobject<UWidgetComponent>(TEXT("Panel")); Panel->SetupAttachment(GetCapsuleComponent()); Panel->SetUsingAbsoluteLocation(true); Panel->SetUsingAbsoluteRotation(true); Panel->SetDrawSize(FVector2D(1000, 830)); Panel->SetRelativeScale3D(FVector(.11f)); Panel->SetVisibility(false); Panel->SetCollisionEnabled(ECollisionEnabled::NoCollision); Panel->SetTwoSided(true); Panel->SetCastShadow(false);
+	Torch = CreateDefaultSubobject<USpotLightComponent>(TEXT("Torch")); Torch->SetupAttachment(Camera); Torch->SetIntensityUnits(ELightUnits::Unitless); Torch->SetIntensity(9000); Torch->SetAttenuationRadius(2500); Torch->SetOuterConeAngle(28); Torch->SetInnerConeAngle(10); Torch->SetCastShadows(false); Torch->SetVisibility(false);
+	Arc = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Arc")); Arc->SetupAttachment(GetCapsuleComponent()); Arc->SetUsingAbsoluteLocation(true); Arc->SetUsingAbsoluteRotation(true); Arc->SetUsingAbsoluteScale(true); Arc->SetCollisionEnabled(ECollisionEnabled::NoCollision); Arc->SetCastShadow(false);
+}
+
+void ARHVisitor::BeginPlay()
+{
+	Super::BeginPlay();
+	bVR = UHeadMountedDisplayFunctionLibrary::IsHeadMountedDisplayEnabled() && !FParse::Param(FCommandLine::Get(), TEXT("nohmd"));
+	if (bVR)
+	{
+		UHeadMountedDisplayFunctionLibrary::SetTrackingOrigin(EHMDTrackingOrigin::LocalFloor); Camera->bLockToHmd = true; GetCharacterMovement()->MaxWalkSpeed = 170;
+		for (UStaticMeshComponent* M : { HandMesh[0].Get(), HandMesh[1].Get() }) M->SetVisibility(true); Torch->AttachToComponent(Hand[1], FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+	}
+	else { Camera->bLockToHmd = false; Camera->SetRelativeLocation(FVector(0, 0, 171)); }
+	SAssignNew(Menu, SRHMenu, this); GoTo(0);
+}
+
+bool ARHVisitor::Down(std::initializer_list<FKey> Keys) const { const APlayerController* PC = Cast<APlayerController>(GetController()); if (PC) for (const FKey& K : Keys) if (PC->IsInputKeyDown(K)) return true; return false; }
+bool ARHVisitor::Pressed(std::initializer_list<FKey> Keys, FName Id) { const bool D = Down(Keys); bool& H = Held.FindOrAdd(Id); const bool R = D && !H; H = D; return R; }
+float ARHVisitor::Axis(std::initializer_list<FKey> Keys) const { const APlayerController* PC = Cast<APlayerController>(GetController()); float B = 0; if (PC) for (const FKey& K : Keys) { const float V = PC->GetInputAnalogKeyState(K); if (FMath::Abs(V) > FMath::Abs(B)) B = V; } return FMath::Abs(B) < .15f ? 0 : B; }
+
+void ARHVisitor::PutAt(FVector Floor, float Yaw, float Pitch)
+{
+	GetCharacterMovement()->StopMovementImmediately();
+	if (bVR) { const float Head = Camera->GetRelativeRotation().Yaw; SetActorRotation(FRotator(0, Yaw - Head, 0)); } else if (Controller) Controller->SetControlRotation(FRotator(Pitch, Yaw, 0));
+	SetActorLocation(Floor + FVector(0, 0, HALF + 3), false, nullptr, ETeleportType::ResetPhysics);
+}
+
+void ARHVisitor::GoTo(int32 I) { const FRHPlace& P = Places()[I]; PutAt(Ft(P.Feet), -P.Yaw); }
+void ARHVisitor::ToggleTorch() { Torch->SetVisibility(!Torch->IsVisible()); }
+bool ARHVisitor::TorchOn() const { return Torch->IsVisible(); }
+void ARHVisitor::Quit() { UKismetSystemLibrary::QuitGame(this, Cast<APlayerController>(GetController()), EQuitPreference::Quit, false); }
+
+void ARHVisitor::ShowMenu(bool bShow)
+{
+	bMenu = bShow; APlayerController* PC = Cast<APlayerController>(GetController()); if (!PC || !Menu) return;
+	if (bVR)
+	{
+		if (bShow) { FVector F = Camera->GetForwardVector(); F.Z = 0; F.Normalize(); const FVector At = Camera->GetComponentLocation() + F * 125 - FVector(0, 0, 12); Panel->SetSlateWidget(Menu); Panel->SetWorldLocationAndRotation(At, (-F).Rotation()); }
+		Panel->SetVisibility(bShow); Panel->SetCollisionEnabled(bShow ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision); Panel->SetCollisionResponseToAllChannels(ECR_Ignore); Panel->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block); Laser->SetVisibility(bShow); return;
+	}
+	UGameViewportClient* G = GetWorld()->GetGameViewport(); if (!G) return;
+	if (bShow && !Overlay) { Overlay = SNew(SOverlay) + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[SNew(SBox).WidthOverride(1000)[Menu.ToSharedRef()]]; G->AddViewportWidgetContent(Overlay.ToSharedRef(), 10); }
+	else if (!bShow && Overlay) { G->RemoveViewportWidgetContent(Overlay.ToSharedRef()); Overlay.Reset(); }
+	PC->SetShowMouseCursor(bShow); if (bShow) PC->SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false)); else PC->SetInputMode(FInputModeGameOnly());
+}
+
+void ARHVisitor::Tick(float Dt)
+{
+	Super::Tick(Dt);
+	if (!GetController()) return;
+	if (const ARHEnvironment* E = ARHEnvironment::Get(this)) { const float K = FMath::Pow(2.f, -E->Post->Settings.AutoExposureBias); Panel->SetTintColorAndOpacity(FLinearColor(K, K, K, 1)); }	// keep the menu equally bright by day and night
+	if (GetActorLocation().Z < -45 * FT) GoTo(0);
+	if (bVR) TickVR(Dt); else TickDesktop(Dt);
+}
+
+void ARHVisitor::TickDesktop(float Dt)
+{
+	APlayerController* PC = Cast<APlayerController>(GetController());
+	if (Pressed({ EKeys::Tab, EKeys::Gamepad_Special_Right }, "Menu")) ShowMenu(!bMenu);
+	if (Pressed({ EKeys::F, EKeys::Gamepad_FaceButton_Top }, "Torch")) ToggleTorch();
+	if (Pressed({ EKeys::L, EKeys::Gamepad_FaceButton_Left }, "Bolt")) if (ARHEnvironment* E = ARHEnvironment::Get(this)) E->Strike();
+	const FKey Num[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight };
+	for (int32 I = 0; I < 8; ++I) if (Pressed({ Num[I] }, FName("Place", I + 1))) GoTo(I);
+	if (!bMenu)
+	{
+		float X = 0, Y = 0; PC->GetInputMouseDelta(X, Y); X = X * 1.4f + Axis({ EKeys::Gamepad_RightX }) * 110 * Dt; Y = Y * 1.4f + Axis({ EKeys::Gamepad_RightY }) * 80 * Dt;
+		FRotator R = PC->GetControlRotation(); R.Yaw += X; R.Pitch = FMath::Clamp(FRotator::NormalizeAxis(R.Pitch) + Y, -85.f, 85.f); PC->SetControlRotation(R);
+		const FRotator Flat(0, R.Yaw, 0); const float Fwd = Down({ EKeys::W, EKeys::Up }) - Down({ EKeys::S, EKeys::Down }) + Axis({ EKeys::Gamepad_LeftY }), Side = Down({ EKeys::D, EKeys::Right }) - Down({ EKeys::A, EKeys::Left }) + Axis({ EKeys::Gamepad_LeftX });
+		GetCharacterMovement()->MaxWalkSpeed = Down({ EKeys::LeftShift, EKeys::Gamepad_LeftShoulder }) ? 620 : 260;
+		AddMovementInput(Flat.Vector(), Fwd); AddMovementInput(FRotationMatrix(Flat).GetUnitAxis(EAxis::Y), Side);
+	}
+	Camera->SetWorldRotation(PC->GetControlRotation());
+}
+
+void ARHVisitor::TickVR(float Dt)
+{
+	// Real steps: bring the body under the head, then take the same step out of the tracking origin
+	const FVector Body = GetActorLocation(), Head = Camera->GetComponentLocation(); const FVector Gap(Head.X - Body.X, Head.Y - Body.Y, 0);
+	if (Gap.SizeSquared() > 4) { AddActorWorldOffset(Gap, true); const FVector Moved = GetActorLocation() - Body; VROrigin->AddWorldOffset(-FVector(Moved.X, Moved.Y, 0)); }
+
+	if (Pressed({ EKeys::OculusTouch_Left_Menu_Click, EKeys::OculusTouch_Left_Y_Click, EKeys::OculusTouch_Right_B_Click, EKeys::ValveIndex_Left_B_Click, EKeys::ValveIndex_Right_B_Click }, "Menu")) ShowMenu(!bMenu);
+	if (Pressed({ EKeys::OculusTouch_Left_X_Click, EKeys::ValveIndex_Left_A_Click }, "Torch")) ToggleTorch();
+	const bool bTrig = Down({ EKeys::OculusTouch_Right_Trigger_Click, EKeys::ValveIndex_Right_Trigger_Click, EKeys::OculusTouch_Right_A_Click, EKeys::ValveIndex_Right_A_Click }); bool& H = Held.FindOrAdd("Trig");
+	if (bMenu && bTrig && !H) Pointer->PressPointerKey(EKeys::LeftMouseButton); if (!bTrig && H) Pointer->ReleasePointerKey(EKeys::LeftMouseButton); H = bTrig;
+
+	const float X = Axis({ EKeys::OculusTouch_Left_Thumbstick_X, EKeys::ValveIndex_Left_Thumbstick_X }), Y = Axis({ EKeys::OculusTouch_Left_Thumbstick_Y, EKeys::ValveIndex_Left_Thumbstick_Y });
+	const float TX = Axis({ EKeys::OculusTouch_Right_Thumbstick_X, EKeys::ValveIndex_Right_Thumbstick_X }), TY = Axis({ EKeys::OculusTouch_Right_Thumbstick_Y, EKeys::ValveIndex_Right_Thumbstick_Y });
+	const FRotator Flat(0, Camera->GetComponentRotation().Yaw, 0);
+	GetCharacterMovement()->MaxWalkSpeed = Down({ EKeys::OculusTouch_Left_Thumbstick_Click, EKeys::OculusTouch_Left_Grip_Click }) ? 380 : 170;
+	if (!bTeleport) { AddMovementInput(Flat.Vector(), Y); AddMovementInput(FRotationMatrix(Flat).GetUnitAxis(EAxis::Y), X); }
+	if (bSnapTurn) { if (FMath::Abs(TX) > .65f) { if (!bTurned) AddActorWorldRotation(FRotator(0, TX > 0 ? 30 : -30, 0)); bTurned = true; } else if (FMath::Abs(TX) < .35f) bTurned = false; }
+	else if (TX != 0) AddActorWorldRotation(FRotator(0, TX * 90 * Dt, 0));
+	AimTeleport(FMath::Abs(TX) < .6f && (TY > .6f || (bTeleport && Y > .6f)));
+}
+
+void ARHVisitor::AimTeleport(bool bAiming)
+{
+	if (!bAiming) { if (bAim && bAimOK) SetActorLocation(AimAt + FVector(0, 0, HALF + 3), false, nullptr, ETeleportType::TeleportPhysics); bAim = bAimOK = false; Arc->SetVisibility(false); return; }
+	bAim = true; FPredictProjectilePathParams P(4, Hand[1]->GetComponentLocation(), Hand[1]->GetForwardVector() * 800, 2.5f, ECC_Pawn, this); P.SimFrequency = 20; FPredictProjectilePathResult R;
+	bAimOK = UGameplayStatics::PredictProjectilePath(this, P, R) && R.HitResult.ImpactNormal.Z > .7f;
+	if (bAimOK) { AimAt = R.HitResult.ImpactPoint; FCollisionQueryParams Q; Q.AddIgnoredActor(this); bAimOK = !GetWorld()->OverlapBlockingTestByChannel(AimAt + FVector(0, 0, HALF + 12), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(22, HALF - 8), Q); }
+	TArray<FVector> V, N; TArray<int32> T; TArray<FVector2D> U; TArray<FColor> C; TArray<FProcMeshTangent> G; const FVector Right = Hand[1]->GetRightVector();
+	for (int32 I = 0; I < R.PathData.Num(); ++I) { V.Add(R.PathData[I].Location - Right * .8f); V.Add(R.PathData[I].Location + Right * .8f); if (I) { const int32 K = I * 2; T.Append({ K - 2, K - 1, K, K - 1, K + 1, K, K - 2, K, K - 1, K - 1, K, K + 1 }); } }
+	if (bAimOK) for (int32 I = 0; I < 32; ++I) { const int32 K = V.Num(); for (int32 J : { I, I + 1 }) { const float A = J * UE_TWO_PI / 32; const FVector D(FMath::Cos(A), FMath::Sin(A), 0); V.Add(AimAt + D * 26 + FVector(0, 0, 2)); V.Add(AimAt + D * 30 + FVector(0, 0, 2)); } T.Append({ K, K + 1, K + 2, K + 1, K + 3, K + 2, K, K + 2, K + 1, K + 1, K + 2, K + 3 }); }
+	Arc->SetWorldLocation(FVector::ZeroVector); Arc->CreateMeshSection(0, V, T, N, U, C, G, false); Arc->SetMaterial(0, GlowMaterial); Arc->SetVisibility(true);
+}
+
+ARHGameMode::ARHGameMode() { DefaultPawnClass = ARHVisitor::StaticClass(); PrimaryActorTick.bCanEverTick = true; }
+
+void ARHGameMode::BeginPlay()
+{
+	Super::BeginPlay(); FString File, Text; if (!FParse::Value(FCommandLine::Get(), TEXT("RHShots="), File) || !FFileHelper::LoadFileToString(Text, *File)) return;
+	if (!FParse::Value(FCommandLine::Get(), TEXT("RHOut="), OutDir)) OutDir = FPaths::ProjectSavedDir() / TEXT("Shots");
+	TArray<TSharedPtr<FJsonValue>> L; if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), L)) return;
+	auto Vec = [](const TSharedPtr<FJsonObject>& O, const TCHAR* K) { const TArray<TSharedPtr<FJsonValue>>& A = O->GetArrayField(K); return FVector(A[0]->AsNumber(), A[1]->AsNumber(), A[2]->AsNumber()); };
+	for (const TSharedPtr<FJsonValue>& J : L) { const TSharedPtr<FJsonObject> O = J->AsObject(); FShot S; S.Name = O->GetStringField(TEXT("name")); S.Eye = Vec(O, TEXT("eye")); S.Target = Vec(O, TEXT("target")); O->TryGetNumberField(TEXT("season"), S.Season); O->TryGetNumberField(TEXT("weather"), S.Weather); O->TryGetNumberField(TEXT("hour"), S.Hour); O->TryGetNumberField(TEXT("lamps"), S.Lamps); O->TryGetNumberField(TEXT("flash"), S.Flash); Shots.Add(S); }
+	Wait = 6;
+}
+
+void ARHGameMode::Tick(float Dt)
+{
+	Super::Tick(Dt); if (Shots.IsEmpty()) return;
+	ARHEnvironment* E = ARHEnvironment::Get(this); ARHVisitor* V = Cast<ARHVisitor>(UGameplayStatics::GetPlayerPawn(this, 0)); if (!V) return;
+	if (Shots.IsValidIndex(Shot))
+	{
+		const FShot& S = Shots[Shot]; const FVector A = Ft(S.Eye), B = Ft(S.Target); V->SetActorEnableCollision(false); V->GetCharacterMovement()->DisableMovement(); V->SetActorLocation(A - FVector(0, 0, 171 - HALF)); if (V->GetController()) V->GetController()->SetControlRotation((B - A).Rotation());
+		if (Wait < 1 && Frames >= 0) { ++Frames; FrameSum += Dt * 1000; GpuSum += FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()); }
+		if (S.Flash > 0 && Wait < .15f && !bTaken) { if (E) E->Strike(S.Flash); bTaken = true; Wait = .10f; }
+	}
+	Wait -= Dt; if (Wait > 0) return;
+	if (Shots.IsValidIndex(Shot) && Frames >= 0) { UE_LOG(LogTemp, Display, TEXT("RHSHOT %s frame %.2f ms gpu %.2f ms"), *Shots[Shot].Name, FrameSum / FMath::Max(Frames, 1), GpuSum / FMath::Max(Frames, 1)); FScreenshotRequest::RequestScreenshot(OutDir / Shots[Shot].Name + TEXT(".png"), false, false); Frames = -1; Wait = .4f; return; }
+	if (++Shot >= Shots.Num()) { UE_LOG(LogTemp, Display, TEXT("RHSHOT done")); FPlatformMisc::RequestExit(false); Shots.Empty(); return; }
+	if (E) { const FShot& S = Shots[Shot]; E->SetSeason((ERHSeason)S.Season); E->SetWeather((ERHWeather)S.Weather); E->SetHour(S.Hour); E->SetLamps(S.Lamps != 0); E->Settle(); }
+	Frames = 0; FrameSum = GpuSum = 0; bTaken = false; Wait = 2.5f;
+}

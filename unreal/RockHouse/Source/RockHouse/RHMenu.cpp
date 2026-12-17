@@ -1,0 +1,78 @@
+#include "RHMenu.h"
+#include "RHEnvironment.h"
+#include "RHVisitor.h"
+#include "RockHouse.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
+#include "Styling/CoreStyle.h"
+#include "Widgets/Input/SButton.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SWrapBox.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/Text/STextBlock.h"
+
+static const FButtonStyle& Style()
+{
+	static FButtonStyle S = [] {
+		FButtonStyle B; const FLinearColor C(.10f, .11f, .12f, 1);
+		B.SetNormal(FSlateRoundedBoxBrush(FLinearColor::White, 8.f)); B.SetHovered(FSlateRoundedBoxBrush(FLinearColor(1.9f, 1.9f, 1.9f), 8.f)); B.SetPressed(FSlateRoundedBoxBrush(FLinearColor(2.6f, 2.6f, 2.6f), 8.f)); B.SetNormalPadding(FMargin(0)); B.SetPressedPadding(FMargin(0)); return B; }();
+	return S;
+}
+
+TSharedRef<SWidget> SRHMenu::Button(const FString& Label, TFunction<void()> Do, TFunction<bool()> On)
+{
+	return SNew(SBox).Padding(4).MinDesiredWidth(118).HeightOverride(58)
+		[
+			SNew(SButton).ButtonStyle(&Style()).HAlign(HAlign_Center).VAlign(VAlign_Center).ContentPadding(FMargin(14, 4)).IsFocusable(false)
+			.ButtonColorAndOpacity_Lambda([On]() { return FSlateColor(On && On() ? FLinearColor(.55f, .25f, .06f) : FLinearColor(.07f, .075f, .08f)); })
+			.OnClicked_Lambda([Do]() { Do(); return FReply::Handled(); })
+			[ SNew(STextBlock).Text(FText::FromString(Label)).Font(FCoreStyle::GetDefaultFontStyle("Regular", 17)).ColorAndOpacity(FLinearColor(.95f, .94f, .90f)) ]
+		];
+}
+
+TSharedRef<SWidget> SRHMenu::Row(const FString& Title, const TArray<TSharedRef<SWidget>>& Items)
+{
+	TSharedRef<SWrapBox> Box = SNew(SWrapBox).UseAllottedSize(true);
+	for (const TSharedRef<SWidget>& I : Items) Box->AddSlot()[I];
+	return SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().Padding(0, 18, 12, 0)[SNew(SBox).WidthOverride(110)[SNew(STextBlock).Text(FText::FromString(Title)).Font(FCoreStyle::GetDefaultFontStyle("Bold", 16)).ColorAndOpacity(FLinearColor(.75f, .72f, .64f))]]
+		+ SHorizontalBox::Slot().FillWidth(1)[Box];
+}
+
+void SRHMenu::Construct(const FArguments& Args, ARHVisitor* Visitor)
+{
+	V = Visitor; TWeakObjectPtr<ARHVisitor> W = V;
+	auto Env = [W]() -> ARHEnvironment* { return W.IsValid() ? ARHEnvironment::Get(W.Get()) : nullptr; };
+	TArray<TSharedRef<SWidget>> Seasons, Weathers, Times, Places, Comfort;
+	const TCHAR* SN[] = { TEXT("Spring"), TEXT("Summer"), TEXT("Autumn"), TEXT("Winter") };
+	for (int32 I = 0; I < 4; ++I) Seasons.Add(Button(SN[I], [Env, I]() { if (auto* E = Env()) E->SetSeason((ERHSeason)I); }, [Env, I]() { auto* E = Env(); return E && (int32)E->Season == I; }));
+	const TCHAR* WN[] = { TEXT("Clear"), TEXT("Cloudy"), TEXT("Rain"), TEXT("Thunderstorm"), TEXT("Fog"), TEXT("Snow") };
+	for (int32 I = 0; I < 6; ++I) Weathers.Add(Button(WN[I], [Env, I]() { if (auto* E = Env()) E->SetWeather((ERHWeather)I); }, [Env, I]() { auto* E = Env(); return E && (int32)E->Weather == I; }));
+	Weathers.Add(Button(TEXT("Lightning now"), [Env]() { if (auto* E = Env()) E->Strike(); }));
+	for (const TPair<const TCHAR*, float>& T : { TPair<const TCHAR*, float>(TEXT("Sunrise"), 7.3f), TPair<const TCHAR*, float>(TEXT("Morning"), 10.5f), TPair<const TCHAR*, float>(TEXT("Afternoon"), 15.f), TPair<const TCHAR*, float>(TEXT("Evening"), 18.4f), TPair<const TCHAR*, float>(TEXT("Night"), 23.f) })
+		Times.Add(Button(T.Key, [Env, H = T.Value]() { if (auto* E = Env()) E->SetHour(H); }, [Env, H = T.Value]() { auto* E = Env(); return E && FMath::Abs(E->Now.Hour - H) < .4f; }));
+	Times.Add(Button(TEXT("Let time pass"), [Env]() { if (auto* E = Env()) E->bPassTime = !E->bPassTime; }, [Env]() { auto* E = Env(); return E && E->bPassTime; }));
+	Times.Add(Button(TEXT("Lamps"), [Env]() { if (auto* E = Env()) E->SetLamps(E->Want.Lamps < .5f); }, [Env]() { auto* E = Env(); return E && E->Want.Lamps > .5f; }));
+	for (int32 I = 0; I < ARHVisitor::Places().Num(); ++I) Places.Add(Button(ARHVisitor::Places()[I].Name, [W, I]() { if (W.IsValid()) { W->GoTo(I); W->ShowMenu(false); } }));
+	Comfort.Add(Button(TEXT("Smooth walking"), [W]() { if (W.IsValid()) W->bTeleport = !W->bTeleport; }, [W]() { return W.IsValid() && !W->bTeleport; }));
+	Comfort.Add(Button(TEXT("Snap turning"), [W]() { if (W.IsValid()) W->bSnapTurn = !W->bSnapTurn; }, [W]() { return W.IsValid() && W->bSnapTurn; }));
+	Comfort.Add(Button(TEXT("Torch"), [W]() { if (W.IsValid()) W->ToggleTorch(); }, [W]() { return W.IsValid() && W->TorchOn(); }));
+	Comfort.Add(Button(TEXT("Close"), [W]() { if (W.IsValid()) W->ShowMenu(false); }));
+	Comfort.Add(Button(TEXT("Quit"), [W]() { if (W.IsValid()) W->Quit(); }));
+	TArray<TSharedRef<SWidget>> Screen;
+	for (int32 N : { 840, 1000, 1500, 2000 }) Screen.Add(Button(FString::Printf(TEXT("%d nits"), N), [N]() { RHSetHDRPeak(N); }, [N]() { return RHGetHDRPeak() == N; }));
+	static const FSlateRoundedBoxBrush Panel(FLinearColor(.018f, .020f, .022f, 1), 16.f);
+	ChildSlot
+	[
+		SNew(SBorder).BorderImage(&Panel).Padding(26)
+		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Season"), Seasons)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Weather"), Weathers)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Time"), Times)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Go to"), Places)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Options"), Comfort)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[SNew(SBox).Visibility(RHIsHDR() ? EVisibility::Visible : EVisibility::Collapsed)[Row(TEXT("HDR peak"), Screen)]]
+		]
+	];
+}

@@ -1,0 +1,58 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/GameModeBase.h"
+#include "RHVisitor.generated.h"
+
+class SRHMenu; class UCameraComponent; class UMaterialInterface; class UMotionControllerComponent; class UProceduralMeshComponent; class USpotLightComponent; class UStaticMeshComponent; class UWidgetComponent; class UWidgetInteractionComponent;
+
+struct FRHPlace { FString Name; FVector Feet; float Yaw; };
+
+/** The person walking round. Uses the headset when one is running, otherwise mouse and keyboard. */
+UCLASS()
+class ROCKHOUSE_API ARHVisitor : public ACharacter
+{
+	GENERATED_BODY()
+public:
+	ARHVisitor();
+	virtual void BeginPlay() override;
+	virtual void Tick(float Dt) override;
+	static const TArray<FRHPlace>& Places();
+	void GoTo(int32 Place);
+	void PutAt(FVector Floor, float Yaw, float Pitch = 0);
+	void ShowMenu(bool bShow);
+	void ToggleTorch(); bool TorchOn() const;
+	void Quit();
+	bool bTeleport = false, bSnapTurn = true, bMenu = false;
+
+	UPROPERTY() TObjectPtr<USceneComponent> VROrigin;
+	UPROPERTY() TObjectPtr<UCameraComponent> Camera;
+	UPROPERTY() TObjectPtr<UMotionControllerComponent> Hand[2];
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> HandMesh[2];
+	UPROPERTY() TObjectPtr<UWidgetInteractionComponent> Pointer;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> Laser;
+	UPROPERTY() TObjectPtr<UWidgetComponent> Panel;
+	UPROPERTY() TObjectPtr<USpotLightComponent> Torch;
+	UPROPERTY() TObjectPtr<UProceduralMeshComponent> Arc;
+	UPROPERTY() TObjectPtr<UMaterialInterface> GlowMaterial;
+
+private:
+	void TickVR(float Dt); void TickDesktop(float Dt); void AimTeleport(bool bAiming);
+	bool bVR = false, bTurned = false, bAim = false, bAimOK = false; FVector AimAt = FVector::ZeroVector; TMap<FName, bool> Held;
+	bool Pressed(std::initializer_list<FKey> Keys, FName Id); bool Down(std::initializer_list<FKey> Keys) const; float Axis(std::initializer_list<FKey> Keys) const;
+	TSharedPtr<SRHMenu> Menu; TSharedPtr<SWidget> Overlay;
+};
+
+UCLASS()
+class ROCKHOUSE_API ARHGameMode : public AGameModeBase
+{
+	GENERATED_BODY()
+public:
+	ARHGameMode();
+	virtual void BeginPlay() override;
+	virtual void Tick(float Dt) override;
+private:
+	/** -RHShots=file.json -RHOut=folder: photograph a list of views, report frame times and quit. */
+	struct FShot { FString Name; FVector Eye, Target; int32 Season = 1, Weather = 0; float Hour = 10.5f; int32 Lamps = 1; float Flash = 0; };
+	TArray<FShot> Shots; int32 Shot = -1; float Wait = 0; FString OutDir; double FrameSum = 0, GpuSum = 0; int32 Frames = 0; bool bTaken = false;
+};

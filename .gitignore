@@ -7,8 +7,18 @@ out/*.blend1
 *.mp4
 uv.lock.bak
 
-unreal/RockHouse/
+unreal/RockHouse/*
+!unreal/RockHouse/Source/
+!unreal/RockHouse/Config/
+!unreal/RockHouse/Scripts/
+!unreal/RockHouse/RockHouse.uproject
+!unreal/RockHouse/build.sh
+!unreal/RockHouse/play.sh
+out/landscape/
+out/lightmaps/
 out/scene/
 out/viewer/
 out/textures/
 out/build.log
+out/textures_photo/
+out/sounds/
