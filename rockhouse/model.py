@@ -89,7 +89,8 @@ class House:
     def wet_height(self, zone, v):
         """Highest point (z, ft) that rain blown at v m/s reaches on the south glass. A ray must clear both the nose and the granite leg."""
         ye = self.roof_zones[zone][2]; n = (self.p["roof"]["granite_in"] + 1 + self.p["roof"]["plank_in"] + .5) / 12; zt = self.z_top(ye)
-        return min(zt + ye / (v / 6.5), zt - n * math.cos(self.pitch) + (ye + n * math.sin(self.pitch)) / (v / 6.5))
+        yg = self.glass["y"] if zone == 1 else 0
+        return min(zt + (ye - yg) / (v / 6.5), zt - n * math.cos(self.pitch) + (ye - yg + n * math.sin(self.pitch)) / (v / 6.5))
 
     @property
     def hall_x(self): return (self.p["plan"]["wing"] + self.p["plan"]["cross_wall"],
@@ -173,7 +174,10 @@ class House:
               Opening("A01", "arch", "CE", "main", 13.0, 20, 0, 11.5, "Open-concept arch, hall to kitchen")]
         return o
 
-    glass = {"x0": 40.0, "x1": 72.0, "z0": 0.5, "z1": 22.5}     # continuous big window, inner face of sandstone
+    glass = {"x0": 39.5, "x1": 72.5, "z0": 0.5, "z1": 22.5, "y": -0.22}     # big window: three panels, each let into the stone piers either side, at the inner face of the sandstone
+
+    @property
+    def glass_bays(self): return [(o.c - o.w / 2, o.c + o.w / 2) for o in self.openings if o.kind == "bigwindow"]
 
     # ---------- rooms ----------
     @cached_property

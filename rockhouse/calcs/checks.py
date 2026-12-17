@@ -104,8 +104,8 @@ def run(h=None):
     # kitchen arch lintel: 60 degree triangle of wall
     b = 21 * FT; tri = 2 * FT * 23 * (b / 2 * math.tan(math.radians(60))); s = section(st["L1"]); M = 1.25 * tri * b ** 2 / 12
     add("Steel", "Kitchen arch lintel L1 pair", M, 2 * phi * s["Z"] * Fy, "kNm", "Triangular load inside 60 deg relieving arch")
-    s = section(st["M1"]); lm = 22.5 * FT; w = L["gust"] * 4.57 * FT
-    add("Steel", "Window mullion M1: wind bending", w * lm ** 2 / 8, phi * s["Z"] * Fy, "kNm", "32 ft glass in 7 bays")
+    s = section(st["M1"]); lm = 22.5 * FT; w = L["gust"] * 3.0 * FT
+    add("Steel", "Window mullion M1: wind bending", w * lm ** 2 / 8, phi * s["Z"] * Fy, "kNm", "9 ft panel between piers, 3 lights")
     add("Steel", "Window mullion M1: wind deflection", 5 * (w / 1.4 * .75) * lm ** 4 / (384 * E * s["I"]) * 1000, lm / 175 * 1000, "mm", "L/175, service wind")
     # ---- stone
     lt = p["materials"]["long_term_stress_ratio"]; ss, gr = p["materials"]["sandstone"], p["materials"]["granite"]

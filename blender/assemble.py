@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent; FR = ROOT / "out" / "frames"; FPS
 SHOTS = {
     "01_approach": (11, [(1, "RockHouse", "Granite, sandstone and stainless steel. Design proposal, not for construction")]),
     "02_porch": (8, [(.5, "South porch", "Piers 14 ft deep shelter the two-storey window")]),
-    "03_entry_hall": (19, [(.5, "North entry", "Double doors between granite piers"), (10, "Great hall", "24 ft ceiling, window 32 x 22 ft")]),
+    "03_entry_hall": (19, [(.5, "North entry", "Double doors between granite piers"), (10, "Great hall", "24 ft ceiling. Three 9 x 22 ft panels set between stone piers")]),
     "04_kitchen": (17, [(5, "Kitchen", "Open to the hall. 14'-7\" granite island with sink, 5 ft gas range")]),
     "05_pantry": (7, [(2, "Walk-in pantry", "81 sq ft, off the kitchen")]),
     "06_stairs_balcony": (19, [(.5, "Stair", "24 risers with a mid landing"), (10, "Balcony hallway", "The bannister overlooks the hall and joins both wings")]),

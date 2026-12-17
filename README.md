@@ -22,7 +22,7 @@ A granite, sandstone and stainless steel house for bedrock in Muskoka, Ontario. 
 ## The house
 
 - One 50 degree gable with a single straight ridge. No valleys, dormers, chimneys or roof penetrations.
-- Great hall with a 24 ft ceiling and a 32 x 22 ft window behind a 14 ft deep stone porch.
+- Great hall with a 24 ft ceiling and a two-storey window behind a 14 ft deep stone porch: three panels, 9 x 22 ft, each set between stone piers.
 - Coming in from the north, the kitchen is open to the left: island with sink, 5 ft gas range, large refrigerator, granite sinks cut into the counters, walk-in pantry.
 - Four bedrooms upstairs, 407 sq ft each, 12 ft ceilings, joined by a balcony hallway that overlooks the hall.
 - Basement with a 15-seat theater; the rest is unfinished.

@@ -145,7 +145,7 @@ class Scene:
     # ---------------------------------------------------------------- interior
     def interior(self):
         h = self.h; f = h.fin; W = h.p["plan"]["wing"]; a, b = h.hall_x; lv = h.lv; B = lv["basement"]; st = h.stair
-        win = self.cuts + box(h.glass["x0"], -.5, h.glass["z0"], h.glass["x1"], 1.2, h.glass["z1"])
+        win = self.cuts + box(h.glass["x0"], -.5, h.glass["z0"] - .28, h.glass["x1"], 1.2, h.glass["z1"])
         def liner(x0, x1, z0, z1): return box(x0, 0, z0, x1, h.D, z1) - box(x0 + f, f, z0 - 1, x1 - f, h.D - f, z1 + 1)
         D = [liner(0, W, 0, 12), liner(0, W, 14, 26), liner(b + 2, h.L, 0, 12), liner(b + 2, h.L, 14, 26), liner(a, b, 0, 26), liner(0, W, B, -2), liner(a, b, B, -2) - box(56.25, -1, B - 1, b + 1, 40, 0)]
         th = liner(0, W, B, -2) ^ box(-1, -1, B - 1, W + 1, 24.6, 0); self.add("theater_walls", "theater_wall", th - win); self.add("drywall_shell", "drywall", union(D) - win - box(-1, -1, B - 1, W + 1, 24.6, -1))
@@ -217,10 +217,11 @@ class Scene:
             G.append(pane)
             fall = math.tan(math.radians(10)); s = 1 if o.wall == "S" else -1; yy = (lambda v: v) if s > 0 else (lambda v: h.D - v)
             if o.kind == "window": S_.append(prism_x([(yy(0), z0 - .6), (yy(0), z0), (yy(-.4), z0), (yy(-3.8), z0 - 3.4 * fall), (yy(-3.8), z0 - .75), (yy(-3.5), z0 - .75)], a + .02, b - .02))
-        g = h.glass; n = 7; X0, X1, Z0, Z1 = g["x0"], g["x1"], g["z0"], g["z1"]
-        fr = [box(X0 - .25, .02, Z0 - .25, X0, .65, Z1 + .25), box(X1, .02, Z0 - .25, X1 + .25, .65, Z1 + .25), box(X0, .02, Z0 - .25, X1, .65, Z0), box(X0, .02, Z1, X1, .65, Z1 + .25)]
-        fr += [box(X0 + k * (X1 - X0) / n - .11, .02, Z0, X0 + k * (X1 - X0) / n + .11, .65, Z1) for k in range(1, n)] + [box(X0, .05, z - .09, X1, .5, z + .09) for z in (8, 15.25)]
-        self.add("window_frames", "bronze", union(F + fr)); self.add("glass", "glass", union(G)); self.add("glass_big", "glass", box(X0, .2, Z0, X1, .24, Z1))
+        g = h.glass; Z0, Z1, yg = g["z0"], g["z1"], g["y"]; fr, gb, e = [], [], .04             # e: frame let into a rebate in the pier
+        for a, b in h.glass_bays:
+            fr += [box(a - e, yg - .16, Z0 - .28, a + .14, yg + .18, Z1 + e), box(b - .14, yg - .16, Z0 - .28, b + e, yg + .18, Z1 + e), box(a, yg - .16, Z0 - .28, b, yg + .18, Z0), box(a, yg - .16, Z1 - .18, b, yg + .18, Z1 + e)]
+            fr += [box(a + k * (b - a) / 3 - .1, yg - .2, Z0, a + k * (b - a) / 3 + .1, yg + .2, Z1) for k in (1, 2)] + [box(a, yg - .14, z - .08, b, yg + .16, z + .08) for z in (8, 15.25)]; gb.append(box(a, yg - .02, Z0 - .1, b, yg + .02, Z1))
+        self.add("window_frames", "bronze", union(F + fr)); self.add("glass", "glass", union(G)); self.add("glass_big", "glass", union(gb))
         for c in (44, 56, 68): S_.append(prism_x([(0, -.6), (0, .22), (-.4, .22), (-3.8, -.38), (-3.8, -.8)], c - 4.48, c + 4.48))
         self.add("granite_sills", "granite_smooth", union(S_))
         self.add("door_front_L", "oak_door", box(53.0, 35.65, .05, 55.97, 35.85, 8.0)); self.add("door_front_R", "oak_door", box(56.03, 35.65, .05, 59.0, 35.85, 8.0)); self.add("door_mud", "oak_door", box(3.0, 35.65, .05, 6.0, 35.85, 8.0))

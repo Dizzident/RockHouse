@@ -62,7 +62,8 @@ def test_stair(h):
 
 
 def test_windows_sit_at_inner_sandstone_face(scene, h):
-    bb = scene.parts["glass_big"][1].bounding_box(); assert 0 <= bb[1] and bb[4] <= h.fin
+    bb = scene.parts["glass_big"][1].bounding_box(); assert -.4 < bb[1] and bb[4] <= 0
+    assert len(scene.parts["glass_big"][1].decompose()) == 3 and (scene.parts["glass_big"][1] ^ scene.parts["sandstone_walls"][1]).volume() < .01
     for m in scene.parts["glass"][1].decompose():
         y0, y1 = m.bounding_box()[1], m.bounding_box()[4]; assert (0 <= y0 and y1 < .5) or (h.D - .5 < y0 and y1 <= h.D)
 

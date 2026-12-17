@@ -73,13 +73,12 @@ def draw_doors(h, v, level):
 
 
 def draw_openings(h, v, zc):
-    done = False
     for o in h.openings:
         if not o.z0 < zc < o.z1: continue
         if o.wall in "SN":
             y = 0 if o.wall == "S" else h.D; s = 1 if o.wall == "S" else -1
             if o.kind == "bigwindow":
-                if not done: v.rect(h.glass["x0"], 0, h.glass["x1"], .4, "glass", "glass"); done = True
+                yg = h.glass["y"]; v.rect(o.c - o.w / 2, yg - .16, o.c + o.w / 2, yg + .18, "glass", "glass"); [v.rect(x - .1, yg - .2, x + .1, yg + .2, "steel", "steel", lw=.4) for x in (o.c - o.w / 2 + .1, o.c - o.w / 6, o.c + o.w / 6, o.c + o.w / 2 - .1)]
             elif o.kind == "door":
                 dw = 3.0; c = o.c
                 v.rect(o.c - o.w / 2, y, o.c + o.w / 2, y + s * .2, "glass", "glass")
@@ -281,7 +280,7 @@ def elev_long(h, sh, side, at, s):
     v.line([(-12, g), (127, g)], "cut", lw=2.2)
     for z, t in ((0, "MAIN FLOOR 0'-0\""), (14, "SECOND FLOOR " + ftin(14)), (h.ridge_top, "TOP OF RIDGE " + ftin(h.ridge_top)), (g, "GRADE " + ftin(g)), (eave(-12.5), "EAVE DRIP EDGE " + ftin(eave(-12.5)))): v.level(119.2, z, t)
     if m > 0:
-        v.note((56, 8), (83, 29.5), "Two-storey window, 32'-0\" x 22'-0\", behind stone porch. See A-501", .1); v.dim((39.5, 2), (48.5, 2), -3.4, metric=False); v.dim((51.5, 2), (60.5, 2), -3.4, metric=False); v.dim((63.5, 2), (72.5, 2), -3.4, metric=False)
+        v.note((56, 8), (83, 29.5), "Two-storey window: three 9'-0\" x 22'-0\" panels set between stone piers. See A-501", .1); v.dim((39.5, 2), (48.5, 2), -3.4, metric=False); v.dim((51.5, 2), (60.5, 2), -3.4, metric=False); v.dim((63.5, 2), (72.5, 2), -3.4, metric=False)
     else: v.note((56, 6), (70, 27), "D01 front entry in recess", .1)
     return v
 
@@ -372,7 +371,7 @@ def sections(h, proj):
     out = []
     a = Sheet("A-301", "Section through great hall", proj); s = S14
     v = View(a, "Section A, north-south through great hall at grid 6 (looking west)", (1.6, 1.5), (90 * s, 84 * s), (-27, -21), s, '1/4" = 1\'-0"'); roof_section(h, v, 50)
-    v.rect(0, .5, .4, 22.5, "glass", "glass")
+    v.rect(h.glass["y"] - .1, .5, h.glass["y"] + .1, 22.5, "glass", "glass")
     for z, t in ((-14, "BASEMENT " + ftin(-14)), (0, "MAIN 0'-0\""), (14, "SECOND " + ftin(14)), (28, "ATTIC " + ftin(28)), (h.ridge, "RIDGE " + ftin(h.ridge)), (h.lv["grade"], "GRADE " + ftin(h.lv["grade"]))): v.level(50.5, z, t)
     v.dim((10, 0), (10, 24), 10, "y"); v.dim((31, 0), (31, 12), 31, "y"); v.dim((31, 14), (31, 26), 31, "y"); v.dim((10, -14), (10, -2), 10, "y")
     v.text(14, 8, "GREAT HALL", .16, bold=True, bg=True); v.text(29, 22.5, "BALCONY\nHALLWAY", .11, bold=True, bg=True); v.text(28.4, 5, "ENTRY", .12, bold=True, bg=True); v.text(20, -8, "LOBBY", .12, bold=True, bg=True); v.text(18, 31, "ATTIC (UNHEATED, VENTED)", .1, bg=True)

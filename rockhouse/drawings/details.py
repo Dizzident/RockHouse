@@ -113,12 +113,13 @@ def stair(h, proj):
 def windows(h, proj):
     sh = Sheet("A-501", "Window details", proj); s = S316 * 2; pz = h.z_plank
     v = View(sh, "Two-storey window, interior elevation (looking south)", (.9, 11.9), (36.5 * s, 25.6 * s), (37.8, -1.5), s, '3/8" = 1\'-0"'); g = h.glass; X = lambda x: 112 - x
-    v.rect(38, 0, 74, 24, "grey", "edge"); v.rect(g["x0"], g["z0"], g["x1"], g["z1"], "glass", "cut")
-    n = 7
-    for k in range(1, n): x = g["x0"] + 32 * k / n; v.line([(x, g["z0"]), (x, g["z1"])], "cut", lw=1.8)
-    for z in (8, 15.25): v.line([(g["x0"], z), (g["x1"], z)], "edge", lw=1.1)
-    for x in h.hall_lines: v.rect(X(x) - 1.5, g["z0"], X(x) + 1.5, g["z1"], "none", "hidden")
-    v.dim((g["x0"], 0), (g["x1"], 0), -.95, h=.11); v.dim((g["x0"], g["z0"]), (g["x0"], g["z1"]), 39.1, "y", h=.1); v.text(56, 11.6, "GRANITE PIERS BEHIND GLASS SHOWN DASHED", .09, bg=True)
+    v.rect(38, 0, 74, 24, "grey", "edge")
+    for a, b in h.glass_bays:
+        a, b = X(b), X(a); v.rect(a, g["z0"], b, g["z1"], "glass", "cut")
+        for k in (1, 2): x = a + (b - a) * k / 3; v.line([(x, g["z0"]), (x, g["z1"])], "cut", lw=1.8)
+        for z in (8, 15.25): v.line([(a, z), (b, z)], "edge", lw=1.1)
+    for x in h.hall_lines: v.rect(X(x) - 1.5, 0, X(x) + 1.5, 24, "sandstone", "cut"); v.text(X(x), 12, "SANDSTONE PIER, EXPOSED", .09, rot=90, bg=True)
+    v.chain(sorted({round(X(q), 3) for ab in h.glass_bays for q in ab}), -.95, 0, h=.1, metric=False) if False else [v.dim((X(b), 0), (X(a), 0), -.95, h=.1, metric=False) for a, b in h.glass_bays]; v.dim((X(g["x1"]), g["z0"]), (X(g["x1"]), g["z1"]), 39.0, "y", h=.1)
     def niche(v, dp, sill, head, zs):
         v.rect(-2.5, -3, 0, sill - .75, "sandstone", "cut"); v.rect(-3.5, -3, -2.5, sill - .85, "granite", "cut")
         fall = math.tan(math.radians(10)); v.poly([(-3.75, sill - .85 - 0), (0, sill - .75 + .0), (0, sill + .25), (-.4, sill + .25), (-.4, sill), (-3.75, sill - 3.35 * fall * 1.0)], "granite", "cut") if sill - 3.35 * fall > sill - .85 else None
@@ -134,9 +135,9 @@ def windows(h, proj):
     w.rect(-2.5, H, 0, 18, "sandstone", "cut"); w.poly([(-3.5, H - .25), (-2.5, H - .25), (-2.5, 18), (-3.5, 18)], "granite", "cut"); w.rect(-3.35, H - .27, -3.25, H - .17, "white", "edge")
     w.rect(.17, 5.6, .7, Z, "wood", "edge"); w.rect(.17, H + .05, .7, 18, "wood", "edge"); w.line([(-3.3, Z - 3 * f + .12), (-5, Z - 3.1 * f - .5)], "water")
     w.note((.22, 9.2), (1.6, 9.2), "Glazing unit, removable\nfrom inside", .11); w.note((-.2, Z + .25), (1.6, Z + 1.0), "3 in rear upstand in sill", .11); w.note((-2, Z - .3), (1.6, 6.4), "One-piece granite sill W3,\n10 deg fall, end dams", .11); w.note((-1.2, H + .8), (1.6, 11.6), "Sandstone lintel course", .11); w.note((-3.0, H - .1), (1.6, 13), "Granite head, drip groove,\n3 in lower than the glass head", .11); w.note((.4, 14), (1.6, 14.6), "2 in gap, insulated framing", .11); w.dim((-3.5, 15.4), (0, 15.4), 16.4, h=.11)
-    p = View(sh, "Jamb, plan section", (25.2, 13.2), (6.4, 8.0), (-4.6, -5.2), s2, '3/4" = 1\'-0"')
+    p = View(sh, "Panel edge at pier, plan section", (25.2, 13.2), (6.4, 8.0), (-4.6, -5.2), s2, '3/4" = 1\'-0"')
     p.rect(-4.6, -2.5, -1.2, 0, "sandstone", "cut"); p.rect(-4.6, -5.2, -1.2, -2.5, "granite", "cut"); p.rect(-1.2 - .0, 0, -.98, .42, "steel", "steel") if False else None
-    p.rect(-1.4, .02, -1.18, .42, "steel", "steel"); p.rect(-1.18, .17, 3.9, .27, "glass", "glass"); p.rect(-4.6, .17, -1.42, .7, "wood", "edge"); p.note((-1.3, .2), (-.6, 1.8), "Frame laps 2 in behind stone,\nclamped from inside", .1); p.note((-2.5, -3.6), (-.7, -4.2), "Granite pier", .1); p.note((-2.5, -1.2), (-.7, -1.6), "Sandstone jamb", .1)
+    p.rect(-1.24, -.38, -1.06, -.04, "steel", "steel"); p.rect(-1.06, -.27, 3.9, -.17, "glass", "glass"); p.note((-1.15, -.2), (-.6, 1.8), "Frame sits in a 1/2 in rebate cut\nin the pier. Inner angle unbolts\nso glass comes out from inside", .1); p.rect(-1.06, -.16, -.94, -.04, "steel", "steel"); p.note((-2.5, -3.6), (-.7, -4.2), "Granite pier", .1); p.note((-2.5, -1.2), (-.7, -1.6), "Sandstone jamb", .1)
     s3 = S316; r = View(sh, "Rain shelter at the big window", (.9, 1.5), (44 * s3 * 1.3, 33 * s3 * 1.3 * .98), (-31, -3.5), s3 * 1.3, None)
     he = h.roof_zones[1][2]; zt = h.z_top(he); c5, s5 = math.cos(h.pitch), math.sin(h.pitch); WW = lambda n, q: (he + q * c5 + n * s5, zt + q * s5 - n * c5)
     r.poly([WW(0, 0), WW(0, 30), WW(1.5, 30), WW(1.5, .53), WW(33.5 / 12, .53), WW(33.5 / 12, 0)], "granite", "cut"); r.poly([WW(19 / 12, .6), WW(19 / 12, 30), WW(33 / 12, 30), WW(33 / 12, .6)], "sandstone", "cut"); r.rect(he + 2, -1.5, -3.5, -1.4, "granite", "edge"); r.rect(-2.5, 22.5, 0, 35, "sandstone", "cut"); r.rect(-3.5, 22.5, -2.5, 31, "granite", "cut"); r.rect(0, .5, .4, 22.5, "glass", "glass"); r.line([(-30, -1.5), (-3.5, -1.5)], "cut"); r.rect(-3.5, -3, 0, .5, "sandstone", "cut")
@@ -147,7 +148,7 @@ def windows(h, proj):
     sh.table(12.6, 10.4, ["Wind at wall", "Big window wet up to", "Wing windows, main floor", "Wing windows, second floor"],
              [[f"{a} m/s ({a * 3.6:.0f} km/h)", "dry" if b <= g["z0"] else f"{ftin(b - g['z0'])} above sill", "dry" if c <= 1 else (f"{ftin(min(c, 10) - 1)} above sill" if c < 10 else "fully wet"), "dry" if c <= 15 else f"{ftin(c - 15)} above sill"] for a, b, c in checks.rain_reach(h)], [2.8, 3.2, 3.6, 3.8], h=.12, title="HOW FAR WIND-DRIVEN RAIN REACHES")
     sh.ptext(12.6, 7.2, "\n".join(["1. Table assumes 2 mm drops falling at 6.5 m/s and wind blowing straight at the wall. Side fins shelter the glass from angled wind.", "2. The big window stays dry in ordinary rain and gets wet at the bottom in storms. Main-floor windows in the wings get wet in almost any wind, so their granite sills, end dams and frames are detailed to drain. Deepening the wing piers to 9 ft would shelter them better and darken the rooms.",
-        "3. Glass plane is at the inner face of the sandstone, 3'-6\" behind the granite face and up to 17'-6\" behind the pier noses.", "4. Frames are duplex steel with triple glazing. Expect to replace sealed units every 25 to 40 years. All are removed from inside.", "5. Mullions M1 span floor to head. Transoms are at 8'-0\" and 15'-3\". Lower panes must be safety glass.",
+        "3. Each panel meets the stone piers at both sides, at the inner face of the sandstone, 3'-3\" behind the granite face and up to 17'-6\" behind the pier noses.", "4. Frames are duplex steel with triple glazing. Expect to replace sealed units every 25 to 40 years. All are removed from inside.", "5. Mullions M1 span floor to head. Transoms are at 8'-0\" and 15'-3\". Lower panes must be safety glass.",
         "6. One casement per bedroom meets egress size. Big window is fixed; ventilation is mechanical plus casements in the wings."]), .125, wrap=165)
     return sh
 
@@ -383,7 +384,7 @@ def schedules(h, proj):
     sh.table(.9, 22.9, ["No.", "Room", "Area sf", "Ceiling", "Floor", "Walls"], [[r.id, r.name, f"{r.area:.0f}", ftin(r.ceiling), "Granite flags" if r.finish != "finished" else fl.get(r.name, "Oak"), "Sandstone" if r.finish != "finished" else ("Acoustic panel" if "theater" in r.name.lower() else "Drywall")] for r in R], [.7, 2.5, .95, .95, 1.5, 1.5], h=.125, title="ROOMS", rh=.27)
     O = [o for o in h.openings if o.kind in ("window", "bigwindow")]; grp = {}
     for o in O: grp.setdefault((o.w, o.h, o.kind, round(o.z0 - h.lv[o.level], 2)), []).append(o.id)
-    y = sh.table(9.6, 22.9, ["Marks", "Size w x h", "Sill", "Type"], [["\n".join([", ".join(v[i:i + 6]) for i in range(0, len(v), 6)]), f"{ftin(k[0])} x {ftin(k[1])}", ftin(k[3]), "Fixed, part of 32 ft screen" if k[2] == "bigwindow" else "Fixed + casement"] for k, v in grp.items()], [4.1, 2.2, .9, 2.9], h=.12, title="WINDOWS (stone opening sizes)", rh=.95)
+    y = sh.table(9.6, 22.9, ["Marks", "Size w x h", "Sill", "Type"], [["\n".join([", ".join(v[i:i + 6]) for i in range(0, len(v), 6)]), f"{ftin(k[0])} x {ftin(k[1])}", ftin(k[3]), "Fixed, between stone piers" if k[2] == "bigwindow" else "Fixed + casement"] for k, v in grp.items()], [4.1, 2.2, .9, 2.9], h=.12, title="WINDOWS (stone opening sizes)", rh=.95)
     D = [o for o in h.openings if o.kind in ("door", "xdoor", "arch")]; kd = {"door": "Exterior, insulated duplex", "xdoor": "Solid oak in stone", "arch": "Stone arch, no door"}
     y = sh.table(9.6, y - .6, ["Mark", "Size w x h", "Type", "Note"], [[o.id, f"{ftin(o.w)} x {ftin(o.h)}", kd[o.kind], o.note] for o in D], [.7, 2.1, 3.1, 4.2], h=.12, title="DOORS AND OPENINGS IN STONE", rh=.27)
     rows = [[d.id, d.level.capitalize(), f"{ftin(d.w)} x {ftin(d.h)}"] for d in h.doors]; n = (len(rows) + 1) // 2
