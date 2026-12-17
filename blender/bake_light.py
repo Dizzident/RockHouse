@@ -4,7 +4,7 @@
 
 prep   same meshes as export_viewer.py (its functions are reused), finds faces nobody can see, unwraps and packs UV1, exports the .glb to --work
 bake   Cycles: validity (texels buried in other solids), lamps, sky; raw float images go to --work as .npy
-post   copies the .glb to --out, discards buried texels, OpenImageDenoise lightmap filter, dilation, half-float EXR, atlases.json, ready.json
+post   copies the .glb to --out, discards buried texels, caps the buried-share correction, OpenImageDenoise lightmap filter, dilation, 3D refit on CURVED materials, half-float EXR, atlases.json, ready.json
 check  rasterises UV1 and counts overlapping texels
 Values are irradiance / pi (scene-linear Rec.709): outgoing diffuse radiance = albedo * value."""
 import argparse
@@ -32,6 +32,7 @@ ATLAS = {"interior": (4096, .020), "furniture": (4096, .010), "exterior": (2048,
 SPP = {k: max(1, int(v * A.spp)) for k, v in (dict(valid=64, lamps=64, sky=64) if DRAFT else dict(valid=512, lamps=2048, sky=2048)).items()}
 EXTERIOR = ("H_granite_", "H_entry_steps", "H_sandstone_planks", "H_sandstone_ribs"); GLASS = ("H_glass", "H_glass_big")
 # relative texel size inside an atlas (1 = the atlas texel)
+CURVED = ("white_ceramic",)                                                 # smooth curved parts whose light is refitted in 3D across island borders (post)
 REL = {"H_joists_basement": 2, "H_steel_beams_basement": 2, "H_sandstone_walls": 1.5, "H_granite_sills": .6, "H_entry_steps": .6, "H_floor_basement_unfinished": 1.5}
 
 
@@ -451,6 +452,89 @@ def stitch(img, seams, rounds=6):
     return np.maximum(img, 0).astype("f4")
 
 
+def solids(a):
+    """Connected part number for every vertex."""
+    lab = np.arange(len(a["v"])); last = a["s"] + a["t"] - 1; nx = np.arange(len(a["lv"])) + 1; nx[last] = a["s"]; p, q = a["lv"], a["lv"][nx]
+    while True:
+        m = np.minimum(lab[p], lab[q]); new = lab.copy(); np.minimum.at(new, p, m); np.minimum.at(new, q, m); new = new[new]
+        if (new == lab).all(): return lab
+        lab = new
+
+
+def surface_points(o, a, res, names, cov):
+    """Faces of these materials in UV1 as points. First the texels on or next to an island (nearest point of the island; `on`: centre is covered), then look-up points: 2 x 2 per texel, edges and corners. Each: texel position, world position, smooth normal, solid."""
+    me = o.data; ids = [i for i, m in enumerate(me.materials) if m and m.name in names]
+    if not ids: return None
+    me.calc_loop_triangles(); nt = len(me.loop_triangles); lt = np.empty(nt * 3, "i4"); me.loop_triangles.foreach_get("loops", lt); lt = lt.reshape(-1, 3); fi = np.empty(nt, "i4"); me.loop_triangles.foreach_get("polygon_index", fi); mi = np.empty(len(me.polygons), "i4"); me.polygons.foreach_get("material_index", mi)
+    cn = np.empty(len(me.loops) * 3, "f4"); me.corner_normals.foreach_get("vector", cn); cn = cn.reshape(-1, 3).astype("f8"); uv = uv_of(o) * res - .5; T = lt[np.isin(mi[fi], ids)]; P = uv[T]; e, g = P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]; T = T[np.abs(e[:, 0] * g[:, 1] - e[:, 1] * g[:, 0]) > 1e-4]           # hidden faces have no area in UV1
+    R = 1.6; tex, look = [], []; sol = solids(a)
+    def bary(q, p): e1, e2 = p[1] - p[0], p[2] - p[0]; D = e1[0] * e2[1] - e1[1] * e2[0]; r = q - p[0]; u = (r[:, 0] * e2[1] - r[:, 1] * e2[0]) / D; v = (e1[0] * r[:, 1] - e1[1] * r[:, 0]) / D; return np.stack([1 - u - v, u, v], 1)
+    for n, t in enumerate(T):
+        p = uv[t]; lo, hi = p.min(0), p.max(0); V = a["v"][a["lv"][t]]; N_ = cn[t]; c = np.full(1, sol[a["lv"][t[0]]]); grid = lambda x, y: np.stack([z.ravel() for z in np.meshgrid(x, y)], 1)
+        l, h = np.maximum(np.ceil(lo - R), 0), np.minimum(np.floor(hi + R), res - 1); q = grid(np.arange(l[0], h[0] + 1), np.arange(l[1], h[1] + 1)); b = bary(q, p); d = np.zeros(len(q)); out = (b < 0).any(1)
+        if out.any():                                                               # nearest point on the three edges
+            qo = q[out]; bd = np.full(len(qo), 1e9); bb = np.zeros((len(qo), 3))
+            for i, j in ((0, 1), (1, 2), (2, 0)): e = p[j] - p[i]; s = np.clip(((qo - p[i]) @ e) / max(e @ e, 1e-12), 0, 1); dd = np.linalg.norm(qo - p[i] - s[:, None] * e, axis=1); m = dd < bd; bd[m] = dd[m]; w = np.zeros((len(qo), 3)); w[:, i] = 1 - s; w[:, j] = s; bb[m] = w[m]
+            b[out] = bb; d[out] = bd
+        m = d <= R; tex.append((q[m], b[m] @ V, b[m] @ N_, c.repeat(m.sum()), d[m]))
+        q = grid(np.arange(np.floor(lo[0] * 2) / 2 + .25, hi[0], .5), np.arange(np.floor(lo[1] * 2) / 2 + .25, hi[1], .5)); b = bary(q, p); b = b[(b > 0).all(1)]; w = np.ones(len(b)); E = []
+        for i, j in ((0, 1), (1, 2), (2, 0)): k = int(np.linalg.norm(p[j] - p[i]) * 2) + 1; s = np.arange(k) / k; z = np.zeros((k, 3)); z[:, i] = 1 - s; z[:, j] = s; E.append(z)
+        b = np.concatenate([b, *E]); w = np.r_[w, np.full(len(b) - len(w), .5)]; look.append((b @ p, b @ V, b @ N_, c.repeat(len(b)), w))
+    tex, look = ([np.concatenate(z) for z in zip(*x)] for x in (tex, look)); ix = (tex[0][:, 1] * res + tex[0][:, 0]).astype("i8"); k = np.lexsort((tex[4], ix)); k = k[np.r_[True, ix[k[1:]] != ix[k[:-1]]]]; ix = ix[k]; tex = [z[k] for z in tex]; on = tex[4] < 1e-6; keep = on | (cov.ravel()[ix] == 0)
+    for x in (tex, look): x[2] /= np.maximum(np.linalg.norm(x[2], axis=1), 1e-9)[:, None]
+    return dict(idx=ix[keep], on=on[keep], tex=[z[keep] for z in tex], look=look, n=len(T))
+
+
+def pairs(p, q, r):
+    """All index pairs (i, j) with |p[i] - q[j]| < r, through a grid of cells of size r: chunks of i, with (position in chunk, j)."""
+    o = np.minimum(p.min(0), q.min(0)) - r; cp, cq = (np.floor((x - o) / r).astype("i8") + 1 for x in (p, q)); n = np.maximum(cp.max(0), cq.max(0)) + 2; key = lambda c: (c[:, 0] * n[1] + c[:, 1]) * n[2] + c[:, 2]; sq = np.argsort(key(cq), kind="stable"); kq = key(cq)[sq]; sp = np.argsort(key(cp), kind="stable")
+    for s in range(0, len(p), 20000):
+        I = sp[s:s + 20000]; A_, B_ = [], []
+        for d in np.ndindex(3, 3, 3): k = key(cp[I] + np.array(d) - 1); l, h = np.searchsorted(kq, k, "left"), np.searchsorted(kq, k, "right"); c = h - l; t = np.repeat(np.arange(len(I)), c); j = sq[np.repeat(l - np.r_[0, np.cumsum(c)[:-1]], c) + np.arange(c.sum())]; m = ((p[I[t]] - q[j]) ** 2).sum(1) < r * r; A_.append(t[m]); B_.append(j[m])
+        yield I, np.concatenate(A_), np.concatenate(B_)
+
+
+def light_at(pts, S, h=.016, spread=.35, ridge=.05):
+    """Light at surface points from texel samples S (position, normal, solid, weight, value) of the same solid: weighted plane fit over position and normal, kept within the range of the samples. NaN without samples."""
+    pos, nor, sol = pts; sp, sn, ss, sw, sv = S; new = np.full((len(pos), 3), np.nan)
+    for I, t, j in pairs(pos, sp, 2.8 * h):
+        m = sol[I[t]] == ss[j]; t, j = t[m], j[m]; dp = sp[j] - pos[I[t]]; dn_ = sn[j] - nor[I[t]]; w = sw[j] * np.exp(-(dp ** 2).sum(1) / (2 * h * h) - (dn_ ** 2).sum(1) / (2 * spread * spread)); n = len(I); W = np.bincount(t, w, n); have = W > 1e-3; W = np.maximum(W, 1e-9)[:, None]; sm = lambda x: np.bincount(t, x, n)
+        mean = np.stack([sm(w * sv[j, c]) for c in range(3)], 1) / W; X = np.concatenate([dp / h, dn_ / spread], 1); mx = np.stack([sm(w * X[:, c]) for c in range(6)], 1) / W; X -= mx[t]; Y = sv[j] - mean[t]; M = np.empty((n, 6, 6)); V = np.empty((n, 6, 3))
+        for c in range(6):
+            for e in range(c, 6): M[:, c, e] = M[:, e, c] = sm(w * X[:, c] * X[:, e])
+            for e in range(3): V[:, c, e] = sm(w * X[:, c] * Y[:, e])
+        M[:, range(6), range(6)] += ridge * np.maximum(W, 1e-3); fit = mean - np.einsum("nc,nce->ne", mx, np.linalg.solve(M, V)); lo = np.full((n, 3), 1e9); hi = np.zeros((n, 3)); near = w > .05
+        for c in range(3): np.minimum.at(lo[:, c], t[near], sv[j[near], c]); np.maximum.at(hi[:, c], t[near], sv[j[near], c])
+        new[I[have]] = np.where(hi >= lo, np.clip(fit, lo, hi), mean)[have]
+    return new
+
+
+def smooth_3d(img, raw, f, sp, hold=.05, rounds=40, h=.022, **kw):
+    """Light on curved glossy parts, fitted in 3D over all islands of a solid instead of per island (from the raw bake, not the denoised one: the denoiser works per island and its errors are what shows). Then the texels are solved (least squares, conjugate gradients) so that the bilinear look-up on the surface gives that light, also across jagged island edges."""
+    res = img.shape[0]; ix, on = sp["idx"], sp["on"]; q, p, n, s, _ = sp["tex"]; fr = f.ravel()[ix]; u = on & (fr < .5); S = (p[u], n[u], s[u], 1 - fr[u], raw.reshape(-1, 3)[ix[u]].astype("f8")); x0 = light_at((p, n, s), S, h, **kw); g = light_at(sp["look"][1:4], S, h, **kw); old = img.reshape(-1, 3)[ix]; x0 = np.where(np.isnan(x0), old, x0)
+    at = np.full(res * res, -1, "i4"); at[ix] = np.arange(len(ix)); c = sp["look"][0]; w = sp["look"][4]; b = np.floor(c).astype("i8"); fr = c - b; J = []; B_ = []
+    for dy in (0, 1):
+        for dx in (0, 1): B_.append((fr[:, 0] if dx else 1 - fr[:, 0]) * (fr[:, 1] if dy else 1 - fr[:, 1])); J.append(at[np.clip(b[:, 1] + dy, 0, res - 1) * res + np.clip(b[:, 0] + dx, 0, res - 1)])
+    J, B_ = np.stack(J, 1), np.stack(B_, 1); good = ((J >= 0) | (B_ < 1e-6)).all(1) & ~np.isnan(g[:, 0]); J, B_, g, w = np.maximum(J[good], 0), B_[good], g[good], w[good]; out = x0.copy(); N_ = len(ix)
+    for ch in range(3):
+        fwd = lambda x: (x[J] * B_).sum(1); adj = lambda r: np.bincount(J.ravel(), (B_ * (w * r)[:, None]).ravel(), N_); x = x0[:, ch].copy(); r = adj(g[:, ch] - fwd(x)); d = r.copy(); rr = r @ r
+        for _ in range(rounds):
+            Ad = adj(fwd(d)) + hold * d; al = rr / max(d @ Ad, 1e-30); x += al * d; r -= al * Ad; r2 = r @ r
+            if r2 < 1e-12 * max(rr, 1e-30): break
+            d = r + r2 / rr * d; rr = r2
+        out[:, ch] = x
+    new = img.copy(); new.reshape(-1, 3)[ix] = np.maximum(out, x0 * .5); return new.astype("f4")
+
+
+def open_mean(raw, open_):
+    """Mean of the open texels among the 8 neighbours (0 where none)."""
+    s = np.zeros_like(raw); w = np.zeros(raw.shape[:2], "f4"); v = raw * open_[..., None]
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            if dx or dy: s += np.roll(v, (dy, dx), (0, 1)); w += np.roll(open_, (dy, dx), (0, 1))
+    return s / np.maximum(w, 1)[..., None], w
+
+
 def save_exr(path, a):
     """a: rows bottom-up (Blender order). Written as RGB half float, ZIP."""
     import OpenImageIO as oi
@@ -469,11 +553,14 @@ def post():
             for d in ((0, 1), (0, -1), (1, 0), (-1, 0)): g |= np.roll(buried, d, (0, 1))
             ok &= ~(g & (near > .35))
         I["buried_texels"] = int((f[inside] > .75).sum()); I["files"] = {}
-        x, y, p = I["hidden_patch"]; seams = smooth_seams(o, a, res)
+        x, y, p = I["hidden_patch"]; seams = smooth_seams(o, a, res); sp = surface_points(o, a, res, CURVED, cov); I["curved_texels"] = 0 if sp is None else len(sp["idx"])
         for kind in ("lamps", "sky"):
-            raw = np.nan_to_num(np.load(WORK / f"{A.quality}_{kind}_{at}.npy"), nan=0, posinf=0, neginf=0); raw = np.minimum(raw / np.maximum(1 - f, .2)[..., None], raw[inside & (f < .05)].max())          # nothing brighter than the brightest open texel
+            raw = np.nan_to_num(np.load(WORK / f"{A.quality}_{kind}_{at}.npy"), nan=0, posinf=0, neginf=0); top = raw[inside & (f < .05)].max(); nb, nw = open_mean(raw, inside & (f < .02)); cor = raw / np.maximum(1 - f, .2)[..., None]
+            raw = np.minimum(np.where(((f > .02) & (nw > 0))[..., None], np.minimum(cor, np.maximum(raw, nb)), cor), top)          # part-buried texels scaled up, but never brighter than their open neighbours (a texel on a concave corner is not buried) or the brightest open texel
             r, k = dilate(raw, ok, 3, inside); r, k = dilate(np.where(k[..., None], r, raw), k | loose, 12, inside)         # covered texels next to open ones take the open value; deep crevices keep their own; never from another island
-            d = stitch(dilate(np.maximum(dn(reflect(r, k)), 0), k, 12), seams); d[y:y + p, x:x + p] = .06 * np.median(d[k], 0); q = d[k].max(1); nm = f"lm_{kind}_{at}.exr"; save_exr(OUT / nm, d); files.append(nm)
+            d = stitch(dilate(np.maximum(dn(reflect(r, k)), 0), k, 12), seams)
+            if sp is not None: d = smooth_3d(d, raw, f, sp); log("smoothed", kind, at, len(sp["idx"]), "texels")
+            d[y:y + p, x:x + p] = .06 * np.median(d[k], 0); q = d[k].max(1); nm = f"lm_{kind}_{at}.exr"; save_exr(OUT / nm, d); files.append(nm)
             I["files"][kind] = nm; I[f"{kind}_max"] = round(float(q.max()), 4); I[f"{kind}_p99"] = round(float(np.percentile(q, 99)), 4); I[f"{kind}_median"] = round(float(np.median(q)), 4); log(nm, "max", q.max(), "p99", np.percentile(q, 99), "overlap", I["overlapping_texels"])
     from collections import Counter
     json.dump(dict(quality=A.quality, source=info["source"], units="irradiance / pi, linear Rec.709; diffuse radiance = albedo * value", scale=dict(lamps=1.0, sky=1.0), uv_channel=1, samples=SPP, padding_texels=PAD, texel_m={k: round(info["atlases"][v]["texel_m"] * REL.get(k, 1), 4) for k, v in info["objects"].items() if v}, objects=info["objects"], atlases=info["atlases"], bake_seconds=json.load(open(WORK / f"times_{A.quality}.json"))), open(OUT / "atlases.json", "w"), indent=1)
@@ -494,7 +581,8 @@ def check():
 
 # ------------------------------------------------------------------ preview: lightmapped copy against a direct render
 SKY, LAMP = 3.0, 1.0                                                        # sky radiance and lamp factor of the comparison
-MORE = {"stair": ((50, 4.5, 5.6), (40.5, 20, 6.5), 18, 1.2), "bedroom_w": ((15.5, 21.5, 19.6), (4, 8, 16.2), 17, 1.5), "dining": ((78.5, 22, 5.4), (85, 9, 2.2), 18, 1.3), "lobby": ((54, 3, -8.5), (44, 20, -10), 17, 1.5), "porch_up": ((56, -13, 3.8), (72, 0, 10), 18, .3), "bath": ((4.6, 34.4, 19.6), (2, 26, 15), 17, 1.5), "sofa_floor": ((58, 6.5, 4.5), (50, 11, .3), 24, 1.2), "wall_close": ((4, -30, 5), (15, -4, 5), 24, .3)}
+MORE = {"stair": ((50, 4.5, 5.6), (40.5, 20, 6.5), 18, 1.2), "bedroom_w": ((15.5, 21.5, 19.6), (4, 8, 16.2), 17, 1.5), "dining": ((78.5, 22, 5.4), (85, 9, 2.2), 18, 1.3), "lobby": ((54, 3, -8.5), (44, 20, -10), 17, 1.5), "porch_up": ((56, -13, 3.8), (72, 0, 10), 18, .3), "bath": ((4.6, 34.4, 19.6), (2, 26, 15), 17, 1.5), "sofa_floor": ((58, 6.5, 4.5), (50, 11, .3), 24, 1.2), "wall_close": ((4, -30, 5), (15, -4, 5), 24, .3), "toilet": ((4.2, 34.4, 16.6), (1.6, 32.3, 15.1), 30, 1.5), "bath_rim": ((4.7, 32.6, 17.2), (2.4, 29.8, 15.5), 28, 1.5), "basin": ((7.2, 29.2, 18.6), (6.6, 26.2, 16.8), 30, 1.5),
+        "toilet_b": ((18.6, 28.2, 19.3), (26, 28.6, 15.6), 22, 1.5)}
 DEFAULT = ("great_hall", "great_hall_up", "kitchen", "bedroom", "bedroom_w", "stair", "balcony", "theater", "exterior_south", "exterior_north")
 
 
