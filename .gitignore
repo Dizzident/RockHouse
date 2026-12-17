@@ -14,6 +14,7 @@ unreal/RockHouse/*
 !unreal/RockHouse/RockHouse.uproject
 !unreal/RockHouse/build.sh
 !unreal/RockHouse/play.sh
+!unreal/RockHouse/setup.sh
 out/landscape/
 out/lightmaps/
 out/scene/

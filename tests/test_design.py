@@ -27,6 +27,21 @@ def ck(h): return checks.run(h)
 def area(r): return sum((b[2] - b[0]) * (b[3] - b[1]) for b in r.rects)
 
 
+def test_toilets_have_room(h):
+    """15 in from the centreline to anything beside it, 21 in clear in front."""
+    wcs = [i for i in h.items if " wc" in " " + i.name]; assert len(wcs) == 5
+    for t in wcs:
+        b = next(b for r in h.rooms if r.level == t.level for b in r.rects if b[0] - .01 <= t.x0 and b[1] - .01 <= t.y0 and b[2] + .01 >= t.x1 and b[3] + .01 >= t.y1)
+        others = [(i.x0, i.y0, i.x1, i.y1) for i in h.items if i.mat == "fixture" and i is not t and i.level == t.level]
+        if t.x1 - t.x0 > t.y1 - t.y0:
+            c = (t.y0 + t.y1) / 2; west = t.x0 - b[0] < b[2] - t.x1; side = (t.x0, c - 1.25, t.x1, c + 1.25); front = (t.x1, c - .65, t.x1 + 1.75, c + .65) if west else (t.x0 - 1.75, c - .65, t.x0, c + .65)
+        else:
+            c = (t.x0 + t.x1) / 2; south = t.y0 - b[1] < b[3] - t.y1; side = (c - 1.25, t.y0, c + 1.25, t.y1); front = (c - .65, t.y1, c + .65, t.y1 + 1.75) if south else (c - .65, t.y0 - 1.75, c + .65, t.y0)
+        for z in (side, front):
+            assert z[0] >= b[0] - .01 and z[1] >= b[1] - .01 and z[2] <= b[2] + .01 and z[3] <= b[3] + .01, t.name
+            assert not any(sg.box(*z).buffer(-.011).intersects(sg.box(*o)) for o in others), t.name
+
+
 # ---- the brief
 def test_four_bedrooms_400sf_upstairs(h):
     b = [r for r in h.rooms if "bedroom" in r.name.lower()]

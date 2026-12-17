@@ -303,10 +303,10 @@ class House:
             a(f"rug {s}", "second", *((3, 7.5, 13, 18) if not m else (L - 13, 7.5, L - 3, 18)), 14, 14.05, m="rug")
             # fixtures
             def f_(n, x0, y0, x1, y1, z): q = (x0, x1) if not m else (L - x1, L - x0); a(f"{n} {s}", "second", q[0], y0, q[1], y1, 14, 14 + z, m="fixture")
-            f_("tub A", 0.8, 25.2, 3.3, 30.5, 1.8); f_("vanity A", 3.9, 25.2, 7.9, 27.0, 2.8); f_("wc A", 0.8, 31.8, 3.0, 33.2, 1.4)
-            f_("tub B", 18.35, 25.2, 20.85, 30.3, 1.8) if False else f_("shower B", 22.9, 25.2, 26.0, 28.4, 0.4)
-            f_("vanity B", 18.35, 28.5, 22.4, 30.3, 2.8); f_("wc B", 23.7, 28.8, 26.0, 30.2, 1.4)
-        a("powder wc", "main", 21.7, 25.3, 23.1, 27.3, 0, 1.4, m="fixture"); a("powder vanity", "main", 24, 25.2, 26.9, 26.9, 0, 2.8, m="fixture")
+            f_("tub A", 0.8, 25.2, 3.3, 30.5, 1.8); f_("vanity A", 3.9, 25.2, 7.9, 27.0, 2.8); f_("wc A", 0.7, 31.85, 3.1, 33.15, 1.4)
+            f_("shower B", 22.7, 25.1, 26.1, 27.85, 0.4)
+            f_("vanity B", 18.3, 28.6, 21.6, 30.4, 2.8); f_("wc B", 23.7, 28.45, 26.1, 29.75, 1.4)
+        a("powder wc", "main", 22.15, 25.1, 23.45, 27.5, 0, 1.4, m="fixture"); a("powder vanity", "main", 24.2, 25.1, 26.9, 26.85, 0, 2.8, m="fixture")
         a("washer dryer", "main", 27.7, 25.2, 33.5, 27.7, 0, 3.2, m="steel"); a("library desk", "main", 24, 9, 30, 12, 2.3, 2.5, m="wood")
         a("library shelves", "main", 34.1, 2, 35.3, 23, 0, 9, m="cabinet"); a("den sofa", "main", 4, 14, 12, 17, 0, 1.4, m="fabric")
         # theater: screen on west, three tiers

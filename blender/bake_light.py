@@ -2,16 +2,18 @@
 
   blender -b <copy of rockhouse.blend> -P blender/bake_light.py -- --quality draft|final [--stage prep,bake,post,check] [--work DIR]
 
-prep   same meshes as export_viewer.py (its functions are reused), finds faces nobody can see, unwraps and packs UV1, writes house_lm.glb
+prep   same meshes as export_viewer.py (its functions are reused), finds faces nobody can see, unwraps and packs UV1, 
 bake   Cycles: validity (texels buried in other solids), lamps, sky; raw float images go to --work as .npy
 post   discards buried texels, OpenImageDenoise lightmap filter, dilation, half-float EXR, atlases.json, ready.json
 check  rasterises UV1 and counts overlapping texels
 Values are irradiance / pi (scene-linear Rec.709): outgoing diffuse radiance = albedo * value."""
 import argparse
 import ctypes
+import hashlib
 import json
 import math
 import os
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -319,7 +321,7 @@ def prep():
     for o in objs: ar = np.empty(len(o.data.polygons), "f4"); o.data.polygons.foreach_get("area", ar); print(f"   {o.name:32s} faces {len(ar):6d} seen {int(vis[o.name].sum()):6d}  area {ar.sum():8.1f} m2 seen {ar[vis[o.name]].sum():8.1f}")
     uv1, info = unwrap(objs, arr, vis)
     for o in objs: l = o.data.uv_layers.new(name="UVLM", do_init=False); l.data.foreach_set("uv", uv1[o.name].astype("f4").ravel()); o.data.uv_layers.active_index = 0; o.data.uv_layers[0].active_render = True; o.hide_render = False
-    viewer_module()["export"](OUT / "house_lm.glb", objs)
+    viewer_module()["export"](WORK / f"house_lm_{A.quality}.glb", objs)        # post copies it next to the images it belongs to
     # bake scene: one mesh per atlas with the original materials, glass, ground, porch, lamps
     slots = sorted({m for o in objs for m in orig[o.name]}); ix = {m: i for i, m in enumerate(slots)}
     for at in [*ATLAS, None]:
@@ -330,7 +332,7 @@ def prep():
     R = 1500; hx, hy = (-2.5, 114.5), (-2.5, 38.5); X, Y = (-R, *hx, R), (-R, *hy, R); V = [(x * F, y * F, -1.5 * F) for y in Y for x in X]; me = bpy.data.meshes.new("ground20"); me.from_pydata(V, [], [(j * 4 + i, j * 4 + i + 1, j * 4 + i + 5, j * 4 + i + 4) for j in range(3) for i in range(3) if (i, j) != (1, 1)]); gm = simple("ground20", lambda t: t.nodes.new("ShaderNodeBsdfDiffuse").outputs[0]); next(n for n in gm.node_tree.nodes if n.type == "BSDF_DIFFUSE").inputs[0].default_value = (.2, .2, .2, 1); me.materials.append(gm); bpy.context.scene.collection.objects.link(bpy.data.objects.new("BAKE_ground", me))
     for o in objs: bpy.data.objects.remove(o)
     for n in lamps: bpy.data.objects[n].hide_render = False
-    json.dump(dict(atlases=info, objects={k: atlas_of(k) for k in uv1}, lamps=len(lamps)), open(WORK / f"prep_{A.quality}.json", "w")); bpy.ops.wm.save_as_mainfile(filepath=str(WORK / f"bake_{A.quality}.blend")); log(f"prep done in {time.time() - t0:.0f} s")
+    json.dump(dict(source=dict(blend=SRC, sha1=hashlib.sha1(Path(SRC).read_bytes()).hexdigest(), modified=time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(os.path.getmtime(SRC)))), atlases=info, objects={k: atlas_of(k) for k in uv1}, lamps=len(lamps)), open(WORK / f"prep_{A.quality}.json", "w")); bpy.ops.wm.save_as_mainfile(filepath=str(WORK / f"bake_{A.quality}.blend")); log(f"prep done in {time.time() - t0:.0f} s")
 
 
 # ------------------------------------------------------------------ bake
@@ -379,16 +381,17 @@ def coverage(size, uv, starts, totals):
     return cnt
 
 
-def dilate(a, ok, steps):
-    """Grow valid texels into invalid ones (mean of valid neighbours), then fill the rest from a coarse pyramid."""
+def dilate(a, ok, steps, within=None):
+    """Grow valid texels into invalid ones (mean of valid neighbours), then fill the rest from a coarse pyramid. within: grow only inside this mask, no pyramid, and return the new valid mask too."""
     a = np.where(ok[..., None], a, 0).astype("f4"); ok = ok.copy()
     for _ in range(steps):
         s = np.zeros_like(a); w = np.zeros(ok.shape, "f4"); src = a * ok[..., None]
         for dy in (-1, 0, 1):
             for dx in (-1, 0, 1):
                 if dx or dy: k = 1. if not dx or not dy else .5; s += k * np.roll(src, (dy, dx), (0, 1)); w += k * np.roll(ok, (dy, dx), (0, 1))
-        new = ~ok & (w > 0); a[new] = s[new] / w[new][:, None]; ok |= new
+        new = ~ok & (w > 0) & (True if within is None else within); a[new] = s[new] / w[new][:, None]; ok |= new
         if not new.any(): break
+    if within is not None: return a.astype("f4"), ok
     if not ok.all():
         pyr = [(a * ok[..., None], ok.astype("f4"))]
         while pyr[-1][1].shape[0] > 1: c, w = pyr[-1]; n = c.shape[0] // 2; pyr.append((c.reshape(n, 2, n, 2, 3).sum((1, 3)), w.reshape(n, 2, n, 2).sum((1, 3))))
@@ -458,21 +461,23 @@ def uv_of(o, layer="UVLM"): a = np.empty(len(o.data.loops) * 2, "f4"); o.data.uv
 
 
 def post():
-    bpy.ops.wm.open_mainfile(filepath=str(WORK / f"bake_{A.quality}.blend")); info = json.load(open(WORK / f"prep_{A.quality}.json")); dn = OIDN(); files = ["house_lm.glb"]; (OUT / "ready.json").unlink(missing_ok=True)
+    bpy.ops.wm.open_mainfile(filepath=str(WORK / f"bake_{A.quality}.blend")); info = json.load(open(WORK / f"prep_{A.quality}.json")); dn = OIDN(); files = ["house_lm.glb"]; (OUT / "ready.json").unlink(missing_ok=True); glb = WORK / f"house_lm_{A.quality}.glb"; shutil.copy(glb, OUT / "house_lm.tmp.glb"); os.replace(OUT / "house_lm.tmp.glb", OUT / "house_lm.glb")
     for at, I in info["atlases"].items():
-        o = bpy.data.objects["BAKE_" + at]; a = arrays(o); res = I["resolution"]; cov = coverage(res, uv_of(o), a["s"], a["t"]); I["overlapping_texels"] = int((cov > 1).sum()); I["covered_texels"] = int((cov > 0).sum()); f, near = np.moveaxis(np.load(WORK / f"{A.quality}_valid_{at}.npy")[..., :2], 2, 0); buried = (cov > 0) & ((f > .6) | (near > .9)); ok = (cov > 0) & ~buried
+        o = bpy.data.objects["BAKE_" + at]; a = arrays(o); res = I["resolution"]; cov = coverage(res, uv_of(o), a["s"], a["t"]); I["overlapping_texels"] = int((cov > 1).sum()); I["covered_texels"] = int((cov > 0).sum()); f, near = np.moveaxis(np.load(WORK / f"{A.quality}_valid_{at}.npy")[..., :2], 2, 0); inside = cov > 0; buried = inside & ((f > .75) | (near > .9)); ok = inside & ~buried; loose = inside & (f <= .75)
         if at != "exterior":                                                    # texels half behind a cabinet or panel: take the open side's value
             g = buried.copy()
             for d in ((0, 1), (0, -1), (1, 0), (-1, 0)): g |= np.roll(buried, d, (0, 1))
             ok &= ~(g & (near > .35))
-        I["buried_texels"] = int(((cov > 0) & ~ok).sum()); I["files"] = {}
+        I["buried_texels"] = int((f[inside] > .75).sum()); I["files"] = {}
         x, y, p = I["hidden_patch"]; seams = smooth_seams(o, a, res)
         for kind in ("lamps", "sky"):
-            r = np.load(WORK / f"{A.quality}_{kind}_{at}.npy"); r = r / np.maximum(1 - f, .4)[..., None]; r = np.nan_to_num(r, nan=0, posinf=0, neginf=0); d = np.maximum(dn(reflect(r, ok)), 0); d = stitch(dilate(d, ok, 12), seams); d[y:y + p, x:x + p] = .06 * np.median(d[ok], 0); q = d[ok].max(1); nm = f"lm_{kind}_{at}.exr"; save_exr(OUT / nm, d); files.append(nm)
+            raw = np.nan_to_num(np.load(WORK / f"{A.quality}_{kind}_{at}.npy"), nan=0, posinf=0, neginf=0); raw = np.minimum(raw / np.maximum(1 - f, .2)[..., None], raw[inside & (f < .05)].max())          # nothing brighter than the brightest open texel
+            r, k = dilate(raw, ok, 3, inside); r, k = dilate(np.where(k[..., None], r, raw), k | loose, 12, inside)         # covered texels next to open ones take the open value; deep crevices keep their own; never from another island
+            d = stitch(dilate(np.maximum(dn(reflect(r, k)), 0), k, 12), seams); d[y:y + p, x:x + p] = .06 * np.median(d[k], 0); q = d[k].max(1); nm = f"lm_{kind}_{at}.exr"; save_exr(OUT / nm, d); files.append(nm)
             I["files"][kind] = nm; I[f"{kind}_max"] = round(float(q.max()), 4); I[f"{kind}_p99"] = round(float(np.percentile(q, 99)), 4); I[f"{kind}_median"] = round(float(np.median(q)), 4); log(nm, "max", q.max(), "p99", np.percentile(q, 99), "overlap", I["overlapping_texels"])
     from collections import Counter
-    json.dump(dict(quality=A.quality, units="irradiance / pi, linear Rec.709; diffuse radiance = albedo * value", scale=dict(lamps=1.0, sky=1.0), uv_channel=1, samples=SPP, padding_texels=PAD, texel_m={k: round(info["atlases"][v]["texel_m"] * REL.get(k, 1), 4) for k, v in info["objects"].items() if v}, objects=info["objects"], atlases=info["atlases"], bake_seconds=json.load(open(WORK / f"times_{A.quality}.json"))), open(OUT / "atlases.json", "w"), indent=1)
-    json.dump(dict(quality=A.quality, files=files + ["atlases.json"], bytes={f: (OUT / f).stat().st_size for f in files}, time=time.strftime("%Y-%m-%d %H:%M:%S")), open(OUT / "ready.json", "w"), indent=1); log("ready", Counter(info["objects"].values()))
+    json.dump(dict(quality=A.quality, source=info["source"], units="irradiance / pi, linear Rec.709; diffuse radiance = albedo * value", scale=dict(lamps=1.0, sky=1.0), uv_channel=1, samples=SPP, padding_texels=PAD, texel_m={k: round(info["atlases"][v]["texel_m"] * REL.get(k, 1), 4) for k, v in info["objects"].items() if v}, objects=info["objects"], atlases=info["atlases"], bake_seconds=json.load(open(WORK / f"times_{A.quality}.json"))), open(OUT / "atlases.json", "w"), indent=1)
+    json.dump(dict(quality=A.quality, source=info["source"], files=files + ["atlases.json"], bytes={f: (OUT / f).stat().st_size for f in files}, time=time.strftime("%Y-%m-%d %H:%M:%S")), open(OUT / "ready.json", "w"), indent=1); log("ready", Counter(info["objects"].values()))
 
 
 def check():
@@ -556,7 +561,8 @@ def compare():
     d = WORK / "shots"; pv = OUT / "preview"; pv.mkdir(exist_ok=True); rep = {}
     for n, *_ in shots()[0]:
         a, b = (Image.open(d / f"{n}_{k}.png").convert("RGB") for k in ("direct", "lightmap")); w = Image.new("RGB", (a.width * 2 + 8, a.height), "white"); w.paste(a, (0, 0)); w.paste(b, (a.width + 8, 0)); w.save(pv / f"{n}.jpg", quality=92)
-        x, y = (oi.ImageBuf(str(d / f"{n}_{k}.exr")).get_pixels(oi.FLOAT)[..., :3] for k in ("light_direct", "light_lightmap")); k = 6; h, ww = x.shape[0] // k * k, x.shape[1] // k * k; q = lambda z: z[:h, :ww].reshape(h // k, k, ww // k, k, 3).mean((1, 3)).mean(-1); x, y = q(x), q(y); ok = (x > .02) & (x < SKY * .98); r = (y[ok] / x[ok]); rep[n] = dict(mean_ratio=round(float(y[ok].mean() / x[ok].mean()), 3), median_ratio=round(float(np.median(r)), 3), p05=round(float(np.percentile(r, 5)), 3), p95=round(float(np.percentile(r, 95)), 3)) if ok.any() else None; log("compare", n, rep[n])
+        x, y = (oi.ImageBuf(str(d / f"{n}_{k}.exr")).get_pixels(oi.FLOAT)[..., :3] for k in ("light_direct", "light_lightmap")); k = 6; h, ww = x.shape[0] // k * k, x.shape[1] // k * k; q = lambda z: z[:h, :ww].reshape(h // k, k, ww // k, k, 3).mean((1, 3)).mean(-1); g = q(np.abs(y.mean(-1, keepdims=True) - .18 * SKY).repeat(3, 2) < 1e-4) > 0; x, y = q(x), q(y); ok = (x > .02) & (x < SKY * .98) & ~g;        # not the flat ground plane of this preview
+        r = (y[ok] / x[ok]); rep[n] = dict(mean_ratio=round(float(y[ok].mean() / x[ok].mean()), 3), median_ratio=round(float(np.median(r)), 3), p05=round(float(np.percentile(r, 5)), 3), p95=round(float(np.percentile(r, 95)), 3)) if ok.any() else None; log("compare", n, rep[n])
         z = np.log2(np.where(ok, y / np.maximum(x, 1e-6), 1)).clip(-1, 1); im = np.stack([1 - np.maximum(-z, 0), 1 - np.abs(z), 1 - np.maximum(z, 0)], -1); Image.fromarray((im * 255).astype("u1")).resize((a.width, a.height), 0).save(d / f"{n}_err.png")
     json.dump(dict(sky=SKY, lamps=LAMP, quality=A.quality, note="light on white surfaces, lightmap / direct path tracing, 6 px blocks", shots=rep), open(pv / f"compare_{A.quality}.json", "w"), indent=1)
 

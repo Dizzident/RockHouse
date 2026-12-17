@@ -1,6 +1,7 @@
 """Plans, elevations and building sections."""
 import math
 import shapely.geometry as sg
+import shapely.affinity as sa
 from shapely.ops import unary_union
 from .engine import Sheet, View, ftin
 
@@ -112,9 +113,26 @@ def draw_stair(h, v, level):
     if level != "basement": v.line([(x1, s["y0"]), (x1, s["y1"])], "cut", lw=1.2)
 
 
+def draw_fixture(h, v, i):
+    """Plan symbols for toilets, basins, baths and showers. The wall side is the edge nearest the room's wall."""
+    r = next(r for r in h.rooms if r.level == i.level and any(b[0] - .01 <= i.x0 and b[1] - .01 <= i.y0 and b[2] + .01 >= i.x1 and b[3] + .01 >= i.y1 for b in r.rects)); X0, Y0, X1, Y1 = next(b for b in r.rects if b[0] - .01 <= i.x0 and b[2] + .01 >= i.x1)
+    w, d = i.x1 - i.x0, i.y1 - i.y0; cx, cy = (i.x0 + i.x1) / 2, (i.y0 + i.y1) / 2; oval = lambda x, y, a, b: v.poly(sa.scale(sg.Point(x, y).buffer(1, 24), a, b), "white", "furn", z=2.2)
+    if "wc" in i.name:
+        if w > d: s = 1 if i.x0 - X0 < X1 - i.x1 else -1; b = i.x0 if s > 0 else i.x1; v.rect(b, i.y0, b + s * .62, i.y1, "white", "furn", z=2.1); oval(b + s * 1.50, cy, .90, .60)
+        else: s = 1 if i.y0 - Y0 < Y1 - i.y1 else -1; b = i.y0 if s > 0 else i.y1; v.rect(i.x0, b, i.x1, b + s * .62, "white", "furn", z=2.1); oval(cx, b + s * 1.50, .60, .90)
+    else:
+        v.rect(i.x0, i.y0, i.x1, i.y1, "none", "furn", z=1.8)
+        if "vanity" in i.name:
+            n = 2 if w > 3.6 else 1
+            for k in range(n): oval(i.x0 + (k + .5) * w / n, cy, min(.8, .4 * w / n), .55)
+        elif "tub" in i.name: v.poly(sg.box(i.x0 + .5, i.y0 + .6, i.x1 - .5, i.y1 - .6).buffer(.3), "white", "furn", z=2.1); v.circle((cx, i.y1 - 1.2), .1, "furn")
+        elif "shower" in i.name: v.line([(i.x0, i.y0), (i.x1, i.y1)], "furn"); v.line([(i.x0, i.y1), (i.x1, i.y0)], "furn"); v.circle((cx, cy), .12, "furn")
+
+
 def draw_items(h, v, level):
     for i in h.items:
         if i.level != level: continue
+        if i.mat == "fixture": draw_fixture(h, v, i); continue
         up = "upper" in i.name or "hood" in i.name
         m = {"counter": "counter", "sink": "white", "glass": "glass"}.get(i.mat, "none")
         v.rect(i.x0, i.y0, i.x1, i.y1, m, "hidden" if up else "furn", z=1.8 if not up else 2.5)

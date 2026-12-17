@@ -1,5 +1,5 @@
 """Builds every asset and the level from out/lightmaps, out/landscape and out/sounds.
-Run inside the editor (execute_python) or: UnrealEditor-Cmd RockHouse.uproject -run=pythonscript -script=Scripts/build_world.py
+setup.sh runs it in an editor with no window. It needs an open level, so the pythonscript commandlet will not do.
 RH_STAGES=comma list limits the work: house,sounds,land,plants,level"""
 import importlib, json, os, sys, random
 import unreal as U

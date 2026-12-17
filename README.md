@@ -17,7 +17,8 @@ A granite, sandstone and stainless steel house for bedrock in Muskoka, Ontario. 
 | `out/rockhouse.blend`, `out/rockhouse.glb` | 3D model, 1:1 scale |
 | `out/stl/` | Granite blocks. Print a few at reduced scale and test the interlock by hand |
 | Releases | Walkthrough video, 1080p |
-| `unreal/` | Interactive walk-through for Unreal Engine 5.9, desktop and VR. **Written but never compiled or run yet** |
+| `unreal/` | Playable walk-through for Unreal Engine 5.9, with seasons, weather and a build mode. VR is written but not yet tried in a headset |
+| `landscape/` | Generator for the forest, driveway, gardens and lake |
 
 ## The house
 
@@ -57,14 +58,30 @@ Needs [uv](https://docs.astral.sh/uv/), Blender 5.x and ffmpeg. Every dimension 
 ./build.sh render   # also stills and video; needs a GPU and takes hours
 ```
 
-## Unreal Engine and VR
+## Walk through it (Unreal Engine 5.9, Linux)
 
-1. Install Unreal Engine 5.9 with its Templates and Feature Packs.
-2. Run `./build.sh`, then `unreal/setup.sh /path/to/UnrealEngine`. It copies Epic's VR template from your install, compiles a small walking mode and imports the house.
-3. The script prints the desktop and VR launch commands.
+```bash
+unreal/RockHouse/setup.sh /path/to/UE_5.9   # once: makes the landscape, lighting and level. No window opens
+unreal/RockHouse/play.sh                    # ray tracing and HDR on the monitor; add -nohdr to turn HDR off
+unreal/RockHouse/play.sh fast               # lighter rendering
+unreal/RockHouse/play.sh vr                 # headset; not tested yet
+```
 
-Desktop: WASD and mouse, Shift to hurry, 1 to 8 to jump between rooms. VR: teleport and snap turn from Epic's template.
-Epic does not list Linux as a supported OpenXR platform, so VR may need Windows.
+Needs a card with hardware ray tracing. The lighting bake takes most of an hour on an RTX 4080 SUPER; `QUALITY=draft` takes about five minutes.
+
+| Key | Gamepad | |
+|---|---|---|
+| WASD, mouse, Shift | Sticks, left shoulder | Walk, look, hurry |
+| B | Right face button | Take the house apart into piles of stone and steel, or build it again |
+| Tab | Menu | Season, weather, time of day, places, build speed, HDR peak |
+| L | Left face button | Lightning |
+| F | Top face button | Torch |
+| 1 to 8 | | Jump to a place |
+
+**Build mode** moves 7,171 separate pieces: every footing, steel member, sandstone block and granite block, in the order they would be set.
+The granite follows the block types on sheets ST-101 to ST-103. The sandstone layout and the corner and sill notches were worked out for this model and are not on the drawings. The steel has no bolts or plates.
+
+Photo textures are CC0 scans from Poly Haven and ambientCG, listed in `landscape/SOURCES.md` and `rockhouse/photo_textures.py`. The weather sounds are synthesised.
 
 ## Source
 

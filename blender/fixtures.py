@@ -108,10 +108,10 @@ def roll_holder(x, y, z, out):
 def install(helpers, L):
     """Everything in its place. The east wing mirrors the west."""
     G.update(helpers); swap = {"E": "W", "W": "E", "N": "N", "S": "S"}
-    toilet(22.4, 25.1, 0, "N"); vanity(25.45, 25.1, 0, "N", 2.9, 1.75); roll_holder(21.5, 26.8, 0, "E"); towel_rail(27.0, 28.6, 0, "W", 1.5, "linen_green")
+    toilet(22.8, 25.1, 0, "N"); vanity(25.55, 25.1, 0, "N", 2.7, 1.75); roll_holder(21.5, 26.8, 0, "E"); towel_rail(27.0, 28.6, 0, "W", 1.5, "linen_green")
     washer(29.1, 25.1, 0, "N"); washer(31.5, 25.1, 0, "N", True); w = Wall(30.3, 25.1, 0, "N"); w.box("laundry_top", "oak", -2.4, 0, 3.2, 2.4, 2.5, 3.32, .015); [w.box("laundry_shelf", "oak", -2.4, 0, h, 2.4, 1.0, h + .09, .01) for h in (5.4, 6.9)]; [w.box("basket", m, u, .12, 5.49, u + .95, .95, 6.2, .06, 3) for u, m in ((-2.2, "linen"), (-1.05, "fabric"), (.75, "linen"))]
     for m in (0, 1):
         X = (lambda x: L - x) if m else (lambda x: x); D = (lambda d: swap[d]) if m else (lambda d: d); t = "fabric_blue" if m else "linen_green"
         bath(X(.7), 27.85, 14, D("E"), 5.3, 2.6); toilet(X(.7), 32.5, 14, D("E")); roll_holder(X(.7), 31.55, 14, D("E")) if m else roll_holder(X(.7), 31.9 + 1.55, 14, "E"); vanity(X(5.9), 25.1, 14, "N", 4.0, 1.8, 2); towel_rail(X(8.0), 29.4, 14, D("W"), 2.4, t)
-        a, b = sorted((X(22.9), X(26.05))); shower(a, 25.1, b, 28.4, 14, "W" if m else "E"); toilet(X(26.1), 29.5, 14, D("W")); vanity(X(20.4), 30.4, 14, "S", 4.0, 1.8, 2); towel_rail(X(18.25), 27.2, 14, D("E"), 1.8, t)
+        a, b = sorted((X(22.7), X(26.05))); shower(a, 25.1, b, 27.85, 14, "W" if m else "E"); toilet(X(26.1), 29.1, 14, D("W")); vanity(X(19.95), 30.4, 14, "S", 3.3, 1.8, 1); towel_rail(X(18.25), 27.2, 14, D("E"), 1.8, t)
         a, b = sorted((X(3.6), X(5.4))); G["bx"]("bath_mat", "rug_grey", a, 27.4, 14, b, 30.2, 14.05, .02)
