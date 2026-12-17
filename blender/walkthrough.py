@@ -43,7 +43,7 @@ def doors(t):
     """Front doors swing inward as the camera arrives."""
     a = ease(min(1, max(0, (t - .30) / .14))) * math.radians(88)
     for n, hx, s in (("door_front_L", 53.0, -1), ("door_front_R", 59.0, 1)):
-        o = bpy.data.objects[n]; c = Vector((hx * F, 35.75 * F, 0)); o.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(s * a, 4, "Z") @ Matrix.Translation(-c)
+        o = bpy.data.objects[n]; c = Vector((hx * F, 35.55 * F, 0)); o.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(s * a, 4, "Z") @ Matrix.Translation(-c)
 
 
 class Interlock:

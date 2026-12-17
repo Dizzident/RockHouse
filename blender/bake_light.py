@@ -26,7 +26,7 @@ A = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [
 DRAFT = A.quality == "draft"; SRC = bpy.data.filepath
 PAD = 4                                                                     # texels kept free on every side of an island (8 between islands)
 # atlas: (resolution, finest texel in metres the packer may use)
-ATLAS = {"interior": (4096, .020), "furniture": (4096, .012), "exterior": (2048, .06)}
+ATLAS = {"interior": (4096, .020), "furniture": (4096, .010), "exterior": (2048, .06)}
 SPP = {k: max(1, int(v * A.spp)) for k, v in (dict(valid=64, lamps=64, sky=64) if DRAFT else dict(valid=512, lamps=2048, sky=2048)).items()}
 EXTERIOR = ("H_granite_", "H_entry_steps", "H_sandstone_planks", "H_sandstone_ribs"); GLASS = ("H_glass", "H_glass_big")
 # relative texel size inside an atlas (1 = the atlas texel)
@@ -46,7 +46,7 @@ def viewer_module():
 
 
 def open_doors():
-    for nm, hx, s in (("door_front_L", 53.0, -1), ("door_front_R", 59.0, 1)): o = bpy.data.objects[nm]; c = Vector((hx * F, 35.75 * F, 0)); o.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(s * math.radians(88), 4, "Z") @ Matrix.Translation(-c)
+    for nm, hx, s in (("door_front_L", 53.0, -1), ("door_front_R", 59.0, 1)): o = bpy.data.objects[nm]; c = Vector((hx * F, 35.55 * F, 0)); o.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(s * math.radians(88), 4, "Z") @ Matrix.Translation(-c)
     bpy.context.view_layer.update()
 
 
@@ -170,10 +170,10 @@ def visibility(objs, arr):
     """Per face: can any viewer position see it, and is it more than the inside of a thin crack?"""
     n = sum(len(arr[o.name]["s"]) for o in objs); B = 6; side = math.ceil(math.sqrt(n)); size = 2 ** math.ceil(math.log2(side * B)); per = size // B; uvs = []; k = 0
     for o in objs:
-        a = arr[o.name]; uv = np.zeros((len(a["lv"]), 2)); nf = len(a["s"]); i = np.arange(k, k + nf); org = np.stack([i % per, i // per], 1) * B + .6; w = B - 1.2
+        a = arr[o.name]; uv = np.zeros((len(a["lv"]), 2)); nf = len(a["s"]); i = np.arange(k, k + nf); org = np.stack([i % per, i // per], 1) * B + 1; w = B - 2
         for t, corners in ((3, ((0, 0), (1, 0), (0, 1))), (4, ((0, 0), (1, 0), (1, 1), (0, 1)))):
             f = np.flatnonzero(a["t"] == t)
-            for j, c in enumerate(corners): uv[a["s"][f] + j] = org[f] + np.array(c) * w
+            for j, c in enumerate(corners): uv[a["s"][f] + j] = org[f] + np.array(c) * (w + .1 * (t == 3))
         for f in np.flatnonzero(a["t"] > 4): q = np.arange(a["t"][f]) * 2 * np.pi / a["t"][f]; uv[a["s"][f]:a["s"][f] + a["t"][f]] = org[f] + (np.stack([np.cos(q), np.sin(q)], 1) * .5 + .5) * w
         uvs.append(uv); k += nf
     sc = bpy.context.scene; wm = simple("vis_white", lambda t: white_first(t, None)); gm = simple("vis_glass", lambda t: t.nodes.new("ShaderNodeBsdfTransparent").outputs[0]); far = ray_test("vis_far", lambda t, lp: mnode(t, "GREATER_THAN", lp.outputs["Ray Length"], .10))
@@ -279,18 +279,29 @@ def unwrap(objs, arr, vis):
         L = []
         for o in objs:
             if atlas_of(o.name) == at: L += [(o.name, REL.get(o.name, 1), *c) for c in charts(arr[o.name], vis[o.name], at == "furniture", .03 if at == "exterior" else .012)]
-        dim = np.array([c[5][2:] - c[5][:2] for c in L]); rel = np.array([c[1] for c in L])[:, None]
-        def layout(ts): n = np.maximum(1, np.ceil(dim / (ts * rel) - 1e-6)).astype(int); rot = n[:, 1] > n[:, 0]; w = np.where(rot[:, None], n[:, ::-1], n); p = pack([(patch, patch)] + [tuple(q) for q in (w + 1 + 2 * PAD).tolist()], res); return n, rot, p
-        lo, hi = fine, fine; r = layout(hi)
-        while r[2] is None: lo = hi; hi *= 1.25; r = layout(hi)
-        while hi / lo > 1.01:
-            mid = math.sqrt(lo * hi); q = layout(mid)
-            if q[2] is None: lo = mid
-            else: hi = mid; r = q
-        n, rot, pos = r; area = 0; placed = {o.name: np.zeros(len(arr[o.name]["s"]), bool) for o in objs}
-        for (nm, _, fs, u, v, b), k, ro, p in zip(L, n, rot, pos[1:]):
-            a = arr[nm]; li = np.concatenate([np.arange(a["s"][f], a["s"][f] + a["t"][f]) for f in fs]); P = a["v"][a["lv"][li]]; d = np.maximum(b[2:] - b[:2], 1e-9); q = np.stack([P @ u - b[0], P @ v - b[1]], 1) / d * (k + .04) + .48       # island edges fall on texel centres (+ 2 % of a texel)
-            uv1[nm][li] = (q[:, ::-1] if ro else q) / res + (p + PAD) / res; area += np.prod(k + 1); placed[nm][fs] = True
+        for attempt in range(5):
+            dim = np.array([c[5][2:] - c[5][:2] for c in L]); rel = np.array([c[1] for c in L])[:, None]
+            def layout(ts): n = np.maximum(1, np.ceil(dim / (ts * rel) - 1e-6)).astype(int); rot = n[:, 1] > n[:, 0]; w = np.where(rot[:, None], n[:, ::-1], n); p = pack([(patch, patch)] + [tuple(q) for q in (w + 1 + 2 * PAD).tolist()], res); return n, rot, p
+            lo, hi = fine, fine; r = layout(hi)
+            while r[2] is None: lo = hi; hi *= 1.25; r = layout(hi)
+            while hi / lo > 1.01:
+                mid = math.sqrt(lo * hi); q = layout(mid)
+                if q[2] is None: lo = mid
+                else: hi = mid; r = q
+            n, rot, pos = r; area = 0; placed = {o.name: np.zeros(len(arr[o.name]["s"]), bool) for o in objs}
+            for (nm, _, fs, u, v, b), k, ro, p in zip(L, n, rot, pos[1:]):
+                a = arr[nm]; li = np.concatenate([np.arange(a["s"][f], a["s"][f] + a["t"][f]) for f in fs]); P = a["v"][a["lv"][li]]; d = np.maximum(b[2:] - b[:2], 1e-9); q = np.stack([P @ u - b[0], P @ v - b[1]], 1) / d * (k + .04) + .48       # island edges fall on texel centres (+ 2 % of a texel)
+                uv1[nm][li] = (q[:, ::-1] if ro else q) / res + (p + PAD) / res; area += np.prod(k + 1); placed[nm][fs] = True
+            nl = np.cumsum([0] + [len(arr[o.name]["lv"]) for o in objs]); sel = [placed[o.name] for o in objs]; twice = coverage(res, np.concatenate([uv1[o.name] for o in objs]).astype("f4").astype("f8"), np.concatenate([arr[o.name]["s"][m] + q for o, m, q in zip(objs, sel, nl)]), np.concatenate([arr[o.name]["t"][m] for o, m in zip(objs, sel)])) > 1
+            if not twice.any(): break
+            M = []                                                              # an island folds over itself: cut it into single faces
+            for c, k, ro, q in zip(L, n, rot, pos[1:]):
+                w, h = (k[::-1] if ro else k) + 1; x, y = q + PAD
+                if not twice[y - 1:y + h + 1, x - 1:x + w + 1].any(): M.append(c); continue
+                a = arr[c[0]]; log("  cut", c[0], "island of", len(c[2]), "faces")
+                for f in c[2]: u, v = basis(a["n"][f]); V = a["v"][a["lv"][a["s"][f]:a["s"][f] + a["t"][f]]]; b = np.r_[(V @ u).min(), (V @ v).min(), (V @ u).max(), (V @ v).max()]; M.append((c[0], c[1], [f], u, v, b))
+            L = M
+        assert not twice.any(), "islands overlap"
         for o in objs:
             if atlas_of(o.name) == at: a = arr[o.name]; h = np.repeat(~placed[o.name], a["t"]); uv1[o.name][h] = (pos[0] + patch / 2) / res
         used = int((pos[:, 1] + np.r_[patch, np.where(rot, n[:, 0], n[:, 1]) + 1 + 2 * PAD]).max()); info[at] = dict(resolution=res, texel_m=round(hi, 5), islands=len(L), used_rows=used, island_texels=int(area), hidden_patch=[int(pos[0][0]), int(pos[0][1]), patch]); log("atlas", at, info[at])
@@ -348,7 +359,7 @@ def do_bake():
     lamps_on(1); world(0, 0); run("lamps")
     lamps_on(0); world(1); run("sky")
     # validity: share of rays that start inside another solid (first hit is a back face, or a touching face)
-    bad = ray_test("valid", lambda t, lp: mnode(t, "MAXIMUM", t.nodes.new("ShaderNodeNewGeometry").outputs["Backfacing"], mnode(t, "LESS_THAN", lp.outputs["Ray Length"], .0015)), lambda t, lp: mnode(t, "LESS_THAN", lp.outputs["Ray Length"], .04))      # second channel: something within 4 cm
+    bad = ray_test("valid", lambda t, lp: mnode(t, "MAXIMUM", t.nodes.new("ShaderNodeNewGeometry").outputs["Backfacing"], mnode(t, "LESS_THAN", lp.outputs["Ray Length"], .0015)), lambda t, lp: mnode(t, "LESS_THAN", lp.outputs["Ray Length"], .022))      # second channel: something within 22 mm
     for o in B.values(): o.data.materials.clear(); o.data.materials.append(bad); o.data.polygons.foreach_set("material_index", np.zeros(len(o.data.polygons), "i4"))
     world(0, 0); sc.cycles.max_bounces = 1; run("valid")
 
@@ -414,6 +425,29 @@ class OIDN:
         return out
 
 
+def smooth_seams(o, a, size):
+    """Sample points along edges that are shaded smoothly but cut in UV1: matching texel positions on both sides."""
+    uv = uv_of(o) * size; nf = len(a["s"]); face = np.repeat(np.arange(nf), a["t"]); i = np.arange(len(a["lv"])); last = a["s"] + a["t"] - 1; nx = i + 1; nx[last] = a["s"]; v0, v1 = a["lv"][i], a["lv"][nx]; sw = v0 > v1; key = np.where(sw, v1, v0).astype("i8") * len(a["v"]) + np.where(sw, v0, v1); A_ = np.where(sw[:, None], uv[nx], uv[i]); B_ = np.where(sw[:, None], uv[i], uv[nx])
+    k = np.argsort(key, kind="stable"); e = np.flatnonzero(key[k[1:]] == key[k[:-1]]); p, q = k[e], k[e + 1]; L = lambda z: np.linalg.norm(B_[z] - A_[z], axis=1); gap = np.maximum(np.abs(A_[p] - A_[q]).max(1), np.abs(B_[p] - B_[q]).max(1)); m = a["smooth"][face[p]] & a["smooth"][face[q]] & (gap > .01) & (L(p) > 1e-3) & (L(q) > 1e-3); p, q = p[m], q[m]
+    n = np.ceil(np.maximum(L(p), L(q)) * 2).astype(int) + 1; r = np.repeat(np.arange(len(p)), n); t = ((np.arange(len(r)) - np.repeat(np.cumsum(n) - n, n)) / np.repeat(np.maximum(n - 1, 1), n))[:, None]; f = lambda z: A_[z][r] * (1 - t) + B_[z][r] * t - .5; return f(p), f(q)
+
+
+def stitch(img, seams, rounds=6):
+    """Pull both sides of a smooth seam to their common mean, fading out over two texels."""
+    P, Q = seams; h = img.shape[0]
+    if not len(P): return img
+    def fetch(p): i = np.floor(p).astype(int); f = p - i; return sum(img[np.clip(i[:, 1] + dy, 0, h - 1), np.clip(i[:, 0] + dx, 0, h - 1)] * ((f[:, 0] if dx else 1 - f[:, 0]) * (f[:, 1] if dy else 1 - f[:, 1]))[:, None] for dx in (0, 1) for dy in (0, 1))
+    for _ in range(rounds):
+        d = (fetch(Q) - fetch(P)) / 2; D = np.zeros(img.shape, "f4"); W = np.zeros(img.shape[:2], "f4"); M = np.zeros_like(W)
+        for p, e in ((P, d), (Q, -d)):
+            c = np.round(p).astype(int)
+            for dy in range(-2, 3):
+                for dx in range(-2, 3):
+                    j = c + (dx, dy); w = np.maximum(0, 1 - np.linalg.norm(j - p, axis=1) / 2.5).astype("f4"); ix = (np.clip(j[:, 1], 0, h - 1), np.clip(j[:, 0], 0, h - 1)); np.add.at(D, ix, e * w[:, None]); np.add.at(W, ix, w); np.maximum.at(M, ix, w)
+        img = img + D / np.maximum(W, 1e-6)[..., None] * M[..., None]
+    return np.maximum(img, 0).astype("f4")
+
+
 def save_exr(path, a):
     """a: rows bottom-up (Blender order). Written as RGB half float, ZIP."""
     import OpenImageIO as oi
@@ -432,12 +466,12 @@ def post():
             for d in ((0, 1), (0, -1), (1, 0), (-1, 0)): g |= np.roll(buried, d, (0, 1))
             ok &= ~(g & (near > .35))
         I["buried_texels"] = int(((cov > 0) & ~ok).sum()); I["files"] = {}
-        x, y, p = I["hidden_patch"]
+        x, y, p = I["hidden_patch"]; seams = smooth_seams(o, a, res)
         for kind in ("lamps", "sky"):
-            r = np.load(WORK / f"{A.quality}_{kind}_{at}.npy"); r = r / np.maximum(1 - f, .4)[..., None]; r = np.nan_to_num(r, nan=0, posinf=0, neginf=0); d = np.maximum(dn(reflect(r, ok)), 0); d = dilate(d, ok, 12); d[y:y + p, x:x + p] = .25 * np.median(d[ok], 0); q = d[ok].max(1); nm = f"lm_{kind}_{at}.exr"; save_exr(OUT / nm, d); files.append(nm)
+            r = np.load(WORK / f"{A.quality}_{kind}_{at}.npy"); r = r / np.maximum(1 - f, .4)[..., None]; r = np.nan_to_num(r, nan=0, posinf=0, neginf=0); d = np.maximum(dn(reflect(r, ok)), 0); d = stitch(dilate(d, ok, 12), seams); d[y:y + p, x:x + p] = .06 * np.median(d[ok], 0); q = d[ok].max(1); nm = f"lm_{kind}_{at}.exr"; save_exr(OUT / nm, d); files.append(nm)
             I["files"][kind] = nm; I[f"{kind}_max"] = round(float(q.max()), 4); I[f"{kind}_p99"] = round(float(np.percentile(q, 99)), 4); I[f"{kind}_median"] = round(float(np.median(q)), 4); log(nm, "max", q.max(), "p99", np.percentile(q, 99), "overlap", I["overlapping_texels"])
     from collections import Counter
-    json.dump(dict(quality=A.quality, units="irradiance / pi, linear Rec.709; diffuse radiance = albedo * value", scale=dict(lamps=1.0, sky=1.0), uv_channel=1, samples=SPP, padding_texels=PAD, relative_texel=REL, objects=info["objects"], atlases=info["atlases"], bake_seconds=json.load(open(WORK / f"times_{A.quality}.json"))), open(OUT / "atlases.json", "w"), indent=1)
+    json.dump(dict(quality=A.quality, units="irradiance / pi, linear Rec.709; diffuse radiance = albedo * value", scale=dict(lamps=1.0, sky=1.0), uv_channel=1, samples=SPP, padding_texels=PAD, texel_m={k: round(info["atlases"][v]["texel_m"] * REL.get(k, 1), 4) for k, v in info["objects"].items() if v}, objects=info["objects"], atlases=info["atlases"], bake_seconds=json.load(open(WORK / f"times_{A.quality}.json"))), open(OUT / "atlases.json", "w"), indent=1)
     json.dump(dict(quality=A.quality, files=files + ["atlases.json"], bytes={f: (OUT / f).stat().st_size for f in files}, time=time.strftime("%Y-%m-%d %H:%M:%S")), open(OUT / "ready.json", "w"), indent=1); log("ready", Counter(info["objects"].values()))
 
 
@@ -455,7 +489,7 @@ def check():
 
 # ------------------------------------------------------------------ preview: lightmapped copy against a direct render
 SKY, LAMP = 3.0, 1.0                                                        # sky radiance and lamp factor of the comparison
-MORE = {"stair": ((50, 4.5, 5.6), (40.5, 20, 6.5), 18, 1.2), "bedroom_w": ((15.5, 21.5, 19.6), (4, 8, 16.2), 17, 1.5), "dining": ((78.5, 22, 5.4), (85, 9, 2.2), 18, 1.3), "lobby": ((54, 3, -8.5), (44, 20, -10), 17, 1.5), "porch_up": ((56, -13, 3.8), (72, 0, 10), 18, .3), "bath": ((7, 34, 19.5), (2, 26, 15.5), 17, 1.5), "sofa_floor": ((58, 6.5, 4.5), (50, 11, .3), 24, 1.2), "wall_close": ((8, -9, 3.5), (20, -3.5, 4), 22, .3)}
+MORE = {"stair": ((50, 4.5, 5.6), (40.5, 20, 6.5), 18, 1.2), "bedroom_w": ((15.5, 21.5, 19.6), (4, 8, 16.2), 17, 1.5), "dining": ((78.5, 22, 5.4), (85, 9, 2.2), 18, 1.3), "lobby": ((54, 3, -8.5), (44, 20, -10), 17, 1.5), "porch_up": ((56, -13, 3.8), (72, 0, 10), 18, .3), "bath": ((4.6, 34.4, 19.6), (2, 26, 15), 17, 1.5), "sofa_floor": ((58, 6.5, 4.5), (50, 11, .3), 24, 1.2), "wall_close": ((4, -30, 5), (15, -4, 5), 24, .3)}
 DEFAULT = ("great_hall", "great_hall_up", "kitchen", "bedroom", "bedroom_w", "stair", "balcony", "theater", "exterior_south", "exterior_north")
 
 
@@ -522,7 +556,7 @@ def compare():
     d = WORK / "shots"; pv = OUT / "preview"; pv.mkdir(exist_ok=True); rep = {}
     for n, *_ in shots()[0]:
         a, b = (Image.open(d / f"{n}_{k}.png").convert("RGB") for k in ("direct", "lightmap")); w = Image.new("RGB", (a.width * 2 + 8, a.height), "white"); w.paste(a, (0, 0)); w.paste(b, (a.width + 8, 0)); w.save(pv / f"{n}.jpg", quality=92)
-        x, y = (oi.ImageBuf(str(d / f"{n}_{k}.exr")).get_pixels(oi.FLOAT)[..., :3] for k in ("light_direct", "light_lightmap")); k = 6; h, ww = x.shape[0] // k * k, x.shape[1] // k * k; q = lambda z: z[:h, :ww].reshape(h // k, k, ww // k, k, 3).mean((1, 3)).mean(-1); x, y = q(x), q(y); ok = (x > .02) & (x < SKY * .98); r = (y[ok] / x[ok]); rep[n] = dict(mean_ratio=round(float(y[ok].mean() / x[ok].mean()), 3), median_ratio=round(float(np.median(r)), 3), p05=round(float(np.percentile(r, 5)), 3), p95=round(float(np.percentile(r, 95)), 3)); log("compare", n, rep[n])
+        x, y = (oi.ImageBuf(str(d / f"{n}_{k}.exr")).get_pixels(oi.FLOAT)[..., :3] for k in ("light_direct", "light_lightmap")); k = 6; h, ww = x.shape[0] // k * k, x.shape[1] // k * k; q = lambda z: z[:h, :ww].reshape(h // k, k, ww // k, k, 3).mean((1, 3)).mean(-1); x, y = q(x), q(y); ok = (x > .02) & (x < SKY * .98); r = (y[ok] / x[ok]); rep[n] = dict(mean_ratio=round(float(y[ok].mean() / x[ok].mean()), 3), median_ratio=round(float(np.median(r)), 3), p05=round(float(np.percentile(r, 5)), 3), p95=round(float(np.percentile(r, 95)), 3)) if ok.any() else None; log("compare", n, rep[n])
         z = np.log2(np.where(ok, y / np.maximum(x, 1e-6), 1)).clip(-1, 1); im = np.stack([1 - np.maximum(-z, 0), 1 - np.abs(z), 1 - np.maximum(z, 0)], -1); Image.fromarray((im * 255).astype("u1")).resize((a.width, a.height), 0).save(d / f"{n}_err.png")
     json.dump(dict(sky=SKY, lamps=LAMP, quality=A.quality, note="light on white surfaces, lightmap / direct path tracing, 6 px blocks", shots=rep), open(pv / f"compare_{A.quality}.json", "w"), indent=1)
 

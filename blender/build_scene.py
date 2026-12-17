@@ -6,6 +6,7 @@ import random
 import sys
 from pathlib import Path
 import bpy
+import bmesh
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "out"; F = 0.3048
@@ -85,8 +86,8 @@ def mats():
             br = g.n("ShaderNodeTexBrick", i_Scale=1.0); br.inputs["Brick Width"].default_value = 2.1; br.inputs["Row Height"].default_value = .18; br.inputs["Mortar Size"].default_value = .0015; br.inputs["Color1"].default_value = (1, 1, 1, 1); br.inputs["Color2"].default_value = (.74, .72, .70, 1); br.inputs["Mortar"].default_value = (.2, .15, .1, 1); g.l(g.coord(), br.inputs["Vector"]); c = g.mix(c, br.outputs["Color"], 1.0, "MULTIPLY")
         g.set(c, rough)
     wood("oak_floor", (.36, .21, .10), (.52, .33, .17), .32, plank=True); [wood("oak_" + a, (.38, .22, .11), (.54, .34, .18), .4, axis=x) for a, x in (("x", (1, 12, 12)), ("y", (12, 1, 12)), ("z", (12, 12, 1)))]; [wood("wood_" + a, (.26, .14, .07), (.38, .22, .12), .35, axis=x) for a, x in (("x", (1, 12, 12)), ("y", (12, 1, 12)), ("z", (12, 12, 1)))]; MAT["oak"] = MAT["oak_x"]; wood("oak_door", (.30, .16, .07), (.42, .24, .12), .4, axis=(14, 14, 1)); wood("lumber", (.62, .46, .28), (.78, .62, .42), .7); MAT["wood"] = MAT["wood_x"]
-    N("drywall").set((.83, .81, .77), .9); N("theater_wall").set((.045, .05, .07), .95); N("ceiling").set((.88, .87, .85), .95); N("dark_panel").set((.02, .02, .025), .9); N("carpet").set((.035, .03, .045), 1.0); N("cabinet").set((.055, .085, .09), .42); N("cabinet_light").set((.70, .67, .60), .5)
-    N("stainless").set((.62, .63, .65), .27, 1.0); N("black_steel").set((.025, .025, .028), .38, .7); N("bronze").set((.06, .05, .045), .4, .8); N("brass").set((.75, .52, .22), .25, 1.0); N("black").set((.01, .01, .01), .35); N("white_ceramic").set((.9, .9, .89), .1)
+    N("drywall").set((.83, .81, .77), .9); N("theater_wall").set((.10, .11, .155), .95); N("ceiling").set((.88, .87, .85), .95); N("dark_panel").set((.055, .055, .07), .9); N("carpet").set((.10, .075, .115), 1.0); N("cabinet").set((.055, .085, .09), .42); N("cabinet_light").set((.70, .67, .60), .5)
+    N("stainless").set((.62, .63, .65), .27, 1.0); N("black_steel").set((.025, .025, .028), .38, .7); N("bronze").set((.06, .05, .045), .4, .8); N("brass").set((.75, .52, .22), .25, 1.0); N("black").set((.01, .01, .01), .35); N("white_ceramic").set((.84, .84, .83), .12); N("chrome").set((.80, .81, .83), .07, 1.0); N("mirror").set((.88, .89, .89), .02, 1.0); N("display").set((.03, .10, .12), .15)
     for n, c in (("fabric", (.46, .42, .36)), ("fabric_blue", (.10, .16, .24)), ("linen", (.80, .77, .71)), ("linen_green", (.20, .27, .22)), ("leather", (.16, .05, .03)), ("rug", (.24, .17, .12)), ("rug_grey", (.50, .49, .47)), ("bark", (.10, .07, .05)), ("book1", (.35, .08, .06)), ("book2", (.08, .15, .25)), ("book3", (.45, .36, .2)), ("food", (.6, .45, .2))): g = N(n); nz = g.n("ShaderNodeTexNoise", i_Scale=120.0); g.bump(nz.outputs["Fac"], .15, .003); g.set(c, .9 if n != "leather" else .4)
     g = N("needles"); geo = g.n("ShaderNodeObjectInfo"); g.set(g.ramp(geo.outputs["Random"], [(0, (.012, .035, .014)), (1, (.035, .07, .022))]), .8)
     g = N("ground"); nz = g.n("ShaderNodeTexNoise", i_Scale=.12, i_Detail=10.0); g.l(g.coord(), nz.inputs["Vector"]); n2 = g.n("ShaderNodeTexNoise", i_Scale=6.0, i_Detail=8.0); g.l(g.coord(), n2.inputs["Vector"]); gr = g.ramp(n2.outputs["Fac"], [(.3, (.035, .06, .015)), (.7, (.10, .13, .04))]); rk = g.ramp(n2.outputs["Fac"], [(.3, (.16, .15, .145)), (.7, (.32, .29, .28))]); g.bump(n2.outputs["Fac"], .5, .06); g.set(g.mix(gr, rk, g.ramp(nz.outputs["Fac"], [(.55, (0, 0, 0)), (.60, (1, 1, 1))])), .95)
@@ -129,7 +130,22 @@ def light(x, y, z, sx, sy, power, color=(1, .84, .66), rot=(0, 0, 0), c="lights"
 # ------------------------------------------------------------ house
 def house():
     for p in sorted((OUT / "scene").glob("*.npz")):
-        d = np.load(p, allow_pickle=False); c = "detail" if p.stem.startswith("detail") else ("site" if str(d["mat"]) == "flags_out" else "house"); mt = str(d["mat"]); mt = ("oak_z" if "trim" in p.stem else "oak_y" if "stringer" in p.stem or "stair_rail" in p.stem else "oak_x") if mt == "oak" else mt; mesh(p.stem, d["v"], d["f"], mt, c)
+        d = np.load(p, allow_pickle=False); c = "detail" if p.stem.startswith("detail") else ("site" if str(d["mat"]) == "flags_out" else "house"); mt = str(d["mat"]); mt = ("oak_z" if "trim" in p.stem else "oak_y" if "stringer" in p.stem or "stair_rail" in p.stem else "oak_x") if mt == "oak" else mt; mesh(p.stem, *(grid_cut(d["v"], d["f"]) if p.stem.startswith(("drywall", "partitions", "theater_walls", "ceilings")) else (d["v"], d["f"])), mt, c)
+    for s, x in (("L", 55.62), ("R", 56.38)):                               # front door pulls move with the leaves
+        for y in (35.46, 36.04): yy = 35.65 if y < 35.75 else 35.85; [(setattr(o, "parent", bpy.data.objects["door_front_" + s])) for o in [tube([(x, y, 2.4), (x, y, 5.4)], .045, "bronze")] + [tube([(x, yy, z), (x, y, z)], .035, "bronze") for z in (2.7, 5.1)]]
+
+
+def grid_cut(v, f, step=3.0):
+    """Cut big wall faces on a grid. A long thin triangle mostly behind furniture would otherwise count as hidden in the light bake and come out black."""
+    b = bmesh.new(); V = [b.verts.new(p) for p in v]
+    for t in f:
+        try: b.faces.new([V[i] for i in t])
+        except ValueError: pass
+    b.normal_update(); bmesh.ops.dissolve_limit(b, angle_limit=math.radians(.2), verts=b.verts, edges=b.edges)
+    for ax in range(3):
+        c = [p.co[ax] for p in b.verts]; n = [0., 0., 0.]; n[ax] = 1.
+        for q in np.arange(math.ceil(min(c) / step) * step + .37, max(c), step): o = [0., 0., 0.]; o[ax] = q; bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=o, plane_no=n, dist=1e-4)
+    bmesh.ops.triangulate(b, faces=b.faces); b.verts.index_update(); r = [tuple(p.co) for p in b.verts], [[q.index for q in t.verts] for t in b.faces]; b.free(); return r
 
 
 def kitchen():
@@ -252,9 +268,7 @@ def rooms():
     for y in (2, 7.2, 12.5, 17.8, 22.93): bx("up", "wood", 34.1, y, 0, 35.2, y + .07, 9, 0)
     table(24, 9, 30, 12, 2.5); chair(27, 13.6, "S", "leather"); lamp(25, 10.5, 2.5, 1.6); sofa(4, 14, 12, 17.1, 0, "N", "fabric_blue"); bx("rug", "rug_grey", 2.5, 5, 0, 14, 16, .04, 0)
     bx("bench", "wood", 42.95 + .1, 33.9, 0, 47, 35.2, 1.5, .03) if False else bx("bench", "wood", 64, 33.8, 0, 70, 35.2, 1.5, .03)
-    # laundry, powder, mud
-    for x in (28, 30.6): bx("washer", "white_ceramic", x, 25.2, 0, x + 2.3, 27.6, 3.1, .04); cyl("wdoor", "black", x + 1.15, 1.7, 27.58, 27.68, .75, axis="y", n=32)
-    bx("pv", "cabinet", 24, 25.2, 0, 26.9, 26.9, 2.8, .02); bx("pvt", "counter", 23.95, 25.2, 2.8, 26.9, 27, 2.95, .01); wc(22.4, 25.3, 0)
+    # mudroom; laundry and bathrooms are in fixtures.py
     bx("mudbench", "wood", .75, 27, 0, 2.3, 34, 1.5, .02); [bx("cubby", "wood", .75, 27 + i * 1.75, 1.5, 2.0, 27.08 + i * 1.75, 7, 0) for i in range(5)]
     for m in (0, 1):
         X = (lambda a, b: (a, b)) if not m else (lambda a, b: (L - b, L - a))
@@ -265,10 +279,6 @@ def rooms():
             for y in (9.9, 13.0): p0 = x0 + .4 if west else x1 - 2.0; bx("pillow", "linen", p0, y, z + 2.0, p0 + 1.6, y + 2.6, z + 2.55, .25, seg=5)
             for y in (7.2, 16.9): n0 = x0 if west else x1 - 1.7; bx("night", "wood", n0, y, z, n0 + 1.7, y + 1.6, z + 1.9, .02); lamp(n0 + .85, y + .8, z + 1.9, 1.7)
             q = (x1 + 7.2, x1 + 8.7) if west else (x0 - 8.7, x0 - 7.2); bx("dresser", "wood", q[0], 10, z, q[1], 15.5, z + 2.8, .03)
-        # ensuites
-        for nm, a, y0, b, y1, h_ in (("tub", .8, 25.2, 3.3, 30.5, 1.8),): x0, x1 = X(a, b); bx("tub", "white_ceramic", x0, y0, 14, x1, y1, 15.8, .2, seg=4); bx("water", "white_ceramic", x0 + .3, y0 + .3, 15.7, x1 - .3, y1 - .3, 15.81, .1)
-        for a, b, y0, y1 in ((3.9, 7.9, 25.2, 27.0), (18.35, 22.4, 28.5, 30.3)): x0, x1 = X(a, b); bx("vanity", "cabinet", x0, y0, 14.3, x1, y1, 16.7, .02); bx("vtop", "counter", x0 - .02, y0, 16.7, x1 + .02, y1 + .04, 16.85, .01); bx("basin", "white_ceramic", x0 + 1.2, y0 + .4, 16.85, x1 - 1.2, y1 - .4, 17.15, .1, seg=3)
-        x0, x1 = X(1, 2.6); wc((x0 + x1) / 2, 32.0, 14); x0, x1 = X(23.5, 25.1); wc((x0 + x1) / 2, 28.8, 14)
 
 
 def art():
@@ -281,7 +291,6 @@ def art():
     frame("y", 12.75, (35.28, -1), 19.4, 5, 3.2, "rug"); frame("y", 12.75, (76.72, 1), 19.4, 5, 3.2, "linen_green"); frame("x", 83, (24.98, -1), 4, 5, 3.6, "fabric_blue") if False else None
 
 
-def wc(x, y, z): bx("wc", "white_ceramic", x - .55, y, z, x + .55, y + .7, z + 2.4, .08, seg=3); bx("wcb", "white_ceramic", x - .6, y + .5, z, x + .6, y + 2.1, z + 1.4, .3, seg=5)
 
 
 def theater():
@@ -368,13 +377,13 @@ def lighting():
     for a, b in ((1, 17.5), (18.5, 35)): grid(a, 2, b, 24, 12, 2, 3, 20); grid(a, 2, b, 24, 26, 2, 3, 20); grid(112 - b, 2, 112 - a, 24, 26, 2, 3, 20)
     for m in (0, 1):
         for r in ((1, 26, 7.5, 35, 26, 1, 2, 18), (9, 31, 17, 35, 26, 2, 1, 12), (13.5, 26, 17.5, 30, 26, 1, 1, 10), (18.5, 31, 36, 35, 26, 3, 1, 12), (18.5, 26, 26, 30, 26, 2, 1, 14), (31.5, 26, 35, 30, 26, 1, 1, 10)): x0, x1 = (r[0], r[2]) if not m else (112 - r[2], 112 - r[0]); grid(x0, r[1], x1, r[3], r[4], r[5], r[6], r[7])
-    grid(10, 31, 36, 35, 12, 4, 1, 14); grid(1, 26, 8, 35, 12, 1, 2, 14); grid(21.6, 26, 35, 30, 12, 3, 1, 12); grid(43, 1, 55, 35, -2, 2, 5, 16); grid(2, 2, 35, 24, -2, 4, 3, 2.2, False); grid(57, 1, 73, 35, -2.6, 2, 3, 26, False); grid(77, 1, 111, 35, -2.6, 3, 3, 30, False)
+    grid(10, 31, 36, 35, 12, 4, 1, 14); grid(1, 26, 8, 35, 12, 1, 2, 14); grid(21.6, 26, 35, 30, 12, 3, 1, 12); grid(43, 1, 55, 35, -2, 2, 5, 16); grid(2, 2, 35, 24, -2, 4, 3, 15, False); light(.95, 12.75, -6.6, 9.4, 17.2, 60, (.62, .78, 1.0), (0, -math.pi / 2, 0)); grid(57, 1, 73, 35, -2.6, 2, 3, 26, False); grid(77, 1, 111, 35, -2.6, 3, 3, 30, False)
     for x in (44, 56, 68): light(x, -8, 17.5 if x != 56 else 17.5, 1.2, 1.2, 14, warm)
     light(56, 41, 20, 2, 1, 30, warm)
 
 
 def main():
-    mats(); house(); kitchen(); rooms(); art(); theater(); doors(); site(); lighting()
+    mats(); house(); kitchen(); rooms(); sys.path.insert(0, str(ROOT / "blender")); import fixtures; fixtures.install(dict(mesh=mesh, bx=bx, tube=tube, MAT=MAT), M["p"]["plan"]["length"]); art(); theater(); doors(); site(); lighting()
     cd = bpy.data.cameras.new("cam"); cd.clip_start = .05; cd.clip_end = 4000; cd.lens = 22; cam = bpy.data.objects.new("cam", cd); SC.collection.objects.link(cam); SC.camera = cam
     d = col("detail"); bpy.context.view_layer.layer_collection.children["detail"].exclude = True
     SC.render.engine = "CYCLES"; r = SC.render; r.resolution_x, r.resolution_y = 1920, 1080; r.fps = 24; SC.view_settings.view_transform = "AgX"

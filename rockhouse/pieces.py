@@ -62,10 +62,16 @@ class Runs:
 class Shell:
     def __init__(self, h):
         self.h = h; self.sc = Scene(h); self.P = []; self.JW, self.JR = Joint(h, "wall"), Joint(h, "roof"); self.keys_w = {}; self.keys_r = {}
-        self.cut = [(c.bounding_box(), c) for c in self.sc.cuts.decompose()]; self.footings(); self.steel(); self.granite(); self.sandstone(); self.ribs(); self.roof(); self.planks(); self.trim(); self.resolve()
+        self.cut = [(c.bounding_box(), c) for c in self.sc.cuts.decompose()]; self.jambs = [(b, box(*b)) for bb, _ in self.cut for b in [(bb[0] - .15, -self.h.ts, bb[2] - .15, bb[3] + .15, self.h.D + self.h.ts, bb[5] + .15)]]; self.footings(); self.steel(); self.granite(); self.sandstone(); self.ribs(); self.roof(); self.planks(); self.trim(); self.resolve()
 
     def add(self, m, *a, **k):
         for c in solids(m): self.P.append(Piece(c, *a, **k))
+
+    def stop(self, m):
+        """Keys and laps that reach into the sandstone end 2 in short of an opening, so the door and window reveals are plain stone."""
+        for bb, c in self.jambs:
+            if not m.is_empty() and hits(m.bounding_box(), bb): m = m - c
+        return m
 
     def fit(self, m):
         """Cut to the openings and the roof underside."""
@@ -97,16 +103,16 @@ class Shell:
             top = h.z_plank(18) if f in "WE" else h.z_plank(-h.ts); k = 0; run = 0 if u[0] else 1
             while g0 + k * c < top:
                 for a, B, K in R.lay(a0, a1, w / 2 if k % 2 else 0):
-                    o = [fx, fy, g0 + k * c]; o[run] += a; m = self.fit(place(B, u, (0, 0, 1), n, o))
-                    if not m.is_empty() and m.volume() > .04: self.add(m, "granite_wall", "granite", (k, 1, f), (u, (0, 0, 1), n), "n", (0, 0, 2.8)); self.keys_w.setdefault((f, k), []).append(place(K, u, (0, 0, 1), n, o))
+                    o = [fx, fy, g0 + k * c]; o[run] += a; m = self.stop(self.fit(place(B, u, (0, 0, 1), n, o)))
+                    if not m.is_empty() and m.volume() > .04: self.add(m, "granite_wall", "granite", (k, 1, f), (u, (0, 0, 1), n), "n", (0, 0, 2.8)); self.keys_w.setdefault((f, k), []).append(self.stop(place(K, u, (0, 0, 1), n, o)))
                 k += 1
         for g, side, x0, x1, yi, yo in h.piers:
-            a, b = sorted((yi, yo)); gap = .375 / 12
+            a, b = sorted((yi, yo)); gap, bed = .01, .004                       # the pier stones bear on each other: no daylight through a joint
             for k in range(int((34 - g0) / c) + 1):
                 y = a - (1.75 if k % 2 else 0)
                 while y < b - .01:
                     y0, y1 = max(y, a), min(y + 3.5, b) - gap
-                    if y1 - y0 > .05: self.add(box(x0, y0, g0 + k * c, x1, y1, g0 + (k + 1) * c - gap) ^ self.sc.under, "granite_pier", "granite", (k, 1, side), ((1, 0, 0), (0, 0, 1), (0, 1, 0)), "s", (0, 0, 2.8))
+                    if y1 - y0 > .05: self.add(box(x0, y0, g0 + k * c, x1, y1, g0 + (k + 1) * c - bed) ^ self.sc.under, "granite_pier", "granite", (k, 1, side), ((1, 0, 0), (0, 0, 1), (0, 1, 0)), "s", (0, 0, 2.8))
                     y += 3.5
 
     def sandstone(self):

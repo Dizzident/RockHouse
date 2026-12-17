@@ -87,5 +87,5 @@ private:
 	void Scalar(FName N, float V);
 	void Color(FName N, FLinearColor V);
 
-	float Flash = 0, FlashAge = 100, NextStrike = 4, Indoors = 0, WindPhase = 0, RainPhase = 0; FVector FlashFrom = FVector::ZeroVector; FRandomStream Rand;
+	float Flash = 0, FlashAge = 100, NextStrike = 4, Indoors = 0, Cinema = 0, WindPhase = 0, RainPhase = 0; FVector FlashFrom = FVector::ZeroVector; FRandomStream Rand;
 };

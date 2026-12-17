@@ -162,9 +162,10 @@ class Scene:
             self.add(f"door_trim_{lvl}", "oak", union(T))
         hole = box(st["x0"], st["y0"], -3, st["x1"], st["y1"], 1)
         hole2 = box(st["x0"] - .01, 20, 11, st["x1"] + .2, st["y1"], 15)
+        e = .015                                                          # thresholds stand 3/16 in proud, so no two floors share a plane
         oak = [box(0, 0, 13.83, W, 36, 14), box(b + 2, 0, 13.83, h.L, 36, 14), box(a, 26, 13.83, b, 36, 14) - hole2]
         self.add("floor_second", "oak_floor", union(oak)); self.add("floor_main_flags", "flags", union([box(a, 0, -.17, b, 36, 0), box(94, 0, -.17, h.L, 36, 0), box(76, 25.2, -.17, 94, 36, 0)]) - hole)
-        self.add("floor_main_oak", "oak_floor", union([box(0, 0, -.17, W, 36, 0), box(76, 0, -.17, 94, 25.2, 0)])); self.add("thresholds", "flags", union([box(W, 31.5, -.17, a, 34.5, 0), box(b, 3, -.17, b + 2, 23, 0), box(39.5, 36, -.2, 72.5, 39.5, 0), box(1.5, 36, -.2, 7.5, 39.5, 0)]) + box(W, 31.5, 13.83, a, 34.5, 14) + box(b, 31.5, 13.83, b + 2, 34.5, 14) + box(W, 1.2, B - .17, a, 4.8, B) + box(b, 31.5, B - .17, b + 2, 34.5, B))
+        self.add("floor_main_oak", "oak_floor", union([box(0, 0, -.17, W, 36, 0), box(76, 0, -.17, 94, 25.2, 0)])); self.add("thresholds", "flags", union([box(W - f - .02, 31.5, -.17, a + f + .02, 34.5, e), box(b - f - .02, 3, -.17, b + 2 + f + .02, 23, e), box(39.52, 36.01, -.2, 72.48, 39.48, e), box(1.52, 36.01, -.2, 7.48, 39.48, e), box(W - f - .02, 31.5, 13.83, a + f + .02, 34.5, 14 + e), box(b - f - .02, 31.5, 13.83, b + 2 + f + .02, 34.5, 14 + e), box(W - f - .02, 1.2, B - .17, a + f + .02, 4.8, B + e), box(b - f - .02, 31.5, B - .17, b + 2 + f + .02, 34.5, B + e)]))
         self.add("floor_basement_unfinished", "flags", box(56, 0, B - .17, b, 36, B) + box(b + 2, 0, B - .17, h.L, 36, B) + box(0, 25, B - .17, W, 36, B)); self.add("floor_basement_lobby", "oak_floor", box(a, 0, B - .17, 56, 36, B)); self.add("floor_theater", "carpet", box(0, 0, B - .17, W, 25, B))
         # ceilings
         self.add("ceilings", "ceiling", union([box(0, 0, 12, W, 36, 12.1), box(b + 2, 0, 12, h.L, 36, 12.1), box(0, 0, 26, W, 36, 26.1), box(b + 2, 0, 26, h.L, 36, 26.1), box(a, 0, 24, b, 26, 24.1), box(a, 25.9, 24, b, 26, 26.1), box(a, 26, 26, b, 36, 26.1), box(st["x1"] + .2, 26, 12, b, 36, 12.1), box(a, 31, 12, b, 36, 12.1)])); self.add("ceiling_theater", "dark_panel", box(0, 0, -2, W, 25, -1.9)); self.add("ceiling_lobby", "ceiling", box(a, 0, -2, 56, 36, -1.9) - hole)
@@ -216,13 +217,13 @@ class Scene:
             if o.kind == "door": pane = pane - box(o.c - (3.1 if o.w > 8 else 1.6), ym - 1, -1, o.c + (3.1 if o.w > 8 else 1.6), ym + 1, 8.1)
             G.append(pane)
             fall = math.tan(math.radians(10)); s = 1 if o.wall == "S" else -1; yy = (lambda v: v) if s > 0 else (lambda v: h.D - v)
-            if o.kind == "window": S_.append(prism_x([(yy(0), z0 - .6), (yy(0), z0), (yy(-.4), z0), (yy(-3.8), z0 - 3.4 * fall), (yy(-3.8), z0 - .75), (yy(-3.5), z0 - .75)], a + .02, b - .02))
+            if o.kind == "window": S_.append(prism_x([(yy(-.01), z0 - .6), (yy(-.01), z0 + .02), (yy(-.4), z0 + .02), (yy(-3.8), z0 - 3.4 * fall), (yy(-3.8), z0 - .75), (yy(-3.5), z0 - .75)], a + .02, b - .02))
         g = h.glass; Z0, Z1, yg = g["z0"], g["z1"], g["y"]; fr, gb, e = [], [], .04             # e: frame let into a rebate in the pier
         for a, b in h.glass_bays:
-            fr += [box(a - e, yg - .16, Z0 - .28, a + .14, yg + .18, Z1 + e), box(b - .14, yg - .16, Z0 - .28, b + e, yg + .18, Z1 + e), box(a, yg - .16, Z0 - .28, b, yg + .18, Z0), box(a, yg - .16, Z1 - .18, b, yg + .18, Z1 + e)]
+            fr += [box(a - e, yg - .16, Z0 - .28, a + .14, yg + .18, Z1 + e), box(b - .14, yg - .16, Z0 - .28, b + e, yg + .18, Z1 + e), box(a, yg - .16, Z0 - .28, b, yg + .18, Z0 + .07), box(a, yg - .16, Z1 - .18, b, yg + .18, Z1 + e)]
             fr += [box(a + k * (b - a) / 3 - .1, yg - .2, Z0, a + k * (b - a) / 3 + .1, yg + .2, Z1) for k in (1, 2)] + [box(a, yg - .14, z - .08, b, yg + .16, z + .08) for z in (8, 15.25)]; gb.append(box(a, yg - .02, Z0, b, yg + .02, Z1))
         self.add("window_frames", "bronze", union(F + fr)); self.add("glass", "glass", union(G)); self.add("glass_big", "glass", union(gb))
-        for c in (44, 56, 68): S_.append(prism_x([(0, -.6), (0, .22), (-.4, .22), (-3.8, -.38), (-3.8, -.8)], c - 4.48, c + 4.48))
+        for c in (44, 56, 68): S_.append(prism_x([(-.01, -.6), (-.01, .22), (-.4, .22), (-3.8, -.38), (-3.8, -.8)], c - 4.48, c + 4.48))
         self.add("granite_sills", "granite_smooth", union(S_))
         self.add("door_front_L", "oak_door", box(53.0, 35.65, .05, 55.97, 35.85, 8.0)); self.add("door_front_R", "oak_door", box(56.03, 35.65, .05, 59.0, 35.85, 8.0)); self.add("door_mud", "oak_door", box(3.0, 35.65, .05, 6.0, 35.85, 8.0))
 

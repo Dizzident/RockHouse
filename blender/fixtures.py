@@ -1,0 +1,117 @@
+"""Bathroom and laundry fixtures, modelled in feet. Each is drawn in wall coordinates: u along the wall, v out from it, z up."""
+import math
+import bmesh
+import numpy as np
+
+G = {}                                                                   # helpers shared by build_scene: mesh, bx, tube, MAT
+DIR = {"N": ((1, 0), (0, 1)), "S": ((-1, 0), (0, -1)), "E": ((0, -1), (1, 0)), "W": ((0, 1), (-1, 0))}
+
+
+class Wall:
+    """Origin on the wall face at floor level; `out` is the compass direction the fixture faces."""
+    def __init__(s, x, y, z, out): s.o = (x, y, z); s.u, s.v = DIR[out]
+    def p(s, u, v, z): return (s.o[0] + s.u[0] * u + s.v[0] * v, s.o[1] + s.u[1] * u + s.v[1] * v, s.o[2] + z)
+    def box(s, name, mat, u0, v0, z0, u1, v1, z1, bev=.02, seg=2):
+        a, b = s.p(u0, v0, z0), s.p(u1, v1, z1); lo, hi = [min(p) for p in zip(a, b)], [max(p) for p in zip(a, b)]; return G["bx"](name, mat, *lo, *hi, bev, seg=seg)
+    def tube(s, P, r, mat): return G["tube"]([s.p(*q) for q in P], r, mat)
+    def loft(s, name, mat, rings, sharp=32):
+        """Skin over closed rings of equal point count; both ends capped."""
+        n = len(rings[0]); V = [s.p(*q) for r in rings for q in r]; f = [list(range(n)), list(range((len(rings) - 1) * n, len(rings) * n))[::-1]]
+        for k in range(len(rings) - 1): f += [[k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i][::-1] for i in range(n)]
+        o = G["mesh"](name, V, f, mat, "furniture"); b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals(b, faces=b.faces)
+        for q in b.faces: q.smooth = True
+        for e in b.edges: e.smooth = len(e.link_faces) == 2 and e.calc_face_angle() < math.radians(sharp)
+        b.to_mesh(o.data); b.free(); return o
+    def disc(s, name, mat, u, z, prof, n=40):
+        """Turned on an axis pointing out of the wall. prof: (radius, v)."""
+        return s.loft(name, mat, [[(u + r * math.cos(a), v, z + r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, n, endpoint=False)] for r, v in prof])
+    def post(s, name, mat, u, v, prof, n=28):
+        """Turned on a vertical axis. prof: (radius, z)."""
+        return s.loft(name, mat, [[(u + r * math.cos(a), v + r * math.sin(a), z) for a in np.linspace(0, 2 * math.pi, n, endpoint=False)] for r, z in prof])
+
+
+def oval(a, b, z, u=0., v=0., p=2., n=56):
+    """Superellipse ring: p 2 is an ellipse, higher is squarer."""
+    t = np.linspace(0, 2 * math.pi, n, endpoint=False); c, s = np.cos(t), np.sin(t); return [(u + a * math.copysign(abs(x) ** (2 / p), x), v + b * math.copysign(abs(y) ** (2 / p), y), z) for x, y in zip(c, s)]
+
+
+def egg(w, v0, v1, z, n=56):
+    """Toilet outline: squarish at the wall end, round at the front."""
+    m = v0 + .42 * (v1 - v0); out = []
+    for t in np.linspace(0, 2 * math.pi, n, endpoint=False):
+        c, s = math.cos(t), math.sin(t); p = 2.15 if s > 0 else 4.0; out.append((w * math.copysign(abs(c) ** (2 / p), c), m + (v1 - m if s > 0 else m - v0) * math.copysign(abs(s) ** (2 / p), s), z))
+    return out
+
+
+def toilet(x, y, z, out):
+    """Close-coupled, skirted base, soft-close seat and lid, dual flush."""
+    w = Wall(x, y, z, out); c = "white_ceramic"
+    w.loft("wc_base", c, [egg(.355, .30, 2.00, 0), egg(.36, .29, 2.01, .04), egg(.375, .28, 2.06, .45), egg(.43, .27, 2.16, .85), egg(.53, .26, 2.29, 1.12), egg(.580, .26, 2.355, 1.23), egg(.590, .26, 2.365, 1.28), egg(.575, .27, 2.35, 1.315)])
+    w.loft("wc_seat", c, [egg(.585, .66, 2.37, 1.325), egg(.602, .65, 2.395, 1.34), egg(.602, .65, 2.395, 1.375), egg(.590, .66, 2.38, 1.39)])
+    w.loft("wc_lid", c, [egg(.590, .66, 2.38, 1.398), egg(.604, .65, 2.397, 1.410), egg(.600, .655, 2.39, 1.440), egg(.565, .70, 2.34, 1.462), egg(.30, 1.0, 1.95, 1.472)])
+    for u in (-.27, .27): w.box("wc_hinge", "chrome", u - .07, .60, 1.33, u + .07, .70, 1.42, .03)
+    w.loft("wc_tank", c, [oval(.56, .265, 1.22, v=.30, p=7), oval(.60, .285, 1.30, v=.30, p=7), oval(.625, .295, 2.40, v=.30, p=7)]); w.loft("wc_tank_lid", c, [oval(.635, .305, 2.405, v=.305, p=7), oval(.645, .312, 2.42, v=.305, p=7), oval(.645, .312, 2.475, v=.305, p=7), oval(.615, .285, 2.50, v=.305, p=7)])
+    w.post("wc_button", "chrome", 0, .30, [(.095, 2.49), (.095, 2.512), (.08, 2.52)]); w.tube([(.72, .05, .55), (.72, .16, .55), (.72, .18, .70), (.60, .22, 1.24)], .018, "chrome")
+
+
+def tap(w, u, v, z, h=.62, reach=.42, m="chrome"):
+    w.post("tap_base", m, u, v, [(.085, z), (.085, z + .025), (.05, z + .04)]); r = reach / 2
+    w.tube([(u, v, z), (u, v, z + h - r)] + [(u, v + r - r * math.cos(a), z + h - r + r * math.sin(a)) for a in np.linspace(.2, math.pi, 10)] + [(u, v + reach, z + h - r - .10)], .036, m); w.tube([(u + .05, v, z + .18), (u + .24, v, z + .26)], .022, m)
+
+
+def vanity(x, y, z, out, width, depth, basins=1, mirror=True):
+    """Wall-hung cabinet, granite top, round-cornered basins, mirror above. x, y: middle of the back, on the wall."""
+    w = Wall(x, y, z, out); a = width / 2; d = depth; n = max(2, round(width / 1.35)); s = width / n; w.box("vanity", "cabinet", -a, 0, .62, a, d - .09, 2.62, .01); w.box("vanity_top", "counter", -a - .03, 0, 2.62, a + .03, d + .05, 2.76, .015); w.box("vanity_back", "counter", -a - .03, 0, 2.76, a + .03, .06, 3.06, .01)
+    for i in range(n):
+        u0, u1 = -a + i * s + .015, -a + (i + 1) * s - .015; w.box("vanity_drawer", "cabinet", u0, d - .09, 2.02, u1, d, 2.60, .012); w.box("vanity_door", "cabinet", u0, d - .09, .64, u1, d, 1.99, .012)
+        for h in (2.31, 1.86): w.box("pull", "brass", (u0 + u1) / 2 - .22, d + .05, h - .018, (u0 + u1) / 2 + .22, d + .085, h + .018, .012); [w.box("pull_post", "brass", (u0 + u1) / 2 + q - .015, d - .01, h - .012, (u0 + u1) / 2 + q + .015, d + .06, h + .012, 0) for q in (-.18, .18)]
+    for k in range(basins):
+        u = (k + .5) * width / basins - a; v, t = d * .56, 2.755; c = "white_ceramic"; R = min(.80, .40 * width / basins)
+        w.loft("basin", c, [oval(R * .86, .47, t, u, v, 3.4), oval(R * .97, .55, t + .16, u, v, 3.4), oval(R, .57, t + .33, u, v, 3.4), oval(R - .012, .558, t + .352, u, v, 3.4), oval(R - .045, .525, t + .350, u, v, 3.4), oval(R - .07, .50, t + .30, u, v, 3.4), oval(R * .80, .42, t + .12, u, v, 3.2), oval(R * .50, .26, t + .055, u, v, 2.6), oval(.10, .10, t + .04, u, v, 2)])
+        w.post("basin_waste", "chrome", u, v, [(.085, t + .04), (.085, t + .058), (.06, t + .064)]); tap(w, u, .20, 2.76, .78, .46)
+    if mirror: h = 3.35; w.box("mirror_frame", "black_steel", -a + .10, .0, h, a - .10, .07, h + 3.3, .01); w.box("mirror", "mirror", -a + .14, .05, h + .04, a - .14, .078, h + 3.26, 0)
+
+
+def bath(x, y, z, out, width, depth):
+    w = Wall(x, y, z, out); a, b, v = width / 2, depth / 2, depth / 2; c = "white_ceramic"; q = dict(v=v, p=6.5, n=72)
+    w.loft("bath", c, [oval(a - .10, b - .10, 0, **q), oval(a - .06, b - .06, .10, **q), oval(a - .02, b - .02, 1.60, **q), oval(a, b, 1.70, **q), oval(a, b, 1.76, **q), oval(a - .03, b - .03, 1.79, **q), oval(a - .19, b - .19, 1.79, **q), oval(a - .24, b - .24, 1.74, **q), oval(a - .34, b - .30, 1.10, **q), oval(a - .50, b - .38, .52, v=v, p=5, n=72), oval(a - .85, b - .62, .36, v=v, p=4, n=72)])
+    w.post("bath_waste", "chrome", a - 1.15, v, [(.11, .355), (.11, .375), (.08, .382)]); w.disc("bath_spout_plate", "chrome", 0, 2.42, [(.13, 0), (.13, .025), (.05, .04)]); w.tube([(0, .02, 2.42), (0, .52, 2.42), (0, .58, 2.38), (0, .60, 2.28)], .052, "chrome")
+    for u in (-.42, .42): w.disc("bath_valve", "chrome", u, 2.42, [(.12, 0), (.12, .025), (.06, .035), (.06, .16), (.045, .18)]); w.tube([(u, .13, 2.42), (u, .13, 2.60)], .02, "chrome")
+
+
+def shower(x0, y0, x1, y1, z, side, out="N"):
+    """Corner shower: tray, stone-lined walls, frameless glass, rain head and hand spray. side: which end ('E' or 'W') has the solid wall; the back wall is y0."""
+    bx = G["bx"]; e = side == "E"; wall, free = (x1, x0) if e else (x0, x1); s = -1 if e else 1; bx("shower_tray", "white_ceramic", x0, y0, z + .02, x1, y1, z + .20, .03); bx("shower_back", "flags", x0, y0, z + .20, x1, y0 + .045, z + 8, 0); bx("shower_side", "flags", *sorted((wall, wall + s * .045))[:1], y0 + .045, z + .20, sorted((wall, wall + s * .045))[1], y1, z + 8, 0)
+    g0, g1 = sorted((free, free - s * .035)); bx("shower_glass", "glass", g0, y0 + .05, z + .21, g1, y1 - .02, z + 6.8, 0); u0, u1 = sorted((free, free + -s * 1.15)); bx("shower_glass", "glass", u0, y1 - .04, z + .21, u1, y1 - .005, z + 6.8, 0)
+    for h in (z + .20, z + 6.8): bx("shower_rail", "chrome", g0 - .01, y0 + .04, h, g1 + .01, y1, h + .035, 0)
+    w = Wall((x0 + x1) / 2, y0 + .045, z, "N"); w.box("shower_drain", "chrome", -.55, .16, .20, .55, .30, .212, 0); w.disc("rain_plate", "chrome", 0, 7.0, [(.11, 0), (.11, .02), (.05, .03)]); w.tube([(0, .02, 7.0), (0, 1.15, 7.0), (0, 1.25, 6.95), (0, 1.27, 6.84)], .035, "chrome"); w.post("rain_head", "chrome", 0, 1.27, [(.42, 6.79), (.43, 6.80), (.43, 6.825), (.10, 6.86)], 48)
+    w.disc("shower_valve", "chrome", 0, 3.9, [(.22, 0), (.22, .02), (.10, .03), (.10, .14), (.08, .16)]); w.tube([(0, .12, 3.9), (.14, .13, 3.98)], .02, "chrome"); w.tube([(.75, .16, 3.4), (.75, .16, 5.9)], .022, "chrome"); w.tube([(.75, .16, 5.45), (.75, .34, 5.62)], .03, "chrome"); w.disc("hand_spray", "chrome", .75, 5.64, [(.05, .28), (.16, .33), (.16, .37), (.12, .38)]); [w.tube([(.75, 0, h), (.75, .16, h)], .022, "chrome") for h in (3.45, 5.85)]
+    w.tube([(.75, .30, 5.55), (.80, .36, 4.9), (.72, .34, 3.6), (.60, .20, 3.1), (.50, .06, 3.25)], .018, "chrome")
+
+
+def washer(x, y, z, out, dryer=False):
+    w = Wall(x, y, z, out); d = 2.42; c = "white_ceramic"; w.box("washer", c, -1.12, .05, .06, 1.12, d, 3.15, .04, 3); w.box("washer_feet", "black", -1.05, .12, 0, 1.05, d - .10, .07, 0); w.box("washer_panel", "black", -1.06, d - .01, 2.72, 1.06, d + .012, 3.06, .01); zc = 1.55
+    w.disc("washer_ring", "chrome", 0, zc, [(.80, d - .01), (.80, d + .05), (.76, d + .085), (.62, d + .095), (.58, d + .05), (.58, d - .01)], 56); w.disc("washer_window", "black", 0, zc, [(.585, d - .01), (.585, d + .045), (.48, d + .085), (.25, d + .105), (.05, d + .11)], 56); w.box("washer_grip", "black", .66, d + .05, zc - .16, .74, d + .10, zc + .16, .02)
+    w.disc("washer_dial", "chrome", -.05 if dryer else .10, 2.89, [(.125, d), (.125, d + .07), (.11, d + .085)], 36); w.box("washer_display", "display", .42, d + .010, 2.80, .92, d + .016, 2.98, 0); w.box("washer_kick", c, -1.10, d - .02, .12, 1.10, d + .008, .52, .01)
+    if not dryer: w.box("washer_drawer", c, -1.04, d, 2.74, -.40, d + .03, 3.04, .015)
+
+
+def towel_rail(x, y, z, out, width=2.0, towel="linen"):
+    w = Wall(x, y, z, out); a = width / 2; w.tube([(-a, .20, 4.0), (a, .20, 4.0)], .028, "chrome"); [w.tube([(u, 0, 4.0), (u, .20, 4.0)], .028, "chrome") for u in (-a + .04, a - .04)]; w.box("towel", towel, -a * .62, .235, 2.2, a * .62, .30, 4.03, .03, 3); w.box("towel", towel, -a * .62, .10, 2.7, a * .62, .165, 4.03, .03, 3); w.box("towel", towel, -a * .62, .10, 3.99, a * .62, .30, 4.06, .03, 3)
+
+
+def roll_holder(x, y, z, out):
+    w = Wall(x, y, z, out); w.disc("roll_plate", "chrome", 0, 2.3, [(.07, 0), (.07, .02), (.03, .03)]); w.tube([(0, .02, 2.3), (0, .26, 2.3), (.02, .27, 2.3), (.42, .27, 2.3)], .02, "chrome")
+    w.loft("roll", "linen", [[(u, .27 + .17 * math.cos(a), 2.3 + .17 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 28, endpoint=False)] for u in (.06, .40)])
+
+
+def install(helpers, L):
+    """Everything in its place. The east wing mirrors the west."""
+    G.update(helpers); swap = {"E": "W", "W": "E", "N": "N", "S": "S"}
+    toilet(22.4, 25.1, 0, "N"); vanity(25.45, 25.1, 0, "N", 2.9, 1.75); roll_holder(21.5, 26.8, 0, "E"); towel_rail(27.0, 28.6, 0, "W", 1.5, "linen_green")
+    washer(29.1, 25.1, 0, "N"); washer(31.5, 25.1, 0, "N", True); w = Wall(30.3, 25.1, 0, "N"); w.box("laundry_top", "oak", -2.4, 0, 3.2, 2.4, 2.5, 3.32, .015); [w.box("laundry_shelf", "oak", -2.4, 0, h, 2.4, 1.0, h + .09, .01) for h in (5.4, 6.9)]; [w.box("basket", m, u, .12, 5.49, u + .95, .95, 6.2, .06, 3) for u, m in ((-2.2, "linen"), (-1.05, "fabric"), (.75, "linen"))]
+    for m in (0, 1):
+        X = (lambda x: L - x) if m else (lambda x: x); D = (lambda d: swap[d]) if m else (lambda d: d); t = "fabric_blue" if m else "linen_green"
+        bath(X(.7), 27.85, 14, D("E"), 5.3, 2.6); toilet(X(.7), 32.5, 14, D("E")); roll_holder(X(.7), 31.55, 14, D("E")) if m else roll_holder(X(.7), 31.9 + 1.55, 14, "E"); vanity(X(5.9), 25.1, 14, "N", 4.0, 1.8, 2); towel_rail(X(8.0), 29.4, 14, D("W"), 2.4, t)
+        a, b = sorted((X(22.9), X(26.05))); shower(a, 25.1, b, 28.4, 14, "W" if m else "E"); toilet(X(26.1), 29.5, 14, D("W")); vanity(X(20.4), 30.4, 14, "S", 4.0, 1.8, 2); towel_rail(X(18.25), 27.2, 14, D("E"), 1.8, t)
+        a, b = sorted((X(3.6), X(5.4))); G["bx"]("bath_mat", "rug_grey", a, 27.4, 14, b, 30.2, 14.05, .02)

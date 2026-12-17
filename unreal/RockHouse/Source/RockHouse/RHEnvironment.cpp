@@ -111,7 +111,7 @@ void ARHEnvironment::Tick(float Dt)
 	if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0)) if (PC->PlayerCameraManager) Eye = PC->PlayerCameraManager->GetCameraLocation();
 	const FVector M(Eye.X / FT, -Eye.Y / FT, Eye.Z / FT);
 	const ARHBuilder* Site = ARHBuilder::Get(this); const bool bIn = (!Site || Site->IsWhole()) && M.X > -1 && M.X < 113 && M.Y > -.5f && M.Y < 36.5f && M.Z < 40;
-	Indoors = FMath::FInterpTo(Indoors, bIn ? 1.f : 0.f, Dt, 2.f);
+	Indoors = FMath::FInterpTo(Indoors, bIn ? 1.f : 0.f, Dt, 2.f); Cinema = FMath::FInterpTo(Cinema, bIn && M.X < 36 && M.Y < 24.8f && M.Z < -2 ? 1.f : 0.f, Dt, 1.2f);
 
 	// lightning
 	FlashAge += Dt; NextStrike -= Dt;
@@ -152,7 +152,7 @@ void ARHEnvironment::UpdateLight(FVector Eye)
 	HeightFog->SetStartDistance(0); HeightFog->SetRelativeLocation(FVector(0, 0, -500));
 	// eyes adapt between indoors and out, day and night
 	const float Out = FMath::Lerp(2.4f, 0.f, Day) + .25f * Overcast * Day, In = FMath::Lerp(FMath::Lerp(3.2f, -.75f, Now.Lamps), FMath::Lerp(1.6f, -.75f, Now.Lamps), Day);
-	Post->Settings.AutoExposureBias = FMath::Lerp(Out, In, Indoors);
+	Post->Settings.AutoExposureBias = FMath::Lerp(Out, In, Indoors) + 1.1f * Cinema;
 }
 
 void ARHEnvironment::UpdateSound(FVector Eye, float Dt)

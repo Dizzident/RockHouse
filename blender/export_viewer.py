@@ -99,7 +99,7 @@ def export(path, objs):
 def main():
     C = bpy.data.collections; house, rooms = [], {}; from mathutils import Matrix, Vector
     for nm, hx, s in (("door_front_L", 53.0, -1), ("door_front_R", 59.0, 1)):                # front doors stand open in the viewer
-        o = bpy.data.objects[nm]; c = Vector((hx * F, 35.75 * F, 0)); o.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(s * math.radians(88), 4, "Z") @ Matrix.Translation(-c)
+        o = bpy.data.objects[nm]; c = Vector((hx * F, 35.55 * F, 0)); o.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(s * math.radians(88), 4, "Z") @ Matrix.Translation(-c)
     bpy.context.view_layer.update()
     for o in list(C["house"].objects): house.append(join("H_" + o.name, [process(o)]))
     dots = [o for o in C["lights"].objects if o.type in ("MESH", "CURVE")]
