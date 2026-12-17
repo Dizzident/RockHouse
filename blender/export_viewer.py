@@ -1,0 +1,124 @@
+"""blender -b out/rockhouse.blend -P blender/export_viewer.py
+Writes portable files for Unreal and any glTF viewer: out/viewer/{house,site,spruce0..3}.glb, layout.json, and out/rockhouse.glb (house + furniture)."""
+import json
+import math
+import sys
+from pathlib import Path
+import bpy
+import bmesh
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "out"; V = OUT / "viewer"; V.mkdir(parents=True, exist_ok=True); TEX = OUT / "textures"; F = .3048
+TILE = {"granite": (1, 1), "granite_roof": (1, 1), "sandstone": (2.2, 1.2), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "flags": (1.82, 1.22), "counter": (.8, .8), "ground": (9, 9), "weave": (.25, .25)}
+ROUGH = {"granite": .5, "granite_roof": .55, "granite_smooth": .35, "sandstone": .85, "oak_floor": .35, "oak": .42, "wood": .38, "oak_door": .42, "lumber": .7, "flags": .32, "flags_out": .6, "counter": .14, "ground": .95}
+FABRIC = {"fabric", "fabric_blue", "linen", "linen_green", "rug", "rug_grey", "carpet"}
+new = {}
+
+
+def srgb(c): return tuple(12.92 * x if x <= .0031308 else 1.055 * x ** (1 / 2.4) - .055 for x in c)
+
+
+def material(name, img=None, color=None, rough=.5, metal=0.0, alpha=1.0, emit=None, es=0.0):
+    if name in new: return new[name]
+    m = bpy.data.materials.new("V_" + name); m.use_nodes = True; t = m.node_tree; b = next(n for n in t.nodes if n.type == "BSDF_PRINCIPLED"); b.inputs["Roughness"].default_value = rough; b.inputs["Metallic"].default_value = metal; b.inputs["Alpha"].default_value = alpha
+    if img:
+        i = t.nodes.new("ShaderNodeTexImage"); i.image = bpy.data.images.load(str(TEX / f"{img}.jpg"), check_existing=True)
+        if color:                                                        # tint: exported as baseColorFactor
+            x = t.nodes.new("ShaderNodeMix"); x.data_type = "RGBA"; x.blend_type = "MULTIPLY"; x.inputs[0].default_value = 1; x.inputs[7].default_value = (*color, 1); t.links.new(i.outputs[0], x.inputs[6]); t.links.new(x.outputs[2], b.inputs["Base Color"])
+        else: t.links.new(i.outputs[0], b.inputs["Base Color"])
+    elif color: b.inputs["Base Color"].default_value = (*color, 1)
+    if emit: b.inputs["Emission Color"].default_value = (*emit, 1); b.inputs["Emission Strength"].default_value = es
+    new[name] = m; return m
+
+
+def convert(old):
+    """Blender material -> (new materials, tile, grain axis)."""
+    n = old.name; ax = None
+    if n[:-2] in ("oak", "wood") and n[-2] == "_": ax = n[-1]; n = n[:-2]
+    b = next((x for x in old.node_tree.nodes if x.type == "BSDF_PRINCIPLED"), None)
+    if n in ("granite", "granite_roof"): return [material(f"{n}_{k}", f"{n}_{k}", rough=ROUGH[n]) for k in "abcd"], TILE[n], None
+    if n in ("granite_smooth", "detail"): return [material(n, "granite_d", rough=.35)], TILE["granite"], None
+    if n == "flags_out": return [material(n, "flags", (.62, .62, .62), rough=.6)], TILE["flags"], None
+    if n in TILE: return [material(n, n, rough=ROUGH[n])], TILE[n], ax or ("z" if n == "oak_door" else None)
+    if n == "glass": return [material(n, None, (.75, .86, .84), .03, 0, .16)], (1, 1), None
+    if n == "screen": return [material(n, None, (0, 0, 0), 1, emit=(.5, .6, .7), es=1.0)], None, None
+    if n == "needles": return [material(n, None, (.022, .055, .02), .85)], (1, 1), None
+    c = tuple(b.inputs["Base Color"].default_value)[:3]; r, me = b.inputs["Roughness"].default_value, b.inputs["Metallic"].default_value; es = b.inputs["Emission Strength"].default_value; ec = tuple(b.inputs["Emission Color"].default_value)[:3]
+    if n in FABRIC: return [material(n, "weave", c, .95)], TILE["weave"], None
+    if n in ("lamp", "downlight", "flame"): return [material(n, None, (0, 0, 0), 1, emit=ec, es=6)], (1, 1), None
+    return [material(n, None, c, r, me)], (1, 1), None
+
+
+def islands(me):
+    """Connected-component id per face (one per stone block)."""
+    p = list(range(len(me.vertices)))
+    def find(a):
+        while p[a] != a: p[a] = p[p[a]]; a = p[a]
+        return a
+    for e in me.edges:
+        a, b = find(e.vertices[0]), find(e.vertices[1])
+        if a != b: p[a] = b
+    return [find(q.vertices[0]) for q in me.polygons]
+
+
+def process(o):
+    """World-space box UVs in metres, new materials, per-block granite shade."""
+    dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); me.transform(o.matrix_world)
+    keep_uv = any(m and m.name == "screen" for m in me.materials)
+    if not keep_uv:
+        while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
+    olds = list(me.materials) or [bpy.data.materials["black"]]; conv = [convert(m) for m in olds]; slots = []; base = []
+    for ms, *_ in conv: base.append(len(slots)); slots += ms
+    uv = me.uv_layers.active if keep_uv else me.uv_layers.new(name="UVMap"); isl = islands(me) if any(len(c[0]) > 1 for c in conv) else None; rng = np.random.default_rng(5); shade = {}
+    me.materials.clear(); [me.materials.append(m) for m in slots]
+    for p in me.polygons:
+        k = min(p.material_index, len(conv) - 1); ms, tile, ax = conv[k]
+        p.material_index = base[k] + (shade.setdefault(isl[p.index], int(rng.choice(4, p=[.38, .24, .14, .24]))) if len(ms) > 1 else 0)
+        if tile is None or keep_uv: continue
+        n = [abs(c) for c in p.normal]; d = n.index(max(n)); a, b = {0: (1, 2), 1: (0, 2), 2: (0, 1)}[d]
+        if ax: g = "xyz".index(ax); a, b = (g, a if b == g else b) if g in (a, b) else (a, b)
+        off = (isl[p.index] * .377) % 1 if len(ms) > 1 else 0
+        for li in p.loop_indices: c = me.vertices[me.loops[li].vertex_index].co; uv.data[li].uv = (c[a] / tile[0] + off, c[b] / tile[1] + off)
+    return me
+
+
+def join(name, meshes):
+    bm = bmesh.new(); mats = []
+    for me in meshes:
+        idx = [mats.index(m) if m in mats else (mats.append(m) or len(mats) - 1) for m in me.materials]
+        for p in me.polygons: p.material_index = idx[p.material_index]
+        bm.from_mesh(me)
+    out = bpy.data.meshes.new(name); bm.to_mesh(out); bm.free(); [out.materials.append(m) for m in mats]; o = bpy.data.objects.new(name, out); bpy.context.scene.collection.objects.link(o); return o
+
+
+def export(path, objs):
+    bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in objs]; bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.export_scene.gltf(filepath=str(path), use_selection=True, export_apply=False, export_yup=True, export_image_format="JPEG", export_cameras=False, export_lights=False)
+
+
+def main():
+    C = bpy.data.collections; house, rooms = [], {}; from mathutils import Matrix, Vector
+    for nm, hx, s in (("door_front_L", 53.0, -1), ("door_front_R", 59.0, 1)):                # front doors stand open in the viewer
+        o = bpy.data.objects[nm]; c = Vector((hx * F, 35.75 * F, 0)); o.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(s * math.radians(88), 4, "Z") @ Matrix.Translation(-c)
+    bpy.context.view_layer.update()
+    for o in list(C["house"].objects): house.append(join("H_" + o.name, [process(o)]))
+    dots = [o for o in C["lights"].objects if o.type in ("MESH", "CURVE")]
+    for o in list(C["furniture"].objects) + dots:
+        m = process(o)
+        if not len(m.polygons): continue
+        co = np.array([v.co for v in m.vertices]) / F; x, z = co[:, 0].mean(), co[:, 2].min(); lv = "B" if z < -1.95 else ("2" if z > 11.96 and not (38 < x < 74 and co[:, 1].mean() < 26) else "1"); rooms.setdefault(f"F_{lv}_{'W' if x < 37 else 'H' if x < 75 else 'E'}", []).append(m)
+    fur = [join(k, ms) for k, ms in sorted(rooms.items())]; site, trees, protos = [], [], {}
+    boulders = []
+    for o in list(C["site"].objects):
+        if o.name.startswith("tree"): trees.append([int(o.data.name[-1]), *[round(x / F, 2) for x in o.location], round(o.scale.x, 3), round(o.scale.z, 3), round(o.rotation_euler.z, 3)]); protos.setdefault(int(o.data.name[-1]), o.data)
+        elif o.name.startswith("Ico"): boulders.append(process(o))
+        else: site.append(join("S_" + o.name, [process(o)]))
+    site.append(join("S_boulders", boulders)); export(V / "house.glb", house + fur); export(V / "site.glb", site); export(OUT / "rockhouse.glb", house + fur)
+    for k, me in protos.items(): o = bpy.data.objects.new(f"T_spruce{k}", me.copy()); bpy.context.scene.collection.objects.link(o); o.data.materials.clear(); o.data.materials.append(material("needles", None, (.022, .055, .02), .85)); export(V / f"spruce{k}.glb", [o])
+    L = [dict(p=[round(x / F, 2) for x in o.location], w=round(o.data.energy, 1), size=round(o.data.size, 2)) for o in C["lights"].objects if o.type == "LIGHT" and o.data.type == "AREA"]
+    sun = bpy.data.objects["sun"]; d = sun.matrix_world.to_3x3() @ Vector((0, 0, -1))
+    json.dump(dict(units="feet, x east, y north, z up", trees=trees, lights=L, sun_dir=list(d), spawns={"Front door": [56, 62, -1.5, 270], "Great hall": [58, 29, 0, 270], "Kitchen": [94, 22, 0, 320], "Balcony": [58, 29.5, 14, 270], "Primary bedroom": [14, 21, 14, 230], "Theater": [33, 3, -14, 180], "Porch": [56, -22, -1.5, 90], "Basement": [64, 18, -14, 0]}), open(V / "layout.json", "w"))
+    tri = lambda os: sum(len(p.vertices) - 2 for o in os for p in o.data.polygons); print("VIEWER house objects", len(house), "furniture", len(fur), "tris", tri(house + fur), "site tris", tri(site), "trees", len(trees), "lights", len(L), "draw slots", sum(len(o.data.materials) for o in house + fur))
+
+
+main()

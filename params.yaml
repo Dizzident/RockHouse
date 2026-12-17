@@ -1,0 +1,63 @@
+# RockHouse parameters. Lengths in FEET unless the key says otherwise. x = east, y = north, z = up.
+# Origin: inner sandstone face of the west gable / south wall, z = 0 at finished main floor.
+project: {name: RockHouse, address: "Muskoka / Canadian Shield, Ontario (site to be confirmed)", rev: A, date: "2026-12-17",
+  status: "ISSUED FOR ENGINEERING REVIEW - NOT FOR CONSTRUCTION"}
+
+plan: {length: 112.0, depth: 36.0, wing: 36.0, hall: 36.0, cross_wall: 2.0}
+wall: {sandstone: 2.5, granite: 1.0, finish: 0.7}      # finish = air gap + framing + drywall
+pier: {width: 3.0, end_width: 5.0, depth: 7.0, hall_depth: 14.0}
+grid_x: [0, 9, 18, 27, 37, 50, 62, 75, 85, 94, 103, 112]
+
+levels: {grade: -1.5, rock: -3.5, basement: -14.0, main: 0.0, second: 14.0, attic: 28.0, floor_depth: 2.0,
+  ceiling: 12.0, hall_ceiling: 24.0}
+
+roof: {pitch_deg: 50.0, plank_z0: 35.5, plank_in: 14.0, cavity_in: 1.0, granite_in: 18.0, overhang: 2.0, verge: 2.0,
+  course: 2.5}
+steel_tie_z: 34.5
+rib: {leaf_in: 13.0, slot_in: 10.0, spring_z: 27.0, apex_depth: 8.0, control: [4.0, 41.0]}   # control: bezier point (y, z)
+
+footing: {wall_width: 5.0, pier_width: 5.0, thickness: 2.0}
+
+stone_unit:                         # granite block joint profile (inches)
+  roof: {t: 18.0, course: 30.0, width: 54.0, lip: 13.75, tongue: 3.875, gap: 0.375, lap: 10.0, side_lip: 12.0, rib: 1.0, side_lap: 8.0,
+         groove_d: 1.25, groove_w: 2.5, nose: 2.0, fall_deg: 10.0, key_d: 4.0, key_w: 8.0, key_flare: 1.0, key_h: 10.0}
+  wall: {t: 12.0, course: 24.0, width: 54.0, lip: 8.25, tongue: 3.375, gap: 0.375, lap: 7.0, side_lip: 6.5, rib: 1.0, side_lap: 6.0,
+         groove_d: 1.25, groove_w: 2.5, nose: 0.0, fall_deg: 10.0, key_d: 4.0, key_w: 8.0, key_flare: 1.0, key_h: 10.0}
+
+materials:
+  granite:   {gamma: 26.5, E: 50000, fc: 131, mor: 10.3, alpha: 8.0e-6, src: "ASTM C615 minimum strengths; unit weight 165-169 pcf"}
+  sandstone: {gamma: 23.0, E: 15000, fc: 70, mor: 6.0, alpha: 11.0e-6, src: "ASSUMED dense quartz sandstone; quarry tests required"}
+  steel:     {gamma: 77.0, E: 200000, Fy: 450, Fu: 620, alpha: 13.0e-6, src: "Duplex 2205 (UNS S32205) plate minimums"}
+  long_term_stress_ratio: 0.20      # stone tension limited to this fraction of MOR for 10,000-year static fatigue
+
+climate:                            # PROVISIONAL: confirm every value against OBC SB-1 for the actual municipality
+  Ss: 3.5
+  Sr: 0.4
+  q50: 0.50
+  Sa02: 0.20
+  Sa10: 0.07
+  t_min: -35
+  t_max: 35
+  rain_24h_mm: 110
+  verified: false
+live: {floor: 2.4, bedroom: 1.9, attic: 1.0}             # kPa
+dead: {floor: 2.5, main_floor: 4.5, attic: 1.2, partitions: 1.0}
+rock_bearing_kpa: 1000                                    # presumptive sound rock; geotechnical confirmation required
+friction: {stone_stone: 0.6, stone_rock: 0.6}
+
+weathering:                         # mm per 1000 years
+  design: 8.7                       # igneous outcrop mean, Portenga & Bierman 2011
+  upper: 25.0                       # all-rock temperate mean, same source
+  years: 10000
+
+steel_sections:                     # welded duplex I sections: depth, flange width, flange t, web t (mm)
+  R1: {use: "Roof rafter, wings", d: 500, b: 200, tf: 20, tw: 12}
+  R2: {use: "Roof rafter, hall", d: 550, b: 210, tf: 25, tw: 12}
+  T1: {use: "Attic tie beam", d: 450, b: 200, tf: 20, tw: 10}
+  B1: {use: "Second floor beam, wings", d: 530, b: 210, tf: 25, tw: 12}
+  B2: {use: "Main floor beam", d: 550, b: 230, tf: 30, tw: 12}
+  G1: {use: "Gallery edge girder", d: 500, b: 200, tf: 25, tw: 12}
+  L1: {use: "Lintel over kitchen arch (pair)", d: 450, b: 200, tf: 20, tw: 10}
+  TR: {use: "Rafter tie at z = 34.5 ft, two round bars", bar_d: 45, n: 2}
+  M1: {use: "Big-window mullion (T on tube)", d: 200, b: 75, tf: 12, tw: 10}
+  C1: {use: "Frame column", d: 240, b: 210, tf: 20, tw: 12}

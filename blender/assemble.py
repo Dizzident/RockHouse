@@ -1,0 +1,40 @@
+"""python blender/assemble.py  ->  out/RockHouse_walkthrough.mp4 (needs ffmpeg and all frames in out/frames)"""
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent; FR = ROOT / "out" / "frames"; FPS = 24; FONT = "/usr/share/fonts/liberation/LiberationSans-Bold.ttf"
+# shot: seconds, [(start, title, line 2)]
+SHOTS = {
+    "01_approach": (11, [(1, "RockHouse", "Granite, sandstone and stainless steel. Design proposal, not for construction")]),
+    "02_porch": (8, [(.5, "South porch", "Piers 14 ft deep shelter the two-storey window")]),
+    "03_entry_hall": (19, [(.5, "North entry", "Double doors between granite piers"), (10, "Great hall", "24 ft ceiling, window 32 x 22 ft")]),
+    "04_kitchen": (17, [(5, "Kitchen", "Open to the hall. 14'-7\" granite island with sink, 5 ft gas range")]),
+    "05_pantry": (7, [(2, "Walk-in pantry", "81 sq ft, off the kitchen")]),
+    "06_stairs_balcony": (19, [(.5, "Stair", "24 risers with a mid landing"), (10, "Balcony hallway", "The bannister overlooks the hall and joins both wings")]),
+    "07_bedroom": (11, [(5, "Bedroom 4", "407 sq ft, 12 ft ceiling. One of four")]),
+    "08_theater": (10, [(1, "Movie theater", "Basement, 15 seats on three levels")]),
+    "09_interlock": (18, [(.5, "Granite interlock: wall", "Keys drop into the sandstone. No sealant"), (9.5, "Granite interlock: roof", "18 in blocks lap like shingles and drain outward")]),
+}
+
+
+def esc(t): return t.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\u2019").replace("%", "\\%").replace(",", "\\,")
+
+
+def main():
+    cmd = ["ffmpeg", "-y", "-loglevel", "error"]; f = []; total = 0
+    for i, (n, (sec, caps)) in enumerate(SHOTS.items()):
+        have = len(list((FR / n).glob("[0-9][0-9][0-9][0-9].png")))
+        if have != sec * FPS: sys.exit(f"{n}: {have} of {sec * FPS} frames")
+        first = min(int(p.stem) for p in (FR / n).glob("[0-9][0-9][0-9][0-9].png")); cmd += ["-framerate", str(FPS), "-start_number", str(first), "-i", str(FR / n / "%04d.png")]; v = f"[{i}:v]"; parts = []
+        for k, (t, a, b) in enumerate(caps):
+            end = min(t + 5, sec - .3, caps[k + 1][0] - .3 if k + 1 < len(caps) else 99); al = f"if(lt(t\\,{t + .5})\\,(t-{t})/.5\\,if(gt(t\\,{end - .5})\\,({end}-t)/.5\\,1))"
+            for s, size, y in ((a, 46, 150), (b, 28, 92)): parts.append(f"drawtext=fontfile={FONT}:text='{esc(s)}':fontsize={size}:fontcolor=white:shadowcolor=black@0.75:shadowx=2:shadowy=2:x=80:y=h-{y}:enable='between(t,{t},{end})':alpha='{al}'")
+        if i == 0: parts.append("fade=t=in:d=0.8")
+        if i == len(SHOTS) - 1: parts.append(f"fade=t=out:st={sec - 1}:d=1")
+        f.append(v + ",".join(parts) + f",format=yuv420p[v{i}]"); total += sec
+    f.append("".join(f"[v{i}]" for i in range(len(SHOTS))) + f"concat=n={len(SHOTS)}:v=1[o]"); out = ROOT / "out" / "RockHouse_walkthrough.mp4"
+    subprocess.run(cmd + ["-filter_complex", ";".join(f), "-map", "[o]", "-c:v", "libx264", "-crf", "18", "-preset", "slow", "-movflags", "+faststart", str(out)], check=True); print(out, total, "s")
+
+
+main()

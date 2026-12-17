@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+out/frames/
+out/*.blend1
+*.mp4
+uv.lock.bak
+
+unreal/RockHouse/
+out/scene/
+out/viewer/
+out/textures/
+out/build.log
