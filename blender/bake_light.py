@@ -2,9 +2,9 @@
 
   blender -b <copy of rockhouse.blend> -P blender/bake_light.py -- --quality draft|final [--stage prep,bake,post,check] [--work DIR]
 
-prep   same meshes as export_viewer.py (its functions are reused), finds faces nobody can see, unwraps and packs UV1, 
+prep   same meshes as export_viewer.py (its functions are reused), finds faces nobody can see, unwraps and packs UV1, exports the .glb to --work
 bake   Cycles: validity (texels buried in other solids), lamps, sky; raw float images go to --work as .npy
-post   discards buried texels, OpenImageDenoise lightmap filter, dilation, half-float EXR, atlases.json, ready.json
+post   copies the .glb to --out, discards buried texels, OpenImageDenoise lightmap filter, dilation, half-float EXR, atlases.json, ready.json
 check  rasterises UV1 and counts overlapping texels
 Values are irradiance / pi (scene-linear Rec.709): outgoing diffuse radiance = albedo * value."""
 import argparse
@@ -524,7 +524,7 @@ def preview():
     with bpy.data.libraries.load(blend) as (a, b): b.objects = ["BAKE_ground"]
     bpy.context.scene.collection.objects.link(b.objects[0]); shoot(setup(400, True), "direct", False)
     # the same light on white surfaces, for numbers
-    bpy.ops.wm.open_mainfile(filepath=blend); whiten({m for at in ATLAS for m in bpy.data.objects["BAKE_" + at].data.materials}); lamps_on(LAMP); world(SKY); shoot(setup(400, False), "light_direct", True)
+    bpy.ops.wm.open_mainfile(filepath=blend); whiten({m for at in ATLAS for m in bpy.data.objects["BAKE_" + at].data.materials if m.name != "glass"}); lamps_on(LAMP); world(SKY); shoot(setup(400, False), "light_direct", True)
     # lightmapped copy in an empty scene
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=str(OUT / "house_lm.glb")); J = json.load(open(OUT / "atlases.json")); T = {}; W = []
     for at, I in J["atlases"].items(): T[at] = [bpy.data.images.load(str(OUT / I["files"][k])) for k in ("lamps", "sky")]; [setattr(i.colorspace_settings, "name", "Non-Color") for i in T[at]]
