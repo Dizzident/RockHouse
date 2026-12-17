@@ -194,8 +194,10 @@ return max(C, 0);
 @keep("M_Glass")
 def glass():
     g = Mat("M_Glass", blend_mode=U.BlendMode.BLEND_TRANSLUCENT, shading_model=U.MaterialShadingModel.MSM_UNLIT, two_sided=True); c = g.custom("""
-float nv = abs(dot(normalize(WN), CV)); float f = .05 + .95 * pow(1 - nv, 5); float3 R = reflect(-CV, normalize(WN)); float3 sky = lerp(SkyC * .30, SkyC, smoothstep(-.15, .35, R.z)); Al = saturate(f * .9 + .03); float out_ = smoothstep(.2, 1, 1); return sky * f * .9 + float3(.004, .008, .007) * LampC;
-""", F3, dict(Al=F1), WN=g.node("VertexNormalWS"), CV=g.node("CameraVectorWS"), SkyC=(g.p("SkyColor"), ""), LampC=(g.p("LampColor"), ""))
+float nv = abs(dot(normalize(WN), CV)); float f = .05 + .95 * pow(1 - nv, 5); float3 R = reflect(-CV, normalize(WN)); float3 sky = lerp(SkyC * .30, SkyC, smoothstep(-.15, .35, R.z)); float3 e = CP / 30.48, q = WP / 30.48;
+bool room = (e.x > -1 && e.x < 113 && e.y < .5 && e.y > -36.5 && e.z < 40) || (q.x > 1 && q.x < 111 && q.y < -1 && q.y > -35 && q.z < 40);   // seen from a room, or standing in one: glass mirrors the room, not the sky
+if (room) sky = LampC * float3(.40, .30, .21) + SkyC * .02; Al = saturate(f * .9 + .03); return (sky * f * .9 + float3(.0004, .0008, .0007) * LampC) / Al;
+""", F3, dict(Al=F1), WP=g.node("WorldPosition"), CP=g.node("CameraPositionWS"), WN=g.node("VertexNormalWS"), CV=g.node("CameraVectorWS"), SkyC=(g.p("SkyColor"), ""), LampC=(g.p("LampColor"), ""))
     g.out(EMISSIVE_COLOR=(c, "return"), OPACITY=(c, "Al")); return g.done()
 
 
