@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461393.007476852
+2461393.311539352
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461393.0077546295
+2461393.311712963
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{DD35CDB0-6D40-41A9-96B2-EB1D790DB23B}
+{D71CCCBE-8760-49CF-A8C6-5EA993E34AF4}
   9
 $VERSIONGUID
   2
-{F93304CB-BCE6-4535-AC69-84B4622AAB5B}
+{419F66ED-98D2-43C1-89ED-1C0691E2C2F1}
   9
 $EXTNAMES
 290
@@ -6217,7 +6217,7 @@ AcDbMText
  71
 1
   1
-Date: 2026-12-17\PVersion: v2    Revision: B\PDrawn: RockHouse parametric model
+Date: 2026-12-18\PVersion: v2    Revision: C\PDrawn: RockHouse parametric model
   7
 Arial
   0
@@ -17135,7 +17135,7 @@ AcDbMText
  71
 4
   1
-3'-0" x 7'-6"
+3'-0" x 8'-9"
   7
 Arial
   0
@@ -17273,7 +17273,7 @@ AcDbMText
  71
 4
   1
-4'-0" x 8'-0"
+3'-6" x 8'-9"
   7
 Arial
   0
@@ -17411,7 +17411,7 @@ AcDbMText
  71
 4
   1
-3'-0" x 7'-6"
+3'-0" x 8'-9"
   7
 Arial
   0
@@ -17549,7 +17549,7 @@ AcDbMText
  71
 4
   1
-3'-0" x 7'-6"
+3'-0" x 8'-9"
   7
 Arial
   0
@@ -17687,7 +17687,7 @@ AcDbMText
  71
 4
   1
-3'-0" x 7'-6"
+3'-0" x 8'-9"
   7
 Arial
   0
@@ -17825,7 +17825,7 @@ AcDbMText
  71
 4
   1
-3'-0" x 7'-6"
+3'-0" x 8'-9"
   7
 Arial
   0
@@ -17963,7 +17963,7 @@ AcDbMText
  71
 4
   1
-3'-0" x 7'-6"
+3'-0" x 8'-9"
   7
 Arial
   0
@@ -18101,7 +18101,7 @@ AcDbMText
  71
 4
   1
-3'-6" x 7'-6"
+3'-6" x 8'-9"
   7
 Arial
   0
@@ -18239,7 +18239,7 @@ AcDbMText
  71
 4
   1
-3'-6" x 7'-6"
+3'-6" x 8'-9"
   7
 Arial
   0
@@ -18377,7 +18377,7 @@ AcDbMText
  71
 4
   1
-3'-6" x 7'-6"
+3'-6" x 8'-9"
   7
 Arial
   0
@@ -18515,7 +18515,7 @@ AcDbMText
  71
 4
   1
-3'-0" x 7'-6"
+3'-0" x 8'-9"
   7
 Arial
   0
@@ -18653,7 +18653,7 @@ AcDbMText
  71
 4
   1
-3'-0" x 7'-6"
+3'-0" x 8'-9"
   7
 Arial
   0
@@ -22701,7 +22701,7 @@ AcDbMText
  71
 4
   1
-Roof granite, about 1,931 blocks
+Roof granite, about 2,083 blocks
   7
 Arial
   0
@@ -22729,7 +22729,7 @@ AcDbMText
  71
 4
   1
-894 cu yd
+942 cu yd
   7
 Arial
   0
@@ -22757,7 +22757,7 @@ AcDbMText
  71
 4
   1
-2,037
+2,145
   7
 Arial
   0
@@ -22811,7 +22811,7 @@ AcDbMText
  71
 4
   1
-Wall granite, about 3,040 blocks
+Wall granite, about 2,170 blocks
   7
 Arial
   0
@@ -22839,7 +22839,7 @@ AcDbMText
  71
 4
   1
-591 cu yd
+422 cu yd
   7
 Arial
   0
@@ -22867,7 +22867,7 @@ AcDbMText
  71
 4
   1
-1,346
+961
   7
 Arial
   0
@@ -22949,7 +22949,7 @@ AcDbMText
  71
 4
   1
-775 cu yd
+887 cu yd
   7
 Arial
   0
@@ -22977,7 +22977,7 @@ AcDbMText
  71
 4
   1
-1,764
+2,019
   7
 Arial
   0
@@ -23059,7 +23059,7 @@ AcDbMText
  71
 4
   1
-1,629 cu yd
+1,315 cu yd
   7
 Arial
   0
@@ -23087,7 +23087,7 @@ AcDbMText
  71
 4
   1
-3,219
+2,600
   7
 Arial
   0
@@ -23169,7 +23169,7 @@ AcDbMText
  71
 4
   1
-245 cu yd
+249 cu yd
   7
 Arial
   0
@@ -23197,7 +23197,7 @@ AcDbMText
  71
 4
   1
-485
+492
   7
 Arial
   0
@@ -23279,7 +23279,7 @@ AcDbMText
  71
 4
   1
-626 cu yd
+516 cu yd
   7
 Arial
   0
@@ -23307,7 +23307,7 @@ AcDbMText
  71
 4
   1
-1,237
+1,020
   7
 Arial
   0
@@ -23491,7 +23491,7 @@ AcDbMText
  71
 1
   1
-Net quantities for planning only. Add cutting waste, spares, footings and paving.\PWall blocks are 36 x 21 in, roof blocks 36 x 30 in.\PWall finish behind cabinets and in wet rooms: cement board.
+Net quantities for planning only. Add cutting waste, spares, footings and paving.\PWall blocks are 36 x 21 in, roof blocks 36 x 28 in.\PWall finish behind cabinets and in wet rooms: cement board.
   7
 Arial
   0
@@ -24601,7 +24601,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T05:10:46.925839+00:00
+1.4.5 @ 2026-12-18T12:28:37.484927+00:00
   0
 VISUALSTYLE
   5
@@ -31163,7 +31163,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T05:11:10.975655+00:00
+1.4.5 @ 2026-12-18T12:28:52.061163+00:00
   0
 ENDSEC
   0

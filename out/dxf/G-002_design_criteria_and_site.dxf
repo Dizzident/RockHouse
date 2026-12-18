@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461393.0074189813
+2461393.3114699074
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461393.0077314815
+2461393.3116782405
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{D371375C-41D3-479A-99AD-AD464985C740}
+{10747680-E8A4-45C1-9A2C-58675E0249BB}
   9
 $VERSIONGUID
   2
-{5160D017-27B5-4951-BEAD-20B915D37458}
+{3F8D65F1-D829-47FC-8CEE-2A9935360335}
   9
 $EXTNAMES
 290
@@ -6935,49 +6935,49 @@ AcDbPolyline
  70
 1
  10
-1257.0
+1251.0
  20
-1092.0
+1098.0
  10
-1257.0
+1251.0
  20
 1170.0
  10
-780.0
+783.0
  20
 1170.0
  10
-780.0
+783.0
  20
 2070.0
  10
-1257.0
+1251.0
  20
 2070.0
  10
-1767.0
+1773.0
  20
 2070.0
  10
-2244.0
+2241.0
  20
 2070.0
  10
-2244.0
+2241.0
  20
 1170.0
  10
-1767.0
+1773.0
  20
 1170.0
  10
-1767.0
+1773.0
  20
-1092.0
+1098.0
  10
-1257.0
+1251.0
  20
-1092.0
+1098.0
   0
 LWPOLYLINE
   5
@@ -7907,7 +7907,7 @@ AcDbMText
  71
 1
   1
-Date: 2026-12-17\PVersion: v2    Revision: B\PDrawn: RockHouse parametric model
+Date: 2026-12-18\PVersion: v2    Revision: C\PDrawn: RockHouse parametric model
   7
 Arial
   0
@@ -8595,7 +8595,7 @@ AcDbMText
  71
 4
   1
-32.1 kPa
+31.6 kPa
   7
 Arial
   0
@@ -8623,7 +8623,7 @@ AcDbMText
  71
 4
   1
-Granite 19.6 + sandstone 12.6
+Granite 20.5 + sandstone 11.2
   7
 Arial
   0
@@ -8705,7 +8705,7 @@ AcDbMText
  71
 4
   1
-45.0 kPa
+44.4 kPa
   7
 Arial
   0
@@ -10529,7 +10529,7 @@ AcDbMText
  71
 1
   3
-1. Flat lot on sound, massive granite or gneiss within 2 ft of grade. Geotechnical engineer to map\P   joints, shear zones and groundwater.\P2. The lot must include a point lower than the basement drain (about -16'-0"), reached by gravity. A\P   flat
+1. Flat lot on sound, massive granite or gneiss within 2 ft of grade. Geotechnical engineer to map\P   joints, shear zones and groundwater.\P2. The lot must include a point lower than the basement drain (about -16'-3"), reached by gravity. A\P   flat
   3
  lot may not have one. This is the largest open question on the site.\P3. Big window faces south, away from the open north-west. The front door is on the north side,\P   between the twin stairs. Adjust for the real exposure.\P4. Blast only by control
   1
@@ -11703,7 +11703,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T05:10:41.161788+00:00
+1.4.5 @ 2026-12-18T12:28:31.525701+00:00
   0
 VISUALSTYLE
   5
@@ -18265,7 +18265,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T05:11:08.535579+00:00
+1.4.5 @ 2026-12-18T12:28:49.539767+00:00
   0
 ENDSEC
   0
