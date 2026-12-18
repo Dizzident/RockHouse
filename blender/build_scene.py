@@ -325,6 +325,15 @@ def lamp(x, y, z, h=2.2):
     cyl("lamp_base", "brass", x, y, z, z + .08, .3); cyl("lamp_stem", "brass", x, y, z, z + h - .7, .04); cyl("lamp_shade", "linen", x, y, z + h - .8, z + h, .5, .36, n=28); cyl("lamp_bulb", "lamp", x, y, z + h - .78, z + h - .6, .2)
 
 
+def desk(i, monitor=False):
+    """Desk with its back to the nearest wall; the chair faces the wall, the lamp stands at a back corner, a rug under both. Returns the room rect."""
+    lv = i["level"]; z = LV[lv]; x0, y0, x1, y1 = B(i); table(x0, y0, x1, y1, i["z1"], z); q = room_at(*mid(i), lv)[1]; d = {"S": y0 - q[1], "N": q[3] - y1, "W": x0 - q[0], "E": q[2] - x1}; sd = min(d, key=d.get)
+    v0 = d[sd]; dep, a = ((y1 - y0), (x1 - x0) / 2) if sd in "NS" else ((x1 - x0), (y1 - y0) / 2); w = wall_at(q, sd, (x0 + x1) / 2 if sd in "NS" else (y0 + y1) / 2, z); t = i["z1"] - z
+    p = w.p(0, v0 + dep + .9, 0); chair(p[0], p[1], sd, "leather", z); p = w.p(a - .9, v0 + .7, 0); lamp(p[0], p[1], i["z1"], 1.6); bx("rug", "rug_grey", *wb(w, -a - 1.5, v0 + .3, 0, a + 1.5, v0 + dep + 3.5, .04), 0)
+    if monitor: bx("monitor", "black", *wb(w, -1.1, v0 + .45, t + .4, 1.1, v0 + .55, t + 1.7), .02)
+    return q
+
+
 def pendant(x, y, top, low, shade="brass", r=.55):
     cyl("pend_cord", "black", x, y, low + .7, top, .015, n=6); cyl("pend_shade", shade, x, y, low, low + .7, r, .12, n=32); cyl("pend_bulb", "lamp", x, y, low - .02, low + .1, .2)
 
@@ -484,8 +493,7 @@ def west_wing():
         for a0, a1 in clip(lv, B(sh), ax, 1.5): shelf_unit(lv, q, side, a0, a1, 0, min(sh["x1"] - sh["x0"], sh["y1"] - sh["y0"]), sh["z1"])
     dk = item("library desk")
     if dk:
-        x0, y0, x1, y1 = B(dk); table(x0, y0, x1, y1, dk["z1"]); r, q = room_at(*mid(dk), lv); cx, cy = mid(dk); far = "N" if q[3] - y1 > y0 - q[1] else "S"
-        chair(cx, y1 + 1.6 if far == "N" else y0 - 1.6, "S" if far == "N" else "N", "leather"); lamp(x0 + 1, cy, dk["z1"], 1.6); bx("rug", "rug_grey", x0 - 2, y0 - 2.5, 0, x1 + 2, y1 + 4.5, .04, 0)
+        desk(dk)
     ds = item("den sofa")
     if ds:
         r, q = room_at(*mid(ds), lv)
@@ -563,8 +571,7 @@ def attic():
     for i in [i for i in M["items"] if i["level"] == "attic" and ("rug" in i["name"] or i["name"].endswith("mat"))]: rug(i, "rug" if "rug" in i["name"] else "rug_grey")
     od = item("office desk")
     if od:
-        x0, y0, x1, y1 = B(od); table(x0, y0, x1, y1, od["z1"], A); r, q = room_at(*mid(od), "attic"); cx, cy = mid(od); far = "N" if q[3] - y1 > y0 - q[1] else "S"
-        chair(cx, y1 + 1.6 if far == "N" else y0 - 1.6, "S" if far == "N" else "N", "leather", A); lamp(x1 - 1, cy, od["z1"], 1.6); bx("monitor", "black", cx - 1.1, cy - .05 + (y1 - y0) * (-.25 if far == "N" else .25), od["z1"] + .4, cx + 1.1, cy + .05 + (y1 - y0) * (-.25 if far == "N" else .25), od["z1"] + 1.7, .02)
+        q = desk(od, True)
         s = spot("attic", q, "E", 7, 1.2, 0, below=7.2)
         if s: shelf_unit("attic", q, "E", s[0], s[1], A, 1.2, 7.0)
     gm = next((i for i in M["items"] if i["level"] == "attic" and i["name"].endswith("mat")), None)
@@ -574,9 +581,9 @@ def attic():
         for y in (cy - 2.6, cy + 2.6): bx("upright", "black_steel", cx - .1, y - .1, A, cx + .1, y + .1, A + 5.2, .01)
         tube([(cx, cy - 3.6, A + 4.2), (cx, cy + 3.6, A + 4.2)], .06, "chrome"); [cyl("plate", "black", cx, A + 4.2, y - .1, y + .1, .75, axis="y", n=24) for y in (cy - 3.1, cy + 3.1)]
         tx = x0 + 1.5; bx("tread_base", "black", tx - 1.3, y1 + 1.0, A, tx + 1.3, y1 + 6.5, A + .7, .08); bx("tread_belt", "black_steel", tx - 1.0, y1 + 1.2, A + .7, tx + 1.0, y1 + 6.3, A + .74, 0); [bx("tread_post", "black_steel", tx + s * 1.1 - .08, y1 + 6.1, A, tx + s * 1.1 + .08, y1 + 6.3, A + 4.3, .02) for s in (-1, 1)]; bx("tread_console", "black", tx - 1.2, y1 + 5.9, A + 4.2, tx + 1.2, y1 + 6.5, A + 4.7, .05)
-        for k in range(6): x = x1 - 1.5; y = y0 + 2 + k * .9; cyl("dumbbell", "black_steel", x, y, A + 2.4, A + 2.6, .25, n=12)
-        bx("db_rack", "black_steel", x1 - 2.1, y0 + 1.5, A, x1 - .9, y0 + 7, A + 2.4, .02)
-        r, q = room_at(cx, cy, "attic"); s = spot("attic", q, "E", 12, .3, 0, below=99)
+        r, q = room_at(cx, cy, "attic"); xr = q[2] - .1                     # dumbbell rack against the east wall, under the mirror
+        for k in range(6): y = y0 + 2 + k * .9; cyl("dumbbell", "black_steel", xr - .6, y, A + 2.4, A + 2.6, .25, n=12)
+        bx("db_rack", "black_steel", xr - 1.2, y0 + 1.5, A, xr, y0 + 7, A + 2.4, .02); s = spot("attic", q, "E", 12, .3, 0, below=99)
         if s: w = wall_at(q, "E", (s[0] + s[1]) / 2, A); bx("gym_mirror", "mirror", *wb(w, -(s[1] - s[0]) / 2, 0, .6, (s[1] - s[0]) / 2, .06, 6.6), 0)
     st = room("Studio", "attic")
     if st:
@@ -613,11 +620,12 @@ def basement():
         for qy in (y0, y1 - .4): bx("sarm", "leather", *sorted((xa - s * .1, xa + s * 2.8))[:1], qy, z + .1, sorted((xa - s * .1, xa + s * 2.8))[1], qy + .4, z + 2.0, .12, seg=3)
     lb = item("lobby bar")
     if lb:
-        x0, y0, x1, y1 = B(lb); z = lb["z0"]; h = lb["z1"] - z; r, q = room_at(*mid(lb), "basement"); west = x0 - q[0] < q[2] - x1         # the bartender stands on the wall side
-        bx("bar", "wood", x0, y0, z, x1, y1, z + h - .15, .03); bx("bartop", "counter", x0 - .3, y0 - .2, z + h - .15, x1 + .3, y1 + .2, z + h, .02); bx("popcorn", "book1", x0 + .5, y1 - 4, z + h, x0 + 2, y1 - 2.5, z + h + 2.05, .03); bx("popglass", "glass", x0 + .6, y1 - 3.9, z + h + .6, x0 + 1.9, y1 - 2.6, z + h + 1.9, 0)
-        for k in range(int((y1 - y0 - 1) / 2.3)): y = y0 + 1.6 + k * 2.3; stool(x1 + 1.2 if west else x0 - 1.2, y, z, "E" if west else "W", 2.6)
-        if west: shelf_unit("basement", q, "W", y0, y1, z, 1.0, 7.5, "jars")
-        lx = q[2] - 8; ly = (q[1] + q[3]) / 2 + 8; bx("rug", "rug", lx - 1, ly - 6, z, lx + 8.5, ly + 6, z + .04, 0); sofa(lx + 5, ly - 4, lx + 8.2, ly + 4, z, "E", "fabric_blue", 2)
+        x0, y0, x1, y1 = B(lb); z = lb["z0"]; h = lb["z1"] - z; r, q = room_at(*mid(lb), "basement"); d = {"S": y0 - q[1], "N": q[3] - y1, "W": x0 - q[0], "E": q[2] - x1}; sd = min(d, key=d.get)   # a wall bar: back to the wall, shelves above it
+        v0 = d[sd]; dep, a = ((y1 - y0), (x1 - x0) / 2) if sd in "NS" else ((x1 - x0), (y1 - y0) / 2); w = wall_at(q, sd, (x0 + x1) / 2 if sd in "NS" else (y0 + y1) / 2, z)
+        bx("bar", "wood", *wb(w, -a, v0, 0, a, v0 + dep, h - .15), .03); bx("bartop", "counter", *wb(w, -a - .2, v0, h - .15, a + .2, v0 + dep + .3, h), .02); bx("popcorn", "book1", *wb(w, a - 2.0, v0 + dep - 1.5, h, a - .5, v0 + dep - .1, h + 2.05), .03); bx("popglass", "glass", *wb(w, a - 1.9, v0 + dep - 1.4, h + .6, a - .6, v0 + dep - .2, h + 1.9), 0)
+        for k in range(int((2 * a - 1) / 2.3)): p = w.p(-a + 1.6 + k * 2.3, v0 + dep + 1.2, 0); stool(p[0], p[1], z, OPP[sd], 2.6)
+        a0, a1 = ((x0, x1) if sd in "NS" else (y0, y1)); shelf_unit("basement", q, sd, a0 + .5, a1 - .5, z + h + .9, .9, 3.6, "jars")
+        lx = q[2] - 8; ly = (q[1] + q[3]) / 2 + 8; bx("rug", "rug", lx - 1, ly - 6, z, q[2] - .5, ly + 6, z + .04, 0); sofa(q[2] - 3.3, ly - 4, q[2] - .1, ly + 4, z, "E", "fabric_blue", 2)
         for y in (ly - 2.5, ly + 2.5): chair(lx + .5, y, "E", "leather", z)
         bx("ctable", "wood", lx + 2, ly - 1.6, z + 1.15, lx + 4, ly + 1.6, z + 1.35, .02)
         for y0_, y1_ in [(a, b) for a, b in [(q[1] + 2, y0 - 1)] + [(y1 + 1, q[3] - 2)] if b - a > 4]:
