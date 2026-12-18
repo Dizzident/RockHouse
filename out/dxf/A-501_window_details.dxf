@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461393.311539352
+2461393.328125
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461393.311701389
+2461393.328333333
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{C8F28BDE-9F32-47B3-BE1E-A9A70B83849E}
+{94152EC8-B65C-4251-B5CA-90FC2BD063E0}
   9
 $VERSIONGUID
   2
-{8CFCBB70-B658-4FE6-A3D2-4670672E5823}
+{3E5A6C42-66E6-487C-9127-B0A9D9DA1322}
   9
 $EXTNAMES
 290
@@ -14877,11 +14877,11 @@ AcDbMText
   3
  wind, so their granite sills, end dams and\P   frames are detailed to drain.\P3. Each panel meets the stone piers at both sides, at the inner face of the sandstone, 3'-0" behind the granite face and up to 17'-0" behind the pier noses.\P4. Frames are
   3
- duplex steel with triple glazing. Expect to replace sealed units every 25 to 40 years. All are removed from inside.\P5. Mullions M1 span floor to head (22'-9"). Transoms at 8'-0" and 15'-3". Lower panes must be safety glass.\P6. Kit rule: window jam
+ duplex steel with triple glazing. Expect to replace sealed units every 25 to 40 years. All are removed from inside.\P5. Mullions M1 span floor to head (22'-9"). Transoms at 8'-0" and 15'-3". Lower panes must be safety glass.\P6. Kit rule: every wind
   3
-bs fall on the 18 in half-block grid and sills and heads on 21 in course joints, so the granite around every opening is whole or half blocks.\P   See ST-104.\P7. One casement per bedroom meets egress size. Big window is fixed; ventilation is mechanic
+ow fills the skin panel between two granite piers on the 18 in lattice; the sill and the flat-arch head are each one course (21 in). See\P   ST-104 and ST-105.\P7. One casement per bedroom meets egress size. Big window is fixed; ventilation is mechan
   1
-al plus casements in the wings.
+ical plus casements in the wings.
   7
 Arial
   0
@@ -15991,7 +15991,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T12:28:37.447223+00:00
+1.4.5 @ 2026-12-18T12:52:30.998658+00:00
   0
 VISUALSTYLE
   5
@@ -22553,7 +22553,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T12:28:51.901512+00:00
+1.4.5 @ 2026-12-18T12:52:48.814583+00:00
   0
 ENDSEC
   0

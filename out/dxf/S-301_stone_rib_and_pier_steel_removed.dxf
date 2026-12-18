@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461393.311550926
+2461393.328136574
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461393.311712963
+2461393.3283449076
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{90E93BFC-1A96-4F9D-95B1-3C68D7D8C89E}
+{BC27272B-780E-4AA3-BB1D-3CADE36201D9}
   9
 $VERSIONGUID
   2
-{898D6BDB-5FDA-4765-87EF-F684C8515FC1}
+{DF5AA58A-6927-4CA2-BC36-0B9CD846C311}
   9
 $EXTNAMES
 290
@@ -15671,11 +15671,13 @@ AcDbMText
   3
 and 1.88 (hall), above the usual target of 2 for permanent arches. The lowest factor among the cases that fit is 1.03. This is the backup state, not the service\P   state.\P3. Earthquake with no steel: a wing rib standing alone holds up to about 0.15
   3
-8 g and has no thrust line at 0.15 g. Demand is taken as 0.133 g. Gables and cross walls add resistance that is not counted. Confirm the\P   site value.\P4. Ribs: two 12 in leaves, joints cut square to the thrust line, voussoirs at least 24 in long, 
+8 g and has no thrust line at 0.15 g. Demand is taken as 0.133 g. Gables and cross walls add resistance that is not counted. Confirm the\P   site value.\P4. Ribs: two 12 in leaves, each a ring of sandstone wedges with joints sawn square to the soffit
   3
-no mortar needed for stability. The haunches stand in the attic rooms.\P5. Drawn thrust lines use the frame spacing of the model (10'-0" wing, 13'-0" hall). The table is from the calculation report (thrust.run), which still uses 9 ft and 12 ft; the s
+, on level-bedded springers bonded into wall and pier; no mortar needed for stability. The haunches stand in the attic\P   rooms. Stones on ST-105.\P5. Drawn thrust lines use the frame spacing of the model (10'-0" wing, 13'-0" hall). The table is fro
+  3
+m the calculation report (thrust.run), which still uses 9 ft and 12 ft; the safety factors differ by less than\P   0.01.\P6. Planks settle about 10 mm when load transfers from steel to stone. The granite laps allow this movement, but expect some chip
   1
-afety factors differ by less than\P   0.01.\P6. Planks settle about 10 mm when load transfers from steel to stone. The granite laps allow this movement, but expect some chipped arrises.
+ped arrises.
   7
 Arial
   0
@@ -16785,7 +16787,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T12:28:38.601107+00:00
+1.4.5 @ 2026-12-18T12:52:31.758757+00:00
   0
 VISUALSTYLE
   5
@@ -23347,7 +23349,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T12:28:52.606675+00:00
+1.4.5 @ 2026-12-18T12:52:49.593704+00:00
   0
 ENDSEC
   0

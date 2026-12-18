@@ -288,14 +288,14 @@ def run(h=None):
         for y, lab in ((p["weathering"]["design"], "design"), (p["weathering"]["upper"], "upper")):
             e = y * p["weathering"]["years"] / 1000
             if k == "wall" and lab == "upper": continue
-            add("Durability", f"{nm} lip after 10,000 years, {lab} rate ({y} mm/ka)", e, min(u["lip"], u["side_lip"] - u["rib"] - u["gap"]) * 25.4, "mm", "Loss must stay less than the thinnest lip cover (side lap over its water-stop rib)")
+            add("Durability", f"{nm} lip after 10,000 years, {lab} rate ({y} mm/ka)", e, min(u["lip"], u["side_lip"] - u["rib"] - u["gap"]) * 25.4, "mm", "Loss must stay less than the thinnest stone cover: the lip, or the stone in front of the side joint (baffle kerf on walls, sawn gutter on the roof)")
         bar = (u["rib"] + u["gap"] + u["groove_d"]) * 25.4
         if k == "roof":
-            add("Water", "Roof side joint: gust head vs water-stop rib", 0.25 * L["gust"] / 9.81 * 1000, bar * math.cos(h.pitch), "mm", "ASSUMES 75% pressure equalization through the open joint; confirm by mock-up spray test")
+            add("Water", "Roof side joint: gust head vs depth of the sawn gutter", 0.25 * L["gust"] / 9.81 * 1000, bar * math.cos(h.pitch), "mm", "ASSUMES 75% pressure equalization through the open joint; confirm by mock-up spray test")
     u = p["stone_unit"]["wall"]
     add("Durability", "Wall lip at upper rate, reduced by sheltering", 0.5 * 250, (u["side_lip"] - u["rib"] - u["gap"]) * 25.4, "mm", "ASSUMES vertical sheltered faces lose half the horizontal rate")
     dT = p["climate"]["t_max"] + 30 - p["climate"]["t_min"]
-    add("Durability", "Granite block thermal movement vs joint gap", gr["alpha"] * u["width"] * 25.4 * dT, u["gap"] * 25.4, "mm", f"54 in block, {dT} C range including sun heating")
+    add("Durability", "Granite block thermal movement vs joint gap", gr["alpha"] * u["width"] * 25.4 * dT, u["gap"] * 25.4, "mm", f"{u['width']:g} in block, {dT} C range including sun heating")
     # ---- rain reach on the big window
     r = p["roof"]; drip_y = h.tw + p["pier"]["hall_depth"] + r["overhang"]; zd = h.z_plank(-drip_y)
     g = h.lv["grade"]; add("Water", "Big window: rain at 45 degrees, highest wet point vs sill (above grade)", h.wet_height(1, 6.5) - g, h.glass["z0"] - g, "ft", "Straight-line rain past the drip edge")

@@ -6,8 +6,9 @@ from shapely.ops import unary_union
 from matplotlib.patches import Polygon as MPoly
 from .engine import Sheet, View, ftin, inch, LAYERS
 from .arch import (open_to_below, stone_polys, grid_lines, draw_walls, draw_items, draw_openings, draw_doors, draw_stairs, draw_guards, guard_edges, plan_view, plan_dims,
-                   stair_treads, wall_courses, draw_joints, zones, gallery, frame_posts, isec, pier_poly, elev_long, room_tags, area, beam_cut, steel_d,
-                   S18, S316, S14, S38, S12, NORTH, LV, legend, roof_outline, roof_courses)
+                   stair_treads, zones, gallery, frame_posts, isec, pier_poly, elev_long, room_tags, area, beam_cut, steel_d,
+                   S18, S316, S14, S38, S12, NORTH, LV, legend, roof_outline)
+from . import kitdraw as KD
 from ..calcs import checks
 from .. import stone as ST
 from ..model import ROOT
@@ -45,7 +46,7 @@ def cover(h, proj, index, render=None):
         "2. The 10,000-year target covers the shell: granite, sandstone, ribs, piers and rock foundations. Glass, framing, drywall, insulation, wiring, plumbing and appliances have ordinary lives. They are replaceable from inside.",
         "3. Duplex stainless steel carries the roof and floors in service. Nobody has evidence of stainless performance beyond about a century, so the stone roof and walls are shaped to stand alone if it is lost. Floors would not survive that loss.",
         "4. The granite uses no sealant. It keeps water out by lapped joints, upstands and drained gutters. This is verified by geometry and calculation only. Build a full-size wall and roof panel and test it for wind-driven rain before ordering stone.",
-        f"5. The stone is a kit: {h.p['stone_unit']['wall']['width']:.0f} x {h.p['stone_unit']['wall']['course']:.0f} in wall blocks, {round(14 / h.course)} courses to a storey, every floor on a joint, every opening on the half-block grid. See ST-104.",
+        f"5. The stone is a kit of sawn bars: {h.p['stone_unit']['wall']['width']:.0f} and {h.p['stone_unit']['wall']['width'] / 2:.0f} in granite skin bars on a {h.course * 12:.0f} in course, {round(14 / h.course)} courses to a storey, every floor on a joint, every pier and opening on the 18 in lattice. {sum(p.kind != "steel" for p in KD.model(h).P):,} stones of {len({p.code for p in KD.model(h).P if p.kind != "steel"}):,} types; see ST-101 to ST-106.",
         "6. Snow, wind and earthquake values are conservative placeholders. Replace them with the OBC SB-1 values for the actual municipality. Sandstone properties are assumed; quarry testing is required."]), .135, wrap=170)
     return sh
 
@@ -238,7 +239,7 @@ def windows(h, proj):
              [[f"{a_} m/s ({a_ * 3.6:.0f} km/h)", "dry" if b_ <= g["z0"] else f"{ftin(b_ - g['z0'])} above sill", wet(c_, m1), wet(c_, m2)] for a_, b_, c_ in checks.rain_reach(h)], [2.8, 3.2, 3.9, 4.1], h=.12, title="HOW FAR WIND-DRIVEN RAIN REACHES")
     sh.ptext(12.6, 7.2, "\n".join(["1. Table assumes 2 mm drops falling at 6.5 m/s and wind blowing straight at the wall. Side fins shelter the glass from angled wind.", "2. The big window stays dry in ordinary rain and gets wet at the bottom in storms. Wing windows get wet in almost any wind, so their granite sills, end dams and frames are detailed to drain.",
         f"3. Each panel meets the stone piers at both sides, at the inner face of the sandstone, {ftin(t)} behind the granite face and up to {ftin(t + h.p['pier']['hall_depth'])} behind the pier noses.", "4. Frames are duplex steel with triple glazing. Expect to replace sealed units every 25 to 40 years. All are removed from inside.", f"5. Mullions M1 span floor to head ({ftin(g['z1'] - g['z0'])}). Transoms at 8'-0\" and 15'-3\". Lower panes must be safety glass.",
-        f"6. Kit rule: window jambs fall on the {h.half_block * 12:.0f} in half-block grid and sills and heads on {h.course * 12:.0f} in course joints, so the granite around every opening is whole or half blocks. See ST-104.", "7. One casement per bedroom meets egress size. Big window is fixed; ventilation is mechanical plus casements in the wings."]), .125, wrap=165)
+        f"6. Kit rule: every window fills the skin panel between two granite piers on the 18 in lattice; the sill and the flat-arch head are each one course ({h.course * 12:.0f} in). See ST-104 and ST-105.", "7. One casement per bedroom meets egress size. Big window is fixed; ventilation is mechanical plus casements in the wings."]), .125, wrap=165)
     return sh
 
 
@@ -275,171 +276,6 @@ def iso(sh, mesh, at, size, title, az=-35, el=25):
                 i = j
             i += 1
     sh.ptext(at[0] + size[0] / 2, at[1] - .05, title, .13, ha="center", bold=True)
-
-
-def _course(v, J, k, backing=14.0, cav=1.0, key=True, dx=0, col="granite"):
-    """Draw granite course k with its sandstone in world orientation (inches)."""
-    W = lambda n, s: J.world(n, s); P = [W(n, s + k * J.course) for n, s in ST.profile(J)]
-    rear0 = J.slope * (J.lip + J.gap) + J.lap + J.gap; s0 = rear0 + 1 + J.key_h - J.course
-    r = J.slope * (backing - cav) if J.kind == "roof" else 0
-    b = sg.Polygon([W(J.t + cav, s0 + k * J.course), W(J.t + backing, s0 + r + k * J.course), W(J.t + backing, s0 + r + (k + 1) * J.course), W(J.t + cav, s0 + (k + 1) * J.course)])
-    q = [W(J.t, rear0 + 1 + k * J.course), W(J.t + J.key_d, rear0 + 1 + k * J.course), W(J.t + J.key_d, rear0 + 1 + J.key_h + k * J.course), W(J.t, rear0 + 1 + J.key_h + k * J.course)]
-    pk = sg.Polygon(q).buffer(.25, join_style=2); v.poly(b.difference(pk), "sandstone", "edge"); v.poly(unary_union([sg.Polygon(P), sg.Polygon(q).buffer(.01)]), "granite", "cut")
-
-
-
-
-def interlock(h, proj):
-    sh = Sheet("ST-102", "Interlock details", proj); W, R = ST.Joint(h, "wall"), ST.Joint(h, "roof"); c = W.course; tsi = h.ts * 12; G = {x.item: x for x in checks.run(h)}
-    gust = G["Wall joint: water pushed up by gust vs upstand"].demand; vr, vw = G["Roof joint: water pushed up by gust vs upstand"].capacity, G["Wall joint: water pushed up by gust vs upstand"].capacity
-    s = .125; a = View(sh, "Wall interlock, section", (.9, 11.6), (60 * s * 1.12, 11.0), (-14, -10), s, '1 1/2" = 1\'-0"', unit="in")
-    for k in range(-1, 3): _course(a, W, k, cav=.5, backing=tsi)
-    tf = W.lip + W.gap; y = c + W.slope * tf; top = 3 * c - 3
-    a.line([(-6, c + 14.6), (-.6, c + 8.6), (-.6, c + .3), (-2.5, c - 2)], "water"); a.dim((tf, y), (tf, y + W.lap), -5, "y", h=.1); a.dim((0, top), (W.t, top), top + 6, h=.1, metric=False); a.dim((W.t + .5, top), (W.t + tsi, top), top + 6, h=.1, text=f"Sandstone {tsi:.0f} in"); a.dim((0, c), (0, 2 * c), -9, "y", h=.1, metric=False)
-    a.note((8.2, c + 1.6), (W.t + tsi + 6, c - 5), f"Shoulder falls outward {W.fall_deg:.0f} deg", .105); a.note((tf + 1.5, y + 5), (W.t + tsi + 6, c + 7), f"Upstand: water must climb {W.lap:.0f} in", .105); a.note((14, 2 * c - 3), (W.t + tsi + 6, 2 * c), "Flared key drops into pocket and is\nlocked by the sandstone course above", .105)
-    b = View(sh, "Roof interlock, section", (9.9, 11.6), (11.4, 11.0), (-30, -24), s, '1 1/2" = 1\'-0"', unit="in")
-    for k in range(-2, 4): _course(b, R, k, cav=1.0, backing=15)
-    W0 = lambda n, q: R.world(n, q); p0 = W0(0, 32); b.line([W0(-3.5, 52), W0(-2.6, 34), W0(-3.2, 28.5), W0(-1.5, 22), W0(-1.5, 4)], "water")
-    b.note(W0(6, 30 + R.slope * 6), (-28, 47), "Shoulder falls outward 10 deg in the real\nworld, not square to the slope", .105); b.note(W0(R.lip + 2, 30 + R.slope * R.lip + 6), (-28, 57), f"{R.lap:.0f} in upstand, {vr / 25.4:.1f} in vertical climb", .105); b.note(W0(-1, 1 - R.slope), (-28, 12), "2 in drip nose", .105)
-    b.note(W0(R.t + .5, 2), (26, -21.5), "1 in cavity drains to the eave", .105); b.note(W0(R.t + 9, 14), (36, -13), f"{h.p['roof']['plank_in']:.0f} in sandstone plank", .105); b.note(W0(R.t + 8, 1 + R.slope * (R.lip + R.gap) + R.lap + R.gap + R.key_h + R.slope * 7), (43, -4), "Plank joints also fall outward", .105)
-    wR = R.width; s2 = .125 * 1.4; c = View(sh, "Roof side joint, section square to slope", (21.9, 16.4), (9.6, 4.8), (wR - 30, -24), s2, '2 1/8" = 1\'-0"', unit="in")
-    J = R
-    def lat(v, J, zz, w=None, rng=(20, 90)):
-        w = w or J.width
-        g, lp, sl = J.gap, J.side_lap, J.side_lip; gx = lp / 2 + g + .5; f = lambda n: -n
-        A = sg.box(rng[0], -J.t, w - g, 0).union(sg.box(w - g - .01, -sl, w + lp, 0)).difference(sg.box(w + .75 - g, -sl, w + 1.75 + g, -(sl - J.rib - g)))
-        B = sg.box(w, -J.t, rng[1], 0).difference(sg.box(w - 1, -(sl + g), w + lp + g, 1)).union(sg.box(w + .75, -(sl + 1), w + 1.75, -(sl - J.rib))).difference(sg.box(w + gx - J.groove_w / 2, -(sl + g + J.groove_d), w + gx + J.groove_w / 2, -sl))
-        v.poly(A, "granite", "cut"); v.poly(B, "granite", "cut"); return gx
-    gx = lat(c, R, 0, rng=(wR - 28, wR + 22)); c.line([(wR + 8.2, 5), (wR + 8.2, -11.5), (wR + gx, -13.3)], "water"); c.dim((wR, 0), (wR + R.side_lap, 0), 2.2, h=.1, metric=False); c.dim((wR - 24, -R.t), (wR - 24, 0), wR - 25.8, "y", h=.1, metric=False); c.dim((wR - 20, -R.side_lip), (wR - 20, 0), wR - 17, "y", h=.1, metric=False)
-    c.text(wR - 20, 1.6, "Outer face", .1); c.note((wR + gx, -13.2), (wR + 9, -21.5), "Gutter runs the block length", .1); c.note((wR + 1.2, -11.6), (wR - 15.5, -20), "Water-stop rib", .1)
-    d = View(sh, "Wall side joint, plan section", (21.9, 11.6), (9.6, 3.3), (W.width - 30, -14.5), s2, '2 1/8" = 1\'-0"', unit="in"); gx = lat(d, W, 0, w=W.width, rng=(W.width - 28, W.width + 22)); d.dim((W.width - 20, -W.side_lip), (W.width - 20, 0), W.width - 17, "y", h=.1, metric=False)
-    v = ST.verify(h, "roof"); ve = ST.verify(h, "roof", 87); w = ST.verify(h, "wall"); we = ST.verify(h, "wall", 87)
-    rows = [["Blocks overlap when set", "0 cu in", "0 cu in"], ["Collision while sliding into place", f"{v['assembly_collision_in3']:.0f} cu in", f"{w['assembly_collision_in3']:.0f} cu in"], ["Vertical climb to pass the upstand", f"{v['upstand_mm']:.0f} mm", f"{w['upstand_mm']:.0f} mm"], ["Head from design gust, unvented joint", f"{gust:.0f} mm", f"{gust:.0f} mm"], ["Side joint water stop, vertical", f"{v['side_barrier_mm']:.0f} mm", "vertical joint, drains down"],
-            ["Thinnest lip, new", f"{v['side_lip_left_mm']:.0f} mm", f"{w['side_lip_left_mm']:.0f} mm"], ["Thinnest lip after 10,000 years at 8.7 mm/ka", f"{ve['side_lip_left_mm']:.0f} mm", f"{we['side_lip_left_mm']:.0f} mm"], ["Field block weight", f"{v['weight_lb']:,.0f} lb", f"{w['weight_lb']:,.0f} lb"]]
-    sh.table(1.1, 9.6, ["Checked on the 3D solids", "Roof", "Wall"], rows, [4.8, 2.4, 2.8], h=.12, title="JOINT CHECKS", rh=.28)
-    sh.ptext(12.2, 9.6, "HOW THE JOINT KEEPS WATER OUT", .16, bold=True)
-    sh.ptext(12.2, 9.2, "\n".join([f"1. Shed. Most water runs down the face and off the nose. Courses lap like shingles, so it never meets an uphill joint.", "2. Drain. Water that enters a horizontal joint lands on a shoulder that falls outward and runs back out. Water that enters a side joint falls into the gutter, which empties over the course below.",
-        f"3. Block. To get further, water has to climb the upstand. A 3/8 in gap is too wide for capillary climb (about 2 mm), and the design gust can lift it {gust:.0f} mm against {vw:.0f} mm (wall) and {vr:.0f} mm (roof).", "4. Second line. Anything that still gets through is in a drained cavity on sloping sandstone and leaves at the eave or base weeps.",
-        "5. Erosion thins each block from the outer face only. The shoulder, upstand and gutter are inside the stone and keep working until the lip is gone.", "6. Known weak points: ice dams that pond water deeper than the laps, roots or nests blocking gutters, and stone cracked by impact. The cold vented attic, clear site and 168 lb/cu ft blocks reduce these. They do not remove them.",
-        "7. Side joints rely on pressure equalization (assumed 75%). Prove this with a spray test of a full-size panel before production."]), .13, wrap=150)
-    return sh
-
-
-def edges(h, proj):
-    sh = Sheet("ST-103", "Eave, ridge, base and corner", proj); R, W = ST.Joint(h, "roof"), ST.Joint(h, "wall"); s = .0833; c = W.course; tsi = h.ts * 12; bk = W.t + tsi
-    r4 = ST.to_trimesh(ST.make(h, "R4")).volume / 1728 * GRAN
-    a = View(sh, "Eave", (.9, 12.6), (9.6, 9.6), (-44, -44), s, '1" = 1\'-0"', unit="in")
-    for k in range(1, 5): _course(a, R, k, cav=1.0, backing=15)
-    g = R.world; a.poly([g(0, 22), g(0, 30), g(R.lip + R.gap, 30 + R.slope * (R.lip + R.gap)), g(R.lip + R.gap, 30 + R.slope * (R.lip + R.gap) + R.lap), g(R.t, 30 + R.slope * (R.lip + R.gap) + R.lap), g(R.t, 4), g(0, 4)], "granite", "cut")
-    a.poly([g(R.t, 4), g(R.t + 15.5, 4), g(R.t + 15.5, 10.4), g(R.t, 10.4)], "granite", "cut"); kk = R.slope * 14; su = R.slope * (R.lip + R.gap) + R.lap + R.gap + 1 + R.key_h; a.poly([g(R.t + 1, 11.2), g(R.t + 15, 11.2), g(R.t + 15, su + kk), g(R.t + 1, su)], "sandstone", "edge"); a.note(g(R.t + 10, 7), (26, -30), "Granite leg covers the plank end", .11); a.line([g(-1, 26), g(-1, 3), (g(0, 4)[0] - 1, -40)], "water"); a.line([g(R.t + .5, 40), g(R.t + .5, 10.8), g(R.t + 15.2, 10.8), (g(R.t + 15.2, 10.8)[0], -42)], "water"); a.note(g(5, 4), (4, -36), "R2 eave block, drip groove", .11); a.note(g(R.t + 12, 10.8), (26, -22), "Cavity drains through 3/4 in gap", .11)
-    b = View(sh, "Ridge", (11.4, 12.6), (9.6, 9.6), (-57, -76), s, '1" = 1\'-0"', unit="in"); t = math.tan(h.pitch); c_ = math.cos(h.pitch)
-    for sg_ in (1, -1):
-        f = lambda d, n: (sg_ * (d * c_ + n * math.sin(h.pitch)), -d * math.sin(h.pitch) + n * c_)
-        half = sg.box(.2, -200, 200, 200) if sg_ > 0 else sg.box(-200, -200, -.2, 200)
-        b.poly(sg.Polygon([f(3, 0), f(90, 0), f(90, -18), f(-10, -18)]).intersection(half), "granite", "cut"); b.poly(sg.Polygon([f(-10, -19), f(90, -19), f(90, -33), f(-10, -33)]).intersection(half), "sandstone", "cut")
-        for d in (34, 64): b.line([f(d, 0), f(d - 3, -13.75)], "edge")
-        b.line([f(22, 12), f(26, 2), f(60, 1)], "water")
-    T = 11.25; pr = [(0, T / c_)] + [(c_ * 22 + T * math.sin(h.pitch), -22 * math.sin(h.pitch) + T * c_), (c_ * 22 + .5 * math.sin(h.pitch), -22 * math.sin(h.pitch) + .5 * c_), (c_ * 2 + .5 * math.sin(h.pitch), -2 * math.sin(h.pitch) + .5 * c_)]
-    b.poly(pr + [(-x, y) for x, y in reversed(pr[1:])], "granite", "cut"); b.note((0, 10), (18, 24), f"R4 saddle, {r4:,.0f} lb, held by weight", .11); b.poly([(-9, -53), (9, -53), (9, -70), (-9, -70)], "sandstone", "edge"); b.note((0, -60), (20, -71), "Sandstone ridge beam between ribs", .11)
-    d = View(sh, "Wall base and footing", (21.9, 12.6), (9.6, 9.6), (-50, -80), s, '1" = 1\'-0"', unit="in")
-    d.rect(W.t + .5, -80, bk, 35, "sandstone", "cut"); tf = W.lip + W.gap; zt = W.slope * tf; d.poly([(0, -80), (0, 0), (tf, zt), (tf, zt + W.lap), (W.t, zt + W.lap), (W.t, -80)], "granite", "cut"); _course(d, W, 0, cav=.5, backing=tsi); d.rect(-50, -80, 0, -42, "rock", "light", z=1); d.rect(-50, -42, 0, -18, "gravel", "light", z=1); d.poly([(-50, -21), (0, -16), (0, -22), (-50, -27)], "granite", "edge"); d.rect(bk + 8.4, 0, bk + 23, 35, "wood", "edge"); d.rect(bk, -2, bk + 23, 0, "granite", "edge")
-    d.note((-20, -22), (-46, 4), "Splash apron, 5% fall", .11); d.note((-20, -34), (-46, -62), "Crushed granite drain", .11); d.note((12.2, -1), (-46, 20), "Cavity weeps through side joints at base", .11); d.note((6, -50), (-46, -74), "Granite continues down\nto basement footing", .11)
-    e = View(sh, "Outside corner, plan (two courses alternate)", (.9, 2.1), (8.6, 8.2), (-6, -70), s * 1.0, '1" = 1\'-0"', unit="in")
-    t_, wb = W.t, W.width; L_ = sg.box(0, -t_, 30, 0).union(sg.box(0, -30, t_, 0)); e.poly(L_, "granite", "cut"); e.rect(30.4, -t_, 30.4 + wb, 0, "granite", "cut"); e.rect(0, -30.4 - wb, t_, -30.4, "granite", "cut"); e.poly(sg.box(t_ + .5, -84, 90, -t_ - .5).difference(sg.box(bk, -84, 90, -bk)), "sandstone", "cut"); e.note((6, -6), (44, -56), f"W2 one-piece quoin, 30 in legs.\nNext course turns the other way\nso joints never line up", .11); e.dim((0, 0), (30, 0), 3, h=.1, metric=False); e.dim((30.4, 0), (30.4 + wb, 0), 3, h=.1, metric=False)
-    f = View(sh, "Setting sequence", (10.4, 2.1), (11.2, 8.2), (-10, -8), .095, None, unit="in")
-    for i, (x, kk, lab) in enumerate(((0, 1, "1"), (42, 2, "2"), (84, 2, "3"))):
-        Jw = W; off = lambda n, q: (n + x, q)
-        for k in range(-1, kk - (0 if i != 1 else 1)):
-            P = [(n + x, q + k * c) for n, q in ST.profile(Jw)]; f.poly(P, "granite", "cut")
-        rear0 = W.slope * (W.lip + W.gap) + W.lap + W.gap; s0 = rear0 + 1 + W.key_h - c
-        for k in range(-1, (1, 2, 3)[i]): 
-            bb = sg.box(x + 12.5, s0 + k * c, x + 26, s0 + (k + 1) * c).difference(sg.box(x + 12, rear0 + .75 + k * c, x + 16.25, s0 + (k + 1) * c)); f.poly(bb, "sandstone", "edge")
-        if i == 1: f.poly([(n + x, q + 2 * c - 2) for n, q in ST.profile(Jw)], "granite", "edge"); f.line([(x + 6, 3 * c + 16), (x + 6, 3 * c + 6)], "red"); f.line([(x + 4, 3 * c + 9), (x + 6, 3 * c + 6), (x + 8, 3 * c + 9)], "red")
-        f.text(x + 12, -5.5, ("Set sandstone, pockets up", "Lower granite, key drops in", "Next sandstone locks key")[i], .1, bg=True)
-    sh.ptext(22.4, 10.4, "SETTING NOTES", .16, bold=True); sh.ptext(22.4, 10.0, "\n".join(["1. Work in rings: one sandstone course, then the granite course it carries, all around the house. Never run sandstone more than one course ahead.", "2. Lower each granite block straight down (walls) or down the slope (roof). Eave blocks R2 have straight keys and are lowered square to the slope. Every key has 1/4 in play.", "3. Start the roof at both eaves together and finish at the ridge, so ribs load evenly. Keep centering under ribs until the ridge saddles are set and the steel is shimmed.",
-        "4. Bed sandstone on thin lime mortar for even bearing only. It is not a water seal and may be lost without harm.", "5. Flush every gutter with water before covering it and confirm it runs out at the nose.", "6. To replace a damaged block, cut its two keys through the side joints and fit a block with stainless spring keys. Plan spares: 2% of each type, stored on site."]), .12, wrap=80)
-    return sh
-
-
-
-
-def block_types(h, proj):
-    sh = Sheet("ST-101", "Granite block types", proj); R, W = ST.Joint(h, "roof"), ST.Joint(h, "wall")
-    info = {"R1": f"Covers most of the roof. {R.course:.0f} in course up the slope x {R.width:.0f} in wide, {R.t:.0f} in thick.", "R2": "First roof course. Drip groove; a leg at the bottom covers the sandstone plank end. Straight key, set square to the slope.",
-            "R3": "Gable edge, made left and right handed. 3 in raised bar keeps water on the roof; a leg covers the plank end.", "R4": "Saddle over the ridge. Laps both slopes 22 in.",
-            "W1": f"Covers the walls. {W.course:.0f} in course x {W.width:.0f} in wide, {W.t:.0f} in thick. Half block {W.width / 2:.0f} in.", "W2": "One-piece outside corner with 30 in legs. No joint on the arris.", "W3": "Recess sill. 10 deg fall, end dams, rear upstand."}
-    for i, (code, name, fam, sp) in enumerate(ST.TYPES):
-        m = ST.to_trimesh(ST.make(h, code)); c, r = i % 4, i // 4; x, y = 1.0 + c * 7.7, 13.6 - r * 9.6
-        mm = m.copy()
-        if code in ("R4", "W3"): mm.vertices = np.c_[m.vertices[:, 2], m.vertices[:, 1], m.vertices[:, 0]]; mm.invert()
-        iso(sh, mm, (x, y + 1.0), (7.0, 7.4), f"{code}  {name.upper()}", az=-38 if code != "W2" else 45, el=28)
-        w = m.volume / 1728; sh.ptext(x + 3.5, y + .62, f"{info[code]}\nVolume {w:.1f} cu ft, {w * GRAN:,.0f} lb", .105, ha="center", wrap=70)
-    sh.ptext(24.2, 12.6, "SHOP NOTES", .16, bold=True)
-    sh.ptext(24.2, 12.2, "\n".join(["1. Shapes are drawn from the same solids exported as STL files in out/stl, at true size in inches.", "2. Outer faces honed smooth. Joint faces sawn. Tolerance +/- 1/16 in on lap and key faces. Ease exposed arrises 1/4 in.", "3. All joints are dry, 3/8 in open. Do not fill, caulk or grout. Filling a joint traps water and defeats it.",
-        "4. Reject blocks with cracks, mica bands, iron staining or sulphides. Absorption 0.40% maximum.", "5. Different granites may be mixed. Match thermal expansion within about 2 x 10^-6 per C and keep one type per course.", "6. Lift with clamps or the rear key. No lifting holes in the outer face.",
-        f"7. The wall is a kit: openings, piers and corners fall on the {W.width / 2:.0f} in half-block grid, so only full ({W.width:.0f} in) and half ({W.width / 2:.0f} in) blocks are needed, plus end closers at gables. See ST-104.", "8. Keep side laps at least 12 in from the joints above and below."]), .12, wrap=66)
-    return sh
-
-
-# ------------------------------------------------------------ kit grid
-def opening_grid(h, o):
-    """(jambs on the half-block grid, sill and head on course joints) for one opening in the stone shell."""
-    hb, c = h.half_block, h.course
-    if o.wall in "SN": anc = next(m for x0, x1, m in h.bays_x if x0 <= o.c <= x1)
-    elif o.wall in "WE": anc = h.D / 2
-    else: return None
-    on = lambda v, s: abs(((v + 1e-6) % s) - 1e-6) < .02 or abs((v % s) - s) < .02
-    return on(o.c - o.w / 2 - anc, hb) and on(o.c + o.w / 2 - anc, hb), on(o.z0 - h.wall_z0, c) and on(o.z1 - h.wall_z0, c)
-
-
-def kitgrid(h, proj):
-    sh = Sheet("ST-104", "Stone kit grid", proj); c, hb = h.course, h.half_block; W = ST.Joint(h, "wall"); Rj = ST.Joint(h, "roof"); t = h.tw; g = h.lv["grade"]
-    x0, x1, anc = h.bays_x[0]; s = S38; ze = h.eave_low(h.roof_zones[0][2])
-    v = View(sh, "Kit grid on the south face of the west wing", (.9, 7.4), (51 * s, 40 * s), (-10, -4.5), s, '3/8" = 1\'-0"')
-    wall = sg.box(-t, g, x1, ze); ops = [o for o in h.openings if o.wall == "S" and o.c < x1]
-    holes = unary_union([sg.box(o.c - o.w / 2, o.z0, o.c + o.w / 2, o.z1) for o in ops]); P = [p for p in h.piers if p[1] == "S" and p[2] < x1]
-    PU = unary_union([sg.box(p[2], g, min(p[3], x1), ze) for p in P])
-    v.poly(wall, "recess", "edge"); draw_joints(v, wall.difference(holes).difference(PU), wall_courses(h, "S"), lw=.45)
-    for p in P:
-        pp = sg.box(p[2], g, min(p[3], x1), ze); v.poly(pp, "pier", "cut", lw=1.0); draw_joints(v, pp, [(z0, z1, []) for z0, z1, _ in wall_courses(h, "S")], lw=.45)
-    for o in ops: v.poly(sg.box(o.c - o.w / 2, o.z0, o.c + o.w / 2, o.z1).difference(PU).intersection(wall), "glass", "glass"); v.text(o.c, (o.z0 + o.z1) / 2, o.id, .1, bg=True)
-    k = 0
-    while x0 + k * hb <= x1 + .01:                                              # half-block grid ticks along the top
-        x = anc + k * hb
-        if x <= x1 + .01: v.line([(x, ze + .3), (x, ze + (1.2 if k % 2 == 0 else .7))], "dim", lw=.6)
-        k += 1
-    for k in range(0, int(x1 // (2 * hb)) + 1, 2): v.text(anc + k * 2 * hb, ze + 1.8, ftin(k * 2 * hb), .075)
-    v.text(x1 / 2, ze + 3.0, f"HALF-BLOCK GRID, {hb * 12:.0f} in FROM THE KIT ANCHOR", .1, bold=True)
-    v.line([(anc, g - 2.6), (anc, ze + .3)], "center", lw=.8); v.text(anc + .4, g - 1.6, "KIT ANCHOR x = " + ftin(anc), .08, ha="left", color="#b03030")
-    zs = [h.wall_z0 + k * c for k in range(int((ze - h.wall_z0) / c) + 1)]
-    for k, z in enumerate(zs[:-1]): v.text(-t - .5, z + c / 2, str(k + 1), .075, ha="right")
-    v.text(-t - .4, ze + .8, "COURSE", .08, ha="right")
-    for z, lab in ((h.lv["main"], "MAIN 0'-0\""), (h.lv["second"], "SECOND " + ftin(h.lv["second"])), (h.wall_z0, "FIRST JOINT " + ftin(h.wall_z0))):
-        v.line([(x1 - .2, z), (x1 + 1.2, z)], "cut", lw=1.2); v.text(x1 + 1.4, z, lab, .08, ha="left")
-    v.dim((-t, 0), (-t, h.lv["second"]), -t - 4.5, "y", h=.09, text=f"{round(14 / c)} COURSES = {ftin(h.lv['second'])}")
-    o = ops[0]; v.dim((o.c - o.w / 2, o.z1), (o.c + o.w / 2, o.z1), o.z1 + 1.0, h=.085, metric=False)
-    v.dim((o.c + o.w / 2 + .3, o.z0), (o.c + o.w / 2 + .3, o.z1), o.c + o.w / 2 + 1.1, "y", h=.085, metric=False)
-    # block sizes
-    s2 = .12; b = View(sh, "Wall block and half block, face view", (21.4, 15.8), (9.6, 6.4), (-6, -6), s2, '1 7/16" = 1\'-0"', unit="in")
-    b.rect(0, 0, W.width, W.course, "granite", "cut"); b.rect(W.width + 2, 0, W.width + 2 + W.width / 2, W.course, "granite", "cut"); b.rect(-.01, W.course + .5, W.width / 2, W.course * 2 + .5, "granite", "edge"); b.rect(W.width / 2 + .4, W.course + .5, W.width * 1.5 + .4, W.course * 2 + .5, "granite", "edge")
-    b.dim((0, 0), (W.width, 0), -3, h=.1, metric=False); b.dim((W.width + 2, 0), (W.width * 1.5 + 2, 0), -3, h=.1, metric=False); b.dim((-.5, 0), (-.5, W.course), -3, "y", h=.1, metric=False)
-    b.text(W.width / 2, W.course / 2, "W1", .14, bold=True); b.text(W.width * 1.25 + 2, W.course / 2, "W1/2", .12, bold=True); b.text(W.width + 1, W.course * 1.5 + .5, "running bond: half-block offset", .09, bg=True)
-    O = [o for o in h.openings if o.wall in "SNWE"]; Q = [(o, opening_grid(h, o)) for o in O]
-    rows = []
-    for wl, nm in (("S", "South"), ("N", "North"), ("W", "West gable"), ("E", "East gable")):
-        q = [r for o, r in Q if o.wall == wl]; rows.append([nm, str(len(q)), f"{sum(a for a, b in q)} / {len(q)}", f"{sum(b for a, b in q)} / {len(q)}"])
-    y = sh.table(21.4, 13.6, ["Face", "Openings", "Jambs on grid", "Sill + head on joints"], rows, [1.9, 1.5, 2.1, 2.9], h=.11, title="OPENINGS CHECKED AGAINST THE GRID (from the model)", rh=.26)
-    bad = [o.id for o, r in Q if not all(r)]
-    if bad: sh.ptext(21.4, y - .2, "Off grid: " + ", ".join(bad), .11, color="#b03030")
-    rc = Rj.course; sh.ptext(.9, 6.4, "KIT RULES", .16, bold=True)
-    sh.ptext(.9, 6.0, "\n".join([f"1. Wall block W1: {W.width:.0f} in wide x {W.course:.0f} in course x {W.t:.0f} in deep. Half block {W.width / 2:.0f} in. Courses run in half-block running bond.",
-        f"2. Courses start at the first joint, {ftin(h.wall_z0)}, and step {W.course:.0f} in. Every floor ({ftin(h.lv['main'])}, {ftin(h.lv['second'])}, {ftin(h.lv['attic'])}) lands on a course joint: {round(14 / c)} courses to a {ftin(14)} storey.",
-        "3. Along the long walls the joints are set out from three kit anchors: x = " + ", ".join(ftin(m) for _, _, m in h.bays_x) + f" (the outer corners and the middle of the hall). Gables are set out from their middle, y = {ftin(h.D / 2)}.",
-        f"4. Every opening jamb, pier face and corner falls on the {hb * 12:.0f} in grid from its anchor. Sills and heads fall on course joints. The model snaps openings to the grid before anything else is built.",
-        f"5. Roof blocks: {Rj.width:.0f} in wide in {rc:.0f} in courses up the slope, running bond from the middle of the house (x = {ftin(h.L / 2)}).",
-        "6. Corners use the W2 quoin; gable rakes use cut closers. No other special sizes are needed on the walls.",
-        f"7. Frames at {', '.join(ftin(f) for f in h.frames[:3])} ... are on the grid, so the piers and steel chases need no cut blocks."]), .12, wrap=105)
-    return sh
 
 
 # ------------------------------------------------------------ structure
@@ -537,22 +373,17 @@ def framing(h, proj):
         "5. Rib haunches stand in the attic rooms between floor and roof planks; floor framing stops 1/2 in clear of the rib faces."]); out.append(sh)
     # ---- S-105 roof
     sh, v, ss, gr = base("S-105", "Roof framing", "Roof framing plan: ribs, rafters and planks", 30.0); v.poly(roof_outline(h), "none", "hidden")
-    pc = h.p["roof"]["course"] * math.cos(h.pitch)
-    RO = roof_outline(h)
-    for y0, y1, k in roof_courses(h):
-        for Y in (y0, D - y0):
-            q = sg.LineString([(-6, Y), (L + 6, Y)]).intersection(RO)
-            for e in getattr(q, "geoms", [q]):
-                if not e.is_empty and e.geom_type == "LineString": v.line(list(e.coords), "joint", lw=.3)
+    plank = lambda p: p.kind in ("sandstone_plank", "granite_plank")      # the planks as the model sets them, seen from above
+    KD.draw(v, KD.seen(h, KD.view(h, "z"), plank), "beyond", "joint", lw=.3, z=1, hatch=False)
     S_, G_ = stone_polys(h, 30); v.poly(S_, "sandstone", "cut")
     for p in h.piers: v.rect(p[2], p[4], p[3], p[5], "granite", "light", hatch=False)
     for g in F: v.rect(g - 1.5, 0, g + 1.5, D, "sandstone", "edge"); v.line([(g, -1.89), (g, D + 1.89)], "steel", lw=2.6); v.text(g - .6, D * .3, "R2" if g in HL else "R1", .1, rot=90, color=INK, bold=True, bg=True)
     v.line([(-5.5, D / 2), (L + 5.5, D / 2)], "cut", lw=1.6); v.text(L / 2, D / 2 + .8, "RIDGE", .1, bold=True, bg=True)
     fin(v)
     sh.side_notes([f"1. At every frame: a pair of rafters (R1 in the wings, R2 in the hall) from the column cap to the ridge, in a {h.p['rib']['slot_in']:.0f} in slot between two {h.p['rib']['leaf_in']:.0f} in sandstone rib leaves.",
-        f"2. Sandstone roof planks, {h.p['roof']['plank_in']:.0f} in thick and {h.p['roof']['course'] * 12:.0f} in wide up the slope, span rib to rib (wing bays {ftin(h.bays[0])}, hall bays {ftin(h.bays[1])}). Joints break over the slot.",
-        "3. Planks sit on horizontal seats cut in the ribs and on matching rafter shoes, so nothing relies on friction to stay on the slope.",
-        "4. Gables and cross walls carry planks directly.", f"5. Granite roof blocks over the planks: {Rj_w(h)} in wide, {h.p['roof']['course'] * 12:.0f} in courses. See ST-101 to ST-104."]); out.append(sh)
+        f"2. Sandstone roof planks (drawn as set by the model), {h.p['roof']['plank_in']:.0f} in thick ({ST.Joint(h, 'roof').plank_hall:g} in over the hall), one roof course ({ST.Joint(h, 'roof').course:.2f} in) wide up the slope, span rib to rib (wing bays {ftin(h.bays[0])}, hall bays {ftin(h.bays[1])}). The first plank of each bay is granite (eave). Joints break over the slot.",
+        f"3. Each plank end sits on a level seat sawn in a rib wedge ({ST.Joint(h, 'roof').seat[0]:g} in deep), so nothing relies on friction to stay on the slope. See ST-105.",
+        "4. Gables and cross walls carry planks directly.", f"5. Granite roof bars over the planks: {Rj_w(h)} in long, {ST.Joint(h, 'roof').course:.2f} in courses on the slope, sawn side lap. See ST-101 to ST-103."]); out.append(sh)
     return out
 
 
@@ -640,7 +471,7 @@ def ribs(h, proj):
     sh.ptext(1.1, 6.6, "\n".join(["1. Method: thrust line (limit analysis) with no tension and no steel. If one line fits inside the stone, the arch stands. The safety factor is how much every section could shrink before no line fits.",
         f"2. Under self-weight the factors are {sw[0]:.2f} (wing) and {sw[1]:.2f} (hall), above the usual target of 2 for permanent arches. The lowest factor among the cases that fit is {lo:.2f}. This is the backup state, not the service state.",
         f"3. Earthquake with no steel: a wing rib standing alone holds up to about {glim:.3f} g and has no thrust line at 0.15 g. Demand is taken as {h.p['climate']['Sa02'] / 1.5:.3f} g. Gables and cross walls add resistance that is not counted. Confirm the site value.",
-        f"4. Ribs: two {h.p['rib']['leaf_in']:.0f} in leaves, joints cut square to the thrust line, voussoirs at least 24 in long, no mortar needed for stability. The haunches stand in the attic rooms.",
+        f"4. Ribs: two {h.p['rib']['leaf_in']:.0f} in leaves, each a ring of sandstone wedges with joints sawn square to the soffit, on level-bedded springers bonded into wall and pier; no mortar needed for stability. The haunches stand in the attic rooms. Stones on ST-105.",
         f"5. Drawn thrust lines use the frame spacing of the model ({ftin(tw_)} wing, {ftin(th_)} hall). The table is from the calculation report (thrust.run), which still uses 9 ft and 12 ft; the safety factors differ by less than 0.01.",
         "6. Planks settle about 10 mm when load transfers from steel to stone. The granite laps allow this movement, but expect some chipped arrises."]), .125, wrap=215)
     return sh
@@ -660,10 +491,16 @@ def schedules(h, proj):
     y = sh.table(9.6, y - .5, ["Mark", "Size w x h", "Type", "Note"], [[o.id, f"{ftin(o.w)} x {ftin(o.h)}", kd[o.kind], o.note] for o in D], [.7, 2.1, 3.1, 4.2], h=.115, title="DOORS AND OPENINGS IN STONE", rh=.25)
     rows = [[d.id, LV[d.level], f"{ftin(d.w)} x {ftin(d.h)}"] for d in h.doors]; n = (len(rows) + 1) // 2
     sh.table(20.4, 22.9, ["Mark", "Level", "Size w x h"], rows[:n], [.9, 1.6, 2.0], h=.115, title="INTERIOR DOORS (solid oak)", rh=.25); sh.table(25.4, 22.9, ["Mark", "Level", "Size w x h"], rows[n:], [.9, 1.6, 2.0], h=.115, title=" ", rh=.25)
-    q = checks.quantities(h); R_ = ST.Joint(h, "roof"); Wj = ST.Joint(h, "wall"); rb = q["roof_area"] / (R_.course * R_.width / 144); wa = q["wall_granite"] / h.tg; wb = wa / (Wj.course * Wj.width / 144)
+    G = {}                                                               # stones set by the model, by group: count, cu ft
+    grp = {"granite_roof": "Roof granite bars", "granite_eave": "Roof granite bars", "granite_verge": "Roof granite bars", "granite_ridge": "Roof granite bars", "granite_plank": "Granite eave planks",
+           "granite_wall": "Wall granite skin bars, heads, sills", "granite_head": "Wall granite skin bars, heads, sills", "granite_sill": "Wall granite skin bars, heads, sills", "granite_baffle": "Granite baffle strips",
+           "granite_pier": "Granite pier and plinth blocks", "footing": "Granite footing blocks", "sandstone_wall": "Sandstone walls", "sandstone_rib": "Sandstone ribs", "sandstone_plank": "Sandstone roof planks"}
+    for p in KD.model(h).P:
+        if p.kind in grp: c_, v_ = G.get(grp[p.kind], (0, 0.0)); G[grp[p.kind]] = (c_ + 1, v_ + p.m.volume())
     yq = 22.9 - .3 - (n + 1) * .25 - .8
-    sh.table(20.4, yq, ["Stone", "Quantity", "Weight, tons"], [["Roof granite, about " + f"{rb:,.0f} blocks", f"{q['roof_granite'] / 27:,.0f} cu yd", f"{q['roof_granite'] * GRAN / 2000:,.0f}"], ["Wall granite, about " + f"{wb:,.0f} blocks", f"{q['wall_granite'] / 27:,.0f} cu yd", f"{q['wall_granite'] * GRAN / 2000:,.0f}"], ["Pier granite", f"{q['pier_granite'] / 27:,.0f} cu yd", f"{q['pier_granite'] * GRAN / 2000:,.0f}"], ["Sandstone walls", f"{q['sandstone_walls'] / 27:,.0f} cu yd", f"{q['sandstone_walls'] * SAND / 2000:,.0f}"], ["Sandstone ribs", f"{q['ribs'] / 27:,.0f} cu yd", f"{q['ribs'] * SAND / 2000:,.0f}"], ["Sandstone roof planks", f"{q['planks'] / 27:,.0f} cu yd", f"{q['planks'] * SAND / 2000:,.0f}"]], [4.2, 1.8, 1.9], h=.11, title="STONE QUANTITIES (net, before waste)", rh=.26)
-    sh.ptext(20.4, yq - 2.5, f"Net quantities for planning only. Add cutting waste, spares, footings and paving.\nWall blocks are {Wj.width:.0f} x {Wj.course:.0f} in, roof blocks {R_.width:.0f} x {R_.course:.0f} in.\nWall finish behind cabinets and in wet rooms: cement board.", .11)
+    rows = [[k, f"{c:,}", f"{v_ / 27:,.0f}", f"{v_ * (SAND if k.startswith('Sandstone') else GRAN) / 2000:,.0f}"] for k, (c, v_) in G.items()]
+    sh.table(20.4, yq, ["Stone", "Stones", "cu yd", "Tons"], rows, [4.2, 1.2, 1.1, 1.4], h=.11, title="STONE QUANTITIES (as set by the model, net)", rh=.26)
+    sh.ptext(20.4, yq - .3 - (len(rows) + 1) * .26 - .2, f"Counts and volumes of the stones the model sets ({sum(c for c, _ in G.values()):,} in all); the catalogue is on ST-106.\nAdd spares and paving. Wall finish behind cabinets and in wet rooms: cement board.", .11)
     return sh
 
 
@@ -693,5 +530,5 @@ def services(h, proj):
 
 
 def all_details(h, proj):
-    return {"kitchen": kitchen(h, proj), "stair": stairs_sheet(h, proj), "windows": windows(h, proj), "types": block_types(h, proj), "interlock": interlock(h, proj), "edges": edges(h, proj), "kitgrid": kitgrid(h, proj),
+    return {"kitchen": kitchen(h, proj), "stair": stairs_sheet(h, proj), "windows": windows(h, proj), 
             "steel": steel(h, proj), "ribs": ribs(h, proj), "schedules": schedules(h, proj), "services": services(h, proj), "criteria": criteria(h, proj), "framing": framing(h, proj)}

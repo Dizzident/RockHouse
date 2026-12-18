@@ -4,6 +4,7 @@ import shapely.geometry as sg
 import shapely.affinity as sa
 from shapely.ops import unary_union
 from .engine import Sheet, View, ftin, LAYERS
+from . import kitdraw as KD
 
 S18, S316, S14, S38, S12 = 1 / 8, 3 / 16, 1 / 4, 3 / 8, 1 / 2
 LEVELS = ("basement", "main", "second", "attic")
@@ -418,41 +419,20 @@ def plans(h, proj):
 def roof_outline(h): return unary_union([sg.box(x0, ys, x1, yn) for x0, x1, ys, yn in h.roof_zones])
 
 
-def roof_courses(h):
-    """(y of the lower joint, y of the upper joint, k) of roof granite courses on the south slope, as laid in pieces.Shell.roof."""
-    c = h.p["roof"]["course"]; cs = math.cos(h.pitch); out = []; k = -8
-    while True:
-        y0, y1 = -12.5 + k * c * cs, -12.5 + (k + 1) * c * cs
-        if y0 >= h.D / 2: break
-        out.append((y0, min(y1, h.D / 2), k)); k += 1
-    return out
-
-
 def roof_plan(h, proj):
     sh = Sheet("A-105", "Roof plan", proj); s = S316; D = h.D
     v = View(sh, "Roof plan", (2.6, 5.6), (139 * s, 92 * s), (-12, -24), s, '3/16" = 1\'-0"')
-    R = roof_outline(h); v.poly(R, "roof", "cut")
-    bw = h.p["stone_unit"]["roof"]["width"] / 12; x0r, x1r = min(z[0] for z in h.roof_zones), max(z[1] for z in h.roof_zones)
-    LS = []
-    for side in "SN":
-        for y0, y1, k in roof_courses(h):
-            Y0, Y1 = (y0, y1) if side == "S" else (D - y0, D - y1)
-            LS.append(sg.LineString([(x0r, Y0), (x1r, Y0)]))
-            x = h.L / 2 - (bw / 2 if k % 2 else 0)
-            while x > x0r: x -= bw
-            while x < x1r:
-                if x > x0r: LS.append(sg.LineString([(x, Y0), (x, Y1)]))
-                x += bw
-    q = unary_union(LS).intersection(R.buffer(-.05))
-    for e in getattr(q, "geoms", [q]):
-        if e.geom_type == "LineString" and not e.is_empty: v.line(list(e.coords), "joint", lw=.2)
-    v.poly(sg.box(x0r, D / 2 - 1.2, x1r, D / 2 + 1.2), "granite", "edge"); v.line([(x0r, D / 2), (x1r, D / 2)], "cut")
+    R = roof_outline(h); x0r, x1r = min(z[0] for z in h.roof_zones), max(z[1] for z in h.roof_zones)
+    top = lambda p: KD.GROUP.get(p.kind, 0) >= 4                                   # roof bars, eave and verge bars, saddles: what is seen from above
+    order = lambda q: (KD.GROUP[q[0].kind] == 5, q[0].part, q[0].key[0], q[0].key[1])  # each course from the right, as laid, so every lip covers its neighbour
+    KD.draw(v, sorted(KD.seen(h, KD.view(h, "z"), top), key=order), "roof", "joint", lw=.25, hatch=False)
+    v.line(list(R.exterior.coords) if R.geom_type == "Polygon" else [], "cut", lw=1.2)
     ss = sg.box(-h.tw, -h.tw, h.L + h.tw, D + h.tw); v.line(list(ss.exterior.coords), "hidden")
     for p in h.piers: v.line(list(pier_poly(h, p).exterior.coords), "hidden")
     for x in (h.grid[1] + 4.5, h.L / 2, h.grid[-2] - 4.5):
         for y, d in ((D / 2 - 6, -1), (D / 2 + 6, 1)):
             v.line([(x, y), (x, y + d * 7)], "water", lw=1.6); v.line([(x - .9, y + d * 5.8), (x, y + d * 7), (x + .9, y + d * 5.8)], "water", lw=1.6); v.text(x + 3.2, y + d * 3.5, f"{math.degrees(h.pitch):.1f} deg", .1, bg=True, color="#1668c7")
-    v.note((22, D / 2), (26, D / 2 + 3.2), "R4 granite ridge saddle, continuous"); v.note((h.hall_x[0] - 1, -15), (8, -18.5), "Great hall eave runs lower on the same plane (no valley)")
+    v.note((22, D / 2), (26, D / 2 + 3.2), "Granite ridge saddles SD, 36 in"); v.note((h.hall_x[0] - 1, -15), (8, -18.5), "Great hall eave runs lower on the same plane (no valley)")
     grid_lines(h, v, -22.5, D + 13.5, D + 15.5)
     zs = h.roof_zones; v.dim((x0r, HE(h)), (x1r, HE(h)), -21.0); v.dim((x0r, zs[0][2]), (x0r, zs[0][3]), x0r - 3.5, "y"); v.dim((x1r, HE(h)), (x1r, zs[1][3]), x1r + 4, "y")
     v.chain([zs[0][2], 0, D / 2, D, zs[0][3]], x0r - 1.5, x0r, "y", metric=False, h=.08)
@@ -461,8 +441,8 @@ def roof_plan(h, proj):
     sh.ptext(1.1, 4.75, "NOTES", .13, bold=True)
     sh.ptext(1.1, 4.45, "\n".join(["1. One ridge, two planes. There are no valleys, dormers, chimneys, skylights, vents or any other roof penetration. Pitch " + f"{math.degrees(h.pitch):.1f} deg (21 in rise in 18 in run).",
         "2. The range hood, bath fans, plumbing vents and combustion flues leave through the north recess walls below the eave.",
-        f"3. Roof build-up, outside in: {r['granite_in']:.0f} in lapped granite, {r['cavity_in']:.0f} in drained cavity, {r['plank_in']:.0f} in sandstone planks, steel rafters in twin-leaf stone ribs.",
-        f"4. Roof granite blocks {J['width']:.0f} in wide, {J['course']:.0f} in courses up the slope, running bond laid out from the middle of the house (grid line {ftin(h.L / 2)}).",
+        f"3. Roof build-up, outside in: {r['granite_in']:.0f} in lapped granite bars, {r['cavity_in']:.0f} in drained cavity, {r['plank_in']:.0f} in sandstone planks ({r.get('plank_hall_in', r['plank_in']):.0f} in over the hall) on level seats, steel rafters between the twin leaves of the stone ribs.",
+        f"4. Roof granite bars {J['width']:.0f} in long, {J['course']:.2f} in courses up the slope ({h.course * 12 * 18 / 21:.0f} in on plan, one wall course of rise), running bond with an {J['width'] / 2:.0f} in half bar at alternate verges. Every bar drawn is placed by the model.",
         "5. No gutters. Water falls from the drip edge to a granite splash apron falling 5% away from the building.",
         "6. The attic is finished: the sandstone planks are its ceiling. Ice dams are the main way water could rise above the laps; keep the attic side of the planks dry and the cavity vented."]), .115, wrap=150)
     sh.ptext(1.1, 1.55, f"Roof area {q['roof_area']:,.0f} sf on slope.   Granite {q['roof_granite'] / 27:,.0f} cu yd ({q['roof_granite'] * 168.7 / 2000:,.0f} tons).   Sandstone planks {q['planks'] / 27:,.0f} cu yd.", .13, bold=True)
@@ -470,43 +450,6 @@ def roof_plan(h, proj):
 
 
 # ------------------------------------------------------------ elevations
-def run_joints(a0, a1, w, shift, anchor):
-    """Joints of one course from a0 to a1, laid out as pieces.Runs.lay: a joint of the unshifted course falls on the anchor."""
-    a = anchor - math.ceil((anchor - a0) / w) * w - shift
-    while a > a0 + .01: a -= w
-    if a + w - a0 < 1 and a1 - a0 > w + 1: a -= w
-    first, J = True, []
-    while a < a1 - .05:
-        rest = a1 - a; last = rest < w + 1; width = rest if last else (2 * w if first and a + w - a0 < 1 else w)
-        a += width; first = False
-        if not last: J.append(a)
-    return J
-
-
-def wall_courses(h, face):
-    """[(z0, z1, joints)] of the granite courses of a face, in x (S, N) or y (W, E), as in pieces.Shell.granite."""
-    c, w, t, s = h.course, 2 * h.half_block, h.tw, h.ts
-    if face in "SN": segs = [(max(x0, -t), min(x1, h.L + t), m) for x0, x1, m in h.bays_x]; top = h.z_plank(-s)
-    else: segs = [(-s, h.D + s, h.D / 2)]; top = h.z_plank(h.D / 2)
-    out, k = [], 0
-    while h.wall_z0 + k * c < top:
-        J = [b for a, b, m in segs[:-1]] + [j for a, b, m in segs for j in run_joints(a, b, w, w / 2 if k % 2 else 0, m)]
-        out.append((h.wall_z0 + k * c, h.wall_z0 + (k + 1) * c, J)); k += 1
-    return out
-
-
-def draw_joints(v, region, courses, X=lambda u: u, layer="joint", lw=None):
-    L = []
-    for z0, z1, J in courses:
-        L.append(sg.LineString([(-1e3, z0), (1e3, z0)]))
-        L += [sg.LineString([(X(j), z0), (X(j), z1)]) for j in J]
-    g = unary_union(L).intersection(region)
-    for q in getattr(g, "geoms", [g]):
-        if q.geom_type == "LineString" and not q.is_empty: v.line(list(q.coords), layer, lw=lw)
-        elif q.geom_type == "MultiLineString":
-            for e in q.geoms: v.line(list(e.coords), layer, lw=lw)
-
-
 def draw_window_elev(v, x0, x1, z0, z1, kind, hide=None, low=None):
     g = sg.box(x0, z0, x1, z1)
     if hide is not None: g = g.difference(hide)
@@ -526,60 +469,49 @@ def level_marks(h, v, x, extra=(), side=1):
     for z, t in L: v.level(x, z, t, side)
 
 
+def face_stones(h, side, near=4.0):
+    """Stones seen on one outer face, from the model, in painting order. S, N: the skin, piers and sills of that wall and its
+    roof slope. W, E: the gable skin, every pier seen from the side, and the roof stones within `near` ft of the verge."""
+    M = KD.view(h, side)
+    def sel(p):
+        k = KD.GROUP.get(p.kind, 0)
+        if k == 0: return False
+        if side in "SN": return p.part in ("granite_roof_" + side, "granite_ridge") if k >= 3 else p.key[2] == side
+        return k >= 2 or p.key[2] == side
+    items = KD.seen(h, M, sel)
+    if side in "WE":
+        run = lambda p: (KD.GROUP[p.kind], p.part, p.key[0] if KD.GROUP[p.kind] in (3, 4) else None); best = {}       # the stones nearest the verge in each roof course
+        for q in items: best[run(q[0])] = max(best.get(run(q[0]), -1e9), q[2][5])
+        items = [q for q in items if KD.GROUP[q[0].kind] < 3 or q[2][5] > best[run(q[0])] - near]
+        return sorted(items, key=lambda q: (KD.GROUP[q[0].kind] if KD.GROUP[q[0].kind] < 3 else 3, round(q[2][5], 1), q[2][1]))
+    return sorted(items, key=KD.elevation_key)
+
+
+def draw_face(h, v, side, lw=.3, skin="recess"):
+    """Paint every stone of a face from the model: skin bars, flat-arch heads, sills, pier blocks, roof bars and saddles."""
+    g = h.lv["grade"]; fill = lambda p: "pier" if p.kind == "granite_pier" else skin if KD.GROUP[p.kind] < 3 else "roof"
+    items = face_stones(h, side); KD.draw(v, items, fill, "joint", lw=lw, hatch=False, clip=sg.box(-1e3, g, 1e3, 1e3))
+    return unary_union([q[1] for q in items])
+
+
 def elev_long(h, sh, side, at, s, label='3/16" = 1\'-0"'):
-    """South or north elevation, with every granite joint on the kit grid."""
+    """South or north elevation: every stone as the model sets it."""
     m = 1 if side == "S" else -1; X = (lambda x: x) if m > 0 else (lambda x: h.L - x)
     v = View(sh, f"{'South' if m > 0 else 'North'} elevation", at, (139 * s, 80 * s), (-12, -6), s, label); g = h.lv["grade"]
-    rz = [(min(X(a), X(b)), max(X(a), X(b)), (ys if m > 0 else h.D - yn)) for a, b, ys, yn in h.roof_zones]
-    eave = h.eave_low
-    Rf = unary_union([sg.box(a, eave(y), b, h.z_top(y)) for a, b, y in rz] + [sg.box(a, h.z_top(y) - .01, b, h.ridge) for a, b, y in rz])
-    low = lambda c: min(eave(y) for a, b, y in rz if a <= c <= b)
-    P = []
-    for p in h.piers:
-        if p[1] != side: continue
-        a, b = sorted((X(p[2]), X(p[3]))); P.append((sg.box(a, g, b, h.z_plank(p[5])).difference(Rf), a, b, p))
-    PU = unary_union([q[0] for q in P])
-    wall = sg.box(-h.tw, g, h.L + h.tw, h.z_plank(-h.tw)).difference(Rf); v.poly(wall, "recess", "edge")
+    rz = [(min(X(a), X(b)), max(X(a), X(b)), (ys if m > 0 else h.D - yn)) for a, b, ys, yn in h.roof_zones]; eave = h.eave_low
     ops = [o for o in h.openings if o.wall == side]
-    holes = unary_union([sg.box(X(o.c) - o.w / 2, o.z0, X(o.c) + o.w / 2, o.z1) for o in ops])
-    draw_joints(v, wall.difference(holes).difference(PU), wall_courses(h, side), X, lw=.3, layer="light")
+    U = draw_face(h, v, side)
+    for o in ops: c = X(o.c); draw_window_elev(v, c - o.w / 2, c + o.w / 2, o.z0, o.z1, o.kind, hide=U)
     for o in ops:
-        c = X(o.c); draw_window_elev(v, c - o.w / 2, c + o.w / 2, o.z0, o.z1, o.kind, hide=Rf.union(PU), low=low(c))
-        v.line([(c - o.w / 2 - .25, o.z0), (c + o.w / 2 + .25, o.z0)], "edge", lw=1.0)
-    for o in ops:
-        c = X(o.c); zt = o.z0 + 2.0 if o.kind != "door" else 4.0
-        if zt < low(c) - .5: v.text(c, zt, o.id, .095, bg=True)
-    for poly, a, b, p in P:
-        v.poly(poly, "pier", "cut", lw=1.0)
-        xs = [a, b] if b - a <= 3.01 else [a, (a + b) / 2, b]
-        draw_joints(v, poly, [(z0, z1, xs[1:-1]) for z0, z1, _ in wall_courses(h, side)], lw=.3)
-    v.poly(Rf, "roof", "cut")
-    rc = h.p["roof"]["course"] * math.sin(h.pitch); bw = h.p["stone_unit"]["roof"]["width"] / 12; z0r = h.z_top(-12.5)
-    RC = [(z0r + k * rc, z0r + (k + 1) * rc, [h.L / 2 + j * bw - (bw / 2 if k % 2 else 0) for j in range(-25, 26)]) for _, _, k in roof_courses(h)]
-    draw_joints(v, Rf, RC, X, lw=.25)
-    for a, b, y in rz: v.line([(a, h.z_top(y)), (b, h.z_top(y))], "edge", lw=1.2)
-    xr0, xr1 = min(q[0] for q in rz), max(q[1] for q in rz)
-    v.rect(xr0, h.ridge - .75, xr1, h.ridge_top, "granite", "cut")
+        c = X(o.c); zt = o.z0 + 2.0 if o.kind != "door" else 4.0; v.text(c, zt, o.id, .095, bg=True)
     v.line([(-12, g), (127, g)], "cut", lw=2.2)
     level_marks(h, v, 119.2, [(eave(rz[0][2]), "WING EAVE DRIP " + ftin(eave(rz[0][2])))])
-    for x0, x1, a in h.bays_x:
-        xa = X(a); v.line([(xa, g - 2.6), (xa, g - .4)], "center", lw=.6); v.text(xa, g - 3.3, "KIT ANCHOR", .07, color="#b03030")
     if m > 0:
         v.note((h.L / 2, 8), (83, h.lv["attic"] + 3), f"Two-storey window: three {ftin(h.glass_bays[0][1] - h.glass_bays[0][0])} x {ftin(h.glass['z1'] - h.glass['z0'])} panels set between stone piers. See A-501", .1)
         for a, b in h.glass_bays: v.dim((X(a), 2), (X(b), 2), -2.6, metric=False)
     else:
         d = next(o for o in ops if o.id == "D01"); v.note((X(d.c), 5), (X(d.c) + 14, h.lv["attic"] + 3), "D01 front entry in recess; twin curved stairs inside", .1)
     return v
-
-
-def gable_courses_y(h, a, b):
-    """Pier stones seen from the side: 3'-6\" long, alternate courses shifted half a stone (pieces.Shell.granite)."""
-    out, k = [], 0
-    while h.wall_z0 + k * h.course < 40:
-        y = a - (1.75 if k % 2 else 0); J = []
-        while y < b: y += 3.5; J.append(y)
-        out.append((h.wall_z0 + k * h.course, h.wall_z0 + (k + 1) * h.course, J)); k += 1
-    return out
 
 
 def saddle(h, mid=None):
@@ -591,34 +523,17 @@ def saddle(h, mid=None):
 def elev_gable(h, sh, side, at, s):
     m = 1 if side == "E" else -1; Y = (lambda y: y) if m > 0 else (lambda y: h.D - y); g = h.lv["grade"]; D = h.D
     v = View(sh, f"{'East' if m > 0 else 'West'} elevation", at, (100 * s, 78 * s), (-25, -6), s, '1/4" = 1\'-0"')
-    he = HE(h); E = lambda ye, n, q, so=True: (lambda t: (Y(t[0]), t[1]))(h.edge(ye, n, q, so))
-    hp = next(p for p in h.piers if p[1] == "S" and p[0] in h.cross_lines); end = [p for p in h.piers if p[0] == (0 if m < 0 else h.L)]
-    dS = abs(end[0][5] - end[0][4]); dh = abs(hp[5] - hp[4])
-    v.poly([(Y(-h.tw - dS), g), (Y(-h.tw - dS), h.z_plank(-h.tw - dS)), (Y(-h.tw - dh), h.z_plank(-h.tw - dh)), (Y(-h.tw - dh), g)], "beyond", "light")
-    v.poly([E(he, 0, 0), E(he, h.LEG, 0), E(he, h.LEG, 12), E(he, 0, 12)], "roof", "light")
-    ys = [-h.tw - dS, D + h.tw + abs(end[1][5] - end[1][4])]
-    Wf = sg.Polygon([(Y(ys[0]), g), (Y(ys[0]), h.z_plank(ys[0])), (Y(D / 2), h.z_plank(D / 2)), (Y(ys[1]), h.z_plank(ys[1])), (Y(ys[1]), g)])
-    ops = [o for o in h.openings if o.wall == side]; holes = unary_union([sg.box(Y(o.c) - o.w / 2, o.z0, Y(o.c) + o.w / 2, o.z1) for o in ops])
-    v.poly(Wf, "pier", "cut")
-    face = Wf.intersection(sg.box(min(Y(-h.ts), Y(D + h.ts)), -50, max(Y(-h.ts), Y(D + h.ts)), 200))
-    draw_joints(v, face.difference(holes), wall_courses(h, side), Y, lw=.3)
-    for p in end:
-        a, b = sorted((p[4], p[5])); reg = Wf.intersection(sg.box(min(Y(a), Y(b)), -50, max(Y(a), Y(b)), 200))
-        draw_joints(v, reg, gable_courses_y(h, a, b), Y, lw=.3)
-    corner = Wf.difference(face).difference(unary_union([sg.box(min(Y(p[4]), Y(p[5])), -50, max(Y(p[4]), Y(p[5])), 200) for p in end]))
-    draw_joints(v, corner, [(z0, z1, []) for z0, z1, _ in wall_courses(h, side)], lw=.3)
-    for o in ops:
-        c = Y(o.c); draw_window_elev(v, c - o.w / 2, c + o.w / 2, o.z0, o.z1, o.kind)
-        v.poly([(c - o.w / 2 - .3, o.z0), (c + o.w / 2 + .3, o.z0), (c + o.w / 2 + .3, o.z0 - .35), (c - o.w / 2 - .3, o.z0 - .45)], "granite", "edge")
-        v.text(c, o.z0 - 1.2, o.id, .09, bg=True)
-    e0, e1 = h.roof_zones[0][2], h.roof_zones[0][3]
-    ed = sg.Polygon([E(e0, 0, 0), E(e0, h.LEG, 0), (Y(D / 2), h.ridge - h.LEG / math.cos(h.pitch)), E(e1, h.LEG, 0, False), E(e1, 0, 0, False), (Y(D / 2), h.ridge)]); v.poly(ed, "granite", "cut"); v.poly(saddle(h), "granite", "cut")
+    end = [p for p in h.piers if p[0] == (0 if m < 0 else h.L)]
+    ys = [-h.tw - abs(end[0][5] - end[0][4]), D + h.tw + abs(end[1][5] - end[1][4])]
+    ops = [o for o in h.openings if o.wall == side]
+    U = draw_face(h, v, side, skin="pier")
+    for o in ops: c = Y(o.c); draw_window_elev(v, c - o.w / 2, c + o.w / 2, o.z0, o.z1, o.kind, hide=U)
+    for o in ops: v.text(Y(o.c), o.z0 + 1.2, o.id, .09, bg=True)
     v.line([(-25, g), (75, g)], "cut", lw=2.2)
-    v.line([(Y(D / 2), g - 2.6), (Y(D / 2), g - .4)], "center", lw=.6); v.text(Y(D / 2), g - 2.9, "KIT ANCHOR (MID-DEPTH)", .07, color="#b03030", ha="left")
     for z, t in ((h.lv["main"], "MAIN 0'-0\""), (h.lv["second"], "SECOND " + ftin(h.lv["second"])), (h.lv["attic"], "ATTIC " + ftin(h.lv["attic"])), (h.ridge_top, "TOP OF RIDGE " + ftin(h.ridge_top))):
         v.level(Y(ys[1]) + 3 if m > 0 else Y(ys[0]) + 3, z, t)
     v.dim((Y(ys[0]), g), (Y(ys[1]), g), -5.2)
-    xd = min(Y(ys[0]), Y(ys[1])) - 2.0; v.dim((xd, g), (xd, h.ridge_top), xd - 1.2, "y")
+    xd = min(Y(-h.tw - h.p["pier"]["hall_depth"]), Y(D + h.tw + h.p["pier"]["depth"])) - 2.0; v.dim((xd, g), (xd, h.ridge_top), xd - 1.2, "y")
     return v
 
 
@@ -628,8 +543,9 @@ def elevations(h, proj):
     c = Sheet("A-203", "East elevation", proj); elev_gable(h, c, "E", (3.0, 3.1), S14)
     d = Sheet("A-204", "West elevation", proj); elev_gable(h, d, "W", (3.0, 3.1), S14)
     wj, rj = h.p["stone_unit"]["wall"], h.p["stone_unit"]["roof"]
-    txt = (f"Outer faces are smooth, flush granite. Wall blocks {wj['width']:.0f} in long in {wj['course']:.0f} in courses ({round(14 / h.course)} to a storey), running bond laid out from a kit anchor in the middle of each bay; "
-           f"every floor level is a course joint. Roof blocks {rj['width']:.0f} in wide in {rj['course']:.0f} in courses on the slope. Openings start and stop on block joints. Darker areas are recesses behind the piers. See ST-104.")
+    txt = (f"Every stone is drawn where the model sets it. Outer faces are smooth granite: sawn wall bars {wj['width']:.0f} and {wj['width'] / 2:.0f} in long in {wj['course']:.0f} in courses ({round(14 / h.course)} to a storey), "
+           f"running bond on an {wj['width'] / 2:.0f} in lattice from the inner face of the west gable; every floor level is a course joint. Piers are plain granite blocks bonded through to the sandstone. "
+           f"Each opening has a one-piece sill and a flat-arch head whose end stones sit in skewbacks in the piers. Roof bars {rj['width']:.0f} in wide in {rj['course']:.2f} in courses on the slope ({h.course * 12:.0f} in of rise). Darker areas are the skin panels between the piers. See ST-102 to ST-105.")
     for s in (a, b): s.ptext(2.8, 3.4, txt, .12, wrap=190)
     for s in (c, d): s.ptext(3.0, 2.0, txt, .11, wrap=210)
     for s in (c, d): s.ptext(3.0, 1.2, "Zoning: many Muskoka bylaws limit dwellings to about 35 ft. This ridge is " + ftin(h.ridge_top - h.lv["grade"]) + " above grade, so a variance is needed. Confirm before anything else.", .12, wrap=170, bold=True)
@@ -694,6 +610,14 @@ def room_at(h, level, x, y):
     return next((r for r in h.rooms if r.level == level for q in r.rects if q[0] - .01 <= x <= q[2] + .01 and q[1] - .01 <= y <= q[3] + .01), None)
 
 
+def model_section(h, v, plane, at, depth=0.0, lw=.4):
+    """Stones of the model at a section: those wholly within `depth` ft beyond the plane in elevation (light), then the
+    stones the plane cuts, each outlined, so every joint is where the model has it."""
+    M = KD.view(h, plane, at + .05)                                     # half an inch off the nominal line, which may be a joint of the lattice
+    if depth > 0: KD.draw(v, KD.seen(h, M, lambda p: p.kind in ("sandstone_rib", "granite_pier"), near=0.0, far=-depth), "beyond", "light", lw=.3, z=1.5)
+    KD.draw(v, KD.cut(h, M), None, "edge", lw=lw)
+
+
 def ns_section(h, v, x, look=-1, labels=True):
     """North-south section at x, looking west (look = -1). Horizontal axis = y."""
     D, B, g, rk = h.D, h.lv["basement"], h.lv["grade"], h.lv["rock"]; z = h.z_plank; t, s_ = h.tw, h.ts; cs = math.cos(h.pitch); sn = math.sin(h.pitch)
@@ -706,42 +630,20 @@ def ns_section(h, v, x, look=-1, labels=True):
     v.poly(sg.box(gx0, B - 9, gx1, rk).difference(sg.box(-t - 1.0, B - 4.6, D + t + 1.0, rk + 1)), "rock", "light", z=1)
     for a_, b_ in ((gx0, -t), (D + t, gx1)): v.rect(a_, rk, b_, g, "gravel", "light", z=1); v.line([(a_, g), (b_, g)], "cut", lw=2)
     v.rect(-t - 1.0, B - 4.6, D + t + 1.0, B - 2.0, "rock", "light", z=1)
-    # piers beyond, then cut
-    for p in h.piers:
-        y0, y1 = sorted((p[4], p[5])); top = lambda y: z(y)
-        poly = [(y0, -2.52), (y0, top(y0)), (y1, top(y1)), (y1, -2.52)]
-        if p[2] <= x <= p[3]:
-            v.poly(poly, "granite", "cut"); fy0, fy1 = (y0 - 1, y1) if p[1] == "S" else (y0, y1 + 1); v.rect(fy0, -4.5, fy1, -2.52, "granite", "cut")
-        elif (p[3] <= x if look < 0 else p[2] >= x): v.poly(poly, "beyond", "light", z=1.5)
+    # stones from the model: the rib leaf and piers beyond (to the far leaf of the nearest frame), then every stone the plane cuts
+    model_section(h, v, "x", x, (x - (frame - 1.6)) if frame is not None else (x - (beyond - 1.6)) if beyond is not None else 0)
     # walls cut (sandstone inner, granite outer) with openings at x
     for side in "SN":
         Y = (lambda y: y) if side == "S" else (lambda y: D - y)
-        ss = sg.Polygon([(Y(0), B - 2), (Y(0), z(0)), (Y(-s_), z(-s_)), (Y(-s_), B - 2)]); gr = sg.Polygon([(Y(-s_), B - 2), (Y(-s_), z(-s_)), (Y(-t), z(-t)), (Y(-t), B - 2)])
         for o in h.openings:
             if o.wall == side and o.c - o.w / 2 <= x <= o.c + o.w / 2:
-                hole = sg.box(min(Y(.01), Y(-t - .01)), o.z0, max(Y(.01), Y(-t - .01)), o.z1); ss, gr = ss.difference(hole), gr.difference(hole)
                 yg = Y(h.glass["y"]) if o.kind == "bigwindow" else Y(.2)
                 v.rect(yg - .1, o.z0, yg + .1, o.z1, "glass", "glass")
-                v.rect(min(Y(0), Y(-t)), o.z0 - .3, max(Y(0), Y(-t)), o.z0, "granite", "cut")
-        v.poly(ss, "sandstone", "cut"); v.poly(gr, "granite", "cut")
-        v.rect(Y(1.25), -18, Y(-3.75), -16, "granite", "cut")
         v.rect(Y(0), B, Y(h.fin), z(h.fin) - .05, "wood", "light")
         if frame is not None:
             y0, y1 = sorted((Y(-1.29 - .39), Y(-1.29 + .39))); v.rect(y0, -16, y1, z(-1.29) - 1.4, "steel", "steel", lw=.4)
     # basement slab
     v.rect(0, B - .35, D, B, "granite", "edge"); v.rect(0, B - 1.2, D, B - .35, "gravel", "light")
-    if frame is not None: v.rect(D / 2 - 1.5, -18, D / 2 + 1.5, -16, "granite", "cut")
-    # rib: cut or beyond
-    rib = [(i * D / 60, h.rib_intrados(i * D / 60)) for i in range(61)] + [(D, z(D)), (D / 2, z(D / 2)), (0, z(0))]
-    if frame is not None: v.poly(rib, "sandstone", "cut", lw=1.1)
-    elif beyond is not None: v.poly(rib, "beyond", "light", z=1.5)
-    # roof layers, square to the slope; the granite leg covers the plank end
-    left, right = sg.box(-80, -40, D / 2, 120), sg.box(D / 2, -40, D + 80, 120)
-    for ye, sd, half in ((zone[2], 1, left), (D - zone[3], -1, right)):
-        zt = h.z_top(ye); Wq = lambda n, q: ((ye + q * cs + n * sn) if sd > 0 else D - (ye + q * cs + n * sn), zt + q * sn - n * cs)
-        for n0, n1, q0, mat in ((19 / 12, 33 / 12, .6, "sandstone"), (0, 1.5, 0, "granite")): v.poly(sg.Polygon([Wq(n0, q0), Wq(n1, q0), Wq(n1, 120), Wq(n0, 120)]).intersection(half), mat, "cut", lw=1.0)
-        v.poly([Wq(1.5, 0), Wq(33.5 / 12, 0), Wq(33.5 / 12, .53), Wq(1.5, .53)], "granite", "cut", lw=1.0)
-    v.poly(saddle(h), "granite", "cut")
     # steel frame (cut at a frame line)
     if frame is not None:
         R = "R2" if hall else "R1"; rd = steel_d(h, R)[0] / 2 + .04
@@ -804,18 +706,8 @@ def ew_section(h, v, yc, look=1):
     v.rect(gx0, B - 9, gx1, B - 4.6, "rock", "light", z=1); v.rect(gx0, B - 4.6, -t - 1, rk, "rock", "light", z=1); v.rect(L + t + 1, B - 4.6, gx1, rk, "rock", "light", z=1)
     for a_, b_ in ((gx0, -t), (L + t, gx1)): v.rect(a_, rk, b_, g, "gravel", "light", z=1); v.line([(a_, g), (b_, g)], "cut", lw=2)
     v.rect(-t - 1, B - 4.6, L + t + 1, B - 2, "rock", "light", z=1)
-    for x0, x1, nm in ((-s_, 0, "W"), (L, L + s_, "E"), (W, a, "CW"), (b, b2, "CE")):
-        w = sg.box(x0, B - 2, x1, zp)
-        for o in h.openings:
-            if o.wall == nm and o.c - o.w / 2 <= yc <= o.c + o.w / 2: w = w.difference(sg.box(x0 - 1, o.z0, x1 + 1, o.z1))
-        v.poly(w, "sandstone", "cut")
-        fx = {"W": (-3.75, 1.25), "E": (L - 1.25, L + 3.75), "CW": (W - 1.5, W + 3.5), "CE": (b - 1.5, b + 3.5)}[nm]; v.rect(fx[0], -18, fx[1], -16, "granite", "cut")
-    for x0, x1 in ((-t, -s_), (L + s_, L + t)): v.rect(x0, B - .5, x1, zp, "granite", "cut")
-    xr0, xr1 = min(q[0] for q in h.roof_zones), max(q[1] for q in h.roof_zones)
-    v.rect(xr0 + .5, zp, xr1 - .5, zp + pl, "sandstone", "cut"); v.rect(xr0, zp + pl + .08, xr1, zp + h.roof_dz, "granite", "cut")
-    for x in (xr0, xr1 - .5): v.rect(x, zp - .9, x + .5, zp + pl + .08, "granite", "cut")
+    model_section(h, v, "y", yc)
     for gl in h.frames:
-        zi = h.rib_intrados(yc); v.rect(gl - 1.5, zi, gl - 5 / 12, zp, "sandstone", "cut"); v.rect(gl + 5 / 12, zi, gl + 1.5, zp, "sandstone", "cut")
         d, bf = steel_d(h, "R2" if gl in h.hall_lines else "R1"); v.rect(gl - bf / 2, zp - .1 - d, gl + bf / 2, zp - .1, "steel", "steel", lw=.4)
         tz = h.p["steel_tie_z"]
         if tz < zp: v.circle((gl - .2, tz), .1, "steel", "steel"); v.circle((gl + .2, tz), .1, "steel", "steel")
