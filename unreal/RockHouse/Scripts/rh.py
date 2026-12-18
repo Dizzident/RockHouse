@@ -89,8 +89,9 @@ def texture(file, folder="Tex", kind="color", wrap=True):
     a = U.TextureAddress.TA_WRAP if wrap else U.TextureAddress.TA_CLAMP; t.set_editor_property("address_x", a); t.set_editor_property("address_y", a); EAL.set_metadata_tag(t, "rh", stamp); EAL.save_loaded_asset(t); return t
 
 
-def meshes(file, folder):
-    """Import a GLB as static meshes only (no materials or textures). Returns {name: mesh}."""
+def meshes(file, folder, prune=False):
+    """Import a GLB as static meshes only (no materials or textures). Returns {name: mesh}. prune: the folder holds only this GLB, so delete meshes left there by an older import
+    (the level places every mesh in the folder: a stale one stands inside the new house)."""
     d = f"{W}/{folder}"; stamp = str(int(os.path.getmtime(file))); tag = d + "/" + os.path.splitext(os.path.basename(file))[0]
     P = U.InterchangeGenericAssetsPipeline(); mp = P.get_editor_property("mesh_pipeline"); P.get_editor_property("material_pipeline").set_editor_property("import_materials", False); P.get_editor_property("material_pipeline").get_editor_property("texture_pipeline").set_editor_property("import_textures", False)
     for k, v in dict(build_nanite=False, generate_lightmap_u_vs=False, import_skeletal_meshes=False, collision=False).items():
@@ -104,6 +105,10 @@ def meshes(file, folder):
         a = EAL.load_asset(p)
         if isinstance(a, U.StaticMesh): r[a.get_name()] = a
     if not r: U.log_error(f"RH no meshes from {file}")
+    elif prune:
+        for p in EAL.list_assets(d, recursive=False):
+            a = EAL.load_asset(p)
+            if isinstance(a, U.StaticMesh) and a.get_name() not in r: U.log(f"RH removing stale mesh {p}"); EAL.delete_asset(p)
     return r
 
 

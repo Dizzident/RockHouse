@@ -201,6 +201,8 @@ class Scene:
         for o in h.openings:
             if o.wall in ("CW", "CE") and o.kind in ("xdoor", "arch"): x0 = W if o.wall == "CW" else b; TH.append(box(x0 - f - .02, o.c - o.w / 2, o.z0 - .17, x0 + 2 + f + .02, o.c + o.w / 2, o.z0 + e))
             elif o.kind == "door": TH.append(box(o.c - o.w / 2 + .02, D - f - .02, o.z0 - .2, o.c + o.w / 2 - .02, D + h.tw - .02, o.z0 + e))
+        # stair wells: a stair passes up through the floor above it and through any ceiling hung within 4.5 ft below that floor
+        well = union([m.translate((0, 0, -2.5)) for v in holes.values() for m in v] + [m for v in holes.values() for m in v])
         self.add("floor_flags", "flags", union(FL["flags"])); self.add("floor_oak", "oak_floor", union(FL["oak_floor"])); self.add("floor_theater", "carpet", union(FL["carpet"])); self.add("thresholds", "flags", union(TH))
         # ceilings: flat in the rooms, one at 24 ft over the hall; the attic shows the sandstone planks and ribs
         CE, DK = [], []
@@ -212,7 +214,7 @@ class Scene:
                 if r.ceiling >= 20: continue
                 z = Z[r.level] + r.ceiling; CE.append(box(g[0], g[1], z, g[2], g[3], z + .1))
         CE.append(box(a, 0, lv["hall_ceiling"], b, D, lv["hall_ceiling"] + .1) - union(holes["attic"]))
-        self.add("ceilings", "ceiling", union(CE)); self.add("ceiling_theater", "dark_panel", box(0, 0, B + 12, W, th_y, B + 12.1))
+        self.add("ceilings", "ceiling", union(CE) - well); self.add("ceiling_theater", "dark_panel", box(0, 0, B + 12, W, th_y, B + 12.1))
         deck = union(DK); self.add("gallery_deck_under", "drywall", deck)
         grow = union([box(*(np.array(m.bounding_box()[:3]) - (.2, .2, .2)), *(np.array(m.bounding_box()[3:]) + (.2, .2, .2))) for m in DK])
         self.add("gallery_fascia", "oak", (grow - union([box(*(np.array(m.bounding_box()[:3]) - (0, 0, 1)), *(np.array(m.bounding_box()[3:]) + (0, 0, 1))) for m in DK])) ^ box(a, -1, 11.9, b, D + 1, 14.02))
@@ -236,10 +238,10 @@ class Scene:
         sb = h.p["steel_sections"]["B2"]; d, bf = sb["d"] / 304.8, sb["b"] / 304.8; BM = []
         for g_ in [x for x in h.frames if x > 56.25]:
             BM += [box(g_ - bf / 2, 0, -.27, g_ + bf / 2, D, -.17), box(g_ - bf / 2, 0, -.17 - d, g_ + bf / 2, D, -.07 - d), box(g_ - .03, 0, -.1 - d, g_ + .03, D, -.2), box(g_ - .25, D / 2 - .25, B, g_ + .25, D / 2 + .25, -.17 - d)]
-        self.add("steel_beams_basement", "stainless", union(BM)); J = []
+        self.add("steel_beams_basement", "stainless", union(BM) - well); J = []
         for x0, x1 in ((56.25, b), (b + 2, L)):
             for k in range(1, int(D / 1.333) + 1): J.append(box(x0, k * 1.333 - .06, -.95, x1, k * 1.333 + .06, -.18))
-        self.add("joists_basement", "lumber", union(J))
+        self.add("joists_basement", "lumber", union(J) - well)
 
     def windows(self):
         h = self.h; F, G = [], []; w = .2

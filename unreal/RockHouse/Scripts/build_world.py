@@ -28,7 +28,7 @@ def srgb_factor(m): return m.get("pbrMetallicRoughness", {}).get("baseColorFacto
 def house(h):
     """One house with its baked light. h from rh.houses(): v2's assets go to House, Bake and MI/<slot>; v1's to House1, Bake1 and MI/v1_<slot>."""
     sx, LM, OUTH = h["n"], h["out"] + "/lightmaps", h["out"]; pre = h["label"] + "_" if sx else ""
-    noise = noise_tex(); M = materials.house(noise); glass = materials.glass(); src = LM + "/house_lm.glb"; J = glb_json(src); A = json.load(open(LM + "/atlases.json")); ob = A["objects"]; ms = meshes(src, "House" + sx); mats = {}
+    noise = noise_tex(); M = materials.house(noise); glass = materials.glass(); src = LM + "/house_lm.glb"; J = glb_json(src); A = json.load(open(LM + "/atlases.json")); ob = A["objects"]; ms = meshes(src, "House" + sx, prune=True); mats = {}
     bake = {a: (texture(f"{LM}/lm_lamps_{a}.exr", "Bake" + sx, "hdr", False), texture(f"{LM}/lm_sky_{a}.exr", "Bake" + sx, "hdr", False)) for a in A["atlases"]}
     img = {i: im.get("name", "") for i, im in enumerate(J.get("images", []))}; G = {m["name"]: m for m in J["materials"]}
     def mat(slot, atlas):
@@ -91,21 +91,21 @@ def pieces(h):
     """The shell as loose stones and steel, from rockhouse/pieces.py. One M_Piece serves both houses: each instance names its data texture, build parameter (Slot) and place (Offset)."""
     n = h["n"]; D = h["out"] + "/pieces"; data = texture(D + "/data.exr", "Tex" + n, kind="data"); M = materials.piece(texture(OUT + "/pieces/data.exr", kind="data"), noise_tex()); ph = json.load(open(PH + "/slots.json")); tint = dict(stainless=(.60, .61, .63, 1))
     own = dict(Slot=1 if n else 0); at = dict(Offset=(h["dx"] * FT, 0, 0, 0))
-    for nm, me in meshes(D + "/pieces.glb", "Pieces" + n).items():
+    for nm, me in meshes(D + "/pieces.glb", "Pieces" + n, prune=True).items():
         k = nm[2:]; t = {"granite_smooth": "granite_d"}.get(k, k); name = f"piece{n}_{k}"
         if t == "sandstone": i = instance(name, M, dict(Data=data, Tex=texture(D + "/P_sawn.jpg", "Tex" + n), Nrm=texture(D + "/P_sawn_n.png", "Tex" + n, kind="normal"), Rgh=texture(D + "/P_sawn_r.jpg", "Tex" + n, kind="mask")), dict(Rough=1, **own), dict(UVScale=(1 / 1.6, 1 / 1.6, 0, 0), **at))
         elif t in ph: i = instance(name, M, dict(Data=data, Tex=texture(f"{PH}/P_{t}.jpg"), Nrm=texture(f"{PH}/P_{t}_n.png", kind="normal_dx"), Rgh=texture(f"{PH}/P_{t}_r.jpg", kind="mask")), dict(Rough=SHINE.get(k[:-2], 1), MinRough=.5 if "roof" in k else .3, **own), dict(UVScale=(1 / ph[t][0], 1 / ph[t][1], 0, 0), **at))
         else: i = instance(name, M, dict(Data=data), dict(Rough=.32, Metal=1, **own), dict(Tint=tint[k], **at))
         [me.set_material(j, i) for j in range(len(me.get_editor_property("static_materials")))]; me.set_editor_property("positive_bounds_extension", U.Vector(9000, 9000, 3000)); me.set_editor_property("negative_bounds_extension", U.Vector(9000, 9000, 3000)); EAL.save_loaded_asset(me)
     G = info()["ground"]["bedrock"]; R = instance("rock_cut", materials.ground(noise_tex()), tset(G), dict(Puddles=0, Tile=G["metre_uv_scale"]))
-    for nm, me in meshes(D + "/rock.glb", "Rock" + n).items(): me.set_material(0, R); finish(me, complex_=True)
+    for nm, me in meshes(D + "/rock.glb", "Rock" + n, prune=True).items(): me.set_material(0, R); finish(me, complex_=True)
     U.log(f"RH pieces {h['label']} ready")
 
 
 def apron(h):
     """Stone apron, walk and porch floor from the house model, which are not part of the light bake."""
     f = lambda k, kind: texture(f"{PH}/P_flags{k}", kind=kind); M = instance("apron", materials.ground(noise_tex()), dict(Tex=f(".jpg", "color"), NormalTex=f("_n.png", "normal_dx"), RoughTex=f("_r.jpg", "mask")), dict(Puddles=.35), dict(Tint=(.62, .62, .62, 1)))
-    for n, me in meshes(h["out"] + "/viewer/site.glb", "Site" + h["n"]).items():
+    for n, me in meshes(h["out"] + "/viewer/site.glb", "Site" + h["n"], prune=True).items():
         if n in ("S_apron", "S_walk", "S_porch"): [me.set_material(i, M) for i in range(len(me.get_editor_property("static_materials")))]; finish(me, complex_=True)
         else: EAL.delete_asset(me.get_path_name())
 

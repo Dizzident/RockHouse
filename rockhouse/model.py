@@ -242,8 +242,8 @@ class House:
     def suite_n(self):
         """North suites: bedroom and ensuite mirror the south ones, but the vestibule sits against the middle wall."""
         D = self.D
-        return {"bed": [0.7, D / 2 + .25, 18.2, D - .7], "bath": [18.7, D - 14.3, 35.3, D - .7], "hall": [18.7, D / 2 + .25, 35.3, D / 2 + 3.75],
-                "wic": [18.7, D / 2 + 4.25, 35.3, D - 14.8]}
+        return {"bed": [0.7, D / 2 + .25, 18.2, D - .7], "bath": [18.7, D - 14.3, 35.3, D - .7], "hall": [18.7, D / 2 + .25, 35.3, D / 2 + 4.75],
+                "wic": [18.7, D / 2 + 5.25, 35.3, D - 14.8]}
 
     GALLERY_TIP = 4.5        # north gallery legs end this far past mid-depth; the curved stairs land there
 
@@ -251,7 +251,7 @@ class House:
         r = self._my(r) if my else r; return self._mx(r) if mx else r
 
     # suite in the south-west corner of the second floor; the other three are mirror images
-    SUITE = {"bed": [0.7, 0.7, 18.2, 24.75], "bath": [18.7, 0.7, 35.3, 14.3], "hall": [18.7, 14.8, 35.3, 18.3], "wic": [18.7, 18.8, 35.3, 24.75]}
+    SUITE = {"bed": [0.7, 0.7, 18.2, 24.75], "bath": [18.7, 0.7, 35.3, 14.3], "hall": [18.7, 14.8, 35.3, 19.3], "wic": [18.7, 19.8, 35.3, 24.75]}      # vestibules 4.5 ft wide
     SUITES = ((False, False, "Primary bedroom", "W1"), (False, True, "Bedroom 2", "W2"), (True, True, "Bedroom 3", "E2"), (True, False, "Bedroom 4", "E1"))
 
     # ---------- rooms ----------
@@ -280,12 +280,12 @@ class House:
               Room("1E5", "Service stair", "main", [[107.8, 28.5, L - f, yN]], c),
               Room("1W1", "Library / office", "main", [[18.25, yS, 35.3, 24.75]], c),
               Room("1W2", "Den", "main", [[f, yS, 17.75, 24.75]], c),
-              Room("1W3", "Corridor", "main", [[f, 25.25, 35.3, 29.25]], c),
-              Room("1W4", "Mudroom", "main", [[f, 29.75, 12.0, yN]], c),
-              Room("1W5", "Powder", "main", [[12.5, 29.75, 18.0, 34.0]], c),
-              Room("1W6", "Laundry", "main", [[12.5, 34.5, 24.0, yN]], c),
-              Room("1W7", "Storage", "main", [[18.5, 29.75, 24.0, 34.0]], c),
-              Room("1W8", "Cellar stair", "main", [[24.5, 29.75, 35.3, yN]], c)]
+              Room("1W3", "Corridor", "main", [[f, 25.25, 35.3, 30.25]], c),           # 5 ft wide
+              Room("1W4", "Mudroom", "main", [[f, 30.75, 12.0, yN]], c),
+              Room("1W5", "Powder", "main", [[12.5, 30.75, 18.0, 35.0]], c),
+              Room("1W6", "Laundry", "main", [[12.5, 35.5, 24.0, yN]], c),
+              Room("1W7", "Storage", "main", [[18.5, 30.75, 24.0, 35.0]], c),
+              Room("1W8", "Cellar stair", "main", [[24.5, 30.75, 35.3, yN]], c)]
         # attic: sloped ceilings under the roof planks; 'ceiling' is the lowest clear height, at the side walls
         R += [Room("3W1", "Gym", "attic", [[f, yS, 18.2, yN]], k), Room("3W2", "Attic bath", "attic", [[18.7, yS, 27.0, 14.3]], k),
               Room("3W3", "Storage", "attic", [[27.5, yS, 35.3, yN], [18.7, 14.8, 27.5, yN]], k),
@@ -310,9 +310,9 @@ class House:
                     q = self._quad(list(r), a, b); W.append(Partition(level, *q))
         add("second", f, D / 2 - .25, 35.3, D / 2 + .25, mx=True)
         add("second", 18.2, f, 18.7, 24.75, mx=True, my=True)
-        for r in [(18.7, 14.3, 35.3, 14.8), (18.7, 18.3, 35.3, 18.8), (18.7, D - 14.8, 35.3, D - 14.3), (18.7, D / 2 + 3.75, 35.3, D / 2 + 4.25)]: add("second", *r, mx=True)
-        for r in [(f, 24.75, 35.3, 25.25), (17.75, f, 18.25, 24.75), (f, 29.25, 35.3, 29.75), (12.0, 29.75, 12.5, y1), (18.0, 29.75, 18.5, 34.0),
-                  (12.5, 34.0, 24.0, 34.5), (24.0, 29.75, 24.5, y1), (102.5, 25.0, 103.0, y1), (103.0, 25.0, L - f, 25.5), (107.3, 28.5, 107.8, y1)]:
+        for r in [(18.7, 14.3, 35.3, 14.8), (18.7, 19.3, 35.3, 19.8), (18.7, D - 14.8, 35.3, D - 14.3), (18.7, D / 2 + 4.75, 35.3, D / 2 + 5.25)]: add("second", *r, mx=True)
+        for r in [(f, 24.75, 35.3, 25.25), (17.75, f, 18.25, 24.75), (f, 30.25, 35.3, 30.75), (12.0, 30.75, 12.5, y1), (18.0, 30.75, 18.5, 35.0),
+                  (12.5, 35.0, 24.0, 35.5), (24.0, 30.75, 24.5, y1), (102.5, 25.0, 103.0, y1), (103.0, 25.0, L - f, 25.5), (107.3, 28.5, 107.8, y1)]:
             add("main", *r)
         add("attic", 18.2, f, 18.7, y1); add("attic", 27.0, f, 27.5, y1); add("attic", 18.7, 14.3, 27.0, 14.8); add("attic", 93.5, f, 94.0, y1)
         for r in [(f, 24.75, 35.3, 25.25), (55.75, f, 56.25, y1), (20.5, 25.25, 21.0, y1)]: add("basement", *r)
@@ -325,12 +325,12 @@ class House:
             for a in (False, True) if mx else (False,):
                 for b in (False, True) if my else (False,):
                     d.append(IntDoor(i + ("E" if a else "") + ("N" if b else ""), lv, ax, L - x if a else x, D - y if b else y, w, h, cased))
-        add("2-bed", "second", "y", 18.45, 16.55, 3.0, mx=True); add("2-bath", "second", "x", 27.0, 14.55, 2.83, mx=True)
-        add("2-wic", "second", "x", 27.0, 18.55, 2.67, mx=True)
-        add("2-bedN", "second", "y", 18.45, D / 2 + 2.0, 3.0, mx=True); add("2-wicN", "second", "x", 27.0, D / 2 + 4.0, 2.67, mx=True)
+        add("2-bed", "second", "y", 18.45, 17.05, 3.0, mx=True); add("2-bath", "second", "x", 27.0, 14.55, 2.83, mx=True)
+        add("2-wic", "second", "x", 27.0, 19.55, 2.67, mx=True)
+        add("2-bedN", "second", "y", 18.45, D / 2 + 2.5, 3.0, mx=True); add("2-wicN", "second", "x", 27.0, D / 2 + 5.0, 2.67, mx=True)
         add("2-bathN", "second", "y", 18.45, D - 7.5, 2.83, mx=True)           # north ensuites open off the bedroom
-        add("1-den", "main", "y", 18.0, 12.0, 2.83); add("1-mud", "main", "x", 6.0, 29.5, 3.0); add("1-pwd", "main", "x", 15.25, 29.5, 2.67)
-        add("1-lau", "main", "y", 12.25, 42.0, 2.83); add("1-sto", "main", "x", 21.25, 29.5, 2.67); add("1-cel", "main", "x", 30.0, 29.5, 3.0); add("1-pan", "main", "x", 105.0, 25.25, 3.0)
+        add("1-den", "main", "y", 18.0, 12.0, 2.83); add("1-mud", "main", "x", 6.0, 30.5, 3.0); add("1-pwd", "main", "x", 15.25, 30.5, 2.67)
+        add("1-lau", "main", "y", 12.25, 42.0, 2.83); add("1-sto", "main", "x", 21.25, 30.5, 2.67); add("1-cel", "main", "x", 30.0, 30.5, 3.0); add("1-pan", "main", "x", 105.0, 25.25, 3.0)
         add("3-bath", "attic", "y", 18.45, 7.5, 2.67); add("3-gym", "attic", "y", 18.45, 30.0, 3.0); add("3-sto", "attic", "y", 27.25, 30.0, 2.83)
         add("3-off", "attic", "y", 93.75, D / 2, 3.0)
         add("0-th", "basement", "x", 33.0, 25.0); add("0-unf", "basement", "y", 56.0, D - 3, 3.0)
@@ -397,7 +397,7 @@ class House:
             a(f"bed {s}", "second", *q(5.75, 17.6, 12.25, 24.6), z, z + 2.0, m="linen"); a(f"rug {s}", "second", *q(3, 12, 15, 22.5), z, z + .05, m="rug")
             a(f"tub {s}", "second", *q(28.5, 1.2, 34.0, 4.0), z, z + 1.8, m="fixture"); a(f"shower {s}", "second", *q(18.8, 0.8, 23.5, 5.3), z, z + .4, m="fixture")
             a(f"vanity {s}", "second", *q(19.0, 12.3, 25.2, 14.25), z, z + 2.8, m="fixture"); a(f"wc {s}", "second", *q(32.85, 5.85, 35.25, 7.15), z, z + 1.4, m="fixture")
-        a("powder wc", "main", 15.6, 31.85, 18.0, 33.15, 0, 1.4, m="fixture"); a("powder vanity", "main", 12.5, 30.1, 13.8, 32.4, 0, 2.8, m="fixture")
+        a("powder wc", "main", 15.6, 32.85, 18.0, 34.15, 0, 1.4, m="fixture"); a("powder vanity", "main", 12.5, 31.1, 13.8, 33.4, 0, 2.8, m="fixture")
         a("washer dryer", "main", 13.0, D - 3.2, 18.8, D - .75, 0, 3.2, m="steel"); a("library desk", "main", 24, 9, 30, 12, 2.3, 2.5, m="wood")
         a("library shelves", "main", 34.1, 2, 35.3, 9.5, 0, 9, m="cabinet"); a("library shelves N", "main", 34.1, 14.5, 35.3, 23, 0, 9, m="cabinet"); a("den sofa", "main", 4, 14, 12, 17, 0, 1.4, m="fabric")
         # attic
