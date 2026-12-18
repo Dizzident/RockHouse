@@ -7,10 +7,10 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "out/landscape"
 GRADE, WATER = -1.5, -21.5
-APRON = (-16., -27., 128., 60.)            # stone apron, top z -1.52, underside -2.10
-WALK = (49., 60., 63., 156.)               # existing stone walk, top z -1.53
-WALLS = (-3.5, -3.5, 115.5, 39.5)
-RING_C, RING_R, RING_W = np.array([56., 195.4]), 33., 14.
+APRON = (-16., -27., 128., 74.)            # stone apron (v2: house 50 ft deep, apron to D + 24), top z -1.52, underside -2.10
+WALK = (49., 74., 63., 170.)               # existing stone walk, top z -1.53
+WALLS = (-3.5, -3.5, 115.5, 53.5)          # granite skin + 0.5 ft; piers (north to y 60, south to -17) lie inside the apron
+RING_C, RING_R, RING_W = np.array([56., 209.4]), 33., 14.
 EYE = np.array([56., 5., 5.6])
 
 
@@ -100,8 +100,8 @@ def _profile(p, sig, ends=(None, None), n=1):
 
 
 GATE_Y = 444.
-DRIVE_PTS = [(338, 486), (316, 452), (286, 404), (240, 356), (214, 300), (203, 246), (168, 208), (124, 206), (89, 199)]
-SPUR_PTS = [(23.5, 199), (19, 174), (9, 142), (4.6, 100), (4.5, 60)]
+DRIVE_PTS = [(338, 486), (316, 452), (286, 404), (240, 356), (214, 300), (203, 260), (168, 222), (124, 220), (89, 213)]
+SPUR_PTS = [(23.5, 213), (19, 188), (9, 156), (4.6, 114), (4.5, 74)]
 PATH_PTS = [(56, -27), (53, -55), (33, -98), (25, -150), (40, -205), (74, -250), (92, -300), (84, -345), tuple(LOOK + (2, 2))]
 DRIVE = dict(zip("spn", spline(DRIVE_PTS))); DRIVE["w"] = 12.; DRIVE["z"] = _profile(DRIVE["p"], 22, (None, GRADE)); SPUR = dict(zip("spn", spline(SPUR_PTS))); SPUR["w"] = 10.
 SPUR["z"] = np.full(len(SPUR["s"]), GRADE) - .035 * smooth(0, 1, SPUR["s"] / SPUR["s"][-1]); PATH = dict(zip("spn", spline(PATH_PTS))); PATH["w"] = 4.; PATH["z"] = _profile(PATH["p"], 6, (GRADE - .04, None))

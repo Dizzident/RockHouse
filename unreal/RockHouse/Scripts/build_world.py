@@ -160,7 +160,7 @@ def level():
             if not me: U.log_warning(f"RH no mesh for {k}"); continue
             flat = [float(x) for i in items for x in i[:5]]; fo.add_kind(me, flat, far); tot += len(items)
         U.log(f"RH placed {tot} plants")
-    s = EAS.spawn_actor_from_class(U.PlayerStart, loc(56, 62, 2)); s.set_actor_rotation(U.Rotator(0, 0, 90), False); LES.save_current_level(); U.log("RH level saved")
+    s = EAS.spawn_actor_from_class(U.PlayerStart, loc(56, 64, 2)); s.set_actor_rotation(U.Rotator(0, 0, 90), False); LES.save_current_level(); U.log("RH level saved")
 
 
 for st in ("house", "sounds", "land", "apron", "pieces", "plants", "level"):

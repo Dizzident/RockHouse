@@ -34,8 +34,10 @@ static FVector Ft(const FVector& P) { return FVector(P.X, -P.Y, P.Z) * FT; }
 
 const TArray<FRHPlace>& ARHVisitor::Places()
 {
-	static const TArray<FRHPlace> P = { { TEXT("Front door"), { 56, 62, -1.5 }, 270 }, { TEXT("Great hall"), { 58, 29, 0 }, 270 }, { TEXT("Kitchen"), { 94, 22, 0 }, 320 }, { TEXT("Balcony"), { 58, 29.5, 14 }, 270 },
-		{ TEXT("Primary bedroom"), { 14, 21, 14 }, 230 }, { TEXT("Theater"), { 33, 3, -14 }, 180 }, { TEXT("Basement"), { 64, 18, -14 }, 0 }, { TEXT("South porch"), { 56, -22, -1.5 }, 90 } };
+	// Feet in model space (x east, y north, floor z), yaw anticlockwise from east. Keys 1..9, 0. Same list as SPAWNS in blender/export_viewer.py.
+	static const TArray<FRHPlace> P = { { TEXT("Front door"), { 56, 64, -1.5 }, 270 }, { TEXT("Entry"), { 56, 44, 0 }, 270 }, { TEXT("Great hall"), { 56, 25, 0 }, 270 }, { TEXT("Gallery"), { 56, 25, 14 }, 270 },
+		{ TEXT("Bedroom suite"), { 97, 8, 14 }, 65 }, { TEXT("Attic rec room"), { 62, 44, 28 }, 225 }, { TEXT("Wine cellar"), { 27, 33, -14 }, 90 }, { TEXT("Theater"), { 33, 3, -14 }, 180 },
+		{ TEXT("Kitchen"), { 94, 22, 0 }, 320 }, { TEXT("South porch"), { 56, -22, -1.5 }, 90 } };
 	return P;
 }
 
@@ -119,8 +121,8 @@ void ARHVisitor::TickDesktop(float Dt)
 	if (Pressed({ EKeys::F, EKeys::Gamepad_FaceButton_Top }, "Torch")) ToggleTorch();
 	if (Pressed({ EKeys::B, EKeys::Gamepad_FaceButton_Right }, "Build")) if (ARHBuilder* B = ARHBuilder::Get(this)) B->Toggle();
 	if (Pressed({ EKeys::L, EKeys::Gamepad_FaceButton_Left }, "Bolt")) if (ARHEnvironment* E = ARHEnvironment::Get(this)) E->Strike();
-	const FKey Num[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight };
-	for (int32 I = 0; I < 8; ++I) if (Pressed({ Num[I] }, FName("Place", I + 1))) GoTo(I);
+	const FKey Num[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight, EKeys::Nine, EKeys::Zero };
+	for (int32 I = 0; I < FMath::Min(10, Places().Num()); ++I) if (Pressed({ Num[I] }, FName("Place", I + 1))) GoTo(I);
 	if (!bMenu)
 	{
 		float X = 0, Y = 0; PC->GetInputMouseDelta(X, Y); X = X * 1.4f + Axis({ EKeys::Gamepad_RightX }) * 110 * Dt; Y = Y * 1.4f + Axis({ EKeys::Gamepad_RightY }) * 80 * Dt;

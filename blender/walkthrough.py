@@ -1,26 +1,73 @@
 """blender -b out/rockhouse.blend -P blender/walkthrough.py -- [--shots a,b] [--scale 100] [--spp 64] [--step 1] [--out DIR] [--range A B]
-Renders each shot to <DIR>/<shot>/NNNN.png. Resumable: existing frames are skipped."""
+Renders each shot to <DIR>/<shot>/NNNN.png. Resumable: existing frames are skipped. The stair climbs follow the stairs in out/model.json."""
 import argparse
+import json
 import math
 import sys
 from pathlib import Path
-import bpy
 import numpy as np
-from mathutils import Matrix, Vector
 
-sys.path.insert(0, str(Path(__file__).resolve().parent)); from stills import aim, gpu, look, F
-ROOT = Path(__file__).resolve().parent.parent; FPS = 24
+ROOT = Path(__file__).resolve().parent.parent; FPS = 24; EYE = 5.6
+M = json.loads((ROOT / "out" / "model.json").read_text()); D = M["p"]["plan"]["depth"]; LV = {k: M["p"]["levels"][k] for k in ("basement", "main", "second", "attic")}
+STAIR = {s["name"]: s for s in M["stairs"]}; DOOR = next(o for o in M["openings"] if o["id"] == "D01"); X0 = DOOR["c"]          # front door centre line
+
+
+def curved(name, t0, t1, up=True, k=6, r=None):
+    """Keys on the walking line of a curved stair, t0..t1 of the shot; looks along the way and a little down the inside."""
+    s = STAIR[name]; (cx, cy), r = s["c"], r or (s["r0"] + s["r1"]) / 2; a0, a1 = s["a0"], s["a1"]; zb, zt = s["z0"], s["z1"]
+    lo = a0 if s["turn"] == "ccw" else a1                                 # angle at the foot
+    hi = a1 if s["turn"] == "ccw" else a0; K = []
+    for j in range(k):
+        f = j / (k - 1); f = f if up else 1 - f; a = math.radians(lo + (hi - lo) * f); z = zb + (zt - zb) * f
+        d = math.copysign(1, hi - lo) * (1 if up else -1); tx, ty = -math.sin(a) * d, math.cos(a) * d          # walking direction
+        K.append((t0 + (t1 - t0) * j / (k - 1), (cx + r * math.cos(a), cy + r * math.sin(a), z + EYE), (cx + r * math.cos(a) + 12 * tx - 4 * math.cos(a), cy + r * math.sin(a) + 12 * ty - 4 * math.sin(a), z + EYE + (2 if up else -3.5))))
+    return K
+
+
+def straight(name, t0, t1, up=True, x=None, k=4):
+    s = STAIR[name]; x0, y0, x1, y1 = s["rect"]; x = (x0 + x1) / 2 if x is None else x; lo, hi = (y0, y1) if s["down"] == "-y" else (y1, y0); K = []      # lo: foot of the flight
+    for j in range(k):
+        f = j / (k - 1); f = f if up else 1 - f; y = lo + (hi - lo) * f; z = s["z0"] + (s["z1"] - s["z0"]) * f; d = math.copysign(1, hi - lo) * (1 if up else -1)
+        K.append((t0 + (t1 - t0) * j / (k - 1), (x, y, z + EYE), (x, y + 14 * d, z + EYE + (3 if up else -4))))
+    return K
+
+
+def spiral(name, t0, t1, k=10, r=2.55):
+    """Down a spiral stair from the landing beside its top tread to the floor beyond its bottom one. Which way it turns and where it
+    starts are read off the treads in out/scene."""
+    s = STAIR[name]; (cx, cy) = s["c"]; n = s["n"]; tr = np.load(ROOT / "out" / "scene" / (name.lower().replace(" ", "_") + "_treads.npz")); v, f_ = tr["v"], tr["f"]
+    P = v[f_]; flat = np.ptp(P[:, :, 2], 1) < 1e-3; c = P[flat].mean(1); zs = np.round(c[:, 2], 2); lv = sorted(set(zs))[::-1]            # horizontal faces: tread tops and undersides
+    ang = [math.atan2(*np.sum([[math.sin(math.atan2(p[1] - cy, p[0] - cx)), math.cos(math.atan2(p[1] - cy, p[0] - cx))] for p in c[zs == z]], 0)) for z in (lv[0], lv[2])]      # the top two treads
+    step = math.copysign(2 * math.pi / s["per_turn"], (ang[0] - ang[1] + math.pi) % (2 * math.pi) - math.pi); top = ang[0] + step; K = []                                   # step: one tread, in the up direction
+    for j in range(k):
+        f = j / (k - 1); a = top - f * n * step; z = s["z1"] - (s["z1"] - s["z0"]) * f; dd = -math.copysign(1, step); tx, ty = -math.sin(a) * dd, math.cos(a) * dd
+        K.append((t0 + (t1 - t0) * f, (cx + r * math.cos(a), cy + r * math.sin(a), z + EYE), (cx + r * math.cos(a) + 8 * tx - 2.5 * math.cos(a), cy + r * math.sin(a) + 8 * ty - 2.5 * math.sin(a), z + EYE - 2.5)))
+    return K
+
+
+def keys(*parts):
+    """[(t, eye, look-at, exposure)] from parts: plain keys (t, eye, look, x) and stair key lists [(t, eye, look)] with an exposure."""
+    out = []
+    for p in parts:
+        if not isinstance(p[0], list): out.append(p)
+        else: L_, x = p; out += [(t, e, l, x) for t, e, l in L_]
+    out.sort(key=lambda q: q[0]); return [q for i, q in enumerate(out) if i == 0 or q[0] > out[i - 1][0] + 1e-6]
+
+
+S2, B_ = LV["second"], LV["basement"]; W, E = STAIR["Curved stair west"], STAIR["Curved stair east"]
 # shot: seconds, lens, [(t 0..1, eye, look-at, exposure)], feet
 S = {
-    "01_approach": (11, 24, [(0, (-75, -200, 52), (56, 10, 24), 0), (.5, (-20, -135, 24), (54, 5, 20), 0), (1, (24, -88, 8), (56, 0, 16), 0)]),
-    "02_porch": (8, 20, [(0, (34, -52, 5), (56, 0, 13), .1), (.6, (51, -29, 5), (58, 0, 11), .35), (1, (56, -12, 5.8), (60, 4, 10), .9)]),
-    "03_entry_hall": (19, 19, [(0, (56, 98, 4.6), (56, 30, 13), .5), (.3, (56, 58, 4.9), (56, 30, 8), .6), (.47, (56, 41, 5.6), (56, 10, 7), 1.0), (.6, (56, 32, 5.6), (56, 0, 9), 1.2), (.78, (57.5, 24.5, 5.6), (53, 0, 12), 1.2), (1, (61, 22.6, 5.6), (80, 12, 7), 1.2)]),
-    "04_kitchen": (17, 19, [(0, (61, 22.6, 5.6), (80, 12, 7), 1.2), (.3, (74, 20.8, 5.6), (100, 11, 4.8), 1.35), (.55, (90, 22.0, 5.6), (107, 10, 4), 1.5), (.75, (95.2, 20, 5.6), (110, 11, 4.2), 1.5), (1, (95.6, 12.5, 5.6), (110, 14.5, 4), 1.5)]),
-    "05_pantry": (7, 18, [(0, (98.5, 23.2, 5.6), (108, 23.5, 5), 1.5), (.45, (104.9, 22.9, 5.6), (105.4, 32, 5), 1.5), (1, (105.7, 28.2, 5.6), (106.6, 36, 4.6), 1.5)]),
-    "06_stairs_balcony": (19, 18, [(0, (47.5, 3.6, 5.6), (40, 9, 6.5), 1.2), (.14, (41.2, 3.6, 5.6), (40.7, 14, 8.6), 1.2), (.34, (40.7, 17.6, 12.7), (41.2, 30, 17.5), 1.2), (.52, (40.8, 31.6, 19.5), (47, 33, 19), 1.2), (.64, (46, 30.4, 19.6), (62, 14, 13.5), 1.2), (.82, (58, 29.6, 19.6), (56, 2, 11), 1.2), (1, (69, 29.8, 19.6), (50, 6, 9), 1.2)]),
-    "07_bedroom": (11, 18, [(0, (85, 33.1, 19.5), (96, 33, 19), 1.4), (.3, (95.6, 33.4, 19.5), (99, 30.5, 19), 1.45), (.45, (98.0, 32.0, 19.5), (97, 24, 18.8), 1.45), (.6, (96.9, 27.5, 19.5), (98.5, 12, 18), 1.5), (.75, (97.2, 21.5, 19.5), (106, 10, 16.8), 1.5), (1, (97.8, 18.2, 19.5), (108, 4, 17.5), 1.5)]),
-    "08_theater": (10, 18, [(0, (50, 7.5, -8.4), (41, 3, -8.7), 1.6), (.35, (41.5, 3.1, -8.4), (30, 3.2, -8.6), 1.9), (.6, (33.8, 3.0, -8.4), (14, 8, -8.8), 2.9), (1, (30.2, 2.9, -7.6), (1, 12.5, -6.8), 3.1)]),
-    "09_interlock": (18, 35, None),
+    "01_approach": (12, 24, [(0, (X0, D + 185, 34), (X0, D - 6, 16), .2), (.55, (X0 + 6, D + 105, 11), (X0, D, 12), .25), (1, (X0, D + 40, 4.4), (X0, D, 8), .3)]),
+    "02_front_door": (10, 20, [(0, (X0, D + 40, 4.4), (X0, D, 8), .3), (.4, (X0, D + 13, 4.4), (X0, D - 10, 7.5), .5), (.62, (X0, D + 4, 5.4), (X0, D - 20, 7), .8), (.82, (X0, D - 3, 5.6), (X0, D - 26, 8), 1.0), (1, (X0, D - 8.5, 5.6), (X0, 20, 9), 1.1)]),
+    "03_entry_stairs": (17, 18, keys((0, (X0, D - 8.5, 5.6), (X0, 20, 9), 1.1), (.12, (X0 - 1.5, D - 9.5, 5.6), (X0 - 10, D - 9, 8), 1.1), (curved(W["name"], .2, .9, k=7), 1.15), (1, (41.7, 24.5, S2 + EYE), (X0, 10, S2 - 1), 1.2))),
+    "04_gallery": (16, 17, [(0, (41.7, 24.5, S2 + EYE), (X0, 10, S2 - 1), 1.2), (.28, (45.5, 25, S2 + EYE), (62, 22, S2 + 3), 1.2), (.52, (X0, 25, S2 + EYE), (X0, 4, S2 - 4), 1.2), (.78, (66.5, 25, S2 + EYE), (70.3, 15, S2 + 4), 1.2), (1, (70.3, 17.5, S2 + EYE), (85, 16.55, S2 + 5), 1.25)]),
+    "05_suite": (13, 18, [(0, (70.3, 17.5, S2 + EYE), (85, 16.55, S2 + 5), 1.25), (.25, (78, 16.6, S2 + EYE), (93, 16.55, S2 + 5), 1.35), (.5, (91.3, 16.6, S2 + EYE), (100, 17, S2 + 4.5), 1.4), (.72, (98.5, 16.4, S2 + EYE), (103, 22, S2 + 2.5), 1.45), (1, (102.5, 7.5, S2 + EYE), (103, 22, S2 + 3), 1.5)]),
+    "06_attic": (15, 18, keys((0, (X0, 23.2, S2 + EYE), (X0, 40, S2 + 9), 1.2), (straight("Attic stair", .18, .78, k=4), 1.25), (.88, (X0, 48.0, LV["attic"] + EYE), (X0 - 6, 40, LV["attic"] + 4), 1.3), (1, (60.5, 45, LV["attic"] + EYE), (47, 22, LV["attic"] + 2), 1.35))),
+    "07_down": (12, 18, keys((0, (70.5, 26.5, S2 + EYE), (70.5, 34, S2 + 3), 1.2), (curved(E["name"], .1, .78, up=False, k=6), 1.15), (1, (X0 - 2, 37, EYE), (40, 28, 6), 1.1))),
+    "08_cellar": (18, 17, keys((0, (X0 - 2, 37, EYE), (40, 28, 6), 1.1), (.15, (42.5, 27.3, EYE), (30, 27.25, 5.6), 1.15), (.23, (37, 27.25, EYE), (28, 27.5, 5.6), 1.2), (.32, (31.5, 27.3, EYE), (30, 34, 5), 1.3), (.4, (30.0, 31.5, EYE), (30.5, 40, 2), 1.4), (spiral("Cellar stair", .48, .88, k=9), 1.6), (1, (32.0, 35.5, B_ + EYE), (25, 27, B_ + 4.5), 1.9))),
+    "09_theater": (15, 17, [(0, (32.0, 35.5, B_ + EYE), (25, 27, B_ + 4.5), 1.9), (.22, (33.0, 31.75, B_ + EYE), (45, 31.75, B_ + 5), 1.9), (.4, (45.0, 29.5, B_ + EYE), (45, 10, B_ + 5), 1.8), (.62, (45.0, 3.0, B_ + EYE), (30, 3, B_ + 5), 2.0), (.82, (33.5, 3.0, B_ + EYE), (14, 8, B_ + 4.5), 2.6), (1, (30.2, 2.9, B_ + 6.4), (1, 12.5, B_ + 7), 3.0)]),
+    "10_great_hall": (16, 19, [(0, (X0, 44, EYE), (X0, 0, 9), 1.1), (.25, (52, 30, EYE), (47, 10, 7), 1.15), (.5, (46, 19, EYE), (52, 0, 8), 1.2), (.75, (47, 6.5, EYE), (60, -20, 7), 1.1), (1, (X0, 2.4, EYE), (X0, -120, 2), .8)]),
+    "11_interlock": (18, 35, None),
 }
 
 
@@ -39,16 +86,29 @@ def pose(name, k, n):
     return tuple(spline(T, [q[1] for q in K], t)), tuple(spline(T, [q[2] for q in K], t)), lens, float(np.interp(t, T, [q[3] for q in K]))
 
 
+def front_doors():
+    """(object, hinge x, hinge y, sign) for the two leaves; they open inward (-y)."""
+    import bpy
+    out = []
+    for nm, s in (("door_front_L", -1), ("door_front_R", 1)):
+        o = bpy.data.objects.get(nm)
+        if o is None: continue
+        V = np.array([v.co for v in o.data.vertices]) / F; x = V[:, 0].min() if s < 0 else V[:, 0].max(); out.append((o, x, (V[:, 1].min() + V[:, 1].max()) / 2, s))
+    return out
+
+
 def doors(t):
-    """Front doors swing inward as the camera arrives."""
-    a = ease(min(1, max(0, (t - .30) / .14))) * math.radians(88)
-    for n, hx, s in (("door_front_L", 53.0, -1), ("door_front_R", 59.0, 1)):
-        o = bpy.data.objects[n]; c = Vector((hx * F, 35.55 * F, 0)); o.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(s * a, 4, "Z") @ Matrix.Translation(-c)
+    """Front doors swing inward as the camera arrives (t: 0 shut .. 1 open)."""
+    from mathutils import Matrix, Vector
+    a = ease(min(1, max(0, t))) * math.radians(88)
+    for o, hx, hy, s in front_doors(): c = Vector((hx * F, hy * F, 0)); o.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(s * a, 4, "Z") @ Matrix.Translation(-c)
 
 
 class Interlock:
     """Wall panel going together, then the roof panel, from the same solids as the shop drawings."""
     def __init__(s):
+        import bpy
+        from mathutils import Matrix
         vl = bpy.context.view_layer.layer_collection.children
         for c in ("house", "site", "furniture", "lights"): vl[c].exclude = True
         vl["detail"].exclude = False; sc = bpy.context.scene; w = bpy.data.worlds.new("plain"); sc.world = w; w.use_nodes = True; b = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND"); b.inputs[0].default_value = (.80, .84, .90, 1); b.inputs[1].default_value = .42
@@ -64,6 +124,7 @@ class Interlock:
                         if part == "backing": o.data.materials.clear(); o.data.materials.append(bpy.data.materials["sandstone"])
                         u = c * w_ + (2.25 if r % 2 else 0); s.items.append((kind, o, base, r * crs, u, i)); i += 1
     def set(s, t):
+        from mathutils import Matrix
         kind = "wall" if t < .52 else "roof"; q = t / .52 if kind == "wall" else (t - .52) / .48
         for k, o, base, r, u, i in s.items:
             o.hide_render = k != kind; a = ease(min(1, max(0, (q * 1.28 + .07 - i * .05) / .11))); o.matrix_world = base @ Matrix.Translation((u * F, (r + (1 - a) * 9) * F, 0))
@@ -71,17 +132,22 @@ class Interlock:
         return (cx + R * math.sin(ang), cy - R * math.cos(ang), cz + (7 if kind == "wall" else 8)), (cx, cy, cz), 32, .2
 
 
+F = .3048
+
+
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("--shots", default=",".join(S)); a.add_argument("--scale", type=int, default=100); a.add_argument("--spp", type=int, default=64); a.add_argument("--step", type=int, default=1); a.add_argument("--out", default=str(ROOT / "out" / "frames")); a = a.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
+    import bpy
+    sys.path.insert(0, str(Path(__file__).resolve().parent)); from stills import aim, gpu, look
+    a = argparse.ArgumentParser(); a.add_argument("--shots", default=",".join(S)); a.add_argument("--scale", type=int, default=100); a.add_argument("--spp", type=int, default=64); a.add_argument("--step", type=int, default=1); a.add_argument("--out", default=str(ROOT / "out" / "frames")); a.add_argument("--range", type=float, nargs=2, default=(0, 1)); a = a.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     gpu(); sc = bpy.context.scene; look(sc); sc.cycles.samples = a.spp; sc.render.resolution_percentage = a.scale; sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.compression = 10; il = None
     for nm in a.shots.split(","):
         n = int(S[nm][0] * FPS); d = Path(a.out) / nm; d.mkdir(parents=True, exist_ok=True)
-        if nm == "09_interlock": il = Interlock()
-        for k in range(0, n, a.step):
+        if S[nm][2] is None: il = Interlock()
+        for k in range(int(a.range[0] * (n - 1)), int(a.range[1] * (n - 1)) + 1, a.step):
             fp = d / f"{k:04d}.png"
             if fp.exists(): continue
             if il: e, t, l, x = il.set(k / (n - 1))
-            else: e, t, l, x = pose(nm, k, n); doors(k / (n - 1)) if nm.startswith("03") else (doors(1) if nm == "04_kitchen" else doors(0))
+            else: e, t, l, x = pose(nm, k, n); doors((k / (n - 1) - .3) / .25 if nm == "02_front_door" else (0 if nm == "01_approach" else 1))
             aim(sc.camera, e, t, l); sc.view_settings.exposure = x - (.45 if x > 1.1 and not il else 0) * min(1, (x - .6) / .6); sc.cycles.seed = k; sc.render.filepath = str(fp) + ".tmp.png"; bpy.ops.render.render(write_still=True); Path(str(fp) + ".tmp.png").rename(fp)
         print("DONE", nm, n, flush=True)
 

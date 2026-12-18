@@ -388,10 +388,10 @@ class House:
             q = lambda *r: self._quad(list(r), mx, my); z = self.lv["second"]
             a(f"bed {s}", "second", *q(5.75, 17.6, 12.25, 24.6), z, z + 2.0, m="linen"); a(f"rug {s}", "second", *q(3, 12, 15, 22.5), z, z + .05, m="rug")
             a(f"tub {s}", "second", *q(28.5, 1.2, 34.0, 4.0), z, z + 1.8, m="fixture"); a(f"shower {s}", "second", *q(18.8, 0.8, 23.5, 5.3), z, z + .4, m="fixture")
-            a(f"vanity {s}", "second", *q(22.0, 12.3, 29.0, 14.25), z, z + 2.8, m="fixture"); a(f"wc {s}", "second", *q(32.85, 5.85, 35.25, 7.15), z, z + 1.4, m="fixture")
+            a(f"vanity {s}", "second", *q(19.0, 12.3, 25.2, 14.25), z, z + 2.8, m="fixture"); a(f"wc {s}", "second", *q(32.85, 5.85, 35.25, 7.15), z, z + 1.4, m="fixture")
         a("powder wc", "main", 15.6, 31.85, 18.0, 33.15, 0, 1.4, m="fixture"); a("powder vanity", "main", 12.5, 30.1, 13.8, 32.4, 0, 2.8, m="fixture")
         a("washer dryer", "main", 13.0, D - 3.2, 18.8, D - .75, 0, 3.2, m="steel"); a("library desk", "main", 24, 9, 30, 12, 2.3, 2.5, m="wood")
-        a("library shelves", "main", 34.1, 2, 35.3, 23, 0, 9, m="cabinet"); a("den sofa", "main", 4, 14, 12, 17, 0, 1.4, m="fabric")
+        a("library shelves", "main", 34.1, 2, 35.3, 9.5, 0, 9, m="cabinet"); a("library shelves N", "main", 34.1, 14.5, 35.3, 23, 0, 9, m="cabinet"); a("den sofa", "main", 4, 14, 12, 17, 0, 1.4, m="fabric")
         # attic
         A = self.lv["attic"]
         a("attic wc", "attic", 24.6, 1.0, 25.9, 3.4, A, A + 1.4, m="fixture"); a("attic vanity", "attic", 19.0, 11.8, 23.0, 14.25, A, A + 2.8, m="fixture")
@@ -406,7 +406,7 @@ class House:
             for j in range(5): a(f"recliner {k}{j}", "basement", x0, 6.4 + 3.5 * j, x0 + 3, 9.2 + 3.5 * j, B + h, B + h + 1.5, m="leather")
         a("lobby bar", "basement", 40, 12, 42.5, 24, B, B + 3.5, m="cabinet")
         # wine cellar: glass front to the lobby side, kept at 13 C; racks floor to ceiling round three walls
-        a("wine racks W", "basement", 21.0, 25.8, 22.3, D - .7, B, B + 9, m="wine"); a("wine racks N", "basement", 22.3, D - 2.0, 35.3, D - .7, B, B + 9, m="wine")
+        a("wine racks W", "basement", 21.0, 32.0, 22.3, D - .7, B, B + 9, m="wine"); a("wine racks N", "basement", 22.3, D - 2.0, 35.3, D - .7, B, B + 9, m="wine")
         a("wine racks E", "basement", 34.0, 34.0, 35.3, D - 2.0, B, B + 9, m="wine"); a("tasting table", "basement", 23.5, 27.5, 29.0, 30.5, B, B + 3.5, m="counter")
         return I
 

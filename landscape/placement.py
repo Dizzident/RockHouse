@@ -6,7 +6,7 @@ from scipy.spatial import cKDTree
 from world import *
 from glb import read, FT
 
-rng = np.random.default_rng(11); INFO = json.load(open(OUT / "_build/trees.json")); INFO.update(json.load(open(OUT / "_build/plants.json"))); OUTP = {}; HC = np.array([56., 18.])
+rng = np.random.default_rng(11); INFO = json.load(open(OUT / "_build/trees.json")); INFO.update(json.load(open(OUT / "_build/plants.json"))); OUTP = {}; HC = np.array([56., 25.])
 
 
 def surface():
@@ -47,7 +47,7 @@ SPECIMEN = [("sugarmaple_C", -66, 128, 1.0), ("sugarmaple_C", 176, 160, 1.05), (
             ("whitepine_C", 2, -284, 1.05), ("whitepine_C", 182, -300, 1.1), ("whitepine_B", -34, -168, 1.), ("whitepine_B", 168, -196, .95), ("paperbirch_A", 102, -262, .85), ("paperbirch_C", -8, -316, .85), ("whitepine_D", 116, -322, .7), ("redmaple_C", 196, -128, .95), ("whitespruce_C", -30, -112, .9)]
 
 
-def open_front(x, y): return (x > 28) & (x < 84) & (y > 60) & (y < 236)      # clear sight line from the turnaround to the front door
+def open_front(x, y): return (x > 28) & (x < 84) & (y > WALK[1]) & (y < 250)      # clear sight line from the turnaround to the front door
 
 
 def trees():
@@ -87,7 +87,7 @@ def far(tk):
 
 # ------------------------------------------------------------ designed planting near the house
 #      x, y, rx, ry, plants (juniper, blueberry, sweetfern, sedge), boulders
-BEDS = [(-27, -34, 17, 10, 3), (139, -38, 18, 10, 3), (149, 8, 6, 30, 1), (-31, 24, 9, 24, 3), (56, 195.4, 17, 17, 4), (33, 148, 9, 12, 2), (80, 150, 10, 12, 2), (20, -47, 16, 6, 2), (96, -46, 18, 7, 2), (112, 78, 13, 8, 2), (-30, 84, 12, 12, 2), (100, 232, 14, 8, 2)]
+BEDS = [(-27, -34, 17, 10, 3), (139, -38, 18, 10, 3), (149, 8, 6, 30, 1), (-31, 24, 9, 24, 3), (56, 209.4, 17, 17, 4), (33, 162, 9, 12, 2), (80, 164, 10, 12, 2), (20, -47, 16, 6, 2), (96, -46, 18, 7, 2), (112, 92, 13, 8, 2), (-30, 98, 12, 12, 2), (100, 246, 14, 8, 2)]
 
 
 def clear(x, y): return (rect_dist(APRON, x, y) > 1.) & (rect_dist(WALK, x, y) > 1.) & (drive_edge(x, y) > 1.1) & (path_edge(x, y) > .4)
@@ -99,25 +99,25 @@ def beds():
         ins = lambda x, y: ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1; box = (cx - rx, cy - ry, cx + rx, cy + ry); B = scatter(nb * 2, box, lambda x, y: ins(x, y) & (rect_dist(APRON, x, y) > 4) & (rect_dist(WALK, x, y) > 4) & (drive_edge(x, y) > 4) & (path_edge(x, y) > 3.5), 2.6, G, 60)
         for q in B: k = rng.choice(["boulder_A", "boulder_B", "boulder_C", "boulder_D", "boulder_E"], p=[.28, .2, .2, .16, .16]); put(str(k), q, rng.uniform(.65, 1.25), sink=.45)
         for key, r, f, n, s in (("juniper_A", 2.1, 1., 7, (.75, 1.1)), ("juniper_B", 1.4, 1., 8, (.8, 1.2)), ("blueberry_A", .85, 1., 30, (.8, 1.3)), ("blueberry_B", .55, 1., 30, (.8, 1.3)), ("sweetfern_A", .9, 1., 8, (.7, 1.05))): k = rx * ry / 170; Q = scatter(max(2, int(n * k)), box, lambda x, y: ins(x, y) & clear(x, y) & (rect_dist(APRON, x, y) > r), r * .85, G, 30); put(key, Q, rng.uniform(*s, len(Q))) if len(Q) else None
-    put("serviceberry_A", [(56.5, 201), (-36, 104), (84, 143)], [1.05, .95, .9]); put("serviceberry_B", [(49, 190), (-24, -44), (146, -44), (30, 140), (116, 82), (150, 40), (-34, 4)], [.9, 1., 1.05, .9, .9, 1., 1.])      # only the low form within 60 ft of the walls; return G
+    put("serviceberry_A", [(56.5, 215), (-36, 118), (84, 157)], [1.05, .95, .9]); put("serviceberry_B", [(49, 204), (-24, -44), (146, -44), (30, 154), (116, 96), (150, 40), (-34, 4)], [.9, 1., 1.05, .9, .9, 1., 1.])      # only the low form within 60 ft of the walls; return G
 
 
 def understorey(G, tk):
     big = (-420, -420, 520, 520); Fg = Grid(3.); near = lambda x, y, s: np.exp(-np.maximum(np.minimum.reduce([drive_edge(x, y), path_edge(x, y), rect_dist(WALLS, x, y) - 70]), 0) / s)
-    fern = lambda x, y: (rect_dist((-14, 62, 126, 73), x, y) <= 0) & clear(x, y) & (np.abs(x - 56) > 8.5) & (np.abs(x - 4.5) > 7)                 # fern beds along the shady north side
-    N = scatter(620, (-14, 62, 126, 73), fern, .85, G, 12); w = rng.random(len(N)) < .7; put("woodfern_A", N[w], rng.uniform(.85, 1.25, w.sum())); put("woodfern_B", N[~w], rng.uniform(.8, 1.2, (~w).sum()))
+    fern = lambda x, y: (rect_dist((-14, 76, 126, 87), x, y) <= 0) & clear(x, y) & (np.abs(x - 56) > 8.5) & (np.abs(x - 4.5) > 7)                 # fern beds along the shady north side
+    N = scatter(620, (-14, 76, 126, 87), fern, .85, G, 12); w = rng.random(len(N)) < .7; put("woodfern_A", N[w], rng.uniform(.85, 1.25, w.sum())); put("woodfern_B", N[~w], rng.uniform(.8, 1.2, (~w).sum()))
     shade = lambda x, y: smooth(.35, .8, canopy(x, y)) * clear(x, y); wet = lambda x, y: smooth(-.15, .25, fbm(x / 46, y / 46, 321, 3))
     for k, r, n, s, d in (("woodfern_A", 1.1, 2000, (.7, 1.3), lambda x, y: near(x, y, 38) * wet(x, y)), ("woodfern_B", .8, 1300, (.7, 1.2), lambda x, y: near(x, y, 30) * wet(x, y)), ("bracken_A", 1.7, 1100, (.7, 1.25), lambda x, y: near(x, y, 45) * (1 - wet(x, y))), ("bracken_B", 1.3, 800, (.7, 1.2), lambda x, y: near(x, y, 45) * (1 - wet(x, y)))): Q = scatter(n, big, lambda x, y: shade(x, y) * d(x, y), r * .8, Fg, 40); put(k, Q, rng.uniform(*s, len(Q)))
     rockish = lambda x, y: (lambda q: smooth(.05, .3, q) * (1 - .8 * smooth(.6, .95, q)))(height(x, y, True)[1]) * clear(x, y) * (height(x, y) > WATER + 1) * near(x, y, 110)
     for k, r, n, s in (("juniper_A", 2.6, 170, (.7, 1.25)), ("juniper_B", 1.8, 200, (.7, 1.2)), ("blueberry_A", 1., 900, (.8, 1.5)), ("blueberry_B", .7, 800, (.8, 1.5)), ("sweetfern_A", 1.2, 420, (.7, 1.2))): Q = scatter(n, big, rockish, r * .9, Fg, 60); put(k, Q, rng.uniform(*s, len(Q)))
     shore = lambda x, y: np.exp(-((height(x, y) - WATER - 2.2) / 1.5) ** 2) * (y < -250) * (path_edge(x, y) > 4) * (np.hypot(*(np.stack([x, y]) - LOOK[:, None])) > 16) * (1 - .55 * corridor(x, y)); Q = scatter(150, (-420, -620, 560, -260), shore, 2.6, Fg, 60); w = rng.random(len(Q)) < .5; put("dogwood_A", Q[w], rng.uniform(.8, 1.25, w.sum())); put("dogwood_B", Q[~w], rng.uniform(.8, 1.3, (~w).sum()))
     edge = lambda x, y: np.clip(1 - np.abs(canopy(x, y) - .45) / .35, 0, 1) * (drive_edge(x, y) > 4) * (path_edge(x, y) > 4) * (rect_dist(WALLS, x, y) > 40) * clear(x, y) * ~open_front(x, y); Q = scatter(90, big, edge, 5, Fg, 120); w = rng.random(len(Q)) < .45; w &= rect_dist(WALLS, *Q.T) > 62; put("serviceberry_A", Q[w], rng.uniform(.75, 1.15, w.sum())); put("serviceberry_B", Q[~w], rng.uniform(.8, 1.2, (~w).sum()))
-    mead = lambda x, y: np.clip(1 - cover(x, y).sum(-1) * 1.25, 0, 1) * clear(x, y) * (height(x, y) > WATER + .4) * np.maximum(np.exp(-np.maximum(np.minimum(path_edge(x, y), rect_dist(APRON, x, y)), 0) / 75), .10) * (np.hypot(x - 56, y - 195.4) > 18); Mg = Grid(2.5); Mg.g = {}; box = (-110, -390, 225, 290)
+    mead = lambda x, y: np.clip(1 - cover(x, y).sum(-1) * 1.25, 0, 1) * clear(x, y) * (height(x, y) > WATER + .4) * np.maximum(np.exp(-np.maximum(np.minimum(path_edge(x, y), rect_dist(APRON, x, y)), 0) / 75), .10) * (np.hypot(x - RING_C[0], y - RING_C[1]) > 18); Mg = Grid(2.5); Mg.g = {}; box = (-110, -390, 225, 290)
     for lst, rr in (("juniper_A", 2.6), ("juniper_B", 1.7), ("blueberry_A", .9), ("boulder_A", 3.2), ("boulder_B", 2.8), ("boulder_C", 2.2)): [Mg.add((q[0], q[1]), rr * q[4]) for q in OUTP.get(lst, [])]
     tall = lambda x, y: smooth(6, 20, rect_dist(APRON, x, y)) * smooth(1, 7, path_edge(x, y)); dr = lambda x, y, s, t=.12: smooth(t, t + .18, fbm(x / 26, y / 26, s, 2)) * tall(x, y)
     for k, r, n, s, d in (("aster_A", .8, 420, (.75, 1.15), lambda x, y: dr(x, y, 331)), ("goldenrod_A", .9, 480, (.75, 1.15), lambda x, y: dr(x, y, 341)), ("daisy_A", .7, 380, (.8, 1.2), lambda x, y: dr(x, y, 351)), ("susan_A", .7, 320, (.8, 1.2), lambda x, y: dr(x, y, 361, .16)), ("grass_C", .95, 1900, (.75, 1.2), tall), ("grass_A", .95, 3400, (.7, 1.2), tall), ("grass_B", .68, 7200, (.7, 1.3), lambda x, y: 1 - .55 * tall(x, y))): Q = scatter(n, box, lambda x, y: mead(x, y) * d(x, y), r * .78, Mg, 26 if n < 1000 else 14); put(k, Q, rng.uniform(*s, len(Q)), sink=.03)
     Q = scatter(700, big, lambda x, y: np.clip(1 - np.abs(drive_edge(x, y) - 3.2) / 2.4, 0, 1) * clear(x, y), .7, Fg, 60); put("grass_B", Q, rng.uniform(.7, 1.2, len(Q)), sink=.03)        # drive verges
-    Q = scatter(230, (28, 167, 84, 224), lambda x, y: (np.abs(np.hypot(x - RING_C[0], y - RING_C[1]) - 19.5) < 5.3) * clear(x, y), .62, Mg, 60); put("grass_B", Q, rng.uniform(.8, 1.35, len(Q)), sink=.03)       # forecourt island
+    Q = scatter(230, (28, 181, 84, 238), lambda x, y: (np.abs(np.hypot(x - RING_C[0], y - RING_C[1]) - 19.5) < 5.3) * clear(x, y), .62, Mg, 60); put("grass_B", Q, rng.uniform(.8, 1.35, len(Q)), sink=.03)       # forecourt island
     # rocks and dead wood
     bo = lambda x, y: (.05 + .9 * smooth(.1, .4, height(x, y, True)[1])) * (drive_edge(x, y) > 3.5) * (path_edge(x, y) > 3.2) * (rect_dist(APRON, x, y) > 12) * (rect_dist(WALK, x, y) > 6) * (height(x, y) > WATER - 2.5) * near(x, y, 150) * (np.hypot(x - LOOK[0], y - LOOK[1]) > 14); Q = scatter(330, big, bo, 3.4, None, 60); Q = Q[tk.query(Q)[0] > 4.5]; w = rng.choice(8, len(Q), p=[.16, .14, .12, .12, .14, .12, .1, .1]); [put(f"boulder_{c}", Q[w == j], rng.uniform(.6, 1.7, (w == j).sum()) ** 1.3, sink=.5) for j, c in enumerate("ABCDEFGH")]
     sh = lambda x, y: np.exp(-((height(x, y) - WATER) / 1.3) ** 2) * (np.hypot(x - LOOK[0], y - LOOK[1]) > 15); Q = scatter(150, (-320, -560, 460, -300), sh, 3., None, 60); w = rng.choice(5, len(Q)); [put(f"boulder_{'ABCDF'[j]}", Q[w == j], rng.uniform(.7, 1.6, (w == j).sum()), sink=.6) for j in range(5)]
@@ -125,7 +125,7 @@ def understorey(G, tk):
 
 
 def check():
-    T = {k: np.array(v) for k, v in OUTP.items() if k.rsplit("_", 1)[0] in {"whitepine", "hemlock", "whitespruce", "sugarmaple", "redmaple", "paperbirch", "redoak"}}; A = np.concatenate(list(T.values())); x, y = A.T[:2]; r = np.hypot(x - 56, y - 18); d, _ = cKDTree(A[:, :2]).query(A[:, :2], k=2)
+    T = {k: np.array(v) for k, v in OUTP.items() if k.rsplit("_", 1)[0] in {"whitepine", "hemlock", "whitespruce", "sugarmaple", "redmaple", "paperbirch", "redoak"}}; A = np.concatenate(list(T.values())); x, y = A.T[:2]; r = np.hypot(x - HC[0], y - HC[1]); d, _ = cKDTree(A[:, :2]).query(A[:, :2], k=2)
     S = np.concatenate([np.array(v) for k, v in OUTP.items() if k.startswith("sapling")]); print("trees", len(A), "within 700 ft", int((r < 700).sum()), "| min trunk to wall ft", rect_dist(WALLS, x, y).min().round(1), "| saplings", len(S), "min to wall", rect_dist(WALLS, *S.T[:2]).min().round(1), "| min trunk to drive edge", drive_edge(x, y).min().round(1), "| to path edge", path_edge(x, y).min().round(1), "| min trunk spacing", d[:, 1].min().round(1), "| in water", int((A[:, 2] < WATER).sum()))
     F = {k: len(v) for k, v in OUTP.items() if k.startswith("far_")}; print("far", sum(F.values())); print({k: len(v) for k, v in sorted(OUTP.items()) if not k.startswith("far_")}); bad = [k for k, v in OUTP.items() if not np.isfinite(np.array(v)).all()]; print("non-finite:", bad)
 

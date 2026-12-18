@@ -65,7 +65,7 @@ def build_objects():
     for o in list(C["furniture"].objects) + [o for o in C["lights"].objects if o.type in ("MESH", "CURVE")]:
         me, m = proc(o)
         if not len(me.polygons): continue
-        co = np.array([v.co for v in me.vertices]) / F; x, z = co[:, 0].mean(), co[:, 2].min(); lv = "B" if z < -1.95 else ("2" if z > 11.96 and not (38 < x < 74 and co[:, 1].mean() < 26) else "1"); rooms.setdefault(f"F_{lv}_{'W' if x < 37 else 'H' if x < 75 else 'E'}", []).append((me, m))
+        co = np.array([v.co for v in me.vertices]) / F; x, z = co[:, 0].mean(), co[:, 2].min(); lv = "B" if z < -1.95 else "3" if z > 25.96 else "2" if z > 11.96 else "1"; rooms.setdefault(f"F_{lv}_{'W' if x < 37 else 'H' if x < 75 else 'E'}", []).append((me, m))
     for k, ms in sorted(rooms.items()): house.append(ev["join"](k, [a for a, _ in ms])); orig[k] = [q for _, b in ms for q in b]
     for o in house: assert len(o.data.polygons) == len(orig[o.name]), o.name
     return house, orig

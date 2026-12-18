@@ -110,7 +110,7 @@ void ARHEnvironment::Tick(float Dt)
 	FVector Eye = Ft(56, 60, 4);
 	if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0)) if (PC->PlayerCameraManager) Eye = PC->PlayerCameraManager->GetCameraLocation();
 	const FVector M(Eye.X / FT, -Eye.Y / FT, Eye.Z / FT);
-	const ARHBuilder* Site = ARHBuilder::Get(this); const bool bIn = (!Site || Site->IsWhole()) && M.X > -1 && M.X < 113 && M.Y > -.5f && M.Y < 36.5f && M.Z < 40;
+	const ARHBuilder* Site = ARHBuilder::Get(this); const bool bIn = (!Site || Site->IsWhole()) && M.X > -1 && M.X < 113 && M.Y > -.5f && M.Y < 50.5f && M.Z < 70;
 	Indoors = FMath::FInterpTo(Indoors, bIn ? 1.f : 0.f, Dt, 2.f); Cinema = FMath::FInterpTo(Cinema, bIn && M.X < 36 && M.Y < 24.8f && M.Z < -2 ? 1.f : 0.f, Dt, 1.2f);
 
 	// lightning

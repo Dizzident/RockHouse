@@ -79,14 +79,30 @@ def bath(x, y, z, out, width, depth):
     for u in (-.42, .42): w.disc("bath_valve", "chrome", u, 2.42, [(.12, 0), (.12, .025), (.06, .035), (.06, .16), (.045, .18)]); w.tube([(u, .13, 2.42), (u, .13, 2.60)], .02, "chrome")
 
 
-def shower(x0, y0, x1, y1, z, side, out="N"):
-    """Corner shower: tray, stone-lined walls, frameless glass, rain head and hand spray. side: which end ('E' or 'W') has the solid wall; the back wall is y0."""
-    bx = G["bx"]; e = side == "E"; wall, free = (x1, x0) if e else (x0, x1); s = -1 if e else 1; bx("shower_tray", "white_ceramic", x0, y0, z + .02, x1, y1, z + .20, .03); bx("shower_back", "flags", x0, y0, z + .20, x1, y0 + .045, z + 8, 0); bx("shower_side", "flags", *sorted((wall, wall + s * .045))[:1], y0 + .045, z + .20, sorted((wall, wall + s * .045))[1], y1, z + 8, 0)
-    g0, g1 = sorted((free, free - s * .035)); bx("shower_glass", "glass", g0, y0 + .05, z + .21, g1, y1 - .02, z + 6.8, 0); u0, u1 = sorted((free, free + -s * 1.15)); bx("shower_glass", "glass", u0, y1 - .04, z + .21, u1, y1 - .005, z + 6.8, 0)
-    for h in (z + .20, z + 6.8): bx("shower_rail", "chrome", g0 - .01, y0 + .04, h, g1 + .01, y1, h + .035, 0)
-    w = Wall((x0 + x1) / 2, y0 + .045, z, "N"); w.box("shower_drain", "chrome", -.55, .16, .20, .55, .30, .212, 0); w.disc("rain_plate", "chrome", 0, 7.0, [(.11, 0), (.11, .02), (.05, .03)]); w.tube([(0, .02, 7.0), (0, 1.15, 7.0), (0, 1.25, 6.95), (0, 1.27, 6.84)], .035, "chrome"); w.post("rain_head", "chrome", 0, 1.27, [(.42, 6.79), (.43, 6.80), (.43, 6.825), (.10, 6.86)], 48)
-    w.disc("shower_valve", "chrome", 0, 3.9, [(.22, 0), (.22, .02), (.10, .03), (.10, .14), (.08, .16)]); w.tube([(0, .12, 3.9), (.14, .13, 3.98)], .02, "chrome"); w.tube([(.75, .16, 3.4), (.75, .16, 5.9)], .022, "chrome"); w.tube([(.75, .16, 5.45), (.75, .34, 5.62)], .03, "chrome"); w.disc("hand_spray", "chrome", .75, 5.64, [(.05, .28), (.16, .33), (.16, .37), (.12, .38)]); [w.tube([(.75, 0, h), (.75, .16, h)], .022, "chrome") for h in (3.45, 5.85)]
-    w.tube([(.75, .30, 5.55), (.80, .36, 4.9), (.72, .34, 3.6), (.60, .20, 3.1), (.50, .06, 3.25)], .018, "chrome")
+def shower(x0, y0, x1, y1, z, back, side, top=8.0, holes=()):
+    """Corner shower: tray, stone-lined walls, frameless glass, rain head and hand spray. back, side: compass walls it stands against
+    (side at right angles to back); holes: (u0, u1, z0, z1) windows in the back wall, in its wall coordinates, the lining stops round them."""
+    o = {"S": ((x0 + x1) / 2, y0), "N": ((x0 + x1) / 2, y1), "W": (x0, (y0 + y1) / 2), "E": (x1, (y0 + y1) / 2)}[back]; out = {"N": "S", "S": "N", "E": "W", "W": "E"}[back]; w = Wall(*o, z, out)
+    W, Dp = ((x1 - x0), (y1 - y0)) if back in "NS" else ((y1 - y0), (x1 - x0)); a = W / 2
+    p = {"W": (x0, o[1]), "E": (x1, o[1]), "S": (o[0], y0), "N": (o[0], y1)}[side]; s = 1 if (p[0] - o[0]) * w.u[0] + (p[1] - o[1]) * w.u[1] > 0 else -1
+    w.box("shower_tray", "white_ceramic", -a, 0, .02, a, Dp, .20, .03)
+    pieces = [(-a, a, .20, top)]
+    for h0, h1, hz0, hz1 in holes:                                       # cut the back lining round a window
+        nxt = []
+        for u0, u1, z0, z1 in pieces:
+            if h1 <= u0 or h0 >= u1 or hz1 <= z0 or hz0 >= z1: nxt.append((u0, u1, z0, z1)); continue
+            nxt += [q for q in ((u0, u1, z0, max(z0, hz0)), (u0, u1, min(z1, hz1), z1), (u0, max(u0, h0), max(z0, hz0), min(z1, hz1)), (min(u1, h1), u1, max(z0, hz0), min(z1, hz1))) if q[1] - q[0] > .05 and q[3] - q[2] > .05]
+        pieces = nxt
+    for u0, u1, z0, z1 in pieces: w.box("shower_back", "flags", u0, 0, z0, u1, .045, z1, 0)
+    u0, u1 = sorted((s * a, s * (a - .045))); w.box("shower_side", "flags", u0, .045, .20, u1, Dp, top, 0)
+    g0, g1 = sorted((-s * a, -s * (a - .035))); w.box("shower_glass", "glass", g0, .05, .21, g1, Dp - .02, 6.8, 0); r0, r1 = sorted((-s * a, -s * (a - 1.15))); w.box("shower_glass", "glass", r0, Dp - .04, .21, r1, Dp - .005, 6.8, 0)
+    for h in (.20, 6.8): w.box("shower_rail", "chrome", g0 - .01, .04, h, g1 + .01, Dp, h + .035, 0)
+    w = Wall(o[0] + w.v[0] * .045, o[1] + w.v[1] * .045, z, out); w.box("shower_drain", "chrome", -.55, .16, .20, .55, .30, .212, 0)
+    hr = min(7.0, top - .3); w.disc("rain_plate", "chrome", 0, hr, [(.11, 0), (.11, .02), (.05, .03)]); w.tube([(0, .02, hr), (0, 1.15, hr), (0, 1.25, hr - .05), (0, 1.27, hr - .16)], .035, "chrome"); w.post("rain_head", "chrome", 0, 1.27, [(.42, hr - .21), (.43, hr - .2), (.43, hr - .175), (.10, hr - .14)], 48)
+    if not any(h0 < .3 and h1 > -.3 and hz0 < 4.1 and hz1 > 3.7 for h0, h1, hz0, hz1 in holes): w.disc("shower_valve", "chrome", 0, 3.9, [(.22, 0), (.22, .02), (.10, .03), (.10, .14), (.08, .16)]); w.tube([(0, .12, 3.9), (.14, .13, 3.98)], .02, "chrome")
+    k = s * (a - .6)                                                     # hand spray on its rail, near the solid side
+    w.tube([(k, .16, 3.4), (k, .16, 5.9)], .022, "chrome"); w.tube([(k, .16, 5.45), (k, .34, 5.62)], .03, "chrome"); w.disc("hand_spray", "chrome", k, 5.64, [(.05, .28), (.16, .33), (.16, .37), (.12, .38)]); [w.tube([(k, 0, h), (k, .16, h)], .022, "chrome") for h in (3.45, 5.85)]
+    w.tube([(k, .30, 5.55), (k + .05, .36, 4.9), (k - .03, .34, 3.6), (k - .15, .20, 3.1), (k - .25, .06, 3.25)], .018, "chrome")
 
 
 def washer(x, y, z, out, dryer=False):
@@ -105,13 +121,51 @@ def roll_holder(x, y, z, out):
     w.loft("roll", "linen", [[(u, .27 + .17 * math.cos(a), 2.3 + .17 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 28, endpoint=False)] for u in (.06, .40)])
 
 
-def install(helpers, L):
-    """Everything in its place. The east wing mirrors the west."""
-    G.update(helpers); swap = {"E": "W", "W": "E", "N": "N", "S": "S"}
-    toilet(22.8, 25.1, 0, "N"); vanity(25.55, 25.1, 0, "N", 2.7, 1.75); roll_holder(21.5, 26.8, 0, "E"); towel_rail(27.0, 28.6, 0, "W", 1.5, "linen_green")
-    washer(29.1, 25.1, 0, "N"); washer(31.5, 25.1, 0, "N", True); w = Wall(30.3, 25.1, 0, "N"); w.box("laundry_top", "oak", -2.4, 0, 3.2, 2.4, 2.5, 3.32, .015); [w.box("laundry_shelf", "oak", -2.4, 0, h, 2.4, 1.0, h + .09, .01) for h in (5.4, 6.9)]; [w.box("basket", m, u, .12, 5.49, u + .95, .95, 6.2, .06, 3) for u, m in ((-2.2, "linen"), (-1.05, "fabric"), (.75, "linen"))]
-    for m in (0, 1):
-        X = (lambda x: L - x) if m else (lambda x: x); D = (lambda d: swap[d]) if m else (lambda d: d); t = "fabric_blue" if m else "linen_green"
-        bath(X(.7), 27.85, 14, D("E"), 5.3, 2.6); toilet(X(.7), 32.5, 14, D("E")); roll_holder(X(.7), 31.55, 14, D("E")) if m else roll_holder(X(.7), 31.9 + 1.55, 14, "E"); vanity(X(5.9), 25.1, 14, "N", 4.0, 1.8, 2); towel_rail(X(8.0), 29.4, 14, D("W"), 2.4, t)
-        a, b = sorted((X(22.7), X(26.05))); shower(a, 25.1, b, 27.85, 14, "W" if m else "E"); toilet(X(26.1), 29.1, 14, D("W")); vanity(X(19.95), 30.4, 14, "S", 3.3, 1.8, 1); towel_rail(X(18.25), 27.2, 14, D("E"), 1.8, t)
-        a, b = sorted((X(3.6), X(5.4))); G["bx"]("bath_mat", "rug_grey", a, 27.4, 14, b, 30.2, 14.05, .02)
+def install():
+    """Every wc, basin, tub, shower and washer in the model, each turned to the wall it stands against. Shelving and vanities stop short of doorways."""
+    M, LV, room_at, mid, backs, clip, spot, plank, bx = (G[k] for k in ("M", "LV", "room_at", "mid", "backs", "clip", "spot", "plank", "bx")); OPP = {"N": "S", "S": "N", "E": "W", "W": "E"}
+    def origin(i, q, side, a=None):
+        """Point on the wall face behind item i (snapped onto the wall when the model leaves a small gap)."""
+        x, y = mid(i); e = {"N": i["y1"], "S": i["y0"], "W": i["x0"], "E": i["x1"]}[side]; f = {"N": q[3], "S": q[1], "W": q[0], "E": q[2]}[side]; e = f if abs(f - e) < .8 else e
+        if a is not None: x, y = (a, y) if side in "NS" else (x, a)
+        return (x, e) if side in "NS" else (e, y)
+    def toward(o, out, q, k):
+        """Point k along the wall from o, on the side nearer the room centre."""
+        u = DIR[out][0]; c = ((q[0] + q[2]) / 2 - o[0]) * u[0] + ((q[1] + q[3]) / 2 - o[1]) * u[1]; s = 1 if c >= 0 else -1; return (o[0] + u[0] * k * s, o[1] + u[1] * k * s)
+    baths = {}
+    for i in M["items"]:
+        n = i["name"].split(); lv = i["level"]; z = LV[lv]; r, q = room_at(*mid(i), lv)
+        kind = next((k for k in ("wc", "vanity", "tub", "shower", "washer") if k in n), None)
+        if kind is None or q is None: continue
+        baths.setdefault((r["id"], lv), (r, q, []))[2].append(i)
+        if kind == "wc":
+            side = backs(i, q, False); out = OPP[side]; o = origin(i, q, side); toilet(*o, z, out); roll_holder(*toward(o, out, q, 1.55), z, out)
+        elif kind == "vanity":
+            side = backs(i, q, True); out = OPP[side]; ax = 0 if side in "NS" else 1; segs = clip(lv, (i["x0"], i["y0"], i["x1"], i["y1"]), ax, 2.0)
+            if not segs: continue
+            a0, a1 = max(segs, key=lambda s: s[1] - s[0]); wd = a1 - a0; dp = min(2.0, (i["y1"] - i["y0"]) if ax == 0 else (i["x1"] - i["x0"])); vanity(*origin(i, q, side, (a0 + a1) / 2), z, out, wd, dp, 2 if wd >= 5 else 1)
+        elif kind == "tub":
+            side = backs(i, q, True); out = OPP[side]; o = origin(i, q, side); W, Dp = (i["x1"] - i["x0"], i["y1"] - i["y0"]) if side in "NS" else (i["y1"] - i["y0"], i["x1"] - i["x0"]); bath(*o, z, out, W, Dp)
+            w = Wall(*o, z, out); w.box("bath_mat", "rug_grey", -1.4, Dp + .3, 0, 1.4, Dp + 2.1, .05, .02)
+        elif kind == "shower":
+            d = {"S": i["y0"] - q[1], "N": q[3] - i["y1"], "W": i["x0"] - q[0], "E": q[2] - i["x1"]}; back = min(("S", "N"), key=d.get); side = min(("W", "E"), key=d.get)
+            x0, y0, x1, y1 = i["x0"], i["y0"], i["x1"], i["y1"]
+            if d[back] < .8: y0, y1 = (q[1], y1) if back == "S" else (y0, q[3])
+            if d[side] < .8: x0, x1 = (q[0], x1) if side == "W" else (x0, q[2])
+            yw = y0 if back == "S" else y1; top = 8.0 if lv != "attic" else min(8.0, plank(yw) - z - .2); holes = []
+            ext = (back == "S" and q[1] < 1) or (back == "N" and q[3] > G["M"]["p"]["plan"]["depth"] - 1)
+            cx = (x0 + x1) / 2; ud = DIR[OPP[back]][0][0]
+            for op in M["openings"] if ext else ():
+                if op["wall"] == back and op["level"] == lv: h0, h1 = sorted(((op["c"] - op["w"] / 2 - cx) * ud, (op["c"] + op["w"] / 2 - cx) * ud)); holes.append((h0 - .15, h1 + .15, op["z0"] - z - .15, op["z1"] - z + .15))
+            shower(x0, y0, x1, y1, z, back, side, top, holes)
+        elif kind == "washer":
+            side = backs(i, q, True); out = OPP[side]; o = origin(i, q, side); W = (i["x1"] - i["x0"]) if side in "NS" else (i["y1"] - i["y0"]); w = Wall(*o, z, out)
+            ww = Wall(*w.p(-1.25, 0, 0)[:2], z, out); washer(*ww.o[:2], z, out); wd = Wall(*w.p(1.25, 0, 0)[:2], z, out); washer(*wd.o[:2], z, out, True)
+            w.box("laundry_top", "oak", -W / 2, 0, 3.2, W / 2, 2.5, 3.32, .015); [w.box("laundry_shelf", "oak", -W / 2, 0, h, W / 2, 1.0, h + .09, .01) for h in (5.4, 6.9)]
+            [w.box("basket", m, u, .12, 5.49, u + .95, .95, 6.2, .06, 3) for u, m in ((-W / 2 + .2, "linen"), (-W / 2 + 1.35, "fabric"), (W / 2 - 1.15, "linen"))]
+    for (rid, lv), (r, q, I) in baths.items():                         # a towel rail on a free stretch of each bathroom wall
+        if not any(k in i["name"].split() for i in I for k in ("tub", "shower", "vanity")): continue
+        z = LV[lv]; cols = {"W1": "linen_green", "W2": "fabric_blue", "E1": "linen", "E2": "linen_green"}
+        for side in ("W", "E", "N", "S"):
+            s = spot(lv, q, side, 2.6, .5, 0, below=4.3)
+            if s: w = Wall(*{"N": ((s[0] + s[1]) / 2, q[3]), "S": ((s[0] + s[1]) / 2, q[1]), "W": (q[0], (s[0] + s[1]) / 2), "E": (q[2], (s[0] + s[1]) / 2)}[side], z, OPP[side]); towel_rail(*w.o[:2], z, OPP[side], 2.2, cols.get(rid[1:3], "linen")); break

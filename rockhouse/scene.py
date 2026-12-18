@@ -45,6 +45,8 @@ class Scene:
         for o in h.openings:
             if o.wall == "S": C.append(box(o.c - o.w / 2, -h.tw - 1, o.z0, o.c + o.w / 2, 1.5, o.z1))
             elif o.wall == "N": C.append(box(o.c - o.w / 2, h.D - 1.5, o.z0, o.c + o.w / 2, h.D + h.tw + 1, o.z1))
+            elif o.wall == "W": C.append(box(-h.tw - 1, o.c - o.w / 2, o.z0, 1.5, o.c + o.w / 2, o.z1))
+            elif o.wall == "E": C.append(box(h.L - 1.5, o.c - o.w / 2, o.z0, h.L + h.tw + 1, o.c + o.w / 2, o.z1))
             else:
                 x0 = h.p["plan"]["wing"] if o.wall == "CW" else h.hall_x[1]; x1 = x0 + 2
                 C.append(self.arch_cut(o, x0 - 1.2, x1 + 1.2) if o.kind == "arch" else box(x0 - 1.2, o.c - o.w / 2, o.z0, x1 + 1.2, o.c + o.w / 2, o.z1))
@@ -333,6 +335,14 @@ class Scene:
             G.append(pane)
             fall = math.tan(math.radians(10)); s = 1 if o.wall == "S" else -1; yy = (lambda v: v) if s > 0 else (lambda v: h.D - v)
             if o.kind == "window": S_.append(prism_x([(yy(-.01), z0 - .6), (yy(-.01), z0 + .02), (yy(-.4), z0 + .02), (yy(-3.8), z0 - 3.4 * fall), (yy(-3.8), z0 - .75), (yy(-3.5), z0 - .75)], a + .02, b - .02))
+        for o in h.openings:
+            if o.wall not in "WE": continue
+            x0, x1 = (.05, .4) if o.wall == "W" else (h.L - .4, h.L - .05); a, b, z0, z1 = o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1
+            fr = box(x0, a, z0, x1, b, z1) - box(x0 - 1, a + w, z0 + w, x1 + 1, b - w, z1 - w); m = (a + b) / 2; fr += box(x0, m - .1, z0, x1, m + .1, z1) + box(x0, a, z0 + 2.4, x1, b, z0 + 2.6)
+            F.append(fr); xm = (x0 + x1) / 2; G.append(box(xm - .02, a + .1, z0 + .05, xm + .02, b - .1, z1 - .1))
+            fall = math.tan(math.radians(10)); sg_ = 1 if o.wall == "W" else -1; xx = (lambda v: v) if sg_ > 0 else (lambda v: h.L - v)
+            sill = prism_x([(xx(-.01), z0 - .6), (xx(-.01), z0 + .02), (xx(-.4), z0 + .02), (xx(-3.8), z0 - 3.4 * fall), (xx(-3.8), z0 - .75), (xx(-3.5), z0 - .75)], a + .02, b - .02)
+            S_.append(_xf(sill, np.array([[0, 1, 0, 0], [1, 0, 0, 0], [0, 0, 1, 0]], float)))
         g = h.glass; Z0, Z1, yg = g["z0"], g["z1"], g["y"]; fr, gb, e = [], [], .04             # e: frame let into a rebate in the pier
         for a, b in h.glass_bays:
             fr += [box(a - e, yg - .16, Z0 - .28, a + .14, yg + .18, Z1 + e), box(b - .14, yg - .16, Z0 - .28, b + e, yg + .18, Z1 + e), box(a, yg - .16, Z0 - .28, b, yg + .18, Z0 + .07), box(a, yg - .16, Z1 - .18, b, yg + .18, Z1 + e)]

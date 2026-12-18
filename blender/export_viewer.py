@@ -13,6 +13,9 @@ TILE = {"granite": (1, 1), "granite_roof": (1, 1), "sandstone": (2.2, 1.2), "oak
 ROUGH = {"granite": .5, "granite_roof": .55, "granite_smooth": .35, "sandstone": .85, "oak_floor": .35, "oak": .42, "wood": .38, "oak_door": .42, "lumber": .7, "flags": .32, "flags_out": .6, "counter": .14, "ground": .95}
 FABRIC = {"fabric", "fabric_blue", "linen", "linen_green", "rug", "rug_grey", "carpet"}
 new = {}
+# name: [x, y, floor z, yaw] in feet, yaw anticlockwise from east; the same places as RHVisitor::Places()
+SPAWNS = {"Front door": [56, 64, -1.5, 270], "Entry": [56, 44, 0, 270], "Great hall": [56, 25, 0, 270], "Gallery": [56, 25, 14, 270], "Bedroom suite": [97, 8, 14, 65],
+          "Attic rec room": [62, 44, 28, 225], "Wine cellar": [27, 33, -14, 90], "Theater": [33, 3, -14, 180], "Kitchen": [94, 22, 0, 320], "South porch": [56, -22, -1.5, 90]}
 
 
 def srgb(c): return tuple(12.92 * x if x <= .0031308 else 1.055 * x ** (1 / 2.4) - .055 for x in c)
@@ -98,15 +101,17 @@ def export(path, objs):
 
 def main():
     C = bpy.data.collections; house, rooms = [], {}; from mathutils import Matrix, Vector
-    for nm, hx, s in (("door_front_L", 53.0, -1), ("door_front_R", 59.0, 1)):                # front doors stand open in the viewer
-        o = bpy.data.objects[nm]; c = Vector((hx * F, 35.55 * F, 0)); o.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(s * math.radians(88), 4, "Z") @ Matrix.Translation(-c)
+    for nm, s in (("door_front_L", -1), ("door_front_R", 1)):                               # front doors stand open in the viewer, swung in about their outer edges
+        o = bpy.data.objects.get(nm)
+        if o is None: continue
+        co = np.array([v.co for v in o.data.vertices]); c = Vector((co[:, 0].min() if s < 0 else co[:, 0].max(), (co[:, 1].min() + co[:, 1].max()) / 2, 0)); o.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(s * math.radians(88), 4, "Z") @ Matrix.Translation(-c)
     bpy.context.view_layer.update()
     for o in list(C["house"].objects): house.append(join("H_" + o.name, [process(o)]))
     dots = [o for o in C["lights"].objects if o.type in ("MESH", "CURVE")]
     for o in list(C["furniture"].objects) + dots:
         m = process(o)
         if not len(m.polygons): continue
-        co = np.array([v.co for v in m.vertices]) / F; x, z = co[:, 0].mean(), co[:, 2].min(); lv = "B" if z < -1.95 else ("2" if z > 11.96 and not (38 < x < 74 and co[:, 1].mean() < 26) else "1"); rooms.setdefault(f"F_{lv}_{'W' if x < 37 else 'H' if x < 75 else 'E'}", []).append(m)
+        co = np.array([v.co for v in m.vertices]) / F; x, z = co[:, 0].mean(), co[:, 2].min(); lv = "B" if z < -1.95 else "3" if z > 25.96 else "2" if z > 11.96 else "1"; rooms.setdefault(f"F_{lv}_{'W' if x < 37 else 'H' if x < 75 else 'E'}", []).append(m)     # same groups as bake_light.py
     fur = [join(k, ms) for k, ms in sorted(rooms.items())]; site, trees, protos = [], [], {}
     boulders = []
     for o in list(C["site"].objects):
@@ -117,7 +122,7 @@ def main():
     for k, me in protos.items(): o = bpy.data.objects.new(f"T_spruce{k}", me.copy()); bpy.context.scene.collection.objects.link(o); o.data.materials.clear(); o.data.materials.append(material("needles", None, (.022, .055, .02), .85)); export(V / f"spruce{k}.glb", [o])
     L = [dict(p=[round(x / F, 2) for x in o.location], w=round(o.data.energy, 1), size=round(o.data.size, 2)) for o in C["lights"].objects if o.type == "LIGHT" and o.data.type == "AREA"]
     sun = bpy.data.objects["sun"]; d = sun.matrix_world.to_3x3() @ Vector((0, 0, -1))
-    json.dump(dict(units="feet, x east, y north, z up", trees=trees, lights=L, sun_dir=list(d), spawns={"Front door": [56, 62, -1.5, 270], "Great hall": [58, 29, 0, 270], "Kitchen": [94, 22, 0, 320], "Balcony": [58, 29.5, 14, 270], "Primary bedroom": [14, 21, 14, 230], "Theater": [33, 3, -14, 180], "Porch": [56, -22, -1.5, 90], "Basement": [64, 18, -14, 0]}), open(V / "layout.json", "w"))
+    json.dump(dict(units="feet, x east, y north, z up", trees=trees, lights=L, sun_dir=list(d), spawns=SPAWNS), open(V / "layout.json", "w"))
     tri = lambda os: sum(len(p.vertices) - 2 for o in os for p in o.data.polygons); print("VIEWER house objects", len(house), "furniture", len(fur), "tris", tri(house + fur), "site tris", tri(site), "trees", len(trees), "lights", len(L), "draw slots", sum(len(o.data.materials) for o in house + fur))
 
 

@@ -6,15 +6,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; FR = ROOT / "out" / "frames"; FPS = 24; FONT = "/usr/share/fonts/liberation/LiberationSans-Bold.ttf"
 # shot: seconds, [(start, title, line 2)]
 SHOTS = {
-    "01_approach": (11, [(1, "RockHouse", "Granite, sandstone and stainless steel. Design proposal, not for construction")]),
-    "02_porch": (8, [(.5, "South porch", "Piers 14 ft deep shelter the two-storey window")]),
-    "03_entry_hall": (19, [(.5, "North entry", "Double doors between granite piers"), (10, "Great hall", "24 ft ceiling. Three 9 x 22 ft panels set between stone piers")]),
-    "04_kitchen": (17, [(5, "Kitchen", "Open to the hall. 14'-7\" granite island with sink, 5 ft gas range")]),
-    "05_pantry": (7, [(2, "Walk-in pantry", "81 sq ft, off the kitchen")]),
-    "06_stairs_balcony": (19, [(.5, "Stair", "24 risers with a mid landing"), (10, "Balcony hallway", "The bannister overlooks the hall and joins both wings")]),
-    "07_bedroom": (11, [(6, "Bedroom 4", "407 sq ft, 12 ft ceiling. One of four")]),
-    "08_theater": (10, [(1, "Movie theater", "Basement, 15 seats on three levels")]),
-    "09_interlock": (18, [(.5, "Granite interlock: wall", "Keys drop into the sandstone. No sealant"), (9.5, "Granite interlock: roof", "18 in blocks lap like shingles and drain outward")]),
+    "01_approach": (12, [(1, "RockHouse", "Granite, sandstone and stainless steel. Design proposal, not for construction")]),
+    "02_front_door": (10, [(.5, "North entry", "Double doors between granite piers")]),
+    "03_entry_stairs": (17, [(.5, "Entry", "Two curved stairs float 14 ft up to the gallery")]),
+    "04_gallery": (16, [(.5, "Gallery and bridge", "Galleries on both sides of the hall, joined by a bridge")]),
+    "05_suite": (13, [(4, "Bedroom 4", "421 sq ft, 12 ft ceiling, with ensuite and walk-in closet. One of four suites")]),
+    "06_attic": (15, [(.5, "Attic stair", "22 risers up under the roof"), (10, "Rec room", "The finished attic, under the sandstone ribs")]),
+    "07_down": (12, [(1, "East stair", "Back down to the entry")]),
+    "08_cellar": (18, [(8, "Spiral stair", "Down to the basement"), (14, "Wine cellar", "344 sq ft, racks on three walls and a tasting table")]),
+    "09_theater": (15, [(4, "Theater lobby", "Bar and lounge"), (10, "Movie theater", "Basement, seats on three levels")]),
+    "10_great_hall": (16, [(1, "Great hall", "24 ft ceiling. Three 9 ft x 22 ft 9 in panels set between stone piers")]),
+    "11_interlock": (18, [(.5, "Granite interlock: wall", "Keys drop into the sandstone. No sealant"), (9.5, "Granite interlock: roof", "Blocks lap like shingles and drain outward")]),
 }
 
 

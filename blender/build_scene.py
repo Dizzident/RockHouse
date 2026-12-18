@@ -87,7 +87,7 @@ def mats():
         g.set(c, rough)
     wood("oak_floor", (.36, .21, .10), (.52, .33, .17), .32, plank=True); [wood("oak_" + a, (.38, .22, .11), (.54, .34, .18), .4, axis=x) for a, x in (("x", (1, 12, 12)), ("y", (12, 1, 12)), ("z", (12, 12, 1)))]; [wood("wood_" + a, (.26, .14, .07), (.38, .22, .12), .35, axis=x) for a, x in (("x", (1, 12, 12)), ("y", (12, 1, 12)), ("z", (12, 12, 1)))]; MAT["oak"] = MAT["oak_x"]; wood("oak_door", (.30, .16, .07), (.42, .24, .12), .4, axis=(14, 14, 1)); wood("lumber", (.62, .46, .28), (.78, .62, .42), .7); MAT["wood"] = MAT["wood_x"]
     N("drywall").set((.83, .81, .77), .9); N("theater_wall").set((.10, .11, .155), .95); N("ceiling").set((.88, .87, .85), .95); N("dark_panel").set((.055, .055, .07), .9); N("carpet").set((.10, .075, .115), 1.0); N("cabinet").set((.055, .085, .09), .42); N("cabinet_light").set((.70, .67, .60), .5)
-    N("stainless").set((.62, .63, .65), .27, 1.0); N("black_steel").set((.025, .025, .028), .38, .7); N("bronze").set((.06, .05, .045), .4, .8); N("brass").set((.75, .52, .22), .25, 1.0); N("black").set((.01, .01, .01), .35); N("white_ceramic").set((.84, .84, .83), .12); N("chrome").set((.80, .81, .83), .07, 1.0); N("mirror").set((.88, .89, .89), .02, 1.0); N("display").set((.03, .10, .12), .15)
+    N("stainless").set((.62, .63, .65), .27, 1.0); N("black_steel").set((.025, .025, .028), .38, .7); N("bronze").set((.06, .05, .045), .4, .8); N("brass").set((.75, .52, .22), .25, 1.0); N("black").set((.01, .01, .01), .35); N("white_ceramic").set((.84, .84, .83), .12); N("chrome").set((.80, .81, .83), .07, 1.0); N("mirror").set((.88, .89, .89), .02, 1.0); N("display").set((.03, .10, .12), .15); N("wine").set((.012, .035, .018), .05)
     for n, c in (("fabric", (.46, .42, .36)), ("fabric_blue", (.10, .16, .24)), ("linen", (.80, .77, .71)), ("linen_green", (.20, .27, .22)), ("leather", (.16, .05, .03)), ("rug", (.24, .17, .12)), ("rug_grey", (.50, .49, .47)), ("bark", (.10, .07, .05)), ("book1", (.35, .08, .06)), ("book2", (.08, .15, .25)), ("book3", (.45, .36, .2)), ("food", (.6, .45, .2))): g = N(n); nz = g.n("ShaderNodeTexNoise", i_Scale=120.0); g.bump(nz.outputs["Fac"], .15, .003); g.set(c, .9 if n != "leather" else .4)
     g = N("needles"); geo = g.n("ShaderNodeObjectInfo"); g.set(g.ramp(geo.outputs["Random"], [(0, (.012, .035, .014)), (1, (.035, .07, .022))]), .8)
     g = N("ground"); nz = g.n("ShaderNodeTexNoise", i_Scale=.12, i_Detail=10.0); g.l(g.coord(), nz.inputs["Vector"]); n2 = g.n("ShaderNodeTexNoise", i_Scale=6.0, i_Detail=8.0); g.l(g.coord(), n2.inputs["Vector"]); gr = g.ramp(n2.outputs["Fac"], [(.3, (.035, .06, .015)), (.7, (.10, .13, .04))]); rk = g.ramp(n2.outputs["Fac"], [(.3, (.16, .15, .145)), (.7, (.32, .29, .28))]); g.bump(n2.outputs["Fac"], .5, .06); g.set(g.mix(gr, rk, g.ramp(nz.outputs["Fac"], [(.55, (0, 0, 0)), (.60, (1, 1, 1))])), .95)
@@ -127,12 +127,146 @@ def light(x, y, z, sx, sy, power, color=(1, .84, .66), rot=(0, 0, 0), c="lights"
     d = bpy.data.lights.new("area", "AREA"); d.shape = "RECTANGLE"; d.size, d.size_y = sx * F, sy * F; d.energy = power; d.color = color; o = bpy.data.objects.new("area", d); o.location = (x * F, y * F, z * F); o.rotation_euler = rot; o.visible_camera = o.visible_glossy = False; col(c).objects.link(o); return o
 
 
+
+def many(name, mat, boxes, c="furniture"):
+    """Many plain boxes (feet, (x0, y0, z0, x1, y1, z1)) as one mesh."""
+    if not boxes: return None
+    V, Fc = [], []
+    for x0, y0, z0, x1, y1, z1 in boxes:
+        k = len(V); V += [(x, y, z) for z in (z0, z1) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]; Fc += [[k + a for a in q] for q in ([3, 2, 1, 0], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7])]
+    return mesh(name, V, Fc, mat, c)
+
+
+def rods(name, mat, R, n=8, c="furniture"):
+    """Many cylinders as one mesh. R: (p0, p1, r, e1, e2): ends, radius and two unit vectors across the axis; capped at p1."""
+    if not R: return None
+    V, Fc = [], []; A = [(math.cos(2 * math.pi * i / n), math.sin(2 * math.pi * i / n)) for i in range(n)]
+    for p0, p1, r, e1, e2 in R:
+        k = len(V)
+        for p in (p0, p1): V += [tuple(p[j] + r * (a * e1[j] + b * e2[j]) for j in range(3)) for a, b in A]
+        Fc += [[k + i, k + (i + 1) % n, k + n + (i + 1) % n, k + n + i] for i in range(n)] + [[k + n + i for i in range(n)]]
+    o = mesh(name, V, Fc, mat, c)
+    for p in o.data.polygons: p.use_smooth = len(p.vertices) == 4
+    return o
+
+
+# ------------------------------------------------------------ the model: everything below is placed from out/model.json
+P = M["p"]; L, D = P["plan"]["length"], P["plan"]["depth"]; FIN = P["wall"]["finish"]; LV = {k: P["levels"][k] for k in ("basement", "main", "second", "attic")}
+RIB = np.array(M["rib"], float); CROSS = M["cross_lines"]; OPP = {"N": "S", "S": "N", "E": "W", "W": "E"}
+CIRC = {"Vestibule", "Corridor", "Gallery west", "Gallery east", "Bridge", "Entry", "Great hall", "Theater lobby"}           # rooms one passes through
+fx = None                                                                                                       # blender/fixtures.py, loaded in main()
+
+
+def plank(y): return float(np.interp(y, RIB[:, 0], RIB[:, 2]))           # underside of the roof planks: the attic ceiling
+def item(name): return next((i for i in M["items"] if i["name"] == name), None)
+def items(pre, level=None): return [i for i in M["items"] if i["name"].startswith(pre) and level in (None, i["level"])]
+def B(i): return i["x0"], i["y0"], i["x1"], i["y1"]
+def mid(i): return (i["x0"] + i["x1"]) / 2, (i["y0"] + i["y1"]) / 2
+def room(name, level=None): return next((r for r in M["rooms"] if r["name"] == name and level in (None, r["level"])), None)
+def rooms(name, level=None): return [r for r in M["rooms"] if r["name"] == name and level in (None, r["level"])]
+def ov(a, b, m=0.): return a[0] < b[2] + m and b[0] < a[2] + m and a[1] < b[3] + m and b[1] < a[3] + m
+def inside(a, q, m=.05): return a[0] >= q[0] - m and a[1] >= q[1] - m and a[2] <= q[2] + m and a[3] <= q[3] + m
+
+
+def room_at(x, y, level):
+    for r in M["rooms"]:
+        if r["level"] == level:
+            for q in r["rects"]:
+                if q[0] - .01 <= x <= q[2] + .01 and q[1] - .01 <= y <= q[3] + .01: return r, q
+    return None, None
+
+
+def doorways(level, reach=3.0):
+    """Floor kept clear each side of every doorway on a level."""
+    out = []
+    for d in M["doors"]:
+        if d["level"] == level: h = d["w"] / 2 + .3; out.append((d["x"] - h, d["y"] - reach, d["x"] + h, d["y"] + reach) if d["axis"] == "x" else (d["x"] - reach, d["y"] - h, d["x"] + reach, d["y"] + h))
+    for o in M["openings"]:
+        if o["level"] != level: continue
+        h = o["w"] / 2 + .3
+        if o["kind"] in ("xdoor", "arch"): x = CROSS[0] if o["wall"] == "CW" else CROSS[1]; out.append((x - 1.7 - reach, o["c"] - h, x + 1.7 + reach, o["c"] + h))
+        elif o["kind"] == "door": y = D if o["wall"] == "N" else 0; out.append((o["c"] - h, y - FIN - reach, o["c"] + h, y + FIN + reach))
+    return out
+
+
+def stair_boxes(level):
+    out = []
+    for s in M["stairs"]:
+        if level not in s["levels"]: continue
+        if "rect" in s: out.append(tuple(s["rect"]))
+        elif s["kind"] == "spiral": (x, y), r = s["c"], s["r"] + .3; out.append((x - r, y - r, x + r, y + r))
+        else:
+            (x, y) = s["c"]; A = np.radians(np.linspace(*sorted((s["a0"], s["a1"])), 24)); X = np.r_[x + s["r0"] * np.cos(A), x + s["r1"] * np.cos(A)]; Y = np.r_[y + s["r0"] * np.sin(A), y + s["r1"] * np.sin(A)]; out.append((X.min(), Y.min(), X.max(), Y.max()))
+    return out
+
+
+def solids(level): return [B(i) for i in M["items"] if i["level"] == level and i["z1"] - i["z0"] > .1 and "rug" not in i["name"]]
+
+
+def clip(level, box, axis, keep=1.0, reach=3.0):
+    """The parts of a run along x (axis 0) or y (1) that leave the doorways clear."""
+    segs = [(box[axis], box[axis + 2])]
+    for d in doorways(level, reach):
+        if ov(box, d): segs = [s for a, b in segs for s in ((a, min(b, d[axis])), (max(a, d[axis + 2]), b)) if s[1] - s[0] > 1e-6]
+    return [s for s in segs if s[1] - s[0] >= keep]
+
+
+def footprint(q, side, a0, a1, depth): return {"N": (a0, q[3] - depth, a1, q[3]), "S": (a0, q[1], a1, q[1] + depth), "W": (q[0], a0, q[0] + depth, a1), "E": (q[2] - depth, a0, q[2], a1)}[side]
+
+
+def windows(level, side, q, below=3.2):
+    """Floor in front of windows in room rect q's `side` wall whose sill is lower than `below` above the floor."""
+    if not {"N": q[3] > D - 1, "S": q[1] < 1, "W": q[0] < 1, "E": q[2] > L - 1}[side]: return []
+    return [footprint(q, side, o["c"] - o["w"] / 2 - .2, o["c"] + o["w"] / 2 + .2, 3) for o in M["openings"] if o["wall"] == side and o["level"] == level and o["z0"] - LV[level] < below]
+
+
+def spot(level, q, side, length, depth, start=0, taken=(), below=3.2, step=.5, margin=.4, hi=None):
+    """First free stretch of room rect q's `side` wall, searched from its low (start 0) or high (1) end: (a0, a1, footprint) or None."""
+    ax = 0 if side in "NS" else 1; lo, up = q[ax] + margin, (q[ax + 2] if hi is None else hi) - margin; bad = doorways(level) + solids(level) + stair_boxes(level) + list(taken) + windows(level, side, q, below)
+    a = lo if start == 0 else up - length
+    while lo - 1e-6 <= a <= up - length + 1e-6:
+        r = footprint(q, side, a, a + length, depth)
+        if not any(ov(r, b) for b in bad): return a, a + length, r
+        a += step if start == 0 else -step
+    return None
+
+
+def wall_at(q, side, a, z):
+    """fixtures.Wall on room rect q's `side` wall at position a along it, facing into the room."""
+    x, y = {"N": (a, q[3]), "S": (a, q[1]), "W": (q[0], a), "E": (q[2], a)}[side]; return fx.Wall(x, y, z, OPP[side])
+
+
+def wb(w, u0, v0, z0, u1, v1, z1):
+    """Wall-coordinate box -> world box."""
+    a, b = w.p(u0, v0, z0), w.p(u1, v1, z1); return (*[min(p) for p in zip(a, b)], *[max(p) for p in zip(a, b)])
+
+
+def backs(i, q, long_side):
+    """Compass side of room rect q that item i stands against: one of its long sides (vanity, tub, shelving) or its short ends (wc)."""
+    along_x = i["x1"] - i["x0"] >= i["y1"] - i["y0"]; keys = ("S", "N") if along_x == long_side else ("W", "E")
+    d = {"S": i["y0"] - q[1], "N": q[3] - i["y1"], "W": i["x0"] - q[0], "E": q[2] - i["x1"]}; return min(keys, key=d.get)
+
+
+def facing(i, x, y):
+    """Side of item i turned away from (x, y): where a sofa's back or a stool's back goes."""
+    cx, cy = mid(i)
+    if i["x1"] - i["x0"] >= i["y1"] - i["y0"]: return "N" if cy > y else "S"
+    return "E" if cx > x else "W"
+
+
 # ------------------------------------------------------------ house
 def house():
     for p in sorted((OUT / "scene").glob("*.npz")):
         d = np.load(p, allow_pickle=False); c = "detail" if p.stem.startswith("detail") else ("site" if str(d["mat"]) == "flags_out" else "house"); mt = str(d["mat"]); mt = ("oak_z" if "trim" in p.stem else "oak_y" if "stringer" in p.stem or "stair_rail" in p.stem else "oak_x") if mt == "oak" else mt; mesh(p.stem, *(grid_cut(d["v"], d["f"]) if p.stem.startswith(("drywall", "partitions", "theater_walls", "ceilings")) else (d["v"], d["f"])), mt, c)
-    for s, x in (("L", 55.62), ("R", 56.38)):                               # front door pulls move with the leaves
-        for y in (35.46, 36.04): yy = 35.65 if y < 35.75 else 35.85; [(setattr(o, "parent", bpy.data.objects["door_front_" + s])) for o in [tube([(x, y, 2.4), (x, y, 5.4)], .045, "bronze")] + [tube([(x, yy, z), (x, y, z)], .035, "bronze") for z in (2.7, 5.1)]]
+    for s in "LR":                                                       # front door pulls move with the leaves
+        o = bpy.data.objects.get("door_front_" + s)
+        if o is None: continue
+        V = np.array([v.co for v in o.data.vertices]) / F; (x0, y0, _), (x1, y1, _) = V.min(0), V.max(0); x = x1 - .35 if s == "L" else x0 + .35
+        for y, yy in ((y0 - .19, y0), (y1 + .19, y1)): [setattr(q, "parent", o) for q in [tube([(x, y, 2.4), (x, y, 5.4)], .045, "bronze")] + [tube([(x, yy, z), (x, y, z)], .035, "bronze") for z in (2.7, 5.1)]]
+    o = bpy.data.objects.get("door_mud")
+    if o is not None:
+        V = np.array([v.co for v in o.data.vertices]) / F; (x0, y0, _), (x1, y1, _) = V.min(0), V.max(0)
+        for y, yy in ((y0 - .16, y0), (y1 + .16, y1)): q = tube([(x1 - .3, yy, 3.2), (x1 - .3, y, 3.2), (x1 - .75, y, 3.2)], .035, "bronze"); q.parent = o
 
 
 def grid_cut(v, f, step=3.0):
@@ -148,70 +282,7 @@ def grid_cut(v, f, step=3.0):
     bmesh.ops.triangulate(b, faces=b.faces); b.verts.index_update(); r = [tuple(p.co) for p in b.verts], [[q.index for q in t.verts] for t in b.faces]; b.free(); return r
 
 
-def kitchen():
-    e = M["p"]["plan"]["length"] - M["p"]["wall"]["finish"]
-    def run_x(x0, x1, y0, y1, n, face):                                  # south run, doors face north
-        w = (x1 - x0) / n; bx("toe", "black", x0, y0, 0, x1, y1 - .25, .33, 0); bx("carcass", "cabinet", x0, y0, .33, x1, y1 - .08, 2.83, 0)
-        for i in range(n): bx("door", "cabinet", x0 + i * w + .02, y1 - .08, .36, x0 + (i + 1) * w - .02, y1, 2.1, .015); bx("drawer", "cabinet", x0 + i * w + .02, y1 - .08, 2.14, x0 + (i + 1) * w - .02, y1, 2.8, .015); bx("pull", "brass", x0 + (i + .5) * w - .25, y1, 2.45, x0 + (i + .5) * w + .25, y1 + .07, 2.49, .01)
-    def run_y(x1, y0, y1, n, z0=.33, z1=2.83, dep=2.0, sgn=-1, drawers=True, mat="cabinet"):      # fronts face west (sgn -1) or east
-        w = (y1 - y0) / n; xf = x1 + sgn * dep; a, b = sorted((x1, xf - sgn * .08)); bx("carcass", mat, a, y0, z0, b, y1, z1, 0)
-        if z0 < 1: bx("toe", "black", *((a + .2, y0, 0, b, y1, z0) if sgn < 0 else (a, y0, 0, b - .2, y1, z0)), 0)
-        for i in range(n):
-            p, q = sorted((xf, xf - sgn * .08)); ya, yb = y0 + i * w + .02, y0 + (i + 1) * w - .02
-            if drawers: bx("door", mat, p, ya, z0 + .03, q, yb, 2.1, .015); bx("drawer", mat, p, ya, 2.14, q, yb, z1 - .03, .015); zz = 2.45
-            else: bx("door", mat, p, ya, z0 + .02, q, yb, z1 - .02, .015); zz = z0 + .3
-            p, q = sorted((xf, xf + sgn * .07)); bx("pull", "brass", p, (ya + yb) / 2 - .25, zz, q, (ya + yb) / 2 + .25, zz + .04, .01)
-    run_x(93, e - 2, .75, 2.7, 8, 1); run_y(e, 2.7, 10.5, 4); run_y(e, 15.5, 19.4, 2); run_y(e, .75, 10.3, 5, 4.6, 8.5, 1.1, drawers=False); run_y(e, 15.7, 19.4, 2, 4.6, 8.5, 1.1, drawers=False)
-    # counters with real sink cut-outs
-    def top_with_sink(x0, y0, x1, y1, s):
-        a, b, c, d = s; z0, z1 = 2.83, 3.0
-        for r in ((x0, y0, a, y1), (c, y0, x1, y1), (a, y0, c, b), (a, d, c, y1)): bx("counter", "counter", r[0], r[1], z0, r[2], r[3], z1, 0)
-        bx("sink_floor", "counter", a, b, 2.0, c, d, 2.08, 0)
-        for r in ((a - .08, b - .08, a, d + .08), (c, b - .08, c + .08, d + .08), (a, b - .08, c, b), (a, d, c, d + .08)): bx("sink_wall", "counter", r[0], r[1], 2.0, r[2], r[3], 2.83, 0)
-        cyl("drain", "stainless", (a + c) / 2, (b + d) / 2, 2.08, 2.1, .14)
-    top_with_sink(93, .75, e, 2.8, (96.9, 1.05, 100.1, 2.45)); bx("counter", "counter", e - 2.1, 2.8, 2.83, e, 10.5, 3.0, 0); bx("counter", "counter", e - 2.1, 15.5, 2.83, e, 19.4, 3.0, 0); bx("splash", "counter", e - .06, 2.8, 3.0, e, 19.4, 4.6, 0)
-    top_with_sink(99, 6.2, 104, 20.8, (101.9, 12.0, 103.5, 14.7))
-    def faucet(x, y, dx, dy):
-        cyl("faucet", "brass", x, y, 3.0, 4.25, .045)
-        for i in range(8):
-            a0, a1 = math.pi * i / 8, math.pi * (i + 1) / 8; P = [(x + dx * .3 * (1 - math.cos(a)), y + dy * .3 * (1 - math.cos(a)), 4.25 + .3 * math.sin(a)) for a in (a0, a1)]; tube(P, .04, "brass")
-        cyl("faucet", "brass", x + dx * .6, y + dy * .6, 3.95, 4.26, .045)
-    faucet(98.5, .92, 0, 1); faucet(101.75, 13.35, 1, 0)
-    bx("island_core", "cabinet_light", 100.2, 6.5, .33, 103.72, 20.5, 2.83, 0); bx("island_toe", "black", 100.4, 6.7, 0, 103.5, 20.3, .33, 0)
-    for i in range(7):
-        y = 6.5 + i * 2; bx("idoor", "cabinet_light", 103.72, y + .02, .36, 103.8, y + 1.98, 2.1, .015); bx("idrawer", "cabinet_light", 103.72, y + .02, 2.14, 103.8, y + 1.98, 2.8, .015); bx("pull", "brass", 103.8, y + .75, 2.45, 103.87, y + 1.25, 2.49, .01); bx("ipanel", "cabinet_light", 100.12, y + .1, .45, 100.2, y + 1.9, 2.7, .015)
-    for k in range(5):
-        x, y = 98.25, 8.15 + 2.6 * k; bx("stool_seat", "leather", x - .65, y - .62, 2.15, x + .65, y + .62, 2.4, .1, seg=3); bx("stool_back", "leather", x - .72, y - .6, 2.5, x - .55, y + .6, 3.2, .07, seg=3)
-        for a, b in ((-.5, -.5), (.5, -.5), (-.5, .5), (.5, .5)): cyl("leg", "black_steel", x + a, y + b, 0, 2.2, .045, n=8)
-        bx("foot", "black_steel", x - .5, y - .52, .7, x + .5, y - .48, .75, 0); bx("foot", "black_steel", x - .5, y + .48, .7, x + .5, y + .52, .75, 0); bx("stoolpost", "black_steel", x - .66, y - .05, 2.3, x - .6, y + .05, 2.8, 0)
-    # range, hood, refrigerator
-    xf = e - 2.3; bx("range", "stainless", xf, 10.52, .3, e, 15.48, 2.95, .03); bx("range_top", "black", xf + .15, 10.6, 2.95, e - .1, 15.4, 3.0, 0); bx("range_back", "stainless", e - .12, 10.52, 2.95, e, 15.48, 3.6, .02)
-    for y0, y1 in ((10.7, 12.9), (13.1, 15.3)): bx("oven", "black", xf - .04, y0 + .2, .9, xf, y1 - .2, 1.9, .02); bx("ohandle", "stainless", xf - .2, y0 + .1, 2.15, xf - .13, y1 - .1, 2.22, .03)
-    for i in range(10): cyl("knob", "brass", 10.95 + i * .455, 2.6, xf - .12, xf, .09, axis="x", n=14)
-    for i in range(4):
-        for a in (.62, 1.6):
-            x, y = xf + a, 11.15 + i * 1.23; cyl("burner", "black", x, y, 3.0, 3.06, .22)
-            for t in (-.35, 0, .35): bx("grate", "black_steel", x - .45, y + t - .025, 3.1, x + .45, y + t + .025, 3.15, 0); bx("grate", "black_steel", x + t - .025, y - .5, 3.1, x + t + .025, y + .5, 3.15, 0)
-    v = [(e - 2.0, 10.5, 6), (e, 10.5, 6), (e, 15.5, 6), (e - 2.0, 15.5, 6), (e - 2.0, 10.5, 6.6), (e, 10.5, 6.6), (e, 15.5, 6.6), (e - 2.0, 15.5, 6.6), (e - 1.1, 12, 8.6), (e, 12, 8.6), (e, 14, 8.6), (e - 1.1, 14, 8.6), (e - 1.1, 12, 12), (e, 12, 12), (e, 14, 12), (e - 1.1, 14, 12)]; f = [[3, 2, 1, 0]]
-    for b in (0, 4, 8): f += [[b + i, b + (i + 1) % 4, b + 4 + (i + 1) % 4, b + 4 + i] for i in range(4)]
-    mesh("hood", v, f, "stainless", "furniture"); xr = e - 2.5
-    bx("fridge", "stainless", xr + .1, 19.5, .1, e, 24.5, 7.5, .02)
-    for y0, y1, h_ in ((19.52, 21.98, 21.75), (22.02, 24.48, 22.15)): bx("fridge_door", "stainless", xr, y0, 2.3, xr + .12, y1, 7.45, .03); bx("fridge_drawer", "stainless", xr, y0, .25, xr + .12, y1, 2.25, .03); bx("fhandle", "stainless", xr - .17, h_, 3.2, xr - .1, h_ + .09, 6.2, .03); bx("fhandle2", "stainless", xr - .17, y0 + .4, 1.9, xr - .1, y1 - .4, 1.98, .03)
-    for y in (9.5, 13.5, 17.5): cyl("pend_cord", "black", 101.5, y, 7.4, 12, .015, n=6); cyl("pend_shade", "brass", 101.5, y, 6.7, 7.4, .55, .12, n=32); cyl("pend_bulb", "lamp", 101.5, y, 6.68, 6.8, .2)
-    for k, (x, y, r) in enumerate(((101, 18, .45),)): cyl("bowl", "white_ceramic", x, y, 3.0, 3.3, .3, .55, n=32); [cyl("apple", "food", x + a, y + b, 3.25, 3.45, .13, .09) for a, b in ((0, 0), (.22, .1), (-.2, .12), (.02, -.23))]
-    # pantry
-    for x0, y0, x1, y1 in ((e - 1.4, 26.9, e, 35.2), (103, 28.9, 104.2, 35.2), (107.5, 25.5, e, 26.9)):
-        for z in (.4, 1.7, 3.0, 4.2, 5.4, 6.6, 7.8): bx("shelf", "oak", x0, y0, z, x1, y1, z + .08, .01)
-        long_y = y1 - y0 > x1 - x0; a0, a1 = (y0, y1) if long_y else (x0, x1)
-        for z in (.48, 1.78, 3.08, 4.28, 5.48, 6.68):
-            a = a0 + .2
-            while a < a1 - .5:
-                w, hh = random.uniform(.25, .55), random.uniform(.45, .95); mt = random.choice(["food", "white_ceramic", "book1", "linen", "book3", "stainless", "glassjar"]); mt = "food" if mt == "glassjar" else mt
-                if long_y: cyl("jar", mt, (x0 + x1) / 2, a + w / 2, z, z + hh, w * .46, n=14)
-                else: cyl("jar", mt, a + w / 2, (y0 + y1) / 2, z, z + hh, w * .46, n=14)
-                a += w + random.uniform(.03, .3)
-
-
+# ------------------------------------------------------------ furniture builders (feet)
 def tube(P, r, mat, c="furniture"):
     cu = bpy.data.curves.new("tube", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = r * F; s = cu.splines.new("POLY"); s.points.add(len(P) - 1)
     for q, p in zip(s.points, P): q.co = (p[0] * F, p[1] * F, p[2] * F, 1)
@@ -230,103 +301,435 @@ def sofa(x0, y0, x1, y1, z, back, mat="fabric", n=3):
         else: w = (y1 - y0 - 1.4) / n; a = y0 + .7 + k * w; x = (x0, x1 - t) if back == "E" else (x0 + t, x1); bx("cush", mat, x[0], a + .02, z + 1.0, x[1], a + w - .02, z + 1.5, .14, seg=4); xb = (x1 - t - .45, x1 - t + .1) if back == "E" else (x0 + t - .1, x0 + t + .45); bx("bcush", mat, xb[0], a + .05, z + 1.4, xb[1], a + w - .05, z + 2.75, .2, seg=4)
 
 
-def table(x0, y0, x1, y1, z, top="wood", leg="wood", t=.18, r=.14):
+def table(x0, y0, x1, y1, z, floor=0., top="wood", leg="wood", t=.18, r=.14):
     bx("ttop", top, x0, y0, z - t, x1, y1, z, .03)
     for x in (x0 + .4, x1 - .4):
-        for y in (y0 + .4, y1 - .4): bx("tleg", leg, x - r, y - r, 0 if z < 12 else 14, x + r, y + r, z - t, .02)
+        for y in (y0 + .4, y1 - .4): bx("tleg", leg, x - r, y - r, floor, x + r, y + r, z - t, .02)
 
 
-def chair(x, y, face, mat="fabric_blue"):
-    bx("cseat", mat, x - .75, y - .75, 1.35, x + .75, y + .75, 1.6, .07, seg=3); d = {"E": (-.75, -.75, -.6, .75), "W": (.6, -.75, .75, .75), "N": (-.75, -.75, .75, -.6), "S": (-.75, .6, .75, .75)}[face]; bx("cback", mat, x + d[0], y + d[1], 1.5, x + d[2], y + d[3], 3.1, .06, seg=3)
-    for a, b in ((-.6, -.6), (.6, -.6), (-.6, .6), (.6, .6)): bx("cleg", "wood", x + a - .06, y + b - .06, 0, x + a + .06, y + b + .06, 1.4, .01)
+def chair(x, y, face, mat="fabric_blue", z=0.):
+    """face: the way the sitter looks."""
+    bx("cseat", mat, x - .75, y - .75, z + 1.35, x + .75, y + .75, z + 1.6, .07, seg=3); d = {"E": (-.75, -.75, -.6, .75), "W": (.6, -.75, .75, .75), "N": (-.75, -.75, .75, -.6), "S": (-.75, .6, .75, .75)}[face]; bx("cback", mat, x + d[0], y + d[1], z + 1.5, x + d[2], y + d[3], z + 3.1, .06, seg=3)
+    for a, b in ((-.6, -.6), (.6, -.6), (-.6, .6), (.6, .6)): bx("cleg", "wood", x + a - .06, y + b - .06, z, x + a + .06, y + b + .06, z + 1.4, .01)
+
+
+def stool(x, y, z, back=None, h=2.2, mat="leather"):
+    """Bar stool, seat h above z; back: side of the low backrest or None."""
+    bx("stool_seat", mat, x - .65, y - .62, z + h - .05, x + .65, y + .62, z + h + .2, .1, seg=3)
+    if back: d = {"W": (-.72, -.6, -.55, .6), "E": (.55, -.6, .72, .6), "S": (-.6, -.72, .6, -.55), "N": (-.6, .55, .6, .72)}[back]; bx("stool_back", mat, x + d[0], y + d[1], z + h + .3, x + d[2], y + d[3], z + h + 1.0, .07, seg=3)
+    for a, b in ((-.5, -.5), (.5, -.5), (-.5, .5), (.5, .5)): cyl("leg", "black_steel", x + a, y + b, z, z + h, .045, n=8)
+    bx("foot", "black_steel", x - .5, y - .52, z + .7, x + .5, y - .48, z + .75, 0); bx("foot", "black_steel", x - .5, y + .48, z + .7, x + .5, y + .52, z + .75, 0)
 
 
 def lamp(x, y, z, h=2.2):
     cyl("lamp_base", "brass", x, y, z, z + .08, .3); cyl("lamp_stem", "brass", x, y, z, z + h - .7, .04); cyl("lamp_shade", "linen", x, y, z + h - .8, z + h, .5, .36, n=28); cyl("lamp_bulb", "lamp", x, y, z + h - .78, z + h - .6, .2)
 
 
-def rooms():
-    L = 112
-    bx("rug", "rug", 49, 5, 0, 67, 20, .04, 0); sofa(53, 17, 63, 20.2, 0, "N"); sofa(48.5, 7.5, 51.6, 15.5, 0, "W", "fabric", 2); sofa(64.4, 7.5, 67.5, 15.5, 0, "E", "fabric", 2); bx("ctable", "counter", 55, 10, 1.15, 61, 13.5, 1.35, .02); [bx("cleg", "black_steel", x, y, 0, x + .15, y + .15, 1.15, 0) for x in (55.3, 60.5) for y in (10.3, 13.1)]; [bx("book", m, 56 + .02 * i, 11 + .03 * i, 1.35 + .12 * i, 57.1, 11.8, 1.46 + .12 * i, .01) for i, m in enumerate(("book1", "book2", "book3"))]
-    bx("stable", "wood", 51.8, 17.8, 0, 52.8, 19.2, 1.7, .02); lamp(52.3, 18.5, 1.7); bx("stable", "wood", 63.2, 17.8, 0, 64.2, 19.2, 1.7, .02); lamp(63.7, 18.5, 1.7)
-    bx("console", "wood", 68, 24.2, 0, 73, 25.4, 2.7, .02); lamp(69, 24.8, 2.7); cyl("vase", "white_ceramic", 72, 24.8, 2.7, 3.7, .22, .32, n=24)
-    # chandelier: rings of light
-    for r, z in ((3.2, 17.0), (2.2, 18.6)):
-        P = [(56 + r * math.cos(2 * math.pi * i / 48), 12 + r * math.sin(2 * math.pi * i / 48), z) for i in range(49)]; tube(P, .09, "black_steel"); tube([(p[0], p[1], p[2] - .11) for p in P], .05, "lamp")
-        for i in range(0, 48, 16): tube([P[i], (56, 12, 24)], .012, "black")
-    # wall art
-    bx("art", "wood", 73.1, 12 - 4, 5, 73.28, 20, 12, 0) if False else None
-    table(81.5, 7, 86, 18, 2.5)
-    for k in range(4): chair(80.7, 8.6 + 2.6 * k, "E"); chair(86.8, 8.6 + 2.6 * k, "W")
-    for y in (9.5, 12.5, 15.5): cyl("pc", "black", 83.75, y, 6.9, 12, .012, n=6); cyl("ps", "white_ceramic", 83.75, y, 6.3, 6.9, .35, .12, n=28); cyl("pb", "lamp", 83.75, y, 6.28, 6.36, .16)
-    table(85, 28.5, 90, 32.5, 2.5); [chair(x, y, f) for x, y, f in ((86.2, 27.8, "N"), (88.8, 27.8, "N"), (86.2, 33.2, "S"), (88.8, 33.2, "S"))]
-    # library and den
-    bx("shelving_back", "wood", 35.1, 2, 0, 35.3, 23, 9, 0)
-    for z in (.3, 1.6, 2.9, 4.2, 5.5, 6.8, 8.1, 8.95):
-        bx("bshelf", "wood", 34.1, 2, z, 35.2, 23, z + .07, 0); y = 2.1
-        while y < 22.6 and z < 8.5: w = random.uniform(.08, .2); bx("bk", random.choice(["book1", "book2", "book3", "linen", "black"]), 34.3, y, z + .07, 35.05, y + w, z + random.uniform(.75, 1.15), 0); y += w + (.0 if random.random() < .93 else .5)
-    for y in (2, 7.2, 12.5, 17.8, 22.93): bx("up", "wood", 34.1, y, 0, 35.2, y + .07, 9, 0)
-    table(24, 9, 30, 12, 2.5); chair(27, 13.6, "S", "leather"); lamp(25, 10.5, 2.5, 1.6); sofa(4, 14, 12, 17.1, 0, "N", "fabric_blue"); bx("rug", "rug_grey", 2.5, 5, 0, 14, 16, .04, 0)
-    bx("bench", "wood", 42.95 + .1, 33.9, 0, 47, 35.2, 1.5, .03) if False else bx("bench", "wood", 64, 33.8, 0, 70, 35.2, 1.5, .03)
-    # mudroom; laundry and bathrooms are in fixtures.py
-    bx("mudbench", "wood", .75, 27, 0, 2.3, 34, 1.5, .02); [bx("cubby", "wood", .75, 27 + i * 1.75, 1.5, 2.0, 27.08 + i * 1.75, 7, 0) for i in range(5)]
-    for m in (0, 1):
-        X = (lambda a, b: (a, b)) if not m else (lambda a, b: (L - b, L - a))
-        for a, b, hw, lin in ((.9, 7.9, "w", "linen"), (28.1, 35.1, "e", "linen")):
-            x0, x1 = X(a, b); west = (hw == "w") != bool(m); z = 14; hx = (x0 - .15, x0 + .15) if west else (x1 - .15, x1 + .15)
-            bx("rug", "rug_grey" if hw == "w" else "rug", x0 + (2.5 if west else -2.5), 7.5, z, x1 + (2.5 if west else -2.5), 18, z + .04, 0); bx("headboard", "wood", hx[0], 9, z, hx[1], 16.5, z + 4.3, .05); bx("bedframe", "wood", x0, 9.3, z + .4, x1, 16.2, z + 1.0, .04); bx("mattress", "linen", x0 + .1, 9.5, z + 1.0, x1 - .05, 16.0, z + 2.0, .15, seg=4)
-            d0, d1 = (x0 + 2.4, x1 + .05) if west else (x0 - .05, x1 - 2.4); bx("duvet", "linen_green" if hw == "w" else "fabric_blue", d0, 9.35, z + 1.25, d1, 16.15, z + 2.2, .2, seg=5)
-            for y in (9.9, 13.0): p0 = x0 + .4 if west else x1 - 2.0; bx("pillow", "linen", p0, y, z + 2.0, p0 + 1.6, y + 2.6, z + 2.55, .25, seg=5)
-            for y in (7.2, 16.9): n0 = x0 if west else x1 - 1.7; bx("night", "wood", n0, y, z, n0 + 1.7, y + 1.6, z + 1.9, .02); lamp(n0 + .85, y + .8, z + 1.9, 1.7)
-            q = (x1 + 7.2, x1 + 8.7) if west else (x0 - 8.7, x0 - 7.2); bx("dresser", "wood", q[0], 10, z, q[1], 15.5, z + 2.8, .03)
+def pendant(x, y, top, low, shade="brass", r=.55):
+    cyl("pend_cord", "black", x, y, low + .7, top, .015, n=6); cyl("pend_shade", shade, x, y, low, low + .7, r, .12, n=32); cyl("pend_bulb", "lamp", x, y, low - .02, low + .1, .2)
 
 
+def rug(i, mat=None): bx("rug", mat or i["mat"] if (mat or i["mat"]) in MAT else "rug", *B(i)[:2], i["z0"], *B(i)[2:], i["z0"] + .04, 0)
+
+
+def frame(ax, c, at, z, w, h, cols):
+    """Picture on a wall: ax 'x' for a wall along x, 'y' along y; at = (wall face, +1/-1 into the room)."""
+    for i, (g, m) in enumerate(((0, "black"), (.12, "linen"), (.45, cols))):
+        d = .05 + .02 * i; a, b = c - w / 2 + g, c + w / 2 - g; s = 1 if at[1] > 0 else -1; lo, hi = sorted((at[0], at[0] + s * d))
+        if ax == "x": bx("art", m, a, lo, z + g, b, hi, z + h - g, 0)
+        else: bx("art", m, lo, a, z + g, hi, b, z + h - g, 0)
+
+
+def shelf_unit(level, q, side, a0, a1, z, depth, top, fill="books", taken=()):
+    """Open shelving against a wall from a0 to a1, filled with books, jars or crates."""
+    w = wall_at(q, side, (a0 + a1) / 2, z); h = (a1 - a0) / 2; mats = {}
+    bx("shelf_back", "wood", *wb(w, -h, 0, 0, h, .12, top), 0)
+    for u in np.r_[np.arange(-h, h, 5.2), h - .07]: bx("upright", "wood", *wb(w, u, 0, 0, u + .07, depth, top), 0)
+    zs = np.arange(.3, top - .5, 1.3)
+    for k, zz in enumerate(zs):
+        bx("shelf", "wood", *wb(w, -h, 0, zz, h, depth, zz + .07), 0); u = -h + .1
+        while u < h - .3 and zz < top - 1:
+            if fill == "books": t = random.uniform(.08, .2); m = random.choice(["book1", "book2", "book3", "linen", "black"]); mats.setdefault(m, []).append(wb(w, u, .2, zz + .07, u + t, depth - .15, zz + random.uniform(.75, 1.15))); u += t + (.0 if random.random() < .93 else .5)
+            else:
+                t = random.uniform(.25, .55); hh = random.uniform(.45, .95); m = random.choice(["food", "white_ceramic", "book1", "linen", "book3", "stainless"]); p0 = w.p(u + t / 2, depth / 2, zz + .07); mats.setdefault(m, []).append((p0, (p0[0], p0[1], p0[2] + hh), t * .46, (1, 0, 0), (0, 1, 0))); u += t + random.uniform(.03, .3)
+    for m, L_ in mats.items(): (many if fill == "books" else rods)(f"{fill}_{m}", m, L_)
+
+
+# ------------------------------------------------------------ kitchen and pantry
+def kitchen():
+    rk = room("Kitchen", "main"); q = rk["rects"][0]; e = q[2]; z = LV["main"]; ceil = z + rk["ceiling"]
+    def run_x(x0, x1, y0, y1, fx1):                                      # run on the south wall, fronts face north; fx1: end of the fronts (blind corner beyond)
+        n = max(1, round((fx1 - x0) / 2.05)); w = (fx1 - x0) / n; bx("toe", "black", x0, y0, 0, x1, y1 - .25, .33, 0); bx("carcass", "cabinet", x0, y0, .33, x1, y1 - .08, 2.83, 0)
+        for i in range(n): bx("door", "cabinet", x0 + i * w + .02, y1 - .08, .36, x0 + (i + 1) * w - .02, y1, 2.1, .015); bx("drawer", "cabinet", x0 + i * w + .02, y1 - .08, 2.14, x0 + (i + 1) * w - .02, y1, 2.8, .015); bx("pull", "brass", x0 + (i + .5) * w - .25, y1, 2.45, x0 + (i + .5) * w + .25, y1 + .07, 2.49, .01)
+    def run_y(x1, y0, y1, n, z0=.33, z1=2.83, dep=2.0, sgn=-1, drawers=True, mat="cabinet"):      # fronts face west (sgn -1) or east
+        w = (y1 - y0) / n; xf = x1 + sgn * dep; a, b = sorted((x1, xf - sgn * .08)); bx("carcass", mat, a, y0, z0, b, y1, z1, 0)
+        if z0 < 1: bx("toe", "black", *((a + .2, y0, 0, b, y1, z0) if sgn < 0 else (a, y0, 0, b - .2, y1, z0)), 0)
+        for i in range(n):
+            p, q_ = sorted((xf, xf - sgn * .08)); ya, yb = y0 + i * w + .02, y0 + (i + 1) * w - .02
+            if drawers: bx("door", mat, p, ya, z0 + .03, q_, yb, 2.1, .015); bx("drawer", mat, p, ya, 2.14, q_, yb, z1 - .03, .015); zz = 2.45
+            else: bx("door", mat, p, ya, z0 + .02, q_, yb, z1 - .02, .015); zz = z0 + .3
+            p, q_ = sorted((xf, xf + sgn * .07)); bx("pull", "brass", p, (ya + yb) / 2 - .25, zz, q_, (ya + yb) / 2 + .25, zz + .04, .01)
+    def top_with_sink(x0, y0, x1, y1, s, z0=2.83, z1=3.0):
+        a, b, c, d = s
+        for r in ((x0, y0, a, y1), (c, y0, x1, y1), (a, y0, c, b), (a, d, c, y1)): bx("counter", "counter", r[0], r[1], z0, r[2], r[3], z1, 0)
+        bx("sink_floor", "counter", a, b, 2.0, c, d, 2.08, 0)
+        for r in ((a - .08, b - .08, a, d + .08), (c, b - .08, c + .08, d + .08), (a, b - .08, c, b), (a, d, c, d + .08)): bx("sink_wall", "counter", r[0], r[1], 2.0, r[2], r[3], z0, 0)
+        cyl("drain", "stainless", (a + c) / 2, (b + d) / 2, 2.08, 2.1, .14)
+    def faucet(x, y, dx, dy):
+        cyl("faucet", "brass", x, y, 3.0, 4.25, .045)
+        for i in range(8):
+            a0, a1 = math.pi * i / 8, math.pi * (i + 1) / 8; P_ = [(x + dx * .3 * (1 - math.cos(a)), y + dy * .3 * (1 - math.cos(a)), 4.25 + .3 * math.sin(a)) for a in (a0, a1)]; tube(P_, .04, "brass")
+        cyl("faucet", "brass", x + dx * .6, y + dy * .6, 3.95, 4.26, .045)
+    east = lambda i: i["x1"] > e - .1 and i["y1"] - i["y0"] > i["x1"] - i["x0"]
+    base = items("base cabinet", "main"); ex = [i for i in base if east(i)]
+    for i in base:
+        if east(i): run_y(i["x1"], i["y0"], i["y1"], max(1, round((i["y1"] - i["y0"]) / 2)))
+        else: run_x(i["x0"], i["x1"], i["y0"], i["y1"], min([j["x0"] for j in ex if j["y0"] < i["y1"] + 1] or [i["x1"]]))
+    for i in items("upper cabinet", "main"): run_y(i["x1"], i["y0"], i["y1"], max(1, round((i["y1"] - i["y0"]) / 1.6)), i["z0"], i["z1"], i["x1"] - i["x0"], drawers=False)
+    sinks = items("integral granite sink", "main"); tops = items("granite counter", "main") + [t for t in [item("island granite top")] if t]
+    for t in tops:
+        s = next((k for k in sinks if inside(B(k), B(t))), None)
+        if s:
+            top_with_sink(*B(t), (s["x0"], s["y0"], s["x1"], s["y1"]), t["z0"], t["z1"]); sx, sy = mid(s)
+            wall = {k: v for k, v in (("S", t["y0"] - q[1]), ("N", q[3] - t["y1"]), ("W", t["x0"] - q[0]), ("E", q[2] - t["x1"])) if v < .3}           # tap at the wall, or else away from the near edge
+            side = next(iter(wall), None) or min((("S", s["y0"] - t["y0"]), ("N", t["y1"] - s["y1"]), ("W", s["x0"] - t["x0"]), ("E", t["x1"] - s["x1"])), key=lambda kv: kv[1])[0]
+            if not wall: side = OPP[side]
+            faucet(*{"S": (sx, s["y0"] - .08, 0, 1), "N": (sx, s["y1"] + .08, 0, -1), "W": (s["x0"] - .15, sy, 1, 0), "E": (s["x1"] + .15, sy, -1, 0)}[side])
+        else: bx("counter", "counter", *B(t)[:2], t["z0"], *B(t)[2:], t["z1"], 0)
+    et = [t for t in tops if east(t)]
+    if et: bx("splash", "counter", e - .06, min(t["y0"] for t in et), 3.0, e, max(t["y1"] for t in et), 4.6, 0)
+    ib, it = item("island base"), item("island granite top")
+    if ib and it:
+        s = next((k for k in sinks if inside(B(k), B(it))), None); de = (mid(s)[0] if s else ib["x1"]) >= mid(ib)[0]; x0, y0, x1, y1 = B(ib); n = max(1, round((y1 - y0) / 2)); w = (y1 - y0) / n
+        bx("island_core", "cabinet_light", x0 + (0 if de else .08), y0, .33, x1 - (.08 if de else 0), y1, 2.83, 0); bx("island_toe", "black", x0 + .2, y0 + .2, 0, x1 - .3, y1 - .2, .33, 0)
+        xd = x1 - .08 if de else x0
+        for k in range(n):
+            y = y0 + k * w; bx("idoor", "cabinet_light", xd, y + .02, .36, xd + .08, y + w - .02, 2.1, .015); bx("idrawer", "cabinet_light", xd, y + .02, 2.14, xd + .08, y + w - .02, 2.8, .015); px = xd + .08 if de else xd - .07; bx("pull", "brass", px, y + w / 2 - .25, 2.45, px + .07, y + w / 2 + .25, 2.49, .01); bx("ipanel", "cabinet_light", *((x0 - .08, y + .1, .45, x0, y + w - .1, 2.7) if de else (x1, y + .1, .45, x1 + .08, y + w - .1, 2.7)), .015)
+        tx, ty = mid(it); h = (it["y1"] - it["y0"]) / 2
+        for y in (ty - h * .55, ty, ty + h * .55): pendant(tx, y, ceil, 6.7)
+        x, y = it["x0"] + 2, it["y1"] - 2.8; cyl("bowl", "white_ceramic", x, y, 3.0, 3.3, .3, .55, n=32); [cyl("apple", "food", x + a, y + b, 3.25, 3.45, .13, .09) for a, b in ((0, 0), (.22, .1), (-.2, .12), (.02, -.23))]
+        for s_ in items("stool", "main"): x, y = mid(s_); stool(x, y, 0, facing(s_, *mid(it)))
+    r = next((i for i in M["items"] if "range" in i["name"] and "hood" not in i["name"]), None)
+    if r:
+        xf, y0, x1, y1 = B(r); bx("range", "stainless", xf, y0 + .02, .3, x1, y1 - .02, 2.95, .03); bx("range_top", "black", xf + .15, y0 + .1, 2.95, x1 - .1, y1 - .1, 3.0, 0); bx("range_back", "stainless", x1 - .12, y0 + .02, 2.95, x1, y1 - .02, 3.6, .02)
+        hw = (y1 - y0 - .2) / 2
+        for a0, a1 in ((y0 + .2, y0 + .2 + hw), (y0 + .2 + hw, y1 - .2)): bx("oven", "black", xf - .04, a0 + .2, .9, xf, a1 - .2, 1.9, .02); bx("ohandle", "stainless", xf - .2, a0 + .1, 2.15, xf - .13, a1 - .1, 2.22, .03)
+        for i in range(10): cyl("knob", "brass", y0 + .45 + i * (y1 - y0 - .9) / 9, 2.6, xf - .12, xf, .09, axis="x", n=14)
+        for i in range(4):
+            for a in (.62, 1.6):
+                x, y = xf + a, y0 + .65 + i * (y1 - y0 - 1.3) / 3; cyl("burner", "black", x, y, 3.0, 3.06, .22)
+                for t in (-.35, 0, .35): bx("grate", "black_steel", x - .45, y + t - .025, 3.1, x + .45, y + t + .025, 3.15, 0); bx("grate", "black_steel", x + t - .025, y - .5, 3.1, x + t + .025, y + .5, 3.15, 0)
+    hd = item("range hood")
+    if hd:
+        x0, y0, x1, y1 = B(hd); z0, z1 = hd["z0"], hd["z1"]; yc = (y0 + y1) / 2; cw = (x1 - x0) * .55
+        v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z0 + .6), (x1, y0, z0 + .6), (x1, y1, z0 + .6), (x0, y1, z0 + .6), (x1 - cw, yc - 1, z1 + .1), (x1, yc - 1, z1 + .1), (x1, yc + 1, z1 + .1), (x1 - cw, yc + 1, z1 + .1), (x1 - cw, yc - 1, ceil), (x1, yc - 1, ceil), (x1, yc + 1, ceil), (x1 - cw, yc + 1, ceil)]; f = [[3, 2, 1, 0]]
+        for b in (0, 4, 8): f += [[b + i, b + (i + 1) % 4, b + 4 + (i + 1) % 4, b + 4 + i] for i in range(4)]
+        mesh("hood", v, f, "stainless", "furniture")
+    fr = item("refrigerator")
+    if fr:
+        xr, y0, x1, y1 = B(fr); h = fr["z1"]; m = (y0 + y1) / 2; bx("fridge", "stainless", xr + .1, y0, .1, x1, y1, h, .02)
+        for a0, a1, h_ in ((y0 + .02, m - .02, m - .25), (m + .02, y1 - .02, m + .15)): bx("fridge_door", "stainless", xr, a0, 2.3, xr + .12, a1, h - .05, .03); bx("fridge_drawer", "stainless", xr, a0, .25, xr + .12, a1, 2.25, .03); bx("fhandle", "stainless", xr - .17, h_, 3.2, xr - .1, h_ + .09, 6.2, .03); bx("fhandle2", "stainless", xr - .17, a0 + .4, 1.9, xr - .1, a1 - .4, 1.98, .03)
+    for i in items("pantry shelving", "main"):
+        r_, q_ = room_at(*mid(i), "main"); side = backs(i, q_, True); ax = 0 if side in "NS" else 1
+        for a0, a1 in clip("main", B(i), ax, 1.0): shelf_unit("main", q_, side, a0, a1, 0, min(i["x1"] - i["x0"], i["y1"] - i["y0"]), i["z1"], "jars")
+
+
+# ------------------------------------------------------------ main floor rooms
+def great_hall():
+    g = room("Great hall", "main"); q = g["rects"][0]; gw, ge, br = room("Gallery west", "second"), room("Gallery east", "second"), room("Bridge", "second"); top = LV["main"] + g["ceiling"]
+    for i in [i for i in M["items"] if i["level"] == "main" and "rug" in i["name"]]: rug(i)
+    for i in M["items"]:
+        if "sofa" not in i["name"] or i["level"] not in ("main", "attic"): continue
+        z = i["z0"]; rg = [r for r in M["items"] if r["level"] == i["level"] and "rug" in r["name"] and ov(B(r), B(i), 1.5)]; q = room_at(*mid(i), i["level"])[1]; cx, cy = mid(rg[0]) if rg else ((q[0] + q[2]) / 2, (q[1] + q[3]) / 2); back = facing(i, cx, cy); lx = back in "NS"
+        mat = {"den sofa": "fabric_blue", "family sofa": "linen_green", "rec sofa": "leather"}.get(i["name"], "fabric"); sofa(i["x0"], i["y0"], i["x1"], i["y1"], z, back, mat, 3 if max(i["x1"] - i["x0"], i["y1"] - i["y0"]) > 7 else 2)
+        if lx and i["x1"] - i["x0"] > 7:                                   # side tables and lamps at the ends of the long sofas
+            ya, yb = (i["y1"] - 1.4, i["y1"] - .2) if back == "N" else (i["y0"] + .2, i["y0"] + 1.4)
+            for xa in (i["x0"] - 1.2, i["x1"] + .2): bx("stable", "wood", xa, ya, z, xa + 1.0, yb, z + 1.7, .02); lamp(xa + .5, (ya + yb) / 2, z + 1.7)
+        ct = item("coffee table")
+        if not (ct and ct["level"] == i["level"] and ov(B(ct), (*[a - 4 for a in B(i)[:2]], *[a + 4 for a in B(i)[2:]]))):
+            if lx: a, b = (i["y0"] - 3.6, i["y0"] - 1.4) if back == "N" else (i["y1"] + 1.4, i["y1"] + 3.6); c = (i["x0"] + i["x1"]) / 2; box = (c - 2.25, a, c + 2.25, b)
+            else: a, b = (i["x0"] - 3.6, i["x0"] - 1.4) if back == "E" else (i["x1"] + 1.4, i["x1"] + 3.6); c = (i["y0"] + i["y1"]) / 2; box = (a, c - 2.25, b, c + 2.25)
+            bx("ctable", "wood", box[0], box[1], z + 1.15, box[2], box[3], z + 1.35, .02); [bx("cleg", "black_steel", x, y, z, x + .15, y + .15, z + 1.15, 0) for x in (box[0] + .2, box[2] - .35) for y in (box[1] + .2, box[3] - .35)]
+    ct = item("coffee table")
+    if ct:
+        x0, y0, x1, y1 = B(ct); bx("ctable", ct["mat"], x0, y0, ct["z1"] - .2, x1, y1, ct["z1"], .02); [bx("cleg", "black_steel", x, y, LV[ct["level"]], x + .15, y + .15, ct["z1"] - .2, 0) for x in (x0 + .3, x1 - .45) for y in (y0 + .3, y1 - .45)]
+        [bx("book", m, x0 + 1 + .02 * k, y0 + 1 + .03 * k, ct["z1"] + .12 * k, x0 + 2.1, y0 + 1.8, ct["z1"] + .11 + .12 * k, .01) for k, m in enumerate(("book1", "book2", "book3"))]
+    if gw and ge and br:                                                 # chandelier: rings of light in the open middle of the hall
+        cx, cy = (gw["rects"][0][2] + ge["rects"][0][0]) / 2, (q[1] + br["rects"][0][1]) / 2
+        for r, z in ((3.2, top - 7), (2.2, top - 5.4)):
+            P_ = [(cx + r * math.cos(2 * math.pi * i / 48), cy + r * math.sin(2 * math.pi * i / 48), z) for i in range(49)]; tube(P_, .09, "black_steel"); tube([(p[0], p[1], p[2] - .11) for p in P_], .05, "lamp")
+            for i in range(0, 48, 16): tube([P_[i], (cx, cy, top)], .012, "black")
+    en = room("Entry", "main")
+    if en:                                                               # entry rug between the stair feet
+        e = en["rects"][0]; fd = next((o for o in M["openings"] if o["id"] == "D01"), None); x = fd["c"] if fd else (e[0] + e[2]) / 2; y = (e[1] + e[3]) / 2 + 1; bx("rug", "rug_grey", x - 4, y - 4, 0, x + 4, y + 4, .04, 0)
+
+
+def dining():
+    for t in [i for i in M["items"] if i["name"].endswith("table") and i["name"] not in ("coffee table", "tasting table", "pool table") and i["level"] == "main"]:
+        x0, y0, x1, y1 = B(t); z = LV[t["level"]]; table(x0, y0, x1, y1, t["z1"], z); cx, cy = mid(t); r, q = room_at(cx, cy, t["level"]); top = z + (r["ceiling"] if r else 12)
+        ch = [c for c in items("chair", t["level"]) if ov(B(c), B(t), 1.5)]
+        for c in ch: x, y = mid(c); chair(x, y, ("E" if x < cx else "W") if abs(x - cx) > abs(y - cy) else ("N" if y < cy else "S"), "fabric_blue", z)
+        if not ch:                                                       # two each side of the long axis
+            if x1 - x0 >= y1 - y0: [chair(x, y, f, "fabric_blue", z) for x in (x0 + 1.2, x1 - 1.2) for y, f in ((y0 - .7, "N"), (y1 + .7, "S"))]
+            else: [chair(x, y, f, "fabric_blue", z) for y in (y0 + 1.2, y1 - 1.2) for x, f in ((x0 - .7, "E"), (x1 + .7, "W"))]
+        n = 3 if max(x1 - x0, y1 - y0) > 8 else 1; along = x1 - x0 > y1 - y0
+        for k in range(n):
+            f = (k + .5) / n; x, y = (x0 + f * (x1 - x0), cy) if along else (cx, y0 + f * (y1 - y0)); cyl("pc", "black", x, y, top - 5.1, top, .012, n=6); cyl("ps", "white_ceramic", x, y, top - 5.7, top - 5.1, .35, .12, n=28); cyl("pb", "lamp", x, y, top - 5.72, top - 5.64, .16)
+
+
+def west_wing():
+    lv = "main"
+    for sh in items("library shelves", lv):
+        r, q = room_at(*mid(sh), lv); side = backs(sh, q, True); ax = 0 if side in "NS" else 1
+        for a0, a1 in clip(lv, B(sh), ax, 1.5): shelf_unit(lv, q, side, a0, a1, 0, min(sh["x1"] - sh["x0"], sh["y1"] - sh["y0"]), sh["z1"])
+    dk = item("library desk")
+    if dk:
+        x0, y0, x1, y1 = B(dk); table(x0, y0, x1, y1, dk["z1"]); r, q = room_at(*mid(dk), lv); cx, cy = mid(dk); far = "N" if q[3] - y1 > y0 - q[1] else "S"
+        chair(cx, y1 + 1.6 if far == "N" else y0 - 1.6, "S" if far == "N" else "N", "leather"); lamp(x0 + 1, cy, dk["z1"], 1.6); bx("rug", "rug_grey", x0 - 2, y0 - 2.5, 0, x1 + 2, y1 + 4.5, .04, 0)
+    ds = item("den sofa")
+    if ds:
+        r, q = room_at(*mid(ds), lv)
+        if not any("rug" in i["name"] and ov(B(i), B(ds)) for i in M["items"]): bx("rug", "rug_grey", max(q[0] + 1, ds["x0"] - 1.5), max(q[1] + 1, ds["y0"] - 9), 0, min(q[2] - 1, ds["x1"] + 2), ds["y1"] - 1, .04, 0)
+        art_on(lv, q, "W", 4.5, 3.4, "rug", z=4.2)
+    mr = room("Mudroom", lv)
+    if mr:
+        q = mr["rects"][0]; s = spot(lv, q, "W", 7, 1.6, 0, margin=2.5)
+        if s:
+            a0, a1, _ = s; w = wall_at(q, "W", (a0 + a1) / 2, 0); h = (a1 - a0) / 2; bx("mudbench", "wood", *wb(w, -h, 0, 0, h, 1.55, 1.5), .02); bx("mudback", "wood", *wb(w, -h, 0, 1.5, h, .1, 7), 0)
+            for k in range(5): u = -h + k * (2 * h - .08) / 4; bx("cubby", "wood", *wb(w, u, 0, 1.5, u + .08, 1.25, 7), 0)
+            bx("mudshelf", "wood", *wb(w, -h, 0, 6.9, h, 1.25, 7.0), 0)
+            for k in range(4): u = -h + (k + .5) * (2 * h) / 4; tube([w.p(u, .1, 5.6), w.p(u, .35, 5.6), w.p(u, .4, 5.75)], .03, "bronze"); bx("coat", random.choice(["fabric", "fabric_blue", "linen_green"]), *wb(w, u - .55, .12, 3.0, u + .55, .55, 5.55), .1, seg=3)
+
+
+def east_wing():
+    fs = item("family sofa")
+    if fs:
+        z = LV[fs["level"]]; r, q = room_at(*mid(fs), fs["level"]); cx = (fs["x0"] + fs["x1"]) / 2
+        art_on(fs["level"], q, "E", 5, 3.4, "linen_green", z=z + 4.2)
+
+
+def art_on(level, q, side, w, h, cols, z=None, start=1):
+    """A picture centred on the first free stretch of a wall."""
+    s = spot(level, q, side, w + 1, .3, start, below=99)
+    if not s: return
+    a0, a1, _ = s; at = {"N": (q[3], -1), "S": (q[1], 1), "W": (q[0], 1), "E": (q[2], -1)}[side]; frame("x" if side in "NS" else "y", (a0 + a1) / 2, at, LV[level] + 4.4 if z is None else z, w, h, cols)
+
+
+# ------------------------------------------------------------ second floor
+def bedrooms():
+    cols = ["linen_green", "fabric_blue", "rug", "linen_green"]
+    for k, bd in enumerate(items("bed ", "second")):
+        lv = bd["level"]; z = LV[lv]; r, q = room_at(*mid(bd), lv); x0, y0, x1, y1 = B(bd); along_y = y1 - y0 >= x1 - x0
+        d = {"S": y0 - q[1], "N": q[3] - y1, "W": x0 - q[0], "E": q[2] - x1}; hs = min(("S", "N") if along_y else ("W", "E"), key=d.get)
+        W_ = (x1 - x0) if along_y else (y1 - y0); Lb = (y1 - y0) if along_y else (x1 - x0); a = W_ / 2; v0 = d[hs]; w = wall_at(q, hs, (x0 + x1) / 2 if along_y else (y0 + y1) / 2, z)
+        bx("headboard", "wood", *wb(w, -a - .1, v0 - .15, 0, a + .1, v0 + .15, 4.3), .05); bx("bedframe", "wood", *wb(w, -a, v0 + .15, .4, a, v0 + Lb, 1.0), .04); bx("mattress", "linen", *wb(w, -a + .1, v0 + .3, 1.0, a - .1, v0 + Lb - .1, 2.0), .15, seg=4)
+        bx("duvet", cols[k % 4] if cols[k % 4] != "rug" else "fabric_blue", *wb(w, -a - .05, v0 + 2.4, 1.25, a + .05, v0 + Lb + .05, 2.2), .2, seg=5)
+        for s in (-1, 1): u0 = .25 if s > 0 else -a + .35; bx("pillow", "linen", *wb(w, u0, v0 + .45, 2.0, u0 + a - .6, v0 + 2.05, 2.55), .25, seg=5)
+        taken = [wb(w, -a - .3, 0, 0, a + .3, v0 + Lb + 2.5, 1)]
+        for s in (-1, 1): u0 = a + .2 if s > 0 else -a - 1.9; bx("night", "wood", *wb(w, u0, v0 - .1, 0, u0 + 1.7, v0 + 1.5, 1.9), .02); p = w.p(u0 + .85, v0 + .7, 1.9); lamp(p[0], p[1], p[2], 1.7); taken.append(wb(w, u0, 0, 0, u0 + 1.7, v0 + 1.6, 1))
+        bx("bench", "fabric", *wb(w, -a + .6, v0 + Lb + .4, 0, a - .6, v0 + Lb + 1.9, 1.5), .08, seg=3)
+        frame("x" if hs in "NS" else "y", (x0 + x1) / 2 if along_y else (y0 + y1) / 2, {"N": (q[3], -1), "S": (q[1], 1), "W": (q[0], 1), "E": (q[2], -1)}[hs], z + 5.0, 4.6, 3.2, ["linen_green", "fabric_blue", "rug", "book3"][k % 4])
+        sides = [s for s in (("W", "E") if hs in "NS" else ("S", "N")) if not {"W": q[0] < 1, "E": q[2] > L - 1, "S": q[1] < 1, "N": q[3] > D - 1}[s]] or list(("W", "E") if hs in "NS" else ("S", "N"))
+        far = 0 if hs in "NE" else 1                                         # search from the end away from the headboard
+        for s in sides:
+            sp = spot(lv, q, s, 5.0, 1.7, far, taken)
+            if sp: a0, a1, fp = sp; ww = wall_at(q, s, (a0 + a1) / 2, z); bx("dresser", "wood", *wb(ww, -2.5, 0, 0, 2.5, 1.6, 2.8), .03); [bx("dpull", "brass", *wb(ww, u - .3, 1.6, h, u + .3, 1.66, h + .05), .01) for u in (-1.2, 1.2) for h in (.6, 1.4, 2.2)]; break
+    for r in rooms("Walk-in closet"):
+        q = r["rects"][0]; lv = r["level"]; z = LV[lv]; along_x = q[2] - q[0] >= q[3] - q[1]
+        for side in (("S", "N") if along_x else ("W", "E")):
+            ax = 0 if along_x else 1; box = footprint(q, side, q[ax] + .1, q[ax + 2] - .1, 1.9)
+            for a0, a1 in clip(lv, box, ax, 1.5, 2.0):
+                w = wall_at(q, side, (a0 + a1) / 2, z); h = (a1 - a0) / 2; bx("closet_shelf", "oak", *wb(w, -h, 0, 6.0, h, 1.9, 6.08), 0); tube([w.p(-h, 1.0, 5.6), w.p(h, 1.0, 5.6)], .03, "chrome"); u = -h + .2; M_ = {}
+                while u < h - .3: t = random.uniform(.22, .42); M_.setdefault(random.choice(["linen", "fabric", "fabric_blue", "linen_green", "rug", "black", "rug_grey"]), []).append(wb(w, u, .25, random.uniform(2.6, 4.0), u + t * .7, 1.75, 5.55)); u += t
+                for m, b_ in M_.items(): many("clothes_" + m, m, b_)
+                for u in np.arange(-h + .3, h - 1, 1.6): bx("box", random.choice(["linen", "cabinet_light", "fabric"]), *wb(w, u, .2, 6.08, u + 1.3, 1.6, 6.08 + random.uniform(.6, 1.0)), .03)
+
+
+# ------------------------------------------------------------ attic
+def attic():
+    A = LV["attic"]
+    pt = item("pool table")
+    if pt:
+        x0, y0, x1, y1 = B(pt); h = pt["z1"]
+        bx("pool_body", "wood", x0 + .3, y0 + .3, h - .9, x1 - .3, y1 - .3, h - .25, .04); bx("pool_cloth", "linen_green", x0 + .45, y0 + .45, h - .25, x1 - .45, y1 - .45, h - .2, 0)
+        for r in ((x0, y0, x1, y0 + .45), (x0, y1 - .45, x1, y1), (x0, y0, x0 + .45, y1), (x1 - .45, y0, x1, y1)): bx("pool_rail", "wood", r[0], r[1], h - .3, r[2], r[3], h, .04)
+        for x in (x0 + .9, x1 - .9):
+            for y in (y0 + .8, y1 - .8): cyl("pool_leg", "wood", x, y, A, h - .9, .22, .17, n=16)
+        for x in (x0 + .4, (x0 + x1) / 2, x1 - .4):
+            for y in (y0 + .4, y1 - .4): cyl("pocket", "black", x, y, h - .22, h + .005, .2, n=16)
+        for k, (a, b) in enumerate(((.3, .5), (.35, .42), (.7, .55), (.62, .3), (.25, .3))): cyl("ball", ["white_ceramic", "book1", "book2", "brass", "black"][k], x0 + a * (x1 - x0), y0 + b * (y1 - y0), h - .2, h - .01, .095, .095, n=12)
+        cx, cy = mid(pt)
+        for k in range(3): x = x0 + (k + .5) * (x1 - x0) / 3; pendant(x, cy, plank(cy) - .1, h + 3.4, "black_steel", .45)
+    for i in [i for i in M["items"] if i["level"] == "attic" and ("rug" in i["name"] or i["name"].endswith("mat"))]: rug(i, "rug" if "rug" in i["name"] else "rug_grey")
+    od = item("office desk")
+    if od:
+        x0, y0, x1, y1 = B(od); table(x0, y0, x1, y1, od["z1"], A); r, q = room_at(*mid(od), "attic"); cx, cy = mid(od); far = "N" if q[3] - y1 > y0 - q[1] else "S"
+        chair(cx, y1 + 1.6 if far == "N" else y0 - 1.6, "S" if far == "N" else "N", "leather", A); lamp(x1 - 1, cy, od["z1"], 1.6); bx("monitor", "black", cx - 1.1, cy - .05 + (y1 - y0) * (-.25 if far == "N" else .25), od["z1"] + .4, cx + 1.1, cy + .05 + (y1 - y0) * (-.25 if far == "N" else .25), od["z1"] + 1.7, .02)
+        s = spot("attic", q, "E", 7, 1.2, 0, below=7.2)
+        if s: shelf_unit("attic", q, "E", s[0], s[1], A, 1.2, 7.0)
+    gm = next((i for i in M["items"] if i["level"] == "attic" and i["name"].endswith("mat")), None)
+    if gm:
+        x0, y0, x1, y1 = B(gm); cx, cy = mid(gm)
+        bx("bench_pad", "leather", cx - .6, cy - 2.2, A + 1.4, cx + .6, cy + 2.2, A + 1.75, .08, seg=3); [bx("bench_leg", "black_steel", cx - .5, y, A, cx + .5, y + .2, A + 1.4, .01) for y in (cy - 1.8, cy + 1.6)]
+        for y in (cy - 2.6, cy + 2.6): bx("upright", "black_steel", cx - .1, y - .1, A, cx + .1, y + .1, A + 5.2, .01)
+        tube([(cx, cy - 3.6, A + 4.2), (cx, cy + 3.6, A + 4.2)], .06, "chrome"); [cyl("plate", "black", cx, A + 4.2, y - .1, y + .1, .75, axis="y", n=24) for y in (cy - 3.1, cy + 3.1)]
+        tx = x0 + 1.5; bx("tread_base", "black", tx - 1.3, y1 + 1.0, A, tx + 1.3, y1 + 6.5, A + .7, .08); bx("tread_belt", "black_steel", tx - 1.0, y1 + 1.2, A + .7, tx + 1.0, y1 + 6.3, A + .74, 0); [bx("tread_post", "black_steel", tx + s * 1.1 - .08, y1 + 6.1, A, tx + s * 1.1 + .08, y1 + 6.3, A + 4.3, .02) for s in (-1, 1)]; bx("tread_console", "black", tx - 1.2, y1 + 5.9, A + 4.2, tx + 1.2, y1 + 6.5, A + 4.7, .05)
+        for k in range(6): x = x1 - 1.5; y = y0 + 2 + k * .9; cyl("dumbbell", "black_steel", x, y, A + 2.4, A + 2.6, .25, n=12)
+        bx("db_rack", "black_steel", x1 - 2.1, y0 + 1.5, A, x1 - .9, y0 + 7, A + 2.4, .02)
+        r, q = room_at(cx, cy, "attic"); s = spot("attic", q, "E", 12, .3, 0, below=99)
+        if s: w = wall_at(q, "E", (s[0] + s[1]) / 2, A); bx("gym_mirror", "mirror", *wb(w, -(s[1] - s[0]) / 2, 0, .6, (s[1] - s[0]) / 2, .06, 6.6), 0)
+    st = room("Studio", "attic")
+    if st:
+        q = st["rects"][0]; cx = (q[0] + q[2]) / 2; cy = (q[1] + q[3]) / 2; x0 = q[0] + 2; table(x0, cy - 4, x0 + 5, cy + 2, A + 3.0, A, "lumber", "black_steel")
+        for k, m in enumerate(("linen", "book2", "rug")): bx("paper", m, x0 + .5 + k * 1.4, cy - 3 + k * .9, A + 3.0, x0 + 1.6 + k * 1.4, cy - 1.8 + k * .9, A + 3.02, 0)
+        stool(x0 + 6.2, cy - 1, A, None, 2.4, "wood"); ex, ey = q[2] - 6, cy + 6
+        for dx, dy in ((-1, -.6), (1, -.6), (0, .9)): tube([(ex + dx * .9, ey + dy * .9, A), (ex, ey, A + 6.4)], .05, "wood")
+        bx("canvas", "linen", ex - 1.6, ey - .55, A + 2.6, ex + 1.6, ey - .45, A + 5.2, .02); bx("canvas_paint", "fabric_blue", ex - 1.3, ey - .58, A + 3.0, ex + .6, ey - .55, A + 4.4, 0); bx("ledge", "wood", ex - 1.7, ey - .8, A + 2.5, ex + 1.7, ey - .4, A + 2.6, 0)
+    rs = item("rec sofa")
+    if rs:
+        q = room_at(*mid(rs), "attic")[1]; art_on("attic", q, "W", 5, 3.4, "book3", z=A + 2.0)
+
+
+# ------------------------------------------------------------ basement
+def basement():
+    Bz = LV["basement"]
+    sc = item("screen")
+    if sc:
+        x0, y0, x1, y1 = B(sc); z0, z1 = sc["z0"], sc["z1"]; bx("screen_frame", "black", x0 - .08, y0 - .3, z0 - .3, x0 + .05, y1 + .3, z1 + .3, 0); v = [(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)]; o = mesh("screen", v, [[0, 1, 2, 3]], "screen", "furniture"); uv = o.data.uv_layers.new(); [setattr(uv.data[i], "uv", q) for i, q in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]
+        for a, b in ((y0 - 3.2, y0 - .5), (y1 + .5, y1 + 3.0)): bx("speaker", "black", x0 - .05, a, Bz, x0 + 1.25, b, Bz + 4.5, .03)
+        th = room_at(*mid(sc), "basement")
+        if th[0]:
+            q = th[1]
+            for side in ("S", "N"):
+                for x in np.arange(q[0] + 3.3, q[2] - 4, 5.2):
+                    box = footprint(q, side, x, x + 4, .16)
+                    if any(ov(box, d) for d in doorways("basement", 1.0)): continue
+                    bx("apanel", "dark_panel", *box[:2], Bz + 1, *box[2:], Bz + 10, .02); w = wall_at(q, side, x - .6, Bz); p = w.p(0, .25, 6.2); cyl("sconce", "lamp", p[0], p[1], Bz + 6.2, Bz + 7, .1)
+    for i in items("riser", "basement"):
+        x0, y0, x1, y1 = B(i); bx("riser", "carpet", x0, y0, i["z0"], x1, y1, i["z1"], .02); bx("strip", "lamp", x0 - .03, y0 + .1, i["z1"] - .12, x0, y1 - .1, i["z1"] - .08, 0)
+    for i in items("recliner", "basement"):
+        x0, y0, x1, y1 = B(i); z = i["z0"]; back = "E" if sc is None or mid(sc)[0] < x0 else "W"; s = 1 if back == "E" else -1; xa, xb = (x0, x1) if s > 0 else (x1, x0)
+        bx("seat", "leather", *sorted((xa, xa + s * 2.4))[:1], y0 + .35, z + .3, sorted((xa, xa + s * 2.4))[1], y1 - .35, z + 1.5, .18, seg=4); bx("sback", "leather", *sorted((xa + s * 2.1, xa + s * 2.9))[:1], y0 + .3, z + .8, sorted((xa + s * 2.1, xa + s * 2.9))[1], y1 - .3, z + 3.5, .22, seg=4)
+        for qy in (y0, y1 - .4): bx("sarm", "leather", *sorted((xa - s * .1, xa + s * 2.8))[:1], qy, z + .1, sorted((xa - s * .1, xa + s * 2.8))[1], qy + .4, z + 2.0, .12, seg=3)
+    lb = item("lobby bar")
+    if lb:
+        x0, y0, x1, y1 = B(lb); z = lb["z0"]; h = lb["z1"] - z; r, q = room_at(*mid(lb), "basement"); west = x0 - q[0] < q[2] - x1         # the bartender stands on the wall side
+        bx("bar", "wood", x0, y0, z, x1, y1, z + h - .15, .03); bx("bartop", "counter", x0 - .3, y0 - .2, z + h - .15, x1 + .3, y1 + .2, z + h, .02); bx("popcorn", "book1", x0 + .5, y1 - 4, z + h, x0 + 2, y1 - 2.5, z + h + 2.05, .03); bx("popglass", "glass", x0 + .6, y1 - 3.9, z + h + .6, x0 + 1.9, y1 - 2.6, z + h + 1.9, 0)
+        for k in range(int((y1 - y0 - 1) / 2.3)): y = y0 + 1.6 + k * 2.3; stool(x1 + 1.2 if west else x0 - 1.2, y, z, "E" if west else "W", 2.6)
+        if west: shelf_unit("basement", q, "W", y0, y1, z, 1.0, 7.5, "jars")
+        lx = q[2] - 8; ly = (q[1] + q[3]) / 2 + 8; bx("rug", "rug", lx - 1, ly - 6, z, lx + 8.5, ly + 6, z + .04, 0); sofa(lx + 5, ly - 4, lx + 8.2, ly + 4, z, "E", "fabric_blue", 2)
+        for y in (ly - 2.5, ly + 2.5): chair(lx + .5, y, "E", "leather", z)
+        bx("ctable", "wood", lx + 2, ly - 1.6, z + 1.15, lx + 4, ly + 1.6, z + 1.35, .02)
+        for y0_, y1_ in [(a, b) for a, b in [(q[1] + 2, y0 - 1)] + [(y1 + 1, q[3] - 2)] if b - a > 4]:
+            for c in np.arange(y0_ + 2, y1_ - 1.5, 6.5):
+                if not any(ov((q[0], c - 1.6, q[0] + 2, c + 1.6), d) for d in doorways("basement", 2.0)): frame("y", c, (q[0], 1), z + 3.6, 3.0, 4.2, random.choice(["book1", "fabric_blue", "book3", "linen_green"]))
+    wine_cellar(); storage(); mechanical()
+
+
+def wine_cellar():
+    Bz = LV["basement"]; bot = {"black": [], "brass": [], "book1": []}; glass = []
+    for i in items("wine racks", "basement"):
+        r, q = room_at(*mid(i), "basement"); side = backs(i, q, True); ax = 0 if side in "NS" else 1; dep = min(i["x1"] - i["x0"], i["y1"] - i["y0"]); top = i["z1"] - i["z0"]
+        for a0, a1 in clip("basement", B(i), ax, 1.0):
+            w = wall_at(q, side, (a0 + a1) / 2, i["z0"]); h = (a1 - a0) / 2; bx("rack_back", "wood", *wb(w, -h, 0, 0, h, .1, top), 0); bx("rack_top", "wood", *wb(w, -h, 0, top - .1, h, dep, top), 0); bx("rack_toe", "wood", *wb(w, -h, .1, 0, h, dep - .1, .35), 0)
+            n = max(1, round((a1 - a0) / 1.0)); cw = (a1 - a0) / n; e1 = tuple(w.u) + (0,); e2 = (0, 0, 1); ev = tuple(w.v) + (0,)
+            for k in range(n + 1): u = -h + k * cw; bx("rack_post", "wood", *wb(w, max(-h, u - .04), .1, 0, min(h, u + .04), dep, top), 0)
+            for zz in np.arange(.35, top - .5, .95):
+                bx("rack_shelf", "wood", *wb(w, -h, .1, zz, h, dep, zz + .05), 0)
+                for k in range(n):
+                    for cu in range(3):
+                        for cz in range(3):
+                            if random.random() < .18: continue
+                            u = -h + k * cw + .06 + (cu + .5) * (cw - .12) / 3; zc = zz + .05 + .135 + cz * .27
+                            if zc + .14 > top - .1: continue
+                            p0 = w.p(u, .15, zc); p1 = w.p(u, dep - .45, zc); p2 = w.p(u, dep - .08, zc); glass.append((p0, p1, .125, e1, e2)); glass.append((p1, p2, .045, e1, e2)); bot[random.choice(list(bot))].append((w.p(u, dep - .2, zc), w.p(u, dep - .06, zc), .052, e1, e2))
+    rods("bottles", "wine", glass, 7)
+    for m, R in bot.items(): rods("capsules_" + m, m, R, 7)
+    tt = item("tasting table")
+    if tt:
+        x0, y0, x1, y1 = B(tt); z = tt["z0"]; h = tt["z1"] - z; cx, cy = mid(tt)
+        bx("tasting_top", "counter", x0, y0, z + h - .17, x1, y1, z + h, .02); [bx("tasting_base", "wood", x - .35, y0 + .6, z, x + .35, y1 - .6, z + h - .17, .02) for x in (x0 + 1, x1 - 1)]; bx("tasting_foot", "wood", x0 + 1, cy - .2, z + .5, x1 - 1, cy + .2, z + .8, .02)
+        r, q = room_at(cx, cy, "basement"); far = "N" if q[3] - y1 > y0 - q[1] else "S"
+        for x in (cx - 1.5, cx + 1.5): stool(x, y1 + 1.1 if far == "N" else y0 - 1.1, z, far, 2.6)
+        for x in (cx - 1.4, cx + 1.4): pendant(x, cy, z + r["ceiling"], z + h + 3.2, "black_steel", .4)
+        for k, x in enumerate((x0 + 1.4, x0 + 1.9, x1 - 1.8)): cyl("wglass", "glass", x, cy + .4 * (k - 1), z + h, z + h + .55, .12, .16, n=14)
+        rods("tbottle", "wine", [((x1 - 1.0, cy, z + h), (x1 - 1.0, cy, z + h + 1.0), .14, (1, 0, 0), (0, 1, 0)), ((x1 - 1.0, cy, z + h + 1.0), (x1 - 1.0, cy, z + h + 1.35), .05, (1, 0, 0), (0, 1, 0))], 10)
+
+
+def storage():
+    for r in rooms("AV / storage", "basement"):
+        q = r["rects"][0]; z = LV["basement"]; taken = []
+        for k in range(3):
+            s = spot("basement", q, "W", 5, 2, 1, taken)
+            if not s: break
+            a0, a1, fp = s; taken.append(fp); w = wall_at(q, "W", (a0 + a1) / 2, z)
+            for x in (-2.5, 2.42): bx("rackpost", "black_steel", *wb(w, x, 0, 0, x + .08, 2, 7.0), 0)
+            for zz in (.3, 2.2, 4.1, 6.0): bx("rackshelf", "lumber", *wb(w, -2.5, 0, zz, 2.5, 2, zz + .1), 0)
+            for zz in (.4, 2.3, 4.2): [bx("crate", random.choice(["lumber", "fabric", "cabinet_light"]), *wb(w, -2.3 + 1.6 * i, .2, zz, -1.0 + 1.6 * i, 1.8, zz + random.uniform(.9, 1.5)), .02) for i in range(3)]
+        s = spot("basement", q, "S", 2.2, 2.2, 0)
+        if s: a0, a1, fp = s; bx("av_rack", "black", *fp[:2], z, *fp[2:], z + 6.2, .02); [bx("av_led", "display", fp[0] + .3, fp[1] + 2.18, z + h, fp[0] + .5, fp[1] + 2.21, z + h + .05, 0) for h in (2.0, 3.1, 4.2, 5.3)]
+
+
+def mechanical():
+    r = room("Mechanical / unfinished", "basement")
+    if not r: return
+    q = r["rects"][0]; z = LV["basement"]; x1, y0 = q[2], q[1]
+    bx("boiler", "cabinet_light", x1 - 4, y0 + 4, z, x1 - 1, y0 + 7, z + 6.5, .04); cyl("tank", "stainless", x1 - 2.5, y0 + 10, z, z + 6, 1.1); cyl("tank", "stainless", x1 - 2.5, y0 + 13.5, z, z + 6, 1.1)
+    for y in (y0 + 10, y0 + 13.5): tube([(x1 - 2.5, y, z + 6), (x1 - 2.5, y, z + 10), (x1 - 14, y, z + 10), (x1 - 22, (q[1] + q[3]) / 2 + 5, z + 10)], .06, "brass")
+    taken = []
+    for k in range(3):
+        s = spot("basement", q, "N", 5, 2, 0, taken, margin=2)
+        if not s: break
+        a0, a1, fp = s; taken.append(fp); x = a0; Y = q[3]
+        bx("rack", "black_steel", x, Y - 2, z, x + 5, Y, z + .1, 0); [bx("rackshelf", "lumber", x, Y - 2, z + zz, x + 5, Y, z + zz + .1, 0) for zz in (1.5, 3.5, 5.5)]; [bx("crate", random.choice(["lumber", "fabric", "cabinet_light"]), x + .3 + 1.6 * i, Y - 1.7, z + zz + .1, x + 1.6 + 1.6 * i, Y - .3, z + zz + random.uniform(.9, 1.5), .02) for i in range(3) for zz in (1.5, 3.5)]
+
+
+# ------------------------------------------------------------ art and doors
 def art():
-    def frame(ax, c, at, z, w, h, cols):
-        for i, (g, m) in enumerate(((0, "black"), (.12, "linen"), (.45, cols))):
-            d = .05 + .02 * i; a, b = c - w / 2 + g, c + w / 2 - g; s = 1 if at[1] > 0 else -1; lo, hi = sorted((at[0], at[0] + s * d))
-            if ax == "x": bx("art", m, a, lo, z + g, b, hi, z + h - g, 0)
-            else: bx("art", m, lo, a, z + g, hi, b, z + h - g, 0)
-    frame("y", 12.75, (.72, 1), 19.4, 5, 3.2, "linen_green"); frame("y", 12.75, (111.28, -1), 19.4, 5, 3.2, "fabric_blue"); frame("x", 10, (24.58, -1), 18.2, 4.5, 3.4, "rug"); frame("x", 102.5, (24.58, -1), 18.2, 4.5, 3.4, "book3")
-    frame("y", 12.75, (35.28, -1), 19.4, 5, 3.2, "rug"); frame("y", 12.75, (76.72, 1), 19.4, 5, 3.2, "linen_green"); frame("x", 83, (24.98, -1), 4, 5, 3.6, "fabric_blue") if False else None
-
-
-
-
-def theater():
-    B = -14
-    bx("screen_frame", "black", .72, 3.7, B + 2.2, .85, 21.8, B + 12.0 - .4, 0); v = [(.9, 4, B + 2.5), (.9, 21.5, B + 2.5), (.9, 21.5, B + 2.5 + 17.5 * 9 / 16), (.9, 4, B + 2.5 + 17.5 * 9 / 16)]; o = mesh("screen", v, [[0, 1, 2, 3]], "screen", "furniture"); uv = o.data.uv_layers.new(); [setattr(uv.data[i], "uv", q) for i, q in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]
-    for s in ((.72, .8, 3.5), (.72, 22.0, 24.5)): bx("speaker", "black", .75, s[1], B, 2.0, s[2], B + 4.5, .03)
-    for y in np.arange(1.2, 24, 4.0):
-        pass
-    for x in np.arange(4, 35, 5.2): bx("apanel", "dark_panel", x, .7, B + 1, x + 4, .86, B + 10, .02); bx("apanel", "dark_panel", x, 24.45, B + 1, x + 4, 24.6, B + 10, .02) if x < 28 else None; cyl("sconce", "lamp", x - .6, .95, B + 6.2, B + 7, .1) if x > 5 else None
-    for k, (x0, h) in enumerate(((13, 0), (19.5, 1), (26, 2))):
-        if h: bx("riser", "carpet", x0 - 1, 5.2 + .02 * (h == 1), B, 31.2 - .02 * (h == 1), 24.5, B + h, .02); bx("strip", "lamp", x0 - 1.03, 5.3, B + h - .12, x0 - 1.0, 24.5, B + h - .08, 0)
-        for j in range(5):
-            y = 6.4 + 3.5 * j; z = B + h; bx("seat", "leather", x0, y + .35, z + .3, x0 + 2.4, y + 2.45, z + 1.5, .18, seg=4); bx("sback", "leather", x0 + 2.1, y + .3, z + .8, x0 + 2.9, y + 2.5, z + 3.5, .22, seg=4)
-            for q in (y, y + 2.4): bx("sarm", "leather", x0 - .1, q, z + .1, x0 + 2.8, q + .4, z + 2.0, .12, seg=3)
-    bx("bar", "wood", 50, 12, B, 52.5, 24, B + 3.4, .03); bx("bartop", "counter", 49.7, 11.8, B + 3.4, 52.8, 24.2, B + 3.55, .02); bx("popcorn", "book1", 50.5, 20, B + 3.55, 52, 21.5, B + 5.6, .03)
-    bx("twall", "theater_wall", .7, 24.52, B, 31.5, 24.6, -2, 0); bx("twall", "theater_wall", 34.5, 24.52, B, 35.3, 24.6, -2, 0); bx("twall", "theater_wall", 31.5, 24.52, B + 7.1, 34.5, 24.6, -2, 0)
-    # unfinished side
-    bx("boiler", "cabinet_light", 108, 4, B, 111, 7, B + 6.5, .04); cyl("tank", "stainless", 109.5, 10, B, B + 6, 1.1); cyl("tank", "stainless", 109.5, 13.5, B, B + 6, 1.1); [tube([(109.5, y, B + 6), (109.5, y, B + 10), (98, y, B + 10), (90, 30, B + 10)], .06, "brass") for y in (10, 13.5)]
-    for x in (78, 84, 90): bx("rack", "black_steel", x, 33, B, x + 5, 35, B + .1, 0); [bx("rackshelf", "lumber", x, 33, B + z, x + 5, 35, B + z + .1, 0) for z in (1.5, 3.5, 5.5)]; [bx("crate", random.choice(["lumber", "fabric", "cabinet_light"]), x + .3 + 1.6 * i, 33.3, B + z + .1, x + 1.6 + 1.6 * i, 34.7, B + z + random.uniform(.9, 1.5), .02) for i in range(3) for z in (1.5, 3.5)]
+    for nm, s, cs in (("Gallery west", 1, ("linen_green", "rug")), ("Gallery east", -1, ("fabric_blue", "book3"))):        # gallery walls, between the suite doors
+        r = room(nm, "second")
+        if not r: continue
+        q = r["rects"][0]; xw = q[0] if s > 0 else q[2]; cut = sorted((o["c"] - o["w"] / 2 - .6, o["c"] + o["w"] / 2 + .6) for o in M["openings"] if o["kind"] == "xdoor" and o["level"] == "second" and o["wall"] == ("CW" if s > 0 else "CE"))
+        a = q[1] + 1; k = 0
+        for c0, c1 in cut + [(q[3] - 1, q[3])]:
+            if c0 - a > 5.5: frame("y", (a + c0) / 2, (xw, s), LV["second"] + 4.6, min(5, c0 - a - 1.5), 3.2, cs[k % 2]); k += 1
+            a = max(a, c1)
+    g = room("Great hall", "main"); gw = room("Gallery west", "second")
+    if g and gw:                                                         # under the galleries, on the stone cross walls
+        q = g["rects"][0]; y1 = gw["rects"][0][3]
+        for xw, s, wl in ((q[0], 1, "CW"), (q[2], -1, "CE")):
+            cut = sorted((o["c"] - o["w"] / 2 - .6, o["c"] + o["w"] / 2 + .6) for o in M["openings"] if o["kind"] in ("xdoor", "arch") and o["level"] == "main" and o["wall"] == wl); a = q[1] + 1
+            for c0, c1 in cut + [(y1 - .5, y1)]:
+                if c0 - a > 5.5: frame("y", (a + c0) / 2, (xw, s), 3.8, min(5, c0 - a - 1.5), 3.8, "rug" if s > 0 else "linen_green")
+                a = max(a, c1)
 
 
 def doors():
+    placed = []
     for d in M["doors"]:
-        z = {"basement": -14, "main": 0, "second": 14}[d["level"]]; w = d["w"] - .1; t = .14; x, y = d["x"], d["y"]
-        if d["axis"] == "x": s = -1 if y < 25 or d["id"] in ("1W-d", "1W-e", "1W-f") else 1; hx = x - d["w"] / 2 + .05; y0, y1 = sorted((y + s * .3, y + s * (.3 + w))); bx("door", "oak_door", hx, y0, z + .04, hx + t, y1, z + 6.95, .01); bx("knob", "brass", hx - .15, (y1 - .25) if s > 0 else (y0 + .2), z + 3.1, hx + t + .15, (y1 - .2) if s > 0 else (y0 + .25), z + 3.25, .02)
-        else: s = -1 if x < 56 else 1; hy = y - d["w"] / 2 + .05; x0, x1 = sorted((x + s * .3, x + s * (.3 + w))); bx("door", "oak_door", x0, hy, z + .04, x1, hy + t, z + 6.95, .01)
+        lv = d["level"]; z = LV[lv]; w = d["w"] - .1; t = .14; x, y = d["x"], d["y"]; blk = solids(lv) + stair_boxes(lv) + placed; best = None
+        for s in (1, -1):
+            for h in (-1, 1):
+                if d["axis"] == "x": sq = (x - d["w"] / 2, min(y + s * .25, y + s * (.3 + w)), x + d["w"] / 2, max(y + s * .25, y + s * (.3 + w))); tp = (x, y + s * 1.5); hx = x + h * (d["w"] / 2 - .05)
+                else: sq = (min(x + s * .25, x + s * (.3 + w)), y - d["w"] / 2, max(x + s * .25, x + s * (.3 + w)), y + d["w"] / 2); tp = (x + s * 1.5, y); hx = y + h * (d["w"] / 2 - .05)
+                r, q = room_at(*tp, lv); fits = r is not None and inside(sq, q) and not any(ov(sq, b) for b in blk)
+                near = q is not None and min(abs(hx - q[0 if d["axis"] == "x" else 1]), abs(hx - q[2 if d["axis"] == "x" else 3])) < 1.5
+                sc = 10 * fits + 3 * (r is not None and r["name"] not in CIRC) + near
+                if best is None or sc > best[0]: best = (sc, s, h, sq, hx)
+        _, s, h, sq, hx = best; placed.append(sq); a, b = sorted((hx, hx - h * t)); c0, c1 = sorted((y + s * .3, y + s * (.3 + w))) if d["axis"] == "x" else sorted((x + s * .3, x + s * (.3 + w))); kn = c1 - .25 if s > 0 else c0 + .2
+        if d["axis"] == "x": bx("door", "oak_door", a, c0, z + .04, b, c1, z + d["h"] - .05, .01); bx("knob", "brass", a - .15, kn, z + 3.1, b + .15, kn + .05, z + 3.25, .02)
+        else: bx("door", "oak_door", c0, a, z + .04, c1, b, z + d["h"] - .05, .01); bx("knob", "brass", kn, a - .15, z + 3.1, kn + .05, b + .15, z + 3.25, .02)
 
 
 # ------------------------------------------------------------ site
 def site():
-    g = M["p"]["levels"]["grade"]; hx = (-16, 128); hy = (-27, 60)
+    g = P["levels"]["grade"]; ap = np.load(OUT / "scene" / "apron.npz")["v"]; hx = (float(ap[:, 0].min()), float(ap[:, 0].max())); hy = (float(ap[:, 1].min()), float(ap[:, 1].max()))
+    fd = next((o["c"] for o in M["openings"] if o["id"] == "D01"), L / 2); H = (-5, -18, L + 5, D + 12)          # house, piers and steps
     xs = np.unique(np.r_[np.linspace(-900, -160, 24), np.linspace(-160, 272, 73), np.linspace(272, 1012, 24), hx]); ys = np.unique(np.r_[np.linspace(-1500, -260, 20), np.linspace(-260, 260, 88), np.linspace(260, 1100, 24), hy])
     def hgt(x, y):
         d = np.hypot(max(hx[0] - x, 0, x - hx[1]), max(hy[0] - y, 0, y - hy[1])); n = 2.2 * math.sin(x * .031 + 1) * math.cos(y * .027) + 1.2 * math.sin(x * .083 + y * .06); a = min(1, max(0, (d - 45) / 120)); z = g + n * a
         if y < -130: t = min(1, (-130 - y) / 130); z -= 34 * (3 * t * t - 2 * t ** 3)
-        return z + (max(0, (abs(x - 56) - 260)) * .05 if y > -250 else 0)
+        return z + (max(0, (abs(x - fd) - 260)) * .05 if y > -250 else 0)
     V = [(x, y, hgt(x, y)) for y in ys for x in xs]; nx = len(xs); Fc = []
     for j in range(len(ys) - 1):
         for i in range(nx - 1):
@@ -335,29 +738,31 @@ def site():
             a = j * nx + i; Fc.append([a, a + 1, a + nx + 1, a + nx])
     o = mesh("terrain", V, Fc, "ground", "site"); [setattr(p, "use_smooth", True) for p in o.data.polygons]
     mesh("lake", [(-4000, -5000, -27), (4200, -5000, -27), (4200, -190, -27), (-4000, -190, -27)], [[0, 1, 2, 3]], "water", "site")
-    # far hills
-    for k, (yy, hh, sd) in enumerate(((-2400, 130, 1), (-3400, 230, 2), (1500, 160, 3))):
-        X = np.linspace(-4000, 4200, 160); H = -27 + hh * (.45 + .3 * np.sin(X * .0017 + sd) + .18 * np.sin(X * .0053 + 2 * sd) + .05 * np.sin(X * .03)); V = [(x, yy, -40) for x in X] + [(x, yy + (-260 if yy < 0 else 260), h_) for x, h_ in zip(X, H)]; mesh(f"hill{k}", V, [[i, i + 1, 160 + i + 1, 160 + i] for i in range(159)], "needles", "site")
-    # spruces: ragged stacked cones
-    protos = []
+    for k, (yy, hh, sd) in enumerate(((-2400, 130, 1), (-3400, 230, 2), (1500, 160, 3))):         # far hills
+        X = np.linspace(-4000, 4200, 160); Hh = -27 + hh * (.45 + .3 * np.sin(X * .0017 + sd) + .18 * np.sin(X * .0053 + 2 * sd) + .05 * np.sin(X * .03)); V = [(x, yy, -40) for x in X] + [(x, yy + (-260 if yy < 0 else 260), h_) for x, h_ in zip(X, Hh)]; mesh(f"hill{k}", V, [[i, i + 1, 160 + i + 1, 160 + i] for i in range(159)], "needles", "site")
+    protos = []                                                          # spruces: ragged stacked cones
     for v in range(4):
-        V, Fc = [], []; H = 1.0; n = 22; layers = 13
+        V, Fc = [], []; n = 22; layers = 13
         for q in range(layers):
             z0 = .10 + .88 * q / layers; r = .20 * (1 - q / layers) ** .85 + .012; base = len(V); V.append((0, 0, z0 + .13 * (1 - .4 * q / layers)))
             for i in range(n): a = 2 * math.pi * i / n + q; rr = r * rng.uniform(.62, 1.12); V.append((rr * math.cos(a), rr * math.sin(a), z0 - .05 * rng.uniform(.2, 1.2)))
             Fc += [[base, base + 1 + i, base + 1 + (i + 1) % n] for i in range(n)]
         me = bpy.data.meshes.new(f"spruce{v}"); me.from_pydata(V, [], Fc); me.materials.append(MAT["needles"]); protos.append(me)
-    k = 0; tries = 0
+    k = 0; tries = 0; yn = hy[1]                                         # yn: north edge of the apron, where the walk and drive begin
     while k < 900 and tries < 20000:
-        tries += 1; x, y = rng.uniform(-420, 530), rng.uniform(-255, 480); d = np.hypot(max(-5 - x, 0, x - 117), max(-18 - y, 0, y - 48))
-        if d < 62 or (y < -18 and abs(x - 56) < 75 + .35 * (-18 - y)) or (y > 40 and abs(x - 56) < 26) or (x > 60 and y > 40 and x < 200 and y < 200 and abs((y - 60) - (x - 70) * 1.1) < 45): continue
+        tries += 1; x, y = rng.uniform(-420, 530), rng.uniform(-255, 480 + D - 36); d = np.hypot(max(H[0] - x, 0, x - H[2]), max(H[1] - y, 0, y - H[3]))
+        if d < 62 or (y < H[1] and abs(x - fd) < 75 + .35 * (H[1] - y)) or (y > D + 4 and abs(x - fd) < 26) or (x > fd + 4 and y > D + 4 and x < 200 and y < 164 + D and abs((y - yn) - (x - 70) * 1.1) < 45): continue
         h_ = rng.uniform(28, 62); o = bpy.data.objects.new("tree", protos[k % 4]); o.location = (x * F, y * F, (hgt(x, y) - 1) * F); w = h_ * rng.uniform(.85, 1.15); o.scale = (w * F, w * F, h_ * F); o.rotation_euler = (0, 0, rng.uniform(0, 6.28)); col("site").objects.link(o); k += 1
     for i in range(60):                                                  # glacial boulders
-        x, y = rng.uniform(-90, 200), rng.uniform(-150, 130); d = np.hypot(max(-5 - x, 0, x - 117), max(-18 - y, 0, y - 48))
-        if d < 22 or abs(x - 56) < 14 and y > 0: continue
+        x, y = rng.uniform(-90, 200), rng.uniform(-150, 130 + D - 36); d = np.hypot(max(H[0] - x, 0, x - H[2]), max(H[1] - y, 0, y - H[3]))
+        if d < 22 or abs(x - fd) < 14 and y > 0: continue
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=rng.uniform(1.2, 4.5) * F, location=(x * F, y * F, (hgt(x, y)) * F)); o = bpy.context.object; o.scale = (1, rng.uniform(.6, 1), rng.uniform(.4, .7)); o.rotation_euler = (0, 0, rng.uniform(0, 6)); o.data.materials.append(MAT["granite_smooth"]); t = bpy.data.textures.new("n", "CLOUDS"); t.noise_scale = .9; dm = o.modifiers.new("d", "DISPLACE"); dm.texture = t; dm.strength = .5; [setattr(p, "use_smooth", True) for p in o.data.polygons]
         for c in o.users_collection: c.objects.unlink(o)
         col("site").objects.link(o)
+
+
+# ------------------------------------------------------------ light
+DENS = {"Great hall": 1.2, "Entry": 1.0, "Kitchen": .8, "Movie theater": .22, "Wine cellar": .4, "Theater lobby": .4, "Ensuite": .6, "Powder": .6, "Attic bath": .6, "Pantry": .7}
 
 
 def lighting():
@@ -367,28 +772,50 @@ def lighting():
     hs = t.nodes.new("ShaderNodeHueSaturation"); lp = t.nodes.new("ShaderNodeLightPath"); mr = t.nodes.new("ShaderNodeMapRange"); mr.inputs[3].default_value = .35; mr.inputs[4].default_value = .85      # camera white balance: shade reads neutral, the visible sky stays blue
     t.links.new(lp.outputs["Is Camera Ray"], mr.inputs[0]); t.links.new(mr.outputs[0], hs.inputs["Saturation"]); t.links.new(sk.outputs[0], hs.inputs["Color"]); t.links.new(hs.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = .24
     d = bpy.data.lights.new("sun", "SUN"); d.energy = 4.2; d.angle = math.radians(.6); d.color = (1, .91, .79); o = bpy.data.objects.new("sun", d); o.rotation_euler = (math.radians(58), 0, math.radians(-35)); col("lights").objects.link(o)     # from the south-west
-    warm = (1, .84, .66); P = 1.0
-    def grid(x0, y0, x1, y1, z, nx, ny, pw, dots=True):
+    warm = (1, .84, .66)
+    def grid(x0, y0, x1, y1, z, dens, step=8.5, dots=True):
+        """Ceiling downlights over a rectangle; z: ceiling height or a function of y (attic). dens: watts per sq ft."""
+        nx, ny = max(1, round((x1 - x0) / step)), max(1, round((y1 - y0) / step)); pw = dens * (x1 - x0) * (y1 - y0) / (nx * ny)
         for i in range(nx):
             for j in range(ny):
-                x, y = x0 + (i + .5) * (x1 - x0) / nx, y0 + (j + .5) * (y1 - y0) / ny; light(x, y, z - .15, 1.6, 1.6, pw, warm)
-                if dots: cyl("dl", "downlight", x, y, z - .02, z, .22, n=16, c="lights")
-    grid(43, 2, 73, 24, 24, 4, 3, 70); grid(43, 27, 73, 35, 12, 4, 2, 22); grid(43, 27, 73, 35, 26, 4, 2, 24); grid(77, 2, 93, 24, 12, 3, 4, 20); grid(94, 2, 111, 25, 12, 3, 4, 26); grid(77, 26, 102, 35, 12, 4, 2, 16); grid(104, 27, 110, 35, 12, 1, 2, 26)
-    for a, b in ((1, 17.5), (18.5, 35)): grid(a, 2, b, 24, 12, 2, 3, 20); grid(a, 2, b, 24, 26, 2, 3, 20); grid(112 - b, 2, 112 - a, 24, 26, 2, 3, 20)
-    for m in (0, 1):
-        for r in ((1, 26, 7.5, 35, 26, 1, 2, 18), (9, 31, 17, 35, 26, 2, 1, 12), (13.5, 26, 17.5, 30, 26, 1, 1, 10), (18.5, 31, 36, 35, 26, 3, 1, 12), (18.5, 26, 26, 30, 26, 2, 1, 14), (31.5, 26, 35, 30, 26, 1, 1, 10)): x0, x1 = (r[0], r[2]) if not m else (112 - r[2], 112 - r[0]); grid(x0, r[1], x1, r[3], r[4], r[5], r[6], r[7])
-    grid(10, 31, 36, 35, 12, 4, 1, 14); grid(1, 26, 8, 35, 12, 1, 2, 14); grid(21.6, 26, 35, 30, 12, 3, 1, 12); grid(43, 1, 55, 35, -2, 2, 5, 16); grid(2, 2, 35, 24, -2, 4, 3, 15, False); light(.95, 12.75, -6.6, 9.4, 17.2, 60, (.62, .78, 1.0), (0, -math.pi / 2, 0)); grid(57, 1, 73, 35, -2.6, 2, 3, 26, False); grid(77, 1, 111, 35, -2.6, 3, 3, 30, False)
-    for x in (44, 56, 68): light(x, -8, 17.5 if x != 56 else 17.5, 1.2, 1.2, 14, warm)
-    light(56, 41, 20, 2, 1, 30, warm)
+                x, y = x0 + (i + .5) * (x1 - x0) / nx, y0 + (j + .5) * (y1 - y0) / ny
+                if callable(z):                                              # attic: hang clear of the ribs, under the sloping planks
+                    for f in M["frames"]:
+                        if abs(x - f) < 1.5: x = f + (1.6 if x >= f else -1.6)
+                    top = z(y); zz = min(top - .8, LV["attic"] + 10.5); light(x, y, zz - .4, 1.4, 1.4, pw, warm); cyl("pend_cord", "black", x, y, zz, top + .2, .015, n=6, c="lights"); cyl("globe", "downlight", x, y, zz - .3, zz, .28, .2, n=16, c="lights")
+                else:
+                    light(x, y, z - .15, 1.6, 1.6, pw, warm)
+                    if dots: cyl("dl", "downlight", x, y, z - .02, z, .22, n=16, c="lights")
+    g, en, gw, ge, br = room("Great hall", "main"), room("Entry", "main"), room("Gallery west", "second"), room("Gallery east", "second"), room("Bridge", "second")
+    special = {id(r) for r in (g, en, gw, ge, br) if r}
+    if g and gw and ge and br:
+        q = g["rects"][0]; top = LV["main"] + g["ceiling"]; under = 12.1; a, b = gw["rects"][0][2], ge["rects"][0][0]; c0, c1 = br["rects"][0][1], br["rects"][0][3]; tip = gw["rects"][0][3]; e = en["rects"][0] if en else (q[0], q[3], q[2], q[3])
+        for r in ((a, q[1], b, c0), (a, c1, b, tip), (q[0], tip, q[2], e[3])): grid(*r, top, DENS["Great hall"] if r[3] <= q[3] else DENS["Entry"], 9)
+        for r in ((q[0], q[1], a, tip), (b, q[1], q[2], tip), (a, c0, b, c1)): grid(*r, under, .7, 7)
+        for r in (gw, ge, br): grid(*r["rects"][0], LV["second"] + r["ceiling"], .5, 8)
+    for r in M["rooms"]:
+        if id(r) in special: continue
+        lv = r["level"]; z0 = LV[lv]; dn = DENS.get(r["name"], {"main": .6, "second": .45, "attic": .5, "basement": .35}[lv]) * (.8 if r["finish"] == "unfinished" else 1)
+        for q in r["rects"]:
+            if (q[2] - q[0]) * (q[3] - q[1]) < 4: continue
+            grid(*q, plank if lv == "attic" else z0 + r["ceiling"], dn, 8.5, lv != "basement" or r["finish"] != "unfinished")
+    sc = item("screen")
+    if sc: light(sc["x1"] + .05, (sc["y0"] + sc["y1"]) / 2, (sc["z0"] + sc["z1"]) / 2, sc["z1"] - sc["z0"] + 1.4, sc["y1"] - sc["y0"] - .3, 60, (.62, .78, 1.0), (0, -math.pi / 2, 0))
+    for o in M["openings"]:
+        if o["kind"] == "bigwindow": light(o["c"], -8, 17.5, 1.2, 1.2, 14, warm)          # porch
+        if o["kind"] == "door" and o["wall"] == "N": light(o["c"], D + 5, 20 if o["w"] > 7 else 12, 2 if o["w"] > 7 else 1, 1, 30 if o["w"] > 7 else 12, warm)
 
 
 def main():
-    mats(); house(); kitchen(); rooms(); sys.path.insert(0, str(ROOT / "blender")); import fixtures; fixtures.install(dict(mesh=mesh, bx=bx, tube=tube, MAT=MAT), M["p"]["plan"]["length"]); art(); theater(); doors(); site(); lighting()
+    global fx
+    mats(); house(); sys.path.insert(0, str(ROOT / "blender")); import fixtures as fx_; fx = fx_
+    fx.G.update(dict(mesh=mesh, bx=bx, tube=tube, MAT=MAT, M=M, LV=LV, room_at=room_at, clip=clip, spot=spot, plank=plank, mid=mid, backs=backs, wall_at=wall_at, ov=ov, doorways=doorways))
+    kitchen(); great_hall(); dining(); west_wing(); east_wing(); fx.install(); bedrooms(); attic(); basement(); art(); doors(); site(); lighting()
     cd = bpy.data.cameras.new("cam"); cd.clip_start = .05; cd.clip_end = 4000; cd.lens = 22; cam = bpy.data.objects.new("cam", cd); SC.collection.objects.link(cam); SC.camera = cam
     d = col("detail"); bpy.context.view_layer.layer_collection.children["detail"].exclude = True
     SC.render.engine = "CYCLES"; r = SC.render; r.resolution_x, r.resolution_y = 1920, 1080; r.fps = 24; SC.view_settings.view_transform = "AgX"
     c = SC.cycles; c.samples = 48; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = "OPTIX"; c.max_bounces = 7; c.diffuse_bounces = 4; c.glossy_bounces = 3; c.transparent_max_bounces = 12; c.sample_clamp_indirect = 4; c.caustics_reflective = c.caustics_refractive = False; r.use_persistent_data = True
-    print("objects", len(bpy.data.objects)); bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "rockhouse.blend"), compress=True)
+    print("objects", len(bpy.data.objects), "lights", sum(o.type == "LIGHT" for o in bpy.data.objects)); bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "rockhouse.blend"), compress=True)
     if "--glb" in sys.argv:
         for o in list(col("site").objects) + list(col("lights").objects): o.hide_render = o.hide_viewport = True
         bpy.ops.object.select_all(action="DESELECT")
