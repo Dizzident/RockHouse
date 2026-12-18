@@ -9,7 +9,7 @@ import shapely.geometry as sg
 from rockhouse import stone as ST
 from rockhouse.calcs import checks, thrust
 from rockhouse.model import House, ROOT
-from rockhouse.scene import Scene
+from rockhouse.scene import Scene, box
 
 
 @pytest.fixture(scope="module")
@@ -122,6 +122,23 @@ def test_stair_geometry(h, i):
             if r.level == "second": assert not any(sg.box(*b).intersects(foot) for b in r.rects), r.name
     else:
         x0, y0, x1, y1 = s["rect"]; assert 255 <= mm(s["run"]) <= 355 and mm(min(x1 - x0, y1 - y0)) >= 860 and abs(max(x1 - x0, y1 - y0) - (s["n"] - 1) * s["run"]) < .01
+
+
+def test_glass_guards(h, scene):
+    """Frameless glass guards (ASSUMED OBC 9.8.8 values, to confirm): 42 in at floor edges, 36 in over the stair nosings, handrail 34-38 in; panels
+    4-5 ft with gaps under 4 in; every guard pane is "glass" material in a part named *glass (Unreal blocks it, Blender renders it as glass)."""
+    assert h.GUARD >= 3.5 and all(s["guard"] >= 3.0 for s in h.stairs)
+    g, m, _ = Scene.glass_guard([(0, 0), (20, 0)], lambda s: 14.0, h.GUARD); B = [p.bounding_box() for p in g]
+    assert len(g) in (4, 5) and all(3.9 <= b[3] - b[0] <= 5.0 and .05 <= b[4] - b[1] <= .06 for b in B) and max(b[5] for b in B) >= 14 + h.GUARD - .1
+    assert max(p.bounding_box()[5] for p in m) == pytest.approx(14 + h.GUARD) and all(0 < B[i + 1][0] - B[i][3] < 4 / 12 for i in range(len(B) - 1))
+    for st in h.stairs:
+        if st["kind"] != "straight": continue
+        nm = st["name"].lower().replace(" ", "_"); G = scene.parts[nm + "_glass"][1]; R = scene.parts[nm + "_rail"][1]; x = st["rect"][0] + .075; y = st["rect"][1 if st["down"][0] == "-" else 3]
+        for i in range(1, st["n"] - 2):                                                # at every nosing: guard top and handrail height over the nosing line
+            u = y + (1 if st["down"][0] == "-" else -1) * i * st["run"]; zn = st["z0"] + (i + 1) * st["rise"]
+            col = lambda M, w: (M ^ box(x - w, u - .02, -50, x + w, u + .02, 80)).bounding_box()[5]
+            assert col(G, .05) >= zn + st["guard"] - .01 and 34 <= (col(R, .5) - .0625 - zn) * 12 <= 38
+    for n, (mat, _) in scene.parts.items(): assert (mat == "glass") == ("glass" in n), n
 
 
 def test_attic_headroom(h):

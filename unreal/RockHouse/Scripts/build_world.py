@@ -50,7 +50,7 @@ def house(h):
     for n, me in ms.items():
         a = ob.get(n) or ob.get(n.replace("H_", "H_", 1)); a = a.get("atlas") if isinstance(a, dict) else a
         for i, s in enumerate(me.get_editor_property("static_materials")): me.set_material(i, mat(str(s.get_editor_property("imported_material_slot_name")), a))
-        finish(me, complex_=not n.startswith(("H_bannister_bal", "H_stair_bal")))
+        finish(me, complex_=not n.startswith(("H_bannister_bal", "H_stair_bal")))   # v1 steel balusters only; v2 glass guards (*_glass) collide per triangle and BlockAll in level()
     U.log(f"RH house {h['label']} {len(ms)} meshes, {len(mats)} materials")
 
 
