@@ -49,10 +49,64 @@ def convert():
             c = c * (1 - .62 * line[..., None]); n[..., 0] += np.gradient(line, axis=1) * 2.2; n[..., 1] += np.gradient(line, axis=0) * 2.2; r = r * (1 - line[..., None]) + .9 * line[..., None]
         n /= np.linalg.norm(n, axis=-1, keepdims=True); sv = lambda x, f: Image.fromarray((x.clip(0, 1) * 255 + .5).astype("u1")).save(DST / f, quality=94)
         sv(c, f"P_{slot}.jpg"); sv(n * .5 + .5, f"P_{slot}_n.png"); sv(np.repeat(r, 3, -1), f"P_{slot}_r.jpg"); J[slot] = size; print(slot, c.shape)
-    json.dump(J, open(DST / "slots.json", "w"), indent=1)
+    json.dump(J, open(DST / "slots.json", "w"), indent=1); ashlar()
     used = sorted({v[0] for v in SLOTS.values()}); open(DST / "SOURCES.md", "w").write("# Photographic surfaces (CC0 1.0)\n\n" + "\n".join(f"- {a}: https://{'ambientcg.com/view?id=' if a[0].isupper() else 'polyhaven.com/a/'}{a}" for a in used) + "\n")
 
 
+def ashlar(src="sandstone_blocks_08", tint=(1.16, 1.10, 1.00), hw=34, flat=.45):
+    """Joint-free dressed sandstone (slot "ashlar", same 3 m tile as "sandstone") for the exposed walls, whose real joints are geometry
+    (rockhouse.scene bare_faces). The photo's bed joints and perpends are tracked as dark lines, every block is brought to the mean colour,
+    and each joint (hw px either side, arrises included) is filled with the stone of the block beside it, moved across (no mirror images);
+    then broad shading (24 px blur) flattened by the power `flat`."""
+    import numpy as np
+    from PIL import Image
+    from scipy.ndimage import gaussian_filter, median_filter
+    im = lambda n: np.asarray(Image.open(SRC / src / f"{n}.jpg").convert("RGB"), float) / 255
+    c, n, r = im("color"), im("normal") * 2 - 1, im("rough"); H, W = c.shape[:2]; L = gaussian_filter(c.mean(-1), 2, mode="wrap"); hp = L - gaussian_filter(L, 12, mode="wrap")
+    def lines(prof, sep):                                                    # centres of the dark lines in a profile (wrapping)
+        out = []
+        for i in np.argsort(prof):
+            if prof[i] > prof.mean() - 2.5 * prof.std(): break
+            if all(min(abs(i - j), len(prof) - abs(i - j)) > sep for j in out): out.append(int(i))
+        return sorted(out)
+    def track(a, at, lo, hi, step=32, win=30):                               # the line near `at` across a[lo:hi] (rows of a), strip by strip
+        idx = np.arange(lo, hi); P = []
+        for k in range(0, len(idx), step):
+            q = a[idx[k:k + step] % a.shape[0]].mean(0); w = np.arange(at - win, at + win + 1); P.append(w[np.argmin(q[w % a.shape[1]])])
+        P = median_filter(np.array(P, float), 5, mode="wrap" if hi - lo == a.shape[0] else "nearest"); return np.round(np.interp(np.arange(len(idx)), np.arange(len(P)) * step + step / 2, P)).astype(int)
+    Y = lines(hp.mean(1), H // 8); beds = [track(hp.T, y, 0, W) for y in Y]; X = []
+    for k, y in enumerate(Y):                                                # perpends, course by course
+        y1 = Y[(k + 1) % len(Y)] + (H if k + 1 == len(Y) else 0); rows = np.arange(y + 3 * hw, y1 - 3 * hw) % H
+        X.append((y, y1, [track(hp, x, y, y1) for x in lines(hp[rows].mean(0), W // 16)]))
+    cell = np.zeros((H, W), int); jt = np.zeros((H, W), bool); xs = np.arange(W)
+    for k, (y0, y1, P) in enumerate(X):
+        for i, yy in enumerate(range(y0, y1)):
+            row = yy % H; xc = sorted(int(p[i]) for p in P) or [0]
+            for j, x in enumerate(xc): cell[row, np.arange(x, xc[(j + 1) % len(xc)] + (W if j + 1 == len(xc) else 0)) % W] = 100 * k + j
+            for x in xc: jt[row, np.arange(x - hw, x + hw + 1) % W] = True
+    for yc in beds:
+        for t in range(-hw, hw + 1): jt[(yc + t) % H, xs] = True
+    m = c.reshape(-1, 3)[~jt.ravel()].mean(0)
+    for q in np.unique(cell):
+        sel = cell == q; ok = sel & ~jt; c[sel] *= m / c[ok].mean(0) if ok.sum() > 100 else 1
+    def fill(A, centre, along, other, flip, e=12):                          # A[centre + t, other] (|t| <= hw) from the stone 3 hw beyond the joint, faded in over e px at each edge
+        T = lambda i: (i % A.shape[0], other) if along == 0 else (other, i % A.shape[1])
+        for t in range(-hw, hw + 1):
+            w = np.clip((hw - abs(t)) / e, 0, 1); A[T(centre + t)] = w * A[T(centre + t - 3 * hw)] + (1 - w) * A[T(centre + t)]
+    for y0, y1, P in X:                                                      # perpends within their course, then the bed joints right across
+        rows = np.arange(y0, y1) % H
+        for p in P:
+            for A, f in ((c, None), (n, 0), (r, None)): fill(A, p, 1, rows, f)
+    for yc in beds:
+        for A, f in ((c, None), (n, 1), (r, None)): fill(A, yc, 0, xs, f)
+    Lb = np.stack([gaussian_filter(c[..., i], 24, mode="wrap") for i in range(3)], -1); c *= (Lb.mean((0, 1)) / Lb) ** flat           # soften the grey arris bands and seams the fill leaves
+    c = c * tint; n /= np.linalg.norm(n, axis=-1, keepdims=True); sv = lambda x, f: Image.fromarray((x.clip(0, 1) * 255 + .5).astype("u1")).save(DST / f, quality=94)
+    sv(c, "P_ashlar.jpg"); sv(n * .5 + .5, "P_ashlar_n.png"); sv(r, "P_ashlar_r.jpg")
+    J = json.load(open(DST / "slots.json")) if (DST / "slots.json").exists() else {}; J["ashlar"] = list(SLOTS["sandstone"][1]); json.dump(J, open(DST / "slots.json", "w"), indent=1)
+    return len(Y), sum(len(P) for *_, P in X)
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["ashlar"]: print("ashlar: bed joints, perpends removed", ashlar()); sys.exit()
 if __name__ == "__main__":
     names = sys.argv[1:] or sorted({v[0] for v in SLOTS.values()})
     with ThreadPoolExecutor(6) as ex: print(list(ex.map(lambda a: (ambientcg if a[0].isupper() else polyhaven)(a), names)))

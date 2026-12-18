@@ -706,7 +706,7 @@ def ns_section(h, v, x, look=-1, labels=True):
             if o.wall == side and o.c - o.w / 2 <= x <= o.c + o.w / 2:
                 yg = Y(h.glass["y"]) if o.kind == "bigwindow" else Y(.2)
                 v.rect(yg - .1, o.z0, yg + .1, o.z1, "glass", "glass")
-        v.rect(Y(0), B, Y(h.fin), z(h.fin) - .05, "wood", "light")
+        v.rect(Y(0), B, Y(h.fin), h.lv["main"] if h.hall_x[0] < x < h.hall_x[1] else z(h.fin) - .05, "wood", "light")      # the hall and rec room stone is bare (owner, 2026-12-18)
         if frame is not None:
             y0, y1 = sorted((Y(-1.29 - .39), Y(-1.29 + .39))); v.rect(y0, -16, y1, z(-1.29) - 1.4, "steel", "steel", lw=.4)
     # basement slab
@@ -836,13 +836,17 @@ def sections(h, proj):
     v2.note((D / 2, h.lv["attic"] - .9), (D / 2 + 3, h.lv["attic"] + 4), "T1 attic floor beam, full depth", .085); v2.note((D / 2 - 2.75, 12.75), (6, 6), "G1 bridge girders", .085)
     v2.note((-1.3, 6), (-18, 2), "C1 column in wall chase", .085); v2.note((D / 2, -8), (D / 2 + 4, -10), "C1 post, basement", .085)
     A.ptext(19.3, 22.6, "SECTION NOTES", .14, bold=True)
+    from ..calcs.checks import exposed_stone; _xs = exposed_stone(h)
     A.ptext(19.3, 22.25, "\n".join([
         "1. Gravity load path in service: granite, sandstone planks, steel rafters, C1 columns in the wall chases, footings on rock.",
         "2. Rafter shoes stand 10 mm proud of the stone rib. If the steel is ever lost, planks settle 10 mm onto the ribs, which then work as pointed arches springing at " + ftin(h.p["rib"]["spring_z"]) + ". Piers resist their thrust.",
         f"3. The great hall rises {ftin(h.lv['hall_ceiling'])} to a flat ceiling under the attic floor. The attic floor spans the full {ftin(D)} depth on T1 beams at grids {gi(h.hall_lines[0])} and {gi(h.hall_lines[1])}.",
         f"4. The bridge of the H gallery ({ftin(by1 - by0)} wide) crosses the hall at mid-depth on two G1 girders. The two spiral stairs pass the gallery tips over the entry, basement to attic.",
         "5. Rain falling at 45 degrees past the porch drip edge reaches the floor before it reaches the glass. Stronger wind-driven rain can wet the bottom of the glass. See the calculation report.",
-        "6. Steel floor beams would be lost with the steel. The roof and walls do not rely on them."]), .11, wrap=110)
+        "6. Steel floor beams would be lost with the steel. The roof and walls do not rely on them.",
+        "7. EXPOSED SANDSTONE (owner, 2026-12-18): the great hall and entry, the attic rec room and the basement cross walls beside the spiral stairs are dressed sandstone left bare, "
+        "floor to ceiling, with stone reveals and joints raked in lime mortar. No lining: services are rerouted to the frame chases, floor boxes and ceilings (M-101). "
+        f"Their outer walls lose the insulated lining: U {_xs['U']:.1f} against {_xs['U_lined']:.2f} W/m2K, face {_xs['t_si']:.0f} C at {_xs['t_out']} C. Keep indoor RH to the schedule on M-101."]), .11, wrap=110)
     out.append(A)
     gw_ = 27 if 27 in h.frames else h.frames[2]
     B_ = Sheet("A-302", "Sections through wing", proj)

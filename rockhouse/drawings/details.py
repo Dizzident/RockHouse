@@ -528,8 +528,14 @@ def schedules(h, proj):
     sh = Sheet("A-601", "Schedules", proj)
     order = {"basement": 0, "main": 1, "second": 2, "attic": 3}; R = sorted(h.rooms, key=lambda r: (order[r.level], r.id))
     fl = {"Great hall": "Granite flags", "Kitchen": "Granite flags", "Entry": "Granite flags", "Dining": "Oak", "Movie theater": "Carpet", "Ensuite": "Granite tile", "Powder": "Granite tile", "Mudroom": "Granite flags", "Laundry": "Granite tile", "Breakfast / family room": "Oak", "Pantry": "Granite flags", "Attic bath": "Granite tile", "Wine cellar": "Granite flags", "Gym": "Rubber on oak"}
-    wl = lambda r: "Sandstone" if r.finish != "finished" else ("Acoustic panel" if "theater" in r.name.lower() else ("Sandstone, exposed" if r.name in ("Great hall", "Entry") else "Drywall"))
-    sh.table(.9, 22.9, ["No.", "Room", "Area sf", "Ceiling", "Floor", "Walls"], [[r.id, r.name, f"{r.area:.0f}", ftin(r.ceiling), "Granite flags" if r.finish != "finished" else fl.get(r.name, "Oak"), wl(r)] for r in R], [.7, 2.7, .85, .95, 1.5, 1.6], h=.115, title="ROOMS", rh=.235)
+    wl = lambda r: "Sandstone" if r.finish != "finished" else ("Acoustic panel" if r.name == "Movie theater" else ("Sandstone, exposed" if r.name in ("Great hall", "Entry", "Rec room") else
+        "W stone, drywall" if r.name == "Theater lobby" else "E stone, drywall" if r.name == "Lower hall" else "Drywall"))
+    yr = sh.table(.9, 22.9, ["No.", "Room", "Area sf", "Ceiling", "Floor", "Walls"], [[r.id, r.name, f"{r.area:.0f}", ftin(r.ceiling), "Granite flags" if r.finish != "finished" else fl.get(r.name, "Oak"), wl(r)] for r in R], [.7, 2.7, .85, .95, 1.5, 1.6], h=.115, title="ROOMS", rh=.235)
+    sh.ptext(.9, yr - .25, "EXPOSED SANDSTONE (owner, 2026-12-18). Great hall and entry (all four walls, floor to the 24 ft ceiling, gallery walls and frame chases included), "
+             "attic rec room (all four walls), the theater lobby's west and the lower hall's east cross walls: dressed sandstone left bare, no lining, drywall, paint or trim. "
+             "Joints follow the stone kit (21 in courses, 36/24/18/12 in stones in running bond), raked back 3/8 in in lime mortar. Openings have stone reveals; windows and "
+             "the front door are set back in them. No switch, outlet, box or fixing in these faces: keypads in the frame chases, floor boxes, ceiling and stair lighting only; "
+             "art hangs on bronze pins in the bed joints. Bare outer walls: U 2.3 W/m2K against 0.29 lined; see the calculation report (Thermal) and M-101 note 8.", .1, wrap=125)
     O = [o for o in h.openings if o.kind in ("window", "bigwindow")]; grp = {}
     for o in O: grp.setdefault((o.w, o.h, o.kind, round(o.z0 - h.lv[o.level], 2)), []).append(o.id)
     y = sh.table(9.6, 22.9, ["Marks", "Size w x h", "Sill above floor", "Type"], [["\n".join([", ".join(v[i:i + 6]) for i in range(0, len(v), 6)]), f"{ftin(k[0])} x {ftin(k[1])}", ftin(k[3]), "Fixed, between stone piers" if k[2] == "bigwindow" else "Fixed + casement"] for k, v in grp.items()], [4.1, 2.2, 1.3, 2.5], h=.12, title="WINDOWS (stone opening sizes, on the kit grid)", rh=.72)
@@ -569,10 +575,10 @@ def services(h, proj):
     rg = item(h, "double-wide gas range"); v.line([(mx + 6, D + h.tw), (mx + 6, my - 3), ((rg.x0 + rg.x1) / 2, my - 3), ((rg.x0 + rg.x1) / 2, (rg.y0 + rg.y1) / 2)], "center", color=Y, lw=1.8)
     v.note((mx + 6, D - 4), (mx - 24, D + 9.2), "Propane enters below grade, sleeved, up to the range", .1)
     v.rect(mx - 1.5, my - 1.0, mx + 1.5, my, "none", "cut"); v.text(mx, my - 1.8, "PANEL (BELOW)", .08)
-    sh.side_notes(["1. Schematic only. Mechanical, plumbing, gas and electrical design by licensed trades and engineers.", "2. Red: exhaust. Blue: water and drains. Dashed gold: gas.", "3. All routes stay inside the framing zone, so no pipe or wire is ever cast or cut into stone. They can be replaced.",
+    sh.side_notes(["1. Schematic only. Mechanical, plumbing, gas and electrical design by licensed trades and engineers.", "2. Red: exhaust. Blue: water and drains. Dashed gold: gas.", "3. All routes stay inside the framing zone, so no pipe or wire is ever cast or cut into stone. They can be replaced. The bare stone of the hall, entry, rec room and the two basement cross walls has no framing zone: their switches, outlets and lights move to keypads in the frame chases, floor boxes and the ceilings.",
         "4. Every wall penetration is in a north recess, at least 5 ft below the soffit, sleeved in duplex steel with an outward fall.", "5. Plumbing vents use a north recess outlet. This needs approval as an alternative solution, because codes normally expect vents above the roof.",
         "6. The mechanical room is the unfinished east half of the basement, reached by the service stair. Combustion appliances: sealed, direct-vent only.", "7. Suggested heat source: ground-source heat pump. High thermal mass suits slow, steady heating.",
-        "8. Heat recovery ventilator with humidity control. Keep winter indoor humidity below 35% to protect the cold stone from condensation.", "9. Lightning protection: duplex down conductors at each gable. Stone roofs do get struck."], legend=None); return sh
+        "8. Heat recovery ventilator with humidity control. Keep winter indoor humidity at 30% or less, stepping down to 15% below -30 C outdoors (CMHC schedule): the bare outer sandstone of the hall and rec room condenses above 33% at -35 C, and above 18% where air is still.", "9. Lightning protection: duplex down conductors at each gable. Stone roofs do get struck."], legend=None); return sh
 
 
 def all_details(h, proj):

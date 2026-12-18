@@ -26,7 +26,7 @@ from .model import House, ROOT
 
 OUT = ROOT / "out"; ALLOW = ROOT / "rockhouse" / "audit_allow.yaml"
 LEVELS = ("basement", "main", "second", "attic")
-STONE = {"sandstone", "granite", "granite_roof"}
+STONE = {"sandstone", "granite", "granite_roof", "ashlar", "mortar"}                # ashlar, mortar: the dressed faces and joints of the bare sandstone (Scene.expose)
 INTERIOR = {"drywall", "ceiling", "oak", "oak_floor", "flags", "theater_wall", "dark_panel", "carpet", "black_steel", "glass", "stainless", "lumber", "brushed_steel", "granite_tread", "carborundum"}
 FLOORS = {"flags", "oak_floor", "carpet"}
 CIRC = ("Great hall", "Entry", "Corridor", "Gallery", "Bridge", "Vestibule", "Theater lobby", "Lower hall", "Rec room")      # halls every room should open onto
@@ -77,7 +77,7 @@ class F:
 @lru_cache(maxsize=1)
 def scene():
     from .scene import Scene
-    h = House(); s = Scene(h); s.stone(); s.interior(); s.windows(); return h, s
+    h = House(); s = Scene(h); s.stone(); s.interior(); s.windows(); s.expose(); return h, s
 
 
 class Audit:
@@ -195,7 +195,7 @@ class Audit:
             if X.is_empty(): continue
             C = [c for c in X.decompose() if vol(c) > .05]
             if rv["exposed"]:
-                if C: self.add("a", "info", rv["r"].level, rv["r"].name, f"{len(C)} pieces of exposed stone in the room (by design: no flat ceiling)", bb(union(C)), "exposed")
+                if C: self.add("a", "info", rv["r"].level, rv["r"].name, f"{len(C)} pieces of exposed stone in the room (by design: no flat ceiling)", [f(round(float(c.bounding_box()[i]), 2) for c in C) for f, i in ((min, 0), (min, 1), (min, 2), (max, 3), (max, 4), (max, 5))], "exposed")   # box of the boxes: the bare rec room's union is slow
                 continue
             for c in C:
                 self.add("a", "error", rv["r"].level, rv["r"].name, f"{self.stone_names(c)} protrudes {self._depth(c, rv):.2f} ft into the room ({vol(c):.2f} cu ft)", bb(c), "stone in room"); b = c.bounding_box()

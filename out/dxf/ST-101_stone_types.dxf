@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461393.7211342594
+2461393.733773148
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461393.721261574
+2461393.733923611
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{5CB3D957-62C4-4F25-B6EA-68DEF6412ABA}
+{CF25D7C5-7959-4639-AFDA-A41BFBCAD478}
   9
 $VERSIONGUID
   2
-{4F9827FA-EB1E-4318-B6D0-4586E6DB3593}
+{D753CF7E-DAF9-4B33-B86E-CB770457C6FE}
   9
 $EXTNAMES
 290
@@ -7523,7 +7523,7 @@ AcDbMText
  71
 2
   1
-Sawn granite bar 36 x 21 x 11.5 in: wash, level land, upstand, hooked tail and\Plug, a baffle kerf in each end. Half bar WB18. 1,196 set.\PVolume 5.42 cu ft, 915 lb
+Sawn granite bar 36 x 21 x 11.5 in: wash, level land, upstand, hooked tail and\Plug, a baffle kerf in each end. Half bar WB18. 1,205 set.\PVolume 5.42 cu ft, 915 lb
   7
 Arial
   0
@@ -7813,7 +7813,7 @@ AcDbMText
  71
 2
   1
-Loose granite strip 0.375 in thick standing in the kerfs of two bars; it closes\Pthe perpend and drains on to the wash below. 1,340 set.\PVolume 0.02 cu ft, 3 lb
+Loose granite strip 0.375 in thick standing in the kerfs of two bars; it closes\Pthe perpend and drains on to the wash below. 1,352 set.\PVolume 0.02 cu ft, 3 lb
   7
 Arial
   0
@@ -20727,7 +20727,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T22:18:26.129734+00:00
+1.4.5 @ 2026-12-18T22:36:38.718758+00:00
   0
 VISUALSTYLE
   5
@@ -27289,7 +27289,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T22:18:37.883116+00:00
+1.4.5 @ 2026-12-18T22:36:51.768722+00:00
   0
 ENDSEC
   0

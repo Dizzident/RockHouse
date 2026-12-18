@@ -41,16 +41,16 @@
    "info": 0
   }
  },
- "seconds": 11.39923357963562,
+ "seconds": 19.094252824783325,
  "check_seconds": {
-  "a": 2.61,
-  "b": 4.16,
-  "c": 0.81,
+  "a": 5.08,
+  "b": 9.31,
+  "c": 0.75,
   "d": 0.04,
   "e": 0.03,
-  "f": 0.59,
-  "g": 0.54,
-  "h": 0.05
+  "f": 0.56,
+  "g": 0.51,
+  "h": 0.04
  },
  "light_source": "predicted from blender/build_scene.py lighting()",
  "rationale": {
@@ -69,13 +69,47 @@
    "sev": "error",
    "level": "main",
    "room": "Great hall",
-   "msg": "sandstone_ribs protrudes 0.76 ft into the room (0.78 cu ft)",
+   "msg": "sandstone_ribs protrudes 0.28 ft into the room (0.10 cu ft)",
    "at": [
-    48.5,
+    48.52,
     0.7,
-    21.94,
-    49.5,
-    1.46,
+    21.98,
+    49.48,
+    0.98,
+    22.73
+   ],
+   "key": "a:main:Great hall:stone in room@49,1",
+   "allowed": "Exposed by design: the rib springs from the bare stone pier between glass bays W51 and W52; ceiling and drywall cut clean round it"
+  },
+  {
+   "check": "a",
+   "sev": "error",
+   "level": "main",
+   "room": "Great hall",
+   "msg": "sandstone_ribs protrudes 0.28 ft into the room (0.10 cu ft)",
+   "at": [
+    50.52,
+    0.7,
+    21.98,
+    51.48,
+    0.98,
+    22.73
+   ],
+   "key": "a:main:Great hall:stone in room@51,1",
+   "allowed": "Exposed by design: the rib springs from the bare stone pier between glass bays W51 and W52; ceiling and drywall cut clean round it"
+  },
+  {
+   "check": "a",
+   "sev": "error",
+   "level": "main",
+   "room": "Great hall",
+   "msg": "sandstone_ribs protrudes 0.75 ft into the room (0.62 cu ft)",
+   "at": [
+    48.52,
+    0.7,
+    22.77,
+    49.48,
+    1.45,
     24.0
    ],
    "key": "a:main:Great hall:stone in room@49,1",
@@ -86,13 +120,13 @@
    "sev": "error",
    "level": "main",
    "room": "Great hall",
-   "msg": "sandstone_ribs protrudes 0.76 ft into the room (0.78 cu ft)",
+   "msg": "sandstone_ribs protrudes 0.75 ft into the room (0.62 cu ft)",
    "at": [
-    50.5,
+    50.52,
     0.7,
-    21.94,
-    51.5,
-    1.46,
+    22.77,
+    51.48,
+    1.45,
     24.0
    ],
    "key": "a:main:Great hall:stone in room@51,1",
@@ -103,13 +137,47 @@
    "sev": "error",
    "level": "main",
    "room": "Great hall",
-   "msg": "sandstone_ribs protrudes 0.76 ft into the room (0.78 cu ft)",
+   "msg": "sandstone_ribs protrudes 0.28 ft into the room (0.10 cu ft)",
    "at": [
-    60.5,
+    60.51,
     0.7,
-    21.94,
-    61.5,
-    1.46,
+    21.98,
+    61.48,
+    0.98,
+    22.73
+   ],
+   "key": "a:main:Great hall:stone in room@61,1",
+   "allowed": "Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it"
+  },
+  {
+   "check": "a",
+   "sev": "error",
+   "level": "main",
+   "room": "Great hall",
+   "msg": "sandstone_ribs protrudes 0.28 ft into the room (0.10 cu ft)",
+   "at": [
+    62.52,
+    0.7,
+    21.98,
+    63.48,
+    0.98,
+    22.73
+   ],
+   "key": "a:main:Great hall:stone in room@63,1",
+   "allowed": "Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it"
+  },
+  {
+   "check": "a",
+   "sev": "error",
+   "level": "main",
+   "room": "Great hall",
+   "msg": "sandstone_ribs protrudes 0.75 ft into the room (0.62 cu ft)",
+   "at": [
+    60.51,
+    0.7,
+    22.77,
+    61.48,
+    1.45,
     24.0
    ],
    "key": "a:main:Great hall:stone in room@61,1",
@@ -120,17 +188,153 @@
    "sev": "error",
    "level": "main",
    "room": "Great hall",
-   "msg": "sandstone_ribs protrudes 0.76 ft into the room (0.78 cu ft)",
+   "msg": "sandstone_ribs protrudes 0.75 ft into the room (0.62 cu ft)",
    "at": [
-    62.5,
+    62.52,
     0.7,
-    21.94,
-    63.5,
-    1.46,
+    22.77,
+    63.48,
+    1.45,
     24.0
    ],
    "key": "a:main:Great hall:stone in room@63,1",
    "allowed": "Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it"
+  },
+  {
+   "check": "a",
+   "sev": "error",
+   "level": "main",
+   "room": "Entry",
+   "msg": "sandstone_ribs protrudes 0.75 ft into the room (0.62 cu ft)",
+   "at": [
+    48.52,
+    48.55,
+    22.77,
+    49.48,
+    49.3,
+    24.0
+   ],
+   "key": "a:main:Entry:stone in room@49,49",
+   "allowed": "owner: exposed sandstone in hall (2026-12-18)"
+  },
+  {
+   "check": "a",
+   "sev": "error",
+   "level": "main",
+   "room": "Entry",
+   "msg": "sandstone_ribs protrudes 0.75 ft into the room (0.62 cu ft)",
+   "at": [
+    50.52,
+    48.55,
+    22.77,
+    51.48,
+    49.3,
+    24.0
+   ],
+   "key": "a:main:Entry:stone in room@51,49",
+   "allowed": "owner: exposed sandstone in hall (2026-12-18)"
+  },
+  {
+   "check": "a",
+   "sev": "error",
+   "level": "main",
+   "room": "Entry",
+   "msg": "sandstone_ribs protrudes 0.28 ft into the room (0.10 cu ft)",
+   "at": [
+    48.52,
+    49.02,
+    21.98,
+    49.48,
+    49.3,
+    22.73
+   ],
+   "key": "a:main:Entry:stone in room@49,49",
+   "allowed": "owner: exposed sandstone in hall (2026-12-18)"
+  },
+  {
+   "check": "a",
+   "sev": "error",
+   "level": "main",
+   "room": "Entry",
+   "msg": "sandstone_ribs protrudes 0.28 ft into the room (0.10 cu ft)",
+   "at": [
+    50.52,
+    49.02,
+    21.98,
+    51.48,
+    49.3,
+    22.73
+   ],
+   "key": "a:main:Entry:stone in room@51,49",
+   "allowed": "owner: exposed sandstone in hall (2026-12-18)"
+  },
+  {
+   "check": "a",
+   "sev": "error",
+   "level": "main",
+   "room": "Entry",
+   "msg": "sandstone_ribs protrudes 0.75 ft into the room (0.62 cu ft)",
+   "at": [
+    60.51,
+    48.55,
+    22.77,
+    61.48,
+    49.3,
+    24.0
+   ],
+   "key": "a:main:Entry:stone in room@61,49",
+   "allowed": "owner: exposed sandstone in hall (2026-12-18)"
+  },
+  {
+   "check": "a",
+   "sev": "error",
+   "level": "main",
+   "room": "Entry",
+   "msg": "sandstone_ribs protrudes 0.75 ft into the room (0.62 cu ft)",
+   "at": [
+    62.52,
+    48.55,
+    22.77,
+    63.48,
+    49.3,
+    24.0
+   ],
+   "key": "a:main:Entry:stone in room@63,49",
+   "allowed": "owner: exposed sandstone in hall (2026-12-18)"
+  },
+  {
+   "check": "a",
+   "sev": "error",
+   "level": "main",
+   "room": "Entry",
+   "msg": "sandstone_ribs protrudes 0.28 ft into the room (0.10 cu ft)",
+   "at": [
+    60.51,
+    49.02,
+    21.98,
+    61.48,
+    49.3,
+    22.73
+   ],
+   "key": "a:main:Entry:stone in room@61,49",
+   "allowed": "owner: exposed sandstone in hall (2026-12-18)"
+  },
+  {
+   "check": "a",
+   "sev": "error",
+   "level": "main",
+   "room": "Entry",
+   "msg": "sandstone_ribs protrudes 0.28 ft into the room (0.10 cu ft)",
+   "at": [
+    62.52,
+    49.02,
+    21.98,
+    63.48,
+    49.3,
+    22.73
+   ],
+   "key": "a:main:Entry:stone in room@63,49",
+   "allowed": "owner: exposed sandstone in hall (2026-12-18)"
   },
   {
    "check": "a",
@@ -205,11 +409,11 @@
    "sev": "info",
    "level": "attic",
    "room": "Rec room",
-   "msg": "3 pieces of exposed stone in the room (by design: no flat ceiling)",
+   "msg": "283 pieces of exposed stone in the room (by design: no flat ceiling)",
    "at": [
     38.7,
     0.7,
-    28.0,
+    28.02,
     73.3,
     49.3,
     64.25
@@ -290,7 +494,7 @@
    "sev": "error",
    "level": "main",
    "room": "Kitchen",
-   "msg": "reached only through Pantry (door 1-pan), Dining (open), Breakfast / family room (open): open it off a hall, corridor, gallery or vestibule",
+   "msg": "reached only through Dining (open), Pantry (door 1-pan), Breakfast / family room (open): open it off a hall, corridor, gallery or vestibule",
    "at": [
     94.0,
     0.7,
@@ -301,23 +505,6 @@
    ],
    "key": "e:main:Kitchen:enfilade@103,13",
    "allowed": "owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall"
-  },
-  {
-   "check": "e",
-   "sev": "warning",
-   "level": "main",
-   "room": "Dining",
-   "msg": "also opens straight into Kitchen (open): rooms of different use in a row",
-   "at": [
-    76.7,
-    0.7,
-    0.0,
-    94.0,
-    25.0,
-    12.0
-   ],
-   "key": "e:main:Dining:pass-through Kitchen@85,13",
-   "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {
    "check": "e",
@@ -340,17 +527,17 @@
    "check": "e",
    "sev": "warning",
    "level": "main",
-   "room": "Breakfast / family room",
+   "room": "Dining",
    "msg": "also opens straight into Kitchen (open): rooms of different use in a row",
    "at": [
     76.7,
-    25.0,
+    0.7,
     0.0,
-    102.5,
-    49.3,
+    94.0,
+    25.0,
     12.0
    ],
-   "key": "e:main:Breakfast / family room:pass-through Kitchen@90,37",
+   "key": "e:main:Dining:pass-through Kitchen@85,13",
    "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {
@@ -368,6 +555,23 @@
     12.0
    ],
    "key": "e:main:Breakfast / family room:pass-through Dining@90,37",
+   "allowed": "owner: one open living area, no doors between (2026-12-18)"
+  },
+  {
+   "check": "e",
+   "sev": "warning",
+   "level": "main",
+   "room": "Breakfast / family room",
+   "msg": "also opens straight into Kitchen (open): rooms of different use in a row",
+   "at": [
+    76.7,
+    25.0,
+    0.0,
+    102.5,
+    49.3,
+    12.0
+   ],
+   "key": "e:main:Breakfast / family room:pass-through Kitchen@90,37",
    "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {
