@@ -163,29 +163,51 @@ class Scene:
                     BL.append(box(v - .03, u - .03, zt, v + .03, u + .03, zr - .07) if ax else box(u - .03, v - .03, zt, u + .03, v + .03, zr - .07))
         return union(T), union(ST), union(RL), union(BL)
 
+    def rib_casings(self, RB, win, Z):
+        """Where a stone rib springs into a finished room below the attic, a hollow drywall casing boxes its haunch in: from just inside
+        the window frames up to the ceiling, its soffit sloped c + t under the stone, hollow c clear of it. Ribs that spring from bare
+        stone piers (the hall's glass wall) stay bare. Returns (casings, their outer solids)."""
+        h = self.h; D = h.D; c, t, yi = .08, .05, .41; K, O = [], []
+        def hull(m, d, xs=None):
+            V = np.asarray(m.to_mesh().vert_properties)[:, :3]; g = (-d, d); P = (V[:, None] + np.array([(i, j, k) for i in ((0,) if xs else g) for j in g for k in g])[None]).reshape(-1, 3)
+            return Manifold.hull_points(np.r_[np.c_[np.full(len(P), xs[0]), P[:, 1:]], np.c_[np.full(len(P), xs[1]), P[:, 1:]]] if xs else P)
+        for g_ in h.frames:
+            for sd in (0, 1):
+                yy = (lambda a_, b_: (a_, b_)) if sd == 0 else (lambda a_, b_: (D - b_, D - a_)); py = .3 if sd == 0 else D - .3
+                zc = max([Z[r.level] + r.ceiling for r in h.rooms if r.level in ("main", "second") and r.finish == "finished" and Z[r.level] < 20 < Z[r.level] + r.ceiling
+                          for q in r.rects if q[0] < g_ + 1.5 and q[2] > g_ - 1.5 and (q[1] <= h.fin + .01 if sd == 0 else q[3] >= D - h.fin - .01)], default=None)
+                if zc is None or not (win ^ box(g_ - .05, py - .05, 21, g_ + .05, py + .05, 21.1)).is_empty(): continue
+                y0, y1 = yy(0, D / 2); Rp = RB ^ box(g_ - 2, y0, Z["second"], g_ + 2, y1, zc + .5)
+                if Rp.is_empty(): continue
+                bb = Rp.bounding_box(); xs = (bb[0] - c - t, bb[3] + c + t); y0, y1 = yy(yi, D / 2); out = hull(Rp, c + t, xs) ^ box(xs[0], y0, 0, xs[1], y1, zc)
+                K.append(out - hull(Rp, c)); O.append(out)
+        return union(K), union(O)
+
     def interior(self):
         h = self.h; f = h.fin; W = h.p["plan"]["wing"]; a, b = h.hall_x; lv = h.lv; B, A = lv["basement"], lv["attic"]; L, D = h.L, h.D; e = .015
         Z = {"basement": B, "main": lv["main"], "second": lv["second"], "attic": A}
         win = self.cuts + box(h.glass["x0"], -.5, h.glass["z0"] - .28, h.glass["x1"], 1.2, h.glass["z1"])
+        RB, PL = [self.parts[n][1] if n in self.parts else self.pieces(n) for n in ("sandstone_ribs", "sandstone_planks")]      # nothing finished passes through stone
+        CS, CO = self.rib_casings(RB, win, Z); self.add("rib_casings", "drywall", CS); cut = RB + CO
         def liner(x0, x1, z0, z1): return box(x0, 0, z0, x1, D, z1) - box(x0 + f, f, z0 - 1, x1 - f, D - f, z1 + 1)
         th_y = next(r for r in h.rooms if r.name == "Movie theater").rects[0][3] + .1
         wings = ((0, W), (b + 2, L)); attic = lambda m: m ^ self.under
         Dw = [liner(x0, x1, z, z + 12) for x0, x1 in wings for z in (0, 14)] + [attic(liner(x0, x1, A, A + 9)) for x0, x1 in wings] + [liner(a, b, 0, lv["hall_ceiling"]), attic(liner(a, b, A, A + 9))]
         Dw += [liner(0, W, B, B + 12), liner(a, b, B, B + 12) - box(56.25, -1, B - 1, b + 1, D + 1, 0)]
         th = liner(0, W, B, B + 12) ^ box(-1, -1, B - 1, W + 1, th_y, 0); self.add("theater_walls", "theater_wall", th - win)
-        self.add("drywall_shell", "drywall", union(Dw) - win - box(-1, -1, B - 1, W + 1, th_y, -1))
+        self.add("drywall_shell", "drywall", union(Dw) - win - box(-1, -1, B - 1, W + 1, th_y, -1) - cut - PL)
         for lvl, z0 in Z.items():
             P = union([box(p.x0, p.y0, z0, p.x1, p.y1, z0 + 12) for p in h.partitions if p.level == lvl])
             if lvl == "attic": P = attic(union([box(p.x0, p.y0, z0, p.x1, p.y1, z0 + 30) for p in h.partitions if p.level == lvl]))
             C = union([box(d.x - d.w / 2, d.y - .6, z0 - .1, d.x + d.w / 2, d.y + .6, z0 + d.h) if d.axis == "x" else box(d.x - .6, d.y - d.w / 2, z0 - .1, d.x + .6, d.y + d.w / 2, z0 + d.h) for d in h.doors if d.level == lvl])
-            self.add(f"partitions_{lvl}", "drywall", P - C)
+            self.add(f"partitions_{lvl}", "drywall", P - C - cut)
             T = []
             for d in h.doors:
                 if d.level != lvl: continue
                 c = .3; ax = (lambda u0, u1, v0, v1, z_0, z_1: box(d.x + u0, d.y + v0, z_0, d.x + u1, d.y + v1, z_1)) if d.axis == "x" else (lambda u0, u1, v0, v1, z_0, z_1: box(d.x + v0, d.y + u0, z_0, d.x + v1, d.y + u1, z_1))
                 for s_ in (-1, 1): T.append(ax(s_ * d.w / 2 - (.04 if s_ > 0 else c), s_ * d.w / 2 + (c if s_ > 0 else .04), -.31, .31, z0, z0 + d.h + c))
                 T.append(ax(-d.w / 2 - c, d.w / 2 + c, -.31, .31, z0 + d.h - .04, z0 + d.h + c))
-            self.add(f"door_trim_{lvl}", "oak", union(T))
+            self.add(f"door_trim_{lvl}", "oak", union(T) - cut)
         # floors: one slab per room, by finish; holes where stairs pass through
         holes = {lv_: [] for lv_ in Z}
         for s in h.stairs:
@@ -203,7 +225,8 @@ class Scene:
             elif o.kind == "door": TH.append(box(o.c - o.w / 2 + .02, D - f - .02, o.z0 - .2, o.c + o.w / 2 - .02, D + h.tw - .02, o.z0 + e))
         # stair wells: a stair passes up through the floor above it and through any ceiling hung within 4.5 ft below that floor
         well = union([m.translate((0, 0, -2.5)) for v in holes.values() for m in v] + [m for v in holes.values() for m in v])
-        self.add("floor_flags", "flags", union(FL["flags"])); self.add("floor_oak", "oak_floor", union(FL["oak_floor"])); self.add("floor_theater", "carpet", union(FL["carpet"])); self.add("thresholds", "flags", union(TH))
+        SW = self.parts["sandstone_walls"][1] if "sandstone_walls" in self.parts else self.pieces("sandstone_walls")
+        self.add("floor_flags", "flags", union(FL["flags"]) - RB); self.add("floor_oak", "oak_floor", union(FL["oak_floor"]) - RB); self.add("floor_theater", "carpet", union(FL["carpet"])); self.add("thresholds", "flags", union(TH) - SW)
         # ceilings: flat in the rooms, one at 24 ft over the hall; the attic shows the sandstone planks and ribs
         CE, DK = [], []
         for r in h.rooms:
@@ -215,10 +238,10 @@ class Scene:
                 if r.ceiling >= 20: continue
                 z = Z[r.level] + r.ceiling; CE.append(box(g[0], g[1], z, g[2], g[3], z + .1))
         CE.append(box(a, 0, lv["hall_ceiling"], b, D, lv["hall_ceiling"] + .1) - union(holes["attic"]))
-        self.add("ceilings", "ceiling", union(CE) - well); self.add("ceiling_theater", "dark_panel", box(0, 0, B + 12, W, th_y, B + 12.1))
+        self.add("ceilings", "ceiling", union(CE) - well - cut); self.add("ceiling_theater", "dark_panel", box(0, 0, B + 12, W, th_y, B + 12.1))
         deck = union(DK); self.add("gallery_deck_under", "drywall", deck)
         grow = union([box(*(np.array(m.bounding_box()[:3]) - (.2, .2, .2)), *(np.array(m.bounding_box()[3:]) + (.2, .2, .2))) for m in DK])
-        self.add("gallery_fascia", "oak", (grow - union([box(*(np.array(m.bounding_box()[:3]) - (0, 0, 1)), *(np.array(m.bounding_box()[3:]) + (0, 0, 1))) for m in DK])) ^ box(a, -1, 11.9, b, D + 1, 14.02))
+        self.add("gallery_fascia", "oak", (grow - union([box(*(np.array(m.bounding_box()[:3]) - (0, 0, 1)), *(np.array(m.bounding_box()[3:]) + (0, 0, 1))) for m in DK])) ^ box(a, 0, 11.9, b, D, 14.02))
         # bannisters round the H, and round the attic stair opening
         hx0, hx1 = a + f, b - f; g = 6.0; tip = D / 2 + h.GALLERY_TIP; by0, by1 = D / 2 - 3, D / 2 + 3
         cs = [s for s in h.stairs if s["kind"] == "curved"]; at = next(s for s in h.stairs if s["name"] == "Attic stair")

@@ -171,6 +171,13 @@ def test_nothing_but_stone_outside(scene, h):
     assert scene.parts["granite_gable_W"][1].bounding_box()[0] < w[0] and scene.parts["granite_gable_E"][1].bounding_box()[3] > w[3]
 
 
+def test_ribs_cased_not_clipping(scene, h):
+    """No finish passes through the stone ribs, planks or walls; every rib haunch in a lined room below the attic is cased, clear of the glass."""
+    P = scene.parts; fin = [n for n, (m, _) in P.items() if m in ("drywall", "ceiling", "oak", "oak_floor", "flags") and not n.startswith("bannister")]
+    bad = [(a, b, round((P[a][1] ^ P[b][1]).volume(), 3)) for a in ("sandstone_ribs", "sandstone_planks", "sandstone_walls") for b in fin if (P[a][1] ^ P[b][1]).volume() > .01]; assert not bad, bad
+    cs = P["rib_casings"][1]; assert len(cs.decompose()) == 12 + 2 and all((cs ^ P[n][1]).is_empty() for n in ("glass", "glass_big", "window_frames"))
+
+
 # ---- structure
 def test_every_check_passes(ck):
     bad = [(c.item, round(c.ratio, 2)) for c in ck if not c.ok]; assert not bad, bad

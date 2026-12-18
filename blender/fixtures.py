@@ -81,20 +81,23 @@ def bath(x, y, z, out, width, depth):
 
 def shower(x0, y0, x1, y1, z, back, side, top=8.0, holes=()):
     """Corner shower: tray, stone-lined walls, frameless glass, rain head and hand spray. back, side: compass walls it stands against
-    (side at right angles to back); holes: (u0, u1, z0, z1) windows in the back wall, in its wall coordinates, the lining stops round them."""
+    (side at right angles to back); holes: (u0, u1, z0, z1[, v]) windows in the back wall, in its wall coordinates, the lining stops round them;
+    a hole with v is a rib casing standing v out from the wall at the lining's top: a side lining under it stops below it that far out."""
     o = {"S": ((x0 + x1) / 2, y0), "N": ((x0 + x1) / 2, y1), "W": (x0, (y0 + y1) / 2), "E": (x1, (y0 + y1) / 2)}[back]; out = {"N": "S", "S": "N", "E": "W", "W": "E"}[back]; w = Wall(*o, z, out)
     W, Dp = ((x1 - x0), (y1 - y0)) if back in "NS" else ((y1 - y0), (x1 - x0)); a = W / 2
     p = {"W": (x0, o[1]), "E": (x1, o[1]), "S": (o[0], y0), "N": (o[0], y1)}[side]; s = 1 if (p[0] - o[0]) * w.u[0] + (p[1] - o[1]) * w.u[1] > 0 else -1
     w.box("shower_tray", "white_ceramic", -a, 0, .02, a, Dp, .20, .03)
     pieces = [(-a, a, .20, top)]
-    for h0, h1, hz0, hz1 in holes:                                       # cut the back lining round a window
+    for h0, h1, hz0, hz1, *_ in holes:                                   # cut the back lining round a window
         nxt = []
         for u0, u1, z0, z1 in pieces:
             if h1 <= u0 or h0 >= u1 or hz1 <= z0 or hz0 >= z1: nxt.append((u0, u1, z0, z1)); continue
             nxt += [q for q in ((u0, u1, z0, max(z0, hz0)), (u0, u1, min(z1, hz1), z1), (u0, max(u0, h0), max(z0, hz0), min(z1, hz1)), (min(u1, h1), u1, max(z0, hz0), min(z1, hz1))) if q[1] - q[0] > .05 and q[3] - q[2] > .05]
         pieces = nxt
     for u0, u1, z0, z1 in pieces: w.box("shower_back", "flags", u0, 0, z0, u1, .045, z1, 0)
-    u0, u1 = sorted((s * a, s * (a - .045))); w.box("shower_side", "flags", u0, .045, .20, u1, Dp, top, 0)
+    u0, u1 = sorted((s * a, s * (a - .045))); k = [(hz0, v) for h0, h1, hz0, hz1, *v in holes if v and h0 < u1 and h1 > u0 and hz0 < top]
+    if k: w.box("shower_side", "flags", u0, .045, .20, u1, k[0][1][0], k[0][0], 0)
+    w.box("shower_side", "flags", u0, k[0][1][0] if k else .045, .20, u1, Dp, top, 0)
     g0, g1 = sorted((-s * a, -s * (a - .035))); w.box("shower_glass", "glass", g0, .05, .21, g1, Dp - .02, 6.8, 0); r0, r1 = sorted((-s * a, -s * (a - 1.15))); w.box("shower_glass", "glass", r0, Dp - .04, .21, r1, Dp - .005, 6.8, 0)
     for h in (.20, 6.8): w.box("shower_rail", "chrome", g0 - .01, .04, h, g1 + .01, Dp, h + .035, 0)
     w = Wall(o[0] + w.v[0] * .045, o[1] + w.v[1] * .045, z, out); w.box("shower_drain", "chrome", -.55, .16, .20, .55, .30, .212, 0)
@@ -157,6 +160,9 @@ def install():
             cx = (x0 + x1) / 2; ud = DIR[OPP[back]][0][0]
             for op in M["openings"] if ext else ():
                 if op["wall"] == back and op["level"] == lv: h0, h1 = sorted(((op["c"] - op["w"] / 2 - cx) * ud, (op["c"] + op["w"] / 2 - cx) * ud)); holes.append((h0 - .15, h1 + .15, op["z0"] - z - .15, op["z1"] - z + .15))
+            rb = np.array(M["rib"], float); fn = M["p"]["wall"]["finish"]; sf = lambda d: np.interp(d - .13, rb[:, 0], rb[:, 1]) - .25   # just under the soffit of the casing round a rib haunch (Scene.rib_casings), d out from the stone
+            for g in M["frames"] if ext and lv == "second" else ():
+                h0, h1 = sorted(((g - 1.65 - cx) * ud, (g + 1.65 - cx) * ud)); dd = np.linspace(0, 4, 401); holes.append((h0, h1, sf(fn) - z, 99, dd[np.argmax(sf(dd) >= z + top)] - fn + .05))
             shower(x0, y0, x1, y1, z, back, side, top, holes)
         elif kind == "washer":
             side = backs(i, q, True); out = OPP[side]; o = origin(i, q, side); W = (i["x1"] - i["x0"]) if side in "NS" else (i["y1"] - i["y0"]); w = Wall(*o, z, out)
