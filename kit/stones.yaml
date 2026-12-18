@@ -18,6 +18,15 @@ stones:
   limestone:      {class: limestone, gamma: 25.6, fc: 55, mor: 6.9, E: 30000, alpha: 8.0e-6, weather: 30.0, freeze: C,
                    price: [280, 750], yield: [0.65, 0.50], src: "ASTM C568 III (high density) minimums; dissolution rate ASSUMED"}
 
+  # Reclaimed: blocks a quarry rejects (colour, veining, irregular or undersized shape) that would otherwise be crushed.
+  # Priced near their aggregate value plus handling; lower yield because they are irregular; every piece is sounded
+  # (ultrasonic pulse velocity) and visually graded, since some rejects are rejected for cracks. All ASSUMED.
+  grey_granite_reclaimed: {class: granite, gamma: 26.5, fc: 131, mor: 10.3, E: 50000, alpha: 8.0e-6, weather: 8.7, freeze: A,
+                   price: [80, 350], yield: [0.45, 0.30], inspect: [15, 60],
+                   src: "rejected blocks; about 50% of extracted dimension stone is waste for shape (MDPI Sustainability 2024); price ASSUMED from aggregate value"}
+  quartz_sandstone_reclaimed: {class: sandstone, gamma: 23.0, fc: 70, mor: 6.0, E: 15000, alpha: 11.0e-6, weather: 20.0, freeze: B,
+                   price: [50, 200], yield: [0.50, 0.35], inspect: [10, 40], src: "as above; ASSUMED"}
+
 # Which stone each slot uses by default, and what a stone must meet to fill it.
 # skin: faces the weather for 10,000 years. backing: sheltered structure (walls, ribs, planks).
 slots:

@@ -178,13 +178,13 @@ class House:
         for wall in "WE":
             for k, c in enumerate((12.5, D - 12.5)): o.append(Opening(f"W8{'WE'.index(wall)}{k}", "window", wall, "second", c, 6, 15, 24, "Corner bedroom gable window"))
             for k, c in enumerate((D / 2 - 12.5, D / 2, D / 2 + 12.5)): o.append(Opening(f"W9{'WE'.index(wall)}{k}", "window", wall, "attic", c, 6, 29.5, 37.5, "Attic gable window"))
-        s, n_ = 16.55, D - 16.55
+        s, n_ = 16.55, D / 2 + 2.0                 # north suites are entered next to the bridge, at the tips of the H
         o += [Opening("D10", "xdoor", "CW", "main", 27.25, 3, 0, 7.5, "Hall to west corridor"), Opening("D15", "xdoor", "CW", "main", 12.0, 4, 0, 8, "Hall to library"),
               Opening("D16", "xdoor", "CE", "main", D - 12.75, 3, 0, 7.5, "Entry to breakfast room"),
               Opening("D11", "xdoor", "CW", "second", s, 3, 14, 21.5, "Gallery to primary suite"), Opening("D17", "xdoor", "CW", "second", n_, 3, 14, 21.5, "Gallery to bedroom 2"),
               Opening("D13", "xdoor", "CE", "second", s, 3, 14, 21.5, "Gallery to bedroom 4"), Opening("D18", "xdoor", "CE", "second", n_, 3, 14, 21.5, "Gallery to bedroom 3"),
               Opening("D19", "xdoor", "CW", "attic", D / 2, 3.5, 28, 35.5, "Rec room to gym"), Opening("D20", "xdoor", "CE", "attic", D / 2, 3.5, 28, 35.5, "Rec room to studio"),
-              Opening("D12", "xdoor", "CW", "basement", 3.0, 3.5, -14, -6.5, "Lobby to theater"), Opening("D21", "xdoor", "CW", "basement", 31.75, 3, -14, -6.5, "Basement stair to lobby"),
+              Opening("D12", "xdoor", "CW", "basement", 3.0, 3.5, -14, -6.5, "Lobby to theater"), Opening("D21", "xdoor", "CW", "basement", 31.75, 3, -14, -6.5, "Wine cellar to lobby"),
               Opening("D14", "xdoor", "CE", "basement", D - 3, 3, -14, -6.5),
               Opening("A01", "arch", "CE", "main", 13.0, 20, 0, 11.5, "Open-concept arch, hall to kitchen")]
         return o
@@ -197,6 +197,15 @@ class House:
     # ---------- layout helpers ----------
     def _mx(self, r): return [self.L - r[2], r[1], self.L - r[0], r[3]]           # mirror east-west
     def _my(self, r): return [r[0], self.D - r[3], r[2], self.D - r[1]]          # mirror north-south
+
+    @property
+    def suite_n(self):
+        """North suites: bedroom and ensuite mirror the south ones, but the vestibule sits against the middle wall."""
+        D = self.D
+        return {"bed": [0.7, D / 2 + .25, 18.2, D - .7], "bath": [18.7, D - 14.3, 35.3, D - .7], "hall": [18.7, D / 2 + .25, 35.3, D / 2 + 3.75],
+                "wic": [18.7, D / 2 + 4.25, 35.3, D - 14.8]}
+
+    GALLERY_TIP = 4.5        # north gallery legs end this far past mid-depth; the curved stairs land there
 
     def _quad(self, r, mx, my):
         r = self._my(r) if my else r; return self._mx(r) if mx else r
@@ -214,11 +223,12 @@ class House:
         yS, yN = f, D - f
         R = []
         for mx, my, name, s in self.SUITES:
-            q = lambda r: self._quad(r, mx, my); S = self.SUITE
+            S = self.suite_n if my else self.SUITE; q = lambda r: self._quad(r, mx, False)
             R += [Room(f"2{s}1", name, "second", [q(S["bed"])], c), Room(f"2{s}2", "Ensuite", "second", [q(S["bath"])], c),
                   Room(f"2{s}3", "Vestibule", "second", [q(S["hall"])], c), Room(f"2{s}4", "Walk-in closet", "second", [q(S["wic"])], c)]
         g = 6.0; by = (D / 2 - 3, D / 2 + 3)
-        R += [Room("2H1", "Gallery west", "second", [[hx0, yS, hx0 + g, yN]], 10), Room("2H2", "Gallery east", "second", [[hx1 - g, yS, hx1, yN]], 10),
+        tip = D / 2 + self.GALLERY_TIP
+        R += [Room("2H1", "Gallery west", "second", [[hx0, yS, hx0 + g, tip]], 10), Room("2H2", "Gallery east", "second", [[hx1 - g, yS, hx1, tip]], 10),
               Room("2H3", "Bridge", "second", [[hx0 + g, by[0], hx1 - g, by[1]]], 10)]
         # main
         R += [Room("1H1", "Great hall", "main", [[hx0, yS, hx1, 32]], self.lv["hall_ceiling"]),
@@ -226,14 +236,16 @@ class House:
               Room("1E1", "Kitchen", "main", [[94, yS, L - f, 25.0]], c),
               Room("1E2", "Dining", "main", [[76.7, yS, 94, 25.0]], c),
               Room("1E3", "Breakfast / family room", "main", [[76.7, 25.0, 102.5, yN]], c),
-              Room("1E4", "Pantry", "main", [[103, 25.5, L - f, yN]], c),
+              Room("1E4", "Pantry", "main", [[103, 25.5, 107.3, yN], [107.3, 25.5, L - f, 28.5]], c),
+              Room("1E5", "Service stair", "main", [[107.8, 28.5, L - f, yN]], c),
               Room("1W1", "Library / office", "main", [[18.25, yS, 35.3, 24.75]], c),
               Room("1W2", "Den", "main", [[f, yS, 17.75, 24.75]], c),
               Room("1W3", "Corridor", "main", [[f, 25.25, 35.3, 29.25]], c),
               Room("1W4", "Mudroom", "main", [[f, 29.75, 12.0, yN]], c),
               Room("1W5", "Powder", "main", [[12.5, 29.75, 18.0, 34.0]], c),
               Room("1W6", "Laundry", "main", [[12.5, 34.5, 24.0, yN]], c),
-              Room("1W7", "Storage", "main", [[24.5, 34.5, 35.3, yN]], c)]
+              Room("1W7", "Storage", "main", [[18.5, 29.75, 24.0, 34.0]], c),
+              Room("1W8", "Cellar stair", "main", [[24.5, 29.75, 35.3, yN]], c)]
         # attic: sloped ceilings under the roof planks; 'ceiling' is the lowest clear height, at the side walls
         R += [Room("3W1", "Gym", "attic", [[f, yS, 18.2, yN]], k), Room("3W2", "Attic bath", "attic", [[18.7, yS, 27.0, 14.3]], k),
               Room("3W3", "Storage", "attic", [[27.5, yS, 35.3, yN], [18.7, 14.8, 27.5, yN]], k),
@@ -241,7 +253,8 @@ class House:
               Room("3E1", "Studio", "attic", [[76.7, yS, 93.5, yN]], k), Room("3E2", "Office", "attic", [[94.0, yS, L - f, yN]], k)]
         # basement
         R += [Room("0W1", "Movie theater", "basement", [[f, yS, 35.3, 24.75]], c),
-              Room("0W2", "AV / storage", "basement", [[f, 25.25, 35.3, yN]], c, "unfinished"),
+              Room("0W2", "AV / storage", "basement", [[f, 25.25, 20.5, yN]], c, "unfinished"),
+              Room("0W3", "Wine cellar", "basement", [[21.0, 25.25, 35.3, yN]], c),
               Room("0H1", "Theater lobby", "basement", [[hx0, yS, 55.75, yN]], c),
               Room("0H2", "Unfinished basement", "basement", [[56.25, 0, 74, D]], c, "unfinished"),
               Room("0E1", "Mechanical / unfinished", "basement", [[76, 0, L, D]], c, "unfinished")]
@@ -256,12 +269,13 @@ class House:
                 for b in (False, True) if my else (False,):
                     q = self._quad(list(r), a, b); W.append(Partition(level, *q))
         add("second", f, D / 2 - .25, 35.3, D / 2 + .25, mx=True)
-        for r in [(18.2, f, 18.7, 24.75), (18.7, 14.3, 35.3, 14.8), (18.7, 18.3, 35.3, 18.8)]: add("second", *r, mx=True, my=True)
-        for r in [(f, 24.75, 35.3, 25.25), (17.75, f, 18.25, 24.75), (f, 29.25, 18.5, 29.75), (12.0, 29.75, 12.5, y1), (18.0, 29.75, 18.5, 34.0),
-                  (12.5, 34.0, 35.3, 34.5), (24.0, 34.5, 24.5, y1), (102.5, 25.0, 103.0, y1), (103.0, 25.0, L - f, 25.5)]:
+        add("second", 18.2, f, 18.7, 24.75, mx=True, my=True)
+        for r in [(18.7, 14.3, 35.3, 14.8), (18.7, 18.3, 35.3, 18.8), (18.7, D - 14.8, 35.3, D - 14.3), (18.7, D / 2 + 3.75, 35.3, D / 2 + 4.25)]: add("second", *r, mx=True)
+        for r in [(f, 24.75, 35.3, 25.25), (17.75, f, 18.25, 24.75), (f, 29.25, 35.3, 29.75), (12.0, 29.75, 12.5, y1), (18.0, 29.75, 18.5, 34.0),
+                  (12.5, 34.0, 24.0, 34.5), (24.0, 29.75, 24.5, y1), (102.5, 25.0, 103.0, y1), (103.0, 25.0, L - f, 25.5), (107.3, 28.5, 107.8, y1)]:
             add("main", *r)
         add("attic", 18.2, f, 18.7, y1); add("attic", 27.0, f, 27.5, y1); add("attic", 18.7, 14.3, 27.0, 14.8); add("attic", 93.5, f, 94.0, y1)
-        for r in [(f, 24.75, 35.3, 25.25), (55.75, f, 56.25, y1)]: add("basement", *r)
+        for r in [(f, 24.75, 35.3, 25.25), (55.75, f, 56.25, y1), (20.5, 25.25, 21.0, y1)]: add("basement", *r)
         return W
 
     @cached_property
@@ -271,27 +285,44 @@ class House:
             for a in (False, True) if mx else (False,):
                 for b in (False, True) if my else (False,):
                     d.append(IntDoor(i + ("E" if a else "") + ("N" if b else ""), lv, ax, L - x if a else x, D - y if b else y, w, h, cased))
-        add("2-bed", "second", "y", 18.45, 16.55, 3.0, mx=True, my=True); add("2-bath", "second", "x", 27.0, 14.55, 2.83, mx=True, my=True)
-        add("2-wic", "second", "x", 27.0, 18.55, 2.67, mx=True, my=True)
+        add("2-bed", "second", "y", 18.45, 16.55, 3.0, mx=True); add("2-bath", "second", "x", 27.0, 14.55, 2.83, mx=True)
+        add("2-wic", "second", "x", 27.0, 18.55, 2.67, mx=True)
+        add("2-bedN", "second", "y", 18.45, D / 2 + 2.0, 3.0, mx=True); add("2-wicN", "second", "x", 27.0, D / 2 + 4.0, 2.67, mx=True)
+        add("2-bathN", "second", "y", 18.45, D - 7.5, 2.83, mx=True)           # north ensuites open off the bedroom
         add("1-den", "main", "y", 18.0, 12.0, 2.83); add("1-mud", "main", "x", 6.0, 29.5, 3.0); add("1-pwd", "main", "x", 15.25, 29.5, 2.67)
-        add("1-lau", "main", "y", 12.25, 42.0, 2.83); add("1-sto", "main", "y", 24.25, 42.0, 2.83); add("1-pan", "main", "x", 105.0, 25.25, 3.0)
+        add("1-lau", "main", "y", 12.25, 42.0, 2.83); add("1-sto", "main", "x", 21.25, 29.5, 2.67); add("1-cel", "main", "x", 30.0, 29.5, 3.0); add("1-pan", "main", "x", 105.0, 25.25, 3.0)
         add("3-bath", "attic", "y", 18.45, 7.5, 2.67); add("3-gym", "attic", "y", 18.45, 30.0, 3.0); add("3-sto", "attic", "y", 27.25, 30.0, 2.83)
         add("3-off", "attic", "y", 93.75, D / 2, 3.0)
         add("0-th", "basement", "x", 33.0, 25.0); add("0-unf", "basement", "y", 56.0, D - 3, 3.0)
+        add("0-av", "basement", "y", 20.75, 30.0, 2.83); add("0-th2", "basement", "x", 10.0, 25.0, 2.83)
         return d
 
     # ---------- stairs ----------
+    TREAD = 0.86             # run 300 mm in from the narrow edge (OBC private stair minimum 255 mm)
+    RISERS = 22              # 14 ft storey: 7.64 in (194 mm) rise, under the 200 mm limit
+
     @cached_property
     def stairs(self):
-        """Two spiral stairs in the entry, one each side, landing on the side galleries; the west one runs from the basement
-        to the attic. A straight stair from the west corridor serves the basement (furniture, theater seats)."""
-        D = self.D; s = []
-        for name, x, z0, z1 in (("Spiral stair west", 49.2, self.lv["basement"], self.lv["attic"]), ("Spiral stair east", 62.8, self.lv["main"], self.lv["second"])):
-            n = round((z1 - z0) / (8 / 12)); s.append(dict(name=name, kind="spiral", c=(x, D - 12.0), r=4.25, post=.3, z0=z0, z1=z1, n=n, rise=(z1 - z0) / n,
-                                                         per_turn=12, levels=[lv for lv in ("basement", "main", "second", "attic") if z0 <= self.lv[lv] <= z1], guard=3.0))
-        n = 22; rise = 14 / n; run = 9.5 / 12
-        s.append(dict(name="Basement stair", kind="straight", rect=[18.5, 29.75, 18.5 + (n - 1) * run, 33.75], z0=self.lv["basement"], z1=0, n=n, rise=rise, run=run,
-                      down="+x", levels=["basement", "main"], guard=3.0))
+        """Twin curved stairs rise from either side of the front door and land on the north tips of the H gallery. A straight
+        floating flight climbs from the middle of the bridge to the attic. A spiral stair in the west wing descends into the
+        glass wine cellar, which opens to the theater; a straight service stair off the pantry serves the mechanical room,
+        furniture and deliveries, and is the basement's second way out (a spiral stair may not be the only one for a theater)."""
+        L, D, lv = self.L, self.D, self.lv; s = []; n = self.RISERS; rise = (lv["second"] - lv["main"]) / n
+        hx0 = self.hall_x[0] + self.fin; tip = D / 2 + self.GALLERY_TIP
+        r1 = 18.5; r0 = 14.0; cx = hx0 + 0.3 + r1                     # top tread lands on the gallery tip, 4.5 ft wide
+        sweep = math.degrees((n - 1) * self.TREAD / (r0 + 0.984))
+        for name, c, a0, a1, turn in (("Curved stair west", (cx, tip), 180 - sweep, 180.0, "ccw"), ("Curved stair east", (L - cx, tip), 0.0, sweep, "cw")):
+            s.append(dict(name=name, kind="curved", c=c, r0=r0, r1=r1, a0=a0, a1=a1, turn=turn, z0=lv["main"], z1=lv["second"], n=n, rise=rise,
+                          run=self.TREAD, levels=["main", "second"], guard=3.0))
+        run = self.TREAD; ln = (n - 1) * run; y0 = D / 2 + 3.0
+        s.append(dict(name="Attic stair", kind="straight", rect=[L / 2 - 1.75, y0, L / 2 + 1.75, y0 + ln], z0=lv["second"], z1=lv["attic"], n=n, rise=rise, run=run,
+                      down="-y", levels=["second", "attic"], guard=3.0, floating=True))
+        m = round((lv["main"] - lv["basement"]) / (8 / 12))
+        s.append(dict(name="Cellar stair", kind="spiral", c=(29.5, 40.5), r=4.25, post=.3, z0=lv["basement"], z1=lv["main"], n=m, rise=(lv["main"] - lv["basement"]) / m,
+                      per_turn=12, levels=["basement", "main"], guard=3.0))
+        e = L - self.fin
+        s.append(dict(name="Service stair", kind="straight", rect=[107.8, 28.5, e, 28.5 + ln], z0=lv["basement"], z1=lv["main"], n=n, rise=rise, run=run,
+                      down="+y", levels=["basement", "main"], guard=3.0))
         return s
 
     # ---------- fixed items (cabinets, fixtures, furniture) ----------
@@ -312,8 +343,7 @@ class House:
         a("integral granite sink (island)", "main", 101.9, 12.0, 103.5, 14.7, 2.1, 3.0, m="sink")
         a("integral granite sink (main)", "main", 96.9, 1.0, 100.1, 2.5, 2.1, 3.0, m="sink")
         for k in range(5): a(f"stool {k+1}", "main", 97.6, 7.5 + 2.6 * k, 98.9, 8.8 + 2.6 * k, 0, 2.2, m="fabric")
-        a("pantry shelving S", "main", 107.5, 25.5, e, 26.9, 0, 8, m="cabinet")
-        a("pantry shelving E", "main", e - 1.4, 26.9, e, D - 1.5, 0, 8, m="cabinet"); a("pantry shelving W", "main", 103, 28.9, 104.2, D - 1.5, 0, 8, m="cabinet")
+        a("pantry shelving W", "main", 103, 28.9, 104.2, D - 1.5, 0, 8, m="cabinet"); a("pantry shelving N", "main", 104.2, D - 2.2, 107.3, D - .7, 0, 8, m="cabinet")
         a("dining table", "main", 81.5, 7, 86, 18, 2.3, 2.5, m="wood"); a("breakfast table", "main", 85, 28.5, 90, 32.5, 2.3, 2.5, m="wood")
         for k in range(4):
             a(f"chair W{k}", "main", 79.9, 7.8 + 2.6 * k, 81.4, 9.3 + 2.6 * k, 0, 1.5, m="fabric"); a(f"chair E{k}", "main", 86.1, 7.8 + 2.6 * k, 87.6, 9.3 + 2.6 * k, 0, 1.5, m="fabric")
@@ -334,7 +364,7 @@ class House:
         A = self.lv["attic"]
         a("attic wc", "attic", 24.6, 1.0, 25.9, 3.4, A, A + 1.4, m="fixture"); a("attic vanity", "attic", 19.0, 11.8, 23.0, 14.25, A, A + 2.8, m="fixture")
         a("attic shower", "attic", 18.8, 0.8, 22.8, 4.8, A, A + .4, m="fixture")
-        a("pool table", "attic", 52, 30, 60, 34.5, A, A + 2.6, m="wood"); a("rec sofa", "attic", 51, 8, 61, 11, A, A + 1.4, m="fabric"); a("rec rug", "attic", 48, 5, 64, 18, A, A + .05, m="rug")
+        a("pool table", "attic", 41, 31, 49, 35.5, A, A + 2.6, m="wood"); a("rec sofa", "attic", 51, 8, 61, 11, A, A + 1.4, m="fabric"); a("rec rug", "attic", 48, 5, 64, 18, A, A + .05, m="rug")
         a("office desk", "attic", 104, 20, 110, 23, A + 2.3, A + 2.5, m="wood"); a("gym mat", "attic", 3, 14, 15, 36, A, A + .05, m="rug")
         # theater: screen on west, three tiers
         B = self.lv["basement"]
@@ -343,6 +373,9 @@ class House:
             if h: a(f"riser {k}", "basement", x0 - 1, 5.2, 31.2, 24.6, B + h - 1, B + h, m="carpet")
             for j in range(5): a(f"recliner {k}{j}", "basement", x0, 6.4 + 3.5 * j, x0 + 3, 9.2 + 3.5 * j, B + h, B + h + 1.5, m="leather")
         a("lobby bar", "basement", 40, 12, 42.5, 24, B, B + 3.5, m="cabinet")
+        # wine cellar: glass front to the lobby side, kept at 13 C; racks floor to ceiling round three walls
+        a("wine racks W", "basement", 21.0, 25.8, 22.3, D - .7, B, B + 9, m="wine"); a("wine racks N", "basement", 22.3, D - 2.0, 35.3, D - .7, B, B + 9, m="wine")
+        a("wine racks E", "basement", 34.0, 34.0, 35.3, D - 2.0, B, B + 9, m="wine"); a("tasting table", "basement", 23.5, 27.5, 29.0, 30.5, B, B + 3.5, m="counter")
         return I
 
     # ---------- walls for drawing and 3D ----------

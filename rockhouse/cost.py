@@ -39,9 +39,10 @@ def price(bill, scenario="low", choice=None, C=COST):
     sh = C["stone_handling"]; out = defaultdict(lambda: defaultdict(float)); stone_ft3 = defaultdict(float)
     for t in bill["pieces"]:
         if t["kind"] == "steel": continue
-        s = slot_of(t["kind"]); st = S["stones"][choice[s]]; cls = st["class"]; n = t["count"]
+        s = slot_of(t["kind"]); key = choice.get(t["kind"], choice[s]); st = S["stones"][key]; cls = st["class"]; n = t["count"]   # a kind may override its slot
         vol = t["ft3"] * M3 * n; area = t["ft2"] * FT ** 2 * n; tonnes_each = t["ft3"] * M3 * st["gamma"] / 9.81
-        g = out[f"stone: {s} ({choice[s]})"]; stone_ft3[s] += t["ft3"] * n
+        g = out[f"stone: {s} ({key})"]; stone_ft3[s] += t["ft3"] * n
+        if "inspect" in st: g["inspection"] += n * st["inspect"][i]                      # reclaimed stone: every piece is sounded for cracks
         g["raw block"] += vol / st["yield"][i] * st["price"][i]
         g["freight"] += tonnes_each * n * v(sh["freight_t"])
         g["sawing"] += area * sh["sawn_m2"]["v"][cls][i]
