@@ -1,20 +1,20 @@
 # RockHouse parameters. Lengths in FEET unless the key says otherwise. x = east, y = north, z = up.
 # Origin: inner sandstone face of the west gable / south wall, z = 0 at finished main floor.
-project: {name: RockHouse, address: "Muskoka / Canadian Shield, Ontario (site to be confirmed)", rev: A, date: "2026-12-17",
+project: {name: RockHouse, version: v2, address: "Muskoka / Canadian Shield, Ontario (site to be confirmed)", rev: B, date: "2026-12-17",
   status: "ISSUED FOR ENGINEERING REVIEW - NOT FOR CONSTRUCTION"}
 
-plan: {length: 112.0, depth: 36.0, wing: 36.0, hall: 36.0, cross_wall: 2.0}
-wall: {sandstone: 2.5, granite: 1.0, finish: 0.7}      # finish = air gap + framing + drywall
+plan: {length: 112.0, depth: 50.0, wing: 36.0, hall: 36.0, cross_wall: 2.0}
+wall: {sandstone: 2.0, granite: 1.0, finish: 0.7}      # finish = air gap + framing + drywall
 pier: {width: 3.0, end_width: 5.0, depth: 7.0, hall_depth: 14.0}
 grid_x: [0, 9, 18, 27, 37, 50, 62, 75, 85, 94, 103, 112]
 
 levels: {grade: -1.5, rock: -3.5, basement: -14.0, main: 0.0, second: 14.0, attic: 28.0, floor_depth: 2.0,
-  ceiling: 12.0, hall_ceiling: 24.0}
+  ceiling: 12.0, hall_ceiling: 24.0, attic_knee: 7.5}
 
 roof: {pitch_deg: 50.0, plank_z0: 35.5, plank_in: 14.0, cavity_in: 1.0, granite_in: 18.0, overhang: 2.0, verge: 2.0,
   course: 2.5}
-steel_tie_z: 34.5
-rib: {leaf_in: 13.0, slot_in: 10.0, spring_z: 27.0, apex_depth: 8.0, control: [4.0, 41.0]}   # control: bezier point (y, z)
+steel_tie_z: 35.25                  # 7 ft 3 in clear above the finished attic floor
+rib: {leaf_in: 13.0, slot_in: 10.0, spring_z: 20.0, apex_depth: 12.0, control: [12.0, 54.0]}   # control: bezier point (y, z). Shape from rockhouse.study
 
 footing: {wall_width: 5.0, pier_width: 5.0, thickness: 2.0}
 
@@ -51,12 +51,12 @@ weathering:                         # mm per 1000 years
   years: 10000
 
 steel_sections:                     # welded duplex I sections: depth, flange width, flange t, web t (mm)
-  R1: {use: "Roof rafter, wings", d: 500, b: 200, tf: 20, tw: 12}
-  R2: {use: "Roof rafter, hall", d: 550, b: 210, tf: 25, tw: 12}
-  T1: {use: "Attic tie beam", d: 450, b: 200, tf: 20, tw: 10}
-  B1: {use: "Second floor beam, wings", d: 530, b: 210, tf: 25, tw: 12}
-  B2: {use: "Main floor beam", d: 550, b: 230, tf: 30, tw: 12}
-  G1: {use: "Gallery edge girder", d: 500, b: 200, tf: 25, tw: 12}
+  R1: {use: "Roof rafter, wings", d: 600, b: 250, tf: 25, tw: 12}
+  R2: {use: "Roof rafter, hall", d: 650, b: 260, tf: 27, tw: 12}
+  T1: {use: "Attic floor beam over the great hall, full depth", d: 800, b: 300, tf: 30, tw: 14}
+  B1: {use: "Second and attic floor beam, wings, posts at mid-depth", d: 530, b: 210, tf: 25, tw: 12}
+  B2: {use: "Main floor beam, posts at mid-depth in the basement", d: 550, b: 230, tf: 30, tw: 12}
+  G1: {use: "Gallery and bridge edge girder", d: 500, b: 200, tf: 25, tw: 12}
   L1: {use: "Lintel over kitchen arch (pair)", d: 450, b: 200, tf: 20, tw: 10}
   TR: {use: "Rafter tie at z = 34.5 ft, two round bars", bar_d: 45, n: 2}
   M1: {use: "Big-window mullion (T on tube)", d: 200, b: 75, tf: 12, tw: 10}

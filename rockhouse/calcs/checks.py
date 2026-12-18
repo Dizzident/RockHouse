@@ -72,7 +72,8 @@ def run(h=None):
     cb = "CSA S16 / AISC 370 form, 2205, phi 0.9, laterally restrained"
     # ---- roof rafters
     a = (h.D / 2 + h.ts / 2) * FT; rise = a * h.tan
-    for nm, trib, sec in (("Wing", 9, "R1"), ("Hall", 12, "R2")):
+    wb, hb = h.bays; wd = p["pier"]["depth"]
+    for nm, trib, sec in (("Wing", wb, "R1"), ("Hall", hb, "R2")):
         s = section(st[sec]); w = L["roof_factored"] * trib * FT; M = w * a * a / 8; Pr = 1.25 * L["ridge_line"] * trib * FT / 2; V = w * a + Pr     # Pr: half the ridge saddle
         H = (w * a * a / 2 + Pr * a) / rise; N = H * math.cos(h.pitch) + V * math.sin(h.pitch)
         Nr = phi * s["A"] * Fy * 0.95
@@ -88,8 +89,9 @@ def run(h=None):
         lam = KL / c["ry"] * math.sqrt(Fy / (math.pi ** 2 * E)); Cr = phi * c["A"] * Fy * (1 + lam ** (2 * 1.34)) ** (-1 / 1.34)
         add("Steel", f"{nm} column C1", P, Cr, "kN", "KL = one storey, weak axis; chase gives further restraint")
         add("Steel", f"{nm} bearing on stone below column", P / (0.45 * 0.45) / 1000, 0.25 * p["materials"]["sandstone"]["fc"], "MPa", "450 mm base plate, 0.25 f'c")
-    # ---- floor beams 36 ft
-    span = (h.D + 1) * FT
+    # ---- floor beams. Wing floors and the main floor have a line of posts at mid-depth (inside the partition between
+    # the north and south suites, and in the basement); the attic floor spans the full depth over the great hall.
+    span = (h.D + 1) * FT; half = (h.D / 2 + .5) * FT
     def beam(nm, sec, trib, dead, live, sp=span, n=1):
         s = section(st[sec]); w = (1.25 * dead + 1.5 * live) * trib + 1.25 * s["kg_m"] * 9.81 / 1000 * n; M = w * sp ** 2 / 8
         add("Steel", f"{nm} {sec}: bending", M, n * phi * s["Z"] * Fy, "kNm", cb)
@@ -97,10 +99,12 @@ def run(h=None):
         f = 18 / math.sqrt(5 * (dead + .2 * live) * trib * sp ** 4 / (384 * E * n * s["I"]) * 1000)
         add("Steel", f"{nm} {sec}: vibration", f, 4.0, "Hz", "First mode, 4 Hz minimum", kind="min")
     d, l = p["dead"], p["live"]
-    beam("Second floor beam", "B1", 9 * FT, d["floor"] + d["partitions"], l["bedroom"])
-    beam("Attic tie beam (hall)", "T1", 12 * FT, d["attic"], l["attic"])
-    beam("Main floor beam (hall)", "B2", 12.5 * FT, d["main_floor"], l["floor"])
-    beam("Gallery girder", "G1", 5.5 * FT, d["floor"], l["floor"], sp=37 * FT)
+    beam("Second floor beam", "B1", wb * FT, d["floor"] + d["partitions"], l["bedroom"], sp=half)
+    beam("Attic floor beam", "T1", hb * FT, d["floor"] + d["partitions"], l["floor"])
+    beam("Attic floor beam, wings", "B1", wb * FT, d["floor"] + d["partitions"], l["floor"], sp=half)
+    beam("Main floor beam (hall)", "B2", hb * FT, d["main_floor"], l["floor"], sp=half)
+    beam("Gallery girder", "G1", 5.5 * FT, d["floor"], l["floor"], sp=(h.hall_x[1] - h.hall_x[0] + 1) * FT)
+    beam("Bridge girder", "G1", 3.5 * FT, d["floor"], l["floor"], sp=(h.hall_x[1] - h.hall_x[0] - 12) * FT)
     # kitchen arch lintel: 60 degree triangle of wall
     b = 21 * FT; tri = 2 * FT * 23 * (b / 2 * math.tan(math.radians(60))); s = section(st["L1"]); M = 1.25 * tri * b ** 2 / 12
     add("Steel", "Kitchen arch lintel L1 pair", M, 2 * phi * s["Z"] * Fy, "kNm", "Triangular load inside 60 deg relieving arch")
@@ -120,7 +124,11 @@ def run(h=None):
     # gable wall free-standing in wind, no floors, no steel
     hg = (h.z_plank(0) + (h.z_plank(18) - h.z_plank(0)) / 2) * FT + 3.5 * FT; q = L["gust"] / 1.4; Wg = (h.ts * 23 + h.tg * 26.5) * FT * hg
     ew = h.p["pier"]["end_width"]
-    add("Stone", "Gable wall alone in 1/50 wind, steel and floors gone", q * hg ** 2 / 2, Wg * h.tw * FT / 2 / 1.5, "kNm/m", "Strip, overturning factor 1.5; side returns and roof ignored")
+    cant = (q * hg ** 2 / 2, Wg * h.tw * FT / 2 / 1.5)
+    # the same wall spanning sideways between its corner returns as a flat arch with no tension (Heyman): lever arm 0.8 t
+    sp = (h.D + 2 * h.ts) * FT; Hh = q * sp ** 2 / 8 / (0.8 * h.tw * FT); flat = (Hh / (0.2 * h.tw * FT) / 1000, 0.1 * p["materials"]["sandstone"]["fc"])
+    if cant[0] <= cant[1]: add("Stone", "Gable wall alone in 1/50 wind, steel and floors gone", *cant, "kNm/m", "Strip, overturning factor 1.5; side returns and roof ignored")
+    else: add("Stone", "Gable wall alone in 1/50 wind, spanning between corner returns", *flat, "MPa", "Flat no-tension arch, lever 0.8 t, thrust on 0.2 t; limit 10% of f'c; returns resist the thrust")
     # compression
     from .thrust import Arch
     a_ = Arch(h, 12, p["pier"]["hall_depth"], 7, win=.6, snow=(L["snow"], L["snow"])); g, sol = a_.gsf(); ln = a_.line(sol.x)["S"]
@@ -130,7 +138,7 @@ def run(h=None):
         worst = max(worst, F / (2 * e * Ls * wdt) / 1000)
     add("Stone", "Peak compression in rib and pier, no steel", worst, 0.1 * ss["fc"], "MPa", "Uniform block about thrust line; limit 10% of f'c")
     # ---- foundation
-    for nm, trib, sd, wn_, base in (("Wing pier", 9, 7, .35, 10.5), ("Hall pier", 12, p["pier"]["hall_depth"], .6, h.tw + p["pier"]["hall_depth"])):
+    for nm, trib, sd, wn_, base in (("Wing pier", wb, wd, .35, h.tw + wd), ("Hall pier", hb, p["pier"]["hall_depth"], .6, h.tw + p["pier"]["hall_depth"])):
         a_ = Arch(h, trib, sd, 7, win=wn_, snow=(L["snow"], L["snow"])); g, sol = a_.gsf(); b_ = a_.line(sol.x)["S"][-1]
         edge = (base + b_[0] + 1.0) * FT
         add("Foundation", f"{nm} bearing on rock, no steel", b_[3] / (2 * edge * p["footing"]["pier_width"] * FT), p["rock_bearing_kpa"], "kPa", "Effective-width method, presumptive rock value")
@@ -153,7 +161,7 @@ def run(h=None):
     add("Seismic", "N-S wall shear stress", V / An / 1000, 0.5, "MPa", "Two gables + two cross walls; precompressed stone")
     add("Seismic", "E-W wall shear stress", V / Ae / 1000, 0.5, "MPa", "North and south piers, full section")
     add("Seismic", "E-W pier rocking (acceleration)", p["climate"]["Sa02"], mu_rock, "g", "Rigid blocks between openings, 0.9 b/h, weight by tributary length; elastic demand")
-    for nm, trib, sd, wn_ in (("wing", 9, 7, .35), ("hall", 12, p["pier"]["hall_depth"], .6)):
+    for nm, trib, sd, wn_ in (("wing", wb, wd, .35), ("hall", hb, p["pier"]["hall_depth"], .6)):
         lo, hi = 0.0, 0.6
         for _ in range(9):
             m = (lo + hi) / 2
