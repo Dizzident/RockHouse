@@ -796,16 +796,29 @@ def lighting():
                 if q0 - 1 < x < q1 + 1 and r0 - 1 < y < r1 + 1: x = q0 - 1.5 if x - q0 < q1 - x else q1 + 1.5
         return x, y
 
-    def grid(x0, y0, x1, y1, z, dens, step=8.5, dots=True):
-        """Ceiling downlights over a rectangle; z: ceiling height or a function of y (attic). dens: watts per sq ft."""
+    def cage(x, y, zb, top):
+        """A caged bulb on a cord from a canopy on the subfloor (top), the cage bottom at zb: unfinished basement rooms."""
+        cyl("cage_base", "black", x, y, zb, zb + .03, .15, n=16, c="lights"); cyl("bulb", "downlight", x, y, zb + .04, zb + .3, .1, .12, n=16, c="lights")
+        cyl("cage_cap", "black", x, y, zb + .32, zb + .4, .1, .07, n=12, c="lights"); cyl("pend_cord", "black", x, y, zb + .4, top, .015, n=6, c="lights"); cyl("canopy", "black", x, y, top - .06, top + .02, .2, n=16, c="lights")
+        for k in range(6): a = k * math.pi / 3; ca, sa = math.cos(a), math.sin(a); tube([(x + .15 * ca, y + .15 * sa, zb + .02), (x + .15 * ca, y + .15 * sa, zb + .26), (x + .1 * ca, y + .1 * sa, zb + .34)], .008, "black", c="lights")
+
+    def grid(x0, y0, x1, y1, z, dens, step=8.5, dots=True, hang=None):
+        """Ceiling downlights over a rectangle; z: ceiling height or a function of y (attic). dens: watts per sq ft.
+        hang: no ceiling (unfinished basement): caged bulbs on cords from the subfloor at z hang, between the joists and clear of the steel beams."""
         nx, ny = max(1, round((x1 - x0) / step)), max(1, round((y1 - y0) / step)); pw = dens * (x1 - x0) * (y1 - y0) / (nx * ny)
         for i in range(nx):
             for j in range(ny):
                 x, y = x0 + (i + .5) * (x1 - x0) / nx, y0 + (j + .5) * (y1 - y0) / ny
                 if callable(z):                                              # attic: hang clear of the ribs, under the sloping planks
-                    for f in M["frames"]:
-                        if abs(x - f) < 1.5: x = f + (1.6 if x >= f else -1.6)
+                    for f in M["frames"]:                                    # the twin rib leaves stand f +- .5..1.5: the globe (r .28) hangs clear of both
+                        if abs(x - f) < 2.2: x = f + (2.2 if x >= f else -2.2)
                     top = z(y); zz = min(top - .8, LV["attic"] + 10.5); light(x, y, zz - .4, 1.4, 1.4, pw, warm); cyl("pend_cord", "black", x, y, zz, top + .2, .015, n=6, c="lights"); cyl("globe", "downlight", x, y, zz - .3, zz, .28, .2, n=16, c="lights")
+                elif hang is not None:
+                    x, y = off_well(x, y, z)
+                    for f in M["frames"]:                                    # off the beam's bottom flange (and its post)
+                        if abs(x - f) < 1.0: x = f + (1.0 if x >= f else -1.0)
+                    y = (math.floor(y / 1.333) + .5) * 1.333; zb = z - .3       # midway between joists (16 in centres)
+                    light(x, y, zb - .05, .8, .8, pw, warm); cage(x, y, zb, hang)
                 else:
                     x, y = off_well(x, y, z)
                     light(x, y, z - .15, 1.6, 1.6, pw, warm)
@@ -822,7 +835,8 @@ def lighting():
         lv = r["level"]; z0 = LV[lv]; dn = DENS.get(r["name"], {"main": .6, "second": .45, "attic": .5, "basement": .35}[lv]) * (.8 if r["finish"] == "unfinished" else 1)
         for q in r["rects"]:
             if (q[2] - q[0]) * (q[3] - q[1]) < 4: continue
-            grid(*q, plank if lv == "attic" and r["name"] != "Corridor" else z0 + r["ceiling"], dn, 8.5, lv != "basement" or r["finish"] != "unfinished")
+            bare = lv == "basement" and r["finish"] == "unfinished"
+            grid(*q, plank if lv == "attic" and r["name"] != "Corridor" else z0 + r["ceiling"], dn, 8.5, not bare, LV["main"] - .17 if bare else None)
     sc = item("screen")
     if sc: light(sc["x1"] + .05, (sc["y0"] + sc["y1"]) / 2, (sc["z0"] + sc["z1"]) / 2, sc["z1"] - sc["z0"] + 1.4, sc["y1"] - sc["y0"] - .3, 60, (.62, .78, 1.0), (0, -math.pi / 2, 0))
     for o in M["openings"]:

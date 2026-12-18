@@ -76,7 +76,8 @@ class Scene:
              "Service stair", "Cellar stair", "Storage", "Vestibule")
 
     def _grown(self, r, level):
-        """A room rectangle grown to the stone faces it stands within a finish of, and halfway across the partitions it shares."""
+        """A room rectangle grown to the stone faces it stands within a finish of, and halfway across the partitions it shares
+        (an edge grows only where the strip it gains is clear of every other room: interior() floors what is left under partitions)."""
         h = self.h; f = h.fin; W = h.p["plan"]["wing"]; a, b = h.hall_x
         X = [0, W, W + 2, a, b, b + 2, h.L]; Y = [0, h.D]; q = list(r)
         others = [s for R in h.rooms if R.level == level for s in R.rects if list(s) != list(r)]
@@ -85,8 +86,11 @@ class Scene:
             if near: q[i] = near[0]; continue
             ax = i % 2; lo, hi = q[1 - ax], q[3 - ax]
             for s in others:
-                gap = (s[(i + 2) % 4] - v) * -sg
-                if 0 < gap <= .6 and s[1 - ax] < hi - .01 and s[3 - ax] > lo + .01: q[i] = v - sg * gap / 2; break
+                gap = (s[(i + 2) % 4] - v) * sg                                      # the neighbour's facing edge, beyond v
+                if 0 < gap <= .6 and s[1 - ax] < hi - .01 and s[3 - ax] > lo + .01:
+                    u0, u1 = sorted((v, v + sg * gap / 2)); st = [u0, lo, u1, hi] if ax == 0 else [lo, u0, hi, u1]
+                    if not any(t[0] < st[2] - .01 and t[2] > st[0] + .01 and t[1] < st[3] - .01 and t[3] > st[1] + .01 for t in others): q[i] = v + sg * gap / 2
+                    break
         return q
 
     @staticmethod
@@ -194,7 +198,7 @@ class Scene:
         else:
             x0, y0, x1, y1 = s["rect"]; run = s["run"]; d = s["down"]; ax = 1 if d[1] == "y" else 0; lo, hi = (y0, y1) if ax else (x0, x1)
             bottom = hi if d[0] == "+" else lo; sg = -1 if d[0] == "+" else 1                                # climbing from the bottom end goes this way
-            a, b = ((x0 + .15, x1 - .15) if ax else (y0 + .15, y1 - .15))                                     # treads stop at the stringers' inner faces
+            a, b = ((x0 + .13, x1 - .13) if ax else (y0 + .13, y1 - .13))                                     # treads run .02 into the stringers (no shared faces)
             for i in range(n - 1):
                 zt = z0 + (i + 1) * rise; u0, u1 = sorted((bottom + sg * i * run, bottom + sg * (i + 1) * run)); u0 -= .1 * (sg < 0); u1 += .1 * (sg > 0)
                 T.append(box(a, u0, zt - .2, b, u1, zt) if ax else box(u0, a, zt - .2, u1, b, zt))
@@ -264,10 +268,13 @@ class Scene:
         for r in h.rooms:
             z = Z[r.level]; m = "carpet" if r.name == "Movie theater" else "flags" if r.name in self.FLAGS or r.finish != "finished" else "oak_floor"
             for q in r.rects: g = self._grown(q, r.level); FL[m].append(box(g[0], g[1], z - .17, g[2], g[3], z) - union(holes[r.level]))
+        for lvl, z in Z.items():                                                     # the slab under partitions no room grew across (T junctions, mixed edges)
+            under = union([box(p.x0, p.y0, z - .17, p.x1, p.y1, z) for p in h.partitions if p.level == lvl])
+            FL["flags"].append(under - union([m for v in FL.values() for m in v]) - union(holes[lvl]))
         for d in h.doors:
-            z = Z[d.level]; TH.append(box(d.x - d.w / 2, d.y - .3, z - .17, d.x + d.w / 2, d.y + .3, z + e) if d.axis == "x" else box(d.x - .3, d.y - d.w / 2, z - .17, d.x + .3, d.y + d.w / 2, z + e))
+            z = Z[d.level]; TH.append(box(d.x - d.w / 2, d.y - .3, z - .12, d.x + d.w / 2, d.y + .3, z + e) if d.axis == "x" else box(d.x - .3, d.y - d.w / 2, z - .12, d.x + .3, d.y + d.w / 2, z + e))   # bedded in the floor slab: no face shared with its underside
         for o in h.openings:
-            if o.wall in ("CW", "CE") and o.kind in ("xdoor", "arch"): x0 = W if o.wall == "CW" else b; TH.append(box(x0 - f - .02, o.c - o.w / 2, o.z0 - .17, x0 + 2 + f + .02, o.c + o.w / 2, o.z0 + e))
+            if o.wall in ("CW", "CE") and o.kind in ("xdoor", "arch"): x0 = W if o.wall == "CW" else b; TH.append(box(x0 - f - .02, o.c - o.w / 2, o.z0 - .12, x0 + 2 + f + .02, o.c + o.w / 2, o.z0 + e))
             elif o.kind == "door": TH.append(box(o.c - o.w / 2 + .02, D - f - .02, o.z0 - .2, o.c + o.w / 2 - .02, D + h.tw - .02, o.z0 + e))
         # stair wells: a stair passes up through the floor above it and through any ceiling hung within 4.5 ft below that floor
         well = union([m.translate((0, 0, -2.5)) for v in holes.values() for m in v] + [m for v in holes.values() for m in v])
@@ -310,14 +317,14 @@ class Scene:
         # steel and joists left showing in the unfinished basement; posts at mid-depth carry the floor beams
         sb = h.p["steel_sections"]["B2"]; d, bf = sb["d"] / 304.8, sb["b"] / 304.8; BM = []
         for g_ in [x for x in h.frames if x > 56.25]:
-            BM += [box(g_ - bf / 2, 0, -.27, g_ + bf / 2, D, -.17), box(g_ - bf / 2, 0, -.17 - d, g_ + bf / 2, D, -.07 - d), box(g_ - .03, 0, -.1 - d, g_ + .03, D, -.2), box(g_ - .25, D / 2 - .25, B, g_ + .25, D / 2 + .25, -.17 - d)]
+            BM += [box(g_ - bf / 2, 0, -.27, g_ + bf / 2, D, -.17), box(g_ - bf / 2, 0, -.17 - d, g_ + bf / 2, D, -.07 - d), box(g_ - .03, 0, -.1 - d, g_ + .03, D, -.2), box(g_ - .3, D / 2 - .3, B, g_ + .3, D / 2 + .3, -.17 - d)]       # posts stand .05 proud of a partition on the post line
         self.add("steel_beams_basement", "stainless", union(BM) - well); J = []
         for x0, x1 in ((56.25, b), (b + 2, L)):
             for k in range(1, int(D / 1.333) + 1): J.append(box(x0, k * 1.333 - .06, -.95, x1, k * 1.333 + .06, -.18))
         self.add("joists_basement", "lumber", union(J) - well)
 
     def windows(self):
-        h = self.h; F, G = [], []; w = .2
+        h = self.h; F, G, MU = [], [], []; w = .2
         for o in h.openings:
             if o.wall not in "SN" or o.kind == "bigwindow": continue
             y0, y1 = (.05, .4) if o.wall == "S" else (h.D - .4, h.D - .05); a, b, z0, z1 = o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1
@@ -331,6 +338,8 @@ class Scene:
             else: fr += box(o.c + 1.5, y0, 0, o.c + 1.7, y1, z1) + box(a, y0, 8.0, b, y1, 8.2) + box(o.c - 1.7, y0, 0, o.c - 1.5, y1, z1)
             F.append(fr); ym = (y0 + y1) / 2; pane = box(a + .1, ym - .02, z0 + .05, b - .1, ym + .02, z1 - .1)
             if o.kind == "door": pane = pane - box(o.c - (3.1 if o.w > 8 else 1.6), ym - 1, -1, o.c + (3.1 if o.w > 8 else 1.6), ym + 1, 8.1)
+            for _, m0, m1 in [m for m in h.mullions if m[0] == o.id]:                 # a partition dies into a solid mullion from the room face to the frame
+                yr = (y0, h.fin) if o.wall == "S" else (h.D - h.fin, y1); MU.append(box(m0, yr[0] + (.02 if o.wall == "S" else 0), z0 + .01, m1, yr[1] - (.02 if o.wall == "N" else 0), z1 - .01)); pane = pane - box(m0, -1, z0 - 1, m1, h.D + 1, z1 + 1)
             G.append(pane)
         for o in h.openings:
             if o.wall not in "WE": continue
@@ -338,10 +347,12 @@ class Scene:
             fr = box(x0, a, z0, x1, b, z1) - box(x0 - 1, a + w, z0 + w, x1 + 1, b - w, z1 - w); m = (a + b) / 2; fr += box(x0, m - .1, z0, x1, m + .1, z1) + box(x0, a, z0 + 2.4, x1, b, z0 + 2.6)
             F.append(fr); xm = (x0 + x1) / 2; G.append(box(xm - .02, a + .1, z0 + .05, xm + .02, b - .1, z1 - .1))
         g = h.glass; Z0, Z1, yg = g["z0"], g["z1"], g["y"]; fr, gb, e = [], [], .04             # e: frame let into a rebate in the pier
+        SP = {(x0, x1): (z0, z1) for _, x0, x1, z0, z1 in h.spandrels}; sp = []                  # a gallery deck dies into a stainless band, back to the room face
         for a, b in h.glass_bays:
             fr += [box(a - e, yg - .16, Z0 - .28, a + .14, yg + .18, Z1 + e), box(b - .14, yg - .16, Z0 - .28, b + e, yg + .18, Z1 + e), box(a, yg - .16, Z0 - .28, b, yg + .18, Z0 + .07), box(a, yg - .16, Z1 - .18, b, yg + .18, Z1 + e)]
-            fr += [box(a + k * (b - a) / 3 - .1, yg - .2, Z0, a + k * (b - a) / 3 + .1, yg + .2, Z1) for k in (1, 2)] + [box(a, yg - .14, z - .08, b, yg + .16, z + .08) for z in (8, 15.25)]; gb.append(box(a, yg - .02, Z0, b, yg + .02, Z1))
-        self.add("window_frames", "bronze", union(F + fr)); self.add("glass", "glass", union(G)); self.add("glass_big", "glass", union(gb))
+            fr += [box(a + k * (b - a) / 3 - .1, yg - .2, Z0, a + k * (b - a) / 3 + .1, yg + .2, Z1) for k in (1, 2)] + [box(a, yg - .14, z - .08, b, yg + .16, z + .08) for z in ((8,) if (a, b) in SP else (8, 15.25))]
+            band = box(a + .14, yg - .12, SP[a, b][0], b - .14, 0, SP[a, b][1]) if (a, b) in SP else Manifold(); sp.append(band); gb.append(box(a, yg - .02, Z0, b, yg + .02, Z1) - band)
+        self.add("window_frames", "bronze", union(F + fr)); self.add("glass", "glass", union(G)); self.add("glass_big", "glass", union(gb)); self.add("spandrels", "stainless", union(sp)); self.add("window_mullions", "stainless", union(MU))
         self.add("granite_sills", "granite_smooth", self.pieces("granite_sills"))            # one-piece sills and thresholds through the wall
         D_ = h.D; fd = next(o for o in h.openings if o.id == "D01"); md = next(o for o in h.openings if o.id == "D02")
         self.add("door_front_L", "oak_door", box(fd.c - 3.0, D_ - .35, .05, fd.c - .03, D_ - .15, 8.0)); self.add("door_front_R", "oak_door", box(fd.c + .03, D_ - .35, .05, fd.c + 3.0, D_ - .15, 8.0))

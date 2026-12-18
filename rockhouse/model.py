@@ -178,7 +178,7 @@ class House:
                 o.append(Opening(f"W{n:02d}", "window", side, "second", c, w, 17.5 if bath else 15, 24, "Ensuite: obscured glass, sill 3 ft 6 in" if bath else ""))
         for i, (c, w) in enumerate(hall):
             o.append(Opening(f"W5{i+1}", "bigwindow", "S", "main", c, w, 0.5, 22.5, "Bay of two-storey window"))
-            o.append(Opening(f"W6{i+1}", "window", "N", "second", c, w, 15, 24, "Gallery window over the entry"))
+            o.append(Opening(f"W6{i+1}", "window", "N", "second", c, w, 15, 23, "Gallery window over the entry: head on the course joint below the 24 ft hall ceiling"))
             if c == 56: o.append(Opening("D01", "door", "N", "main", c, w, 0, 10, "Front entry, pair with sidelights"))
             else: o.append(Opening(f"W7{i+1}", "window", "N", "main", c, w, 1, 10))
         # gables: the corner bedrooms and the attic. Gable windows get no buttress shelter: deep reveal, sloped granite sill.
@@ -233,6 +233,28 @@ class House:
 
     @property
     def glass_bays(self): return [(o.c - o.w / 2, o.c + o.w / 2) for o in self.openings if o.kind == "bigwindow"]
+
+    @property
+    def spandrels(self):
+        """Brushed stainless spandrel bands in the glass bays a gallery floor meets: (opening id, x0, x1, z0, z1). The deck dies into the
+        band, so no slab edge shows through the glass; the middle bay, with only the hall behind it, stays two storeys of glass."""
+        z = self.lv["second"]; out = []
+        for o in self.openings:
+            a, b = o.c - o.w / 2, o.c + o.w / 2
+            if o.kind == "bigwindow" and any(r.level == "second" and q[1] <= self.fin + .01 and q[0] < b and q[2] > a for r in self.rooms for q in r.rects): out.append((o.id, a, b, z - 2.25, z + .5))
+        return out
+
+    @property
+    def mullions(self):
+        """Where a partition meets an outer window: (opening id, x0, x1) of a solid stainless mullion the partition dies into, so the window
+        reads as two lights, one each side. The granite skin keeps one opening per panel between piers (the kit's rule), so the split is in the glazing."""
+        out = []
+        for o in self.openings:
+            if o.wall not in "SN" or o.kind != "window": continue
+            a, b = o.c - o.w / 2, o.c + o.w / 2; y = self.fin if o.wall == "S" else self.D - self.fin
+            for p in self.partitions:
+                if p.level == o.level and p.x0 < b and p.x1 > a and (p.y0 <= y + .01 if o.wall == "S" else p.y1 >= y - .01) and p.x1 - p.x0 < 1: out.append((o.id, round(p.x0 - .1, 3), round(p.x1 + .1, 3)))
+        return out
 
     # ---------- layout helpers ----------
     def _mx(self, r): return [self.L - r[2], r[1], self.L - r[0], r[3]]           # mirror east-west
