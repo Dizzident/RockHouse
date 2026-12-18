@@ -200,12 +200,26 @@ return max(C, 0);
 
 @keep("M_Glass")
 def glass():
+    """Headset and fast mode (forward shading, no ray tracing): an unlit stand-in. Seen from a room it mirrors a tinted lamp colour instead of the sky."""
     g = Mat("M_Glass", blend_mode=U.BlendMode.BLEND_TRANSLUCENT, shading_model=U.MaterialShadingModel.MSM_UNLIT, two_sided=True); c = g.custom("""
 float nv = abs(dot(normalize(WN), CV)); float f = .05 + .95 * pow(1 - nv, 5); float3 R = reflect(-CV, normalize(WN)); float3 sky = lerp(SkyC * .30, SkyC, smoothstep(-.15, .35, R.z)); float3 e = CP / 30.48, q = WP / 30.48;
 bool room = """ + ROOMS + """;   // seen from a room, or standing in one: glass mirrors the room, not the sky
 if (room) sky = LampC * float3(.40, .30, .21) + SkyC * .02; Al = saturate(f * .9 + .03); return (sky * f * .9 + float3(.0004, .0008, .0007) * LampC) / Al;
 """, F3, dict(Al=F1), WP=g.node("WorldPosition"), CP=g.node("CameraPositionWS"), WN=g.node("VertexNormalWS"), CV=g.node("CameraVectorWS"), SkyC=(g.p("SkyColor"), ""), LampC=(g.p("LampColor"), ""))
     g.out(EMISSIVE_COLOR=(c, "return"), OPACITY=(c, "Al")); return g.done()
+
+
+@keep("M_GlassLit")
+def glass_lit():
+    """Monitor mode (deferred, Lumen): thin translucent glass, swapped in by ARHEnvironment. Fresnel of IOR 1.5 (F0 .04, specular .5), Lumen front layer reflections
+    of the rooms and the sky, and low-iron 10 mm glass behind it: each pass through a pane keeps .955 .965 .962 of the light head on, less at a slant (path 1 / cos).
+    Every pane and guard is a closed solid and the thin translucent model already stands for both its faces, so only the faces turned to the eye are drawn (one-sided):
+    a second, blurrier reflection from the far face would haze the view. The narrow edge faces still catch the light, so the guards show their edges."""
+    g = Mat("M_GlassLit", blend_mode=U.BlendMode.BLEND_TRANSLUCENT, shading_model=U.MaterialShadingModel.MSM_THIN_TRANSLUCENT, translucency_lighting_mode=U.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING, two_sided=False, allow_front_layer_translucency=True)
+    t = g.node("ThinTranslucentMaterialOutput"); tint = g.vector("Transmittance", (.955, .965, .962))
+    if not MEL.connect_material_expressions(tint[0], "RGB", t, "TransmittanceColor") and not MEL.connect_material_expressions(tint[0], "RGB", t, "Transmittance Color"): U.log_error("RH cannot connect the glass transmittance")
+    k = lambda v: g.node("Constant", r=v)
+    g.out(BASE_COLOR=g.node("Constant3Vector", constant=U.LinearColor(0, 0, 0, 0)), METALLIC=k(0.), SPECULAR=g.scalar("Specular", .5), ROUGHNESS=g.scalar("Roughness", .03), OPACITY=k(0.)); return g.done()
 
 
 @keep("M_Rain", "M_SnowFall", "M_Bolt")

@@ -12,11 +12,13 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
+#include "Engine/Texture.h"
 #include "Materials/MaterialParameterCollection.h"
 #include "Materials/MaterialParameterCollectionInstance.h"
 #include "ProceduralMeshComponent.h"
 #include "Sound/SoundBase.h"
 #include "TimerManager.h"
+#include "UObject/UObjectIterator.h"
 #include "HAL/IConsoleManager.h"
 
 namespace
@@ -65,7 +67,10 @@ void ARHEnvironment::BeginPlay()
 	FPostProcessSettings& P = Post->Settings;
 	P.bOverride_AutoExposureMethod = true; P.AutoExposureMethod = AEM_Manual; P.bOverride_AutoExposureApplyPhysicalCameraExposure = true; P.AutoExposureApplyPhysicalCameraExposure = false; P.bOverride_AutoExposureBias = true;
 	P.bOverride_VignetteIntensity = true; P.VignetteIntensity = 0;
+	if (LookLUT && !FParse::Param(FCommandLine::Get(), TEXT("RHNoLook")))		// the LUT was made for the plain tone curve: no blue correction, no gamut expansion
+	{ P.bOverride_ColorGradingLUT = P.bOverride_ColorGradingIntensity = P.bOverride_BlueCorrection = P.bOverride_ExpandGamut = true; P.ColorGradingLUT = LookLUT; P.ColorGradingIntensity = 1; P.BlueCorrection = 0; P.ExpandGamut = 0; }
 	bRayTraced = RayTracedMode(); Scalar("RayTraced", bRayTraced ? 1 : 0);
+	if (bRayTraced && GlassFast && GlassLit) for (TObjectIterator<UStaticMeshComponent> It; It; ++It) if (It->GetWorld() == GetWorld()) for (int32 I = 0; I < It->GetNumMaterials(); ++I) if (It->GetMaterial(I) == GlassFast) It->SetMaterial(I, GlassLit);
 	// Room light stays the path-traced bake, which is cleaner than anything live; rays add the reflections. -RHLiveLamps lights the rooms live instead.
 	const bool bLive = bRayTraced && FParse::Param(FCommandLine::Get(), TEXT("RHLiveLamps")); Scalar("Baked", bLive ? 0 : 1); if (bLive) BuildLamps();
 	UpdateTargets(); Settle();
@@ -149,8 +154,9 @@ void ARHEnvironment::UpdateLight(FVector Eye)
 	// fog
 	HeightFog->SetFogDensity(.0015f + .05f * FMath::Pow(Now.Fog, 2.6f)); HeightFog->SetFogHeightFalloff(FMath::Lerp(.12f, .03f, Now.Fog)); HeightFog->SetFogInscatteringColor(SkyCol * (.62f * SkyPower * SkyLevel)); HeightFog->SetFogMaxOpacity(.97f);
 	HeightFog->SetStartDistance(0); HeightFog->SetRelativeLocation(FVector(0, 0, -500));
-	// eyes adapt between indoors and out, day and night
-	const float Out = FMath::Lerp(2.4f, 0.f, Day) + .25f * Overcast * Day, In = FMath::Lerp(FMath::Lerp(3.2f, -.75f, Now.Lamps), FMath::Lerp(1.6f, -.75f, Now.Lamps), Day);
+	// eyes adapt between indoors and out, day and night. Manual exposure multiplies scene light by 2^bias, like Blender's exposure setting: its stills use 0 outside and
+	// .6 to 1.1 in lamp-lit rooms, and the game's baked rooms come out .3 EV brighter than Blender's, hence .55 in lamp-lit rooms.
+	const float Out = FMath::Lerp(2.4f, 0.f, Day) + .25f * Overcast * Day, In = FMath::Lerp(FMath::Lerp(3.2f, .55f, Now.Lamps), FMath::Lerp(1.6f, .55f, Now.Lamps), Day);
 	Post->Settings.AutoExposureBias = FMath::Lerp(Out, In, Indoors) + 1.1f * Cinema;
 }
 

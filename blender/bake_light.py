@@ -28,16 +28,16 @@ A = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [
 DRAFT = A.quality == "draft"; SRC = bpy.data.filepath
 PAD = 4                                                                     # texels kept free on every side of an island (8 between islands)
 # atlas: (resolution, finest texel in metres the packer may use)
-ATLAS = {"interior": (4096, .020), "furniture": (4096, .010), "exterior": (2048, .06)}
+ATLAS = {"interior": (4096, .020), "furniture": (4096, .010), "exterior": (4096, .022), "exterior_roof": (4096, .022)}      # stone seen through the windows wants 2.5 to 3 cm (one 2048 exterior atlas gave 10 cm)
 SPP = {k: max(1, int(v * A.spp)) for k, v in (dict(valid=64, lamps=64, sky=64) if DRAFT else dict(valid=512, lamps=2048, sky=2048)).items()}
-EXTERIOR = ("H_granite_", "H_entry_steps", "H_sandstone_planks", "H_sandstone_ribs"); GLASS = ("H_glass", "H_glass_big")
+EXTERIOR = ("H_granite_", "H_entry_steps", "H_sandstone_planks", "H_sandstone_ribs"); ROOF = ("H_granite_roof_", "H_granite_ridge", "H_granite_gable_", "H_sandstone_planks"); GLASS = ("H_glass", "H_glass_big")
 def glassy(n): return n in GLASS or n.startswith("H_") and n.endswith("_glass")      # windows, and the glass guards (bannister_glass, <stair>_glass): see-through, no atlas
 # relative texel size inside an atlas (1 = the atlas texel)
 CURVED = ("white_ceramic",)                                                 # smooth curved parts whose light is refitted in 3D across island borders (post)
 REL = {"H_joists_basement": 2, "H_steel_beams_basement": 2, "H_sandstone_walls": 1.5, "H_granite_sills": .6, "H_entry_steps": .6, "H_floor_basement_unfinished": 1.5}
 
 
-def atlas_of(n): return None if glassy(n) else "furniture" if n.startswith("F_") else "exterior" if n.startswith(EXTERIOR) else "interior"
+def atlas_of(n): return None if glassy(n) else "furniture" if n.startswith("F_") else "exterior_roof" if n.startswith(ROOF) else "exterior" if n.startswith(EXTERIOR) else "interior"     # outside stone in two atlases of about equal area: walls, piers and ribs; roof, gables and planks
 
 
 def log(*a): print(f"[{time.strftime('%H:%M:%S')}]", *a, flush=True)
@@ -192,7 +192,7 @@ def visibility(objs, arr):
     bpy.data.batch_remove(list(col.objects)); bpy.data.batch_remove([d for d in bpy.data.lights if d.name.startswith("eye")])
     m.data.materials[0] = far; world(1, 1); sc.cycles.max_bounces = 1; far_ = bake(m, size, 64)[..., 0]; cov = coverage(size, np.concatenate(uvs) / size, np.concatenate([arr[o.name]["s"] + q for o, q in zip(objs, np.cumsum([0] + [len(arr[o.name]["lv"]) for o in objs]))]), np.concatenate([arr[o.name]["t"] for o in objs])) > 0; bpy.data.objects.remove(m); gpu()
     blk = lambda a: a[:per * B, :per * B].reshape(per, B, per, B).transpose(0, 2, 1, 3).reshape(-1, B * B)[:n]
-    S_, D_, K_ = blk(see), blk(far_), blk(cov); ext = np.concatenate([np.full(len(arr[o.name]["s"]), atlas_of(o.name) == "exterior") for o in objs]); mean, top = (D_ * K_).sum(1) / np.maximum(K_.sum(1), 1), (D_ * K_).max(1); vis = (S_.max(1) > 0) & np.where(ext, (mean > .06) | (top > .5), top > .02)            # the walls of a 1 cm joint see almost nothing further than 10 cm away
+    S_, D_, K_ = blk(see), blk(far_), blk(cov); ext = np.concatenate([np.full(len(arr[o.name]["s"]), (atlas_of(o.name) or "").startswith("exterior")) for o in objs]); mean, top = (D_ * K_).sum(1) / np.maximum(K_.sum(1), 1), (D_ * K_).max(1); vis = (S_.max(1) > 0) & np.where(ext, (mean > .06) | (top > .5), top > .02)            # the walls of a 1 cm joint see almost nothing further than 10 cm away
     out = {}; k = 0
     for o in objs: nf = len(arr[o.name]["s"]); out[o.name] = vis[k:k + nf]; k += nf
     return out
@@ -287,7 +287,7 @@ def unwrap(objs, arr, vis):
     for at, (res, fine) in ATLAS.items():
         L = []
         for o in objs:
-            if atlas_of(o.name) == at: L += [(o.name, REL.get(o.name, 1), *c) for c in charts(arr[o.name], vis[o.name], at == "furniture", .03 if at == "exterior" else .012)]
+            if atlas_of(o.name) == at: L += [(o.name, REL.get(o.name, 1), *c) for c in charts(arr[o.name], vis[o.name], at == "furniture", .03 if at.startswith("exterior") else .012)]
         for attempt in range(5):
             dim = np.array([c[5][2:] - c[5][:2] for c in L]); rel = np.array([c[1] for c in L])[:, None]
             def layout(ts): n = np.maximum(1, np.ceil(dim / (ts * rel) - 1e-6)).astype(int); rot = n[:, 1] > n[:, 0]; w = np.where(rot[:, None], n[:, ::-1], n); p = pack([(patch, patch)] + [tuple(q) for q in (w + 1 + 2 * PAD).tolist()], res); return n, rot, p
@@ -554,7 +554,7 @@ def post():
     bpy.ops.wm.open_mainfile(filepath=str(WORK / f"bake_{A.quality}.blend")); info = json.load(open(WORK / f"prep_{A.quality}.json")); dn = OIDN(); files = ["house_lm.glb"]; (OUT / "ready.json").unlink(missing_ok=True); glb = WORK / f"house_lm_{A.quality}.glb"; shutil.copy(glb, OUT / "house_lm.tmp.glb"); os.replace(OUT / "house_lm.tmp.glb", OUT / "house_lm.glb")
     for at, I in info["atlases"].items():
         o = bpy.data.objects["BAKE_" + at]; a = arrays(o); res = I["resolution"]; cov = coverage(res, uv_of(o), a["s"], a["t"]); I["overlapping_texels"] = int((cov > 1).sum()); I["covered_texels"] = int((cov > 0).sum()); f, near = np.moveaxis(np.load(WORK / f"{A.quality}_valid_{at}.npy")[..., :2], 2, 0); inside = cov > 0; buried = inside & ((f > .75) | (near > .9)); ok = inside & ~buried; loose = inside & (f <= .75)
-        if at != "exterior":                                                    # texels half behind a cabinet or panel: take the open side's value
+        if not at.startswith("exterior"):                                       # texels half behind a cabinet or panel: take the open side's value
             g = buried.copy()
             for d in ((0, 1), (0, -1), (1, 0), (-1, 0)): g |= np.roll(buried, d, (0, 1))
             ok &= ~(g & (near > .35))
