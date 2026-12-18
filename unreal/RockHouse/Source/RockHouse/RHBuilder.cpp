@@ -36,7 +36,7 @@ void ARHBuilder::Tick(float Dt)
 		Build = FMath::FInterpConstantTo(Build, Target, Dt, 1 / FMath::Max(Seconds, 5.f)); NextKnock -= Dt;
 		if (NextKnock <= 0 && !StoneSounds.IsEmpty() && Build > .02f && Build < .985f)
 		{
-			const float A = FMath::FRandRange(0.f, 2 * PI); const FVector At = FVector(56 + 60 * FMath::Cos(A), -(25 + 31 * FMath::Sin(A)), 45 * Build) * 30.48f;		// round the house centre (56, 25)
+			const float A = FMath::FRandRange(0.f, 2 * PI); const FVector At = FVector(56 + 60 * FMath::Cos(A), -(25 + 31 * FMath::Sin(A)), 62 * Build) * 30.48f;		// round the house centre (56, 25), rising towards the ridge (about 64 ft)
 			UGameplayStatics::PlaySoundAtLocation(this, StoneSounds[FMath::RandRange(0, StoneSounds.Num() - 1)], At, FMath::FRandRange(.25f, .7f), FMath::FRandRange(.8f, 1.2f)); NextKnock = FMath::FRandRange(.05f, .22f);
 		}
 	}

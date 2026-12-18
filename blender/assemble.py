@@ -16,7 +16,7 @@ SHOTS = {
     "08_cellar": (18, [(8, "Spiral stair", "Down to the basement"), (14, "Wine cellar", "344 sq ft, racks on three walls and a tasting table")]),
     "09_theater": (15, [(4, "Theater lobby", "Bar and lounge"), (10, "Movie theater", "Basement, seats on three levels")]),
     "10_great_hall": (16, [(1, "Great hall", "24 ft ceiling. Three 9 ft x 22 ft 9 in panels set between stone piers")]),
-    "11_interlock": (18, [(.5, "Granite interlock: wall", "Keys drop into the sandstone. No sealant"), (9.5, "Granite interlock: roof", "Blocks lap like shingles and drain outward")]),
+    "11_interlock": (18, [(.5, "Granite interlock: wall", "Each bar's hooked tail lies in the sandstone bed joint. No sealant"), (5, "Granite interlock: wall", "A loose granite baffle drops into the kerfs of every vertical joint"), (9.5, "Granite interlock: roof", "Bars lap sideways and up the slope, heels seated in the sandstone planks")]),
 }
 
 

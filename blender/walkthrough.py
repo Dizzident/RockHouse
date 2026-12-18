@@ -54,6 +54,7 @@ def keys(*parts):
     out.sort(key=lambda q: q[0]); return [q for i, q in enumerate(out) if i == 0 or q[0] > out[i - 1][0] + 1e-6]
 
 
+OP = {o["id"]: o for o in M["openings"]}; Y12, Y21 = OP["D12"]["c"], OP["D21"]["c"]                 # lobby -> theater, wine cellar -> lobby
 S2, B_ = LV["second"], LV["basement"]; W, E = STAIR["Curved stair west"], STAIR["Curved stair east"]
 # shot: seconds, lens, [(t 0..1, eye, look-at, exposure)], feet
 S = {
@@ -65,7 +66,7 @@ S = {
     "06_attic": (15, 18, keys((0, (X0, 23.2, S2 + EYE), (X0, 40, S2 + 9), 1.2), (straight("Attic stair", .18, .78, k=4), 1.25), (.88, (X0, 48.0, LV["attic"] + EYE), (X0 - 6, 40, LV["attic"] + 4), 1.3), (1, (60.5, 45, LV["attic"] + EYE), (47, 22, LV["attic"] + 2), 1.35))),
     "07_down": (12, 18, keys((0, (70.5, 26.5, S2 + EYE), (70.5, 34, S2 + 3), 1.2), (curved(E["name"], .1, .78, up=False, k=6), 1.15), (1, (X0 - 2, 37, EYE), (40, 28, 6), 1.1))),
     "08_cellar": (18, 17, keys((0, (X0 - 2, 37, EYE), (40, 28, 6), 1.1), (.15, (42.5, 27.3, EYE), (30, 27.25, 5.6), 1.15), (.23, (37, 27.25, EYE), (28, 27.5, 5.6), 1.2), (.32, (31.5, 27.3, EYE), (30, 34, 5), 1.3), (.4, (30.0, 31.5, EYE), (30.5, 40, 2), 1.4), (spiral("Cellar stair", .48, .88, k=9), 1.6), (1, (32.0, 35.5, B_ + EYE), (25, 27, B_ + 4.5), 1.9))),
-    "09_theater": (15, 17, [(0, (32.0, 35.5, B_ + EYE), (25, 27, B_ + 4.5), 1.9), (.22, (33.0, 31.75, B_ + EYE), (45, 31.75, B_ + 5), 1.9), (.4, (45.0, 29.5, B_ + EYE), (45, 10, B_ + 5), 1.8), (.62, (45.0, 3.0, B_ + EYE), (30, 3, B_ + 5), 2.0), (.82, (33.5, 3.0, B_ + EYE), (14, 8, B_ + 4.5), 2.6), (1, (30.2, 2.9, B_ + 6.4), (1, 12.5, B_ + 7), 3.0)]),
+    "09_theater": (15, 17, [(0, (32.0, 35.5, B_ + EYE), (25, 27, B_ + 4.5), 1.9), (.22, (33.0, Y21, B_ + EYE), (45, Y21, B_ + 5), 1.9), (.4, (45.0, 29.5, B_ + EYE), (45, 10, B_ + 5), 1.8), (.62, (45.0, Y12, B_ + EYE), (30, Y12, B_ + 5), 2.0), (.82, (33.5, Y12, B_ + EYE), (14, 8, B_ + 4.5), 2.6), (1, (30.2, Y12, B_ + 6.4), (1, 12.5, B_ + 7), 3.0)]),
     "10_great_hall": (16, 19, [(0, (X0, 44, EYE), (X0, 0, 9), 1.1), (.25, (52, 30, EYE), (47, 10, 7), 1.15), (.5, (46, 19, EYE), (52, 0, 8), 1.2), (.75, (47, 6.5, EYE), (60, -20, 7), 1.1), (1, (X0, 2.4, EYE), (X0, -120, 2), .8)]),
     "11_interlock": (18, 35, None),
 }
@@ -105,7 +106,10 @@ def doors(t):
 
 
 class Interlock:
-    """Wall panel going together, then the roof panel, from the same solids as the shop drawings."""
+    """Wall panel going together, then the roof panel, from the same solids as the shop drawings (out/scene/detail_*, drawing
+    axes u along, s up, n inward, feet). Wall: sandstone courses, granite bars in running bond with their tails in the
+    sandstone bed joint, a loose baffle dropped into the two kerfs of every vertical joint. Roof: planks, then bars lapping
+    sideways and up the slope."""
     def __init__(s):
         import bpy
         from mathutils import Matrix
@@ -114,23 +118,39 @@ class Interlock:
         vl["detail"].exclude = False; sc = bpy.context.scene; w = bpy.data.worlds.new("plain"); sc.world = w; w.use_nodes = True; b = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND"); b.inputs[0].default_value = (.80, .84, .90, 1); b.inputs[1].default_value = .42
         d = bpy.data.lights.new("key", "SUN"); d.energy = 2.2; d.angle = .12; k = bpy.data.objects.new("key", d); k.rotation_euler = (math.radians(52), 0, math.radians(-48)); sc.collection.objects.link(k); s.items = []; T = {n: bpy.data.objects[n] for n in ("detail_wall_block", "detail_wall_backing", "detail_roof_block", "detail_roof_backing")}
         for o in T.values(): o.hide_render = True
+        U = M["p"]["stone_unit"]; pitch = M["p"]["roof"]["pitch_deg"]; s.cam = {}
         perm = Matrix(((-1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))                                   # (u, s, n) -> (-x, z, y), right-handed
-        for kind, org, tilt, crs in (("wall", 0, 0, 2.0), ("roof", 40, -40, 2.5)):
-            base = Matrix.Translation((org * F, 0, 0)) @ Matrix.Rotation(math.radians(tilt), 4, "X") @ perm; i = 0
-            for r in range(3):
-                for part, w_ in (("backing", 4.5), ("block", 4.5)):
-                    for c in range(3):
-                        o = T[f"detail_{kind}_{part}"].copy(); o.data = o.data.copy(); o.hide_render = False; sc.collection.objects.link(o)
-                        if part == "backing": o.data.materials.clear(); o.data.materials.append(bpy.data.materials["sandstone"])
-                        u = c * w_ + (2.25 if r % 2 else 0); s.items.append((kind, o, base, r * crs, u, i)); i += 1
+        for kind, org, tilt in (("wall", 0, 0), ("roof", 40, pitch - 90)):
+            J = U[kind]; wd, crs = J["width"] / 12, J["course"] / 12; base = Matrix.Translation((org * F, 0, 0)) @ Matrix.Rotation(math.radians(tilt), 4, "X") @ perm; L = []
+            def put(o, r, u, mat=None):
+                o = o.copy(); o.data = o.data.copy(); o.hide_render = False; sc.collection.objects.link(o)
+                if mat: o.data.materials.clear(); o.data.materials.append(bpy.data.materials[mat])
+                L.append((kind, o, base, r * crs, u))
+            for r in range(4):
+                if r % 2 == 0:                          # a backing holds two courses. Wall: the course behind the bar and the one over its tail; roof: the plank under the heel and the one below
+                    for c in range(3): put(T[f"detail_{kind}_backing"], r + (1 if kind == "roof" else 0), c * wd, "sandstone")
+                us = [c * wd + (wd / 2 if r % 2 else 0) for c in range(3)]
+                for u in us: put(T[f"detail_{kind}_block"], r, u)
+                if kind == "wall":
+                    for u in us[1:]: put(s.baffle(bpy, J, T["detail_wall_block"]), r, u)
+            s.items += [q + (i, len(L)) for i, q in enumerate(L)]
+            m = 2 * crs; s.cam[kind] = (-1.75 * wd, 1.0, m + .6) if kind == "wall" else (org - 1.75 * wd, 1.4 + m * math.cos(math.radians(pitch)), .6 + m * math.sin(math.radians(pitch)))
+
+    @staticmethod
+    def baffle(bpy, J, like):
+        """The loose granite strip (rockhouse/stone.py baffle()) standing in the kerfs of a vertical joint at u = 0, leaning inward with them."""
+        a = (J["groove_d"] - .125) / 12; t = .1875 / 12; n0 = (J["side_lip"] - J["rib"] - J["gap"] + J["groove_w"] / 2) / 12; k = math.tan(math.radians(J["fall_deg"])); z0, z1 = .125 / 12, (J["course"] + J["lap"] - .25) / 12
+        V = [(u * F, z * F, (n0 + dn + z * k) * F) for z in (z0, z1) for u, dn in ((-a, -t), (a, -t), (a, t), (-a, t))]
+        me = bpy.data.meshes.new("detail_baffle"); me.from_pydata(V, [], [[3, 2, 1, 0], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]); me.materials.append(like.data.materials[0]); me.update()
+        o = bpy.data.objects.new("detail_baffle", me); o.hide_render = True; return o
+
     def set(s, t):
         from mathutils import Matrix
         kind = "wall" if t < .52 else "roof"; q = t / .52 if kind == "wall" else (t - .52) / .48
-        for k, o, base, r, u, i in s.items:
-            o.hide_render = k != kind; a = ease(min(1, max(0, (q * 1.28 + .07 - i * .05) / .11))); o.matrix_world = base @ Matrix.Translation((u * F, (r + (1 - a) * 9) * F, 0))
-        ang = .95 - .5 * q; R = 19.5 if kind == "wall" else 23; cx, cy, cz = (-7.6, .8, 3.2) if kind == "wall" else (32.4, 2.6, 2.6)
-        return (cx + R * math.sin(ang), cy - R * math.cos(ang), cz + (7 if kind == "wall" else 8)), (cx, cy, cz), 32, .2
-
+        for k, o, base, r, u, i, n in s.items:
+            st = 1.2 / max(1, n - 1); a = ease(min(1, max(0, (q * 1.4 - i * st) / .14))); o.hide_render = k != kind or a <= 0; o.matrix_world = base @ Matrix.Translation((u * F, (r + (1 - a) * 7) * F, 0))
+        ang = .95 - .5 * q; R = 17.5 if kind == "wall" else 22; cx, cy, cz = s.cam[kind]
+        return (cx + R * math.sin(ang), cy - R * math.cos(ang), cz + (4.5 if kind == "wall" else 7)), (cx, cy, cz - .4), 32, .2
 
 F = .3048
 

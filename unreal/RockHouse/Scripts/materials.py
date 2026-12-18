@@ -89,7 +89,9 @@ float k = saturate((Build - a.w) / b.w), f = smoothstep(0, .74, k), g = smoothst
 @keep("M_Piece")
 def piece(data, noise):
     """One stone or steel member among thousands. Each vertex knows its piece; the data texture holds where that piece belongs, where it waits, and when it moves.
-    It flies to a point above its seat, then slides down the last few feet the way the mason would lower it, so the key drops into its pocket."""
+    It flies to a point above its seat, then slides down the last few feet the way the mason would lower it: a wall bar drops its tail into the sandstone bed joint,
+    a baffle into the kerfs of its joint, a roof bar its heel into the plank rebate. Every kind in out/pieces/pieces.json (granite_baffle, granite_head and granite_plank included)
+    is drawn by material slot (granite_*, granite_roof_*, granite_smooth, sandstone, stainless) in build_world.pieces(), so new kinds need no change here."""
     g = Mat("M_Piece", tangent_space_normal=False); d = g.texobj("Data", data, "LINEAR_COLOR"); here = g.node("WorldPosition"); still = g.node("WorldPosition", world_position_shader_offset=U.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS)
     move = g.custom(PIECE + """float3 C = a.xyz * 100, over = C + s.xyz * 100, P = k <= .74 ? lerp(b.xyz * 100, over, f) + float3(0, 0, s.w * 400 * f * (1 - f)) : lerp(over, C, g); return k >= 1 ? 0 : TURN(WP - C) + P - WP;""", F3, Data=d, UV=g.uv(0), Build=g.p("Build"), WP=still)
     c = g.custom(COMMON + PIECE + """
