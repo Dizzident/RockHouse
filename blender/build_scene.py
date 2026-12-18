@@ -748,7 +748,7 @@ def site():
             for i in range(n): a = 2 * math.pi * i / n + q; rr = r * rng.uniform(.62, 1.12); V.append((rr * math.cos(a), rr * math.sin(a), z0 - .05 * rng.uniform(.2, 1.2)))
             Fc += [[base, base + 1 + i, base + 1 + (i + 1) % n] for i in range(n)]
         me = bpy.data.meshes.new(f"spruce{v}"); me.from_pydata(V, [], Fc); me.materials.append(MAT["needles"]); protos.append(me)
-    YARDS = [(-130, -100, -22, 160), (134, -100, 242, 160), (68, 72, 150, 140)]                  # stone laydown yards (rockhouse/pieces.py YARDS): kept clear
+    YARDS = [(-130, -100, -22, 160), (134, -100, 242, 160), (68, 76, 150, 144)]                  # stone laydown yards (rockhouse/pieces.py YARDS): kept clear
     yd = lambda x, y: min(np.hypot(max(r[0] - x, 0, x - r[2]), max(r[1] - y, 0, y - r[3])) for r in YARDS)
     k = 0; tries = 0; yn = hy[1]                                         # yn: north edge of the apron, where the walk and drive begin
     while k < 900 and tries < 20000:

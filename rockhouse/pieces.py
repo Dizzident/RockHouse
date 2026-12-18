@@ -20,7 +20,7 @@ from .stone import Joint, _ccw, _key, block, key_pos, profile
 
 OUT = ROOT / "out" / "pieces"; COLS = 128
 # Laydown areas: flat ground either side of the house, the front approach left clear (x0, y0, x1, y1)
-YARDS = {"W": [(-130, -100, -22, 160)], "E": [(134, -100, 242, 160)], "N": [(68, 72, 150, 140)]}
+YARDS = {"W": [(-130, -100, -22, 160)], "E": [(134, -100, 242, 160)], "N": [(68, 76, 150, 144)]}
 
 
 class Piece:

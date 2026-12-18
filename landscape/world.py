@@ -10,7 +10,7 @@ GRADE, WATER = -1.5, -21.5
 APRON = (-16., -27., 128., 74.)            # stone apron (v2: house 50 ft deep, apron to D + 24), top z -1.52, underside -2.10
 WALK = (49., 74., 63., 170.)               # existing stone walk, top z -1.53
 WALLS = (-3.5, -3.5, 115.5, 53.5)          # granite skin + 0.5 ft; piers (north to y 60, south to -17) lie inside the apron
-YARDS = [(-130., -100., -22., 160.), (134., -100., 242., 160.), (68., 72., 150., 140.)]      # stone laydown yards W, E, N (rockhouse/pieces.py YARDS): no planting, rocks or paths
+YARDS = [(-130., -100., -22., 160.), (134., -100., 242., 160.), (68., 76., 150., 144.)]      # stone laydown yards W, E, N (rockhouse/pieces.py YARDS): no planting, rocks or paths
 RING_C, RING_R, RING_W = np.array([56., 209.4]), 33., 14.
 EYE = np.array([56., 5., 5.6])
 
