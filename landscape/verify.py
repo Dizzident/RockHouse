@@ -2,7 +2,7 @@
 import json
 import numpy as np, trimesh
 from scipy.spatial import cKDTree
-from world import OUT, WALLS, APRON, WALK, WATER, rect_dist, drive_edge, path_edge
+from world import OUT, WALLS, APRON, WALK, WATER, YARDS, rect_dist, yard_dist, drive_edge, path_edge
 from PIL import Image
 FT = .3048; P = json.load(open(OUT / "placement.json")); M = json.load(open(OUT / "materials.json")); bad = []
 def load(f): s = trimesh.load(OUT / f, process=False); return s, sum(len(g.faces) for g in s.geometry.values())
@@ -36,7 +36,9 @@ def ground(q):
 
 Q = np.concatenate([np.array(q) for k, q in P.items() if not k.startswith("far_")]); rg = np.random.default_rng(0)
 for nm, B in (("trunk base", A), ("any near instance", Q)): B = B[rg.choice(len(B), 600, False)]; dz = B[:, 2] - ground(B[:, :2]); print(nm, "minus terrain surface, ft (600 sampled, off mesh", int(np.isnan(dz).sum()), "):", np.nanmin(dz).round(2), np.nanmax(dz).round(2))
-g0 = Q[:, :2]; print("instances on the apron or walk:", int((rect_dist(APRON, *g0.T) <= 0).sum() + (rect_dist(WALK, *g0.T) <= 0).sum()), "| on the drive:", int((drive_edge(*g0.T) < 0).sum()), "| on the path:", int((path_edge(*g0.T) < 0).sum()))
+g0 = Q[:, :2]; print("instances on the apron or walk:", int((rect_dist(APRON, *g0.T) <= 0).sum() + (rect_dist(WALK, *g0.T) <= 0).sum()), "| on the drive:", int((drive_edge(*g0.T) < 0).sum()), "| on the path:", int((path_edge(*g0.T) < 0).sum()), "| in the stone yards:", int((yard_dist(*g0.T) <= 0).sum()))
+import ast, re; src = (OUT.parent.parent / "rockhouse" / "pieces.py").read_text(); y = re.search(r"^YARDS = (\{.*\})$", src, re.M)
+print("yards match rockhouse/pieces.py:", bool(y) and sorted(tuple(map(float, r)) for v in ast.literal_eval(y.group(1)).values() for r in v) == sorted(YARDS))
 S = np.concatenate([np.array(q) for k, q in P.items() if k.startswith(("sapling", "serviceberry_A"))]); print("saplings + serviceberry_A min to wall", rect_dist(WALLS, *S.T[:2]).min().round(1)); F = [len(q) for k, q in P.items() if k.startswith("far_")]; print("far trees", sum(F), "| all instances", sum(map(len, P.values())))
 print("LOD0 tris of near instances if all drawn:", sum(len(q) * tot[k][0] for k, q in P.items() if not k.startswith("far_")) // 10**6, "M")
 json.dump(tot, open(OUT / "_build/verified_tris.json", "w"))

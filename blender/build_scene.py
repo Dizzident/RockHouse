@@ -748,14 +748,16 @@ def site():
             for i in range(n): a = 2 * math.pi * i / n + q; rr = r * rng.uniform(.62, 1.12); V.append((rr * math.cos(a), rr * math.sin(a), z0 - .05 * rng.uniform(.2, 1.2)))
             Fc += [[base, base + 1 + i, base + 1 + (i + 1) % n] for i in range(n)]
         me = bpy.data.meshes.new(f"spruce{v}"); me.from_pydata(V, [], Fc); me.materials.append(MAT["needles"]); protos.append(me)
+    YARDS = [(-130, -100, -22, 160), (134, -100, 242, 160), (68, 72, 150, 140)]                  # stone laydown yards (rockhouse/pieces.py YARDS): kept clear
+    yd = lambda x, y: min(np.hypot(max(r[0] - x, 0, x - r[2]), max(r[1] - y, 0, y - r[3])) for r in YARDS)
     k = 0; tries = 0; yn = hy[1]                                         # yn: north edge of the apron, where the walk and drive begin
     while k < 900 and tries < 20000:
         tries += 1; x, y = rng.uniform(-420, 530), rng.uniform(-255, 480 + D - 36); d = np.hypot(max(H[0] - x, 0, x - H[2]), max(H[1] - y, 0, y - H[3]))
-        if d < 62 or (y < H[1] and abs(x - fd) < 75 + .35 * (H[1] - y)) or (y > D + 4 and abs(x - fd) < 26) or (x > fd + 4 and y > D + 4 and x < 200 and y < 164 + D and abs((y - yn) - (x - 70) * 1.1) < 45): continue
+        if d < 62 or yd(x, y) < 8 or (y < H[1] and abs(x - fd) < 75 + .35 * (H[1] - y)) or (y > D + 4 and abs(x - fd) < 26) or (x > fd + 4 and y > D + 4 and x < 200 and y < 164 + D and abs((y - yn) - (x - 70) * 1.1) < 45): continue
         h_ = rng.uniform(28, 62); o = bpy.data.objects.new("tree", protos[k % 4]); o.location = (x * F, y * F, (hgt(x, y) - 1) * F); w = h_ * rng.uniform(.85, 1.15); o.scale = (w * F, w * F, h_ * F); o.rotation_euler = (0, 0, rng.uniform(0, 6.28)); col("site").objects.link(o); k += 1
     for i in range(60):                                                  # glacial boulders
         x, y = rng.uniform(-90, 200), rng.uniform(-150, 130 + D - 36); d = np.hypot(max(H[0] - x, 0, x - H[2]), max(H[1] - y, 0, y - H[3]))
-        if d < 22 or abs(x - fd) < 14 and y > 0: continue
+        if d < 22 or yd(x, y) < 3 or abs(x - fd) < 14 and y > 0: continue
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=rng.uniform(1.2, 4.5) * F, location=(x * F, y * F, (hgt(x, y)) * F)); o = bpy.context.object; o.scale = (1, rng.uniform(.6, 1), rng.uniform(.4, .7)); o.rotation_euler = (0, 0, rng.uniform(0, 6)); o.data.materials.append(MAT["granite_smooth"]); t = bpy.data.textures.new("n", "CLOUDS"); t.noise_scale = .9; dm = o.modifiers.new("d", "DISPLACE"); dm.texture = t; dm.strength = .5; [setattr(p, "use_smooth", True) for p in o.data.polygons]
         for c in o.users_collection: c.objects.unlink(o)
         col("site").objects.link(o)

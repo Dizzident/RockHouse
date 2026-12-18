@@ -10,6 +10,7 @@ GRADE, WATER = -1.5, -21.5
 APRON = (-16., -27., 128., 74.)            # stone apron (v2: house 50 ft deep, apron to D + 24), top z -1.52, underside -2.10
 WALK = (49., 74., 63., 170.)               # existing stone walk, top z -1.53
 WALLS = (-3.5, -3.5, 115.5, 53.5)          # granite skin + 0.5 ft; piers (north to y 60, south to -17) lie inside the apron
+YARDS = [(-130., -100., -22., 160.), (134., -100., 242., 160.), (68., 72., 150., 140.)]      # stone laydown yards W, E, N (rockhouse/pieces.py YARDS): no planting, rocks or paths
 RING_C, RING_R, RING_W = np.array([56., 209.4]), 33., 14.
 EYE = np.array([56., 5., 5.6])
 
@@ -31,6 +32,9 @@ def fbm(x, y, s=0, o=4, gain=.5): return sum(gain ** k * noise(x * 2 ** k + 17.3
 
 
 def rect_dist(r, x, y): return np.hypot(np.maximum(np.maximum(r[0] - x, x - r[2]), 0), np.maximum(np.maximum(r[1] - y, y - r[3]), 0))
+
+
+def yard_dist(x, y): return np.minimum.reduce([rect_dist(r, np.asarray(x, float), np.asarray(y, float)) for r in YARDS])
 
 
 # ------------------------------------------------------------ natural ground

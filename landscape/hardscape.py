@@ -113,7 +113,7 @@ def flagstones(M, steep):
 def main():
     M = driveway(); t = write(OUT / "driveway.glb", {"driveway": M}, FT); print("driveway tris", t, "length ft", round(DRIVE["s"][-1], 1), "max grade", round(float(np.abs(np.gradient(DRIVE["z"], DRIVE["s"])).max()), 3))
     W = {k: Mesh() for k in ("gate_piers", "forecourt_wall", "garden_wall", "steps_and_walls", "bench")}; g = gate(W["gate_piers"]); print("gate piers at", np.round(g, 1).tolist())
-    a = np.radians(np.linspace(48, 148, 40)); wall(W["forecourt_wall"], RING_C + 47 * np.c_[np.cos(a), np.sin(a)], 1.5, 1.6); wall(W["garden_wall"], [(143, -22), (144.5, -5), (144, 14), (141.5, 34)], 1.5, 1.5)
+    a = np.radians(np.linspace(48, 148, 40)); wall(W["forecourt_wall"], RING_C + 47 * np.c_[np.cos(a), np.sin(a)], 1.5, 1.6); wall(W["garden_wall"], [(130.6, -22), (131.4, -5), (131.2, 14), (130.4, 34)], 1.5, 1.5)          # between the apron (x 128) and the E stone yard (x 134)
     st, k = steps(W["steps_and_walls"]); e = np.flatnonzero(np.diff(st.astype(int)) == 1); print("stone steps", k, "in", len(e), "flights; max path grade", round(float(np.abs(np.gradient(PATH["z"], PATH["s"])).max()), 3))
     for i in e:
         for s in (-1, 1): q = PATH["p"][i + 2] + s * PATH["n"][i + 2] * 3.3; wall(W["steps_and_walls"], [q, q + s * PATH["n"][i + 2] * 9 + [0, rng.uniform(-2, 2)]], 1.1, 1.5)
