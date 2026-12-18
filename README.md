@@ -6,48 +6,76 @@ A granite, sandstone and stainless steel house for bedrock in Muskoka, Ontario. 
 
 > **Not for construction.** These are unsealed design documents. An Ontario professional engineer must check, correct and seal the structure, and an architect or qualified designer must confirm code compliance, before a permit application or any building work.
 
+This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at the git tag `v1`. v2 aims for the most finished floor per dollar. It is 50 ft deep, has a finished attic, and is built from a kit of 155 sawn stone shapes, down from 577 shapes in v2 rev B and 613 in v1.
+
 ## What is here
 
 | File | Contents |
 |---|---|
-| `out/RockHouse_drawings.pdf` | 26 sheets, 24 x 36 in: plans, elevations, sections, kitchen, stair, windows, schedules, foundation, framing, steel, stone blocks, services concept |
+| `out/RockHouse_drawings.pdf` | 32 sheets, 24 x 36 in: four floor plans, roof plan, elevations, sections, kitchen, stairs, windows, schedules, foundation, framing, steel, the stone kit (ST-101 to ST-106) and a services concept |
 | `out/dxf/` | The same sheets for CAD |
-| `out/RockHouse_calculations.pdf` | Loads, 52 checks, stone stability without steel, joints, rain, assumptions and sources |
+| `out/RockHouse_calculations.pdf` | Loads and 71 checks. Also stone stability without steel, the sawn joints, rain, a v1 / v2 comparison, assumptions and sources |
+| `docs/kit_research.md` | How the stone kit was reduced and what it costs, with what is measured and what is assumed |
+| `out/v1/bill.json`, `out/v2/bill.json` | Every stone type and steel member, with counts, volumes and faces. Price them with `python -m rockhouse.cost out/v2/bill.json` |
 | `out/stills/` | Rendered views |
 | `out/rockhouse.blend`, `out/rockhouse.glb` | 3D model, 1:1 scale |
-| `out/stl/` | Granite blocks. Print a few at reduced scale and test the interlock by hand |
+| `out/stl/` | The main stone types. Print a few at reduced scale and test the joints by hand |
 | Releases | Walkthrough video, 1080p |
 | `unreal/` | Playable walk-through for Unreal Engine 5.9, with seasons, weather and a build mode. VR is written but not yet tried in a headset |
 | `landscape/` | Generator for the forest, driveway, gardens and lake |
 
 ## The house
 
-- One 50 degree gable with a single straight ridge. No valleys, dormers, chimneys or roof penetrations.
-- Great hall with a 24 ft ceiling and a two-storey window behind a 14 ft deep stone porch: three panels, 9 x 22 ft, each set between stone piers.
-- Coming in from the north, the kitchen is open to the left: island with sink, 5 ft gas range, large refrigerator, granite sinks cut into the counters, walk-in pantry.
-- Four bedrooms upstairs, 407 sq ft each, 12 ft ceilings, joined by a balcony hallway that overlooks the hall.
-- Basement with a 15-seat theater; the rest is unfinished.
+15,629 sq ft finished: basement 2,005, main floor 4,944, second floor 3,695, attic 4,985. The basement also has 3,164 sq ft unfinished.
+
+- **Roof:** one 49.4 degree gable with a single straight ridge. No valleys, dormers, chimneys or roof penetrations.
+- **Entry:** you come in from the north. Two curved stairs float up either side of the entry to a gallery.
+- **Gallery:** shaped like an H. A gallery runs along each side of the great hall, joined by a bridge across the middle. A floating stair rises from the bridge to the attic.
+- **Great hall:** 24 ft ceiling. The two-storey south window sits behind a 14 ft deep stone porch: three panels, 9 ft x 22 ft 9 in, each set between stone piers.
+- **Kitchen:** on the left as you come in, open to the hall. It has an island with a sink, a 5 ft gas range, a large refrigerator, granite sinks cut into the counters, and a pantry with a service stair down to the basement.
+- **Second floor:** a suite in each corner. Each has a 421 sq ft bedroom with a 12 ft ceiling, a 226 sq ft ensuite (three times v1's) and a 99 sq ft walk-in closet.
+- **Attic:** a finished floor with a 1,682 sq ft rec room under the stone ribs, a gym, a bath, a studio, an office and storage.
+- **Basement:**
+  - A spiral stair goes down from the west wing into a 344 sq ft wine cellar with racks on three walls.
+  - The cellar opens to a 15-seat theater.
+  - There is a lobby, a mechanical room and unfinished space.
 
 ## How the shell works
 
-- **Walls:** 12 in of smooth granite keyed into 30 in of sandstone. Windows sit at the inner sandstone face.
-- **Roof:** 18 in of lapped granite, a 1 in drained cavity, then 14 in sandstone planks on ribs.
-- **Structure:** duplex stainless frames carry the house in service. If the steel is ever lost, the planks settle about 10 mm onto pointed sandstone ribs, which stand as arches braced by the granite piers.
-- **Water:** every joint falls outward 10 degrees and has an upstand taller than a design gust can push water. Anything that gets past drains down the cavity.
-- **Wear:** granite outcrops lose about 87 mm in 10,000 years on average. The roof blocks still lap with 250 mm gone.
+- **Walls:**
+  - Smooth granite bars, 36 x 21 in, sawn to one profile.
+  - They stand on the bar below and hook into 24 in of sandstone with a continuous tail.
+  - A loose granite strip in a saw slot closes every vertical joint.
+  - Windows sit at the inner sandstone face, and every opening has a stone flat arch over it.
+- **Roof:**
+  - 18 in of lapped granite bars, one course per 21 in of rise.
+  - Under them is a 1 in drained cavity, then 14 in sandstone planks (15 in over the hall).
+  - The planks sit on level seats cut in the ribs.
+- **Structure:**
+  - Duplex stainless frames carry the house in service.
+  - If the steel is ever lost, the planks settle about 10 mm onto sandstone ribs. Each rib is one ring of wedges, standing as an arch braced by granite piers bonded into the walls.
+- **Water:** every joint falls outward 10 degrees and has an upstand taller than a design gust can push water. Anything that gets past drains out through the cavity.
+- **Wear:** granite outcrops lose about 87 mm in 10,000 years on average. The roof bars still keep their cover with 250 mm gone.
 
 ## Known limits
 
 1. **Snow, wind and earthquake values are placeholders.** Replace them in `params.yaml` with the official values for the site.
 2. Sandstone strength, rock bearing, friction and joint pressure equalization are assumed. They need tests.
-3. **With no steel, a wing rib standing alone fails at 0.15 g.** It holds up to 0.145 g against a demand of 0.133 g. Gables and cross walls help but are not counted.
-4. The stone arches reach a geometric safety factor of about 1.8 to 2.0. The usual target is 2.
-5. The floors depend on the steel. Nobody has evidence for stainless steel beyond about a century.
-6. Glass, framing, drywall, wiring and appliances have ordinary lives. They are replaceable from inside.
-7. The big window stays dry in ordinary rain. Above about 8 m/s of wind its bottom gets wet. Main-floor wing windows get wet in most wind.
-8. Water tightness is checked by geometry and calculation only. Build and spray-test a full-size panel first.
-9. The basement drains by gravity, so the lot needs a point lower than about 16.5 ft below the main floor.
-10. The ridge is about 64 ft above grade. A zoning variance is likely.
+3. **The loose strips in the wall joints and the roof's sawn side laps are not proven.** Build and spray-test a full-size panel before ordering stone, and check every strip as it is set. The fallback is in `docs/kit_research.md`, section 4.1.
+4. **With no steel, a wing rib standing alone holds to only 0.158 g** against a demand of 0.133 g. Gables and cross walls help but are not counted.
+5. Stone-only safety factors of the ribs are 1.76 to 2.11 without earthquake; the usual target is 2.
+6. **Needs design by the engineer:**
+   - the springers where the ribs meet the walls, which must take a sliding force of 0.9 times what friction holds
+   - the straight joint between the piers and the sandstone
+7. The floors depend on the steel. Nobody has evidence for stainless steel beyond about a century.
+8. Glass, framing, drywall, wiring and appliances have ordinary lives. They are replaceable from inside.
+9. The big window stays dry in rain at 45 degrees. Stronger wind can wet the bottom of the glass.
+10. The basement drains by gravity, so the lot needs a point lower than about 16.5 ft below the main floor.
+11. **The ridge is about 71 ft above grade.** A zoning variance is likely.
+12. **Hall roof planks are 13 ft long,** more than a usual quarry block. They and the planks over 12 ft come from large prime blocks.
+13. **Stair values to confirm** against the current Ontario Building Code text: the curved and spiral stair limits.
+    The spiral stair is not the only way out of the basement; the service stair is the second.
+14. The attic has windows only in the gables. Fire exit from the attic needs the designer's review.
 
 ## Rebuild
 
@@ -56,6 +84,7 @@ Needs [uv](https://docs.astral.sh/uv/), Blender 5.x and ffmpeg. Every dimension 
 ```bash
 ./build.sh          # drawings, calculations, 3D files, tests
 ./build.sh render   # also stills and video; needs a GPU and takes hours
+uv run python -m rockhouse.cost out/v2/bill.json        # cost, low / mid / high
 ```
 
 ## Walk through it (Unreal Engine 5.9, Linux)
@@ -67,7 +96,7 @@ unreal/RockHouse/play.sh fast               # lighter rendering
 unreal/RockHouse/play.sh vr                 # headset; not tested yet
 ```
 
-Needs a card with hardware ray tracing. The lighting bake takes most of an hour on an RTX 4080 SUPER; `QUALITY=draft` takes about five minutes.
+Needs a card with hardware ray tracing. The lighting bake takes about half an hour on an RTX 4080 SUPER; `QUALITY=draft` takes about five minutes.
 
 | Key | Gamepad | |
 |---|---|---|
@@ -76,10 +105,10 @@ Needs a card with hardware ray tracing. The lighting bake takes most of an hour 
 | Tab | Menu | Season, weather, time of day, places, build speed, HDR peak |
 | L | Left face button | Lightning |
 | F | Top face button | Torch |
-| 1 to 8 | | Jump to a place |
+| 1 to 9, 0 | | Jump to a place |
 
-**Build mode** moves 7,171 separate pieces: every footing, steel member, sandstone block and granite block, in the order they would be set.
-The granite follows the block types on sheets ST-101 to ST-103. The sandstone layout and the corner and sill notches were worked out for this model and are not on the drawings. The steel has no bolts or plates.
+**Build mode** moves 13,021 separate pieces in the order they would be set: every footing, steel member, sandstone bar, rib wedge, granite bar and joint strip.
+Every stone comes from the 155 types on sheet ST-106. The steel has no bolts or plates.
 
 Photo textures are CC0 scans from Poly Haven and ambientCG, listed in `landscape/SOURCES.md` and `rockhouse/photo_textures.py`. The weather sounds are synthesised.
 

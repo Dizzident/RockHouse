@@ -49,7 +49,9 @@ def viewer_module():
 
 
 def open_doors():
-    for nm, hx, s in (("door_front_L", 53.0, -1), ("door_front_R", 59.0, 1)): o = bpy.data.objects[nm]; c = Vector((hx * F, 35.55 * F, 0)); o.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(s * math.radians(88), 4, "Z") @ Matrix.Translation(-c)
+    for nm, s in (("door_front_L", -1), ("door_front_R", 1)):                               # same hinges as export_viewer.py: the outer edge of each leaf
+        o = bpy.data.objects[nm]; co = np.array([v.co for v in o.data.vertices]); c = Vector((co[:, 0].min() if s < 0 else co[:, 0].max(), (co[:, 1].min() + co[:, 1].max()) / 2, 0))
+        o.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(s * math.radians(88), 4, "Z") @ Matrix.Translation(-c)
     bpy.context.view_layer.update()
 
 
@@ -148,17 +150,20 @@ def bake(o, size, spp, seed=0):
 def eyes(objs):
     """Viewer positions in every room (3 heights per storey) and around the house, minus those inside a solid."""
     from mathutils.bvhtree import BVHTree
+    M = json.load(open(ROOT / "out" / "model.json")); L, D = M["p"]["plan"]["length"], M["p"]["plan"]["depth"]; lv = M["p"]["levels"]
     rng = np.random.default_rng(3); P = []
-    for z0, hs in ((-14, (1.2, 4, 6.5, 10.5)), (0, (1.2, 4, 6.5, 11)), (14, (1.2, 4, 6.5, 11))):
-        for x in np.arange(1.5, 111.5, 2.5):
-            for y in np.arange(1.5, 35, 2.5):
+    for z0, hs in ((lv["basement"], (1.2, 4, 6.5, 10.5)), (lv["main"], (1.2, 4, 6.5, 11)), (lv["second"], (1.2, 4, 6.5, 11)), (lv["attic"], (1.2, 4, 6.5, 10, 14, 20, 28))):
+        for x in np.arange(1.5, L - .5, 2.5):
+            for y in np.arange(1.5, D - 1, 2.5):
                 for h in hs: P.append((x + rng.uniform(-.8, .8), y + rng.uniform(-.7, .7), z0 + h + rng.uniform(-.4, .4)))
+    ys, yn = -20, D + 13                                                                                                  # outside the piers and eaves
     for z in (0, 5, 14, 30, 60, 110):
         for d in (4, 14, 40, 100):
-            for x in np.linspace(-3.5 - d, 115.5 + d, 22): P += [(x, -19 - d, z), (x, 48 + d, z)]
-            for y in np.linspace(-19 - d, 48 + d, 14): P += [(-6 - d, y, z), (118 + d, y, z)]
+            for x in np.linspace(-3.5 - d, L + 3.5 + d, 22): P += [(x, ys - d, z), (x, yn + d, z)]
+            for y in np.linspace(ys - d, yn + d, 16): P += [(-6 - d, y, z), (L + 6 + d, y, z)]
     for x in np.arange(40, 73, 3): P += [(x, y, z) for y in (-15, -11, -7) for z in (2, 5, 12)]                       # porch
-    P = [Vector(p) * F for p in P if not (37 < p[0] < 75 and 0 < p[1] < 26.5 and 23.5 < p[2] < 30)]; V, Q = [], []
+    hx0, hx1 = M["hall_x"][0] - 1, M["hall_x"][1] + 1
+    P = [Vector(p) * F for p in P if not (hx0 < p[0] < hx1 and 0 < p[1] < D and lv["hall_ceiling"] - .5 < p[2] < lv["attic"])]; V, Q = [], []      # the void between the hall ceiling and the attic floor
     for o in objs:
         if o.name not in GLASS: a = arrays(o); k = len(V); V += a["v"].tolist(); Q += [(a["lv"][s:s + t] + k).tolist() for s, t in zip(a["s"], a["t"])]
     T = BVHTree.FromPolygons(V, Q); dirs = [Vector(d).normalized() for d in ((1, .13, .07), (-1, .11, .05), (.09, 1, .06), (.07, -1, -.08), (.05, .07, 1), (.06, .04, -1))]; keep = []
