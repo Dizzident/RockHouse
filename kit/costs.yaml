@@ -1,0 +1,42 @@
+# Unit costs for rockhouse.cost, in 2025 Canadian dollars. Every entry is [low, high].
+#   low  = a plant and supply chain already exist for this kit: programs and jigs reused across many houses,
+#          automated sawing, a regional quarry under contract.   high = a one-off build by a general stone contractor.
+# "src" says where a number comes from; ASSUMED means it is my planning estimate and needs a quote.
+# These are planning ranges, not quotes.
+usd_cad: 1.37                     # ASSUMED exchange rate
+
+stone_handling:
+  freight_t: {v: [40, 150], unit: "$/t quarry to plant to site", src: ASSUMED}
+  sawn_m2:   {v: {granite: [90, 220], sandstone: [35, 100], limestone: [30, 90], basalt: [110, 260], quartzite: [110, 260]},
+              unit: "$/m2 of sawn face (all faces of every piece)",
+              src: "ASSUMED; scaled from automatic bridge-saw cost of $2-2.50/lineal ft for thin slab (Stone World) to full-depth block faces"}
+  feature:   {v: {granite: [40, 150], sandstone: [15, 60], limestone: [15, 55], basalt: [45, 170], quartzite: [45, 170]},
+              unit: "$ per face beyond the six of a plain block (keys, laps, drips, bevels)", src: ASSUMED}
+  finish_m2: {v: {granite: [50, 150], sandstone: [20, 60], limestone: [20, 60], basalt: [55, 160], quartzite: [55, 160]},
+              unit: "$/m2 of exposed honed face", src: ASSUMED}
+  exposed:   {v: [0.17, 0.17], unit: "share of a skin piece's surface that faces the weather or the room", src: "measured: one face of six"}
+  setting:   {crew_h: [550, 750], h_piece: [0.20, 0.45], h_tonne: [0.10, 0.20],
+              unit: "crew of four masons + crane: $/h, hours per piece, extra hours per tonne", src: "ASSUMED; shop labour $65-120/h loaded (Dynamic Stone Tools)"}
+  per_type:  {v: [500, 8000], unit: "$ per shape type (and again for its mirror hand): CNC program, jig, first-article check",
+              src: "ASSUMED; low = shared over a production run of houses"}
+  temporary: {v: [0.08, 0.15], unit: "share of stone work: scaffold, cranes standing, protection", src: ASSUMED}
+
+steel_t:     {v: [12000, 30000], unit: "$/t duplex 2205, fabricated and erected",
+              src: "plate US$3,500-10,000/t (MW Alloys 2025) plus fabrication about equal to material; ASSUMED"}
+excavation:
+  soil_m3:   {v: [25, 60], src: ASSUMED}
+  rock_m3:   {v: [70, 200], unit: "$/m3 controlled blasting near a house, trim, haul",
+              src: "blasting US$30-50/yd3 plus mobilization (excavationcostcalculator.pages.dev); trim and haul ASSUMED"}
+interior:
+  finished_ft2:   {v: [250, 600], unit: "$/ft2: framing, insulation, drywall, floors, millwork, kitchen, baths, paint",
+                   src: "Toronto single-family $210-290/ft2 (REMAX citing Altus 2025) raised for luxury finish; ASSUMED"}
+  unfinished_ft2: {v: [40, 80], src: ASSUMED}
+  mep_ft2:        {v: [90, 200], unit: "$/ft2 finished: heating, cooling, plumbing, electrical, AV", src: ASSUMED}
+glazing_ft2:     {v: [140, 325], unit: "$/ft2 triple-glazed custom units in stainless frames", src: ASSUMED}
+ext_door:        {v: [15000, 60000], unit: "$ each", src: ASSUMED}
+int_door:        {v: [1500, 5000], unit: "$ each", src: ASSUMED}
+site:            {v: [400000, 1500000], unit: "$: driveway, septic, well, power, landscape", src: ASSUMED}
+markups:                         # applied in this order on everything above
+  general_conditions: {v: [0.10, 0.18], src: ASSUMED}
+  design_permits:     {v: [0.06, 0.12], src: ASSUMED}
+  contingency:        {v: [0.10, 0.20], src: ASSUMED}

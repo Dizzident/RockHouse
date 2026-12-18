@@ -1,0 +1,26 @@
+# Stones that can fill each role in the kit. Thickness belongs to the role, so a swap never changes a shape;
+# rockhouse.cost re-runs the structural and durability checks with the new stone and reports any that fail.
+# Properties are typical values for the class (ASTM minimums where named). Test the actual quarry before use.
+# price: Ontario delivered-to-plant raw block, $/m3 [low, high]. yield: finished volume / raw block volume [low-cost case, high-cost case].
+stones:
+  grey_granite:   {class: granite, gamma: 26.5, fc: 131, mor: 10.3, E: 50000, alpha: 8.0e-6, weather: 8.7, freeze: A,
+                   price: [700, 2000], yield: [0.60, 0.45], src: "ASTM C615 minimums; weathering Portenga & Bierman 2011 igneous mean; price ASSUMED from US$550-1,400/m3 FOB block listings"}
+  black_granite:  {class: granite, gamma: 29.0, fc: 180, mor: 15.0, E: 70000, alpha: 6.5e-6, weather: 8.7, freeze: A,
+                   price: [1100, 3000], yield: [0.55, 0.40], src: "gabbro/diabase typical; price ASSUMED"}
+  basalt:         {class: basalt, gamma: 28.5, fc: 150, mor: 13.0, E: 60000, alpha: 6.0e-6, weather: 8.7, freeze: A,
+                   price: [800, 2200], yield: [0.55, 0.40], src: "typical; ASSUMED"}
+  quartzite:      {class: quartzite, gamma: 26.0, fc: 138, mor: 13.9, E: 50000, alpha: 11.0e-6, weather: 5.0, freeze: A,
+                   price: [900, 2500], yield: [0.50, 0.35], src: "ASTM C616 type III minimums; weathering ASSUMED"}
+  quartz_sandstone: {class: sandstone, gamma: 23.0, fc: 70, mor: 6.0, E: 15000, alpha: 11.0e-6, weather: 20.0, freeze: B,
+                   price: [350, 900], yield: [0.65, 0.50], src: "ASTM C616 type II (quartzitic sandstone) near minimums; v1's backing stone"}
+  dolostone:      {class: limestone, gamma: 26.0, fc: 90, mor: 8.0, E: 40000, alpha: 8.0e-6, weather: 25.0, freeze: B,
+                   price: [300, 800], yield: [0.65, 0.50], src: "Ontario dolostones (e.g. Eramosa) typical; ASSUMED"}
+  limestone:      {class: limestone, gamma: 25.6, fc: 55, mor: 6.9, E: 30000, alpha: 8.0e-6, weather: 30.0, freeze: C,
+                   price: [280, 750], yield: [0.65, 0.50], src: "ASTM C568 III (high density) minimums; dissolution rate ASSUMED"}
+
+# Which stone each slot uses by default, and what a stone must meet to fill it.
+# skin: faces the weather for 10,000 years. backing: sheltered structure (walls, ribs, planks).
+slots:
+  skin:    {default: grey_granite, kinds: [granite_wall, granite_pier, granite_roof, granite_eave, granite_verge, granite_ridge, granite_sill]}
+  backing: {default: quartz_sandstone, kinds: [sandstone_wall, sandstone_rib, sandstone_plank, footing]}
+freeze_ok: {skin: [A], backing: [A, B]}     # A: frost-proof for exposed use, B: frost-resistant when sheltered, C: needs shelter and drainage

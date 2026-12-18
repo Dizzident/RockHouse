@@ -1,0 +1,108 @@
+"""Cost of a house from its bill of quantities (rockhouse.bill), in 2025 Canadian dollars, low and high.
+
+  uv run python -m rockhouse.cost out/v1/bill.json [skin=basalt backing=dolostone]
+
+Prices: kit/costs.yaml. Stones and what each slot needs: kit/stones.yaml. A swap re-runs the structural and
+durability checks with the new stone; a stone that fails any check is reported and not priced as usable."""
+import copy
+import json
+import sys
+from collections import defaultdict
+import yaml
+from .model import House, ROOT, FT
+
+M3 = FT ** 3
+COST = yaml.safe_load((ROOT / "kit/costs.yaml").read_text())
+STONES = yaml.safe_load((ROOT / "kit/stones.yaml").read_text())
+SC = {"low": 0, "mid": 0, "high": 1}
+
+
+def mean(x):
+    """Every [low, high] pair becomes [mid, mid]: the mid case."""
+    if isinstance(x, dict): return {k: mean(v) for k, v in x.items()}
+    if isinstance(x, list) and len(x) == 2 and all(isinstance(a, (int, float)) for a in x): return [(x[0] + x[1]) / 2] * 2
+    return x
+
+
+def slot_of(kind):
+    for s, d in STONES["slots"].items():
+        if kind in d["kinds"]: return s
+    return None
+
+
+def price(bill, scenario="low", choice=None, C=COST):
+    """Breakdown {group: {line: $}} and totals for one scenario."""
+    i = SC[scenario]; S = STONES
+    if scenario == "mid": C, S = mean(C), mean(STONES)
+    v = lambda e: e["v"][i] if isinstance(e["v"], list) else e["v"]
+    choice = {s: d["default"] for s, d in STONES["slots"].items()} | (choice or {})
+    sh = C["stone_handling"]; out = defaultdict(lambda: defaultdict(float)); stone_ft3 = defaultdict(float)
+    for t in bill["pieces"]:
+        if t["kind"] == "steel": continue
+        s = slot_of(t["kind"]); st = S["stones"][choice[s]]; cls = st["class"]; n = t["count"]
+        vol = t["ft3"] * M3 * n; area = t["ft2"] * FT ** 2 * n; tonnes_each = t["ft3"] * M3 * st["gamma"] / 9.81
+        g = out[f"stone: {s} ({choice[s]})"]; stone_ft3[s] += t["ft3"] * n
+        g["raw block"] += vol / st["yield"][i] * st["price"][i]
+        g["freight"] += tonnes_each * n * v(sh["freight_t"])
+        g["sawing"] += area * sh["sawn_m2"]["v"][cls][i]
+        g["features"] += max(t["faces"] - 6, 0) * n * sh["feature"]["v"][cls][i]
+        if s == "skin": g["honed face"] += area * v(sh["exposed"]) * sh["finish_m2"]["v"][cls][i]
+        g["setting"] += n * sh["setting"]["crew_h"][i] * (sh["setting"]["h_piece"][i] + sh["setting"]["h_tonne"][i] * tonnes_each)
+        g["programs and jigs"] += (2 if t["chiral"] else 1) * v(sh["per_type"])
+    stone_work = sum(sum(g.values()) for k, g in out.items())
+    out["stone: temporary works"]["scaffold, cranes"] = stone_work * v(sh["temporary"])
+    out["steel"]["duplex 2205"] = bill["steel_ft3"] * M3 * 7.8 * v(C["steel_t"])
+    out["excavation"]["soil"] = bill["soil_ft3"] * M3 * v(C["excavation"]["soil_m3"]); out["excavation"]["rock"] = bill["rock_ft3"] * M3 * v(C["excavation"]["rock_m3"])
+    fin = sum(a for k, a in bill["floor_ft2"].items() if k.endswith(":finished")); unf = sum(a for k, a in bill["floor_ft2"].items() if k.endswith(":unfinished"))
+    out["interior"]["finished rooms"] = fin * v(C["interior"]["finished_ft2"]); out["interior"]["unfinished rooms"] = unf * v(C["interior"]["unfinished_ft2"])
+    out["interior"]["mechanical, electrical"] = fin * v(C["interior"]["mep_ft2"])
+    out["openings"]["glazing"] = bill["glazing_ft2"] * v(C["glazing_ft2"]); out["openings"]["exterior doors"] = bill["ext_doors"] * v(C["ext_door"])
+    out["openings"]["interior doors"] = bill["int_doors"] * v(C["int_door"]); out["site"]["site works"] = v(C["site"])
+    direct = sum(sum(g.values()) for g in out.values()); tot = direct
+    for k, e in C["markups"].items(): out["markups"][k] = tot * v(e); tot += out["markups"][k]
+    types = sum(1 for t in bill["pieces"] if t["kind"] != "steel"); progs = sum(2 if t["chiral"] else 1 for t in bill["pieces"] if t["kind"] != "steel")
+    return dict(scenario=scenario, choice=choice, groups={k: dict(g) for k, g in out.items()}, direct=direct, total=tot, finished_ft2=fin,
+                per_ft2=tot / fin, stone_ft3=dict(stone_ft3), stone_per_ft2=sum(stone_ft3.values()) / fin, types=types, programs=progs,
+                pieces=sum(t["count"] for t in bill["pieces"] if t["kind"] != "steel"))
+
+
+def check_stone(choice, h=None):
+    """Re-run every check with the chosen stones in place of granite (skin) and sandstone (backing). Returns failing checks."""
+    from .calcs.checks import run
+    h = h or House(); p = copy.deepcopy(h.p); S = STONES["stones"]; bad = []
+    for slot, key in (("skin", "granite"), ("backing", "sandstone")):
+        st = S[choice.get(slot, STONES["slots"][slot]["default"])]
+        if st["freeze"] not in STONES["freeze_ok"][slot]: bad.append(f"{slot}: freeze-thaw class {st['freeze']} not allowed")
+        p["materials"][key].update({k: st[k] for k in ("gamma", "fc", "mor", "E", "alpha")})
+        if slot == "skin": p["weathering"]["design"] = st["weather"]; p["weathering"]["upper"] = st["weather"] * 25 / 8.7
+    return bad + [f"{c.group}: {c.item} ({c.ratio:.2f})" for c in run(House(p=p)) if not c.ok]
+
+
+def swing(bill, choice=None):
+    """How far the total moves when one cost group alone goes from low to high, everything else at low."""
+    base = price(bill, "low", choice)["total"]; res = {}
+    for key in [k for k in COST if k not in ("usd_cad", "markups")] + ["markups"]:
+        C = copy.deepcopy(COST)
+        def hi(e):
+            if isinstance(e, dict):
+                if "v" in e:
+                    vv = e["v"]; e["v"] = [vv[1], vv[1]] if isinstance(vv, list) else {k: [x[1], x[1]] for k, x in vv.items()} if isinstance(vv, dict) else vv
+                for k, x in e.items():
+                    if k == "setting": e[k] = {a: [b[1], b[1]] if isinstance(b, list) else b for a, b in x.items()}
+                    elif isinstance(x, dict): hi(x)
+        hi(C[key]) if isinstance(C[key], dict) else None
+        res[key] = price(bill, "low", choice, C)["total"] - base
+    return dict(sorted(res.items(), key=lambda kv: -kv[1]))
+
+
+def show(r):
+    print(f"\n== {r['scenario']}: ${r['total'] / 1e6:.1f}M total, ${r['per_ft2']:,.0f}/ft2 finished ({r['finished_ft2']:,.0f} ft2), "
+          f"{r['stone_per_ft2']:.1f} ft3 stone/ft2, {r['pieces']} pieces, {r['types']} types, {r['programs']} programs")
+    for k, g in r["groups"].items(): print(f"  {k:42s} ${sum(g.values()) / 1e6:6.2f}M  " + ", ".join(f"{a} {b / 1e6:.2f}" for a, b in g.items()))
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]; bill = json.loads((ROOT / (a[0] if a else "out/v1/bill.json")).read_text()); choice = dict(x.split("=") for x in a[1:])
+    for s in SC: show(price(bill, s, choice))
+    print("\nOne group from low to high, the rest low ($M):", {k: round(x / 1e6, 2) for k, x in swing(bill, choice).items()})
+    if choice: print("Checks that fail with this stone:", check_stone(choice) or "none")

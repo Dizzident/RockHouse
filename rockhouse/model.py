@@ -43,8 +43,8 @@ class Item:
 
 
 class House:
-    def __init__(self, path=ROOT / "params.yaml"):
-        self.p = yaml.safe_load(Path(path).read_text())
+    def __init__(self, path=ROOT / "params.yaml", p=None):
+        self.p = p if p is not None else yaml.safe_load(Path(path).read_text())
         p = self.p
         self.L, self.D = p["plan"]["length"], p["plan"]["depth"]
         self.ts, self.tg = p["wall"]["sandstone"], p["wall"]["granite"]
