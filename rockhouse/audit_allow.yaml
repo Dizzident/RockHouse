@@ -1,0 +1,7 @@
+# Accepted exceptions to the pre-delivery audit (rockhouse/audit.py). Keep this short: every entry needs a reason the owner agreed to.
+# key: a finding key from out/audit.json, or an fnmatch pattern for it ("check:level:room:subject@x,y"). reason: why it is accepted.
+# An allowed finding is listed under "Allowed" in out/audit.md and does not fail tests/test_audit.py.
+#
+# - key: "d:basement:Theater lobby:lobby bar floating@*"
+#   reason: "Free-standing bar between the lobby seating and the theater doors (owner, date)"
+[]

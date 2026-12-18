@@ -12,6 +12,7 @@ $B -P blender/build_scene.py > out/build.log 2>&1
 $B out/rockhouse.blend -P blender/export_viewer.py >> out/build.log 2>&1
 uv run python -m rockhouse.drawings.build
 uv run python -m rockhouse.report
+uv run python -m rockhouse.audit || echo "audit: errors to fix, see out/audit.md"
 uv run pytest -q
 [ "${1:-}" = render ] && { $B out/rockhouse.blend -P blender/walkthrough.py -- --spp 64 >> out/build.log 2>&1; python3 blender/assemble.py; }
 echo done
