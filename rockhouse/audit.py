@@ -26,7 +26,7 @@ from .model import House, ROOT
 
 OUT = ROOT / "out"; ALLOW = ROOT / "rockhouse" / "audit_allow.yaml"
 LEVELS = ("basement", "main", "second", "attic")
-STONE = {"sandstone", "granite", "granite_roof"}
+STONE = {"sandstone", "granite", "granite_roof", "ashlar", "mortar"}                # ashlar, mortar: the dressed faces and joints of the bare sandstone (Scene.expose)
 INTERIOR = {"drywall", "ceiling", "oak", "oak_floor", "flags", "theater_wall", "dark_panel", "carpet", "black_steel", "glass", "stainless", "lumber", "brushed_steel", "granite_tread", "carborundum"}
 FLOORS = {"flags", "oak_floor", "carpet"}
 CIRC = ("Great hall", "Entry", "Corridor", "Gallery", "Bridge", "Vestibule", "Theater lobby", "Lower hall", "Rec room")      # halls every room should open onto
@@ -77,7 +77,7 @@ class F:
 @lru_cache(maxsize=1)
 def scene():
     from .scene import Scene
-    h = House(); s = Scene(h); s.stone(); s.interior(); s.windows(); return h, s
+    h = House(); s = Scene(h); s.stone(); s.interior(); s.windows(); s.expose(); return h, s
 
 
 class Audit:
@@ -195,7 +195,7 @@ class Audit:
             if X.is_empty(): continue
             C = [c for c in X.decompose() if vol(c) > .05]
             if rv["exposed"]:
-                if C: self.add("a", "info", rv["r"].level, rv["r"].name, f"{len(C)} pieces of exposed stone in the room (by design: no flat ceiling)", bb(union(C)), "exposed")
+                if C: self.add("a", "info", rv["r"].level, rv["r"].name, f"{len(C)} pieces of exposed stone in the room (by design: no flat ceiling)", [f(round(float(c.bounding_box()[i]), 2) for c in C) for f, i in ((min, 0), (min, 1), (min, 2), (max, 3), (max, 4), (max, 5))], "exposed")   # box of the boxes: the bare rec room's union is slow
                 continue
             for c in C:
                 self.add("a", "error", rv["r"].level, rv["r"].name, f"{self.stone_names(c)} protrudes {self._depth(c, rv):.2f} ft into the room ({vol(c):.2f} cu ft)", bb(c), "stone in room"); b = c.bounding_box()
@@ -275,7 +275,12 @@ class Audit:
         lay = OUT / "viewer" / "layout.json"; src = [ROOT / "rockhouse" / "model.py", ROOT / "blender" / "build_scene.py", ROOT / "params.yaml"]
         if lay.exists() and all(lay.stat().st_mtime > p.stat().st_mtime for p in src if p.exists()):
             L = [l for l in json.loads(lay.read_text())["lights"] if l.get("size", 1) < .6 and 0 < l["p"][0] < self.h.L and 0 < l["p"][1] < self.h.D]     # ceiling lights indoors
-            self.light_src = "out/viewer/layout.json"; return [dict(x=l["p"][0], y=l["p"][1], z=l["p"][2], top=l["p"][2] + .1, mount=l["p"][2] + .15, kind="exported") for l in L]
+            P = predicted_lights(self.h); self.light_src = "out/viewer/layout.json"; out = []
+            for l in L:                                                                    # where the prediction has the same lamp, take its mount (cords on pendants and cage lights)
+                x, y, z = l["p"]; q = min(P, key=lambda q: (q["x"] - x) ** 2 + (q["y"] - y) ** 2 + (q["z"] - z) ** 2, default=None)
+                near = q is not None and abs(q["x"] - x) < .5 and abs(q["y"] - y) < .5 and abs(q["z"] - z) < 1
+                out.append(dict(x=x, y=y, z=z, top=q["top"] if near else z + .1, mount=q["mount"] if near else z + .15, kind=q["kind"] if near else "exported"))
+            return out
         self.light_src = "predicted from blender/build_scene.py lighting()"; return predicted_lights(self.h)
 
     def c_lights(self):

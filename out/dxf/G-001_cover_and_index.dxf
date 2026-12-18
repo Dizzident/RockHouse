@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461393.7211805554
+2461393.7532060184
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461393.721203704
+2461393.753229167
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{5FB314DB-8D83-4BFF-B79B-A0BEE7A18508}
+{B723EE59-82D4-4D85-9345-080267F41936}
   9
 $VERSIONGUID
   2
-{29EFEDF5-57F5-46FF-917A-161F9F973F6C}
+{8010F88F-0A37-43B0-812A-D7C8D68D746C}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -208251,7 +208251,7 @@ AcDbMText
  71
 4
   1
-2,415 sf / 4,945 sf
+2,415 sf / 4,944 sf
   7
 Arial
   0
@@ -208415,7 +208415,7 @@ AcDbMText
  71
 4
   1
-16,029 sf
+16,028 sf
   7
 Arial
   0
@@ -208743,7 +208743,7 @@ AcDbMText
  71
 4
   1
-5,125 tons
+5,129 tons
   7
 Arial
   0
@@ -208825,7 +208825,7 @@ AcDbMText
  71
 4
   1
-4,112 tons
+4,119 tons
   7
 Arial
   0
@@ -209019,7 +209019,7 @@ oors in service. Nobody has evidence of stainless performance beyond about a cen
   3
 lapped joints, upstands and drained gutters. This is verified by geometry and calculation only. Build a full-size\P   wall and roof panel and test it for wind-driven rain before ordering stone.\P5. The stone is a kit of sawn bars: 36 and 18 in granit
   3
-e skin bars on a 21 in course, 8 courses to a storey, every floor on a joint, every pier and opening on the 18 in\P   lattice. 12,924 stones of 155 types; see ST-101 to ST-106.\P6. Snow, wind and earthquake values are conservative placeholders. Repla
+e skin bars on a 21 in course, 8 courses to a storey, every floor on a joint, every pier and opening on the 18 in\P   lattice. 12,954 stones of 155 types; see ST-101 to ST-106.\P6. Snow, wind and earthquake values are conservative placeholders. Repla
   1
 ce them with the OBC SB-1 values for the actual municipality. Sandstone properties are assumed;\P   quarry testing is required.
   7
@@ -210131,7 +210131,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T22:18:30.941130+00:00
+1.4.5 @ 2026-12-18T23:04:37.308044+00:00
   0
 VISUALSTYLE
   5
@@ -216693,7 +216693,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T22:18:32.946249+00:00
+1.4.5 @ 2026-12-18T23:04:39.036719+00:00
   0
 ENDSEC
   0

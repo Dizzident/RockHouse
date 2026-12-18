@@ -317,9 +317,9 @@ class House:
               Room("1W3", "Corridor", "main", [[f, 25.25, 35.3, 30.25]], c),           # 5 ft wide
               Room("1W4", "Mudroom", "main", [[f, 30.75, 12.0, yN]], c),
               Room("1W5", "Powder", "main", [[12.5, 30.75, 18.0, 35.0]], c),
-              Room("1W6", "Laundry", "main", [[12.5, 35.5, 24.0, yN]], c),
-              Room("1W7", "Storage", "main", [[18.5, 30.75, 24.0, 35.0]], c),
-              Room("1W8", "Music room", "main", [[24.5, 30.75, 35.3, yN]], c)]
+              Room("1W6", "Laundry", "main", [[12.5, 35.5, 25.75, yN]], c),
+              Room("1W7", "Storage", "main", [[18.5, 30.75, 25.75, 35.0]], c),
+              Room("1W8", "Music room", "main", [[26.25, 30.75, 35.3, yN]], c)]
         # attic: sloped ceilings under the roof planks; 'ceiling' is the lowest clear height, at the side walls
         # each wing: a 6 ft hallway from the rec room to the middle gable window (flat ceiling at 9.5 ft), every room off it; walls stand in the gaps between twin ribs
         R += [Room("3W4", "Corridor", "attic", [[18.25, 22.0, 35.3, 28.0]], 9.5), Room("3E4", "Corridor", "attic", [[76.7, 22.0, 93.75, 28.0]], 9.5),
@@ -353,7 +353,7 @@ class House:
         add("second", 18.2, f, 18.7, 24.75, mx=True, my=True)
         for r in [(18.7, 14.3, 35.3, 14.8), (18.7, 19.3, 35.3, 19.8), (18.7, D - 14.8, 35.3, D - 14.3), (18.7, D / 2 + 4.75, 35.3, D / 2 + 5.25)]: add("second", *r, mx=True)
         for r in [(f, 24.75, 35.3, 25.25), (17.75, f, 18.25, 24.75), (f, 30.25, 35.3, 30.75), (12.0, 30.75, 12.5, y1), (18.0, 30.75, 18.5, 35.0),
-                  (12.5, 35.0, 24.0, 35.5), (24.0, 30.75, 24.5, y1), (102.5, 25.0, 103.0, y1), (103.0, 25.0, L - f, 25.5), (107.3, 28.5, 107.8, y1)]:
+                  (12.5, 35.0, 25.75, 35.5), (25.75, 30.75, 26.25, y1), (102.5, 25.0, 103.0, y1), (103.0, 25.0, L - f, 25.5), (107.3, 28.5, 107.8, y1)]:
             add("main", *r)
         for x0, x1 in ((18.25, 35.3), (76.7, 93.75)): add("attic", x0, 21.5, x1, 22.0); add("attic", x0, 28.0, x1, 28.5)
         for x in (17.75, 93.75): add("attic", x, f, x + .5, y1)

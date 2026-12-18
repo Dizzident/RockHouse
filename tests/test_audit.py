@@ -52,11 +52,14 @@ def test_catches_stone_in_a_room():
 
 
 def test_rib_casings_hide_the_stone_they_box_in(A):
-    """Ribs boxed in drywall casings (second-floor rooms, the entry's north wall) are not stone in the room; the hall's bare ribs still are."""
-    rooms = {r.name for r in A.h.rooms if r.level == "second"} | {"Entry"}
+    """Ribs boxed in drywall casings (second-floor rooms) are not stone in the room; the hall's bare ribs, south and (since the owner bared the
+    entry's north wall, 2026-12-18) north, still are, each allowed by name."""
+    rooms = {r.name for r in A.h.rooms if r.level == "second"}
     assert not [f for f in A.f if f.check == "a" and f.room in rooms and "sandstone_ribs" in f.msg]
     hall = [f for f in A.f if f.check == "a" and f.room == "Great hall" and "protrudes" in f.msg]
-    assert len(hall) == 4 and all(f.allowed and f.key.endswith((",1", ",0")) for f in hall)
+    assert len({f.key for f in hall}) == 4 and all(f.allowed and f.key.endswith((",1", ",0")) for f in hall)     # by key: each bare rib shows as its voussoirs
+    entry = [f for f in A.f if f.check == "a" and f.room == "Entry" and "protrudes" in f.msg]
+    assert len({f.key for f in entry}) == 4 and all(f.allowed.startswith("owner: exposed sandstone") and f.key.endswith(",49") for f in entry)
 
 
 def test_a_finish_cutting_an_allowed_rib_is_still_an_error():

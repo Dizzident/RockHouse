@@ -9,8 +9,8 @@ import bmesh
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "out"; V = OUT / "viewer"; V.mkdir(parents=True, exist_ok=True); TEX = OUT / "textures"; F = .3048
-TILE = {"granite": (1, 1), "granite_roof": (1, 1), "sandstone": (2.2, 1.2), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "flags": (1.82, 1.22), "counter": (.8, .8), "ground": (9, 9), "weave": (.25, .25)}
-ROUGH = {"granite": .5, "granite_roof": .55, "granite_smooth": .35, "sandstone": .85, "oak_floor": .35, "oak": .42, "wood": .38, "oak_door": .42, "lumber": .7, "flags": .32, "flags_out": .6, "counter": .14, "ground": .95}
+TILE = {"granite": (1, 1), "granite_roof": (1, 1), "sandstone": (2.2, 1.2), "ashlar": (1, 1), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "flags": (1.82, 1.22), "counter": (.8, .8), "ground": (9, 9), "weave": (.25, .25)}
+ROUGH = {"granite": .5, "granite_roof": .55, "granite_smooth": .35, "sandstone": .85, "ashlar": .85, "mortar": .95, "oak_floor": .35, "oak": .42, "wood": .38, "oak_door": .42, "lumber": .7, "flags": .32, "flags_out": .6, "counter": .14, "ground": .95}
 FABRIC = {"fabric", "fabric_blue", "linen", "linen_green", "rug", "rug_grey", "carpet"}
 new = {}
 # name: [x, y, floor z, yaw] in feet, yaw anticlockwise from east; the same places as RHVisitor::Places()
@@ -73,7 +73,8 @@ def process(o):
         while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
     olds = list(me.materials) or [bpy.data.materials["black"]]; conv = [convert(m) for m in olds]; slots = []; base = []
     for ms, *_ in conv: base.append(len(slots)); slots += ms
-    uv = me.uv_layers.active if keep_uv else me.uv_layers.new(name="UVMap"); isl = islands(me) if any(len(c[0]) > 1 for c in conv) else None; rng = np.random.default_rng(5); shade = {}
+    each = [m.name == "ashlar" for m in olds]                            # exposed sandstone: every stone its own piece of the photo (Unreal P_ashlar, 3 m tile)
+    uv = me.uv_layers.active if keep_uv else me.uv_layers.new(name="UVMap"); isl = islands(me) if any(len(c[0]) > 1 for c in conv) or any(each) else None; rng = np.random.default_rng(5); shade = {}
     me.materials.clear(); [me.materials.append(m) for m in slots]
     for p in me.polygons:
         k = min(p.material_index, len(conv) - 1); ms, tile, ax = conv[k]
@@ -81,8 +82,8 @@ def process(o):
         if tile is None or keep_uv: continue
         n = [abs(c) for c in p.normal]; d = n.index(max(n)); a, b = {0: (1, 2), 1: (0, 2), 2: (0, 1)}[d]
         if ax: g = "xyz".index(ax); a, b = (g, a if b == g else b) if g in (a, b) else (a, b)
-        off = (isl[p.index] * .377) % 1 if len(ms) > 1 else 0
-        for li in p.loop_indices: c = me.vertices[me.loops[li].vertex_index].co; uv.data[li].uv = (c[a] / tile[0] + off, c[b] / tile[1] + off)
+        off = ((isl[p.index] * .377) % 1,) * 2 if len(ms) > 1 else ((isl[p.index] * .377) % 1 * 3, (isl[p.index] * .619) % 1 * 3) if each[k] else (0, 0)
+        for li in p.loop_indices: c = me.vertices[me.loops[li].vertex_index].co; uv.data[li].uv = (c[a] / tile[0] + off[0], c[b] / tile[1] + off[1])
     return me
 
 
