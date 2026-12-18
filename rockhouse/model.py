@@ -340,7 +340,7 @@ class House:
         add("2-bedN", "second", "y", 18.45, D / 2 + 2.5, 3.0, mx=True); add("2-wicN", "second", "x", 27.0, D / 2 + 5.0, 2.67, mx=True)
         add("2-bathN", "second", "y", 18.45, D - 7.5, 2.83, mx=True)           # north ensuites open off the bedroom
         add("1-den", "main", "x", 9.0, 25.0, 2.83);           # den off the corridor, not through the library
-        add("1-mud", "main", "x", 6.0, 30.5, 3.0); add("1-pwd", "main", "x", 15.25, 30.5, 2.67)
+        add("1-mud", "main", "x", 6.0, 30.5, 3.0); add("1-pwd", "main", "x", 16.35, 30.5, 2.67)       # east end: basin and wc stand clear of its swing
         add("1-lau", "main", "y", 12.25, 42.0, 2.83); add("1-sto", "main", "x", 21.25, 30.5, 2.67); add("1-cel", "main", "x", 30.0, 30.5, 3.0); add("1-pan", "main", "x", 105.0, 25.25, 3.0)
         add("3-bedW", "attic", "y", 18.0, 25.0, 3.0); add("3-bedE", "attic", "y", 94.0, 25.0, 3.0)                 # at the hallway ends
         add("3-gym", "attic", "x", 30.0, 21.75, 3.0); add("3-bath", "attic", "x", 22.5, 28.25, 2.83); add("3-lin", "attic", "x", 31.25, 28.25, 2.67)
@@ -385,9 +385,9 @@ class House:
         e = L - self.fin
         # kitchen: east run + south run + island. counters 3'-0", tops 2 in granite
         a("base cabinet E1", "main", e - 2, 2.7, e, 10.5, 0, 2.83, m="cabinet"); a("base cabinet E2", "main", e - 2, 15.5, e, 19.4, 0, 2.83, m="cabinet")
-        a("base cabinet S", "main", 93, self.fin, e, 2.7, 0, 2.83, m="cabinet")
+        a("base cabinet S", "main", 94, self.fin, e, 2.7, 0, 2.83, m="cabinet")
         a("granite counter E1", "main", e - 2.1, 2.8, e, 10.5, 2.83, 3.0, m="counter"); a("granite counter E2", "main", e - 2.1, 15.5, e, 19.4, 2.83, 3.0, m="counter")
-        a("granite counter S", "main", 93, self.fin, e, 2.8, 2.83, 3.0, m="counter")
+        a("granite counter S", "main", 94, self.fin, e, 2.8, 2.83, 3.0, m="counter")
         a("double-wide gas range", "main", e - 2.3, 10.5, e, 15.5, 0, 3.0, m="steel"); a("range hood", "main", e - 2, 10.5, e, 15.5, 6.0, 8.5, m="steel")
         a("refrigerator", "main", e - 2.5, 19.5, e, 24.5, 0, 7.5, m="steel")
         a("upper cabinet E1", "main", e - 1.1, 2.7, e, 10.3, 4.6, 8.5, m="cabinet"); a("upper cabinet E2", "main", e - 1.1, 15.7, e, 19.4, 4.6, 8.5, m="cabinet")
@@ -395,7 +395,7 @@ class House:
         a("integral granite sink (island)", "main", 101.9, 12.0, 103.5, 14.7, 2.1, 3.0, m="sink")
         a("integral granite sink (main)", "main", 96.9, 1.0, 100.1, 2.5, 2.1, 3.0, m="sink")
         for k in range(5): a(f"stool {k+1}", "main", 97.6, 7.5 + 2.6 * k, 98.9, 8.8 + 2.6 * k, 0, 2.2, m="fabric")
-        a("pantry shelving W", "main", 103, 28.9, 104.2, D - 1.5, 0, 8, m="cabinet"); a("pantry shelving N", "main", 104.2, D - 2.2, 107.3, D - .7, 0, 8, m="cabinet")
+        a("pantry shelving W", "main", 103, 28.9, 104.0, D - .7, 0, 8, m="cabinet"); a("pantry shelving E", "main", 106.3, 28.9, 107.3, D - 3.0, 0, 8, m="cabinet")   # the north wall is window: kept clear in front of it
         a("dining table", "main", 81.5, 7, 86, 18, 2.3, 2.5, m="wood"); a("breakfast table", "main", 85, 28.5, 90, 32.5, 2.3, 2.5, m="wood")
         for k in range(4):
             a(f"chair W{k}", "main", 79.9, 7.8 + 2.6 * k, 81.4, 9.3 + 2.6 * k, 0, 1.5, m="fabric"); a(f"chair E{k}", "main", 86.1, 7.8 + 2.6 * k, 87.6, 9.3 + 2.6 * k, 0, 1.5, m="fabric")
@@ -407,29 +407,30 @@ class House:
         for mx, my, name, s in self.SUITES:
             q = lambda *r: self._quad(list(r), mx, my); z = self.lv["second"]
             a(f"bed {s}", "second", *q(5.75, 17.6, 12.25, 24.6), z, z + 2.0, m="linen"); a(f"rug {s}", "second", *q(3, 12, 15, 22.5), z, z + .05, m="rug")
-            a(f"tub {s}", "second", *q(28.5, 1.2, 34.0, 4.0), z, z + 1.8, m="fixture"); a(f"shower {s}", "second", *q(18.8, 0.8, 23.5, 5.3), z, z + .4, m="fixture")
+            # tub (low) under the outer window, shower in the inner corner by the cross wall, wc on the cross wall between them, vanity beside the door
+            a(f"tub {s}", "second", *q(28.5, 1.2, 34.0, 4.0), z, z + 1.8, m="fixture"); a(f"shower {s}", "second", *q(30.6, 9.6, 35.3, 14.3), z, z + .4, m="fixture")
             a(f"vanity {s}", "second", *q(19.0, 12.3, 25.2, 14.25), z, z + 2.8, m="fixture"); a(f"wc {s}", "second", *q(32.85, 5.85, 35.25, 7.15), z, z + 1.4, m="fixture")
-        a("powder wc", "main", 15.6, 32.85, 18.0, 34.15, 0, 1.4, m="fixture"); a("powder vanity", "main", 12.5, 31.1, 13.8, 33.4, 0, 2.8, m="fixture")
-        a("washer dryer", "main", 13.0, D - 3.2, 18.8, D - .75, 0, 3.2, m="steel"); a("library desk", "main", 24, 9, 30, 12, 2.3, 2.5, m="wood")
+        a("powder wc", "main", 12.5, 32.85, 14.9, 34.15, 0, 1.4, m="fixture"); a("powder vanity", "main", 12.55, 30.75, 14.7, 32.0, 0, 2.8, m="fixture")
+        a("washer dryer", "main", 17.5, 35.55, 23.3, 38.05, 0, 3.2, m="steel"); a("library desk", "main", 18.3, 9.0, 21.3, 15.0, 2.3, 2.5, m="wood")   # laundry: the north wall is window; desk on the den wall
         a("library shelves", "main", 34.1, 2, 35.3, 9.5, 0, 9, m="cabinet"); a("library shelves N", "main", 34.1, 14.5, 35.3, 23, 0, 9, m="cabinet"); a("den sofa", "main", 4, 14, 12, 17, 0, 1.4, m="fabric")
         # attic
         A = self.lv["attic"]
-        for e, (x0, xw, xs, wc) in (("", (18.25, 20.0, 20.0, (24.35, 26.75))), (" E", (85.25, 87.0, 87.5, (85.25, 87.65)))):    # one bath per wing, for its two bedrooms
-            a(f"attic wc{e}", "attic", wc[0], 36.0, wc[1], 37.3, A, A + 1.4, m="fixture"); a(f"attic vanity{e}", "attic", xw, 28.5, xw + 4.5, 30.6, A, A + 2.8, m="fixture")
+        for e, (x0, xw, xs, wc) in (("", (18.25, 18.3, 20.0, (24.35, 26.75))), (" E", (85.25, 91.6, 88.0, (85.25, 87.65)))):    # one bath per wing, for its two bedrooms; vanity on the bedroom wall, clear of the door
+            a(f"attic wc{e}", "attic", wc[0], 36.0, wc[1], 37.3, A, A + 1.4, m="fixture"); a(f"attic vanity{e}", "attic", xw, 31.5, xw + 2.1, 36.0, A, A + 2.8, m="fixture")
             a(f"attic shower{e}", "attic", xs, 44.0, xs + 4.0, 48.0, A, A + .4, m="fixture")
-        for s, x0 in (("AW", 10.7), ("AE", 94.3)): a(f"bed {s}", "attic", x0, 9.0, x0 + 7.0, 15.5, A, A + 2.0, m="linen")       # headboard on the hallway-end wall
+        for s, x0 in (("AW", 10.6), ("AE", 94.4)): a(f"bed {s}", "attic", x0, 9.0, x0 + 7.0, 15.5, A, A + 2.0, m="linen")       # headboard on the hallway-end wall
         a("pool table", "attic", 41, 31, 49, 35.5, A, A + 2.6, m="wood"); a("rec sofa", "attic", 51, 8, 61, 11, A, A + 1.4, m="fabric"); a("rec rug", "attic", 48, 5, 64, 18, A, A + .05, m="rug")
-        a("office desk", "attic", 77.2, 28.6, 83.2, 31.5, A + 2.3, A + 2.5, m="wood"); a("gym mat", "attic", 20, 3.5, 32, 14.5, A, A + .05, m="rug")
+        a("office desk", "attic", 76.75, 33.0, 79.75, 39.0, A + 2.3, A + 2.5, m="wood"); a("gym mat", "attic", 20, 3.5, 32, 14.5, A, A + .05, m="rug")
         # theater: screen on west, three tiers
         B = self.lv["basement"]
         a("screen", "basement", 0.8, 4, 1.0, 21.5, B + 2.5, B + 10.5, m="screen")
         for k, (x0, h) in enumerate([(13, 0.0), (19.5, 1.0), (26, 2.0)]):
             if h: a(f"riser {k}", "basement", x0 - 1, 5.2, 31.2, 24.6, B + h - 1, B + h, m="carpet")
             for j in range(5): a(f"recliner {k}{j}", "basement", x0, 6.4 + 3.5 * j, x0 + 3, 9.2 + 3.5 * j, B + h, B + h + 1.5, m="leather")
-        a("lobby bar", "basement", 40, 12, 42.5, 24, B, B + 3.5, m="cabinet")
+        a("lobby bar", "basement", 38.7, 12, 41.2, 24, B, B + 3.5, m="cabinet")      # back to the cross wall, shelves above
         # wine cellar: glass front to the lobby side, kept at 13 C; racks floor to ceiling round three walls
         a("wine racks W", "basement", 21.0, 32.0, 22.3, D - .7, B, B + 9, m="wine"); a("wine racks N", "basement", 22.3, D - 2.0, 35.3, D - .7, B, B + 9, m="wine")
-        a("wine racks E", "basement", 34.0, 34.0, 35.3, D - 2.0, B, B + 9, m="wine"); a("tasting table", "basement", 23.5, 27.5, 29.0, 30.5, B, B + 3.5, m="counter")
+        a("wine racks E", "basement", 34.0, 34.0, 35.3, D - 2.0, B, B + 9, m="wine"); a("tasting table", "basement", 24.0, 27.5, 29.5, 30.5, B, B + 3.5, m="counter")
         return I
 
     # ---------- walls for drawing and 3D ----------
