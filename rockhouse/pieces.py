@@ -16,11 +16,11 @@ import numpy as np
 from manifold3d import CrossSection, Manifold, OpType
 from .model import House, ROOT
 from .scene import Scene, box, prism_x, union
-from .stone import Joint, _ccw, _key, block, profile
+from .stone import Joint, _ccw, _key, block, key_pos, profile
 
 OUT = ROOT / "out" / "pieces"; COLS = 128
 # Laydown areas: flat ground either side of the house, the front approach left clear (x0, y0, x1, y1)
-YARDS = {"W": [(-100, -84, -20, 140)], "E": [(132, -84, 212, 140)], "N": [(68, 64, 127, 118)]}
+YARDS = {"W": [(-130, -100, -22, 160)], "E": [(134, -100, 242, 160)], "N": [(68, 72, 150, 140)]}
 
 
 class Piece:
@@ -48,7 +48,7 @@ class Runs:
     def one(s, width, ul, ur):
         k = (round(width, 3), ul and round(ul, 3), ur and round(ur, 3))
         if k not in s.memo:
-            J = s.J; m = block(J, width, left=ul is None, right=ur is None); K = union([_key(J, cu, s.rear, grow=.25, up=J.course) for cu in (width * .3, width * .72)])
+            J = s.J; m = block(J, width, left=ul is None, right=ur is None); K = union([_key(J, cu, s.rear, grow=.25, up=J.course) for cu in key_pos(J, width)])
             if ul: c = Manifold.cube((400, 400, 400)).translate((ul, -200, -200)); m, K = m ^ c, K ^ c
             s.memo[k] = m, K
         return s.memo[k]

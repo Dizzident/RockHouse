@@ -1,5 +1,6 @@
 """Checks of the brief, the structure, the stone joints and the consistency of every output with the model."""
 import json
+import math
 import subprocess
 import ezdxf
 import numpy as np
@@ -29,7 +30,7 @@ def area(r): return sum((b[2] - b[0]) * (b[3] - b[1]) for b in r.rects)
 
 def test_toilets_have_room(h):
     """15 in from the centreline to anything beside it, 21 in clear in front."""
-    wcs = [i for i in h.items if " wc" in " " + i.name]; assert len(wcs) == 5
+    wcs = [i for i in h.items if " wc" in " " + i.name]; assert len(wcs) == 6          # four ensuites, powder room, attic bath
     for t in wcs:
         b = next(b for r in h.rooms if r.level == t.level for b in r.rects if b[0] - .01 <= t.x0 and b[1] - .01 <= t.y0 and b[2] + .01 >= t.x1 and b[3] + .01 >= t.y1)
         others = [(i.x0, i.y0, i.x1, i.y1) for i in h.items if i.mat == "fixture" and i is not t and i.level == t.level]
@@ -66,14 +67,60 @@ def test_basement_partly_unfinished_with_theater(h):
 
 
 def test_rooms_do_not_overlap(h):
-    for lv in ("basement", "main", "second"):
+    for lv in ("basement", "main", "second", "attic"):
         P = [(r.id, sg.MultiPolygon([sg.box(*b) for b in r.rects]).buffer(0)) for r in h.rooms if r.level == lv]
         for i, (a, p) in enumerate(P):
             for b, q in P[i + 1:]: assert p.intersection(q).area < .01, (a, b)
 
 
-def test_stair(h):
-    s = h.stair; assert s["rise"] * 12 <= 7.875 and s["run"] * 12 >= 10 and s["landing"] >= 3 and s["guard"] >= 3.5 and abs(s["n"] * s["rise"] - 14) < 1e-6
+V1_BATHS = 74.5          # v1's larger bathroom, ft2
+
+
+def test_baths_three_times_v1_and_walk_in_closets(h):
+    for kind, lo, hi in (("Ensuite", 3 * V1_BATHS, 400), ("Walk-in closet", 80, 100)):
+        r = [x for x in h.rooms if x.name == kind]; assert len(r) == 4 and all(lo <= area(x) <= hi for x in r), (kind, [area(x) for x in r])
+
+
+def test_every_storey_has_its_stairs(h):
+    S = h.stairs; reach = {lv for s in S for lv in s["levels"]}; assert reach == {"basement", "main", "second", "attic"}
+    assert sum(s["kind"] == "curved" for s in S) == 2 and any(s["kind"] == "spiral" and "basement" in s["levels"] for s in S)
+    assert any(s["kind"] == "straight" and "basement" in s["levels"] for s in S)          # a spiral may not be the only way out of a theater
+
+
+@pytest.mark.parametrize("i", range(5))
+def test_stair_geometry(h, i):
+    """OBC 9.8 private stairs: rise <= 200 mm; run >= 255 mm, on tapered treads 300 mm in from the narrow edge; width >= 860 mm.
+    Spiral stairs (9.8.4.7, ASSUMED values to confirm in the 2024 text): rise <= 240 mm, run >= 190 mm at 300 mm, clear width >= 860 mm."""
+    s = h.stairs[i]; mm = lambda ft: ft * 304.8; assert abs(s["n"] * s["rise"] - (s["z1"] - s["z0"])) < 1e-6
+    if s["kind"] == "spiral":
+        run = (s["post"] + .984) * 2 * math.pi / s["per_turn"]; assert mm(s["rise"]) <= 240 and mm(run) >= 190 and mm(s["r"] - s["post"]) - 100 >= 860
+        assert mm(s["per_turn"] * s["rise"] - .2) >= 1980                              # headroom one turn up
+        return
+    assert mm(s["rise"]) <= 200 and s["guard"] >= 3
+    if s["kind"] == "curved":
+        sweep = math.radians(s["a1"] - s["a0"]); run = (s["r0"] + .984) * sweep / (s["n"] - 1); assert 255 <= mm(run) <= 355 and mm(s["r1"] - s["r0"]) >= 860
+        assert mm(s["r0"] * sweep / (s["n"] - 1)) >= 150                               # narrow end
+        t = np.radians(np.linspace(s["a0"], s["a1"], 40)); c = s["c"]
+        foot = sg.Polygon(np.r_[np.c_[c[0] + s["r1"] * np.cos(t), c[1] + s["r1"] * np.sin(t)], np.c_[c[0] + s["r0"] * np.cos(t[::-1]), c[1] + s["r0"] * np.sin(t[::-1])]]).buffer(-.3)
+        for r in h.rooms:                                                              # floats in the open hall: nothing over it but the hall ceiling
+            if r.level == "second": assert not any(sg.box(*b).intersects(foot) for b in r.rects), r.name
+    else:
+        x0, y0, x1, y1 = s["rect"]; assert 255 <= mm(s["run"]) <= 355 and mm(min(x1 - x0, y1 - y0)) >= 860 and abs(max(x1 - x0, y1 - y0) - (s["n"] - 1) * s["run"]) < .01
+
+
+def test_attic_headroom(h):
+    """Finished attic: 7 ft under the steel ties, and the knee walls at the rated ceiling."""
+    assert h.p["steel_tie_z"] - h.lv["attic"] >= 7.0 and h.z_plank(h.fin) - h.lv["attic"] >= h.lv["attic_knee"] - .01
+
+
+def test_openings_on_the_kit_grid(h):
+    """Kit rule: outer openings start and stop on block joints, so no window or door needs a cut-to-fit stone."""
+    c, hb = h.course, h.half_block
+    for o in h.openings:
+        if o.wall not in "SNWE": continue
+        assert abs(o.z0 / c - round(o.z0 / c)) < 1e-6 and abs(o.z1 / c - round(o.z1 / c)) < 1e-6, o.id
+        m = next(m for a, b, m in h.bays_x if a <= o.c <= b) if o.wall in "SN" else h.D / 2
+        for e in (o.c - o.w / 2, o.c + o.w / 2): assert abs((e - m) / hb - round((e - m) / hb)) < 1e-6, o.id
 
 
 def test_windows_sit_at_inner_sandstone_face(scene, h):
@@ -84,6 +131,13 @@ def test_windows_sit_at_inner_sandstone_face(scene, h):
 
 
 def test_big_window_dry_at_45_degrees(h): assert h.wet_height(1, 6.5) < h.glass["z0"]
+
+
+def test_bigger_house_for_less_stone():
+    """v2's point: at least twice v1's finished floor for under 60% of v1's stone per finished square foot."""
+    v1 = json.load(open(ROOT / "out/v1/bill.json")); v2 = House(); fin = lambda d: sum(a for k, a in d.items() if k.endswith(":finished"))
+    f2 = sum(r.area for r in v2.rooms if r.finish == "finished"); s1 = sum(t["ft3"] * t["count"] for t in v1["pieces"] if t["kind"] != "steel")
+    s2 = sum(v for k, v in checks.quantities(v2).items() if k != "roof_area"); assert f2 >= 2 * fin(v1["floor_ft2"]) and s2 / f2 < .6 * s1 / fin(v1["floor_ft2"])
 
 
 # ---- the shell

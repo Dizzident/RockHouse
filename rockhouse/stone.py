@@ -53,6 +53,13 @@ class Joint:
         return n * math.sin(a) + s * math.cos(a), -n * math.cos(a) + s * math.sin(a)
 
 
+def key_pos(J, w):
+    """Where the rear keys sit along a block, in inches from its left end: fixed offsets, so a long or short block keeps its
+    keys (and the pockets in the sandstone behind) at the same places as the standard block."""
+    base = [.25 * J.width, .65 * J.width]; out = [c + k * J.width for k in range(int(w // J.width) + 1) for c in base]
+    out = [c for c in out if c + J.key_w / 2 + 2 <= w]; return out or [w / 2]
+
+
 def profile(J):
     """Field block section in (n, s): shoulder at top (s = course at the face), nose lapping the course below."""
     g, c, lip, t, ns = J.gap, J.course, J.lip, J.t, J.nose
@@ -82,7 +89,7 @@ def block(J: Joint, width=None, left=True, right=True, key=True, erode=0.0):
         gx = lp / 2 + g + .5
         body -= _box(gx - J.groove_w / 2, gx + J.groove_w / 2, S0, S1, sl, sl + g + J.groove_d)        # gutter
     if key:
-        for cu in (w * .3, w * .72): body += _key(J, cu, rear0)
+        for cu in key_pos(J, w): body += _key(J, cu, rear0)
     if erode: body -= _box(-80, 160, S0, S1, -20, erode / 25.4)
     return body
 
@@ -104,7 +111,7 @@ def backing(J: Joint, width=None, depth=14.0):
     # bed joints fall outward like the granite shoulders, so cavity water cannot run in along them
     a, e = J.t + cav, J.t + depth; k = J.slope if J.kind == "roof" else 0.0
     b = _extrude_u(_ccw([(a, s0), (e, s0 + k * (e - a)), (e, s0 + J.course + k * (e - a)), (a, s0 + J.course)]), 0, w)
-    for cu in (w * .3, w * .72): b -= _key(J, cu, rear0, grow=0.25, up=2 * J.course) if True else None
+    for cu in key_pos(J, w): b -= _key(J, cu, rear0, grow=0.25, up=2 * J.course) if True else None
     return b
 
 
@@ -125,7 +132,7 @@ def special(h, J, which):
     w = J.width; b = block(J); deep = J.t + 1 + h.p["roof"]["plank_in"] + .5       # roof edge legs reach just past the sandstone plank
     if which == "eave":                                        # bottom edge: solid nose, drip groove, and a leg covering the plank end
         b = block(J, key=False); rear0 = J.slope * (J.lip + J.gap) + J.lap + J.gap  # straight keys: this course is set square to the slope
-        for cu in (w * .3, w * .72): b += _box(cu - J.key_w / 2, cu + J.key_w / 2, rear0 + 1, rear0 + 1 + J.key_h, J.t - .05, J.t + J.key_d)
+        for cu in key_pos(J, w): b += _box(cu - J.key_w / 2, cu + J.key_w / 2, rear0 + 1, rear0 + 1 + J.key_h, J.t - .05, J.t + J.key_d)
         b += _box(0, w - J.gap, -6, .4, J.t - .05, deep)
         solid = _box(0, w, -6, J.course * .6, 0, J.t)
         solid -= _box(0, J.side_lap + J.gap, -60, 120, -10, J.side_lip + J.gap)

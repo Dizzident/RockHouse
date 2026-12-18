@@ -389,7 +389,7 @@ class House:
             a(f"bed {s}", "second", *q(5.75, 17.6, 12.25, 24.6), z, z + 2.0, m="linen"); a(f"rug {s}", "second", *q(3, 12, 15, 22.5), z, z + .05, m="rug")
             a(f"tub {s}", "second", *q(28.5, 1.2, 34.0, 4.0), z, z + 1.8, m="fixture"); a(f"shower {s}", "second", *q(18.8, 0.8, 23.5, 5.3), z, z + .4, m="fixture")
             a(f"vanity {s}", "second", *q(22.0, 12.3, 29.0, 14.25), z, z + 2.8, m="fixture"); a(f"wc {s}", "second", *q(32.85, 5.85, 35.25, 7.15), z, z + 1.4, m="fixture")
-        a("powder wc", "main", 15.6, 31.85, 18.0, 33.15, 0, 1.4, m="fixture"); a("powder vanity", "main", 12.5, 30.5, 14.2, 33.0, 0, 2.8, m="fixture")
+        a("powder wc", "main", 15.6, 31.85, 18.0, 33.15, 0, 1.4, m="fixture"); a("powder vanity", "main", 12.5, 30.1, 13.8, 32.4, 0, 2.8, m="fixture")
         a("washer dryer", "main", 13.0, D - 3.2, 18.8, D - .75, 0, 3.2, m="steel"); a("library desk", "main", 24, 9, 30, 12, 2.3, 2.5, m="wood")
         a("library shelves", "main", 34.1, 2, 35.3, 23, 0, 9, m="cabinet"); a("den sofa", "main", 4, 14, 12, 17, 0, 1.4, m="fabric")
         # attic
