@@ -52,11 +52,17 @@ class Runs:
             if ul: c = Manifold.cube((400, 400, 400)).translate((ul, -200, -200)); m, K = m ^ c, K ^ c
             s.memo[k] = m, K
         return s.memo[k]
-    def lay(s, a0, a1, shift):
-        """(start in feet, block, keyway) for a run from a0 to a1; `shift` moves the bond back by that much."""
-        w = s.J.width / 12; a = a0 - shift
+    def lay(s, a0, a1, shift, anchor=None):
+        """(start in feet, block, keyway) for a run from a0 to a1; `shift` moves the bond back by that much. With an anchor, a
+        joint of the unshifted course falls on it (kit rule: runs are laid out from the middle of their bay, so openings on
+        the half-block grid cut whole or half blocks only)."""
+        w = s.J.width / 12; a = a0 - shift if anchor is None else anchor - math.ceil((anchor - a0) / w) * w - shift
+        while a > a0 + .01: a -= w
+        if a + w - a0 < 1 and a1 - a0 > w + 1: a -= w                          # no sliver at the start either: a long first block, cut back
+        first = True
         while a < a1 - .05:
-            rest = a1 - a; last = rest < w + 1; width = (rest if last else w) * 12; yield a, *s.one(width, (a0 - a) * 12 if a < a0 + .01 else None, width if last else None); a += width / 12
+            rest = a1 - a; last = rest < w + 1; width = (rest if last else 2 * w if first and a + w - a0 < 1 else w) * 12
+            yield a, *s.one(width, (a0 - a) * 12 if a < a0 + .01 else None, width if last else None); a += width / 12; first = False
 
 
 class Shell:
@@ -98,34 +104,42 @@ class Shell:
         return [("S", (1, 0, 0), (0, 1, 0), (0, -t), -t, L + t), ("N", (1, 0, 0), (0, -1, 0), (0, D + t), -t, L + t), ("W", (0, 1, 0), (1, 0, 0), (-t, 0), -s, D + s), ("E", (0, 1, 0), (-1, 0, 0), (L + t, 0), -s, D + s)]
 
     def granite(self):
-        h, J = self.h, self.JW; g0 = h.lv["grade"] - .5; R = Runs(J); w, c = J.width / 12, J.course / 12
-        for f, u, n, (fx, fy), a0, a1 in self.faces():
-            top = h.z_plank(18) if f in "WE" else h.z_plank(-h.ts); k = 0; run = 0 if u[0] else 1
+        h, J = self.h, self.JW; g0 = h.wall_z0; R = Runs(J); w, c = J.width / 12, J.course / 12
+        for f, u, n, (fx, fy), A0, A1 in self.faces():
+            top = h.z_plank(h.D / 2) if f in "WE" else h.z_plank(-h.ts); k = 0; run = 0 if u[0] else 1
+            segs = [(max(x0, A0), min(x1, A1), m) for x0, x1, m in h.bays_x] if f in "SN" else [(A0, A1, h.D / 2)]
             while g0 + k * c < top:
-                for a, B, K in R.lay(a0, a1, w / 2 if k % 2 else 0):
+                for a, B, K in (q for a0, a1, m in segs for q in R.lay(a0, a1, w / 2 if k % 2 else 0, m)):
                     o = [fx, fy, g0 + k * c]; o[run] += a; m = self.stop(self.fit(place(B, u, (0, 0, 1), n, o)))
                     if not m.is_empty() and m.volume() > .04: self.add(m, "granite_wall", "granite", (k, 1, f), (u, (0, 0, 1), n), "n", (0, 0, 2.8)); self.keys_w.setdefault((f, k), []).append(self.stop(place(K, u, (0, 0, 1), n, o)))
                 k += 1
         for g, side, x0, x1, yi, yo in h.piers:
             a, b = sorted((yi, yo)); gap, bed = .01, .004                       # the pier stones bear on each other: no daylight through a joint
+            xs = [x0, x1] if x1 - x0 <= 3.01 else [x0, (x0 + x1) / 2, x1]       # wide end piers: two stones side by side (reject-block size)
             for k in range(int((34 - g0) / c) + 1):
                 y = a - (1.75 if k % 2 else 0)
                 while y < b - .01:
                     y0, y1 = max(y, a), min(y + 3.5, b) - gap
-                    if y1 - y0 > .05: self.add(box(x0, y0, g0 + k * c, x1, y1, g0 + (k + 1) * c - bed) ^ self.sc.under, "granite_pier", "granite", (k, 1, side), ((1, 0, 0), (0, 0, 1), (0, 1, 0)), "s", (0, 0, 2.8))
+                    for u0, u1 in zip(xs, xs[1:]):
+                        if y1 - y0 > .05: self.add(box(u0, y0, g0 + k * c, u1 - (gap if u1 < x1 else 0), y1, g0 + (k + 1) * c - bed) ^ self.sc.under, "granite_pier", "granite", (k, 1, side), ((1, 0, 0), (0, 0, 1), (0, 1, 0)), "s", (0, 0, 2.8))
                     y += 3.5
 
     def sandstone(self):
         """Backing courses. Beds sit at the tops of the keys, so each course can be set before the granite that hooks into it."""
-        h, J = self.h, self.JW; c, w = J.course / 12, J.width / 12; rear = J.slope * (J.lip + J.gap) + J.lap + J.gap; g0 = h.lv["grade"] - .5 + (rear + 1 + J.key_h - J.course) / 12; zb = h.lv["basement"] - 2; k0 = math.floor((zb - g0) / c); gap = .02
+        h, J = self.h, self.JW; c, w = J.course / 12, J.width / 12; rear = J.slope * (J.lip + J.gap) + J.lap + J.gap; g0 = h.wall_z0 + (rear + 1 + J.key_h - J.course) / 12; zb = h.lv["basement"] - 2; k0 = math.floor((zb - g0) / c); gap = .02
         s, D, L = h.ts - .5 / 12, h.D, h.L; c0, c1 = h.p["plan"]["wing"], h.hall_x[1]; cw = h.p["plan"]["cross_wall"]
         runs = [("S", 0, -s, L + s, -s, 0), ("N", 0, -s, L + s, D, D + s), ("W", 1, 0, D, -s, 0), ("E", 1, 0, D, L, L + s), ("CW", 1, 0, D, c0, c0 + cw), ("CE", 1, 0, D, c1, c1 + cw)]
         for f, run, a0, a1, d0, d1 in runs:
-            top = h.z_plank(18) if run else h.z_plank(0); k = k0
+            top = h.z_plank(D / 2) if run else h.z_plank(0); k = k0
+            anchors = [(x0, x1, m) for x0, x1, m in h.bays_x] if not run else [(-1e9, 1e9, D / 2)]
             while g0 + k * c < top:
-                z0, z1 = max(g0 + k * c, zb), g0 + (k + 1) * c - gap; keys = union(self.keys_w.get((f, k), []) + self.keys_w.get((f, k - 1), [])); a = a0 - (0 if k % 2 else w / 2) - (0 if run else 1.0)
-                while a < a1 - .02:
-                    u0, u1 = max(a, a0), min(a + w, a1) - gap
+                z0, z1 = max(g0 + k * c, zb), g0 + (k + 1) * c - gap; keys = union(self.keys_w.get((f, k), []) + self.keys_w.get((f, k - 1), []))
+                for b0, b1, m in anchors:
+                  lo, hi = max(a0, b0), min(a1, b1); a = m - math.ceil((m - lo) / w) * w - (0 if k % 2 else w / 2)
+                  while a > lo + .01: a -= w
+                  while a < hi - .02:
+                    u0, u1 = max(a, lo), min(a + w, hi) - gap
+                    if hi - (a + w) < .9 and a + w < hi: u1 = hi - gap; a += w      # no sandstone sliver at a run end
                     if u1 - u0 > .1:
                         m = self.fit(box(u0, d0, z0, u1, d1, z1) if not run else box(d0, u0, z0, d1, u1, z1))
                         if not keys.is_empty(): m = m - keys
@@ -137,12 +151,19 @@ class Shell:
 
     def footings(self):
         h = self.h; z0, z1 = -18, -16.02; g = .03
+        D, L = h.D, h.L
         def strip(x0, y0, x1, y1, a, b, kind="footing"):
-            along_x = x1 - x0 > y1 - y0; lo, hi = (x0, x1) if along_x else (y0, y1); n = max(1, round((hi - lo) / 5)); st = (hi - lo) / n
-            for i in range(n): q0, q1 = lo + i * st, lo + (i + 1) * st - g; self.add(box(q0, y0, a, q1, y1, b) if along_x else box(x0, q0, a, x1, q1, b), kind, "granite_smooth", (a, 0, "F"), ((1, 0, 0), (0, 0, 1), (0, 1, 0)) if along_x else ((0, 1, 0), (0, 0, 1), (1, 0, 0)), "s", (0, 0, 2.5))
-        strip(-3.75, -3.75, 115.75, 1.25, z0, z1); strip(-3.75, 34.75, 115.75, 39.75, z0, z1)
-        for a, b in ((-3.75, 1.25), (34.5, 39.5), (72.5, 77.5), (110.75, 115.75)): strip(a, 1.25, b, 34.75 - g, z0, z1)
+            along_x = x1 - x0 > y1 - y0; lo, hi = (x0, x1) if along_x else (y0, y1); n = max(1, round((hi - lo) / 3)); st = (hi - lo) / n
+            c0, c1 = (y0, y1) if along_x else (x0, x1); rows = max(1, math.ceil((c1 - c0) / 3.0 - .01)); cw = (c1 - c0) / rows
+            for j in range(rows):
+                for i in range(n):
+                    q0, q1 = lo + i * st, lo + (i + 1) * st - g; r0, r1 = c0 + j * cw, c0 + (j + 1) * cw - (g if j < rows - 1 else 0)
+                    self.add(box(q0, r0, a, q1, r1, b) if along_x else box(r0, q0, a, r1, q1, b), kind, "granite_smooth", (a, 0, "F"), ((1, 0, 0), (0, 0, 1), (0, 1, 0)) if along_x else ((0, 1, 0), (0, 0, 1), (1, 0, 0)), "s", (0, 0, 2.5))
+        strip(-3.75, -3.75, L + 3.75, 1.25, z0, z1); strip(-3.75, D - 1.25, L + 3.75, D + 3.75, z0, z1)
+        W = h.p["plan"]["wing"]; xa, xb = h.hall_x
+        for a, b in ((-3.75, 1.25), (W - 1.5, W + 3.5), (xb - 1.5, xb + 3.5), (L - 1.25, L + 3.75)): strip(a, 1.25, b, D - 1.25 - g, z0, z1)
         for q in h.piers: y0, y1 = sorted((q[4], q[5])); strip(q[2] - 1, y0 - (1 if q[1] == "S" else 0), q[3] + 1, y1 + (1 if q[1] == "N" else 0), -4.5, -2.52)
+        for x in h.frames: strip(x - 1.5, D / 2 - 1.5, x + 1.5, D / 2 + 1.5, z0, z1)               # pads under the mid-depth posts
 
     # ---- steel
     def beam(self, a, b, sec, key, up=(0, 0, 1), slide=(0, 0, 4)):
@@ -157,13 +178,20 @@ class Shell:
             R = "R2" if g in hall else "R1"; rd = off(R) + .04
             for side in (0, 1):
                 Y = (lambda v: v) if not side else (lambda v: h.D - v); sg = -1 if side else 1; yc = -1.29
-                z = lambda v: h.z_plank(v) - rd / cs; self.beam((g, Y(yc), -16), (g, Y(yc), z(yc) - .9), "C1", (0, i, side), up=(0, 1, 0), slide=(0, 0, 6)); self.beam((g, Y(yc - .6), z(yc - .6)), (g, Y(17.97), z(17.97)), R, (2, i, side), slide=(0, 0, 5))
+                z = lambda v: h.z_plank(v) - rd / cs; self.beam((g, Y(yc), -16), (g, Y(yc), z(yc) - .9), "C1", (0, i, side), up=(0, 1, 0), slide=(0, 0, 6)); self.beam((g, Y(yc - .6), z(yc - .6)), (g, Y(h.D / 2 - .03), z(h.D / 2 - .03)), R, (2, i, side), slide=(0, 0, 5))
                 y0, y1 = sorted((Y(-2.05), Y(.2))); c = box(g - .46, y0, -17, g + .46, y1, 60); self.chase.append((c.bounding_box(), c))
-            self.beam((g, -.9, h.lv["attic"] - .9), (g, h.D + .9, h.lv["attic"] - .9), "T1", (1, i, 3))
-            self.beam((g, -.9, -1.15), (g, h.D + .9, -1.15), "B2", (1, i, 0)); lo = 26.4 if g in hall else -.9; self.beam((g, lo, 12.75), (g, h.D + .9, 12.75), "B1", (1, i, 1))
+            D, B = h.D, h.lv["basement"]
+            if g in hall: self.beam((g, -.9, h.lv["attic"] - .9), (g, D + .9, h.lv["attic"] - .9), "T1", (1, i, 3))
+            else:                                                                 # wings: second and attic floors on B1, posts at mid-depth in the suite party wall
+                self.beam((g, -.9, 12.75), (g, D + .9, 12.75), "B1", (1, i, 1)); self.beam((g, -.9, h.lv["attic"] - 1.25), (g, D + .9, h.lv["attic"] - 1.25), "B1", (1, i, 3))
+                for z0_, z1_ in ((0, 12.3), (14, h.lv["attic"] - 1.7)): self.beam((g, D / 2, z0_), (g, D / 2, z1_), "C1", (1, i, 4), up=(0, 1, 0), slide=(0, 0, 6))
+            self.beam((g, -.9, -1.15), (g, D + .9, -1.15), "B2", (1, i, 0)); self.beam((g, D / 2, B), (g, D / 2, -1.6), "C1", (1, i, 5), up=(0, 1, 0), slide=(0, 0, 6))
             for dx in (-.2, .2): self.add(Manifold.cylinder(h.D + 1.6, S["TR"]["bar_d"] / 609.6, quality=12).transform(np.array([[1, 0, 0, g + dx], [0, 0, 1, -.8], [0, 1, 0, h.p["steel_tie_z"]]], float)), "steel", "stainless", (3, i, 0), ((0, 1, 0), (0, 0, 1), (1, 0, 0)), "s", (0, 0, 4), yard="N")
-        a, b = h.hall_x; self.beam((a - .6, 26, 12.75), (b + .6, 26, 12.75), "G1", (1, 90, 2)); self.beam((42.9, -.9, -1.15), (42.9, h.D + .9, -1.15), "B2", (1, 91, 0))
-        for x, y0, y1, z0, z1 in ((a - .65, 25.6, 26.4, 11.8, 13.7), (b - .05, 25.6, 26.4, 11.8, 13.7), (42.4, -1.1, .1, -2.2, -.1), (42.4, h.D - .1, h.D + 1.1, -2.2, -.1)): c = box(x, y0, z0, x + (1 if x == 42.4 else .7), y1, z1); self.chase.append((c.bounding_box(), c))
+        a, b = h.hall_x; f = h.fin; D = h.D; by = (D / 2 - 2.75, D / 2 + 2.75); gx = (a + f + 6, b - f - 6); tip = D / 2 + h.GALLERY_TIP
+        for j, y in enumerate(by): self.beam((a - .6, y, 12.75), (b + .6, y, 12.75), "G1", (1, 90, j))                  # bridge girders, wall to wall across the hall
+        for j, x in enumerate(gx): self.beam((x, -.9, 12.75), (x, tip, 12.75), "G1", (1, 91, j))                         # gallery edge girders, south wall to the bridge
+        for y in by:
+            for x in (a - .65, b - .05): c = box(x, y - .4, 11.8, x + .7, y + .4, 13.7); self.chase.append((c.bounding_box(), c))
 
     # ---- roof
     def to_roof(self, side):
@@ -174,7 +202,7 @@ class Shell:
 
     def cells(self): return [(a, b, side, ys if side == "S" else self.h.D - yn) for a, b, ys, yn in self.h.roof_zones for side in "SN"]
 
-    def half(self, side): return prism_x([(-60, -40), (18, -40), (18, 90), (-60, 90)] if side == "S" else [(18, -40), (96, -40), (96, 90), (18, 90)], -20, 140)
+    def half(self, side): m = self.h.D / 2; e = self.h.D + 60; return prism_x([(-60, -40), (m, -40), (m, 120), (-60, 120)] if side == "S" else [(m, -40), (e, -40), (e, 120), (m, 120)], -20, self.h.L + 30)
 
     def roof(self):
         h, J = self.h, self.JR; R = Runs(J); w, c, gap, T = J.width / 12, J.course / 12, J.gap / 12, J.t / 12; cs = math.cos(h.pitch); top = (h.D / 2 + 12.5) / cs; p = [(n / 12, q / 12) for n, q in profile(J)]
@@ -185,7 +213,7 @@ class Shell:
                 run = []
                 for a, b in sorted((a, b) for (a, b, e), f in zip(Z, first) if k > f): run = run[:-1] + [(run[-1][0], b)] if run and abs(run[-1][1] - a) < .01 else run + [(a, b)]
                 for lo, hi in run:
-                    for x, B, K in R.lay(lo, hi, w / 2 if k % 2 else 0):
+                    for x, B, K in R.lay(lo, hi, w / 2 if k % 2 else 0, h.L / 2):
                         y, z = W(0, k * c); m = place(B, (1, 0, 0), s_, n_, (x, y, z))
                         if (k + 2.6) * c > top: m = m ^ H
                         if not m.is_empty() and m.volume() > .05: self.add(m, "granite_roof", "granite_roof", (k, 1, side), ax, "n", up); self.keys_r.setdefault((side, k), []).append(place(K, (1, 0, 0), s_, n_, (x, y, z)))
@@ -215,12 +243,12 @@ class Shell:
                         self.add(m, "sandstone_plank", "sandstone", (k, 0, side), ((1, 0, 0), s_, n_), "-n", tuple(-3.0 * v for v in n_))
                 k += 1
 
-    def ribs(self, n=11):
+    def ribs(self, n=15):
         """Two 13 in leaves beside every steel frame, cut square to the curve."""
-        h = self.h; N = 44; y = np.linspace(0, 36, N * 2 + 1); pts = [(v, h.rib_intrados(v)) for v in y]; full = CrossSection([_ccw(pts + [(36, h.z_plank(36)), (18, h.z_plank(18)), (0, h.z_plank(0))])]); cuts = np.linspace(0, len(y) - 1, 2 * n + 2).round().astype(int); V = []
+        h = self.h; D = h.D; N = 60; y = np.linspace(0, D, N * 2 + 1); pts = [(v, h.rib_intrados(v)) for v in y]; full = CrossSection([_ccw(pts + [(D, h.z_plank(D)), (D / 2, h.z_plank(D / 2)), (0, h.z_plank(0))])]); cuts = np.linspace(0, len(y) - 1, 2 * n + 2).round().astype(int); V = []
         def ray(i): a, b = np.array(pts[max(i - 1, 0)]), np.array(pts[min(i + 1, len(pts) - 1)]); t = (b - a) / np.linalg.norm(b - a); o = np.array(pts[i]); q = np.array((-t[1], t[0])); return o - q * .5, o + q * 22
         for i0, i1 in zip(cuts, cuts[1:]):
-            a, b = ray(i0), ray(i1); a = a if i0 else (np.array((-.1, 26)), np.array((-.1, 80))); b = b if i1 < len(y) - 1 else (np.array((36.1, 26)), np.array((36.1, 80)))
+            a, b = ray(i0), ray(i1); a = a if i0 else (np.array((-.1, 26)), np.array((-.1, 90))); b = b if i1 < len(y) - 1 else (np.array((D + .1, 26)), np.array((D + .1, 90)))
             V.append((full ^ CrossSection([_ccw([a[0], b[0], b[1], a[1]])]), (i0 + i1) / 2 / (len(y) - 1)))
         for j, g in enumerate(h.frames):
             for lf, (a, b) in enumerate(((g - 1.5, g - 5 / 12), (g + 5 / 12, g + 1.5))):
@@ -229,11 +257,11 @@ class Shell:
 
     def trim(self):
         """Ridge saddles and window sills."""
-        h = self.h; cs, sn = math.cos(h.pitch), math.sin(h.pitch); T = 11.25 / 12; Lr = 22 / 12; zr = h.ridge; pr = [(18, zr + T / cs)]; gap = self.JR.gap / 12
+        h = self.h; cs, sn = math.cos(h.pitch), math.sin(h.pitch); T = 11.25 / 12; Lr = 22 / 12; zr = h.ridge; m = h.D / 2; pr = [(m, zr + T / cs)]; gap = self.JR.gap / 12
         for sg in (1, -1):
-            for d, n in ([(Lr, T), (Lr, .04)] if sg > 0 else [(0, .04), (Lr, .04), (Lr, T)]): pr.append((18 + sg * (d * cs + n * sn), zr - d * sn + n * cs))
+            for d, n in ([(Lr, T), (Lr, .04)] if sg > 0 else [(0, .04), (Lr, .04), (Lr, T)]): pr.append((m + sg * (d * cs + n * sn), zr - d * sn + n * cs))
         x = h.roof_zones[0][0] - .03; end = h.roof_zones[-1][1] + .03
-        while x < end - .05: self.add(prism_x(pr, x, min(x + 4.5, end + gap) - gap), "granite_ridge", "granite_roof", (x, 0, "R"), ((1, 0, 0), (0, 0, 1), (0, 1, 0)), "s", (0, 0, 3.5)); x += 4.5
+        while x < end - .05: self.add(prism_x(pr, x, min(x + 3.0, end + gap) - gap), "granite_ridge", "granite_roof", (x, 0, "R"), ((1, 0, 0), (0, 0, 1), (0, 1, 0)), "s", (0, 0, 3.5)); x += 3.0
         self.sc.windows()
         for c in self.sc.parts["granite_sills"][1].decompose(): self.add(c, "granite_sill", "granite_smooth", (c.bounding_box()[2], 0, "T"), ((1, 0, 0), (0, 0, 1), (0, 1, 0)), "s", (0, -3.0 if c.bounding_box()[1] < 10 else 3.0, .02))
 
@@ -244,7 +272,7 @@ PHASE = {"footing": (.0, .05, .030), "steel": (.045, .185, .045), "wall": (.18, 
 
 def schedule(P):
     """Start time and flight time of every piece, 0..1 over the whole build."""
-    c = np.array([np.add(p.m.bounding_box()[:3], p.m.bounding_box()[3:]) / 2 for p in P]); t0, dur = np.zeros(len(P)), np.zeros(len(P)); around = np.arctan2((c[:, 1] - 18) / 22, (c[:, 0] - 56) / 60)
+    c = np.array([np.add(p.m.bounding_box()[:3], p.m.bounding_box()[3:]) / 2 for p in P]); t0, dur = np.zeros(len(P)), np.zeros(len(P)); H = House(); around = np.arctan2((c[:, 1] - H.D / 2) / (H.D / 2 + 4), (c[:, 0] - H.L / 2) / 60)
     grp = lambda p: "wall" if p.kind in ("sandstone_wall", "granite_wall", "granite_pier") else "roof" if p.kind in ("sandstone_plank", "granite_roof", "granite_eave", "granite_verge") else p.kind
     for g, (a, b, d) in PHASE.items():
         I = [i for i, p in enumerate(P) if grp(p) == g]
@@ -322,7 +350,7 @@ def ground_height():
 
 def rock(h):
     """The hole the house stands in: bedrock bench with the basement and the pier trenches cut out."""
-    m = box(-17, -28, -24, 129, 61, -2.0) - box(-5, -5, -18, 117, 41, 5)
+    m = box(-17, -28, -24, h.L + 17, h.D + 25, -2.0) - box(-5, -5, -18, h.L + 5, h.D + 5, 5)
     for q in h.piers: y0, y1 = sorted((q[4], q[5])); m -= box(q[2] - 1.3, y0 - 1.3, -4.5, q[3] + 1.3, y1 + 1.3, 5)
     return m
 

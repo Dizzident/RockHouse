@@ -33,7 +33,7 @@ class Scene:
 
     def _under_roof(self):
         h = self.h; z = h.z_plank
-        return prism_x([(-60, -30), (96, -30), (96, z(-60)), (18, z(18)), (-60, z(-60))], -20, h.L + 20)
+        D = h.D; return prism_x([(-60, -30), (D + 60, -30), (D + 60, z(-60)), (D / 2, z(D / 2)), (-60, z(-60))], -20, h.L + 20)
 
     def arch_cut(self, o, x0, x1, grow=0.0):
         w, z1 = o.w / 2 + grow, o.z1 + grow; sp = 8.0; r = z1 - sp; R = (w * w + r * r) / (2 * r); a0 = math.asin(w / R)
@@ -51,11 +51,13 @@ class Scene:
         return union(C)
 
     # ---------------------------------------------------------------- stone
-    def blocks(self, axis, a0, a1, z0, z1, d0, d1, bw, hh=2.0, g=0.375 / 12):
-        """Running-bond blocks on a wall plane. axis 'x': wall runs along x, d = y range; axis 'y': along y, d = x range."""
+    def blocks(self, axis, a0, a1, z0, z1, d0, d1, bw, hh=2.0, g=0.375 / 12, anchor=None):
+        """Running-bond blocks on a wall plane. axis 'x': wall runs along x, d = y range; axis 'y': along y, d = x range.
+        anchor: a joint of the first course falls there (the kit lays every run out from the middle of its bay)."""
         L = []; k = 0; z = z0
         while z < z1 - .01:
             a = a0 - (bw / 2 if k % 2 else 0)
+            if anchor is not None: a = anchor - math.ceil((anchor - a0) / bw) * bw - (bw / 2 if k % 2 else 0)
             while a < a1 - .01:
                 u0, u1 = max(a, a0), min(a + bw, a1) - g
                 if u1 - u0 > .05:
@@ -65,19 +67,20 @@ class Scene:
         return union(L)
 
     def stone(self):
-        h = self.h; s, t, L, D = h.ts, h.tw, h.L, h.D; g0 = h.lv["grade"] - .5; B = h.lv["basement"]
+        h = self.h; s, t, L, D = h.ts, h.tw, h.L, h.D; g0 = h.wall_z0; B = h.lv["basement"]; bw, hh = h.half_block * 2, h.course
         ring = box(-s, -s, B - 2, L + s, D + s, 62) - box(0, 0, B - 3, L, D, 63)
         c0, c1 = h.p["plan"]["wing"], h.hall_x[1]
         ring += box(c0, -.1, B - 2, c0 + 2, D + .1, 62) + box(c1, -.1, B - 2, c1 + 2, D + .1, 62)
         self.add("sandstone_walls", "sandstone", (ring ^ self.under) - self.cuts)
         top = 62; gr = []
-        for a, b in (((-t, L + t), (-t, -s)), ((-t, L + t), (D + s, D + t))): gr.append(self.blocks("x", a[0], a[1], g0, 34, b[0], b[1], 4.5))
+        for d0, d1 in ((-t, -s), (D + s, D + t)):
+            for x0, x1, m in h.bays_x: gr.append(self.blocks("x", max(x0, -t), min(x1, L + t), g0, 34, d0, d1, bw, hh, anchor=m))
         self.add("granite_wall_SN", "granite", (union(gr) ^ self.under) - self.cuts)
-        self.add("granite_gable_W", "granite", self.blocks("y", -s, D + s, g0, top, -t, -s, 4.5) ^ self.under)
-        self.add("granite_gable_E", "granite", self.blocks("y", -s, D + s, g0, top, L + s, L + t, 4.5) ^ self.under)
+        self.add("granite_gable_W", "granite", (self.blocks("y", -s, D + s, g0, top, -t, -s, bw, hh, anchor=D / 2) ^ self.under) - self.cuts)
+        self.add("granite_gable_E", "granite", (self.blocks("y", -s, D + s, g0, top, L + s, L + t, bw, hh, anchor=D / 2) ^ self.under) - self.cuts)
         P = []
         for g, side, x0, x1, yi, yo in h.piers:
-            a, b = sorted((yi, yo)); P.append(self.blocks("y", a, b, g0, 34, x0, x1, 3.5))
+            a, b = sorted((yi, yo)); P.append(self.blocks("y", a, b, g0, 34, x0, x1, 3.5, hh))
         self.add("granite_piers", "granite", union(P) ^ self.under)
         # roof courses from the true block profile
         J = Joint(h, "roof"); R = []; p = [(n / 12, q / 12) for n, q in profile(J)]; cs, sn = math.cos(h.pitch), math.sin(h.pitch); gap = J.gap / 12
@@ -87,70 +90,167 @@ class Scene:
         for side in "SN":
             for k in range(-4, 60):
                 s0 = k * J.course / 12                                   # distance up-slope from the wing eave line
-                zones = [(x0, x1) for x0, x1, sd, ye in cells if sd == side and s0 * cs - 12.5 + .01 >= (ye if side == "S" else 36 - ye) - .05]
+                zones = [(x0, x1) for x0, x1, sd, ye in cells if sd == side and s0 * cs - 12.5 + .01 >= (ye if side == "S" else D - ye) - .05]
                 if s0 > slope_len or not zones: continue
                 lo, hi = min(z[0] for z in zones), max(z[1] for z in zones); bw = J.width / 12; x = lo - (bw / 2 if k % 2 else 0)
                 # (n, s) -> (y, z): weather plane passes z_top; n inward
                 def W(n, s_):
                     y = -12.5 + s_ * cs + n * sn; z = h.z_top(-12.5) + s_ * sn - n * cs
-                    return (y if side == "S" else 36 - y, z)
+                    return (y if side == "S" else D - y, z)
                 poly = [W(n, s0 + q) for n, q in p]
                 while x < hi - .02:
                     u0, u1 = max(x, lo), min(x + bw, hi) - gap
                     if u1 - u0 > .1: R.append((side, prism_x(poly, u0, u1)))
                     x += bw
         for (x0, x1, side, ye) in cells:                                 # R2 eave blocks: solid nose to the eave line
-            e = ((ye if side == "S" else 36 - ye) + 12.5) / cs; s0 = math.ceil((e - .06) / (J.course / 12)) * J.course / 12; T_ = J.t / 12
+            e = ((ye if side == "S" else D - ye) + 12.5) / cs; s0 = math.ceil((e - .06) / (J.course / 12)) * J.course / 12; T_ = J.t / 12
             q = [(0, e), (T_, e), (T_, s0 + 1.5), (0, s0 + 1.5)]
             def W(n, s_):
                 y = -12.5 + s_ * cs + n * sn; z = h.z_top(-12.5) + s_ * sn - n * cs
-                return (y if side == "S" else 36 - y, z)
+                return (y if side == "S" else D - y, z)
             x = x0
             while x < x1 - .02: R.append((side, prism_x([W(*t) for t in q], x, min(x + J.width / 12, x1) - gap))); x += J.width / 12
             q = [(T_ - .01, e), (33.5 / 12, e), (33.5 / 12, e + .53), (T_ - .01, e + .53)]; x = x0             # leg covering the plank ends
             while x < x1 - .02: R.append((side, prism_x([W(*t) for t in q], x, min(x + J.width / 12, x1) - gap))); x += J.width / 12
             nb = [z for z in h.roof_zones if z[0] == x1 or z[1] == x0]
             for xe, lo in ((x0, x0), (x1, x1 - .5)):                     # verge legs at gables and where the hall eave runs lower
-                nx_ = [z for z in h.roof_zones if (z[1] == xe if xe == x0 else z[0] == xe)]; ye2 = None if not nx_ else (nx_[0][2] if side == "S" else 36 - nx_[0][3]); my = ye if side == "S" else 36 - ye
+                nx_ = [z for z in h.roof_zones if (z[1] == xe if xe == x0 else z[0] == xe)]; ye2 = None if not nx_ else (nx_[0][2] if side == "S" else D - nx_[0][3]); my = ye if side == "S" else D - ye
                 if ye2 is not None and ye2 <= my: continue
                 top = slope_len if ye2 is None else (ye2 + 12.5) / cs; sq = e + .53
                 while sq < top - .05: R.append((side, prism_x([W(*t) for t in ((T_ - .01, sq), (33.5 / 12, sq), (33.5 / 12, min(sq + 2.5, top) - gap), (T_ - .01, min(sq + 2.5, top) - gap))], lo, lo + .5))); sq += 2.5
-        half = [prism_x([(-40, -40), (18, -40), (18, 90), (-40, 90)], -20, 140), prism_x([(18, -40), (80, -40), (80, 90), (18, 90)], -20, 140)]
+        half = [prism_x([(-40, -40), (D / 2, -40), (D / 2, 120), (-40, 120)], -20, L + 30), prism_x([(D / 2, -40), (D + 44, -40), (D + 44, 120), (D / 2, 120)], -20, L + 30)]
         S_ = union([r for sd, r in R if sd == "S"]) ^ half[0]; N_ = union([r for sd, r in R if sd == "N"]) ^ half[1]       # each slope stops at the ridge
         self.add("granite_roof_S", "granite_roof", S_); self.add("granite_roof_N", "granite_roof", N_)
         # ridge saddles
-        T = 11.25 / 12; Lr = 22 / 12; zr = h.ridge; pr = [(18, zr + T / cs)]
+        T = 11.25 / 12; Lr = 22 / 12; zr = h.ridge; pr = [(D / 2, zr + T / cs)]
         for sg in (1, -1):
             q = [(Lr, T), (Lr, .04)] if sg > 0 else [(Lr, .04), (Lr, T)]
-            pr += [(18 + sg * (d * cs + n * sn), zr - d * sn + n * cs) for d, n in q]
+            pr += [(D / 2 + sg * (d * cs + n * sn), zr - d * sn + n * cs) for d, n in q]
         x = h.roof_zones[0][0] - .03; rd = []
         while x < h.roof_zones[-1][1] - .02: rd.append(prism_x(pr, x, min(x + 4.5, h.roof_zones[-1][1] + .03 + gap) - gap)); x += 4.5
         self.add("granite_ridge", "granite_roof", union(rd))
         # planks (soffit) and ribs
         z = h.z_plank; PK = []
         for x0, x1, side, ye in cells:
-            e = ((ye if side == "S" else 36 - ye) + 12.5) / cs + .6
+            e = ((ye if side == "S" else D - ye) + 12.5) / cs + .6
             def W(n, s_):
                 y = -12.5 + s_ * cs + n * sn; zz = h.z_top(-12.5) + s_ * sn - n * cs
-                return (y if side == "S" else 36 - y, zz)
+                return (y if side == "S" else D - y, zz)
             ends = [z_[0] for z_ in h.roof_zones] + [z_[1] for z_ in h.roof_zones]; i0 = .56 if x0 == min(ends) else 0; i1 = .56 if x1 == max(ends) else 0
             if x0 != min(ends) and x1 != max(ends): i0 = i1 = .56                                     # hall zone: its lower edge is also covered
             PK.append(prism_x([W(19 / 12, e), W(33 / 12, e), W(33 / 12, slope_len + 4), W(19 / 12, slope_len + 4)], x0 + i0, x1 - i1) ^ half[0 if side == "S" else 1])
         self.add("sandstone_planks", "sandstone", union(PK))
-        n = 40; rib = [(i * 36 / n, h.rib_intrados(i * 36 / n)) for i in range(n + 1)] + [(36, z(36)), (18, z(18)), (0, z(0))]; RB = []
+        n = 60; rib = [(i * D / n, h.rib_intrados(i * D / n)) for i in range(n + 1)] + [(D, z(D)), (D / 2, z(D / 2)), (0, z(0))]; RB = []
         for g in h.frames:
             for a, b in ((g - 1.5, g - 5 / 12), (g + 5 / 12, g + 1.5)): RB.append(prism_x(rib, a, b))
-        self.add("sandstone_ribs", "sandstone", union(RB) ^ box(-5, -1, 28.1, 120, 37, 70))
+        self.add("sandstone_ribs", "sandstone", union(RB) ^ box(-5, -1, h.lv["attic"] + .1, L + 8, D + 1, 90))
 
     # ---------------------------------------------------------------- interior
+    FLAGS = ("Great hall", "Entry", "Kitchen", "Mudroom", "Pantry", "Laundry", "Powder", "Corridor", "Ensuite", "Attic bath", "Wine cellar",
+             "Service stair", "Cellar stair", "Storage", "Vestibule")
+
+    def _grown(self, r, level):
+        """A room rectangle grown to the stone faces it stands within a finish of, and halfway across the partitions it shares."""
+        h = self.h; f = h.fin; W = h.p["plan"]["wing"]; a, b = h.hall_x
+        X = [0, W, W + 2, a, b, b + 2, h.L]; Y = [0, h.D]; q = list(r)
+        others = [s for R in h.rooms if R.level == level for s in R.rects if list(s) != list(r)]
+        for i, (faces, sg) in enumerate(((X, -1), (Y, -1), (X, 1), (Y, 1))):
+            v = q[i]; near = [x for x in faces if 0 <= (v - x) * -sg <= f + .02]
+            if near: q[i] = near[0]; continue
+            ax = i % 2; lo, hi = q[1 - ax], q[3 - ax]
+            for s in others:
+                gap = (s[(i + 2) % 4] - v) * -sg
+                if 0 < gap <= .6 and s[1 - ax] < hi - .01 and s[3 - ax] > lo + .01: q[i] = v - sg * gap / 2; break
+        return q
+
+    @staticmethod
+    def sweep(P, w, hh):
+        """A w x hh rectangle swept along the points P (horizontal frames): handrails and stringers on curved and straight stairs."""
+        from manifold3d import Mesh
+        P = np.asarray(P, float); n = len(P); t = np.gradient(P[:, :2], axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; nr = np.c_[-t[:, 1], t[:, 0]]
+        V = [(p[0] + su * q[0] * w / 2, p[1] + su * q[1] * w / 2, p[2] + sv * hh / 2) for p, q in zip(P, nr) for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        F = [tri for i in range(n - 1) for k in range(4) for tri in ((4 * i + k, 4 * i + 4 + k, 4 * i + 4 + (k + 1) % 4), (4 * i + k, 4 * i + 4 + (k + 1) % 4, 4 * i + (k + 1) % 4))]
+        e = 4 * (n - 1); F += [(0, 1, 2), (0, 2, 3), (e, e + 2, e + 1), (e, e + 3, e + 2)]
+        for FF in (F, [f[::-1] for f in F]):
+            try: m = Manifold(Mesh(vert_properties=np.array(V, np.float32), tri_verts=np.array(FF, np.uint32)))
+            except Exception: continue
+            if not m.is_empty() and m.volume() > 0: return m
+        return Manifold()
+
+    @staticmethod
+    def sector(c, r0, r1, t0, t1, z0, z1, k=8):
+        """Annular sector (angles in radians) between heights z0 and z1."""
+        t = np.linspace(t0, t1, k); P = np.r_[np.c_[c[0] + r1 * np.cos(t), c[1] + r1 * np.sin(t)], np.c_[c[0] + r0 * np.cos(t[::-1]), c[1] + r0 * np.sin(t[::-1])]]
+        return Manifold.extrude(CrossSection([_ccw(P)]), z1 - z0).translate((0, 0, z0))
+
+    def guard(self, p0, p1, z, H=3.5, posts=6.0):
+        """Bannister on a straight edge at floor level z: balusters, posts, bottom bar (steel) and an oak rail."""
+        (x0, y0), (x1, y1) = p0, p1; Lg = math.hypot(x1 - x0, y1 - y0)
+        if Lg < .3: return [], [], []
+        u = ((x1 - x0) / Lg, (y1 - y0) / Lg); pt = lambda s: (x0 + u[0] * s, y0 + u[1] * s)
+        def bar(s0, s1, w, z0, z1):
+            (a0, b0), (a1, b1) = pt(s0), pt(s1); return box(min(a0, a1) - w / 2, min(b0, b1) - w / 2, z0, max(a0, a1) + w / 2, max(b0, b1) + w / 2, z1)
+        BL = [bar(s, s, .055, z + .25, z + H - .1) for s in np.arange(.2, Lg - .1, .375)] + [bar(0, Lg, .06, z + .18, z + .25)]
+        PO = [bar(s, s, .16, z, z + H - .1) for s in np.linspace(0, Lg, max(2, round(Lg / posts) + 1))]
+        return BL, PO, [bar(-.06, Lg + .06, .26, z + H - .14, z + H)]
+
+    def stair(self, s):
+        """Treads, structure and rails of one stair from model.stairs."""
+        T, ST, RL, BL = [], [], [], []; n, rise, z0, z1 = s["n"], s["rise"], s["z0"], s["z1"]
+        if s["kind"] == "curved":
+            c, r0, r1 = s["c"], s["r0"], s["r1"]; a0, a1 = math.radians(s["a0"]), math.radians(s["a1"]); da = (a1 - a0) / (n - 1)
+            ang = (lambda i: a0 + i * da) if s["turn"] == "ccw" else (lambda i: a1 - i * da)            # angle at the start of tread i, climbing
+            ov = da * .12
+            for i in range(n - 1):
+                zt = z0 + (i + 1) * rise; ta, tb = sorted((ang(i), ang(i + 1))); ta, tb = (ta - ov, tb) if s["turn"] == "cw" else (ta, tb + ov)
+                T.append(self.sector(c, r0, r1, ta, tb, zt - .2, zt)); ST.append(self.sector(c, (r0 + r1) / 2 - .35, (r0 + r1) / 2 + .35, min(ang(i), ang(i + 1)), max(ang(i), ang(i + 1)) + .002, zt - .85, zt - .2))
+            for r in (r0 + .12, r1 - .12):
+                q = [(c[0] + r * math.cos(ang(i)), c[1] + r * math.sin(ang(i)), z0 + i * rise + 3.0) for i in np.linspace(0, n - 1, 6 * n)]
+                q = [(x, y, z0 + 3.0 + (t / (n - 1)) * (z1 - z0)) for (x, y, _), t in zip(q, np.linspace(0, n - 1, 6 * n))]; RL.append(self.sweep(q, .22, .14))
+                for i in range(n - 1):
+                    t = (ang(i) + ang(i + 1)) / 2; x, y = c[0] + r * math.cos(t), c[1] + r * math.sin(t); zt = z0 + (i + 1) * rise
+                    BL.append(box(x - .03, y - .03, zt, x + .03, y + .03, z0 + 3.0 + ((i + .5) / (n - 1)) * (z1 - z0) - .07))
+        elif s["kind"] == "spiral":
+            c, r = s["c"], s["r"]; da = 2 * math.pi / s["per_turn"]
+            ST.append(Manifold.cylinder(z1 - z0 + 3.2, .3, quality=24).translate((c[0], c[1], z0)))
+            for i in range(n - 1):
+                zt = z0 + (i + 1) * rise; T.append(self.sector(c, .25, r, i * da, (i + 1.12) * da, zt - .17, zt))
+                t = (i + .5) * da; x, y = c[0] + (r - .12) * math.cos(t), c[1] + (r - .12) * math.sin(t); BL.append(box(x - .03, y - .03, zt, x + .03, y + .03, zt + 2.9))
+            q = [(c[0] + (r - .12) * math.cos(t * da), c[1] + (r - .12) * math.sin(t * da), z0 + rise + 3.0 + t * rise) for t in np.linspace(0, n - 1.5, 10 * n)]; RL.append(self.sweep(q, .2, .12))
+        else:
+            x0, y0, x1, y1 = s["rect"]; run = s["run"]; d = s["down"]; ax = 1 if d[1] == "y" else 0; lo, hi = (y0, y1) if ax else (x0, x1)
+            bottom = hi if d[0] == "+" else lo; sg = -1 if d[0] == "+" else 1                                # climbing from the bottom end goes this way
+            for i in range(n - 1):
+                zt = z0 + (i + 1) * rise; u0, u1 = sorted((bottom + sg * i * run, bottom + sg * (i + 1) * run)); u0 -= .1 * (sg < 0); u1 += .1 * (sg > 0)
+                T.append(box(x0, u0, zt - .2, x1, u1, zt) if ax else box(u0, y0, zt - .2, u1, y1, zt))
+            far = bottom + sg * (n - 1) * run
+            for w0 in ((x0, x0 + .15), (x1 - .15, x1)) if ax else ((y0, y0 + .15), (y1 - .15, y1)):            # two plate stringers
+                pts = [(bottom - sg * .3, z0 - .1), (bottom, z0 - .1), (far, z1 - .3), (far, z1 - .05), (far - sg * .4, z1 - .05), (bottom, z0 + .6), (bottom - sg * .3, z0 + .6)]
+                pr = CrossSection([_ccw([(u, z) for u, z in pts])]); m = Manifold.extrude(pr, w0[1] - w0[0])
+                ST.append(_xf(m, np.array([[0, 0, 1, w0[0]], [1, 0, 0, 0], [0, 1, 0, 0]], float)) if ax else _xf(m, np.array([[1, 0, 0, 0], [0, 0, 1, w0[0]], [0, 1, 0, 0]], float)))
+            sides = (x0 + .1, x1 - .1) if s.get("floating") else ((x0 + .1,) if ax else (y0 + .1,))
+            for v in sides:
+                q = [(v, bottom + sg * t, z0 + 3.0 + (t / ((n - 1) * run)) * (z1 - z0)) if ax else (bottom + sg * t, v, z0 + 3.0 + (t / ((n - 1) * run)) * (z1 - z0)) for t in np.linspace(0, (n - 1) * run, 12)]
+                RL.append(self.sweep(q, .2, .12))
+                for i in range(n - 1):
+                    u = bottom + sg * (i + .5) * run; zt = z0 + (i + 1) * rise; zr = z0 + 3.0 + ((i + .5) / (n - 1)) * (z1 - z0)
+                    BL.append(box(v - .03, u - .03, zt, v + .03, u + .03, zr - .07) if ax else box(u - .03, v - .03, zt, u + .03, v + .03, zr - .07))
+        return union(T), union(ST), union(RL), union(BL)
+
     def interior(self):
-        h = self.h; f = h.fin; W = h.p["plan"]["wing"]; a, b = h.hall_x; lv = h.lv; B = lv["basement"]; st = h.stair
+        h = self.h; f = h.fin; W = h.p["plan"]["wing"]; a, b = h.hall_x; lv = h.lv; B, A = lv["basement"], lv["attic"]; L, D = h.L, h.D; e = .015
+        Z = {"basement": B, "main": lv["main"], "second": lv["second"], "attic": A}
         win = self.cuts + box(h.glass["x0"], -.5, h.glass["z0"] - .28, h.glass["x1"], 1.2, h.glass["z1"])
-        def liner(x0, x1, z0, z1): return box(x0, 0, z0, x1, h.D, z1) - box(x0 + f, f, z0 - 1, x1 - f, h.D - f, z1 + 1)
-        D = [liner(0, W, 0, 12), liner(0, W, 14, 26), liner(b + 2, h.L, 0, 12), liner(b + 2, h.L, 14, 26), liner(a, b, 0, 26), liner(0, W, B, -2), liner(a, b, B, -2) - box(56.25, -1, B - 1, b + 1, 40, 0)]
-        th = liner(0, W, B, -2) ^ box(-1, -1, B - 1, W + 1, 24.6, 0); self.add("theater_walls", "theater_wall", th - win); self.add("drywall_shell", "drywall", union(D) - win - box(-1, -1, B - 1, W + 1, 24.6, -1))
-        for lvl, z0 in (("basement", B), ("main", 0), ("second", 14)):
+        def liner(x0, x1, z0, z1): return box(x0, 0, z0, x1, D, z1) - box(x0 + f, f, z0 - 1, x1 - f, D - f, z1 + 1)
+        th_y = next(r for r in h.rooms if r.name == "Movie theater").rects[0][3] + .1
+        wings = ((0, W), (b + 2, L)); attic = lambda m: m ^ self.under
+        Dw = [liner(x0, x1, z, z + 12) for x0, x1 in wings for z in (0, 14)] + [attic(liner(x0, x1, A, A + 9)) for x0, x1 in wings] + [liner(a, b, 0, lv["hall_ceiling"]), attic(liner(a, b, A, A + 9))]
+        Dw += [liner(0, W, B, B + 12), liner(a, b, B, B + 12) - box(56.25, -1, B - 1, b + 1, D + 1, 0)]
+        th = liner(0, W, B, B + 12) ^ box(-1, -1, B - 1, W + 1, th_y, 0); self.add("theater_walls", "theater_wall", th - win)
+        self.add("drywall_shell", "drywall", union(Dw) - win - box(-1, -1, B - 1, W + 1, th_y, -1))
+        for lvl, z0 in Z.items():
             P = union([box(p.x0, p.y0, z0, p.x1, p.y1, z0 + 12) for p in h.partitions if p.level == lvl])
+            if lvl == "attic": P = attic(union([box(p.x0, p.y0, z0, p.x1, p.y1, z0 + 30) for p in h.partitions if p.level == lvl]))
             C = union([box(d.x - d.w / 2, d.y - .6, z0 - .1, d.x + d.w / 2, d.y + .6, z0 + d.h) if d.axis == "x" else box(d.x - .6, d.y - d.w / 2, z0 - .1, d.x + .6, d.y + d.w / 2, z0 + d.h) for d in h.doors if d.level == lvl])
             self.add(f"partitions_{lvl}", "drywall", P - C)
             T = []
@@ -160,45 +260,60 @@ class Scene:
                 for s_ in (-1, 1): T.append(ax(s_ * d.w / 2 - (.04 if s_ > 0 else c), s_ * d.w / 2 + (c if s_ > 0 else .04), -.31, .31, z0, z0 + d.h + c))
                 T.append(ax(-d.w / 2 - c, d.w / 2 + c, -.31, .31, z0 + d.h - .04, z0 + d.h + c))
             self.add(f"door_trim_{lvl}", "oak", union(T))
-        hole = box(st["x0"], st["y0"], -3, st["x1"], st["y1"], 1)
-        hole2 = box(st["x0"] - .01, 20, 11, st["x1"] + .2, st["y1"], 15)
-        e = .015                                                          # thresholds stand 3/16 in proud, so no two floors share a plane
-        oak = [box(0, 0, 13.83, W, 36, 14), box(b + 2, 0, 13.83, h.L, 36, 14), box(a, 26, 13.83, b, 36, 14) - hole2]
-        self.add("floor_second", "oak_floor", union(oak)); self.add("floor_main_flags", "flags", union([box(a, 0, -.17, b, 36, 0), box(94, 0, -.17, h.L, 36, 0), box(76, 25.2, -.17, 94, 36, 0)]) - hole)
-        self.add("floor_main_oak", "oak_floor", union([box(0, 0, -.17, W, 36, 0), box(76, 0, -.17, 94, 25.2, 0)])); self.add("thresholds", "flags", union([box(W - f - .02, 31.5, -.17, a + f + .02, 34.5, e), box(b - f - .02, 3, -.17, b + 2 + f + .02, 23, e), box(39.52, 36.01, -.2, 72.48, 39.48, e), box(1.52, 36.01, -.2, 7.48, 39.48, e), box(W - f - .02, 31.5, 13.83, a + f + .02, 34.5, 14 + e), box(b - f - .02, 31.5, 13.83, b + 2 + f + .02, 34.5, 14 + e), box(W - f - .02, 1.2, B - .17, a + f + .02, 4.8, B + e), box(b - f - .02, 31.5, B - .17, b + 2 + f + .02, 34.5, B + e)]))
-        self.add("floor_basement_unfinished", "flags", box(56, 0, B - .17, b, 36, B) + box(b + 2, 0, B - .17, h.L, 36, B) + box(0, 25, B - .17, W, 36, B)); self.add("floor_basement_lobby", "oak_floor", box(a, 0, B - .17, 56, 36, B)); self.add("floor_theater", "carpet", box(0, 0, B - .17, W, 25, B))
-        # ceilings
-        self.add("ceilings", "ceiling", union([box(0, 0, 12, W, 36, 12.1), box(b + 2, 0, 12, h.L, 36, 12.1), box(0, 0, 26, W, 36, 26.1), box(b + 2, 0, 26, h.L, 36, 26.1), box(a, 0, 24, b, 26, 24.1), box(a, 25.9, 24, b, 26, 26.1), box(a, 26, 26, b, 36, 26.1), box(st["x1"] + .2, 26, 12, b, 36, 12.1), box(a, 31, 12, b, 36, 12.1)])); self.add("ceiling_theater", "dark_panel", box(0, 0, -2, W, 25, -1.9)); self.add("ceiling_lobby", "ceiling", box(a, 0, -2, 56, 36, -1.9) - hole)
-        self.add("gallery_fascia", "oak", box(st["x1"] + .2, 25.8, 11.9, b - f, 26, 14.02) + box(st["x1"], 26, 11.9, st["x1"] + .2, 31, 14.02) + box(st["x0"], 30.97, 11.9, st["x1"] + .2, 31.15, 14.02))
-        self.add("gallery_deck_under", "drywall", box(st["x1"] + .2, 26, 12.1, b - f, 35.3, 13.8))
-        # steel beams visible in the unfinished basement
-        s = h.p["steel_sections"]["B2"]; d, bf = s["d"] / 304.8, s["b"] / 304.8; BM = []
-        for g in (62, 85, 94, 103): BM += [box(g - bf / 2, 0, -.27, g + bf / 2, 36, -.17), box(g - bf / 2, 0, -.17 - d, g + bf / 2, 36, -.07 - d), box(g - .03, 0, -.1 - d, g + .03, 36, -.2)]
-        self.add("steel_beams_basement", "stainless", union(BM)); J = []
-        for x0, x1 in ((56.25, 74), (76, 112)):
-            for k in range(1, 27): J.append(box(x0, k * 1.333 - .06, -.95, x1, k * 1.333 + .06, -.18))
-        self.add("joists_basement", "lumber", union(J))
+        # floors: one slab per room, by finish; holes where stairs pass through
+        holes = {lv_: [] for lv_ in Z}
+        for s in h.stairs:
+            up = s["levels"][-1]
+            if s["kind"] == "spiral": holes[up].append(Manifold.cylinder(4, s["r"] + .25, quality=48).translate((s["c"][0], s["c"][1], Z[up] - 2)))
+            elif s["kind"] == "straight": x0, y0, x1, y1 = s["rect"]; holes[up].append(box(x0 - .05, y0 - .05, Z[up] - 2, x1 + .05, y1 + .05, Z[up] + 2))
+        FL = {"flags": [], "oak_floor": [], "carpet": []}; TH = []
+        for r in h.rooms:
+            z = Z[r.level]; m = "carpet" if r.name == "Movie theater" else "flags" if r.name in self.FLAGS or r.finish != "finished" else "oak_floor"
+            for q in r.rects: g = self._grown(q, r.level); FL[m].append(box(g[0], g[1], z - .17, g[2], g[3], z) - union(holes[r.level]))
+        for d in h.doors:
+            z = Z[d.level]; TH.append(box(d.x - d.w / 2, d.y - .3, z - .17, d.x + d.w / 2, d.y + .3, z + e) if d.axis == "x" else box(d.x - .3, d.y - d.w / 2, z - .17, d.x + .3, d.y + d.w / 2, z + e))
+        for o in h.openings:
+            if o.wall in ("CW", "CE") and o.kind in ("xdoor", "arch"): x0 = W if o.wall == "CW" else b; TH.append(box(x0 - f - .02, o.c - o.w / 2, o.z0 - .17, x0 + 2 + f + .02, o.c + o.w / 2, o.z0 + e))
+            elif o.kind == "door": TH.append(box(o.c - o.w / 2 + .02, D - f - .02, o.z0 - .2, o.c + o.w / 2 - .02, D + h.tw - .02, o.z0 + e))
+        self.add("floor_flags", "flags", union(FL["flags"])); self.add("floor_oak", "oak_floor", union(FL["oak_floor"])); self.add("floor_theater", "carpet", union(FL["carpet"])); self.add("thresholds", "flags", union(TH))
+        # ceilings: flat in the rooms, one at 24 ft over the hall; the attic shows the sandstone planks and ribs
+        CE, DK = [], []
+        for r in h.rooms:
+            if r.level == "attic" or r.finish != "finished" or r.name == "Movie theater": continue
+            for q in r.rects:
+                g = self._grown(q, r.level)
+                if r.level == "second" and q[0] >= a and q[2] <= b: DK.append(box(g[0], g[1], 12.1, g[2], g[3], 13.83)); continue          # gallery and bridge decks
+                if r.ceiling >= 20: continue
+                z = Z[r.level] + r.ceiling; CE.append(box(g[0], g[1], z, g[2], g[3], z + .1))
+        CE.append(box(a, 0, lv["hall_ceiling"], b, D, lv["hall_ceiling"] + .1) - union(holes["attic"]))
+        self.add("ceilings", "ceiling", union(CE)); self.add("ceiling_theater", "dark_panel", box(0, 0, B + 12, W, th_y, B + 12.1))
+        deck = union(DK); self.add("gallery_deck_under", "drywall", deck)
+        grow = union([box(*(np.array(m.bounding_box()[:3]) - (.2, .2, .2)), *(np.array(m.bounding_box()[3:]) + (.2, .2, .2))) for m in DK])
+        self.add("gallery_fascia", "oak", (grow - union([box(*(np.array(m.bounding_box()[:3]) - (0, 0, 1)), *(np.array(m.bounding_box()[3:]) + (0, 0, 1))) for m in DK])) ^ box(a, -1, 11.9, b, D + 1, 14.02))
+        # bannisters round the H, and round the attic stair opening
+        hx0, hx1 = a + f, b - f; g = 6.0; tip = D / 2 + h.GALLERY_TIP; by0, by1 = D / 2 - 3, D / 2 + 3
+        cs = [s for s in h.stairs if s["kind"] == "curved"]; at = next(s for s in h.stairs if s["name"] == "Attic stair")
+        land = [(s["c"][0] - s["r1"], s["c"][0] - s["r0"]) if s["turn"] == "ccw" else (s["c"][0] + s["r0"], s["c"][0] + s["r1"]) for s in cs]
+        E2 = [((hx0 + g, f), (hx0 + g, by0)), ((hx0 + g, by1), (hx0 + g, tip)), ((hx1 - g, f), (hx1 - g, by0)), ((hx1 - g, by1), (hx1 - g, tip)),
+              ((hx0 + g, by0), (hx1 - g, by0)), ((hx0 + g, by1), (at["rect"][0], by1)), ((at["rect"][2], by1), (hx1 - g, by1)),
+              ((max(land[0][1], hx0), tip), (hx0 + g, tip)), ((hx1 - g, tip), (min(land[1][0], hx1), tip))]
+        x0, y0, x1, y1 = at["rect"]; EA = [((x0 - .05, y0 - .05), (x1 + .05, y0 - .05)), ((x0 - .05, y0 - .05), (x0 - .05, y1 - 3)), ((x1 + .05, y0 - .05), (x1 + .05, y1 - 3))]
+        BL, PO, RA = [], [], []
+        for E_, z in ((E2, lv["second"]), (EA, A)):
+            for p0, p1 in E_: q = self.guard(p0, p1, z); BL += q[0]; PO += q[1]; RA += q[2]
+        self.add("bannister_balusters", "black_steel", union(BL)); self.add("bannister_posts", "black_steel", union(PO)); self.add("bannister_rail", "oak", union(RA))
         # stairs
-        for nm, z0 in (("main", 0), ("basement", B)):
-            T = [box(st["x0"], y0 - .08, z0 + t - .12, st["x1"], y1, z0 + t) for y0, y1, t in st["steps"]]; self.add(f"stair_treads_{nm}", "oak", union(T))
-            Rz = [box(st["x0"], y0, z0 + t - st["rise"], st["x1"], y0 + .06, z0 + t - .1) for y0, y1, t in st["steps"]] + [box(st["x0"], st["y1"] - .02, z0 + 14 - st["rise"], st["x1"], st["y1"] + .04, z0 + 13.9)]
-            self.add(f"stair_risers_{nm}", "drywall", union(Rz)); S = st["steps"]
-            up = [(S[0][0] - .1, z0)] + [(y0 - .1, z0 + t + .05) for y0, y1, t in S] + [(st["y1"], z0 + 14)]
-            low = [(st["y1"], z0 + 12.6)] + [(y1, z0 + t - 1.15) for y0, y1, t in reversed(S)] + [(S[0][0] + 1.2, z0)]
-            self.add(f"stair_stringer_{nm}", "oak", prism_x(up + low, st["x1"] - .02, st["x1"] + .14))
-            rl = [(y0 + .4 if y1 - y0 < 1.2 else y0 + .2, z0 + t + 3.0) for y0, y1, t in S]; rl = [p for p in rl]
-            lm = S[11]; i = 12; rl.insert(i, (lm[1] - .3, z0 + lm[2] + 3.0)); rail = rl + [(y, z_ - .22) for y, z_ in reversed(rl)]
-            self.add(f"stair_rail_{nm}", "oak", prism_x(rail, st["x1"] - .06, st["x1"] + .16))
-            bl = []
-            for y0, y1, t in S:
-                n = max(2, round((y1 - y0) / .4))
-                for k in range(n):
-                    y = y0 + (k + .5) * (y1 - y0) / n; bl.append(box(st["x1"] + .02, y - .03, z0 + t - .1, st["x1"] + .08, y + .03, z0 + t + 2.85))
-            self.add(f"stair_balusters_{nm}", "black_steel", union(bl))
-        # bannister
-        x0, x1 = st["x1"] + .12, b - f; BL = [box(x, 26.08, 14.25, x + .055, 26.135, 17.4) for x in np.arange(x0 + .2, x1, .375)] + [box(x0 - .03, y, 14.25, x0 + .025, y + .055, 17.4) for y in np.arange(26.2, 31, .375)]
-        PO = [box(x - .08, 26.02, 14, x + .08, 26.19, 17.4) for x in np.linspace(x0, x1 - .1, 9)] + [box(x0 - .08, 30.9, 14, x0 + .08, 31.07, 17.4)]
-        self.add("bannister_balusters", "black_steel", union(BL + [box(x0, 26.06, 14.18, x1, 26.15, 14.25), box(x0 - .04, 26.1, 14.18, x0 + .04, 31, 14.25)])); self.add("bannister_posts", "black_steel", union(PO)); self.add("bannister_rail", "oak", box(x0 - .13, 25.97, 17.36, x1, 26.23, 17.5) + box(x0 - .13, 26, 17.36, x0 + .13, 31.1, 17.5))
+        for s in h.stairs:
+            nm = s["name"].lower().replace(" ", "_"); T, ST, RL, BL = self.stair(s)
+            self.add(f"{nm}_treads", "oak", T); self.add(f"{nm}_structure", "black_steel" if s["kind"] != "spiral" else "stainless", ST); self.add(f"{nm}_rail", "oak", RL); self.add(f"{nm}_balusters", "black_steel", BL)
+        # steel and joists left showing in the unfinished basement; posts at mid-depth carry the floor beams
+        sb = h.p["steel_sections"]["B2"]; d, bf = sb["d"] / 304.8, sb["b"] / 304.8; BM = []
+        for g_ in [x for x in h.frames if x > 56.25]:
+            BM += [box(g_ - bf / 2, 0, -.27, g_ + bf / 2, D, -.17), box(g_ - bf / 2, 0, -.17 - d, g_ + bf / 2, D, -.07 - d), box(g_ - .03, 0, -.1 - d, g_ + .03, D, -.2), box(g_ - .25, D / 2 - .25, B, g_ + .25, D / 2 + .25, -.17 - d)]
+        self.add("steel_beams_basement", "stainless", union(BM)); J = []
+        for x0, x1 in ((56.25, b), (b + 2, L)):
+            for k in range(1, int(D / 1.333) + 1): J.append(box(x0, k * 1.333 - .06, -.95, x1, k * 1.333 + .06, -.18))
+        self.add("joists_basement", "lumber", union(J))
 
     def windows(self):
         h = self.h; F, G, S_ = [], [], []; w = .2
@@ -223,15 +338,22 @@ class Scene:
             fr += [box(a - e, yg - .16, Z0 - .28, a + .14, yg + .18, Z1 + e), box(b - .14, yg - .16, Z0 - .28, b + e, yg + .18, Z1 + e), box(a, yg - .16, Z0 - .28, b, yg + .18, Z0 + .07), box(a, yg - .16, Z1 - .18, b, yg + .18, Z1 + e)]
             fr += [box(a + k * (b - a) / 3 - .1, yg - .2, Z0, a + k * (b - a) / 3 + .1, yg + .2, Z1) for k in (1, 2)] + [box(a, yg - .14, z - .08, b, yg + .16, z + .08) for z in (8, 15.25)]; gb.append(box(a, yg - .02, Z0, b, yg + .02, Z1))
         self.add("window_frames", "bronze", union(F + fr)); self.add("glass", "glass", union(G)); self.add("glass_big", "glass", union(gb))
-        for c in (44, 56, 68): S_.append(prism_x([(-.01, -.6), (-.01, .22), (-.4, .22), (-3.8, -.38), (-3.8, -.8)], c - 4.48, c + 4.48))
+        z0 = h.glass["z0"]
+        for a, b in h.glass_bays: S_.append(prism_x([(-.01, z0 - .6), (-.01, z0 + .22), (-.4, z0 + .22), (-3.8, z0 - .38), (-3.8, z0 - .8)], a + .02, b - .02))
         self.add("granite_sills", "granite_smooth", union(S_))
-        self.add("door_front_L", "oak_door", box(53.0, 35.65, .05, 55.97, 35.85, 8.0)); self.add("door_front_R", "oak_door", box(56.03, 35.65, .05, 59.0, 35.85, 8.0)); self.add("door_mud", "oak_door", box(3.0, 35.65, .05, 6.0, 35.85, 8.0))
+        D_ = h.D; fd = next(o for o in h.openings if o.id == "D01"); md = next(o for o in h.openings if o.id == "D02")
+        self.add("door_front_L", "oak_door", box(fd.c - 3.0, D_ - .35, .05, fd.c - .03, D_ - .15, 8.0)); self.add("door_front_R", "oak_door", box(fd.c + .03, D_ - .35, .05, fd.c + 3.0, D_ - .15, 8.0))
+        self.add("door_mud", "oak_door", box(md.c - 1.5, D_ - .35, .05, md.c + 1.5, D_ - .15, 8.0))
 
     def ground(self):
         h = self.h; g = h.lv["grade"]
         outer = box(-16, -27, g - .6, h.L + 16, h.D + 24, g - .02) - box(-h.tw - .02, -h.tw - .02, g - 2, h.L + h.tw + .02, h.D + h.tw + .02, g + 2)
         self.add("apron", "flags_out", outer); self.add("walk", "flags_out", box(49, h.D + 24, g - .6, 63, h.D + 120, g - .03))
-        self.add("porch", "flags_out", box(39.5, -17.5, g - .3, 72.5, -3.5, g + .9)); self.add("entry_steps", "granite_smooth", union([box(51.5, 39.4, g - .3, 60.5, 43, g + 1.35), box(51.5, 43, g - .3, 60.5, 44.2, g + .9), box(51.5, 44.2, g - .3, 60.5, 45.4, g + .45), box(1.5, 39.4, g - .3, 7.5, 42, g + 1.35), box(1.5, 42, g - .3, 7.5, 43.2, g + .7)]))
+        D = h.D; gx = h.glass; self.add("porch", "flags_out", box(gx["x0"], -17.5, g - .3, gx["x1"], -3.5, g + .9))
+        fd = next(o for o in h.openings if o.id == "D01"); md = next(o for o in h.openings if o.id == "D02"); y = D + 3.4
+        self.add("entry_steps", "granite_smooth", union([box(fd.c - fd.w / 2, y, g - .3, fd.c + fd.w / 2, y + 3.6, g + 1.35), box(fd.c - fd.w / 2, y + 3.6, g - .3, fd.c + fd.w / 2, y + 4.8, g + .9),
+                                                        box(fd.c - fd.w / 2, y + 4.8, g - .3, fd.c + fd.w / 2, y + 6, g + .45), box(md.c - md.w / 2, y, g - .3, md.c + md.w / 2, y + 2.6, g + 1.35),
+                                                        box(md.c - md.w / 2, y + 2.6, g - .3, md.c + md.w / 2, y + 3.8, g + .7)]))
 
     def detail(self):
         """True interlocking blocks (inches -> feet) for the exploded shot."""

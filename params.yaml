@@ -11,17 +11,17 @@ grid_x: [0, 9, 18, 27, 37, 50, 62, 75, 85, 94, 103, 112]
 levels: {grade: -1.5, rock: -3.5, basement: -14.0, main: 0.0, second: 14.0, attic: 28.0, floor_depth: 2.0,
   ceiling: 12.0, hall_ceiling: 24.0, attic_knee: 7.5}
 
-roof: {pitch_deg: 50.0, plank_z0: 35.5, plank_in: 14.0, cavity_in: 1.0, granite_in: 18.0, overhang: 2.0, verge: 2.0,
+roof: {pitch_deg: 49.3987, plank_z0: 35.5, plank_in: 14.0, cavity_in: 1.0, granite_in: 18.0, overhang: 2.0, verge: 2.0,
   course: 2.5}
 steel_tie_z: 35.25                  # 7 ft 3 in clear above the finished attic floor
 rib: {leaf_in: 13.0, slot_in: 10.0, spring_z: 20.0, apex_depth: 12.0, control: [12.0, 54.0]}   # control: bezier point (y, z). Shape from rockhouse.study
 
 footing: {wall_width: 5.0, pier_width: 5.0, thickness: 2.0}
 
-stone_unit:                         # granite block joint profile (inches)
-  roof: {t: 18.0, course: 30.0, width: 54.0, lip: 13.75, tongue: 3.875, gap: 0.375, lap: 10.0, side_lip: 12.0, rib: 1.0, side_lap: 8.0,
+stone_unit:                         # granite block joint profile (inches). Kit: 36 in blocks, 21 in wall courses (8 to a 14 ft storey); pitch atan(21/18)
+  roof: {t: 18.0, course: 30.0, width: 36.0, lip: 13.75, tongue: 3.875, gap: 0.375, lap: 10.0, side_lip: 12.0, rib: 1.0, side_lap: 8.0,
          groove_d: 1.25, groove_w: 2.5, nose: 2.0, fall_deg: 10.0, key_d: 4.0, key_w: 8.0, key_flare: 1.0, key_h: 10.0}
-  wall: {t: 12.0, course: 24.0, width: 54.0, lip: 8.25, tongue: 3.375, gap: 0.375, lap: 7.0, side_lip: 6.5, rib: 1.0, side_lap: 6.0,
+  wall: {t: 12.0, course: 21.0, width: 36.0, lip: 8.25, tongue: 3.375, gap: 0.375, lap: 7.0, side_lip: 6.5, rib: 1.0, side_lap: 6.0,
          groove_d: 1.25, groove_w: 2.5, nose: 0.0, fall_deg: 10.0, key_d: 4.0, key_w: 8.0, key_flare: 1.0, key_h: 10.0}
 
 materials:

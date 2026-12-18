@@ -103,8 +103,13 @@ def run(h=None):
     beam("Attic floor beam", "T1", hb * FT, d["floor"] + d["partitions"], l["floor"])
     beam("Attic floor beam, wings", "B1", wb * FT, d["floor"] + d["partitions"], l["floor"], sp=half)
     beam("Main floor beam (hall)", "B2", hb * FT, d["main_floor"], l["floor"], sp=half)
-    beam("Gallery girder", "G1", 5.5 * FT, d["floor"], l["floor"], sp=(h.hall_x[1] - h.hall_x[0] + 1) * FT)
-    beam("Bridge girder", "G1", 3.5 * FT, d["floor"], l["floor"], sp=(h.hall_x[1] - h.hall_x[0] - 12) * FT)
+    # H gallery: edge girders run from the south wall to the bridge and cantilever to the north tips; the two bridge girders
+    # span wall to wall across the hall and pick the gallery girders up 6.7 ft in from each cross wall.
+    by = h.D / 2 - 2.75; tip = h.D / 2 + h.GALLERY_TIP; gl = by + .9; ov = tip - by
+    beam("Gallery girder", "G1", 3.5 * FT, d["floor"], l["floor"], sp=gl * FT)
+    R = 3.5 * (gl / 2 + ov + ov ** 2 / (2 * gl)); sp = h.hall_x[1] - h.hall_x[0] + 1; a = 6.7 + .5
+    eq = 3.0 + 8 * R * a / sp ** 2                                       # two symmetric point loads as the UDL with the same mid-span moment
+    beam("Bridge girder", "G1", eq * FT, d["floor"], l["floor"], sp=sp * FT)
     # kitchen arch lintel: 60 degree triangle of wall
     b = 21 * FT; tri = 2 * FT * 23 * (b / 2 * math.tan(math.radians(60))); s = section(st["L1"]); M = 1.25 * tri * b ** 2 / 12
     add("Steel", "Kitchen arch lintel L1 pair", M, 2 * phi * s["Z"] * Fy, "kNm", "Triangular load inside 60 deg relieving arch")
@@ -186,7 +191,7 @@ def run(h=None):
     add("Durability", "Granite block thermal movement vs joint gap", gr["alpha"] * u["width"] * 25.4 * dT, u["gap"] * 25.4, "mm", f"54 in block, {dT} C range including sun heating")
     # ---- rain reach on the big window
     r = p["roof"]; drip_y = h.tw + p["pier"]["hall_depth"] + r["overhang"]; zd = h.z_plank(-drip_y)
-    add("Water", "Big window: rain at 45 degrees, highest wet point vs sill", h.wet_height(1, 6.5), h.glass["z0"], "ft", "Straight-line rain past the drip edge")
+    g = h.lv["grade"]; add("Water", "Big window: rain at 45 degrees, highest wet point vs sill (above grade)", h.wet_height(1, 6.5) - g, h.glass["z0"] - g, "ft", "Straight-line rain past the drip edge")
     return C
 
 

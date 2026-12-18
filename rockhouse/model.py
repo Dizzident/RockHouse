@@ -187,9 +187,41 @@ class House:
               Opening("D12", "xdoor", "CW", "basement", 3.0, 3.5, -14, -6.5, "Lobby to theater"), Opening("D21", "xdoor", "CW", "basement", 31.75, 3, -14, -6.5, "Wine cellar to lobby"),
               Opening("D14", "xdoor", "CE", "basement", D - 3, 3, -14, -6.5),
               Opening("A01", "arch", "CE", "main", 13.0, 20, 0, 11.5, "Open-concept arch, hall to kitchen")]
-        return o
+        return [self._snap(q) for q in o]
 
-    glass = {"x0": 39.5, "x1": 72.5, "z0": 0.5, "z1": 22.5, "y": -0.22}     # big window: three panels, each let into the stone piers either side, at the inner face of the sandstone
+    @property
+    def course(self): return self.p["stone_unit"]["wall"]["course"] / 12
+
+    @property
+    def wall_z0(self): return -self.course                 # bottom of the first granite course, just below grade; every floor is a joint
+
+    @property
+    def half_block(self): return self.p["stone_unit"]["wall"]["width"] / 24
+
+    def _snap(self, o):
+        """Kit rule: an opening in the outer wall starts and stops on block joints. Sills and heads go to the nearest course
+        joint (courses start 1.75 ft below the main floor, so every floor is a joint); jambs go to the nearest half block,
+        counted out from the middle of each wing or the hall (gables: from mid-depth), so the house stays symmetric."""
+        if o.wall not in ("S", "N", "W", "E"): return o
+        c, hb = self.course, self.half_block; zs = lambda z: round(z / c) * c
+        if o.wall in "SN":
+            m = next(m for a, b, m in self.bays_x if a <= o.c <= b)
+        else: m = self.D / 2
+        q = lambda x: m + math.copysign(math.floor(abs(x - m) / hb + .5), x - m) * hb
+        a, b = q(o.c - o.w / 2), q(o.c + o.w / 2)
+        return Opening(o.id, o.kind, o.wall, o.level, (a + b) / 2, b - a, zs(o.z0), zs(o.z1), o.note)
+
+    @property
+    def bays_x(self):
+        """(x0, x1, anchor) of the three wall runs on the long faces; joints are laid out from each anchor."""
+        L = self.L; a, b = self.hall_x
+        return [(-5, a - 1, 0.0), (a - 1, b + 1, L / 2), (b + 1, L + 5, L)]
+
+    @property
+    def glass(self):
+        """Big window: three panels, each let into the stone piers either side, at the inner face of the sandstone."""
+        B = [o for o in self.openings if o.kind == "bigwindow"]
+        return {"x0": min(o.c - o.w / 2 for o in B), "x1": max(o.c + o.w / 2 for o in B), "z0": B[0].z0, "z1": B[0].z1, "y": -0.22}
 
     @property
     def glass_bays(self): return [(o.c - o.w / 2, o.c + o.w / 2) for o in self.openings if o.kind == "bigwindow"]
