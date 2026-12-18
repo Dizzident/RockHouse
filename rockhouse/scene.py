@@ -49,17 +49,17 @@ class Scene:
         pts = [(o.c - w, -.01), (o.c + w, -.01)] + [(o.c + R * math.sin(a0 - 2 * a0 * i / 24), z1 - R + R * math.cos(a0 - 2 * a0 * i / 24)) for i in range(25)]
         return prism_x(pts, x0, x1)
 
-    def _openings(self):
-        h = self.h; C = []
-        for o in h.openings:
-            if o.wall == "S": C.append(box(o.c - o.w / 2, -h.tw - 1, o.z0, o.c + o.w / 2, 1.5, o.z1))
-            elif o.wall == "N": C.append(box(o.c - o.w / 2, h.D - 1.5, o.z0, o.c + o.w / 2, h.D + h.tw + 1, o.z1))
-            elif o.wall == "W": C.append(box(-h.tw - 1, o.c - o.w / 2, o.z0, 1.5, o.c + o.w / 2, o.z1))
-            elif o.wall == "E": C.append(box(h.L - 1.5, o.c - o.w / 2, o.z0, h.L + h.tw + 1, o.c + o.w / 2, o.z1))
-            else:
-                x0 = h.p["plan"]["wing"] if o.wall == "CW" else h.hall_x[1]; x1 = x0 + 2
-                C.append(self.arch_cut(o, x0 - 1.2, x1 + 1.2) if o.kind == "arch" else box(x0 - 1.2, o.c - o.w / 2, o.z0, x1 + 1.2, o.c + o.w / 2, o.z1))
-        return union(C)
+    def cut(self, o, g=0.0):
+        """The air an opening cuts through its wall, grown g along the wall and up (and down, for a window sill)."""
+        h = self.h; w = o.w / 2 + g; z0 = o.z0 - (g if o.kind in ("window", "bigwindow") else 0); z1 = o.z1 + g
+        if o.wall == "S": return box(o.c - w, -h.tw - 1, z0, o.c + w, 1.5, z1)
+        if o.wall == "N": return box(o.c - w, h.D - 1.5, z0, o.c + w, h.D + h.tw + 1, z1)
+        if o.wall == "W": return box(-h.tw - 1, o.c - w, z0, 1.5, o.c + w, z1)
+        if o.wall == "E": return box(h.L - 1.5, o.c - w, z0, h.L + h.tw + 1, o.c + w, z1)
+        x0 = h.p["plan"]["wing"] if o.wall == "CW" else h.hall_x[1]; x1 = x0 + 2
+        return self.arch_cut(o, x0 - 1.2, x1 + 1.2, g) if o.kind == "arch" else box(x0 - 1.2, o.c - w, z0, x1 + 1.2, o.c + w, z1)
+
+    def _openings(self): return union([self.cut(o) for o in self.h.openings])
 
     # ---------------------------------------------------------------- stone
     def stone(self):
@@ -212,7 +212,7 @@ class Scene:
     def rib_casings(self, RB, win, Z):
         """Where a stone rib springs into a finished room below the attic, a hollow drywall casing boxes its haunch in: from just inside
         the window frames up to the ceiling, its soffit sloped c + t under the stone, hollow c clear of it. Ribs that spring from bare
-        stone piers (the hall's glass wall) stay bare. Returns (casings, their outer solids)."""
+        stone piers (the hall's glass wall) and the hall's north ribs, in the exposed sandstone, stay bare. Returns (casings, their outer solids)."""
         h = self.h; D = h.D; c, t, yi = .08, .05, .41; K, O = [], []
         def hull(m, d, xs=None):
             V = np.asarray(m.to_mesh().vert_properties)[:, :3]; g = (-d, d); P = (V[:, None] + np.array([(i, j, k) for i in ((0,) if xs else g) for j in g for k in g])[None]).reshape(-1, 3)
@@ -222,12 +222,60 @@ class Scene:
                 yy = (lambda a_, b_: (a_, b_)) if sd == 0 else (lambda a_, b_: (D - b_, D - a_)); py = .3 if sd == 0 else D - .3
                 zc = max([Z[r.level] + r.ceiling for r in h.rooms if r.level in ("main", "second") and r.finish == "finished" and Z[r.level] < 20 < Z[r.level] + r.ceiling
                           for q in r.rects if q[0] < g_ + 1.5 and q[2] > g_ - 1.5 and (q[1] <= h.fin + .01 if sd == 0 else q[3] >= D - h.fin - .01)], default=None)
-                if zc is None or not (win ^ box(g_ - .05, py - .05, 21, g_ + .05, py + .05, 21.1)).is_empty(): continue
+                if zc is None or not (win ^ box(g_ - .05, py - .05, 21, g_ + .05, py + .05, 21.1)).is_empty() or h.hall_x[0] < g_ < h.hall_x[1]: continue     # hall ribs stay bare (owner, 2026-12-18)
                 y0, y1 = yy(0, D / 2); Rp = RB ^ box(g_ - 2, y0, Z["second"], g_ + 2, y1, zc + .5)
                 if Rp.is_empty(): continue
                 bb = Rp.bounding_box(); xs = (bb[0] - c - t, bb[3] + c + t); y0, y1 = yy(yi, D / 2); out = hull(Rp, c + t, xs) ^ box(xs[0], y0, 0, xs[1], y1, zc)
                 K.append(out - hull(Rp, c)); O.append(out)
         return union(K), union(O)
+
+    # ---------------------------------------------------------------- exposed sandstone (owner, 2026-12-18)
+    JOINT, SKIN, BED = .03, .04, .03                  # ft: joint between dressed faces (3/8 in), raked this deep (1/2 in) to a lime mortar bed this thick
+
+    def bare_air(self, g=0.0):
+        """Room air the sandstone is left bare to, grown g: {room: [solids]}. The great hall and entry (all four walls, floor to the 24 ft ceiling, the
+        galleries' back walls and the open frame chases between the twin ribs included), the attic rec room the spiral stairs rise into (all four
+        walls, to the roof) and the theater lobby's cross wall beside the west stair; with every opening through those faces, so its reveals are stone too. Outer basement walls keep their insulated lining."""
+        h = self.h; a, b = h.hall_x; D, f, lv = h.D, h.fin, h.lv; B = lv["basement"]
+        R = {"Great hall": [box(a - g, -g, lv["main"] - g, b + g, D + g, lv["hall_ceiling"] + g)] + [box(x - .5 - g, y0, lv["main"] - g, x + .5 + g, y1, lv["hall_ceiling"] + g) for x in h.hall_lines
+              for y0, y1 in ((-h.ts - .01, 0), (D, D + h.ts + .01))], "Rec room": [box(a - g, -g, lv["attic"] - g, b + g, D + g, lv["attic"] + 40)],
+             "Theater lobby": [box(a - g, f - g, B - g, a + f, D - f + g, B + h.p["levels"]["ceiling"] + g)]}
+        for o, r in [(o, r) for o in h.openings for r, M in R.items() if not (self.cut(o, .05) ^ M[0]).is_empty()]: R[r].append(self.cut(o, g))
+        return R
+
+    def bare(self, o):
+        """True for an outer-wall opening through the bare hall walls: its frame is set in the stone reveal, not in the finish zone."""
+        return o.wall in ("S", "N") and o.level in ("main", "second") and self.h.hall_x[0] < o.c < self.h.hall_x[1]
+
+    def bare_faces(self):
+        """Exposed sandstone as dressed ashlar: (faces, mortar, the stone behind). Every sandstone stone (wall or rib) within SKIN of bare air keeps
+        that layer as its own solid, shrunk JOINT / 2 all round, so the joints are real and fall where the stones of rockhouse.pieces meet; behind the
+        faces a BED-thick mortar layer shows in the joints; the walls and ribs lose both layers. Each face is one mesh island (per-stone texture offset)."""
+        A1, A2 = (union([m for v in self.bare_air(g).values() for m in v]) for g in (self.SKIN, self.SKIN + self.BED)); bA = A2.bounding_box(); FC = []
+        for p in self._shell.P:
+            if p.part not in ("sandstone_walls", "sandstone_ribs"): continue
+            b = p.m.bounding_box()
+            if not all(b[i] < bA[i + 3] and bA[i] < b[i + 3] for i in range(3)): continue
+            c = np.array([(b[i] + b[i + 3]) / 2 for i in range(3)]); sz = np.array([b[i + 3] - b[i] for i in range(3)]); k = (sz - self.JOINT) / sz
+            m = (p.m.translate(tuple(-c)).scale(tuple(k)).translate(tuple(c)) ^ A1)
+            if not m.is_empty() and m.volume() > 1e-5: FC.append(m)
+        SW, RB = (self.parts[n][1] for n in ("sandstone_walls", "sandstone_ribs")); X = A2 - A1
+        return union(FC), union([SW ^ X, RB ^ X]), (SW - A2, RB - A2)
+
+    def expose(self):
+        """Replace the bare sandstone faces by dressed stones (call after everything that is cut round the stone)."""
+        FC, MO, (SW, RB) = self.bare_faces(); self.add("sandstone_ashlar", "ashlar", FC); self.add("sandstone_joints", "mortar", MO)
+        self.parts["sandstone_walls"] = ("sandstone", SW); self.parts["sandstone_ribs"] = ("sandstone", RB)
+
+    def bare_areas(self):
+        """Exposed sandstone face area (sq ft) by room and face, from the face layer: {room: {face: area}}; outer walls are S, N, gables none."""
+        h = self.h; a, b = h.hall_x; out = {}; FC = self.parts["sandstone_ashlar"][1] if "sandstone_ashlar" in self.parts else self.bare_faces()[0]; t = self.SKIN - self.JOINT / 2
+        for r, M in self.bare_air().items():
+            z0, z1 = M[0].bounding_box()[2], min(M[0].bounding_box()[5], 70)
+            for nm, q in (("N", box(a - 1, h.D - .01, z0, b + 1, h.D + .2, z1)), ("S", box(a - 1, -.2, z0, b + 1, .01, z1)), ("CW", box(a - .2, -.01, z0, a + .01, h.D + .01, z1)), ("CE", box(b - .01, -.01, z0, b + .2, h.D + .01, z1))):
+                v = (FC ^ q).volume() / t
+                if v > 1: out.setdefault(r, {})[nm] = round(v)
+        return out
 
     def interior(self):
         h = self.h; f = h.fin; W = h.p["plan"]["wing"]; a, b = h.hall_x; lv = h.lv; B, A = lv["basement"], lv["attic"]; L, D = h.L, h.D; e = .015
@@ -238,8 +286,8 @@ class Scene:
         def liner(x0, x1, z0, z1): return box(x0, 0, z0, x1, D, z1) - box(x0 + f, f, z0 - 1, x1 - f, D - f, z1 + 1)
         th_y = next(r for r in h.rooms if r.name == "Movie theater").rects[0][3] + .1
         wings = ((0, W), (b + 2, L)); attic = lambda m: m ^ self.under
-        Dw = [liner(x0, x1, z, z + 12) for x0, x1 in wings for z in (0, 14)] + [attic(liner(x0, x1, A, A + 9)) for x0, x1 in wings] + [liner(a, b, 0, lv["hall_ceiling"]), attic(liner(a, b, A, A + 9))]
-        Dw += [liner(0, W, B, B + 12), liner(a, b, B, B + 12) - box(56.25, -1, B - 1, b + 1, D + 1, 0)]
+        Dw = [liner(x0, x1, z, z + 12) for x0, x1 in wings for z in (0, 14)] + [attic(liner(x0, x1, A, A + 9)) for x0, x1 in wings]          # hall, entry and rec room: bare sandstone (bare_air)
+        Dw += [liner(0, W, B, B + 12), liner(a, b, B, B + 12) - box(56.25, -1, B - 1, b + 1, D + 1, 0) - box(a - 1, f, B - 1, a + f, D - f, B + 13)]
         th = liner(0, W, B, B + 12) ^ box(-1, -1, B - 1, W + 1, th_y, 0); self.add("theater_walls", "theater_wall", th - win)
         self.add("drywall_shell", "drywall", union(Dw) - win - box(-1, -1, B - 1, W + 1, th_y, -1) - cut - PL)
         for lvl, z0 in Z.items():
@@ -320,7 +368,7 @@ class Scene:
         h = self.h; F, G = [], []; w = .2
         for o in h.openings:
             if o.wall not in "SN" or o.kind == "bigwindow": continue
-            y0, y1 = (.05, .4) if o.wall == "S" else (h.D - .4, h.D - .05); a, b, z0, z1 = o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1
+            y0, y1 = (.05, .4) if o.wall == "S" else (h.D + .05, h.D + .4) if self.bare(o) else (h.D - .4, h.D - .05); a, b, z0, z1 = o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1   # set in the stone reveal where the wall is bare
             fr = box(a, y0, z0, b, y1, z1) - box(a + w, y0 - 1, z0 + (w if o.kind == "window" else 0), b - w, y1 + 1, z1 - w)
             if o.kind == "window":
                 for k in range(1, 3 if o.w > 8 else 2): x = a + k * o.w / (3 if o.w > 8 else 2); fr += box(x - .1, y0, z0, x + .1, y1, z1)
@@ -344,7 +392,8 @@ class Scene:
         self.add("window_frames", "bronze", union(F + fr)); self.add("glass", "glass", union(G)); self.add("glass_big", "glass", union(gb))
         self.add("granite_sills", "granite_smooth", self.pieces("granite_sills"))            # one-piece sills and thresholds through the wall
         D_ = h.D; fd = next(o for o in h.openings if o.id == "D01"); md = next(o for o in h.openings if o.id == "D02")
-        self.add("door_front_L", "oak_door", box(fd.c - 3.0, D_ - .35, .05, fd.c - .03, D_ - .15, 8.0)); self.add("door_front_R", "oak_door", box(fd.c + .03, D_ - .35, .05, fd.c + 3.0, D_ - .15, 8.0))
+        y = D_ + .45 if self.bare(fd) else D_                                                  # front door leaves stand in their frame
+        self.add("door_front_L", "oak_door", box(fd.c - 3.0, y - .35, .05, fd.c - .03, y - .15, 8.0)); self.add("door_front_R", "oak_door", box(fd.c + .03, y - .35, .05, fd.c + 3.0, y - .15, 8.0))
         self.add("door_mud", "oak_door", box(md.c - 1.5, D_ - .35, .05, md.c + 1.5, D_ - .15, 8.0))
 
     def ground(self):
@@ -367,11 +416,12 @@ class Scene:
         shutil.rmtree(OUT, ignore_errors=True); OUT.mkdir(parents=True)
         for n, (mat, m) in self.parts.items():
             q = m.to_mesh(); np.savez_compressed(OUT / f"{n}.npz", v=np.asarray(q.vert_properties)[:, :3].astype("f4"), f=np.asarray(q.tri_verts).astype("i4"), mat=mat)
-        self.h.export(ROOT / "out" / "model.json")
+        d = self.h.export(ROOT / "out" / "model.json"); d["bare"] = [dict(room=r, air=[[round(float(v), 3) for v in m.bounding_box()] for m in M]) for r, M in self.bare_air().items()]
+        (ROOT / "out" / "model.json").write_text(__import__("json").dumps(d, indent=1))
 
 
 def build():
-    h = House(); s = Scene(h); s.stone(); s.interior(); s.windows(); s.ground(); s.detail(); s.save(); return s
+    h = House(); s = Scene(h); s.stone(); s.interior(); s.windows(); s.expose(); s.ground(); s.detail(); s.save(); return s
 
 
 if __name__ == "__main__":

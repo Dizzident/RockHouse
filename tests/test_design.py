@@ -160,7 +160,7 @@ def test_windows_sit_at_inner_sandstone_face(scene, h):
     bb = scene.parts["glass_big"][1].bounding_box(); assert -.4 < bb[1] and bb[4] <= 0
     assert len(scene.parts["glass_big"][1].decompose()) == 3 and all(abs(m.bounding_box()[0] - a) < .01 and abs(m.bounding_box()[3] - b) < .01 for m, (a, b) in zip(sorted(scene.parts["glass_big"][1].decompose(), key=lambda m: m.bounding_box()[0]), h.glass_bays))
     for m in scene.parts["glass"][1].decompose():
-        x0, y0, _, x1, y1, _ = m.bounding_box(); assert (0 <= y0 and y1 < .5) or (h.D - .5 < y0 and y1 <= h.D) or (0 <= x0 and x1 < .5) or (h.L - .5 < x0 and x1 <= h.L)
+        x0, y0, _, x1, y1, _ = m.bounding_box(); assert (0 <= y0 and y1 < .5) or (h.D - .5 < y0 and y1 <= h.D + (.5 if h.hall_x[0] < x0 < h.hall_x[1] else 0)) or (0 <= x0 and x1 < .5) or (h.L - .5 < x0 and x1 <= h.L)
 
 
 def test_big_window_dry_at_45_degrees(h): assert h.wet_height(1, 6.5) < h.glass["z0"]
@@ -192,7 +192,21 @@ def test_ribs_cased_not_clipping(scene, h):
     """No finish passes through the stone ribs, planks or walls; every rib haunch in a lined room below the attic is cased, clear of the glass."""
     P = scene.parts; fin = [n for n, (m, _) in P.items() if m in ("drywall", "ceiling", "oak", "oak_floor", "flags") and not n.startswith("bannister")]
     bad = [(a, b, round((P[a][1] ^ P[b][1]).volume(), 3)) for a in ("sandstone_ribs", "sandstone_planks", "sandstone_walls") for b in fin if (P[a][1] ^ P[b][1]).volume() > .01]; assert not bad, bad
-    cs = P["rib_casings"][1]; assert len(cs.decompose()) == 12 + 2 and all((cs ^ P[n][1]).is_empty() for n in ("glass", "glass_big", "window_frames"))
+    cs = P["rib_casings"][1]; assert len(cs.decompose()) == 12 and all((cs ^ P[n][1]).is_empty() for n in ("glass", "glass_big", "window_frames"))
+
+
+def test_hall_stone_bare_bedrooms_lined(h):
+    """Owner, 2026-12-18: the great hall and entry, the rec room and the lobby's cross wall are bare dressed sandstone, floor to ceiling, with a
+    stone face per block and recessed joints; the bedrooms keep their drywall."""
+    s = Scene(h); s.stone(); s.interior(); s.windows(); s.expose(); P = s.parts; a, b = h.hall_x; D, f = h.D, h.fin
+    dw = [m for n, (mat, m) in P.items() if mat in ("drywall", "oak") and not n.startswith("gallery_")]                # the gallery deck and fascia butt the stone
+    faces = {"N": box(a, D - f, 0, b, D, 24), "S": box(a, 0, 0, b, f, 24), "CW": box(a, 0, 0, a + f, D, 24), "CE": box(b - f, 0, 0, b, D, 24),
+             "rec CW": box(a, 0, 28, a + f, D, 36), "lobby CW": box(a, f, -14, a + f, D - f, -2)}
+    for k, F in faces.items(): assert all((m ^ F).volume() < 1e-3 for m in dw), k
+    A = s.bare_areas(); assert all(A["Great hall"][k] > 150 for k in ("N", "S", "CW", "CE")) and A["Rec room"]["CW"] > 500 and A["Theater lobby"]["CW"] > 300
+    assert len(P["sandstone_ashlar"][1].decompose()) > 1000 and P["sandstone_joints"][0] == "mortar" and P["sandstone_ashlar"][0] == "ashlar"
+    lined = {"Primary bedroom W": box(0, 1, 14.5, f, 24, 23), "Bedroom 2 N": box(1, D - f, 14.5, 20, D, 23), "Den W": box(0, 1, .5, f, 24, 11)}
+    for k, F in lined.items(): assert (P["drywall_shell"][1] ^ F).volume() > .5, k
 
 
 # ---- structure

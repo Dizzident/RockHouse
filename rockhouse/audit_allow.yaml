@@ -13,6 +13,16 @@
   reason: "Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it"
 - key: "a:main:Great hall:stone in room@63,1"
   reason: "Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it"
+# a: the entry's north wall ribs (frames 50 and 62, two leaves each) now spring bare from the exposed sandstone of the north wall, like the
+# south ribs: their drywall casings are gone (Scene.rib_casings skips the hall frames). The ceiling stops clean round them.
+- key: "a:main:Entry:stone in room@49,49"
+  reason: "owner: exposed sandstone in hall (2026-12-18)"
+- key: "a:main:Entry:stone in room@51,49"
+  reason: "owner: exposed sandstone in hall (2026-12-18)"
+- key: "a:main:Entry:stone in room@61,49"
+  reason: "owner: exposed sandstone in hall (2026-12-18)"
+- key: "a:main:Entry:stone in room@63,49"
+  reason: "owner: exposed sandstone in hall (2026-12-18)"
 
 # e: plan logic the owner asked for or accepted
 - key: "e:basement:Movie theater:pass-through Wine cellar@*"

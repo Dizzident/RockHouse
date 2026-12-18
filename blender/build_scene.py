@@ -80,6 +80,19 @@ def mats():
     g = N("sandstone"); v = g.coord(); s = g.n("ShaderNodeSeparateXYZ"); g.l(v, s.inputs[0]); ad = g.n("ShaderNodeMath", operation="ADD"); g.l(s.outputs[0], ad.inputs[0]); g.l(s.outputs[1], ad.inputs[1]); cb = g.n("ShaderNodeCombineXYZ"); g.l(ad.outputs[0], cb.inputs[0]); g.l(s.outputs[2], cb.inputs[1])
     br = g.n("ShaderNodeTexBrick", i_Scale=1.0); br.inputs["Brick Width"].default_value = 1.1; br.inputs["Row Height"].default_value = .6; br.inputs["Mortar Size"].default_value = .004; br.inputs["Color1"].default_value = (.63, .46, .28, 1); br.inputs["Color2"].default_value = (.74, .58, .38, 1); br.inputs["Mortar"].default_value = (.33, .24, .15, 1); g.l(cb.outputs[0], br.inputs["Vector"])
     nz = g.n("ShaderNodeTexNoise", i_Scale=3.0, i_Detail=8.0); g.l(g.coord((1, 1, 9)), nz.inputs["Vector"]); c = g.mix(br.outputs["Color"], g.ramp(nz.outputs["Fac"], [(.3, (.72, .62, .52)), (.7, (1.0, .95, .88))]), .8, "MULTIPLY"); g.bump(nz.outputs["Fac"], .25, .01); g.set(c, .85)
+    g = N("ashlar"); ph = OUT / "textures_photo" / "P_ashlar.jpg"                  # exposed walls: dressed faces, one stone per mesh island (rockhouse.scene bare_faces)
+    geo = g.n("ShaderNodeNewGeometry"); tc = g.n("ShaderNodeTexCoord"); mp = g.n("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1 / 3.0,) * 3; g.l(tc.outputs["Object"], mp.inputs["Vector"])
+    vm = g.n("ShaderNodeVectorMath", operation="MULTIPLY"); vm.inputs[1].default_value = (7.31, 3.17, 5.73); g.l(geo.outputs["Random Per Island"], vm.inputs[0]); g.l(vm.outputs[0], mp.inputs["Location"])   # each stone its own piece of the tile
+    tint = g.ramp(geo.outputs["Random Per Island"], [(0, (.76, .74, .72)), (.25, (.87, .85, .82)), (.5, (.95, .94, .92)), (.75, (1.0, .97, .93)), (1, (.84, .84, .85))])
+    if ph.exists():
+        def img(f, nc=False):
+            t = g.n("ShaderNodeTexImage"); t.image = bpy.data.images.load(str(f), check_existing=True); t.projection = "BOX"; t.projection_blend = .2; g.l(mp.outputs["Vector"], t.inputs["Vector"])
+            if nc: t.image.colorspace_settings.name = "Non-Color"
+            return t.outputs["Color"]
+        c = img(ph); rg = g.n("ShaderNodeMath", operation="MULTIPLY", i_1=1.05); g.l(img(ph.with_name("P_ashlar_r.jpg"), True), rg.inputs[0]); g.l(rg.outputs[0], g.b.inputs["Roughness"])
+        g.bump(c, .25, .004); g.l(g.mix(c, tint, 1.0, "MULTIPLY"), g.b.inputs["Base Color"])
+    else: nz = g.n("ShaderNodeTexNoise", i_Scale=3.0, i_Detail=8.0); g.l(mp.outputs["Vector"], nz.inputs["Vector"]); g.bump(nz.outputs["Fac"], .2, .01); g.set(g.mix(g.ramp(nz.outputs["Fac"], [(.3, (.62, .50, .36)), (.7, (.74, .62, .47))]), tint, 1.0, "MULTIPLY"), .85)
+    g = N("mortar"); nz = g.n("ShaderNodeTexNoise", i_Scale=40.0, i_Detail=4.0); g.bump(nz.outputs["Fac"], .3, .005); g.set(g.ramp(nz.outputs["Fac"], [(.3, (.26, .23, .19)), (.7, (.32, .28, .23))]), .95)     # lime mortar, raked back
     def wood(name, a, b, rough, plank=None, axis=(1, 14, 14)):
         g = N(name); nz = g.n("ShaderNodeTexNoise", i_Scale=2.2, i_Detail=6.0, i_Distortion=.6); g.l(g.coord(axis), nz.inputs["Vector"]); c = g.ramp(nz.outputs["Fac"], [(.3, a), (.7, b)])
         if plank:
@@ -231,9 +244,20 @@ def spot(level, q, side, length, depth, start=0, taken=(), below=3.2, step=.5, m
     return None
 
 
+BARE = [r["air"][0] for r in M.get("bare", [])]                                    # rooms whose sandstone is bare (rockhouse.scene bare_air): their stone faces
+
+
+def face(q, side, z):
+    """The face of room rect q's `side` wall at height z: the rect edge, or the stone FIN behind it where the sandstone is bare."""
+    v = {"N": q[3], "S": q[1], "W": q[0], "E": q[2]}[side]; k, s_ = {"W": (0, -1), "S": (1, -1), "E": (3, 1), "N": (4, 1)}[side]; ax = 0 if side in "WE" else 1
+    for b in BARE:
+        if b[2] - .1 <= z <= b[5] and abs(b[k] - (v + s_ * FIN)) < .05 and b[1 - ax] < q[3 - ax] and b[4 - ax] > q[1 - ax]: return b[k]
+    return v
+
+
 def wall_at(q, side, a, z):
-    """fixtures.Wall on room rect q's `side` wall at position a along it, facing into the room."""
-    x, y = {"N": (a, q[3]), "S": (a, q[1]), "W": (q[0], a), "E": (q[2], a)}[side]; return fx.Wall(x, y, z, OPP[side])
+    """fixtures.Wall on room rect q's `side` wall at position a along it, facing into the room (on the stone where it is bare)."""
+    f = face(q, side, z); x, y = {"N": (a, f), "S": (a, f), "W": (f, a), "E": (f, a)}[side]; return fx.Wall(x, y, z, OPP[side])
 
 
 def wb(w, u0, v0, z0, u1, v1, z1):
@@ -341,12 +365,17 @@ def pendant(x, y, top, low, shade="brass", r=.55):
 def rug(i, mat=None): bx("rug", mat or i["mat"] if (mat or i["mat"]) in MAT else "rug", *B(i)[:2], i["z0"], *B(i)[2:], i["z0"] + .04, 0)
 
 
-def frame(ax, c, at, z, w, h, cols):
-    """Picture on a wall: ax 'x' for a wall along x, 'y' along y; at = (wall face, +1/-1 into the room)."""
+def frame(ax, c, at, z, w, h, cols, pins=False):
+    """Picture on a wall: ax 'x' for a wall along x, 'y' along y; at = (wall face, +1/-1 into the room). pins: on bare stone it hangs by two bronze
+    wires from pins set in the bed joint above it (the courses are 21 in from every floor), not screwed into the face."""
+    s = 1 if at[1] > 0 else -1; P = (lambda u, v, zz: (u, at[0] + s * v, zz)) if ax == "x" else (lambda u, v, zz: (at[0] + s * v, u, zz))
     for i, (g, m) in enumerate(((0, "black"), (.12, "linen"), (.45, cols))):
-        d = .05 + .02 * i; a, b = c - w / 2 + g, c + w / 2 - g; s = 1 if at[1] > 0 else -1; lo, hi = sorted((at[0], at[0] + s * d))
+        d = .05 + .02 * i; a, b = c - w / 2 + g, c + w / 2 - g; lo, hi = sorted((at[0], at[0] + s * d))
         if ax == "x": bx("art", m, a, lo, z + g, b, hi, z + h - g, 0)
         else: bx("art", m, lo, a, z + g, hi, b, z + h - g, 0)
+    if pins:
+        zj = math.ceil((z + h + .25) / 1.75) * 1.75
+        for u in (c - w * .3, c + w * .3): tube([P(u, -.05, zj), P(u, .1, zj), P(u, .1, zj + .04)], .025, "bronze"); tube([P(u, .08, zj - .02), P(c + (u - c) * .8, .04, z + h - .15)], .006, "bronze")
 
 
 def shelf_unit(level, q, side, a0, a1, z, depth, top, fill="books", taken=()):
@@ -468,6 +497,11 @@ def great_hall():
         for r, z in ((3.2, top - 7), (2.2, top - 5.4)):
             P_ = [(cx + r * math.cos(2 * math.pi * i / 48), cy + r * math.sin(2 * math.pi * i / 48), z) for i in range(49)]; tube(P_, .09, "black_steel"); tube([(p[0], p[1], p[2] - .11) for p in P_], .05, "lamp")
             for i in range(0, 48, 16): tube([P_[i], (cx, cy, top)], .012, "black")
+    if BARE:                                                             # services off the bare stone: scene keypads on bronze plates over the frame chases each side
+        for g_ in [x for x in M["frames"] if q[0] < x < q[2]]:           # of the front door (wires run up the chase), brass floor boxes in the flags for the lamps
+            bx("keypad_plate", "bronze", g_ - .55, D - .05, 3.7, g_ + .55, D + .005, 4.5, .01); bx("keypad", "black", g_ - .12, D - .07, 3.85, g_ + .12, D - .05, 4.35, .005)
+        for i in [i for i in M["items"] if i["level"] == "main" and i["name"].startswith("sofa") and i["x1"] - i["x0"] > 7]:
+            for x in (i["x0"] - 1.75, i["x1"] + 1.75): bx("floor_box", "brass", x - .22, i["y1"] - .6, -.01, x + .22, i["y1"] - .16, .012, .01)
     en = room("Entry", "main")
     if en:                                                               # entry rug between the stair feet
         e = en["rects"][0]; fd = next((o for o in M["openings"] if o["id"] == "D01"), None); x = fd["c"] if fd else (e[0] + e[2]) / 2; y = (e[1] + e[3]) / 2 + 1; bx("rug", "rug_grey", x - 4, y - 4, 0, x + 4, y + 4, .04, 0)
@@ -520,7 +554,7 @@ def art_on(level, q, side, w, h, cols, z=None, start=1):
     """A picture centred on the first free stretch of a wall."""
     s = spot(level, q, side, w + 1, .3, start, below=99)
     if not s: return
-    a0, a1, _ = s; at = {"N": (q[3], -1), "S": (q[1], 1), "W": (q[0], 1), "E": (q[2], -1)}[side]; frame("x" if side in "NS" else "y", (a0 + a1) / 2, at, LV[level] + 4.4 if z is None else z, w, h, cols)
+    a0, a1, _ = s; zz = LV[level] + 4.4 if z is None else z; f = face(q, side, zz); at = (f, {"N": -1, "S": 1, "W": 1, "E": -1}[side]); frame("x" if side in "NS" else "y", (a0 + a1) / 2, at, zz, w, h, cols, f != {"N": q[3], "S": q[1], "W": q[0], "E": q[2]}[side])
 
 
 # ------------------------------------------------------------ second floor
@@ -630,7 +664,7 @@ def basement():
         bx("ctable", "wood", lx + 2, ly - 1.6, z + 1.15, lx + 4, ly + 1.6, z + 1.35, .02)
         for y0_, y1_ in [(a, b) for a, b in [(q[1] + 2, y0 - 1)] + [(y1 + 1, q[3] - 2)] if b - a > 4]:
             for c in np.arange(y0_ + 2, y1_ - 1.5, 6.5):
-                if not any(ov((q[0], c - 1.6, q[0] + 2, c + 1.6), d) for d in doorways("basement", 2.0)): frame("y", c, (q[0], 1), z + 3.6, 3.0, 4.2, random.choice(["book1", "fabric_blue", "book3", "linen_green"]))
+                if not any(ov((q[0], c - 1.6, q[0] + 2, c + 1.6), d) for d in doorways("basement", 2.0)): frame("y", c, (face(q, "W", z + 3.6), 1), z + 3.6, 3.0, 4.2, random.choice(["book1", "fabric_blue", "book3", "linen_green"]), face(q, "W", z + 3.6) != q[0])
     wine_cellar(); storage(); mechanical()
 
 
@@ -697,18 +731,18 @@ def art():
     for nm, s, cs in (("Gallery west", 1, ("linen_green", "rug")), ("Gallery east", -1, ("fabric_blue", "book3"))):        # gallery walls, between the suite doors
         r = room(nm, "second")
         if not r: continue
-        q = r["rects"][0]; xw = q[0] if s > 0 else q[2]; cut = sorted((o["c"] - o["w"] / 2 - .6, o["c"] + o["w"] / 2 + .6) for o in M["openings"] if o["kind"] == "xdoor" and o["level"] == "second" and o["wall"] == ("CW" if s > 0 else "CE"))
+        q = r["rects"][0]; xw = face(q, "W" if s > 0 else "E", LV["second"] + 4.6); cut = sorted((o["c"] - o["w"] / 2 - .6, o["c"] + o["w"] / 2 + .6) for o in M["openings"] if o["kind"] == "xdoor" and o["level"] == "second" and o["wall"] == ("CW" if s > 0 else "CE"))
         a = q[1] + 1; k = 0
         for c0, c1 in cut + [(q[3] - 1, q[3])]:
-            if c0 - a > 5.5: frame("y", (a + c0) / 2, (xw, s), LV["second"] + 4.6, min(5, c0 - a - 1.5), 3.2, cs[k % 2]); k += 1
+            if c0 - a > 5.5: frame("y", (a + c0) / 2, (xw, s), LV["second"] + 4.6, min(5, c0 - a - 1.5), 3.2, cs[k % 2], xw != q[0 if s > 0 else 2]); k += 1
             a = max(a, c1)
     g = room("Great hall", "main"); gw = room("Gallery west", "second")
     if g and gw:                                                         # under the galleries, on the stone cross walls
         q = g["rects"][0]; y1 = gw["rects"][0][3]
-        for xw, s, wl in ((q[0], 1, "CW"), (q[2], -1, "CE")):
+        for xw, s, wl in ((face(q, "W", 3.8), 1, "CW"), (face(q, "E", 3.8), -1, "CE")):
             cut = sorted((o["c"] - o["w"] / 2 - .6, o["c"] + o["w"] / 2 + .6) for o in M["openings"] if o["kind"] in ("xdoor", "arch") and o["level"] == "main" and o["wall"] == wl); a = q[1] + 1
             for c0, c1 in cut + [(y1 - .5, y1)]:
-                if c0 - a > 5.5: frame("y", (a + c0) / 2, (xw, s), 3.8, min(5, c0 - a - 1.5), 3.8, "rug" if s > 0 else "linen_green")
+                if c0 - a > 5.5: frame("y", (a + c0) / 2, (xw, s), 3.8, min(5, c0 - a - 1.5), 3.8, "rug" if s > 0 else "linen_green", xw != q[0 if s > 0 else 2])
                 a = max(a, c1)
 
 
