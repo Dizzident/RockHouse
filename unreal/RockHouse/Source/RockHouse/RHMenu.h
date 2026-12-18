@@ -11,6 +11,7 @@ public:
 	void Construct(const FArguments& Args, ARHVisitor* Visitor);
 private:
 	TWeakObjectPtr<ARHVisitor> V;
-	TSharedRef<SWidget> Button(const FString& Label, TFunction<void()> Do, TFunction<bool()> On = nullptr);
+	TSharedRef<SWidget> LabelButton(TAttribute<FText> Label, TFunction<void()> Do, TFunction<bool()> On = nullptr);
+	TSharedRef<SWidget> Button(const FString& Label, TFunction<void()> Do, TFunction<bool()> On = nullptr) { return LabelButton(TAttribute<FText>(FText::FromString(Label)), Do, On); }
 	TSharedRef<SWidget> Row(const FString& Title, const TArray<TSharedRef<SWidget>>& Items);
 };

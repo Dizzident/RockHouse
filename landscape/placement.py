@@ -43,11 +43,11 @@ FORM = {"whitepine_A": (6.5, .5, 2.2, .5, .6, .0), "whitepine_B": (8.5, .1, 1.2,
         "whitespruce_A": (5.5, .3, .4, .9, .7, .1), "whitespruce_B": (5., .2, .4, .8, .7, .8), "whitespruce_C": (3.6, .1, .4, .5, .4, 1.0), "sugarmaple_A": (6.8, 2.6, .2, .6, 0, .1), "sugarmaple_B": (6., 2.1, .2, .5, 0, .5), "redmaple_A": (5.8, 1.0, .5, .5, .5, .3), "redmaple_B": (5.8, .3, .5, .2, .8, 1.2),
         "paperbirch_A": (5.5, .2, .3, .2, .9, 1.5), "paperbirch_B": (4.6, .6, .5, .4, .6, .7), "paperbirch_C": (5., .2, .4, .2, .9, 1.2), "redoak_A": (6.8, .7, 1.6, .1, .2, .1), "redoak_C": (5., .3, 1.2, 0, .4, .7)}
 LOW = {"whitepine_C", "whitepine_D", "hemlock_B", "hemlock_C", "whitespruce_A", "whitespruce_B", "whitespruce_C"}; GATES = np.array([[302.9, 448.4], [319.6, 439.0]])
-SPECIMEN = [("sugarmaple_C", -66, 176, 1.0), ("sugarmaple_C", 176, 176, 1.05), ("redmaple_C", -146, -30, 1.05), ("redoak_B", 258, -34, 1.0), ("sugarmaple_C", -148, 62, .95), ("redoak_B", -96, -118, 1.), ("paperbirch_A", -36, 174, 1.0), ("paperbirch_A", 124, 156, .95), ("paperbirch_C", 258, 92, 1.),
+SPECIMEN = [("sugarmaple_C", -66, 176, 1.0), ("sugarmaple_C", 176, 176, 1.05), ("redmaple_C", -146, -30, 1.05), ("redoak_B", 250, -128, 1.0), ("sugarmaple_C", -148, 62, .95), ("redoak_B", -96, -118, 1.), ("paperbirch_A", -36, 174, 1.0), ("paperbirch_A", 124, 156, .95), ("paperbirch_C", 250, 186, 1.),
             ("whitepine_C", 2, -284, 1.05), ("whitepine_C", 182, -300, 1.1), ("whitepine_B", -34, -168, 1.), ("whitepine_B", 168, -196, .95), ("paperbirch_A", 102, -262, .85), ("paperbirch_C", -8, -316, .85), ("whitepine_D", 116, -322, .7), ("redmaple_C", 196, -128, .95), ("whitespruce_C", -30, -112, .9)]
 
 
-def open_front(x, y): return (x > 28) & (x < 84) & (y > WALK[1]) & (y < 250)      # clear sight line from the turnaround to the front door
+def open_front(x, y): return (x > 28) & (x < 84) & (y > WALK[0][1]) & (y < 250)      # clear sight line from the turnaround to the front door
 
 
 def trees():
@@ -66,7 +66,7 @@ def trees():
         if n >= 3700: break
     for k, L in got.items(): L = np.array(L); put(k, L[:, :2], L[:, 2], sink=.25)
     near = np.array([(q[0], q[1]) for c_ in g.g.values() for q in c_]); tk = cKDTree(near)
-    dn = lambda x, y: canopy(x, y) * (.25 + .75 * np.exp(-np.maximum(np.minimum(drive_edge(x, y), path_edge(x, y)), 0) / 60)) * (rect_dist(WALLS, x, y) > 62) * (yard_dist(x, y) > 4) * (drive_edge(x, y) > 2.5) * (path_edge(x, y) > 2) * (height(x, y) > WATER + 1)
+    dn = lambda x, y: canopy(x, y) * (.25 + .75 * np.exp(-np.maximum(np.minimum(drive_edge(x, y), path_edge(x, y)), 0) / 60)) * (rect_dist(WALLS, x, y) > 62) * (rect_dist(WALK, x, y) > 3) * (yard_dist(x, y) > 4) * (drive_edge(x, y) > 2.5) * (path_edge(x, y) > 2) * (height(x, y) > WATER + 1)
     S = scatter(620, (-420, -420, 560, 560), dn, 3.2); S = S[(np.minimum(np.hypot(*(S - GATES[0]).T), np.hypot(*(S - GATES[1]).T)) > 16) & (drive_edge(*S.T) > 5) & (tk.query(S)[0] > 3.2) & ~open_front(*S.T)]; w = rng.choice(4, len(S), p=[.34, .18, .28, .20])
     for j, k in enumerate(("sapling_maple", "sapling_birch", "sapling_hemlock", "sapling_pine")): q = S[w == j]; put(k, q, rng.uniform(.6, 1.5, len(q)), sink=.05)
     return tk

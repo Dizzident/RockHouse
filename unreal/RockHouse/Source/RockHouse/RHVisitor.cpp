@@ -32,15 +32,6 @@
 static constexpr float FT = 30.48f, HALF = 86;
 static FVector Ft(const FVector& P) { return FVector(P.X, -P.Y, P.Z) * FT; }
 
-const TArray<FRHPlace>& ARHVisitor::Places()
-{
-	// Feet in model space (x east, y north, floor z), yaw anticlockwise from east. Keys 1..9, 0. Same list as SPAWNS in blender/export_viewer.py.
-	static const TArray<FRHPlace> P = { { TEXT("Front door"), { 56, 64, -1.5 }, 270 }, { TEXT("Entry"), { 56, 44, 0 }, 270 }, { TEXT("Great hall"), { 56, 25, 0 }, 270 }, { TEXT("Gallery"), { 56, 25, 14 }, 270 },
-		{ TEXT("Bedroom suite"), { 97, 8, 14 }, 65 }, { TEXT("Attic rec room"), { 62, 44, 28 }, 225 }, { TEXT("Wine cellar"), { 27, 33, -14 }, 90 }, { TEXT("Theater"), { 33, 3, -14 }, 180 },
-		{ TEXT("Kitchen"), { 94, 22, 0 }, 320 }, { TEXT("South porch"), { 56, -22, -1.5 }, 90 } };
-	return P;
-}
-
 ARHVisitor::ARHVisitor()
 {
 	PrimaryActorTick.bCanEverTick = true;
@@ -86,7 +77,13 @@ void ARHVisitor::PutAt(FVector Floor, float Yaw, float Pitch)
 	SetActorLocation(Floor + FVector(0, 0, HALF + 3), false, nullptr, ETeleportType::ResetPhysics);
 }
 
-void ARHVisitor::GoTo(int32 I) { const FRHPlace& P = Places()[I]; PutAt(Ft(P.Feet), -P.Yaw); }
+void ARHVisitor::GoTo(int32 I) { if (const ARHBuilder* B = ARHBuilder::Get(this)) { const TArray<FRHPlace> P = B->Places(); if (P.IsValidIndex(I)) PutAt(Ft(P[I].Feet), -P[I].Yaw); } }
+
+void ARHVisitor::ShowHouse(int32 Which)
+{
+	ARHBuilder::Show(this, Which); const TArray<ARHBuilder*> L = ARHBuilder::All(this); if (!L.IsValidIndex(Which)) return;
+	const FVector4& Y = L[Which]->YardBox; const FVector P = GetActorLocation() / FT; if (P.X < Y.X || P.X > Y.Z || -P.Y < Y.Y || -P.Y > Y.W) GoTo(0);
+}
 void ARHVisitor::ToggleTorch() { Torch->SetVisibility(!Torch->IsVisible()); }
 bool ARHVisitor::TorchOn() const { return Torch->IsVisible(); }
 void ARHVisitor::Quit() { UKismetSystemLibrary::QuitGame(this, Cast<APlayerController>(GetController()), EQuitPreference::Quit, false); }
@@ -122,7 +119,7 @@ void ARHVisitor::TickDesktop(float Dt)
 	if (Pressed({ EKeys::B, EKeys::Gamepad_FaceButton_Right }, "Build")) if (ARHBuilder* B = ARHBuilder::Get(this)) B->Toggle();
 	if (Pressed({ EKeys::L, EKeys::Gamepad_FaceButton_Left }, "Bolt")) if (ARHEnvironment* E = ARHEnvironment::Get(this)) E->Strike();
 	const FKey Num[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight, EKeys::Nine, EKeys::Zero };
-	for (int32 I = 0; I < FMath::Min(10, Places().Num()); ++I) if (Pressed({ Num[I] }, FName("Place", I + 1))) GoTo(I);
+	for (int32 I = 0; I < 10; ++I) if (Pressed({ Num[I] }, FName("Place", I + 1))) GoTo(I);
 	if (!bMenu)
 	{
 		float X = 0, Y = 0; PC->GetInputMouseDelta(X, Y); X = X * 1.4f + Axis({ EKeys::Gamepad_RightX }) * 110 * Dt; Y = Y * 1.4f + Axis({ EKeys::Gamepad_RightY }) * 80 * Dt;
@@ -176,7 +173,7 @@ void ARHGameMode::BeginPlay()
 	if (!FParse::Value(FCommandLine::Get(), TEXT("RHOut="), OutDir)) OutDir = FPaths::ProjectSavedDir() / TEXT("Shots");
 	TArray<TSharedPtr<FJsonValue>> L; if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), L)) return;
 	auto Vec = [](const TSharedPtr<FJsonObject>& O, const TCHAR* K) { const TArray<TSharedPtr<FJsonValue>>& A = O->GetArrayField(K); return FVector(A[0]->AsNumber(), A[1]->AsNumber(), A[2]->AsNumber()); };
-	for (const TSharedPtr<FJsonValue>& J : L) { const TSharedPtr<FJsonObject> O = J->AsObject(); FShot S; S.Name = O->GetStringField(TEXT("name")); S.Eye = Vec(O, TEXT("eye")); S.Target = Vec(O, TEXT("target")); O->TryGetNumberField(TEXT("season"), S.Season); O->TryGetNumberField(TEXT("weather"), S.Weather); O->TryGetNumberField(TEXT("hour"), S.Hour); O->TryGetNumberField(TEXT("lamps"), S.Lamps); O->TryGetNumberField(TEXT("flash"), S.Flash); O->TryGetNumberField(TEXT("build"), S.Build); O->TryGetNumberField(TEXT("toggle"), S.Toggle); O->TryGetNumberField(TEXT("menu"), S.Menu); Shots.Add(S); }
+	for (const TSharedPtr<FJsonValue>& J : L) { const TSharedPtr<FJsonObject> O = J->AsObject(); FShot S; S.Name = O->GetStringField(TEXT("name")); S.Eye = Vec(O, TEXT("eye")); S.Target = Vec(O, TEXT("target")); O->TryGetNumberField(TEXT("season"), S.Season); O->TryGetNumberField(TEXT("weather"), S.Weather); O->TryGetNumberField(TEXT("hour"), S.Hour); O->TryGetNumberField(TEXT("lamps"), S.Lamps); O->TryGetNumberField(TEXT("flash"), S.Flash); O->TryGetNumberField(TEXT("build"), S.Build); O->TryGetNumberField(TEXT("toggle"), S.Toggle); O->TryGetNumberField(TEXT("menu"), S.Menu); O->TryGetNumberField(TEXT("house"), S.House); Shots.Add(S); }
 	Wait = 6;
 }
 
@@ -193,6 +190,6 @@ void ARHGameMode::Tick(float Dt)
 	Wait -= Dt; if (Wait > 0) return;
 	if (Shots.IsValidIndex(Shot) && Frames >= 0) { UE_LOG(LogTemp, Display, TEXT("RHSHOT %s frame %.2f ms gpu %.2f ms"), *Shots[Shot].Name, FrameSum / FMath::Max(Frames, 1), GpuSum / FMath::Max(Frames, 1)); FScreenshotRequest::RequestScreenshot(OutDir / Shots[Shot].Name + TEXT(".png"), Shots[Shot].Menu > 0, false); Frames = -1; Wait = .4f; return; }
 	if (++Shot >= Shots.Num()) { UE_LOG(LogTemp, Display, TEXT("RHSHOT done")); FPlatformMisc::RequestExit(false); Shots.Empty(); return; }
-	if (E) { const FShot& S = Shots[Shot]; E->SetSeason((ERHSeason)S.Season); E->SetWeather((ERHWeather)S.Weather); E->SetHour(S.Hour); E->SetLamps(S.Lamps != 0); E->Settle(); if (ARHBuilder* B = ARHBuilder::Get(this)) { B->Jump(S.Build); if (S.Toggle) { B->Seconds = S.Toggle; B->Toggle(); } } if (ARHVisitor* Who = Cast<ARHVisitor>(UGameplayStatics::GetPlayerPawn(this, 0))) if (Who->bMenu != (S.Menu > 0)) Who->ShowMenu(S.Menu > 0); }
+	if (E) { const FShot& S = Shots[Shot]; E->SetSeason((ERHSeason)S.Season); E->SetWeather((ERHWeather)S.Weather); E->SetHour(S.Hour); E->SetLamps(S.Lamps != 0); E->Settle(); ARHBuilder::Show(this, S.House); ARHBuilder* B = nullptr; float Near = MAX_flt; for (ARHBuilder* C : ARHBuilder::All(this)) { const float D = FVector::Dist2D(Ft(S.Eye), Ft(C->Origin + C->Size / 2)); if (C->IsShown() && D < Near) { Near = D; B = C; } } if (B) { B->Jump(S.Build); if (S.Toggle) { B->Seconds = S.Toggle; B->Toggle(); } } if (ARHVisitor* Who = Cast<ARHVisitor>(UGameplayStatics::GetPlayerPawn(this, 0))) if (Who->bMenu != (S.Menu > 0)) Who->ShowMenu(S.Menu > 0); }
 	Frames = 0; FrameSum = GpuSum = 0; bTaken = false; Wait = 2.5f;
 }

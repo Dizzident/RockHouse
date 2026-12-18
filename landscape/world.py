@@ -7,10 +7,14 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "out/landscape"
 GRADE, WATER = -1.5, -21.5
-APRON = (-16., -27., 128., 74.)            # stone apron (v2: house 50 ft deep, apron to D + 24), top z -1.52, underside -2.10
-WALK = (49., 74., 63., 170.)               # existing stone walk, top z -1.53
-WALLS = (-3.5, -3.5, 115.5, 53.5)          # granite skin + 0.5 ft; piers (north to y 60, south to -17) lie inside the apron
-YARDS = [(-130., -100., -22., 160.), (134., -100., 242., 160.), (68., 76., 150., 144.)]      # stone laydown yards W, E, N (rockhouse/pieces.py YARDS): no planting, rocks or paths
+# Two houses side by side, south faces in line towards the lake: v2 at the origin, the frozen v1 (git tag v1) V1_DX ft east, its stone yards touching v2's east yard.
+# Each rectangle list below holds v2's first, then v1's (from the v1 tag, moved east). rect_dist takes one rectangle or a list.
+V1_DX = 344.
+def _v1(*rs): return [(r[0] + V1_DX, r[1], r[2] + V1_DX, r[3]) for r in rs]
+APRON = [(-16., -27., 128., 74.)] + _v1((-16., -27., 128., 60.))           # stone apron (v2: house 50 ft deep, apron to D + 24), top z -1.52, underside -2.10
+WALK = [(49., 74., 63., 170.)] + _v1((49., 60., 63., 156.))               # existing stone walk, top z -1.53
+WALLS = [(-3.5, -3.5, 115.5, 53.5)] + _v1((-3.5, -3.5, 115.5, 39.5))      # granite skin + 0.5 ft; piers (north to y 60, south to -17) lie inside the apron
+YARDS = [(-130., -100., -22., 160.), (134., -100., 242., 160.), (68., 76., 150., 144.)] + _v1((-100., -84., -20., 140.), (132., -84., 212., 140.), (68., 64., 127., 118.))   # stone laydown yards W, E, N of each house (rockhouse/pieces.py YARDS): no planting, rocks or paths
 RING_C, RING_R, RING_W = np.array([56., 209.4]), 33., 14.
 EYE = np.array([56., 5., 5.6])
 
@@ -31,7 +35,9 @@ def noise(x, y, s=0):
 def fbm(x, y, s=0, o=4, gain=.5): return sum(gain ** k * noise(x * 2 ** k + 17.3 * k, y * 2 ** k - 9.1 * k, s + k) for k in range(o)) / sum(gain ** k for k in range(o))
 
 
-def rect_dist(r, x, y): return np.hypot(np.maximum(np.maximum(r[0] - x, x - r[2]), 0), np.maximum(np.maximum(r[1] - y, y - r[3]), 0))
+def rect_dist(r, x, y):
+    if isinstance(r[0], (tuple, list)): return np.minimum.reduce([rect_dist(q, x, y) for q in r])
+    return np.hypot(np.maximum(np.maximum(r[0] - x, x - r[2]), 0), np.maximum(np.maximum(r[1] - y, y - r[3]), 0))
 
 
 def yard_dist(x, y): return np.minimum.reduce([rect_dist(r, np.asarray(x, float), np.asarray(y, float)) for r in YARDS])
@@ -155,7 +161,7 @@ def slope(x, y, e=1.): return np.hypot((height(x + e, y) - height(x - e, y)) / (
 # ------------------------------------------------------------ land cover
 def corridor(x, y):
     """1 inside the view corridor from the big window to the lake, 0 outside."""
-    t = np.maximum(-27 - y, 0); c = 56 + .02 * t; hw = 62 + .20 * t; return np.where(y < -20, 1 - smooth(hw - 14, hw + 14, np.abs(x - c) + 9 * noise(x / 40, y / 40, 101)), 0)
+    t = np.maximum(-27 - y, 0); c = 56 + .02 * t; hw = 62 + .20 * t; return np.where(y < -20, 1 - smooth(hw - 14, hw + 14, np.minimum(np.abs(x - c), np.abs(x - c - V1_DX)) + 9 * noise(x / 40, y / 40, 101)), 0)
 
 
 def canopy(x, y):

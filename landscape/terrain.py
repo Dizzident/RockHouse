@@ -6,7 +6,7 @@ from shapely.ops import unary_union
 from world import *
 from glb import Mesh, write, FT
 
-NEAR = (-950., -1000., 1060., 1060.); CUT = (APRON[0] + 1, APRON[1] + 1, APRON[2] - 1, APRON[3] - 1)     # ground runs 1 ft into the side of the apron slab, then stops
+NEAR = (-950., -1000., 1060., 1060.); CUT = [(a[0] + 1, a[1] + 1, a[2] - 1, a[3] - 1) for a in APRON]     # ground runs 1 ft into the side of the apron slab, then stops
 
 
 def perim(r, s): x0, y0, x1, y1 = r; nx, ny = int(round((x1 - x0) / s)), int(round((y1 - y0) / s)); a, b = np.linspace(x0, x1, nx + 1), np.linspace(y0, y1, ny + 1); return np.unique(np.concatenate([np.c_[a, a * 0 + y0], np.c_[a, a * 0 + y1], np.c_[b * 0 + x0, b], np.c_[b * 0 + x1, b]]), axis=0)
@@ -34,7 +34,7 @@ def near():
     for R in (DRIVE, SPUR):
         for e in (-.35, .35): o = (R["hw"][::3] + e)[:, None] * R["n"][::3]; L += [R["p"][::3] + o, R["p"][::3] - o]
     th = np.linspace(0, 2 * np.pi, 96, endpoint=False); L += [RING_C + (RING_R + o) * np.c_[np.cos(th), np.sin(th)] for o in (-7.35, -6.65, 6.65, 7.35)]; L = np.concatenate(L); de = drive_edge(*L.T); L = L[np.abs(de) < .45]
-    wk = perim((WALK[0] + .6, WALK[1], WALK[2] - .6, WALK[3]), 2.7); ap = perim(APRON, 2.6); cut = perim(CUT, 2.6); L = np.concatenate([L, wk, ap]); t = cKDTree(L); keep = np.ones(len(L), bool)
+    wk = np.concatenate([perim((w[0] + .6, w[1], w[2] - .6, w[3]), 2.7) for w in WALK]); ap = np.concatenate([perim(a, 2.6) for a in APRON]); cut = np.concatenate([perim(c, 2.6) for c in CUT]); L = np.concatenate([L, wk, ap]); t = cKDTree(L); keep = np.ones(len(L), bool)
     for i, j in t.query_pairs(.45): keep[max(i, j)] = keep[max(i, j)] and not keep[min(i, j)]
     L = L[keep]; P = P[(cKDTree(L).query(P)[0] > 1.35) & (rect_dist(APRON, *P.T) > 0)]; L = L[rect_dist(CUT, *L.T) > 0]; edge = perim(NEAR, 24.); P = P[(P[:, 0] > NEAR[0] + 9) & (P[:, 0] < NEAR[2] - 9) & (P[:, 1] > NEAR[1] + 9) & (P[:, 1] < NEAR[3] - 9)]
     P = np.concatenate([P, L, cut, edge]); f = Delaunay(P).simplices; c = P[f].mean(1); f = f[rect_dist(CUT, *c.T) > 0]; v, n, uv, col = mesh_from(P); f = flip(v, f); return v, n, uv, col, f, edge

@@ -14,7 +14,7 @@ def keep(*names):
     import hashlib, inspect
     def wrap(fn):
         def run(*a):
-            h = hashlib.md5((inspect.getsource(fn) + COMMON + NOISE + SEASON + WIND + SNOWTOP + PIECE + repr(sorted(SCALARS) + sorted(VECTORS)) + repr([x.get_name() if hasattr(x, "get_name") else str(x) for x in a])).encode()).hexdigest(); paths = [f"{W}/{n}" for n in names]
+            h = hashlib.md5((inspect.getsource(fn) + COMMON + NOISE + SEASON + WIND + SNOWTOP + PIECE + ROOMS + UNDER + repr(sorted(SCALARS) + sorted(VECTORS)) + repr([x.get_name() if hasattr(x, "get_name") else str(x) for x in a])).encode()).hexdigest(); paths = [f"{W}/{n}" for n in names]
             if all(EAL.does_asset_exist(q) and EAL.get_metadata_tag(EAL.load_asset(q), "rh") == h for q in paths): m = [EAL.load_asset(q) for q in paths]; return m[0] if len(m) == 1 else dict(zip(names, m))
             r = fn(*a)
             for q in paths: x = EAL.load_asset(q); EAL.set_metadata_tag(x, "rh", h); EAL.save_loaded_asset(x)
@@ -59,9 +59,12 @@ float gust = .55 + .45 * sin(t * .31 + k * .6); o.xy = float2(.83, .55) * (sin(t
 o += float3(sin(t * 5.1 + WP.y * .05 + VC.r * 40), cos(t * 4.3 + WP.x * .05 + VC.r * 60), sin(t * 4.7 + WP.x * .06)) * g * 2.2 * Flutter * Wind;
 CLEARED
 """
-# While the house is in pieces, anything growing where the stone is stacked shrinks into the ground
-YARDS = json.load(open(OUT + "/pieces/pieces.json"))["yards"] if os.path.exists(OUT + "/pieces/pieces.json") else {}
-CLEARED = "bool yard = " + (" || ".join(f"(At.x > {(x0 - 4) * 30.48:.0f} && At.x < {(x1 + 4) * 30.48:.0f} && -At.y > {(y0 - 4) * 30.48:.0f} && -At.y < {(y1 + 4) * 30.48:.0f})" for v in YARDS.values() for x0, y0, x1, y1 in v) or "false") + "; return yard && Yard > 0 ? lerp(o, At - float3(0, 0, 60) - WP, Yard) : o;"
+# While a house is in pieces, anything growing where its stone is stacked shrinks into the ground. Each house has its own Yard parameter (Yard, Yard1).
+HOUSES = houses()
+CLEARED = "float yd = 0; " + "".join(f"if (At.x > {(x0 - 4) * 30.48:.0f} && At.x < {(x1 + 4) * 30.48:.0f} && -At.y > {(y0 - 4) * 30.48:.0f} && -At.y < {(y1 + 4) * 30.48:.0f}) yd = Yard{h['n']}; " for h in HOUSES for x0, y0, x1, y1 in h["yards"]) + "return yd > 0 ? lerp(o, At - float3(0, 0, 60) - WP, yd) : o;"
+# Rooms and roofs of every house, in feet: glass mirrors the room when seen from inside, and rain and snow stop under the roofs
+ROOMS = " || ".join(f"(e.x > {h['dx'] - 1:g} && e.x < {h['dx'] + h['L'] + 1:g} && e.y < .5 && e.y > {-h['D'] - .5:g} && e.z < {h['ridge']:.0f}) || (q.x > {h['dx'] + 1:g} && q.x < {h['dx'] + h['L'] - 1:g} && q.y < -1 && q.y > {1 - h['D']:g} && q.z < {h['ridge']:.0f})" for h in HOUSES)
+UNDER = " || ".join(f"(ft.x > {x0 - .5:g} && ft.x < {x1 + .5:g} && ft.y > {y0 - .5:g} && ft.y < {y1 + .5:g} && z < {h['ridge'] + 1:.0f})" for h in HOUSES for x0, y0, x1, y1 in h["roofs"])
 WIND = WIND.replace("CLEARED", CLEARED)
 
 
@@ -70,7 +73,7 @@ def root(g):
     return g.once("root", lambda: (lambda t: (MEL.connect_material_expressions(g.node("Constant3Vector", constant=U.LinearColor(0, 0, 0, 0)), "", t, ""), t)[1])(g.node("TransformPosition", transform_source_type=U.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_LOCAL, transform_type=U.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD)))
 
 
-def wind(g, flutter): return g.custom(WIND, F3, At=root(g), Yard=g.p("Yard"), VC=(g.node("VertexColor"), ""), WP=g.node("WorldPosition"), PR=g.node("PerInstanceRandom"), Phase=g.p("WindPhase"), Wind=g.p("Wind"), Sway=g.scalar("Sway", 1), Flutter=g.scalar("Flutter", flutter))
+def wind(g, flutter): return g.custom(WIND, F3, At=root(g), Yard=g.p("Yard"), Yard1=g.p("Yard1"), VC=(g.node("VertexColor"), ""), WP=g.node("WorldPosition"), PR=g.node("PerInstanceRandom"), Phase=g.p("WindPhase"), Wind=g.p("Wind"), Sway=g.scalar("Sway", 1), Flutter=g.scalar("Flutter", flutter))
 
 
 SEASON = """
@@ -93,12 +96,14 @@ def piece(data, noise):
     a baffle into the kerfs of its joint, a roof bar its heel into the plank rebate. Every kind in out/pieces/pieces.json (granite_baffle, granite_head and granite_plank included)
     is drawn by material slot (granite_*, granite_roof_*, granite_smooth, sandstone, stainless) in build_world.pieces(), so new kinds need no change here."""
     g = Mat("M_Piece", tangent_space_normal=False); d = g.texobj("Data", data, "LINEAR_COLOR"); here = g.node("WorldPosition"); still = g.node("WorldPosition", world_position_shader_offset=U.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS)
-    move = g.custom(PIECE + """float3 C = a.xyz * 100, over = C + s.xyz * 100, P = k <= .74 ? lerp(b.xyz * 100, over, f) + float3(0, 0, s.w * 400 * f * (1 - f)) : lerp(over, C, g); return k >= 1 ? 0 : TURN(WP - C) + P - WP;""", F3, Data=d, UV=g.uv(0), Build=g.p("Build"), WP=still)
+    # Each house has its own Build parameter (Slot 0: Build, 1: Build1) and sits Offset (cm) from the origin its data texture was written for
+    build = g.custom("return lerp(B0, B1, Slot);", F1, B0=g.p("Build"), B1=g.p("Build1"), Slot=g.scalar("Slot", 0)); off = g.vector("Offset", (0, 0, 0))
+    move = g.custom(PIECE + """float3 C = a.xyz * 100 + Off, over = C + s.xyz * 100, P = k <= .74 ? lerp(b.xyz * 100 + Off, over, f) + float3(0, 0, s.w * 400 * f * (1 - f)) : lerp(over, C, g); return k >= 1 ? 0 : TURN(WP - C) + P - WP;""", F3, Data=d, UV=g.uv(0), Build=build, Off=off, WP=still)
     c = g.custom(COMMON + PIECE + """
 float3 X = float3(WP.x, -WP.y, WP.z) / 100, m = abs(WN); float2 u; float3 T, B2; if (m.x > m.y && m.x > m.z) { u = X.yz; T = float3(0, -1, 0); B2 = float3(0, 0, 1); } else if (m.y > m.z) { u = X.xz; T = float3(1, 0, 0); B2 = float3(0, 0, 1); } else { u = X.xy; T = float3(1, 0, 0); B2 = float3(0, -1, 0); }
 float id = UV.x + r * 128; u = u * UVScale.xy + frac(id * .377); float3 A = Texture2DSample(Tex, TexSampler, u).rgb * Tint * lerp(.93, 1.07, frac(id * .618)); float2 n = (Texture2DSample(Nrm, NrmSampler, u).rg * 2 - 1) * Bump;
 float3 N = normalize(TURN(WN + T * n.x - B2 * n.y)); float R = saturate(Rough * Texture2DSample(Rgh, RghSampler, u).r); A *= lerp(1, .6, Wet * .9 * (1 - Metal)); R = lerp(R, .28, Wet * .7); float nz = Texture2DSample(Noise, NoiseSampler, WP.xy / 700).r; float sn = saturate((N.z - .38 + (nz - .5) * .35) * 4) * smoothstep(0, .6, Snow * 1.5 - nz * .5); No = N; Ro = max(lerp(R, .8, sn), lerp(MinRough, .24, Wet)); Me = Metal * (1 - sn); return lerp(A, float3(.80, .84, .90), sn);
-""", F3, dict(Ro=F1, Me=F1, No=F3), Data=d, UV=g.uv(0), Build=g.p("Build"), WP=still, WN=g.node("VertexNormalWS"), Tex=g.texobj("Tex", white()), Nrm=g.texobj("Nrm", flat(), "NORMAL"), Rgh=g.texobj("Rgh", white_mask(), "MASKS"), UVScale=g.vector("UVScale", (1, 1, 0)), Tint=g.vector("Tint", (1, 1, 1)), Bump=g.scalar("Bump", 1), Rough=g.scalar("Rough", 1), Metal=g.scalar("Metal", 0), MinRough=g.scalar("MinRough", .3), Noise=g.texobj("Noise", noise, "MASKS"), Wet=g.p("Wet"), Snow=g.p("Snow"))
+""", F3, dict(Ro=F1, Me=F1, No=F3), Data=d, UV=g.uv(0), Build=build, WP=still, WN=g.node("VertexNormalWS"), Tex=g.texobj("Tex", white()), Nrm=g.texobj("Nrm", flat(), "NORMAL"), Rgh=g.texobj("Rgh", white_mask(), "MASKS"), UVScale=g.vector("UVScale", (1, 1, 0)), Tint=g.vector("Tint", (1, 1, 1)), Bump=g.scalar("Bump", 1), Rough=g.scalar("Rough", 1), Metal=g.scalar("Metal", 0), MinRough=g.scalar("MinRough", .3), Noise=g.texobj("Noise", noise, "MASKS"), Wet=g.p("Wet"), Snow=g.p("Snow"))
     g.out(BASE_COLOR=(c, "return"), ROUGHNESS=(c, "Ro"), METALLIC=(c, "Me"), NORMAL=(c, "No"), WORLD_POSITION_OFFSET=move); return g.done()
 
 
@@ -131,7 +136,7 @@ def impostor():
     t = g.node("TextureSampleParameter2D", parameter_name="Tex", texture=white()); MEL.connect_material_expressions(u, "", t, "UVs")
     c = g.custom("Al = T.a; return T.rgb * lerp(.85, 1.15, frac(PR * 9.1)) * lerp(1, .8, Wet) * lerp(1, float3(1.6, 1.5, 1.2), Spring * (Rows > 3));", F3, dict(Al=F1), T=(t, "RGBA"), PR=pr, Wet=g.p("Wet"), Spring=g.p("Spring"), Rows=g.scalar("Rows", 4))
     n = g.custom("return normalize(lerp(WN * (F > 0 ? 1 : -1), float3(0, 0, 1), .55));", F3, WN=g.node("VertexNormalWS"), F=g.node("TwoSidedSign")); g.m.set_editor_property("tangent_space_normal", False)
-    g.out(BASE_COLOR=(c, "return"), OPACITY_MASK=(c, "Al"), NORMAL=n, ROUGHNESS=g.scalar("Rough", .85), SPECULAR=g.scalar("Spec", .15), WORLD_POSITION_OFFSET=g.custom("float3 o = 0; " + CLEARED, F3, At=root(g), Yard=g.p("Yard"), WP=g.node("WorldPosition"))); return g.done("INSTANCED_STATIC_MESHES")
+    g.out(BASE_COLOR=(c, "return"), OPACITY_MASK=(c, "Al"), NORMAL=n, ROUGHNESS=g.scalar("Rough", .85), SPECULAR=g.scalar("Spec", .15), WORLD_POSITION_OFFSET=g.custom("float3 o = 0; " + CLEARED, F3, At=root(g), Yard=g.p("Yard"), Yard1=g.p("Yard1"), WP=g.node("WorldPosition"))); return g.done("INSTANCED_STATIC_MESHES")
 
 
 SNOWTOP = """
@@ -147,7 +152,7 @@ def ground(noise):
     g = Mat("M_Surface"); t = g.node("TextureSampleParameter2D", parameter_name="Tex", texture=white()); n = g.node("TextureSampleParameter2D", parameter_name="NormalTex", texture=flat(), sampler_type=U.MaterialSamplerType.SAMPLERTYPE_NORMAL); r = g.node("TextureSampleParameter2D", parameter_name="RoughTex", texture=white_mask(), sampler_type=U.MaterialSamplerType.SAMPLERTYPE_MASKS); u = g.custom("return UV * Tile;", F2, UV=g.uv(0), Tile=g.scalar("Tile", 1))
     for x in (t, n, r): MEL.connect_material_expressions(u, "", x, "UVs")
     c = g.custom("float3 C = T * Tint; float3 N = Nt; float R = max(Rt, .58);" + SNOWTOP + "Ro = R; No = N; return C;", F3, dict(Ro=F1, No=F3), T=(t, "RGB"), Nt=(n, "RGB"), Rt=(r, "R"), Tint=g.vector("Tint", (1, 1, 1)), WN=g.node("VertexNormalWS"), WP=g.node("WorldPosition"), Noise=g.texobj("Noise", noise, "MASKS"), Puddles=g.scalar("Puddles", .5), Melt=g.scalar("Melt", 0), Wet=g.p("Wet"), Snow=g.p("Snow"))
-    g.out(BASE_COLOR=(c, "return"), ROUGHNESS=(c, "Ro"), NORMAL=(c, "No"), WORLD_POSITION_OFFSET=g.custom("float3 o = 0; " + CLEARED.replace("float3(0, 0, 60)", "float3(0, 0, 260)"), F3, At=root(g), Yard=g.p("Yard"), WP=g.node("WorldPosition"))); return g.done("INSTANCED_STATIC_MESHES")
+    g.out(BASE_COLOR=(c, "return"), ROUGHNESS=(c, "Ro"), NORMAL=(c, "No"), WORLD_POSITION_OFFSET=g.custom("float3 o = 0; " + CLEARED.replace("float3(0, 0, 60)", "float3(0, 0, 260)"), F3, At=root(g), Yard=g.p("Yard"), Yard1=g.p("Yard1"), WP=g.node("WorldPosition"))); return g.done("INSTANCED_STATIC_MESHES")
 
 
 @keep("M_Terrain")
@@ -197,7 +202,7 @@ return max(C, 0);
 def glass():
     g = Mat("M_Glass", blend_mode=U.BlendMode.BLEND_TRANSLUCENT, shading_model=U.MaterialShadingModel.MSM_UNLIT, two_sided=True); c = g.custom("""
 float nv = abs(dot(normalize(WN), CV)); float f = .05 + .95 * pow(1 - nv, 5); float3 R = reflect(-CV, normalize(WN)); float3 sky = lerp(SkyC * .30, SkyC, smoothstep(-.15, .35, R.z)); float3 e = CP / 30.48, q = WP / 30.48;
-bool room = (e.x > -1 && e.x < 113 && e.y < .5 && e.y > -36.5 && e.z < 40) || (q.x > 1 && q.x < 111 && q.y < -1 && q.y > -35 && q.z < 40);   // seen from a room, or standing in one: glass mirrors the room, not the sky
+bool room = """ + ROOMS + """;   // seen from a room, or standing in one: glass mirrors the room, not the sky
 if (room) sky = LampC * float3(.40, .30, .21) + SkyC * .02; Al = saturate(f * .9 + .03); return (sky * f * .9 + float3(.0004, .0008, .0007) * LampC) / Al;
 """, F3, dict(Al=F1), WP=g.node("WorldPosition"), CP=g.node("CameraPositionWS"), WN=g.node("VertexNormalWS"), CV=g.node("CameraVectorWS"), SkyC=(g.p("SkyColor"), ""), LampC=(g.p("LampColor"), ""))
     g.out(EMISSIVE_COLOR=(c, "return"), OPACITY=(c, "Al")); return g.done()
@@ -209,8 +214,8 @@ def precipitation():
     # The mesh holds unit-cube points; wrap them round the viewer, let them fall, and drop anything under the roof.
     base = """
 float3 B = float3({b}, {b}, {h}); float3 q = LP; float sp = {speed} * (.8 + .4 * S.x); float3 drift = float3(.83, .55, 0) * Wind * {drift}; q -= (Eye - drift * T) / B; q.z -= T * sp / B.z; float3 P = (frac(q) - .5) * B; {wobble}
-float3 wp = Eye + P; float2 ft = float2(wp.x, -wp.y) / 30.48; float z = wp.z / 30.48; bool under = ft.x > -5 && ft.x < 117 && ft.y > -4.6 && ft.y < 40.6 && z < 62; bool porch = ft.x > 34 && ft.x < 78 && ft.y > -17.6 && ft.y <= 0 && z < 62;
-float keep = (S.y < Amt) && !under && !porch;
+float3 wp = Eye + P; float2 ft = float2(wp.x, -wp.y) / 30.48; float z = wp.z / 30.48; bool under = """ + UNDER + """;
+float keep = (S.y < Amt) && !under;
 """
     for n, col, b, h, speed, drift, wob, shape, alpha in (
             ("M_Rain", "SkyC * .75 + .05", 1500, 1100, 820, 330, "", "float3 ax = normalize(float3(.83, .55, 0) * Wind * 330 - float3(0, 0, 820)); float3 sd = normalize(cross(ax, -P)); P += sd * (UV.x - .5) * .55 + ax * (UV.y - .5) * 26;", "saturate(1 - abs(UV.x - .5) * 2) * .17 * smoothstep(60, 200, D) * (1 - smoothstep(500, 760, D))"),

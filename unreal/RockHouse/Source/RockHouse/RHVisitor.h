@@ -6,8 +6,6 @@
 
 class SRHMenu; class UCameraComponent; class UMaterialInterface; class UMotionControllerComponent; class UProceduralMeshComponent; class USpotLightComponent; class UStaticMeshComponent; class UWidgetComponent; class UWidgetInteractionComponent;
 
-struct FRHPlace { FString Name; FVector Feet; float Yaw; };
-
 /** The person walking round. Uses the headset when one is running, otherwise mouse and keyboard. */
 UCLASS()
 class ROCKHOUSE_API ARHVisitor : public ACharacter
@@ -17,8 +15,10 @@ public:
 	ARHVisitor();
 	virtual void BeginPlay() override;
 	virtual void Tick(float Dt) override;
-	static const TArray<FRHPlace>& Places();
+	/** Go to one of the places of the house in use (ARHBuilder::Get). */
 	void GoTo(int32 Place);
+	/** Show one house (index in ARHBuilder::All) or all (-1); going to the front door of a house shown alone, unless already at it. */
+	void ShowHouse(int32 Which);
 	void PutAt(FVector Floor, float Yaw, float Pitch = 0);
 	void ShowMenu(bool bShow);
 	void ToggleTorch(); bool TorchOn() const;
@@ -53,6 +53,6 @@ public:
 	virtual void Tick(float Dt) override;
 private:
 	/** -RHShots=file.json -RHOut=folder: photograph a list of views, report frame times and quit. */
-	struct FShot { FString Name; FVector Eye, Target; int32 Season = 1, Weather = 0; float Hour = 10.5f; int32 Lamps = 1; float Flash = 0, Build = 1, Toggle = 0, Menu = 0; };
+	struct FShot { FString Name; FVector Eye, Target; int32 Season = 1, Weather = 0, House = -1; float Hour = 10.5f; int32 Lamps = 1; float Flash = 0, Build = 1, Toggle = 0, Menu = 0; };
 	TArray<FShot> Shots; int32 Shot = -1; float Wait = 0; FString OutDir; double FrameSum = 0, GpuSum = 0; int32 Frames = 0; bool bTaken = false;
 };

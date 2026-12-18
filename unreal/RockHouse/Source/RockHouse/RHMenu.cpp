@@ -20,14 +20,14 @@ static const FButtonStyle& Style()
 	return S;
 }
 
-TSharedRef<SWidget> SRHMenu::Button(const FString& Label, TFunction<void()> Do, TFunction<bool()> On)
+TSharedRef<SWidget> SRHMenu::LabelButton(TAttribute<FText> Label, TFunction<void()> Do, TFunction<bool()> On)
 {
 	return SNew(SBox).Padding(4).MinDesiredWidth(118).HeightOverride(58)
 		[
 			SNew(SButton).ButtonStyle(&Style()).HAlign(HAlign_Center).VAlign(VAlign_Center).ContentPadding(FMargin(14, 4)).IsFocusable(false)
 			.ButtonColorAndOpacity_Lambda([On]() { return FSlateColor(On && On() ? FLinearColor(.55f, .25f, .06f) : FLinearColor(.07f, .075f, .08f)); })
 			.OnClicked_Lambda([Do]() { Do(); return FReply::Handled(); })
-			[ SNew(STextBlock).Text(FText::FromString(Label)).Font(FCoreStyle::GetDefaultFontStyle("Regular", 17)).ColorAndOpacity(FLinearColor(.95f, .94f, .90f)) ]
+			[ SNew(STextBlock).Text(Label).Font(FCoreStyle::GetDefaultFontStyle("Regular", 17)).ColorAndOpacity(FLinearColor(.95f, .94f, .90f)) ]
 		];
 }
 
@@ -54,7 +54,16 @@ void SRHMenu::Construct(const FArguments& Args, ARHVisitor* Visitor)
 		Times.Add(Button(T.Key, [Env, H = T.Value]() { if (auto* E = Env()) E->SetHour(H); }, [Env, H = T.Value]() { auto* E = Env(); return E && FMath::Abs(E->Now.Hour - H) < .4f; }));
 	Times.Add(Button(TEXT("Let time pass"), [Env]() { if (auto* E = Env()) E->bPassTime = !E->bPassTime; }, [Env]() { auto* E = Env(); return E && E->bPassTime; }));
 	Times.Add(Button(TEXT("Lamps"), [Env]() { if (auto* E = Env()) E->SetLamps(E->Want.Lamps < .5f); }, [Env]() { auto* E = Env(); return E && E->Want.Lamps > .5f; }));
-	for (int32 I = 0; I < ARHVisitor::Places().Num(); ++I) Places.Add(Button(ARHVisitor::Places()[I].Name, [W, I]() { if (W.IsValid()) { W->GoTo(I); W->ShowMenu(false); } }));
+	// The places of the house in use: the one shown, or with both shown, the nearer
+	auto Place = [W](int32 I) { const ARHBuilder* B = W.IsValid() ? ARHBuilder::Get(W.Get()) : nullptr; const TArray<FRHPlace> P = B ? B->Places() : TArray<FRHPlace>(); return P.IsValidIndex(I) ? P[I].Name : FString(); };
+	for (int32 I = 0; I < 10; ++I)
+	{
+		TSharedRef<SWidget> B = LabelButton(TAttribute<FText>::CreateLambda([Place, I]() { return FText::FromString(Place(I)); }), [W, I]() { if (W.IsValid()) { W->GoTo(I); W->ShowMenu(false); } });
+		B->SetVisibility(TAttribute<EVisibility>::CreateLambda([Place, I]() { return Place(I).IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible; })); Places.Add(B);
+	}
+	TArray<TSharedRef<SWidget>> Houses; const TArray<ARHBuilder*> All = ARHBuilder::All(Visitor);
+	for (int32 I = 0; I < All.Num(); ++I) Houses.Add(Button(All[I]->Label == TEXT("v1") ? TEXT("v1 (original)") : All[I]->Label == TEXT("v2") ? TEXT("v2 (kit)") : All[I]->Label, [W, I]() { if (W.IsValid()) { W->ShowHouse(I); W->ShowMenu(false); } }, [W, I]() { return W.IsValid() && ARHBuilder::Showing(W.Get()) == I; }));
+	if (All.Num() > 1) Houses.Add(Button(TEXT("Side by side"), [W]() { if (W.IsValid()) W->ShowHouse(-1); }, [W]() { return W.IsValid() && ARHBuilder::Showing(W.Get()) < 0; }));
 	Comfort.Add(Button(TEXT("Smooth walking"), [W]() { if (W.IsValid()) W->bTeleport = !W->bTeleport; }, [W]() { return W.IsValid() && !W->bTeleport; }));
 	Comfort.Add(Button(TEXT("Snap turning"), [W]() { if (W.IsValid()) W->bSnapTurn = !W->bSnapTurn; }, [W]() { return W.IsValid() && W->bSnapTurn; }));
 	Comfort.Add(Button(TEXT("Torch"), [W]() { if (W.IsValid()) W->ToggleTorch(); }, [W]() { return W.IsValid() && W->TorchOn(); }));
@@ -76,6 +85,7 @@ void SRHMenu::Construct(const FArguments& Args, ARHVisitor* Visitor)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Season"), Seasons)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Weather"), Weathers)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Time"), Times)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[SNew(SBox).Visibility(Houses.Num() > 1 ? EVisibility::Visible : EVisibility::Collapsed)[Row(TEXT("House"), Houses)]]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Go to"), Places)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Build"), Site)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Options"), Comfort)]

@@ -90,24 +90,28 @@ uv run python -m rockhouse.cost out/v2/bill.json        # cost, low / mid / high
 ## Walk through it (Unreal Engine 5.9, Linux)
 
 ```bash
-unreal/RockHouse/setup.sh /path/to/UE_5.9   # once: makes the landscape, lighting and level. No window opens
+unreal/RockHouse/setup.sh /path/to/UE_5.9   # once: makes the landscape, lighting and level, for v2 and the original v1. No window opens
 unreal/RockHouse/play.sh                    # ray tracing and HDR on the monitor; add -nohdr to turn HDR off
 unreal/RockHouse/play.sh fast               # lighter rendering
 unreal/RockHouse/play.sh vr                 # headset; not tested yet
 ```
 
-Needs a card with hardware ray tracing. The lighting bake takes about half an hour on an RTX 4080 SUPER; `QUALITY=draft` takes about five minutes.
+Needs a card with hardware ray tracing. The lighting bake takes about half an hour on an RTX 4080 SUPER for each house; `QUALITY=draft` takes about five minutes.
+
+Both houses stand on the site, south faces in line towards the lake: v2 at the original spot and the original v1 (git tag `v1`) 344 ft to the east, their stone yards touching.
+`build_v1.sh` checks out the tag in `out/house_v1` and builds it; `RH_V1=0 unreal/RockHouse/setup.sh` leaves it out.
+The menu's **House** row shows v2, v1 or both side by side. Places, number keys and build mode act on the house shown, or with both shown, the nearer one.
 
 | Key | Gamepad | |
 |---|---|---|
 | WASD, mouse, Shift | Sticks, left shoulder | Walk, look, hurry |
 | B | Right face button | Take the house apart into piles of stone and steel, or build it again |
-| Tab | Menu | Season, weather, time of day, places, build speed, HDR peak |
+| Tab | Menu | Season, weather, time of day, house (v2, v1, side by side), places, build speed, HDR peak |
 | L | Left face button | Lightning |
 | F | Top face button | Torch |
-| 1 to 9, 0 | | Jump to a place |
+| 1 to 9, 0 | | Jump to a place in the house in use |
 
-**Build mode** moves 13,021 separate pieces in the order they would be set: every footing, steel member, sandstone bar, rib wedge, granite bar and joint strip.
+**Build mode** moves 13,021 separate pieces in the order they would be set: every footing, steel member, sandstone bar, rib wedge, granite bar and joint strip (v1: 7,171).
 Every stone comes from the 155 types on sheet ST-106. The steel has no bolts or plates.
 
 Photo textures are CC0 scans from Poly Haven and ambientCG, listed in `landscape/SOURCES.md` and `rockhouse/photo_textures.py`. The weather sounds are synthesised.
