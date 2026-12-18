@@ -287,16 +287,23 @@ class House:
               Room("1W7", "Storage", "main", [[18.5, 30.75, 24.0, 35.0]], c),
               Room("1W8", "Cellar stair", "main", [[24.5, 30.75, 35.3, yN]], c)]
         # attic: sloped ceilings under the roof planks; 'ceiling' is the lowest clear height, at the side walls
-        R += [Room("3W1", "Gym", "attic", [[f, yS, 18.2, yN]], k), Room("3W2", "Attic bath", "attic", [[18.7, yS, 27.0, 14.3]], k),
-              Room("3W3", "Storage", "attic", [[27.5, yS, 35.3, yN], [18.7, 14.8, 27.5, yN]], k),
+        # each wing: a 6 ft hallway from the rec room to the middle gable window (flat ceiling at 9.5 ft), every room off it; walls stand in the gaps between twin ribs
+        R += [Room("3W4", "Corridor", "attic", [[18.25, 22.0, 35.3, 28.0]], 9.5), Room("3E4", "Corridor", "attic", [[76.7, 22.0, 93.75, 28.0]], 9.5),
+              # a bedroom across each gable end, lit by its three gable windows; the windowless rooms open off the hallway between
+              Room("3W5", "Attic bedroom west", "attic", [[f, yS, 17.75, yN]], k),
+              Room("3W1", "Gym", "attic", [[18.25, yS, 35.3, 21.5]], k), Room("3W2", "Attic bath", "attic", [[18.25, 28.5, 26.75, yN]], k),
+              Room("3W3", "Linen closet", "attic", [[27.25, 28.5, 35.3, yN]], k),
               Room("3H1", "Rec room", "attic", [[hx0, yS, hx1, yN]], k),
-              Room("3E1", "Studio", "attic", [[76.7, yS, 93.5, yN]], k), Room("3E2", "Office", "attic", [[94.0, yS, L - f, yN]], k)]
+              Room("3E1", "Studio", "attic", [[76.7, yS, 93.75, 21.5]], k), Room("3E2", "Office", "attic", [[76.7, 28.5, 84.75, yN]], k),
+              Room("3E3", "Attic bath", "attic", [[85.25, 28.5, 93.75, yN]], k),
+              Room("3E5", "Attic bedroom east", "attic", [[94.25, yS, L - f, yN]], k)]
         # basement
         R += [Room("0W1", "Movie theater", "basement", [[f, yS, 35.3, 24.75]], c),
               Room("0W2", "AV / storage", "basement", [[f, 25.25, 20.5, yN]], c, "unfinished"),
               Room("0W3", "Wine cellar", "basement", [[21.0, 25.25, 35.3, yN]], c),
               Room("0H1", "Theater lobby", "basement", [[hx0, yS, 55.75, yN]], c),
-              Room("0H2", "Unfinished basement", "basement", [[56.25, 0, 74, D]], c, "unfinished"),
+              Room("0H3", "Storage", "basement", [[56.25, 0, 74, 24.75]], c, "unfinished"),
+              Room("0H2", "Unfinished basement", "basement", [[56.25, 25.25, 74, D]], c, "unfinished"),
               Room("0E1", "Mechanical / unfinished", "basement", [[76, 0, L, D]], c, "unfinished")]
         return R
 
@@ -314,8 +321,10 @@ class House:
         for r in [(f, 24.75, 35.3, 25.25), (17.75, f, 18.25, 24.75), (f, 30.25, 35.3, 30.75), (12.0, 30.75, 12.5, y1), (18.0, 30.75, 18.5, 35.0),
                   (12.5, 35.0, 24.0, 35.5), (24.0, 30.75, 24.5, y1), (102.5, 25.0, 103.0, y1), (103.0, 25.0, L - f, 25.5), (107.3, 28.5, 107.8, y1)]:
             add("main", *r)
-        add("attic", 18.2, f, 18.7, y1); add("attic", 27.0, f, 27.5, y1); add("attic", 18.7, 14.3, 27.0, 14.8); add("attic", 93.5, f, 94.0, y1)
-        for r in [(f, 24.75, 35.3, 25.25), (55.75, f, 56.25, y1), (20.5, 25.25, 21.0, y1)]: add("basement", *r)
+        for x0, x1 in ((18.25, 35.3), (76.7, 93.75)): add("attic", x0, 21.5, x1, 22.0); add("attic", x0, 28.0, x1, 28.5)
+        for x in (17.75, 93.75): add("attic", x, f, x + .5, y1)
+        add("attic", 26.75, 28.5, 27.25, y1); add("attic", 84.75, 28.5, 85.25, y1)
+        for r in [(f, 24.75, 35.3, 25.25), (55.75, f, 56.25, y1), (20.5, 25.25, 21.0, y1), (56.25, 24.75, 74.0, 25.25)]: add("basement", *r)
         return W
 
     @cached_property
@@ -329,11 +338,13 @@ class House:
         add("2-wic", "second", "x", 27.0, 19.55, 2.67, mx=True)
         add("2-bedN", "second", "y", 18.45, D / 2 + 2.5, 3.0, mx=True); add("2-wicN", "second", "x", 27.0, D / 2 + 5.0, 2.67, mx=True)
         add("2-bathN", "second", "y", 18.45, D - 7.5, 2.83, mx=True)           # north ensuites open off the bedroom
-        add("1-den", "main", "y", 18.0, 12.0, 2.83); add("1-mud", "main", "x", 6.0, 30.5, 3.0); add("1-pwd", "main", "x", 15.25, 30.5, 2.67)
+        add("1-den", "main", "x", 9.0, 25.0, 2.83);           # den off the corridor, not through the library
+        add("1-mud", "main", "x", 6.0, 30.5, 3.0); add("1-pwd", "main", "x", 15.25, 30.5, 2.67)
         add("1-lau", "main", "y", 12.25, 42.0, 2.83); add("1-sto", "main", "x", 21.25, 30.5, 2.67); add("1-cel", "main", "x", 30.0, 30.5, 3.0); add("1-pan", "main", "x", 105.0, 25.25, 3.0)
-        add("3-bath", "attic", "y", 18.45, 7.5, 2.67); add("3-gym", "attic", "y", 18.45, 30.0, 3.0); add("3-sto", "attic", "y", 27.25, 30.0, 2.83)
-        add("3-off", "attic", "y", 93.75, D / 2, 3.0)
-        add("0-th", "basement", "x", 33.0, 25.0); add("0-unf", "basement", "y", 56.0, D - 3, 3.0)
+        add("3-bedW", "attic", "y", 18.0, 25.0, 3.0); add("3-bedE", "attic", "y", 94.0, 25.0, 3.0)                 # at the hallway ends
+        add("3-gym", "attic", "x", 30.0, 21.75, 3.0); add("3-bath", "attic", "x", 22.5, 28.25, 2.83); add("3-lin", "attic", "x", 31.25, 28.25, 2.67)
+        add("3-stu", "attic", "x", 81.0, 21.75, 3.0); add("3-off", "attic", "x", 80.75, 28.25, 3.0); add("3-bathE", "attic", "x", 89.5, 28.25, 2.83)
+        add("0-th", "basement", "x", 33.0, 25.0); add("0-sto", "basement", "y", 56.0, 12.0, 3.0); add("0-unf", "basement", "y", 56.0, D - 3, 3.0)
         add("0-av", "basement", "y", 20.75, 30.0, 2.83); add("0-th2", "basement", "x", 10.0, 25.0, 2.83)
         return d
 
@@ -402,10 +413,12 @@ class House:
         a("library shelves", "main", 34.1, 2, 35.3, 9.5, 0, 9, m="cabinet"); a("library shelves N", "main", 34.1, 14.5, 35.3, 23, 0, 9, m="cabinet"); a("den sofa", "main", 4, 14, 12, 17, 0, 1.4, m="fabric")
         # attic
         A = self.lv["attic"]
-        a("attic wc", "attic", 24.6, 1.0, 25.9, 3.4, A, A + 1.4, m="fixture"); a("attic vanity", "attic", 19.0, 11.8, 23.0, 14.25, A, A + 2.8, m="fixture")
-        a("attic shower", "attic", 18.8, 0.8, 22.8, 4.8, A, A + .4, m="fixture")
+        for e, (x0, xw, xs, wc) in (("", (18.25, 20.0, 20.0, (24.35, 26.75))), (" E", (85.25, 87.0, 87.5, (85.25, 87.65)))):    # one bath per wing, for its two bedrooms
+            a(f"attic wc{e}", "attic", wc[0], 36.0, wc[1], 37.3, A, A + 1.4, m="fixture"); a(f"attic vanity{e}", "attic", xw, 28.5, xw + 4.5, 30.6, A, A + 2.8, m="fixture")
+            a(f"attic shower{e}", "attic", xs, 44.0, xs + 4.0, 48.0, A, A + .4, m="fixture")
+        for s, x0 in (("AW", 10.7), ("AE", 94.3)): a(f"bed {s}", "attic", x0, 9.0, x0 + 7.0, 15.5, A, A + 2.0, m="linen")       # headboard on the hallway-end wall
         a("pool table", "attic", 41, 31, 49, 35.5, A, A + 2.6, m="wood"); a("rec sofa", "attic", 51, 8, 61, 11, A, A + 1.4, m="fabric"); a("rec rug", "attic", 48, 5, 64, 18, A, A + .05, m="rug")
-        a("office desk", "attic", 104, 20, 110, 23, A + 2.3, A + 2.5, m="wood"); a("gym mat", "attic", 3, 14, 15, 36, A, A + .05, m="rug")
+        a("office desk", "attic", 77.2, 28.6, 83.2, 31.5, A + 2.3, A + 2.5, m="wood"); a("gym mat", "attic", 20, 3.5, 32, 14.5, A, A + .05, m="rug")
         # theater: screen on west, three tiers
         B = self.lv["basement"]
         a("screen", "basement", 0.8, 4, 1.0, 21.5, B + 2.5, B + 10.5, m="screen")

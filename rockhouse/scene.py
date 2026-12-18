@@ -207,6 +207,7 @@ class Scene:
         # ceilings: flat in the rooms, one at 24 ft over the hall; the attic shows the sandstone planks and ribs
         CE, DK = [], []
         for r in h.rooms:
+            if r.level == "attic" and r.name == "Corridor": CE += [box(*self._grown(q, "attic")[:2], A + r.ceiling, *self._grown(q, "attic")[2:], A + r.ceiling + .1) for q in r.rects]
             if r.level == "attic" or r.finish != "finished" or r.name == "Movie theater": continue
             for q in r.rects:
                 g = self._grown(q, r.level)

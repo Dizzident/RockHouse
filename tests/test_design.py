@@ -30,7 +30,7 @@ def area(r): return sum((b[2] - b[0]) * (b[3] - b[1]) for b in r.rects)
 
 def test_toilets_have_room(h):
     """15 in from the centreline to anything beside it, 21 in clear in front."""
-    wcs = [i for i in h.items if " wc" in " " + i.name]; assert len(wcs) == 6          # four ensuites, powder room, attic bath
+    wcs = [i for i in h.items if " wc" in " " + i.name]; assert len(wcs) == 7          # four ensuites, powder room, two attic baths
     for t in wcs:
         b = next(b for r in h.rooms if r.level == t.level for b in r.rects if b[0] - .01 <= t.x0 and b[1] - .01 <= t.y0 and b[2] + .01 >= t.x1 and b[3] + .01 >= t.y1)
         others = [(i.x0, i.y0, i.x1, i.y1) for i in h.items if i.mat == "fixture" and i is not t and i.level == t.level]
@@ -45,8 +45,24 @@ def test_toilets_have_room(h):
 
 # ---- the brief
 def test_four_bedrooms_400sf_upstairs(h):
-    b = [r for r in h.rooms if "bedroom" in r.name.lower()]
-    assert len(b) == 4 and all(area(r) >= 400 and r.level == "second" and r.ceiling == 12 for r in b)
+    b = [r for r in h.rooms if "bedroom" in r.name.lower() and r.level == "second"]
+    assert len(b) == 4 and all(area(r) >= 400 and r.ceiling == 12 for r in b)
+
+
+def test_rooms_open_off_halls(h):
+    """No room is reached only through a room with another use: each opens onto a hall, corridor, gallery or vestibule, or belongs to the room it opens from."""
+    HALL = ("Great hall", "Entry", "Corridor", "Gallery", "Bridge", "Vestibule", "Theater lobby", "Rec room")
+    def at(x, y, lv): return [r for r in h.rooms if r.level == lv and any(q[0] - .6 <= x <= q[2] + .6 and q[1] - .6 <= y <= q[3] + .6 for q in r.rects)]
+    for r in h.rooms:
+        if r.level != "attic": continue
+        nb = {n.name for d in h.doors if d.level == "attic" for n in at(d.x, d.y, "attic") if r in at(d.x, d.y, "attic") and n is not r}
+        assert r.name in HALL or any(n.startswith(HALL) for n in nb), (r.name, nb)
+
+
+def test_attic_bedrooms_have_gable_windows(h):
+    b = [r for r in h.rooms if "bedroom" in r.name.lower() and r.level == "attic"]; L = h.L
+    win = [o for o in h.openings if o.level == "attic" and o.wall in "WE"]
+    assert len(b) == 2 and all(any((o.wall == "W" and r.rects[0][0] < 1) or (o.wall == "E" and r.rects[0][2] > L - 1) for o in win if r.rects[0][1] < o.c < r.rects[0][3]) for r in b)
 
 
 def test_great_hall_24ft(h): assert next(r for r in h.rooms if r.name == "Great hall").ceiling == 24

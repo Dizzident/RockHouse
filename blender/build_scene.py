@@ -518,7 +518,7 @@ def art_on(level, q, side, w, h, cols, z=None, start=1):
 # ------------------------------------------------------------ second floor
 def bedrooms():
     cols = ["linen_green", "fabric_blue", "rug", "linen_green"]
-    for k, bd in enumerate(items("bed ", "second")):
+    for k, bd in enumerate(items("bed ", "second") + items("bed ", "attic")):
         lv = bd["level"]; z = LV[lv]; r, q = room_at(*mid(bd), lv); x0, y0, x1, y1 = B(bd); along_y = y1 - y0 >= x1 - x0
         d = {"S": y0 - q[1], "N": q[3] - y1, "W": x0 - q[0], "E": q[2] - x1}; hs = min(("S", "N") if along_y else ("W", "E"), key=d.get)
         W_ = (x1 - x0) if along_y else (y1 - y0); Lb = (y1 - y0) if along_y else (x1 - x0); a = W_ / 2; v0 = d[hs]; w = wall_at(q, hs, (x0 + x1) / 2 if along_y else (y0 + y1) / 2, z)
@@ -580,9 +580,9 @@ def attic():
         if s: w = wall_at(q, "E", (s[0] + s[1]) / 2, A); bx("gym_mirror", "mirror", *wb(w, -(s[1] - s[0]) / 2, 0, .6, (s[1] - s[0]) / 2, .06, 6.6), 0)
     st = room("Studio", "attic")
     if st:
-        q = st["rects"][0]; cx = (q[0] + q[2]) / 2; cy = (q[1] + q[3]) / 2; x0 = q[0] + 2; table(x0, cy - 4, x0 + 5, cy + 2, A + 3.0, A, "lumber", "black_steel")
-        for k, m in enumerate(("linen", "book2", "rug")): bx("paper", m, x0 + .5 + k * 1.4, cy - 3 + k * .9, A + 3.0, x0 + 1.6 + k * 1.4, cy - 1.8 + k * .9, A + 3.02, 0)
-        stool(x0 + 6.2, cy - 1, A, None, 2.4, "wood"); ex, ey = q[2] - 6, cy + 6
+        q = st["rects"][0]; cx = (q[0] + q[2]) / 2; cy = (q[1] + q[3]) / 2; x0 = q[0] + .1; table(x0, cy - 3.5, x0 + 3.5, cy + 2.5, A + 3.0, A, "lumber", "black_steel")      # worktable against the west wall
+        for k, m in enumerate(("linen", "book2", "rug")): bx("paper", m, x0 + .4 + k * .9, cy - 2.8 + k * 1.6, A + 3.0, x0 + 1.5 + k * .9, cy - 1.6 + k * 1.6, A + 3.02, 0)
+        stool(x0 + 4.6, cy - .5, A, None, 2.4, "wood"); ex, ey = q[2] - 6, cy + 6
         for dx, dy in ((-1, -.6), (1, -.6), (0, .9)): tube([(ex + dx * .9, ey + dy * .9, A), (ex, ey, A + 6.4)], .05, "wood")
         bx("canvas", "linen", ex - 1.6, ey - .55, A + 2.6, ex + 1.6, ey - .45, A + 5.2, .02); bx("canvas_paint", "fabric_blue", ex - 1.3, ey - .58, A + 3.0, ex + .6, ey - .55, A + 4.4, 0); bx("ledge", "wood", ex - 1.7, ey - .8, A + 2.5, ex + 1.7, ey - .4, A + 2.6, 0)
     rs = item("rec sofa")
@@ -775,6 +775,19 @@ def lighting():
     t.links.new(lp.outputs["Is Camera Ray"], mr.inputs[0]); t.links.new(mr.outputs[0], hs.inputs["Saturation"]); t.links.new(sk.outputs[0], hs.inputs["Color"]); t.links.new(hs.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = .24
     d = bpy.data.lights.new("sun", "SUN"); d.energy = 4.2; d.angle = math.radians(.6); d.color = (1, .91, .79); o = bpy.data.objects.new("sun", d); o.rotation_euler = (math.radians(58), 0, math.radians(-35)); col("lights").objects.link(o)     # from the south-west
     warm = (1, .84, .66)
+    def off_well(x, y, z):
+        """A ceiling light that would fall in a stair well (the stair passes up through the ceiling there) moves to the well's side."""
+        for s in M["stairs"]:
+            up = LV[s["levels"][-1]]
+            if not up - 4.6 <= z <= up + .1: continue
+            if s["kind"] == "spiral":
+                (cx, cy), r = s["c"], s["r"] + 1.5; d = math.hypot(x - cx, y - cy)
+                if d < r: k = r / max(d, 1e-3); x, y = (cx + (x - cx) * k, cy + (y - cy) * k) if d > 1e-3 else (cx + r, cy)
+            elif "rect" in s:
+                q0, r0, q1, r1 = s["rect"]
+                if q0 - 1 < x < q1 + 1 and r0 - 1 < y < r1 + 1: x = q0 - 1.5 if x - q0 < q1 - x else q1 + 1.5
+        return x, y
+
     def grid(x0, y0, x1, y1, z, dens, step=8.5, dots=True):
         """Ceiling downlights over a rectangle; z: ceiling height or a function of y (attic). dens: watts per sq ft."""
         nx, ny = max(1, round((x1 - x0) / step)), max(1, round((y1 - y0) / step)); pw = dens * (x1 - x0) * (y1 - y0) / (nx * ny)
@@ -786,6 +799,7 @@ def lighting():
                         if abs(x - f) < 1.5: x = f + (1.6 if x >= f else -1.6)
                     top = z(y); zz = min(top - .8, LV["attic"] + 10.5); light(x, y, zz - .4, 1.4, 1.4, pw, warm); cyl("pend_cord", "black", x, y, zz, top + .2, .015, n=6, c="lights"); cyl("globe", "downlight", x, y, zz - .3, zz, .28, .2, n=16, c="lights")
                 else:
+                    x, y = off_well(x, y, z)
                     light(x, y, z - .15, 1.6, 1.6, pw, warm)
                     if dots: cyl("dl", "downlight", x, y, z - .02, z, .22, n=16, c="lights")
     g, en, gw, ge, br = room("Great hall", "main"), room("Entry", "main"), room("Gallery west", "second"), room("Gallery east", "second"), room("Bridge", "second")
@@ -800,7 +814,7 @@ def lighting():
         lv = r["level"]; z0 = LV[lv]; dn = DENS.get(r["name"], {"main": .6, "second": .45, "attic": .5, "basement": .35}[lv]) * (.8 if r["finish"] == "unfinished" else 1)
         for q in r["rects"]:
             if (q[2] - q[0]) * (q[3] - q[1]) < 4: continue
-            grid(*q, plank if lv == "attic" else z0 + r["ceiling"], dn, 8.5, lv != "basement" or r["finish"] != "unfinished")
+            grid(*q, plank if lv == "attic" and r["name"] != "Corridor" else z0 + r["ceiling"], dn, 8.5, lv != "basement" or r["finish"] != "unfinished")
     sc = item("screen")
     if sc: light(sc["x1"] + .05, (sc["y0"] + sc["y1"]) / 2, (sc["z0"] + sc["z1"]) / 2, sc["z1"] - sc["z0"] + 1.4, sc["y1"] - sc["y0"] - .3, 60, (.62, .78, 1.0), (0, -math.pi / 2, 0))
     for o in M["openings"]:
