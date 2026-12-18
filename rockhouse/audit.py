@@ -8,7 +8,11 @@ Checks (each finding: check, severity error/warning/info, level, room, at = [x0,
   e  plan     every room has a door, opens off a hall (or belongs to the room it opens from), and can be reached from the front door
   f  stair    a 0.8 ft body column and 6 ft 8 in headroom over every tread, and the stair starts and ends on the floors of its levels
   g  zfight   two parts with coplanar faces facing the same way over the same area
-Generic: stairs are read from model.stairs fields (kind, c, r, rect, levels, z0, z1, n, rise) and their tread solids, not their names."""
+  h  opening  a window or door opening, or a pane of guard glass, that runs into a ceiling, floor slab, partition or stair
+Generic: stairs are read from model.stairs fields (kind, c, r, rect, levels, z0, z1, n, rise) and their tread solids, not their names.
+Assemblies: a stair's parts (<stair>_*) and a glass guard's glass with its bronze shoe, cap, fittings and rail (<x>_glass, <x>_bronze, <x>_rail)
+are one assembly; parts of one assembly never clash with each other (glass seated in its shoe is how it is built).
+Drywall rib casings (Scene.rib_casings, part "rib_casings") hide the stone they box in: the volume each casing encloses is not room air."""
 import fnmatch, json, math, re, sys, time
 from collections import defaultdict
 from dataclasses import dataclass, asdict
@@ -40,7 +44,11 @@ RATIONALE = {
     "e": "Rooms were strung one after another. Every room opens off a hall, gallery, corridor or vestibule, or belongs to the room it opens from.",
     "f": "A stale ceiling blocked a spiral stair. Every tread needs a clear body column and headroom, and the stair must land on the floors it serves.",
     "g": "Coplanar faces of two parts flicker (z-fighting) in the game.",
+    "h": "The entry's gallery windows ran up past the hall ceiling: glass disappeared into the ceiling. Openings and glass stay clear of ceilings, floors, partitions and stairs.",
 }
+GUARD_SUFFIX = re.compile(r"_(glass|bronze|rail)$")
+SLABS = FLOORS | {"ceiling", "dark_panel"}                               # floors and ceilings by material; plus the gallery deck and its fascia by name
+SLAB_NAMES = ("gallery_deck_under", "gallery_fascia")
 
 
 def box(x0, y0, z0, x1, y1, z1): return Manifold.cube((x1 - x0, y1 - y0, z1 - z0)).translate((x0, y0, z0))
@@ -84,12 +92,19 @@ class Audit:
             for k in self._cells(b): self.cell[k].append(i)
         self.ceil_parts = union([m for n, mat, m, _ in self.parts if mat in ("ceiling", "dark_panel")])
         self.floors = union([m for n, mat, m, _ in self.parts if mat in FLOORS or n.startswith("thresholds")])
-        self.rooms = self._room_vols(); self.stairs = [self._stair(st) for st in h.stairs]
+        rc = s.parts.get("rib_casings", (None, Manifold()))[1]                      # each casing with the hollow it encloses filled: hidden, not room air
+        self.casing_fill = union([c.hull() for c in rc.decompose()]) if not rc.is_empty() else Manifold()
+        self.stairs = [self._stair(st) for st in h.stairs]; self.rooms = self._room_vols()
 
     # ------------------------------------------------------------ helpers
     def add(self, check, sev, level, room, msg, at, subject):
         at = [round(float(v), 2) for v in at]; c = at[:2] if len(at) < 6 else [(at[0] + at[3]) / 2, (at[1] + at[4]) / 2]
         self.f.append(F(check, sev, level or "-", room or "-", msg, at, f"{check}:{level or '-'}:{room or '-'}:{subject}@{round(c[0])},{round(c[1])}"))
+
+    def assembly(self, n):
+        """The assembly a part belongs to: a stair (all its parts), a glass guard (its glass, bronze shoe/cap/fittings and rail), else the part."""
+        st = next((S["nm"] for S in getattr(self, "stairs", ()) if n.startswith(S["nm"] + "_")), None)
+        return st or GUARD_SUFFIX.sub("", n)
 
     def level_at(self, z): return max((k for k in LEVELS if self.Z[k] <= z + .3), key=self.Z.get, default="basement")
 
@@ -125,6 +140,7 @@ class Audit:
             top = cz if cz is not None else (z0 + 60 if r.level == "attic" else max(z0 + r.ceiling, up))
             V = prism(P, z0, top)
             if r.level == "attic": V = V ^ self.s.under
+            if not self.casing_fill.is_empty() and bhit(V.bounding_box(), self.casing_fill.bounding_box()): V = V - self.casing_fill
             R.append(dict(r=r, V=V, z0=z0, z1=top, P=P, exposed=(r.level in EXPOSED_LEVELS and cz is None) or r.finish != "finished"))
         return R
 
@@ -159,11 +175,11 @@ class Audit:
     def stone_names(self, C):
         b = C.bounding_box(); return ", ".join(sorted({n for m, n in self.stones(b, True) if vol(m ^ C) > .005})) or "stone"
 
-    def hits(self, M, skip=(), mats=None):
-        """(name, material, piece) of every part (stone as one) that M overlaps."""
+    def hits(self, M, skip=(), mats=None, asm=None):
+        """(name, material, piece) of every part (stone as one) that M overlaps; asm: leave out the parts of that assembly."""
         b = M.bounding_box(); out = []
         for n, mat, m, pb in self.parts:
-            if n in skip or mat in STONE or (mats and mat not in mats) or not bhit(b, pb): continue
+            if n in skip or (asm and self.assembly(n) == asm) or mat in STONE or (mats and mat not in mats) or not bhit(b, pb): continue
             X = M ^ m
             if vol(X) > 1e-4: out.append((n, mat, X))
         if not mats or STONE & set(mats):
@@ -197,7 +213,8 @@ class Audit:
                 lit = [rv for rv in seen if not rv["exposed"]]
                 if lit or stair or mat == "glass":
                     same = next((f for f, rv, p in shown if lit and rv is lit[0] and p.buffer(.1).intersects(q)), None)
-                    if same: same.msg += f"; it cuts {n}"; continue                    # the same stone, already reported in the room
+                    if same:                                                           # the same stone, already reported in the room: a finish cuts it,
+                        same.msg += f"; it cuts {n}"; same.key = same.key.replace(":stone in room@", ":stone in room cut@"); continue   # so no allowlist entry for bare stone covers it
                     rn = lit[0]["r"].name if lit else rn; self.add("a", "error", lv, rn, f"{n} ({mat}) runs into stone where it shows ({vol(C):.2f} cu ft)", bb(C), n)
                 elif seen and mat in FLOORS | {"ceiling"}:
                     self.add("a", "info", lv, seen[0]["r"].name, f"{n} meets the exposed stone it passes round (by design)", bb(C), n)
@@ -373,8 +390,8 @@ class Audit:
             if not any(circ(n) or owned(r, n) for n in N):
                 self.add("e", "error", r.level, r.name, "reached only through " + ", ".join(f"{n.name} ({via[(r.id, n.id)]})" for n in N) + ": open it off a hall, corridor, gallery or vestibule", at, "enfilade")
             other = [n for n in N if not circ(n) and not owned(r, n) and not owned(n, r)]
-            if len(other) >= 1 and any(circ(n) for n in N) and len(N) >= 2:
-                self.add("e", "warning", r.level, r.name, "also opens straight into " + ", ".join(f"{n.name} ({via[(r.id, n.id)]})" for n in other) + ": rooms of different use in a row", at, "pass-through")
+            if any(circ(n) for n in N) and len(N) >= 2:                                  # one finding per neighbour, so each can be accepted on its own
+                for n in other: self.add("e", "warning", r.level, r.name, f"also opens straight into {n.name} ({via[(r.id, n.id)]}): rooms of different use in a row", at, f"pass-through {n.name}")
         seen, todo = {"outside"}, ["outside"]
         while todo:
             for k in E[todo.pop()]:
@@ -452,6 +469,58 @@ class Audit:
                     self.add("g", "warning" if ma == mc or {ma, mc} & {"bronze", "granite_smooth"} else "error", lv, rn,
                              f"{a} and {c} share a {'xyz'[ax]}={off:+.2f} face ({'+-'[sgn < 0]}{'xyz'[ax]}) over {X.area:.2f} sq ft in {len(getattr(X, 'geoms', [X]))} place(s); seen here", lo + hi, f"{a}|{c}|{'xyz'[ax]}{off}")
 
+    # ------------------------------------------------------------ h: openings and glass
+    def _blockers(self):
+        """(name, kind, material, solid, box) of what an opening or a pane of glass must stay clear of: ceilings, floor slabs (with the gallery
+        deck and its fascia), partitions and stairs."""
+        out = []
+        for n, mat, m, pb in self.parts:
+            if n == "thresholds" or mat in STONE: continue
+            kind = ("ceiling" if mat in ("ceiling", "dark_panel") else "floor slab") if mat in SLABS or n in SLAB_NAMES else "partition" if n.startswith("partitions_") \
+                else "stair" if any(n.startswith(S["nm"] + "_") for S in self.stairs) else None
+            if kind: out.append((n, kind, mat, m, pb))
+        return out
+
+    def opening_box(self, o, inward=.3):
+        """The clear opening of a model opening: through the wall from outside to inward ft inside the room face, sill to head."""
+        h = self.h; f, t, e = h.fin, h.tw, .01; a, b = o.c - o.w / 2 + e, o.c + o.w / 2 - e; z0, z1 = o.z0 + .02, o.z1
+        if o.wall == "S": return box(a, -t, z0, b, f + inward, z1)
+        if o.wall == "N": return box(a, h.D - f - inward, z0, b, h.D + t, z1)
+        if o.wall == "W": return box(-t, a, z0, f + inward, b, z1)
+        if o.wall == "E": return box(h.L - f - inward, a, z0, h.L + t, b, z1)
+        x0 = h.p["plan"]["wing"] if o.wall == "CW" else h.hall_x[1]; O = box(x0 - f - inward, a, z0, x0 + 2 + f + inward, b, z1)
+        return O ^ self.s.arch_cut(o, x0 - f - inward - 1, x0 + 2 + f + inward + 1) if o.kind == "arch" else O
+
+    def h_openings(self):
+        BL = self._blockers()
+        def clash(M, own=None):
+            b = M.bounding_box(); out = []
+            for n, kind, mat, m, pb in BL:
+                if own and self.assembly(n) == own or not bhit(b, pb): continue
+                X = M ^ m
+                if vol(X) > .005: out.append((n, kind, X))
+            return out
+        for o in self.h.openings:                                                          # model openings (their glass and frames are inside them)
+            O = self.opening_box(o); what = {"window": "window", "bigwindow": "window bay", "door": "outside door", "xdoor": "doorway", "arch": "arch"}.get(o.kind, o.kind)
+            G = defaultdict(list)
+            for n, kind, X in clash(O): G[kind].append((n, X))
+            p = {"S": (o.c, self.h.fin + .2), "N": (o.c, self.h.D - self.h.fin - .2), "W": (self.h.fin + .2, o.c), "E": (self.h.L - self.h.fin - .2, o.c)}.get(o.wall)
+            for kind, L in G.items():
+                X = union([x for _, x in L]); b = X.bounding_box(); ns = ", ".join(n for n, _ in L)
+                lv, rn = self.locate(*p, (b[2] + b[5]) / 2, 2.0) if p else self.locb(b, 2.0)
+                if kind == "ceiling": how = f"its head at z {o.z1:.2f} is above the underside of {ns} at z {b[2]:.2f}: the glass runs into the ceiling"
+                elif kind == "floor slab": how = f"{ns} cross it at z {b[2]:.2f} to {b[5]:.2f}: a floor edge shows in the opening"
+                else: how = f"{ns} ({kind}) stands in it at x {b[0]:.2f} to {b[3]:.2f}, y {b[1]:.2f} to {b[4]:.2f}"
+                self.add("h", "error", lv, rn, f"{what} {o.id} ({o.wall} wall, z {o.z0:.2f} to {o.z1:.2f}): {how} ({vol(X):.2f} cu ft)", bb(X), f"{o.id} {kind}")
+        for n, mat, m, pb in self.parts:                                                   # glass that is not in a model opening: guards
+            if mat != "glass" or n in ("glass", "glass_big"): continue
+            own = self.assembly(n)
+            for k, kind, X in clash(m, own):
+                for C in X.decompose():
+                    if vol(C) < .005: continue
+                    b = C.bounding_box(); lv, rn = self.locb(b, 2.0)
+                    self.add("h", "error", lv, rn, f"{n} runs into {k} ({kind}) at z {b[2]:.2f} to {b[5]:.2f} ({vol(C):.3f} cu ft)", bb(C), f"{n} {k}")
+
     def solid_at(self, p):
         return any(bhit((*p, *p), pb) and m.winding_number([p])[0] != 0 for n, mat, m, pb in self.parts if mat not in STONE) or any(m.winding_number([p])[0] != 0 for m in self.stones((*p, *p)))
 
@@ -461,12 +530,16 @@ class Audit:
 
     # ------------------------------------------------------------ run
     def run(self):
-        for k, fn in (("a", self.a_clash), ("b", self.b_void), ("c", self.c_lights), ("d", self.d_items), ("e", self.e_plan), ("f", self.f_stairs), ("g", self.g_zfight)):
+        for k, fn in (("a", self.a_clash), ("b", self.b_void), ("c", self.c_lights), ("d", self.d_items), ("e", self.e_plan), ("f", self.f_stairs), ("g", self.g_zfight), ("h", self.h_openings)):
             t = time.time(); fn(); self.t[k] = round(time.time() - t, 2)
-        allow = yaml.safe_load(ALLOW.read_text()) if ALLOW.exists() else []
+        return self.apply_allow()
+
+    def apply_allow(self, allow=None):
+        """Mark the findings the allowlist accepts (fnmatch on the key)."""
+        allow = (yaml.safe_load(ALLOW.read_text()) if ALLOW.exists() else []) if allow is None else allow
         for x in self.f:
             a = next((a for a in allow or [] if fnmatch.fnmatchcase(x.key, a["key"])), None)
-            if a: x.allowed = a["reason"]
+            x.allowed = a["reason"] if a else ""
         return self.f
 
 

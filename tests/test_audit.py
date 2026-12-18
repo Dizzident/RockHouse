@@ -51,14 +51,45 @@ def test_catches_stone_in_a_room():
     a.a_clash(); assert any(f.check == "a" and f.sev == "error" and f.room == r.name and "protrudes" in f.msg for f in a.f)
 
 
+def test_rib_casings_hide_the_stone_they_box_in(A):
+    """Ribs boxed in drywall casings (second-floor rooms, the entry's north wall) are not stone in the room; the hall's bare ribs still are."""
+    rooms = {r.name for r in A.h.rooms if r.level == "second"} | {"Entry"}
+    assert not [f for f in A.f if f.check == "a" and f.room in rooms and "sandstone_ribs" in f.msg]
+    hall = [f for f in A.f if f.check == "a" and f.room == "Great hall" and "protrudes" in f.msg]
+    assert len(hall) == 4 and all(f.allowed and f.key.endswith((",1", ",0")) for f in hall)
+
+
+def test_a_finish_cutting_an_allowed_rib_is_still_an_error():
+    a = fresh()
+    a.parts.append(("test ceiling", "ceiling", au.box(48, .7, 23, 52, 3, 23.2), (48, .7, 23, 52, 3, 23.2))); a.a_clash(); a.apply_allow()
+    cut = [f for f in a.f if f.check == "a" and f.room == "Great hall" and "test ceiling" in f.msg]
+    assert cut and all("stone in room cut" in f.key and not f.allowed for f in cut)
+
+
+def test_catches_glass_into_a_ceiling_floor_or_partition():
+    a = fresh(); w = next(o for o in a.h.openings if o.id == "W02"); z = (w.z0 + w.z1) / 2
+    for n, mat, m in (("test ceiling", "ceiling", au.box(w.c - 4, 0, z, w.c + 4, 3, z + .1)), ("partitions_test", "drywall", au.box(w.c - .25, .7, w.z0, w.c + .25, 6, w.z1))):
+        a.parts.append((n, mat, m, m.bounding_box()))
+    a.h_openings(); msgs = [f.msg for f in a.f if f.check == "h" and f.sev == "error" and "W02" in f.msg]
+    assert any("test ceiling" in m and "runs into the ceiling" in m for m in msgs) and any("partitions_test" in m for m in msgs)
+
+
+def test_guard_glass_in_its_own_shoe_is_one_assembly(A):
+    s = A.s.parts; assert A.assembly("bannister_glass") == A.assembly("bannister_bronze") == "bannister"
+    assert len({A.assembly(n) for n in s if n.startswith("attic_stair_")}) == 1
+    assert au.vol(s["bannister_glass"][1] ^ s["bannister_bronze"][1]) > 0                   # the glass stands in its shoe ...
+    own = [f for f in A.f if f.check == "h" and any(f"{x}_glass" in f.msg and f"{x}_" in f.msg.split("runs into", 1)[-1] for x in ("bannister", *(S["nm"] for S in A.stairs)))]
+    assert not own                                                                        # ... and that is not a clash
+
+
 def test_stairs_have_treads_and_walking_line(A):
     for s in A.stairs:
         assert len(s["T"]) == s["st"]["n"] - 1, s["st"]["name"]
         assert s["entry"] and s["exit"] and not s["fp"].is_empty
 
 
-@pytest.mark.xfail(reason="the current model has real findings (ribs in second-floor rooms, open stair-well voids, showers across windows, "
-                          "enfilade kitchen/laundry/mechanical): see out/audit.md; fixes are in progress elsewhere", strict=False)
+@pytest.mark.xfail(reason="the current model has real findings (open stair-well voids, showers across windows, gallery windows into the hall ceiling, "
+                          "partitions landing in windows, basement mechanical enfilade): see out/audit.md; fixes are in progress elsewhere", strict=False)
 def test_no_errors(A):
     """Delivery gate: no error-level finding that is not in rockhouse/audit_allow.yaml."""
     E = [f"{f.key}: {f.msg}" for f in A.f if f.sev == "error" and not f.allowed]

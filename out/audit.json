@@ -1,9 +1,9 @@
 {
  "summary": {
   "a": {
-   "error": 36,
-   "warning": 12,
-   "info": 41
+   "error": 0,
+   "warning": 0,
+   "info": 9
   },
   "b": {
    "error": 2,
@@ -21,8 +21,8 @@
    "info": 0
   },
   "e": {
-   "error": 3,
-   "warning": 7,
+   "error": 1,
+   "warning": 4,
    "info": 0
   },
   "f": {
@@ -31,20 +31,26 @@
    "info": 0
   },
   "g": {
-   "error": 7,
-   "warning": 2,
+   "error": 3,
+   "warning": 1,
+   "info": 0
+  },
+  "h": {
+   "error": 8,
+   "warning": 0,
    "info": 0
   }
  },
- "seconds": 7.713092803955078,
+ "seconds": 7.772673845291138,
  "check_seconds": {
-  "a": 2.95,
-  "b": 2.12,
-  "c": 0.38,
+  "a": 2.43,
+  "b": 2.25,
+  "c": 0.5,
   "d": 0.04,
   "e": 0.03,
-  "f": 0.12,
-  "g": 0.15
+  "f": 0.19,
+  "g": 0.18,
+  "h": 0.02
  },
  "light_source": "predicted from blender/build_scene.py lighting()",
  "rationale": {
@@ -54,423 +60,16 @@
   "d": "Tables floated mid-room and a shower glass crossed a window. Furniture stays in its room, off doors, stairs, stone and windows, backed to a wall unless it is meant to float.",
   "e": "Rooms were strung one after another. Every room opens off a hall, gallery, corridor or vestibule, or belongs to the room it opens from.",
   "f": "A stale ceiling blocked a spiral stair. Every tread needs a clear body column and headroom, and the stair must land on the floors it serves.",
-  "g": "Coplanar faces of two parts flicker (z-fighting) in the game."
+  "g": "Coplanar faces of two parts flicker (z-fighting) in the game.",
+  "h": "The entry's gallery windows ran up past the hall ceiling: glass disappeared into the ceiling. Openings and glass stay clear of ceilings, floors, partitions and stairs."
  },
  "findings": [
   {
    "check": "a",
    "sev": "error",
-   "level": "second",
-   "room": "Primary bedroom",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    7.5,
-    0.7,
-    21.94,
-    8.5,
-    2.24,
-    26.0
-   ],
-   "key": "a:second:Primary bedroom:stone in room@8,1",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Primary bedroom",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    9.5,
-    0.7,
-    21.94,
-    10.5,
-    2.24,
-    26.0
-   ],
-   "key": "a:second:Primary bedroom:stone in room@10,1",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Primary bedroom",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    16.5,
-    0.7,
-    21.94,
-    17.5,
-    2.24,
-    26.0
-   ],
-   "key": "a:second:Primary bedroom:stone in room@17,1",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Ensuite",
-   "msg": "sandstone_ribs protrudes 0.80 ft into the room (2.46 cu ft); it cuts ceilings",
-   "at": [
-    18.7,
-    0.7,
-    21.94,
-    19.5,
-    2.24,
-    26.0
-   ],
-   "key": "a:second:Ensuite:stone in room@19,1",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Ensuite",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    25.5,
-    0.7,
-    21.94,
-    26.5,
-    2.24,
-    26.0
-   ],
-   "key": "a:second:Ensuite:stone in room@26,1",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Ensuite",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    27.5,
-    0.7,
-    21.94,
-    28.5,
-    2.24,
-    26.0
-   ],
-   "key": "a:second:Ensuite:stone in room@28,1",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Bedroom 2",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    7.5,
-    47.76,
-    21.94,
-    8.5,
-    49.3,
-    26.0
-   ],
-   "key": "a:second:Bedroom 2:stone in room@8,49",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Bedroom 2",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    9.5,
-    47.76,
-    21.94,
-    10.5,
-    49.3,
-    26.0
-   ],
-   "key": "a:second:Bedroom 2:stone in room@10,49",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Bedroom 2",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    16.5,
-    47.76,
-    21.94,
-    17.5,
-    49.3,
-    26.0
-   ],
-   "key": "a:second:Bedroom 2:stone in room@17,49",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Ensuite",
-   "msg": "sandstone_ribs protrudes 0.80 ft into the room (2.46 cu ft); it cuts ceilings",
-   "at": [
-    18.7,
-    47.76,
-    21.94,
-    19.5,
-    49.3,
-    26.0
-   ],
-   "key": "a:second:Ensuite:stone in room@19,49",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Ensuite",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    25.5,
-    47.76,
-    21.94,
-    26.5,
-    49.3,
-    26.0
-   ],
-   "key": "a:second:Ensuite:stone in room@26,49",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Ensuite",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    27.5,
-    47.76,
-    21.94,
-    28.5,
-    49.3,
-    26.0
-   ],
-   "key": "a:second:Ensuite:stone in room@28,49",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Bedroom 3",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    94.5,
-    47.76,
-    21.94,
-    95.5,
-    49.3,
-    26.0
-   ],
-   "key": "a:second:Bedroom 3:stone in room@95,49",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Bedroom 3",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    101.5,
-    47.76,
-    21.94,
-    102.5,
-    49.3,
-    26.0
-   ],
-   "key": "a:second:Bedroom 3:stone in room@102,49",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Bedroom 3",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    103.5,
-    47.76,
-    21.94,
-    104.5,
-    49.3,
-    26.0
-   ],
-   "key": "a:second:Bedroom 3:stone in room@104,49",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Ensuite",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    83.5,
-    47.76,
-    21.94,
-    84.5,
-    49.3,
-    26.0
-   ],
-   "key": "a:second:Ensuite:stone in room@84,49",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Ensuite",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    85.5,
-    47.76,
-    21.94,
-    86.5,
-    49.3,
-    26.0
-   ],
-   "key": "a:second:Ensuite:stone in room@86,49",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Ensuite",
-   "msg": "sandstone_ribs protrudes 0.80 ft into the room (2.46 cu ft); it cuts ceilings",
-   "at": [
-    92.5,
-    47.76,
-    21.94,
-    93.3,
-    49.3,
-    26.0
-   ],
-   "key": "a:second:Ensuite:stone in room@93,49",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Bedroom 4",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    94.5,
-    0.7,
-    21.94,
-    95.5,
-    2.24,
-    26.0
-   ],
-   "key": "a:second:Bedroom 4:stone in room@95,1",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Bedroom 4",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    101.5,
-    0.7,
-    21.94,
-    102.5,
-    2.24,
-    26.0
-   ],
-   "key": "a:second:Bedroom 4:stone in room@102,1",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Bedroom 4",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    103.5,
-    0.7,
-    21.94,
-    104.5,
-    2.24,
-    26.0
-   ],
-   "key": "a:second:Bedroom 4:stone in room@104,1",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Ensuite",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    83.5,
-    0.7,
-    21.94,
-    84.5,
-    2.24,
-    26.0
-   ],
-   "key": "a:second:Ensuite:stone in room@84,1",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Ensuite",
-   "msg": "sandstone_ribs protrudes 1.54 ft into the room (3.08 cu ft); it cuts ceilings",
-   "at": [
-    85.5,
-    0.7,
-    21.94,
-    86.5,
-    2.24,
-    26.0
-   ],
-   "key": "a:second:Ensuite:stone in room@86,1",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Ensuite",
-   "msg": "sandstone_ribs protrudes 0.80 ft into the room (2.46 cu ft); it cuts ceilings",
-   "at": [
-    92.5,
-    0.7,
-    21.94,
-    93.3,
-    2.24,
-    26.0
-   ],
-   "key": "a:second:Ensuite:stone in room@93,1",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
    "level": "main",
    "room": "Great hall",
-   "msg": "sandstone_ribs protrudes 0.76 ft into the room (0.78 cu ft); it cuts ceilings",
+   "msg": "sandstone_ribs protrudes 0.76 ft into the room (0.78 cu ft)",
    "at": [
     48.5,
     0.7,
@@ -480,14 +79,14 @@
     24.0
    ],
    "key": "a:main:Great hall:stone in room@49,1",
-   "allowed": ""
+   "allowed": "Exposed by design: the rib springs from the bare stone pier between glass bays W51 and W52; ceiling and drywall cut clean round it"
   },
   {
    "check": "a",
    "sev": "error",
    "level": "main",
    "room": "Great hall",
-   "msg": "sandstone_ribs protrudes 0.76 ft into the room (0.78 cu ft); it cuts ceilings",
+   "msg": "sandstone_ribs protrudes 0.76 ft into the room (0.78 cu ft)",
    "at": [
     50.5,
     0.7,
@@ -497,14 +96,14 @@
     24.0
    ],
    "key": "a:main:Great hall:stone in room@51,1",
-   "allowed": ""
+   "allowed": "Exposed by design: the rib springs from the bare stone pier between glass bays W51 and W52; ceiling and drywall cut clean round it"
   },
   {
    "check": "a",
    "sev": "error",
    "level": "main",
    "room": "Great hall",
-   "msg": "sandstone_ribs protrudes 0.76 ft into the room (0.78 cu ft); it cuts ceilings",
+   "msg": "sandstone_ribs protrudes 0.76 ft into the room (0.78 cu ft)",
    "at": [
     60.5,
     0.7,
@@ -514,14 +113,14 @@
     24.0
    ],
    "key": "a:main:Great hall:stone in room@61,1",
-   "allowed": ""
+   "allowed": "Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it"
   },
   {
    "check": "a",
    "sev": "error",
    "level": "main",
    "room": "Great hall",
-   "msg": "sandstone_ribs protrudes 0.76 ft into the room (0.78 cu ft); it cuts ceilings",
+   "msg": "sandstone_ribs protrudes 0.76 ft into the room (0.78 cu ft)",
    "at": [
     62.5,
     0.7,
@@ -531,75 +130,7 @@
     24.0
    ],
    "key": "a:main:Great hall:stone in room@63,1",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "main",
-   "room": "Entry",
-   "msg": "sandstone_ribs protrudes 0.76 ft into the room (0.78 cu ft); it cuts ceilings",
-   "at": [
-    48.5,
-    48.54,
-    21.94,
-    49.5,
-    49.3,
-    24.0
-   ],
-   "key": "a:main:Entry:stone in room@49,49",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "main",
-   "room": "Entry",
-   "msg": "sandstone_ribs protrudes 0.76 ft into the room (0.78 cu ft); it cuts ceilings",
-   "at": [
-    50.5,
-    48.54,
-    21.94,
-    51.5,
-    49.3,
-    24.0
-   ],
-   "key": "a:main:Entry:stone in room@51,49",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "main",
-   "room": "Entry",
-   "msg": "sandstone_ribs protrudes 0.76 ft into the room (0.78 cu ft); it cuts ceilings",
-   "at": [
-    60.5,
-    48.54,
-    21.94,
-    61.5,
-    49.3,
-    24.0
-   ],
-   "key": "a:main:Entry:stone in room@61,49",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "main",
-   "room": "Entry",
-   "msg": "sandstone_ribs protrudes 0.76 ft into the room (0.78 cu ft); it cuts ceilings",
-   "at": [
-    62.5,
-    48.54,
-    21.94,
-    63.5,
-    49.3,
-    24.0
-   ],
-   "key": "a:main:Entry:stone in room@63,49",
-   "allowed": ""
+   "allowed": "Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it"
   },
   {
    "check": "a",
@@ -755,832 +286,16 @@
    "allowed": ""
   },
   {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Ensuite",
-   "msg": "a face of partitions_second stands inside stone: the wall runs through the stone",
-   "at": [
-    18.5,
-    0.7,
-    21.94,
-    18.7,
-    2.24,
-    26.0
-   ],
-   "key": "a:second:Ensuite:partitions_second@19,1",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Ensuite",
-   "msg": "a face of partitions_second stands inside stone: the wall runs through the stone",
-   "at": [
-    18.5,
-    47.76,
-    21.94,
-    18.7,
-    49.3,
-    26.0
-   ],
-   "key": "a:second:Ensuite:partitions_second@19,49",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Ensuite",
-   "msg": "a face of partitions_second stands inside stone: the wall runs through the stone",
-   "at": [
-    93.3,
-    0.7,
-    21.94,
-    93.5,
-    2.24,
-    26.0
-   ],
-   "key": "a:second:Ensuite:partitions_second@93,1",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "second",
-   "room": "Ensuite",
-   "msg": "a face of partitions_second stands inside stone: the wall runs through the stone",
-   "at": [
-    93.3,
-    47.76,
-    21.94,
-    93.5,
-    49.3,
-    26.0
-   ],
-   "key": "a:second:Ensuite:partitions_second@93,49",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "warning",
-   "level": "attic",
-   "room": "Corridor",
-   "msg": "stone passes through partitions_attic: case or notch the wall round it",
-   "at": [
-    18.5,
-    21.5,
-    52.02,
-    19.5,
-    22.0,
-    58.0
-   ],
-   "key": "a:attic:Corridor:partitions_attic@19,22",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "warning",
-   "level": "attic",
-   "room": "Corridor",
-   "msg": "stone passes through partitions_attic: case or notch the wall round it",
-   "at": [
-    25.5,
-    21.5,
-    52.02,
-    26.5,
-    22.0,
-    58.0
-   ],
-   "key": "a:attic:Corridor:partitions_attic@26,22",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "warning",
-   "level": "attic",
-   "room": "Corridor",
-   "msg": "stone passes through partitions_attic: case or notch the wall round it",
-   "at": [
-    27.5,
-    21.5,
-    52.02,
-    28.5,
-    22.0,
-    58.0
-   ],
-   "key": "a:attic:Corridor:partitions_attic@28,22",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "warning",
-   "level": "attic",
-   "room": "Corridor",
-   "msg": "stone passes through partitions_attic: case or notch the wall round it",
-   "at": [
-    18.5,
-    28.0,
-    52.02,
-    19.5,
-    28.5,
-    58.0
-   ],
-   "key": "a:attic:Corridor:partitions_attic@19,28",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "warning",
-   "level": "attic",
-   "room": "Corridor",
-   "msg": "stone passes through partitions_attic: case or notch the wall round it",
-   "at": [
-    25.5,
-    28.0,
-    52.02,
-    26.5,
-    28.5,
-    58.0
-   ],
-   "key": "a:attic:Corridor:partitions_attic@26,28",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "warning",
-   "level": "attic",
-   "room": "Corridor",
-   "msg": "stone passes through partitions_attic: case or notch the wall round it",
-   "at": [
-    27.5,
-    28.0,
-    52.02,
-    28.5,
-    28.5,
-    58.0
-   ],
-   "key": "a:attic:Corridor:partitions_attic@28,28",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "warning",
-   "level": "attic",
-   "room": "Corridor",
-   "msg": "stone passes through partitions_attic: case or notch the wall round it",
-   "at": [
-    83.5,
-    21.5,
-    52.02,
-    84.5,
-    22.0,
-    58.0
-   ],
-   "key": "a:attic:Corridor:partitions_attic@84,22",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "warning",
-   "level": "attic",
-   "room": "Corridor",
-   "msg": "stone passes through partitions_attic: case or notch the wall round it",
-   "at": [
-    85.5,
-    21.5,
-    52.02,
-    86.5,
-    22.0,
-    58.0
-   ],
-   "key": "a:attic:Corridor:partitions_attic@86,22",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "warning",
-   "level": "attic",
-   "room": "Corridor",
-   "msg": "stone passes through partitions_attic: case or notch the wall round it",
-   "at": [
-    92.5,
-    21.5,
-    52.02,
-    93.5,
-    22.0,
-    58.0
-   ],
-   "key": "a:attic:Corridor:partitions_attic@93,22",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "warning",
-   "level": "attic",
-   "room": "Corridor",
-   "msg": "stone passes through partitions_attic: case or notch the wall round it",
-   "at": [
-    83.5,
-    28.0,
-    52.02,
-    84.5,
-    28.5,
-    58.0
-   ],
-   "key": "a:attic:Corridor:partitions_attic@84,28",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "warning",
-   "level": "attic",
-   "room": "Corridor",
-   "msg": "stone passes through partitions_attic: case or notch the wall round it",
-   "at": [
-    85.5,
-    28.0,
-    52.02,
-    86.5,
-    28.5,
-    58.0
-   ],
-   "key": "a:attic:Corridor:partitions_attic@86,28",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "warning",
-   "level": "attic",
-   "room": "Corridor",
-   "msg": "stone passes through partitions_attic: case or notch the wall round it",
-   "at": [
-    92.5,
-    28.0,
-    52.02,
-    93.5,
-    28.5,
-    58.0
-   ],
-   "key": "a:attic:Corridor:partitions_attic@93,28",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Attic bath",
-   "msg": "floor_flags meets the exposed stone it passes round (by design)",
-   "at": [
-    18.5,
-    46.96,
-    27.83,
-    19.5,
-    50.0,
-    28.0
-   ],
-   "key": "a:attic:Attic bath:floor_flags@19,48",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Attic bath",
-   "msg": "floor_flags meets the exposed stone it passes round (by design)",
-   "at": [
-    25.5,
-    46.96,
-    27.83,
-    26.5,
-    50.0,
-    28.0
-   ],
-   "key": "a:attic:Attic bath:floor_flags@26,48",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Attic bath",
-   "msg": "floor_flags meets the exposed stone it passes round (by design)",
-   "at": [
-    85.5,
-    46.96,
-    27.83,
-    86.5,
-    50.0,
-    28.0
-   ],
-   "key": "a:attic:Attic bath:floor_flags@86,48",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Attic bath",
-   "msg": "floor_flags meets the exposed stone it passes round (by design)",
-   "at": [
-    92.5,
-    46.96,
-    27.83,
-    93.5,
-    50.0,
-    28.0
-   ],
-   "key": "a:attic:Attic bath:floor_flags@93,48",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Attic bedroom west",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    7.5,
-    0.0,
-    27.83,
-    8.5,
-    3.04,
-    28.0
-   ],
-   "key": "a:attic:Attic bedroom west:floor_oak@8,2",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Attic bedroom west",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    9.5,
-    0.0,
-    27.83,
-    10.5,
-    3.04,
-    28.0
-   ],
-   "key": "a:attic:Attic bedroom west:floor_oak@10,2",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Attic bedroom west",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    16.5,
-    0.0,
-    27.83,
-    17.5,
-    3.04,
-    28.0
-   ],
-   "key": "a:attic:Attic bedroom west:floor_oak@17,2",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Gym",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    18.5,
-    0.0,
-    27.83,
-    19.5,
-    3.04,
-    28.0
-   ],
-   "key": "a:attic:Gym:floor_oak@19,2",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Gym",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    25.5,
-    0.0,
-    27.83,
-    26.5,
-    3.04,
-    28.0
-   ],
-   "key": "a:attic:Gym:floor_oak@26,2",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Gym",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    27.5,
-    0.0,
-    27.83,
-    28.5,
-    3.04,
-    28.0
-   ],
-   "key": "a:attic:Gym:floor_oak@28,2",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Rec room",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    48.5,
-    0.0,
-    27.83,
-    49.5,
-    3.04,
-    28.0
-   ],
-   "key": "a:attic:Rec room:floor_oak@49,2",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Rec room",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    50.5,
-    0.0,
-    27.83,
-    51.5,
-    3.04,
-    28.0
-   ],
-   "key": "a:attic:Rec room:floor_oak@51,2",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Attic bedroom west",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    7.5,
-    46.96,
-    27.83,
-    8.5,
-    50.0,
-    28.0
-   ],
-   "key": "a:attic:Attic bedroom west:floor_oak@8,48",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Attic bedroom west",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    9.5,
-    46.96,
-    27.83,
-    10.5,
-    50.0,
-    28.0
-   ],
-   "key": "a:attic:Attic bedroom west:floor_oak@10,48",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Attic bedroom west",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    16.5,
-    46.96,
-    27.83,
-    17.5,
-    50.0,
-    28.0
-   ],
-   "key": "a:attic:Attic bedroom west:floor_oak@17,48",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Linen closet",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    27.5,
-    46.96,
-    27.83,
-    28.5,
-    50.0,
-    28.0
-   ],
-   "key": "a:attic:Linen closet:floor_oak@28,48",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Rec room",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    48.5,
-    46.96,
-    27.83,
-    49.5,
-    50.0,
-    28.0
-   ],
-   "key": "a:attic:Rec room:floor_oak@49,48",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Rec room",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    50.5,
-    46.96,
-    27.83,
-    51.5,
-    50.0,
-    28.0
-   ],
-   "key": "a:attic:Rec room:floor_oak@51,48",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Rec room",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    60.5,
-    0.0,
-    27.83,
-    61.5,
-    3.04,
-    28.0
-   ],
-   "key": "a:attic:Rec room:floor_oak@61,2",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Rec room",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    62.5,
-    0.0,
-    27.83,
-    63.5,
-    3.04,
-    28.0
-   ],
-   "key": "a:attic:Rec room:floor_oak@63,2",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Studio",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    83.5,
-    0.0,
-    27.83,
-    84.5,
-    3.04,
-    28.0
-   ],
-   "key": "a:attic:Studio:floor_oak@84,2",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Studio",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    85.5,
-    0.0,
-    27.83,
-    86.5,
-    3.04,
-    28.0
-   ],
-   "key": "a:attic:Studio:floor_oak@86,2",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Studio",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    92.5,
-    0.0,
-    27.83,
-    93.5,
-    3.04,
-    28.0
-   ],
-   "key": "a:attic:Studio:floor_oak@93,2",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Attic bedroom east",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    94.5,
-    0.0,
-    27.83,
-    95.5,
-    3.04,
-    28.0
-   ],
-   "key": "a:attic:Attic bedroom east:floor_oak@95,2",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Attic bedroom east",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    101.5,
-    0.0,
-    27.83,
-    102.5,
-    3.04,
-    28.0
-   ],
-   "key": "a:attic:Attic bedroom east:floor_oak@102,2",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Attic bedroom east",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    103.5,
-    0.0,
-    27.83,
-    104.5,
-    3.04,
-    28.0
-   ],
-   "key": "a:attic:Attic bedroom east:floor_oak@104,2",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Rec room",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    60.5,
-    46.96,
-    27.83,
-    61.5,
-    50.0,
-    28.0
-   ],
-   "key": "a:attic:Rec room:floor_oak@61,48",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Rec room",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    62.5,
-    46.96,
-    27.83,
-    63.5,
-    50.0,
-    28.0
-   ],
-   "key": "a:attic:Rec room:floor_oak@63,48",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Office",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    83.5,
-    46.96,
-    27.83,
-    84.5,
-    50.0,
-    28.0
-   ],
-   "key": "a:attic:Office:floor_oak@84,48",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Attic bedroom east",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    94.5,
-    46.96,
-    27.83,
-    95.5,
-    50.0,
-    28.0
-   ],
-   "key": "a:attic:Attic bedroom east:floor_oak@95,48",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Attic bedroom east",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    101.5,
-    46.96,
-    27.83,
-    102.5,
-    50.0,
-    28.0
-   ],
-   "key": "a:attic:Attic bedroom east:floor_oak@102,48",
-   "allowed": ""
-  },
-  {
-   "check": "a",
-   "sev": "info",
-   "level": "attic",
-   "room": "Attic bedroom east",
-   "msg": "floor_oak meets the exposed stone it passes round (by design)",
-   "at": [
-    103.5,
-    46.96,
-    27.83,
-    104.5,
-    50.0,
-    28.0
-   ],
-   "key": "a:attic:Attic bedroom east:floor_oak@104,48",
-   "allowed": ""
-  },
-  {
    "check": "b",
    "sev": "error",
    "level": "attic",
    "room": "Rec room",
-   "msg": "Attic stair: the well opens into the hollow between floors, 462 cu ft at z 24.10 to 27.83: line the well",
+   "msg": "Attic stair: the well opens into the hollow between floors, 458 cu ft at z 24.10 to 27.83: line the well",
    "at": [
-    51.25,
+    51.4,
     25.0,
     24.1,
-    60.75,
+    60.6,
     49.16,
     27.83
    ],
@@ -1594,10 +309,10 @@
    "room": "Entry",
    "msg": "Attic stair: the top of ceilings at z 24.10 lies open beside the tread at z 22.27 behind its rail (in the open well hollow)",
    "at": [
-    52.25,
+    52.4,
     26.0,
     24.0,
-    59.75,
+    59.6,
     48.16,
     24.1
    ],
@@ -2005,7 +720,7 @@
    "sev": "error",
    "level": "main",
    "room": "Kitchen",
-   "msg": "reached only through Pantry (door 1-pan), Breakfast / family room (open), Dining (open): open it off a hall, corridor, gallery or vestibule",
+   "msg": "reached only through Pantry (door 1-pan), Dining (open), Breakfast / family room (open): open it off a hall, corridor, gallery or vestibule",
    "at": [
     94.0,
     0.7,
@@ -2015,14 +730,14 @@
     12.0
    ],
    "key": "e:main:Kitchen:enfilade@103,13",
-   "allowed": ""
+   "allowed": "owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall"
   },
   {
    "check": "e",
    "sev": "warning",
    "level": "main",
    "room": "Dining",
-   "msg": "also opens straight into Kitchen (open), Breakfast / family room (open): rooms of different use in a row",
+   "msg": "also opens straight into Kitchen (open): rooms of different use in a row",
    "at": [
     76.7,
     0.7,
@@ -2031,15 +746,32 @@
     25.0,
     12.0
    ],
-   "key": "e:main:Dining:pass-through@85,13",
-   "allowed": ""
+   "key": "e:main:Dining:pass-through Kitchen@85,13",
+   "allowed": "owner: one open living area, no doors between (2026-12-18)"
+  },
+  {
+   "check": "e",
+   "sev": "warning",
+   "level": "main",
+   "room": "Dining",
+   "msg": "also opens straight into Breakfast / family room (open): rooms of different use in a row",
+   "at": [
+    76.7,
+    0.7,
+    0.0,
+    94.0,
+    25.0,
+    12.0
+   ],
+   "key": "e:main:Dining:pass-through Breakfast / family room@85,13",
+   "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {
    "check": "e",
    "sev": "warning",
    "level": "main",
    "room": "Breakfast / family room",
-   "msg": "also opens straight into Kitchen (open), Dining (open): rooms of different use in a row",
+   "msg": "also opens straight into Kitchen (open): rooms of different use in a row",
    "at": [
     76.7,
     25.0,
@@ -2048,8 +780,25 @@
     49.3,
     12.0
    ],
-   "key": "e:main:Breakfast / family room:pass-through@90,37",
-   "allowed": ""
+   "key": "e:main:Breakfast / family room:pass-through Kitchen@90,37",
+   "allowed": "owner: one open living area, no doors between (2026-12-18)"
+  },
+  {
+   "check": "e",
+   "sev": "warning",
+   "level": "main",
+   "room": "Breakfast / family room",
+   "msg": "also opens straight into Dining (open): rooms of different use in a row",
+   "at": [
+    76.7,
+    25.0,
+    0.0,
+    102.5,
+    49.3,
+    12.0
+   ],
+   "key": "e:main:Breakfast / family room:pass-through Dining@90,37",
+   "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {
    "check": "e",
@@ -2065,8 +814,8 @@
     49.3,
     12.0
    ],
-   "key": "e:main:Mudroom:pass-through@6,40",
-   "allowed": ""
+   "key": "e:main:Mudroom:pass-through Laundry@6,40",
+   "allowed": "owner chose the mudroom-to-laundry route (2026-12-18)"
   },
   {
    "check": "e",
@@ -2083,7 +832,7 @@
     12.0
    ],
    "key": "e:main:Laundry:enfilade@18,42",
-   "allowed": ""
+   "allowed": "owner chose the mudroom-to-laundry route (2026-12-18)"
   },
   {
    "check": "e",
@@ -2099,7 +848,7 @@
     49.3,
     12.0
    ],
-   "key": "e:main:Cellar stair:pass-through@30,40",
+   "key": "e:main:Cellar stair:pass-through Wine cellar@30,40",
    "allowed": ""
   },
   {
@@ -2116,15 +865,15 @@
     24.75,
     -2.0
    ],
-   "key": "e:basement:Movie theater:pass-through@18,13",
-   "allowed": ""
+   "key": "e:basement:Movie theater:pass-through Wine cellar@18,13",
+   "allowed": "Owner asked for the basement route to pass through a large wine fridge into the theater"
   },
   {
    "check": "e",
    "sev": "warning",
    "level": "basement",
    "room": "Wine cellar",
-   "msg": "also opens straight into Movie theater (door 0-th), AV / storage (door 0-av), Cellar stair (stair Cellar stair): rooms of different use in a row",
+   "msg": "also opens straight into Movie theater (door 0-th): rooms of different use in a row",
    "at": [
     21.0,
     25.25,
@@ -2133,7 +882,41 @@
     49.3,
     -2.0
    ],
-   "key": "e:basement:Wine cellar:pass-through@28,37",
+   "key": "e:basement:Wine cellar:pass-through Movie theater@28,37",
+   "allowed": "Owner asked for the basement route to pass through a large wine fridge into the theater"
+  },
+  {
+   "check": "e",
+   "sev": "warning",
+   "level": "basement",
+   "room": "Wine cellar",
+   "msg": "also opens straight into AV / storage (door 0-av): rooms of different use in a row",
+   "at": [
+    21.0,
+    25.25,
+    -14.0,
+    35.3,
+    49.3,
+    -2.0
+   ],
+   "key": "e:basement:Wine cellar:pass-through AV / storage@28,37",
+   "allowed": ""
+  },
+  {
+   "check": "e",
+   "sev": "warning",
+   "level": "basement",
+   "room": "Wine cellar",
+   "msg": "also opens straight into Cellar stair (stair Cellar stair): rooms of different use in a row",
+   "at": [
+    21.0,
+    25.25,
+    -14.0,
+    35.3,
+    49.3,
+    -2.0
+   ],
+   "key": "e:basement:Wine cellar:pass-through Cellar stair@28,37",
    "allowed": ""
   },
   {
@@ -2150,7 +933,7 @@
     50.0,
     -2.0
    ],
-   "key": "e:basement:Unfinished basement:pass-through@65,38",
+   "key": "e:basement:Unfinished basement:pass-through Mechanical / unfinished@65,38",
    "allowed": ""
   },
   {
@@ -2220,40 +1003,6 @@
   },
   {
    "check": "g",
-   "sev": "error",
-   "level": "basement",
-   "room": "Mechanical / unfinished",
-   "msg": "service_stair_structure and service_stair_treads share a x=+111.30 face (+x) over 2.35 sq ft in 21 place(s); seen here",
-   "at": [
-    111.3,
-    45.6,
-    -13.56,
-    111.3,
-    46.56,
-    -13.36
-   ],
-   "key": "g:basement:Mechanical / unfinished:service_stair_structure|service_stair_treads|x111.3@111,46",
-   "allowed": ""
-  },
-  {
-   "check": "g",
-   "sev": "error",
-   "level": "basement",
-   "room": "Mechanical / unfinished",
-   "msg": "service_stair_structure and service_stair_treads share a x=+107.80 face (-x) over 2.35 sq ft in 21 place(s); seen here",
-   "at": [
-    107.8,
-    45.6,
-    -13.56,
-    107.8,
-    46.56,
-    -13.36
-   ],
-   "key": "g:basement:Mechanical / unfinished:service_stair_structure|service_stair_treads|x107.8@108,46",
-   "allowed": ""
-  },
-  {
-   "check": "g",
    "sev": "warning",
    "level": "basement",
    "room": "Storage",
@@ -2287,54 +1036,139 @@
    "allowed": ""
   },
   {
-   "check": "g",
+   "check": "h",
    "sev": "error",
    "level": "main",
-   "room": "Great hall",
-   "msg": "attic_stair_structure and attic_stair_treads share a x=+54.25 face (-x) over 2.35 sq ft in 21 place(s); seen here",
+   "room": "Laundry",
+   "msg": "window W19 (N wall, z 1.75 to 10.50): partitions_main (partition) stands in it at x 12.00 to 12.50, y 49.00 to 49.30 (1.31 cu ft)",
    "at": [
-    54.25,
-    28.0,
-    14.44,
-    54.25,
-    28.96,
-    14.64
+    12.0,
+    49.0,
+    1.77,
+    12.5,
+    49.3,
+    10.5
    ],
-   "key": "g:main:Great hall:attic_stair_structure|attic_stair_treads|x54.25@54,28",
+   "key": "h:main:Laundry:W19 partition@12,49",
    "allowed": ""
   },
   {
-   "check": "g",
-   "sev": "warning",
-   "level": "second",
-   "room": "Gallery east",
-   "msg": "bannister_balusters and bannister_posts share a y=+11.43 face (+y) over 0.35 sq ft in 2 place(s); seen here",
+   "check": "h",
+   "sev": "error",
+   "level": "main",
+   "room": "Laundry",
+   "msg": "window W21 (N wall, z 1.75 to 10.50): partitions_main (partition) stands in it at x 24.00 to 24.50, y 49.00 to 49.30 (1.31 cu ft)",
    "at": [
-    67.27,
-    11.43,
-    14.25,
-    67.33,
-    11.43,
-    17.4
+    24.0,
+    49.0,
+    1.77,
+    24.5,
+    49.3,
+    10.5
    ],
-   "key": "g:second:Gallery east:bannister_balusters|bannister_posts|y11.43@67,11",
+   "key": "h:main:Laundry:W21 partition@24,49",
    "allowed": ""
   },
   {
-   "check": "g",
+   "check": "h",
+   "sev": "error",
+   "level": "main",
+   "room": "Pantry",
+   "msg": "window W31 (N wall, z 3.50 to 10.50): partitions_main (partition) stands in it at x 107.30 to 107.80, y 49.00 to 49.30 (1.05 cu ft)",
+   "at": [
+    107.3,
+    49.0,
+    3.52,
+    107.8,
+    49.3,
+    10.5
+   ],
+   "key": "h:main:Pantry:W31 partition@108,49",
+   "allowed": ""
+  },
+  {
+   "check": "h",
    "sev": "error",
    "level": "main",
    "room": "Great hall",
-   "msg": "attic_stair_structure and attic_stair_treads share a x=+57.75 face (+x) over 2.35 sq ft in 21 place(s); seen here",
+   "msg": "window bay W51 (S wall, z 0.00 to 22.75): floor_oak, gallery_deck_under, gallery_fascia cross it at z 11.90 to 14.02: a floor edge shows in the opening (10.29 cu ft)",
    "at": [
-    57.75,
-    28.0,
-    14.44,
-    57.75,
-    28.96,
-    14.64
+    39.51,
+    0.0,
+    11.9,
+    44.9,
+    1.0,
+    14.02
    ],
-   "key": "g:main:Great hall:attic_stair_structure|attic_stair_treads|x57.75@58,28",
+   "key": "h:main:Great hall:W51 floor slab@42,0",
+   "allowed": ""
+  },
+  {
+   "check": "h",
+   "sev": "error",
+   "level": "main",
+   "room": "Entry",
+   "msg": "window W61 (N wall, z 15.75 to 24.50): its head at z 24.50 is above the underside of ceilings at z 24.00: the glass runs into the ceiling (0.90 cu ft)",
+   "at": [
+    39.51,
+    49.0,
+    24.0,
+    48.49,
+    50.0,
+    24.1
+   ],
+   "key": "h:main:Entry:W61 ceiling@44,50",
+   "allowed": ""
+  },
+  {
+   "check": "h",
+   "sev": "error",
+   "level": "main",
+   "room": "Entry",
+   "msg": "window W62 (N wall, z 15.75 to 24.50): its head at z 24.50 is above the underside of ceilings at z 24.00: the glass runs into the ceiling (0.90 cu ft)",
+   "at": [
+    51.51,
+    49.0,
+    24.0,
+    60.49,
+    50.0,
+    24.1
+   ],
+   "key": "h:main:Entry:W62 ceiling@56,50",
+   "allowed": ""
+  },
+  {
+   "check": "h",
+   "sev": "error",
+   "level": "main",
+   "room": "Great hall",
+   "msg": "window bay W53 (S wall, z 0.00 to 22.75): floor_oak, gallery_deck_under, gallery_fascia cross it at z 11.90 to 14.02: a floor edge shows in the opening (10.29 cu ft)",
+   "at": [
+    67.1,
+    0.0,
+    11.9,
+    72.49,
+    1.0,
+    14.02
+   ],
+   "key": "h:main:Great hall:W53 floor slab@70,0",
+   "allowed": ""
+  },
+  {
+   "check": "h",
+   "sev": "error",
+   "level": "main",
+   "room": "Entry",
+   "msg": "window W63 (N wall, z 15.75 to 24.50): its head at z 24.50 is above the underside of ceilings at z 24.00: the glass runs into the ceiling (0.90 cu ft)",
+   "at": [
+    63.51,
+    49.0,
+    24.0,
+    72.49,
+    50.0,
+    24.1
+   ],
+   "key": "h:main:Entry:W63 ceiling@68,50",
    "allowed": ""
   }
  ]
