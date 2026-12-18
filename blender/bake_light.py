@@ -28,16 +28,17 @@ A = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [
 DRAFT = A.quality == "draft"; SRC = bpy.data.filepath
 PAD = 4                                                                     # texels kept free on every side of an island (8 between islands)
 # atlas: (resolution, finest texel in metres the packer may use)
-ATLAS = {"interior": (4096, .020), "furniture": (4096, .010), "exterior": (4096, .022), "exterior_roof": (4096, .022)}      # stone seen through the windows wants 2.5 to 3 cm (one 2048 exterior atlas gave 10 cm)
+ATLAS = {"interior": (4096, .020), "interior_stone": (4096, .020), "furniture": (4096, .010), "exterior": (4096, .022), "exterior_roof": (4096, .022)}      # stone seen through the windows wants 2.5 to 3 cm (one 2048 exterior atlas gave 10 cm)
 SPP = {k: max(1, int(v * A.spp)) for k, v in (dict(valid=64, lamps=64, sky=64) if DRAFT else dict(valid=512, lamps=2048, sky=2048)).items()}
-EXTERIOR = ("H_granite_", "H_entry_steps", "H_sandstone_planks", "H_sandstone_ribs"); ROOF = ("H_granite_roof_", "H_granite_ridge", "H_granite_gable_", "H_sandstone_planks"); GLASS = ("H_glass", "H_glass_big")
+EXTERIOR = ("H_granite_", "H_entry_steps", "H_sandstone_planks", "H_sandstone_ribs"); ROOF = ("H_granite_roof_", "H_granite_ridge", "H_granite_gable_", "H_sandstone_planks"); GLASS = ("H_glass", "H_glass_big"); STONE = ("H_sandstone_ashlar", "H_sandstone_joints", "H_sandstone_walls", "H_well_linings")
 def glassy(n): return n in GLASS or n.startswith("H_") and n.endswith("_glass")      # windows, and the glass guards (bannister_glass, <stair>_glass): see-through, no atlas
 # relative texel size inside an atlas (1 = the atlas texel)
+SOFT = ("H_spiral_stair_", "H_service_stair_", "H_bannister_metal")                 # stairs and guard hardware: round rods, rings and bevelled fins unwrap like furniture (one island per side), not one per face
 CURVED = ("white_ceramic",)                                                 # smooth curved parts whose light is refitted in 3D across island borders (post)
 REL = {"H_joists_basement": 2, "H_steel_beams_basement": 2, "H_sandstone_walls": 1.5, "H_granite_sills": .6, "H_entry_steps": .6, "H_floor_basement_unfinished": 1.5}
 
 
-def atlas_of(n): return None if glassy(n) else "furniture" if n.startswith("F_") else "exterior_roof" if n.startswith(ROOF) else "exterior" if n.startswith(EXTERIOR) else "interior"     # outside stone in two atlases of about equal area: walls, piers and ribs; roof, gables and planks
+def atlas_of(n): return None if glassy(n) else "furniture" if n.startswith("F_") else "exterior_roof" if n.startswith(ROOF) else "exterior" if n.startswith(EXTERIOR) else "interior_stone" if n.startswith(STONE) else "interior"     # outside stone in two atlases of about equal area: walls, piers and ribs; roof, gables and planks. Inside, the bare sandstone (blocks, joints, well linings) has its own
 
 
 def log(*a): print(f"[{time.strftime('%H:%M:%S')}]", *a, flush=True)
@@ -287,7 +288,7 @@ def unwrap(objs, arr, vis):
     for at, (res, fine) in ATLAS.items():
         L = []
         for o in objs:
-            if atlas_of(o.name) == at: L += [(o.name, REL.get(o.name, 1), *c) for c in charts(arr[o.name], vis[o.name], at == "furniture", .03 if at.startswith("exterior") else .012)]
+            if atlas_of(o.name) == at: L += [(o.name, REL.get(o.name, 1), *c) for c in charts(arr[o.name], vis[o.name], at == "furniture" or o.name.startswith(SOFT), .03 if at.startswith("exterior") else .012)]
         for attempt in range(5):
             dim = np.array([c[5][2:] - c[5][:2] for c in L]); rel = np.array([c[1] for c in L])[:, None]
             def layout(ts): n = np.maximum(1, np.ceil(dim / (ts * rel) - 1e-6)).astype(int); rot = n[:, 1] > n[:, 0]; w = np.where(rot[:, None], n[:, ::-1], n); p = pack([(patch, patch)] + [tuple(q) for q in (w + 1 + 2 * PAD).tolist()], res); return n, rot, p

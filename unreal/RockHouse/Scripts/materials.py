@@ -214,12 +214,18 @@ def glass_lit():
     """Monitor mode (deferred, Lumen): thin translucent glass, swapped in by ARHEnvironment. Fresnel of IOR 1.5 (F0 .04, specular .5), Lumen front layer reflections
     of the rooms and the sky, and low-iron 10 mm glass behind it: each pass through a pane keeps .955 .965 .962 of the light head on, less at a slant (path 1 / cos).
     Every pane and guard is a closed solid and the thin translucent model already stands for both its faces, so only the faces turned to the eye are drawn (one-sided):
-    a second, blurrier reflection from the far face would haze the view. The narrow edge faces still catch the light, so the guards show their edges."""
+    a second, blurrier reflection from the far face would haze the view. The narrow edge faces still catch the light, so the guards show their edges.
+    By day a real room is 3 to 5 stops darker than the landscape outside, so its mirror image in a window hardly shows; the game (like the Blender stills) exposes
+    the rooms brighter than that, which would leave the windows hazed with the room. So a window seen from inside by day mirrors at a fifth of the glass F0
+    (F0 .008; Unreal also scales the grazing term below F0 .02, so grazing views keep about 40 %). At night, from outside, and on the guards inside, it is plain glass."""
     g = Mat("M_GlassLit", blend_mode=U.BlendMode.BLEND_TRANSLUCENT, shading_model=U.MaterialShadingModel.MSM_THIN_TRANSLUCENT, translucency_lighting_mode=U.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING, two_sided=False, allow_front_layer_translucency=True)
     t = g.node("ThinTranslucentMaterialOutput"); tint = g.vector("Transmittance", (.955, .965, .962))
     if not MEL.connect_material_expressions(tint[0], "RGB", t, "TransmittanceColor") and not MEL.connect_material_expressions(tint[0], "RGB", t, "Transmittance Color"): U.log_error("RH cannot connect the glass transmittance")
-    k = lambda v: g.node("Constant", r=v)
-    g.out(BASE_COLOR=g.node("Constant3Vector", constant=U.LinearColor(0, 0, 0, 0)), METALLIC=k(0.), SPECULAR=g.scalar("Specular", .5), ROUGHNESS=g.scalar("Roughness", .03), OPACITY=k(0.)); return g.done()
+    k = lambda v: g.node("Constant", r=v); inside = " || ".join(f"(e.x > {h['dx'] - 1:g} && e.x < {h['dx'] + h['L'] + 1:g} && e.y < .5 && e.y > {-h['D'] - .5:g} && e.z < {h['ridge']:.0f})" for h in HOUSES)
+    deep = " || ".join(f"(q.x > {h['dx'] + 1:g} && q.x < {h['dx'] + h['L'] - 1:g} && q.y < -1 && q.y > {1 - h['D']:g})" for h in HOUSES)
+    sp = g.custom(f"""float3 e = CP / 30.48, q = WP / 30.48; bool window = !({deep}), indoors = {inside};
+return Spec * lerp(1, Muted, Day * (window && indoors));     // a window seen from a room by day""", F1, WP=g.node("WorldPosition"), CP=g.node("CameraPositionWS"), Day=g.p("Day"), Spec=g.scalar("Specular", .5), Muted=g.scalar("DayRoomMirror", .2))
+    g.out(BASE_COLOR=g.node("Constant3Vector", constant=U.LinearColor(0, 0, 0, 0)), METALLIC=k(0.), SPECULAR=sp, ROUGHNESS=g.scalar("Roughness", .03), OPACITY=k(0.)); return g.done()
 
 
 @keep("M_Rain", "M_SnowFall", "M_Bolt")

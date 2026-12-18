@@ -68,7 +68,11 @@ void ARHEnvironment::BeginPlay()
 	P.bOverride_AutoExposureMethod = true; P.AutoExposureMethod = AEM_Manual; P.bOverride_AutoExposureApplyPhysicalCameraExposure = true; P.AutoExposureApplyPhysicalCameraExposure = false; P.bOverride_AutoExposureBias = true;
 	P.bOverride_VignetteIntensity = true; P.VignetteIntensity = 0;
 	if (LookLUT && !FParse::Param(FCommandLine::Get(), TEXT("RHNoLook")))		// the LUT was made for the plain tone curve: no blue correction, no gamut expansion
-	{ P.bOverride_ColorGradingLUT = P.bOverride_ColorGradingIntensity = P.bOverride_BlueCorrection = P.bOverride_ExpandGamut = true; P.ColorGradingLUT = LookLUT; P.ColorGradingIntensity = 1; P.BlueCorrection = 0; P.ExpandGamut = 0; }
+	{
+		P.bOverride_ColorGradingLUT = P.bOverride_ColorGradingIntensity = P.bOverride_BlueCorrection = P.bOverride_ExpandGamut = true; P.ColorGradingLUT = LookLUT; P.ColorGradingIntensity = 1; P.BlueCorrection = 0; P.ExpandGamut = 0;
+		// Blender's stills have no bloom; Unreal's default (.675) veils the whole frame and lifts the shadows by about .05. A trace of it stays for the lamp discs.
+		float Bloom = .1f; FParse::Value(FCommandLine::Get(), TEXT("RHBloom="), Bloom); P.bOverride_BloomIntensity = true; P.BloomIntensity = Bloom;
+	}
 	bRayTraced = RayTracedMode(); Scalar("RayTraced", bRayTraced ? 1 : 0);
 	if (bRayTraced && GlassFast && GlassLit) for (TObjectIterator<UStaticMeshComponent> It; It; ++It) if (It->GetWorld() == GetWorld()) for (int32 I = 0; I < It->GetNumMaterials(); ++I) if (It->GetMaterial(I) == GlassFast) It->SetMaterial(I, GlassLit);
 	// Room light stays the path-traced bake, which is cleaner than anything live; rays add the reflections. -RHLiveLamps lights the rooms live instead.
