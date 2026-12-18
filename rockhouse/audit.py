@@ -275,7 +275,12 @@ class Audit:
         lay = OUT / "viewer" / "layout.json"; src = [ROOT / "rockhouse" / "model.py", ROOT / "blender" / "build_scene.py", ROOT / "params.yaml"]
         if lay.exists() and all(lay.stat().st_mtime > p.stat().st_mtime for p in src if p.exists()):
             L = [l for l in json.loads(lay.read_text())["lights"] if l.get("size", 1) < .6 and 0 < l["p"][0] < self.h.L and 0 < l["p"][1] < self.h.D]     # ceiling lights indoors
-            self.light_src = "out/viewer/layout.json"; return [dict(x=l["p"][0], y=l["p"][1], z=l["p"][2], top=l["p"][2] + .1, mount=l["p"][2] + .15, kind="exported") for l in L]
+            P = predicted_lights(self.h); self.light_src = "out/viewer/layout.json"; out = []
+            for l in L:                                                                    # where the prediction has the same lamp, take its mount (cords on pendants and cage lights)
+                x, y, z = l["p"]; q = min(P, key=lambda q: (q["x"] - x) ** 2 + (q["y"] - y) ** 2 + (q["z"] - z) ** 2, default=None)
+                near = q is not None and abs(q["x"] - x) < .5 and abs(q["y"] - y) < .5 and abs(q["z"] - z) < 1
+                out.append(dict(x=x, y=y, z=z, top=q["top"] if near else z + .1, mount=q["mount"] if near else z + .15, kind=q["kind"] if near else "exported"))
+            return out
         self.light_src = "predicted from blender/build_scene.py lighting()"; return predicted_lights(self.h)
 
     def c_lights(self):
