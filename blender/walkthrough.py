@@ -1,5 +1,5 @@
 """blender -b out/rockhouse.blend -P blender/walkthrough.py -- [--shots a,b] [--scale 100] [--spp 64] [--step 1] [--out DIR] [--range A B]
-Renders each shot to <DIR>/<shot>/NNNN.png. Resumable: existing frames are skipped. The stair climbs follow the stairs in out/model.json."""
+Renders each shot to <DIR>/<shot>/NNNN.png. Resumable: existing frames are skipped. The stair climbs follow the spiral stairs' helix in out/model.json."""
 import argparse
 import json
 import math
@@ -12,37 +12,21 @@ M = json.loads((ROOT / "out" / "model.json").read_text()); D = M["p"]["plan"]["d
 STAIR = {s["name"]: s for s in M["stairs"]}; DOOR = next(o for o in M["openings"] if o["id"] == "D01"); X0 = DOOR["c"]          # front door centre line
 
 
-def curved(name, t0, t1, up=True, k=6, r=None):
-    """Keys on the walking line of a curved stair, t0..t1 of the shot; looks along the way and a little down the inside."""
-    s = STAIR[name]; (cx, cy), r = s["c"], r or (s["r0"] + s["r1"]) / 2; a0, a1 = s["a0"], s["a1"]; zb, zt = s["z0"], s["z1"]
-    lo = a0 if s["turn"] == "ccw" else a1                                 # angle at the foot
-    hi = a1 if s["turn"] == "ccw" else a0; K = []
+def helix(name, t0, t1, za, zb, k=12, r=2.6):
+    """Keys on the walking line of a spiral stair from floor za to floor zb (up or down), t0..t1 of the shot; looks along the way, up or down the helix.
+    The angle at a height follows the fins (model.stairs: a1st, turn, per_turn, rise)."""
+    s = STAIR[name]; (cx, cy) = s["c"]; t_ = 1 if s["turn"] == "ccw" else -1; th = math.radians(360 / s["per_turn"]); up = zb > za
+    ang = lambda z: math.radians(s["a1st"]) + t_ * th * ((z - s["z0"]) / s["rise"] - 1)          # over the fin whose top is at z
+    K = []
     for j in range(k):
-        f = j / (k - 1); f = f if up else 1 - f; a = math.radians(lo + (hi - lo) * f); z = zb + (zt - zb) * f
-        d = math.copysign(1, hi - lo) * (1 if up else -1); tx, ty = -math.sin(a) * d, math.cos(a) * d          # walking direction
-        K.append((t0 + (t1 - t0) * j / (k - 1), (cx + r * math.cos(a), cy + r * math.sin(a), z + EYE), (cx + r * math.cos(a) + 12 * tx - 4 * math.cos(a), cy + r * math.sin(a) + 12 * ty - 4 * math.sin(a), z + EYE + (2 if up else -3.5))))
+        f = j / (k - 1); z = za + (zb - za) * f; a = ang(z); a2 = a + t_ * (1 if up else -1) * 1.2                 # look ~70 degrees on round the newel, across the fins
+        e = (cx + r * math.cos(a), cy + r * math.sin(a), z + EYE); K.append((t0 + (t1 - t0) * f, e, (cx + 4.2 * math.cos(a2), cy + 4.2 * math.sin(a2), z + EYE + (1.0 if up else -3.2))))
     return K
 
 
-def straight(name, t0, t1, up=True, x=None, k=4):
-    s = STAIR[name]; x0, y0, x1, y1 = s["rect"]; x = (x0 + x1) / 2 if x is None else x; lo, hi = (y0, y1) if s["down"] == "-y" else (y1, y0); K = []      # lo: foot of the flight
-    for j in range(k):
-        f = j / (k - 1); f = f if up else 1 - f; y = lo + (hi - lo) * f; z = s["z0"] + (s["z1"] - s["z0"]) * f; d = math.copysign(1, hi - lo) * (1 if up else -1)
-        K.append((t0 + (t1 - t0) * j / (k - 1), (x, y, z + EYE), (x, y + 14 * d, z + EYE + (3 if up else -4))))
-    return K
-
-
-def spiral(name, t0, t1, k=10, r=2.55):
-    """Down a spiral stair from the landing beside its top tread to the floor beyond its bottom one. Which way it turns and where it
-    starts are read off the treads in out/scene."""
-    s = STAIR[name]; (cx, cy) = s["c"]; n = s["n"]; tr = np.load(ROOT / "out" / "scene" / (name.lower().replace(" ", "_") + "_treads.npz")); v, f_ = tr["v"], tr["f"]
-    P = v[f_]; flat = np.ptp(P[:, :, 2], 1) < 1e-3; c = P[flat].mean(1); zs = np.round(c[:, 2], 2); lv = sorted(set(zs))[::-1]            # horizontal faces: tread tops and undersides
-    ang = [math.atan2(*np.sum([[math.sin(math.atan2(p[1] - cy, p[0] - cx)), math.cos(math.atan2(p[1] - cy, p[0] - cx))] for p in c[zs == z]], 0)) for z in (lv[0], lv[2])]      # the top two treads
-    step = math.copysign(2 * math.pi / s["per_turn"], (ang[0] - ang[1] + math.pi) % (2 * math.pi) - math.pi); top = ang[0] + step; K = []                                   # step: one tread, in the up direction
-    for j in range(k):
-        f = j / (k - 1); a = top - f * n * step; z = s["z1"] - (s["z1"] - s["z0"]) * f; dd = -math.copysign(1, step); tx, ty = -math.sin(a) * dd, math.cos(a) * dd
-        K.append((t0 + (t1 - t0) * f, (cx + r * math.cos(a), cy + r * math.sin(a), z + EYE), (cx + r * math.cos(a) + 8 * tx - 2.5 * math.cos(a), cy + r * math.sin(a) + 8 * ty - 2.5 * math.sin(a), z + EYE - 2.5)))
-    return K
+def step_off(name, lv, out=6.5, z=None):
+    """Plan point out on the floor beyond a spiral's fin at level lv (where you step off or on)."""
+    s = STAIR[name]; a = math.radians(s["exits"][lv]); return (s["c"][0] + out * math.cos(a), s["c"][1] + out * math.sin(a), (LV[lv] if z is None else z) + EYE)
 
 
 def keys(*parts):
@@ -55,18 +39,23 @@ def keys(*parts):
 
 
 OP = {o["id"]: o for o in M["openings"]}; Y12, Y21 = OP["D12"]["c"], OP["D21"]["c"]                 # lobby -> theater, wine cellar -> lobby
-S2, B_ = LV["second"], LV["basement"]; W, E = STAIR["Curved stair west"], STAIR["Curved stair east"]
+S2, A_, B_ = LV["second"], LV["attic"], LV["basement"]; W, E = "Spiral stair west", "Spiral stair east"
 # shot: seconds, lens, [(t 0..1, eye, look-at, exposure)], feet
 S = {
     "01_approach": (12, 24, [(0, (X0, D + 185, 34), (X0, D - 6, 16), .2), (.55, (X0 + 6, D + 105, 11), (X0, D, 12), .25), (1, (X0, D + 40, 4.4), (X0, D, 8), .3)]),
     "02_front_door": (10, 20, [(0, (X0, D + 40, 4.4), (X0, D, 8), .3), (.4, (X0, D + 13, 4.4), (X0, D - 10, 7.5), .5), (.62, (X0, D + 4, 5.4), (X0, D - 20, 7), .8), (.82, (X0, D - 3, 5.6), (X0, D - 26, 8), 1.0), (1, (X0, D - 8.5, 5.6), (X0, 20, 9), 1.1)]),
-    "03_entry_stairs": (17, 18, keys((0, (X0, D - 8.5, 5.6), (X0, 20, 9), 1.1), (.12, (X0 - 1.5, D - 9.5, 5.6), (X0 - 10, D - 9, 8), 1.1), (curved(W["name"], .2, .9, k=7), 1.15), (1, (41.7, 24.5, S2 + EYE), (X0, 10, S2 - 1), 1.2))),
+    "03_entry_stairs": (17, 18, keys((0, (X0, D - 8.5, 5.6), (X0, 20, 9), 1.1), (.12, (X0 - 2, D - 10, 5.6), (44.6, 34.6, 14), 1.1), (.2, step_off(W, "main", 5.0), (44.6, 34.6, 9), 1.1),
+                                     (helix(W, .27, .86, 0, S2, k=12), 1.15), (.93, step_off(W, "second", 7.0), (X0, 12, S2), 1.2), (1, (41.7, 24.5, S2 + EYE), (X0, 10, S2 - 1), 1.2))),
     "04_gallery": (16, 17, [(0, (41.7, 24.5, S2 + EYE), (X0, 10, S2 - 1), 1.2), (.28, (45.5, 25, S2 + EYE), (62, 22, S2 + 3), 1.2), (.52, (X0, 25, S2 + EYE), (X0, 4, S2 - 4), 1.2), (.78, (66.5, 25, S2 + EYE), (70.3, 15, S2 + 4), 1.2), (1, (70.3, 17.5, S2 + EYE), (85, 16.55, S2 + 5), 1.25)]),
     "05_suite": (13, 18, [(0, (70.3, 17.5, S2 + EYE), (85, 16.55, S2 + 5), 1.25), (.25, (78, 16.6, S2 + EYE), (93, 16.55, S2 + 5), 1.35), (.5, (91.3, 16.6, S2 + EYE), (100, 17, S2 + 4.5), 1.4), (.72, (98.5, 16.4, S2 + EYE), (103, 22, S2 + 2.5), 1.45), (1, (102.5, 7.5, S2 + EYE), (103, 22, S2 + 3), 1.5)]),
-    "06_attic": (15, 18, keys((0, (X0, 23.2, S2 + EYE), (X0, 40, S2 + 9), 1.2), (straight("Attic stair", .18, .78, k=4), 1.25), (.88, (X0, 48.0, LV["attic"] + EYE), (X0 - 6, 40, LV["attic"] + 4), 1.3), (1, (60.5, 45, LV["attic"] + EYE), (47, 22, LV["attic"] + 2), 1.35))),
-    "07_down": (12, 18, keys((0, (70.5, 26.5, S2 + EYE), (70.5, 34, S2 + 3), 1.2), (curved(E["name"], .1, .78, up=False, k=6), 1.15), (1, (X0 - 2, 37, EYE), (40, 28, 6), 1.1))),
-    "08_cellar": (18, 17, keys((0, (X0 - 2, 37, EYE), (40, 28, 6), 1.1), (.15, (42.5, 27.3, EYE), (30, 27.25, 5.6), 1.15), (.23, (37, 27.25, EYE), (28, 27.5, 5.6), 1.2), (.32, (31.5, 27.3, EYE), (30, 34, 5), 1.3), (.4, (30.0, 31.5, EYE), (30.5, 40, 2), 1.4), (spiral("Cellar stair", .48, .88, k=9), 1.6), (1, (32.0, 35.5, B_ + EYE), (25, 27, B_ + 4.5), 1.9))),
-    "09_theater": (15, 17, [(0, (32.0, 35.5, B_ + EYE), (25, 27, B_ + 4.5), 1.9), (.22, (33.0, Y21, B_ + EYE), (45, Y21, B_ + 5), 1.9), (.4, (45.0, 29.5, B_ + EYE), (45, 10, B_ + 5), 1.8), (.62, (45.0, Y12, B_ + EYE), (30, Y12, B_ + 5), 2.0), (.82, (33.5, Y12, B_ + EYE), (14, 8, B_ + 4.5), 2.6), (1, (30.2, Y12, B_ + 6.4), (1, 12.5, B_ + 7), 3.0)]),
+    "06_attic": (15, 18, keys((0, (X0, 23.2, S2 + EYE), (70, 30, S2 + 4), 1.2), (.14, (69.0, 26.4, S2 + EYE), (67.4, 34.6, S2 + 3), 1.2), (.2, step_off(E, "second", 4.2), (67.4, 34.6, S2 + 6), 1.2),
+                              (helix(E, .26, .8, S2, A_, k=12), 1.25), (.88, step_off(E, "attic", 6.0), (56, 40, A_ + 4), 1.3), (1, (64.0, 45, A_ + EYE), (47, 22, A_ + 2), 1.35))),
+    "07_down": (12, 18, keys((0, (41.0, 44.5, A_ + EYE), (44.6, 34.6, A_ + 1), 1.3), (.1, step_off(W, "attic", 4.4), (44.6, 34.6, A_ - 2), 1.3), (helix(W, .16, .86, A_, LV["main"], k=24), 1.2),
+                             (.93, step_off(W, "main", 6.0), (X0, 40, 6), 1.1), (1, (X0 - 2, 37, EYE), (40, 28, 6), 1.1))),
+    "08_cellar": (18, 17, keys((0, (X0 - 2, 37, EYE), (40, 28, 6), 1.1), (.1, step_off(W, "main", 4.6), (44.6, 34.6, -4), 1.15), (helix(W, .16, .55, LV["main"], B_, k=12), 1.4),         # off at its foot, round its east side to the wine cellar door
+                               (.61, step_off(W, "basement", 6.5), (52, 36, B_ + 5), 1.6), (.69, (50.8, 37.0, B_ + EYE), (49, 26, B_ + 5), 1.6), (.77, (48.6, 27.0, B_ + EYE), (38, Y21, B_ + 5), 1.7),
+                               (.85, (40.2, Y21, B_ + EYE), (30, Y21, B_ + 5), 1.7), (.92, (36.6, Y21, B_ + EYE), (28, 36, B_ + 5), 1.8), (1, (32.0, 35.5, B_ + EYE), (25, 27, B_ + 4.5), 1.9))),
+    "09_theater": (15, 17, [(0, (32.0, 35.5, B_ + EYE), (25, 27, B_ + 4.5), 1.9), (.22, (33.0, Y21, B_ + EYE), (45, Y21, B_ + 5), 1.9), (.4, (45.0, 25.5, B_ + EYE), (45, 10, B_ + 5), 1.8), (.62, (45.0, Y12, B_ + EYE), (30, Y12, B_ + 5), 2.0), (.82, (33.5, Y12, B_ + EYE), (14, 8, B_ + 4.5), 2.6), (1, (30.2, Y12, B_ + 6.4), (1, 12.5, B_ + 7), 3.0)]),
     "10_great_hall": (16, 19, [(0, (X0, 44, EYE), (X0, 0, 9), 1.1), (.25, (52, 30, EYE), (47, 10, 7), 1.15), (.5, (46, 19, EYE), (52, 0, 8), 1.2), (.75, (47, 6.5, EYE), (60, -20, 7), 1.1), (1, (X0, 2.4, EYE), (X0, -120, 2), .8)]),
     "11_interlock": (18, 35, None),
 }

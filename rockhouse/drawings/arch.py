@@ -35,19 +35,22 @@ def gallery(h):
     return gw[0], next(r for r in h.rooms if r.name == "Gallery east").rects[0][2], gw[2] - gw[0], br[1], br[3], gw[3]
 
 
-def guard_edges(h):
-    """Open edges of the H (glass guards), as in scene.interior."""
-    hx0, hx1, g, by0, by1, tip = gallery(h); f = h.fin
-    cs = [s for s in h.stairs if s["kind"] == "curved"]; at = next(s for s in h.stairs if s["name"] == "Attic stair")
-    land = [(s["c"][0] - s["r1"], s["c"][0] - s["r0"]) if s["turn"] == "ccw" else (s["c"][0] + s["r0"], s["c"][0] + s["r1"]) for s in cs]
-    return [((hx0 + g, f), (hx0 + g, by0)), ((hx0 + g, by1), (hx0 + g, tip)), ((hx1 - g, f), (hx1 - g, by0)), ((hx1 - g, by1), (hx1 - g, tip)),
-            ((hx0 + g, by0), (hx1 - g, by0)), ((hx0 + g, by1), (at["rect"][0], by1)), ((at["rect"][2], by1), (hx1 - g, by1)),
-            ((max(land[0][1], hx0), tip), (hx0 + g, tip)), ((hx1 - g, tip), (min(land[1][0], hx1), tip))]
+def guard_edges(h, level="second"):
+    """Open floor edges with glass guards (plan polylines), as in scene.interior: House.floor_guards."""
+    return h.floor_guards.get(level, [])
+
+
+def spirals(h, level=None): return [s for s in h.stairs if s.get("style") == "fins" and (level is None or level in s["levels"])]
+
+
+def wells(h, level):
+    """Floor openings of the spiral stairs on a level (not their bottom level)."""
+    return [sg.Point(s["c"]).buffer(s["well"], 64) for s in spirals(h, level) if s["levels"][0] != level]
 
 
 def open_to_below(h):
     hx0, hx1, g, by0, by1, tip = gallery(h); f = h.fin
-    return sg.box(hx0, f, hx1, h.D - f).difference(unary_union([sg.box(hx0, f, hx0 + g, tip), sg.box(hx1 - g, f, hx1, tip), sg.box(hx0 + g, by0, hx1 - g, by1)]))
+    return sg.box(hx0, f, hx1, h.D - f).difference(unary_union([sg.box(hx0, f, hx0 + g, tip), sg.box(hx1 - g, f, hx1, tip), sg.box(hx0 + g, by0, hx1 - g, by1)] + wells(h, "second")))
 
 
 def wall_opening_rect(h, o, pad=0.02):
@@ -170,18 +173,15 @@ def sector(c, r0, r1, a, b, n=None):
 
 
 def stair_treads(s):
-    """[(plan polygon, top z, mid point, nosing segment)] for every tread, bottom first (as built in scene.stair)."""
+    """[(plan polygon, top z, mid point, nosing segment)] for every tread, bottom first (as built in scene.stair). Spirals: every fin, the top one included."""
     n, rise, z0 = s["n"], s["rise"], s["z0"]; out = []
-    if s["kind"] in ("curved", "spiral"):
-        c = s["c"]
-        if s["kind"] == "curved":
-            r0, r1 = s["r0"], s["r1"]; da = (s["a1"] - s["a0"]) / (n - 1); ang = (lambda i: s["a0"] + i * da) if s["turn"] == "ccw" else (lambda i: s["a1"] - i * da)
-        else:
-            r0, r1 = s["post"], s["r"]; da = 360 / s["per_turn"]; ang = lambda i: i * da
-        for i in range(n - 1):
-            a, b = ang(i), ang(i + 1); m = math.radians((a + b) / 2); rm = (r0 + r1) / 2 if s["kind"] == "curved" else r1 * .62
-            q = math.radians(a); nos = ((c[0] + r0 * math.cos(q), c[1] + r0 * math.sin(q)), (c[0] + r1 * math.cos(q), c[1] + r1 * math.sin(q)))
-            out.append((sector(c, r0, r1, min(a, b), max(a, b)), z0 + (i + 1) * rise, (c[0] + rm * math.cos(m), c[1] + rm * math.sin(m)), nos))
+    if s.get("style") == "fins":
+        from ..model import spiral_fins
+        c = s["c"]; r0 = s["post"]; rm = (s["post"] + s["r"]) / 2
+        for F in spiral_fins(s):
+            a, b = F["a0"], F["a1"] + math.copysign(s["lap"], F["a1"] - F["a0"]); r1 = s["r"] if F["kind"] == "tread" else s["well"] - .09; m = math.radians(F["am"]); q = math.radians(a)
+            nos = ((c[0] + r0 * math.cos(q), c[1] + r0 * math.sin(q)), (c[0] + r1 * math.cos(q), c[1] + r1 * math.sin(q)))
+            out.append((sector(c, r0, r1, min(a, b), max(a, b)), F["z"], (c[0] + rm * math.cos(m), c[1] + rm * math.sin(m)), nos))
     else:
         x0, y0, x1, y1 = s["rect"]; run = s["run"]; d = s["down"]; ax = d[1] == "y"; lo, hi = (y0, y1) if ax else (x0, x1)
         bottom = hi if d[0] == "+" else lo; sg_ = -1 if d[0] == "+" else 1
@@ -203,10 +203,45 @@ def stair_polys(h, level):
     return [t[0] for s in h.stairs if level in s["levels"] for t in stair_treads(s)]
 
 
+def rod_angles(s):
+    """Plan angles (deg) of the hanger rods: one on each fin joint line, through the lapped corners."""
+    t = 1 if s["turn"] == "ccw" else -1; th = 360 / s["per_turn"]; return [s["a1st"] + t * ((j + .5) * th + s["lap"] / 2) for j in range(s["per_turn"])]
+
+
+def draw_spiral(h, v, s, level, labels=True, rods=True):
+    """Plan of a fins spiral at a level: the fin you see in each of the turn's slots (the highest under the 4 ft cut, else the lowest above it, dashed),
+    newel, rods, glass helix, the well at upper levels, break line, UP / DN arrows along the walking line."""
+    zl = h.lv[level]; zc = zl + 4.0; T = stair_treads(s); pt = s["per_turn"]; c = s["c"]; i0 = s["levels"].index(level); kf = i0 * s["per_storey"] - 1   # index of the fin flush with this floor
+    if i0: v.circle(c, s["well"], "edge")
+    v.circle(c, s["glass_r"], "glass")
+    shown = []
+    for j in range(pt):
+        slot = [i for i in range(len(T)) if i % pt == j]; below = [i for i in slot if T[i][1] <= zc + 1e-6]
+        if below: shown.append((max(below), True))
+        else: shown.append((min(slot), False))
+    for i, solid in sorted(shown, key=lambda q: T[q[0]][1]): v.poly(T[i][0], "white" if solid else "none", "light" if solid else "hidden", z=2.6)
+    top = max(i for i, sd in shown if sd) if any(sd for _, sd in shown) else None
+    if top is not None and top + 1 < len(T):                               # break line on the first fin above the cut
+        (p0, p1) = T[top + 1][3]; v.line([p0, ((p0[0] + p1[0]) / 2 + .25, (p0[1] + p1[1]) / 2 - .25), ((p0[0] + p1[0]) / 2 - .25, (p0[1] + p1[1]) / 2 + .25), p1], "cut", lw=1.0)
+    if rods:
+        for a in rod_angles(s):
+            a = math.radians(a); v.circle((c[0] + s["rod_r"] * math.cos(a), c[1] + s["rod_r"] * math.sin(a)), .08, "steel", "steel")
+    v.circle(c, s["post"], "edge", "steel")
+    st0 = [(c[0] + (s["post"] + s["r"]) / 2 * math.cos(math.radians(s["exits"]["basement"])), c[1] + (s["post"] + s["r"]) / 2 * math.sin(math.radians(s["exits"]["basement"])))] if kf < 0 else [T[kf][2]]
+    if i0 < len(s["levels"]) - 1:
+        path = st0 + [T[k][2] for k in range(kf + 1, min(kf + 5, len(T)))]; arrow(v, path); e = path[-1]
+        v.text(e[0], e[1], f"UP {s['per_storey']}R", .075, bold=True, bg=True, color="#1f4e79")
+    if i0:
+        path = st0 + [T[k][2] for k in range(kf - 1, max(kf - 5, -1), -1)]; arrow(v, path); e = path[-1]
+        v.text(e[0], e[1], f"DN {s['per_storey']}R", .075, bold=True, bg=True, color="#1f4e79")
+    if labels: v.text(c[0], c[1] + s["well"] + .9, "SPIRAL STAIR " + s["name"].split()[-1][0].upper(), .075, bold=True, bg=True, color="#1f4e79")
+
+
 def draw_stairs(h, v, level, labels=True):
     zc = h.lv[level] + 4.0
     for s in h.stairs:
         if level not in s["levels"]: continue
+        if s.get("style") == "fins": draw_spiral(h, v, s, level, labels); continue
         T = stair_treads(s); lower = level == s["levels"][0]; k = next((i for i, t in enumerate(T) if t[1] > zc), len(T)) if lower else len(T)
         if s["kind"] == "spiral":
             v.circle(s["c"], s["r"], "light", "white")
@@ -226,10 +261,8 @@ def draw_stairs(h, v, level, labels=True):
             v.text(path[0][0], path[0][1], ("UP " if lower else "DN ") + f"{s['n']}R", .08, bold=True, bg=True, color="#1f4e79")
         if labels and not any(r.name == s["name"] for r in h.rooms if r.level == level):
             m = T[len(T) // 2][2] if s["kind"] != "spiral" else (s["c"][0], s["c"][1] - s["r"] - 1.0)
-            if s["kind"] == "curved":
-                c = s["c"]; a = math.atan2(m[1] - c[1], m[0] - c[0]); m = (c[0] + (s["r0"] - 2.2) * math.cos(a), c[1] + (s["r0"] - 2.2) * math.sin(a))
             if s["kind"] == "straight":
-                x0, y0, x1, y1 = s["rect"]; m = (x1 + 1.0, (y0 + y1) / 2) if s["name"] == "Attic stair" else (x0 - 1.0, (y0 + y1) / 2)
+                x0, y0, x1, y1 = s["rect"]; m = (x0 - 1.0, (y0 + y1) / 2)
                 v.text(*m, s["name"].upper(), .075, rot=90, bg=True, color="#1f4e79")
             else: v.text(*m, s["name"].upper(), .075, bg=True, color="#1f4e79")
         if not lower:                                                       # floor opening at the upper level
@@ -238,10 +271,11 @@ def draw_stairs(h, v, level, labels=True):
 
 
 def draw_guards(h, v, E, layer="cut", lw=1.3):
-    """Glass guards: the base shoe outline with the glass pane on its centre line (a plain line when hidden)."""
-    for p0, p1 in E:
-        if layer == "hidden": v.line([p0, p1], layer, lw=lw); continue
-        v.poly(sg.LineString([p0, p1]).buffer(.09, cap_style=2), "glass", "edge", lw=.35); v.line([p0, p1], "glass", lw=lw * .8)
+    """Glass guards along plan polylines: the base shoe outline with the glass pane on its centre line (a plain line when hidden)."""
+    for P in E:
+        P = [tuple(p) for p in P]
+        if layer == "hidden": v.line(P, layer, lw=lw); continue
+        v.poly(sg.LineString(P).buffer(.09, cap_style=2, join_style=2), "glass", "edge", lw=.35); v.line(P, "glass", lw=lw * .8)
 
 
 # ------------------------------------------------------------ fixtures and furniture
@@ -354,11 +388,10 @@ def plan(h, sh, level, furniture=True, tags=True):
         v.text(*p_, "OPEN TO\nENTRY BELOW", .1, bold=True, bg=True)
         v.note((hx0 + g, 12), (hx0 + g + 3.0, 15.5), "Glass guard 3'-6\" high", .085)
     if level == "main":
-        draw_guards(h, v, guard_edges(h)[:7], "hidden", .6); v.text((hx0 + hx1) / 2, by0 - 1.0, "LINE OF BRIDGE ABOVE", .075, bg=True)
+        draw_guards(h, v, guard_edges(h, "second"), "hidden", .6); draw_guards(h, v, guard_edges(h, "main")); v.text((hx0 + hx1) / 2, by0 - 1.0, "LINE OF BRIDGE ABOVE", .075, bg=True)
         v.text(hx0 + g + .4, 8, "LINE OF GALLERY ABOVE", .075, rot=90, bg=True); v.text(hx1 - g - .4, 8, "LINE OF GALLERY ABOVE", .075, rot=90, bg=True)
     if level == "attic":
-        at = next(s for s in h.stairs if s["name"] == "Attic stair"); x0, y0, x1, y1 = at["rect"]
-        draw_guards(h, v, [((x0 - .05, y0 - .05), (x1 + .05, y0 - .05)), ((x0 - .05, y0 - .05), (x0 - .05, y1 - 3)), ((x1 + .05, y0 - .05), (x1 + .05, y1 - 3))])
+        draw_guards(h, v, guard_edges(h, "attic"))
         for g_ in h.frames: v.line([(g_, 5), (g_, D - 5)], "hidden", lw=.4)
         v.text(h.frames[0] + .6, D * .72, f"TR TIE BARS AT {ftin(h.p['steel_tie_z'])}, TYP.", .07, rot=90, bg=True)
     draw_stairs(h, v, level)
@@ -388,30 +421,31 @@ def area(h, level, fin=True): return sum(r.area for r in h.rooms if r.level == l
 
 def plans(h, proj):
     out = []; bed = next(r for r in h.rooms if r.name == "Primary bedroom"); en = next(r for r in h.rooms if r.name == "Ensuite" and r.level == "second")
-    wic = next(r for r in h.rooms if r.name == "Walk-in closet"); S = {s["name"]: s for s in h.stairs}; cel, ser, att, cw = S["Cellar stair"], S["Service stair"], S["Attic stair"], S["Curved stair west"]
+    wic = next(r for r in h.rooms if r.name == "Walk-in closet"); S = {s["name"]: s for s in h.stairs}; ser, sw = S["Service stair"], spirals(h)[0]
     hx0, hx1, g, by0, by1, tip = gallery(h)
     notes = {
         "basement": ["1. Basement is cut into sound bedrock. Perimeter crushed-granite drain falls 1% to a rock-cut outlet that must daylight below " + ftin(-(h.lv["basement"] - h.p["footing"]["thickness"] - .5)) + " on the lot.",
                      "2. If the survey shows no point that low, the basement cannot drain by gravity. Raise it, or omit it. A pump is not a 10,000-year solution.",
-                     "3. Theater, lobby and wine cellar are finished. AV / storage, the unfinished basement and the mechanical room are sandstone with granite flags.",
+                     "3. Theater, lobby, lower hall and wine cellar are finished. AV / storage, the storage room and the mechanical room are sandstone with granite flags.",
                      f"4. Theater seats 15 on three tiers, screen on the west wall. The wine cellar (glass front, kept at 13 C) opens to the theater and to the lobby.",
-                     f"5. Two ways out: the cellar spiral stair ({cel['n']} risers, {ftin(2 * cel['r'])} diameter) and the straight service stair in the east wing ({ser['n']} risers). A spiral may not be the only exit from a theater.",
+                     f"5. Three ways up: the two spiral stairs ({ftin(2 * sw['r'])} diameter), which land in the theater lobby and in the lower hall open beside it, and the straight service stair in the east wing ({ser['n']} risers). A spiral may not be the only exit from a theater.",
                      f"6. C1 posts at mid-depth (y = {ftin(h.D / 2)}) under every floor beam, on granite pads.", "7. Radon is common on Shield granite: vent the drain layer to a north recess."],
-        "main": ["1. Enter from the north between the twin curved stairs. Facing the big window, the kitchen, dining and family rooms are to the left (east) and open to the great hall through arch A01.",
-                 f"2. Great hall and entry: {ftin(h.lv['hall_ceiling'])} ceiling. The curved stairs ({cw['n']} risers each, {ftin(cw['r1'] - cw['r0'])} wide) climb to the north tips of the H gallery.",
-                 "3. West wing: den, library, mudroom, powder, laundry and the cellar stair. East wing: kitchen, dining, breakfast / family room, pantry and the service stair down to the mechanical room.",
+        "main": ["1. Enter from the north between the two spiral stairs. Facing the big window, the kitchen, dining and family rooms are to the left (east) and open to the great hall through arch A01.",
+                 f"2. Great hall and entry: {ftin(h.lv['hall_ceiling'])} ceiling. The spiral stairs ({ftin(2 * sw['r'])} diameter, {sw['per_storey']} risers a storey) stand free in the hall and run from the basement to the attic; glass guards ring the floor openings. See A-402.",
+                 "3. West wing: den, library, mudroom, powder, laundry, storage and the music room. East wing: kitchen, dining, breakfast / family room, pantry and the service stair down to the mechanical room.",
                  "4. All windows sit at the inner face of the sandstone. Jambs are on the half-block grid, sills and heads on course joints. See A-501 and ST-104.",
                  "5. Interior framing, finishes and glazing are replaceable from inside without disturbing stone.", "6. " + NORTH],
         "second": [f"1. Four corner suites, each a bedroom of {bed.area:.0f} sf, ensuite {en.area:.0f} sf, walk-in closet {wic.area:.0f} sf and a vestibule. {ftin(bed.ceiling)} ceilings.",
                    "2. North suites: the vestibule sits next to the middle wall and the ensuite opens off the bedroom.",
                    f"3. The H gallery: two {ftin(g)} side galleries along the cross walls and a {ftin(by1 - by0)} bridge across the middle. All other hall area is open to below.",
-                   f"4. The attic stair rises from the bridge, floating over the entry ({att['n']} risers). The curved stairs land at the north tips of the galleries.",
+                   f"4. The spiral stairs pass through the north tips of the galleries: you step off south onto the gallery tip, cut round the well. They go on up to the attic rec room.",
                    "5. Guards are frameless laminated glass: 42 in high at floor edges, 36 in on stairs (ASSUMED, to confirm).", "6. Bedroom windows must include a casement meeting the egress opening size.", "7. " + NORTH],
         "attic": ["1. Finished attic under the sandstone roof planks. Clear height at the side walls is " + ftin(h.lv["attic_knee"]) + " and rises with the roof.",
                   "2. West: gym, attic bath and storage. Middle: rec room over the great hall. East: studio and office.",
                   "3. Attic floor over the hall: T1 beams spanning the full depth. Wings: B1 beams on mid-depth posts.",
                   "4. Gable windows in each wing. No roof windows: the roof has no penetrations.",
-                  f"5. Steel rafter ties (TR) cross the rooms at {ftin(h.p['steel_tie_z'])}, {ftin(h.p['steel_tie_z'] - h.lv['attic'])} above the floor.", "6. " + NORTH]}
+                  f"5. Steel rafter ties (TR) cross the rooms at {ftin(h.p['steel_tie_z'])}, {ftin(h.p['steel_tie_z'] - h.lv['attic'])} above the floor.",
+                  f"6. The spiral stairs arrive in the rec room inside 42 in glass guards, open at the step-off; their rods rise to a crown ring at {ftin(sw['ring_z'])}.", "7. " + NORTH]}
     for no, lv in (("A-101", "basement"), ("A-102", "main"), ("A-103", "second"), ("A-104", "attic")):
         sh = Sheet(no, f"{LV[lv]} plan", proj); plan(h, sh, lv); north(sh, 31.2, 1.05); N = list(notes[lv])
         N.append(f"{len(N) + 1}. Finished area {area(h, lv):,.0f} sf" + (f". Unfinished area {area(h, lv, False):,.0f} sf." if area(h, lv, False) else "."))
@@ -513,7 +547,7 @@ def elev_long(h, sh, side, at, s, label='3/16" = 1\'-0"'):
         v.note((h.L / 2, 8), (83, h.lv["attic"] + 3), f"Two-storey window: three {ftin(h.glass_bays[0][1] - h.glass_bays[0][0])} x {ftin(h.glass['z1'] - h.glass['z0'])} panels set between stone piers. See A-501", .1)
         for a, b in h.glass_bays: v.dim((X(a), 2), (X(b), 2), -2.6, metric=False)
     else:
-        d = next(o for o in ops if o.id == "D01"); v.note((X(d.c), 5), (X(d.c) + 14, h.lv["attic"] + 3), "D01 front entry in recess; twin curved stairs inside", .1)
+        d = next(o for o in ops if o.id == "D01"); v.note((X(d.c), 5), (X(d.c) + 14, h.lv["attic"] + 3), "D01 front entry in recess; two spiral stairs inside", .1)
     return v
 
 
@@ -576,6 +610,17 @@ def merge(iv, gap=.6):
     return out
 
 
+def well_split(h, lv, plane, at, u0, u1):
+    """A floor run (u0, u1) along a section line, less the spiral wells it crosses on level lv."""
+    segs = [(u0, u1)]
+    for s in spirals(h, lv):
+        if s["levels"][0] == lv: continue
+        c = s["c"]; d = at - (c[0] if plane == "x" else c[1])
+        if abs(d) >= s["well"]: continue
+        m = c[1] if plane == "x" else c[0]; hw = math.sqrt(s["well"] ** 2 - d * d); segs = [q for p0, p1 in segs for q in ((p0, min(p1, m - hw)), (max(p0, m + hw), p1)) if q[1] - q[0] > .05]
+    return segs
+
+
 def space_key(h, level, x, y):
     W, a, b, b2 = zones(h)
     if a < x < b: return "HALL"
@@ -602,11 +647,30 @@ def stair_profile(h, v, plane, at, look, U):
             vis = poly.intersection(half)
             if vis.is_empty or vis.area < 1e-4: continue
             b = vis.bounds; lo, hi = (b[1], b[3]) if k else (b[0], b[2]); cut = poly.intersects(ln)
-            v.rect(U(lo), zt - .17, U(hi), zt, "wood" if cut else "white", "cut" if cut else "light", lw=.6 if cut else None)
-        if s["kind"] == "spiral":
-            c = s["c"]; u = c[1] if k else c[0]; w = c[0] if k else c[1]
-            if (w - at) * (1 if (plane == "y") == (look > 0) else -1) * (1 if plane == "y" else 1) > -s["post"] or True:
-                v.rect(U(u - s["post"]), s["z0"], U(u + s["post"]), s["z1"] + 3.0, "steel", "light", lw=.4)
+            th = s.get("fin", .17); v.rect(U(lo), zt - th, U(hi), zt, ("granite" if s.get("style") else "wood") if cut else "white", "cut" if cut else "light", lw=.6 if cut else None)
+        if s.get("style") == "fins" and not sg.Point(s["c"]).buffer(s["well"]).intersection(half).is_empty: spiral_elev(v, s, k, U)
+
+
+def spiral_elev(v, s, k, U):
+    """A fins spiral seen in a section: newel, crown ring on its spokes, rods, and the top and bottom edges of the glass helix (open at the step-offs)."""
+    from ..model import spiral_fins
+    c = s["c"]; u = c[1] if k else c[0]; t = 1 if s["turn"] == "ccw" else -1; th = 360 / s["per_turn"]; F = spiral_fins(s)
+    v.rect(U(u - s["post"]), s["z0"], U(u + s["post"]), s["ring_z"] + .4, "steel", "light", lw=.4)
+    v.rect(U(u - s["rod_r"] - .06), s["ring_z"] - .1, U(u + s["rod_r"] + .06), s["ring_z"] + .1, "steel", "steel", lw=.3)
+    for a in rod_angles(s): q = u + s["rod_r"] * (math.sin(math.radians(a)) if k else math.cos(math.radians(a))); v.line([(U(q), s["z0"] + s["rise"] - s["fin"]), (U(q), s["ring_z"])], "light", lw=.25)
+    a0 = F[0]["a0"] - t * th; nz = lambda a: s["z0"] + s["rise"] * (1 + t * (a - F[0]["a0"]) / th)
+    zl = {lv: s["z0"] + i * s["per_storey"] * s["rise"] for i, lv in enumerate(s["levels"])}
+    def open_(a): return any(((a - g[0]) % 360) <= g[1] - g[0] and abs(nz(a) - zl[lv]) < 1.6 for lv, g in s["gaps"].items())
+    A = [a0 + t * i * 2.0 for i in range(int(abs(F[-1]["a0"] - a0) / 2.0) + 1)]; runs, cur = [], []
+    for a in A:
+        if open_(a):
+            if len(cur) > 1: runs.append(cur)
+            cur = []
+        else: cur.append(a)
+    if len(cur) > 1: runs.append(cur)
+    for R in runs:
+        P = [U(u + s["glass_r"] * (math.sin(math.radians(a)) if k else math.cos(math.radians(a)))) for a in R]
+        v.line(list(zip(P, [nz(a) + s["guard"] for a in R])), "glass", lw=.5); v.line(list(zip(P, [max(s["z0"], nz(a) - 1.3) for a in R])), "glass", lw=.3)
 
 
 def room_at(h, level, x, y):
@@ -664,9 +728,7 @@ def ns_section(h, v, x, look=-1, labels=True):
         zf = h.lv[lv]; iv = merge([(q[1], q[3]) for r in h.rooms if r.level == lv for q in r.rects if q[0] <= x <= q[2]])
         for y0, y1 in iv:
             y0 = 0 if y0 < 1 else y0; y1 = D if y1 > D - 1 else y1
-            if lv == "attic" and any(st["kind"] == "straight" and st["levels"][-1] == "attic" and st["rect"][0] <= x <= st["rect"][2] for st in h.stairs):
-                st = next(st for st in h.stairs if st["name"] == "Attic stair"); segs = [(y0, st["rect"][1]), (st["rect"][3], y1)]
-            else: segs = [(y0, y1)]
+            segs = well_split(h, lv, "x", x, y0, y1)
             for p0, p1 in segs:
                 if p1 - p0 > .1: v.rect(p0, zf - .17, p1, zf, "granite" if lv == "main" else "wood", "edge")
             if lv != "main" and not (hall and lv == "second"): v.rect(max(y0, h.fin), zf - 2.05, min(y1, D - h.fin), zf - 2.0, "white", "light")
@@ -718,7 +780,7 @@ def ew_section(h, v, yc, look=1):
         zf = h.lv[lv]; iv = merge([(q[0], q[2]) for r in h.rooms if r.level == lv for q in r.rects if q[1] <= yc <= q[3]])
         for x0, x1 in iv:
             x0 = {0.7: 0, 38.7: a, 76.7: b2}.get(round(x0, 1), x0); x1 = {35.3: W, 73.3: b, 111.3: L}.get(round(x1, 1), x1)
-            v.rect(x0, zf - .17, x1, zf, "granite" if lv == "main" else "wood", "edge")
+            for p0, p1 in well_split(h, lv, "y", yc, x0, x1): v.rect(p0, zf - .17, p1, zf, "granite" if lv == "main" else "wood", "edge")
             if lv != "main" and not (lv == "second" and a <= x0 < b): v.rect(x0 + h.fin, zf - 2.05, x1 - h.fin, zf - 2.0, "white", "light")
         for gl in h.frames:
             hall = gl in h.hall_lines
@@ -778,7 +840,7 @@ def sections(h, proj):
         "1. Gravity load path in service: granite, sandstone planks, steel rafters, C1 columns in the wall chases, footings on rock.",
         "2. Rafter shoes stand 10 mm proud of the stone rib. If the steel is ever lost, planks settle 10 mm onto the ribs, which then work as pointed arches springing at " + ftin(h.p["rib"]["spring_z"]) + ". Piers resist their thrust.",
         f"3. The great hall rises {ftin(h.lv['hall_ceiling'])} to a flat ceiling under the attic floor. The attic floor spans the full {ftin(D)} depth on T1 beams at grids {gi(h.hall_lines[0])} and {gi(h.hall_lines[1])}.",
-        f"4. The bridge of the H gallery ({ftin(by1 - by0)} wide) crosses the hall at mid-depth on two G1 girders. The attic stair floats from the bridge to the attic over the entry.",
+        f"4. The bridge of the H gallery ({ftin(by1 - by0)} wide) crosses the hall at mid-depth on two G1 girders. The two spiral stairs pass the gallery tips over the entry, basement to attic.",
         "5. Rain falling at 45 degrees past the porch drip edge reaches the floor before it reaches the glass. Stronger wind-driven rain can wet the bottom of the glass. See the calculation report.",
         "6. Steel floor beams would be lost with the steel. The roof and walls do not rely on them."]), .11, wrap=110)
     out.append(A)
@@ -807,6 +869,6 @@ def sections(h, proj):
     for z_, t_ in ((h.lv["basement"], "BASEMENT " + ftin(h.lv["basement"])), (h.lv["main"], "MAIN 0'-0\""), (h.lv["second"], "SECOND " + ftin(h.lv["second"])), (h.lv["attic"], "ATTIC " + ftin(h.lv["attic"]))): v.level(118.5, z_, t_)
     zt_ = h.z_top(yc); grid_lines(h, v, -19, zt_ + 4.2, zt_ + 6.0)
     v.dim((xm + 4, 0), (xm + 4, h.lv["hall_ceiling"]), xm + 4, "y"); v.chain([0, W, a, b, b2, h.L], zt_ + 2.6, zt_ + 1.0, h=.075)
-    C.ptext(2.0, 1.9, f"The two cross walls and the two gables are full-height stone from rock to roof. They brace the house north-south and carry the roof planks directly. The cut passes through the H gallery legs; the bridge (y = {ftin(by0)} to {ftin(by1)}) and the curved stairs are beyond.", .12, wrap=200)
+    C.ptext(2.0, 1.9, f"The two cross walls and the two gables are full-height stone from rock to roof. They brace the house north-south and carry the roof planks directly. The cut passes through the H gallery legs; the bridge (y = {ftin(by0)} to {ftin(by1)}) and the two spiral stairs are beyond.", .12, wrap=200)
     out.append(C)
     return out

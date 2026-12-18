@@ -32,7 +32,7 @@ def test_audit_fast(A):
 
 # ---- the audit catches what the owner found: each case is put into the house and must come back as an error
 def test_catches_floating_light_in_a_well():
-    a = fresh(); s = next(x for x in a.stairs if x["st"]["kind"] in ("spiral", "straight")); c = s["fp"].centroid; z = s["st"]["z1"] - 2.02
+    a = fresh(); s = next(x for x in a.stairs if x["st"]["kind"] == "straight"); c = s["fp"].centroid; z = s["st"]["z1"] - 2.02                 # a straight flight: a spiral's centre is its newel
     a.lights = lambda: [dict(x=c.x, y=c.y, z=z, top=z + .02, mount=z + .02, kind="downlight")]; a.c_lights()
     assert any(f.check == "c" and f.sev == "error" and ("well" in f.msg or "headroom" in f.msg) for f in a.f)
     assert any(f.check == "c" and f.sev == "error" and "floats" in f.msg for f in a.f)
