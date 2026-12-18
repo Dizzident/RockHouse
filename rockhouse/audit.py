@@ -1,0 +1,541 @@
+"""Pre-delivery clash and quality audit: catches what the owner keeps finding by walking the house, before he walks it.
+uv run python -m rockhouse.audit  ->  out/audit.md (by severity and room) and out/audit.json.  Feet: x east, y north, z up.
+Checks (each finding: check, severity error/warning/info, level, room, at = [x0, y0, z0, x1, y1, z1], key, msg):
+  a  clash    interior part in stone, or stone in a room, where it shows (overlaps buried in the wall finish or a floor are ignored)
+  b  void     a stair well that opens into the hollow between a ceiling and the floor above; a ceiling top you can step onto from a stair
+  c  light    ceiling lights in a stair well, not hung from anything, inside a wall, or lower than the door heads in a hall
+  d  item     furniture and fixtures outside their room, in a partition, a doorway, a stair, stone, in front of a window, or floating mid-room
+  e  plan     every room has a door, opens off a hall (or belongs to the room it opens from), and can be reached from the front door
+  f  stair    a 0.8 ft body column and 6 ft 8 in headroom over every tread, and the stair starts and ends on the floors of its levels
+  g  zfight   two parts with coplanar faces facing the same way over the same area
+Generic: stairs are read from model.stairs fields (kind, c, r, rect, levels, z0, z1, n, rise) and their tread solids, not their names."""
+import fnmatch, json, math, re, sys, time
+from collections import defaultdict
+from dataclasses import dataclass, asdict
+from functools import lru_cache
+import numpy as np
+import shapely
+import shapely.geometry as sg
+import yaml
+from manifold3d import Manifold, CrossSection, OpType
+from .model import House, ROOT
+
+OUT = ROOT / "out"; ALLOW = ROOT / "rockhouse" / "audit_allow.yaml"
+LEVELS = ("basement", "main", "second", "attic")
+STONE = {"sandstone", "granite", "granite_roof"}
+INTERIOR = {"drywall", "ceiling", "oak", "oak_floor", "flags", "theater_wall", "dark_panel", "carpet", "black_steel", "glass", "stainless", "lumber"}
+FLOORS = {"flags", "oak_floor", "carpet"}
+CIRC = ("Great hall", "Entry", "Corridor", "Gallery", "Bridge", "Vestibule", "Theater lobby", "Rec room")      # halls every room should open onto
+OWNED = {"Ensuite": ("bedroom",), "Walk-in closet": ("bedroom",), "Closet": ("bedroom",), "Pantry": ("kitchen",), "Service stair": ("pantry", "kitchen"), "AV": ("theater",)}   # child: parents it may open off
+MAY_FLOAT = ("rug", "island", "dining table", "breakfast table", "coffee table", "pool table", "tasting table", "sofa", "chair", "stool", "recliner", "riser", "mat")
+MUST_BACK = re.compile(r"\b(table|desk|bed|vanity|tub|wc|cabinet|shelv\w*|counter|range|refrigerator|washer|racks?|bar|screen|dresser|piano)\b")
+TALL = {"shower": 6.8}                                              # fixtures drawn taller than their model box: shower glass and walls
+HEADROOM, BODY_R, BODY = 6 + 8 / 12, .8, (.3, 6.4)
+EXPOSED_LEVELS = {"attic"}                                         # the attic shows its sandstone planks and ribs where it has no flat ceiling
+RATIONALE = {
+    "a": "Stone ribs poked through bathroom drywall and ceilings, and a partition ran through a rib. Interior solids must not share space with stone where it shows.",
+    "b": "Stair wells exposed the hollow between a ceiling and the floor above: you could see and walk between floors. Well sides must be lined, ceiling tops out of reach.",
+    "c": "Ceiling lights were left floating in a stair well. Every light hangs from a ceiling, clear of walls, wells and head height in halls.",
+    "d": "Tables floated mid-room and a shower glass crossed a window. Furniture stays in its room, off doors, stairs, stone and windows, backed to a wall unless it is meant to float.",
+    "e": "Rooms were strung one after another. Every room opens off a hall, gallery, corridor or vestibule, or belongs to the room it opens from.",
+    "f": "A stale ceiling blocked a spiral stair. Every tread needs a clear body column and headroom, and the stair must land on the floors it serves.",
+    "g": "Coplanar faces of two parts flicker (z-fighting) in the game.",
+}
+
+
+def box(x0, y0, z0, x1, y1, z1): return Manifold.cube((x1 - x0, y1 - y0, z1 - z0)).translate((x0, y0, z0))
+def prism(poly, z0, z1):
+    """Shapely polygon(s) extruded from z0 to z1."""
+    P = [sg.polygon.orient(p, 1.0) for p in getattr(poly, "geoms", [poly]) if p.geom_type == "Polygon" and p.area > 1e-6]
+    if not P or z1 <= z0: return Manifold()
+    return Manifold.extrude(CrossSection([np.asarray(r.coords)[:-1] for p in P for r in (p.exterior, *p.interiors)]), z1 - z0).translate((0, 0, z0))
+def union(L): L = [m for m in L if not m.is_empty()]; return Manifold.batch_boolean(L, OpType.Add) if L else Manifold()
+def vol(m): return 0.0 if m.is_empty() else m.volume()
+def bb(m): return [round(float(v), 2) for v in m.bounding_box()]
+def bhit(a, b, g=0.0): return all(a[i] < b[i + 3] + g and b[i] < a[i + 3] + g for i in range(3))
+def poly2d(cs):
+    """CrossSection -> shapely: counter-clockwise contours are solid, clockwise ones holes."""
+    if cs.is_empty(): return sg.Polygon()
+    P = [sg.Polygon(p) for p in cs.to_polygons() if len(p) > 2]; ccw = [p.exterior.is_ccw for p in P]
+    return shapely.union_all([p for p, c in zip(P, ccw) if c]).buffer(0).difference(shapely.union_all([p for p, c in zip(P, ccw) if not c]).buffer(0))
+def rect(q): return sg.box(*q[:4])
+
+
+@dataclass
+class F:
+    check: str; sev: str; level: str; room: str; msg: str; at: list; key: str; allowed: str = ""
+
+
+@lru_cache(maxsize=1)
+def scene():
+    from .scene import Scene
+    h = House(); s = Scene(h); s.stone(); s.interior(); s.windows(); return h, s
+
+
+class Audit:
+    def __init__(self, h=None, s=None):
+        if h is None: h, s = scene()
+        self.h, self.s = h, s; self.Z = {k: h.lv[k] for k in LEVELS}; self.f = []; self.t = {}
+        self.parts = [(n, mat, m, m.bounding_box()) for n, (mat, m) in s.parts.items()]
+        self.S = union([m for n, mat, m, _ in self.parts if mat in STONE]); self.S.volume()
+        sh = getattr(s, "_shell", None); self.SP = [(p.m, p.m.bounding_box(), p.part) for p in sh.P if p.part and p.mat in STONE] if sh else [(self.S, self.S.bounding_box(), "stone")]
+        self.cell = defaultdict(list)                                                # the loose stones on a 6 ft grid, for quick local probes
+        for i, (m, b, _) in enumerate(self.SP):
+            for k in self._cells(b): self.cell[k].append(i)
+        self.ceil_parts = union([m for n, mat, m, _ in self.parts if mat in ("ceiling", "dark_panel")])
+        self.floors = union([m for n, mat, m, _ in self.parts if mat in FLOORS or n.startswith("thresholds")])
+        self.rooms = self._room_vols(); self.stairs = [self._stair(st) for st in h.stairs]
+
+    # ------------------------------------------------------------ helpers
+    def add(self, check, sev, level, room, msg, at, subject):
+        at = [round(float(v), 2) for v in at]; c = at[:2] if len(at) < 6 else [(at[0] + at[3]) / 2, (at[1] + at[4]) / 2]
+        self.f.append(F(check, sev, level or "-", room or "-", msg, at, f"{check}:{level or '-'}:{room or '-'}:{subject}@{round(c[0])},{round(c[1])}"))
+
+    def level_at(self, z): return max((k for k in LEVELS if self.Z[k] <= z + .3), key=self.Z.get, default="basement")
+
+    def locate(self, x, y, z, tol=1.0):
+        """(level, room name) of a point: the room whose open volume holds it (the highest floor wins), else the nearest room on the level below it."""
+        p = sg.Point(x, y); R = [rv for rv in self.rooms if rv["z0"] - .25 <= z <= rv["z1"] + .3 and rv["P"].buffer(.05).contains(p)]
+        if R: rv = max(R, key=lambda rv: rv["z0"]); return rv["r"].level, rv["r"].name
+        lv = self.level_at(z); r = self.room_at(x, y, lv, tol); return lv, r.name if r else None
+
+    def locb(self, b, tol=1.0): return self.locate((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2, tol)
+
+    def room_at(self, x, y, level, tol=.05):
+        best = None
+        for r in self.h.rooms:
+            if r.level != level: continue
+            for q in r.rects:
+                d = rect(q).distance(sg.Point(x, y))
+                if d <= tol and (best is None or d < best[1]): best = (r, d)
+        return best[0] if best else None
+
+    def room_of_box(self, b, level):
+        """Room on `level` holding most of the plan box b."""
+        P = sg.box(*b); best = max(((r, sum(rect(q).intersection(P).area for q in r.rects)) for r in self.h.rooms if r.level == level), key=lambda t: t[1], default=(None, 0))
+        return best[0] if best[1] > 1e-4 else None
+
+    def _room_vols(self):
+        """(room, open volume, z0, z1, stone shows by design) per room: its rectangles from the floor to its ceiling (attic: to the roof planks)."""
+        R = []
+        for r in self.h.rooms:
+            z0 = self.Z[r.level]; P = shapely.union_all([rect(q) for q in r.rects]); col = prism(P, z0 + 1, z0 + (60 if r.level == "attic" else r.ceiling + 1.5))
+            cz = bb(self.ceil_parts ^ col)[2] if not (self.ceil_parts ^ col).is_empty() else None
+            up = min((self.Z[k] for k in LEVELS if self.Z[k] > z0 + 2), default=z0 + r.ceiling + 2) - .17         # no ceiling: open to the floor above
+            top = cz if cz is not None else (z0 + 60 if r.level == "attic" else max(z0 + r.ceiling, up))
+            V = prism(P, z0, top)
+            if r.level == "attic": V = V ^ self.s.under
+            R.append(dict(r=r, V=V, z0=z0, z1=top, P=P, exposed=(r.level in EXPOSED_LEVELS and cz is None) or r.finish != "finished"))
+        return R
+
+    def _stair(self, st):
+        """Tread outlines (sliced from the stair's tread solid, else from its fields), walking points, footprint."""
+        nm = st["name"].lower().replace(" ", "_"); T = self.s.parts.get(f"{nm}_treads", (None, None))[1]; n, rise, z0 = st["n"], st["rise"], st["z0"]; out = []
+        for i in range(n - 1):
+            zt = z0 + (i + 1) * rise; P = poly2d(T.slice(zt - .03)) if T is not None else sg.Polygon()
+            if P.is_empty: continue
+            if "c" in st:
+                c = st["c"]; d = [math.hypot(x - c[0], y - c[1]) for x, y in np.asarray(P.exterior.coords if P.geom_type == "Polygon" else P.convex_hull.exterior.coords)]
+                rw = (min(d) + max(d)) / 2; a = math.atan2(P.centroid.y - c[1], P.centroid.x - c[0]); w = (c[0] + rw * math.cos(a), c[1] + rw * math.sin(a))
+            else: w = (P.centroid.x, P.centroid.y)
+            out.append(dict(P=P, zt=zt, w=w))
+        fp = shapely.union_all([t["P"] for t in out]) if out else sg.Polygon()
+        if st["kind"] == "spiral": fp = fp.union(sg.Point(*st["c"]).buffer(st.get("r", 1) * .2))
+        step = lambda a, b: (b[0] - a[0], b[1] - a[1])
+        if len(out) >= 2:
+            v0, v1 = step(out[0]["w"], out[1]["w"]), step(out[-2]["w"], out[-1]["w"])
+            entry = (out[0]["w"][0] - v0[0], out[0]["w"][1] - v0[1]); exit_ = (out[-1]["w"][0] + v1[0], out[-1]["w"][1] + v1[1])
+        else: entry = exit_ = None
+        return dict(st=st, nm=nm, T=out, fp=fp, entry=entry, exit=exit_, own={f"{nm}_treads", f"{nm}_structure"})
+
+    @staticmethod
+    def _cells(b, g=6.0):
+        import itertools; return itertools.product(*[range(int(b[a] // g), int(b[a + 3] // g) + 1) for a in range(3)])
+
+    def stones(self, b, named=False):
+        """Loose stones whose boxes meet box b (with their part names)."""
+        I = {i for k in self._cells(b) for i in self.cell.get(k, ())}; return [self.SP[i][::2] if named else self.SP[i][0] for i in sorted(I) if bhit(b, self.SP[i][1])]
+
+    def stone_names(self, C):
+        b = C.bounding_box(); return ", ".join(sorted({n for m, n in self.stones(b, True) if vol(m ^ C) > .005})) or "stone"
+
+    def hits(self, M, skip=(), mats=None):
+        """(name, material, piece) of every part (stone as one) that M overlaps."""
+        b = M.bounding_box(); out = []
+        for n, mat, m, pb in self.parts:
+            if n in skip or mat in STONE or (mats and mat not in mats) or not bhit(b, pb): continue
+            X = M ^ m
+            if vol(X) > 1e-4: out.append((n, mat, X))
+        if not mats or STONE & set(mats):
+            X = union([M ^ m for m in self.stones(b)])
+            if vol(X) > 1e-4: out.append(("stone", "stone", X))
+        return out
+
+    # ------------------------------------------------------------ a: clashes
+    def a_clash(self):
+        shown = []                                                                  # stone that shows inside a finished room: (finding, room, plan box)
+        for rv in self.rooms:
+            X = rv["V"] ^ self.S
+            if X.is_empty(): continue
+            C = [c for c in X.decompose() if vol(c) > .05]
+            if rv["exposed"]:
+                if C: self.add("a", "info", rv["r"].level, rv["r"].name, f"{len(C)} pieces of exposed stone in the room (by design: no flat ceiling)", bb(union(C)), "exposed")
+                continue
+            for c in C:
+                self.add("a", "error", rv["r"].level, rv["r"].name, f"{self.stone_names(c)} protrudes {self._depth(c, rv):.2f} ft into the room ({vol(c):.2f} cu ft)", bb(c), "stone in room"); b = c.bounding_box()
+                shown.append((self.f[-1], rv, sg.box(b[0], b[1], b[3], b[4])))
+        for n, mat, m, pb in self.parts:                                            # interior parts in stone
+            stair = next((s for s in self.stairs if n.startswith(s["nm"] + "_")), None)
+            if mat in STONE or not (mat in INTERIOR or stair): continue
+            X = m ^ self.S
+            if X.is_empty(): continue
+            for C in X.decompose():
+                if vol(C) < .005: continue
+                b = C.bounding_box(); lv, rn = self.locb(b); q = sg.box(b[0], b[1], b[3], b[4])
+                seen = [rv for rv in self.rooms if rv["z0"] - .05 < b[5] and b[2] < rv["z1"] + .05 and rv["P"].intersects(q)
+                        and vol(C ^ prism(rv["P"], rv["z0"] - .05, rv["z1"] + .05)) > 1e-3]
+                lit = [rv for rv in seen if not rv["exposed"]]
+                if lit or stair or mat == "glass":
+                    same = next((f for f, rv, p in shown if lit and rv is lit[0] and p.buffer(.1).intersects(q)), None)
+                    if same: same.msg += f"; it cuts {n}"; continue                    # the same stone, already reported in the room
+                    rn = lit[0]["r"].name if lit else rn; self.add("a", "error", lv, rn, f"{n} ({mat}) runs into stone where it shows ({vol(C):.2f} cu ft)", bb(C), n)
+                elif seen and mat in FLOORS | {"ceiling"}:
+                    self.add("a", "info", lv, seen[0]["r"].name, f"{n} meets the exposed stone it passes round (by design)", bb(C), n)
+                elif n.startswith("partitions_") or seen:
+                    ps = [p for p in self.h.partitions if p.level == lv and sg.box(p.x0, p.y0, p.x1, p.y1).intersects(q.buffer(-.01))]
+                    thru = any((b[0] <= p.x0 + .02 and b[3] >= p.x1 - .02) if p.x1 - p.x0 < p.y1 - p.y0 else (b[1] <= p.y0 + .02 and b[4] >= p.y1 - .02) for p in ps)
+                    rn = seen[0]["r"].name if seen else rn
+                    if thru: self.add("a", "warning", lv, rn, f"stone passes through {n}: case or notch the wall round it", bb(C), n)
+                    else: self.add("a", "error", lv, rn, f"a face of {n} stands inside stone: the wall runs through the stone", bb(C), n)
+        for d in self.h.doors:                                                       # door openings blocked by stone
+            z = self.Z[d.level]; O = box(d.x - d.w / 2, d.y - .3, z, d.x + d.w / 2, d.y + .3, z + d.h) if d.axis == "x" else box(d.x - .3, d.y - d.w / 2, z, d.x + .3, d.y + d.w / 2, z + d.h)
+            X = union([O ^ m for m in self.stones(O.bounding_box())])
+            if vol(X) > .01: self.add("a", "error", d.level, self.locate(d.x, d.y, z + 1)[1], f"door {d.id} opening is blocked by stone", bb(X), f"door {d.id}")
+
+    def _depth(self, c, rv):
+        """How far a piece of stone reaches into the room from its walls."""
+        P = poly2d(c.project()).intersection(rv["P"]); B = rv["P"].boundary
+        return max((B.distance(sg.Point(x, y)) for g in getattr(P, "geoms", [P]) if g.geom_type == "Polygon" for x, y in g.exterior.coords), default=0.0)
+
+    # ------------------------------------------------------------ b: voids at stair wells
+    def b_void(self):
+        RV = union([rv["V"] for rv in self.rooms])
+        for S in self.stairs:
+            st, fp = S["st"], S["fp"]
+            if fp.is_empty: continue
+            z0, z1 = st["z0"], st["z1"]; x0, y0, x1, y1 = fp.bounds; G = 3.0; Lb = box(x0 - G, y0 - G, z0 - .1, x1 + G, y1 + G, z1 + 8)
+            solid = union([m ^ Lb for n, mat, m, pb in self.parts if bhit(Lb.bounding_box(), pb)] + [self.S ^ Lb, RV ^ Lb])
+            free = Lb - solid; col = prism(fp.buffer(.3), z0, z1 + 8); wide = prism(fp.buffer(.9), z0 - 1, z1 + 9); voids = []
+            for C in free.decompose():                                               # air outside every room that the well opens into
+                if vol(C) < .1 or vol(C ^ col) < .02: continue
+                out = C - wide
+                if vol(out) > .3:
+                    b = out.bounding_box(); lv, rn = self.locate((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, b[5] + .5, 4); voids.append(b)
+                    self.add("b", "error", lv, rn, f"{st['name']}: the well opens into the hollow between floors, {vol(out):.0f} cu ft at z {b[2]:.2f} to {b[5]:.2f}: line the well", bb(out), f"{S['nm']} well")
+            ring = prism(fp.buffer(2.0).difference(fp), z0, z1 + 1); rails = [m for n, mat, m, pb in self.parts if n.startswith(S["nm"] + "_") or n.startswith("bannister")]
+            for n, mat, m, pb in self.parts:                                         # a ceiling top you could step onto from a tread
+                if mat not in ("ceiling", "dark_panel", "drywall") or not bhit(ring.bounding_box(), pb): continue
+                for C in (m ^ ring).decompose():
+                    if vol(C) < .01: continue
+                    b = C.bounding_box(); top = b[5]; q = poly2d(C.slice((b[2] + b[5]) / 2))
+                    near = sorted((t for t in S["T"] if abs(t["zt"] - top) < 2.0 and t["P"].distance(q) < 1.5), key=lambda t: t["P"].distance(q))
+                    if not near or any(abs(top - lz) < .05 for lz in self.Z.values()): continue
+                    over = box(b[0] + .05, b[1] + .05, top + .05, b[3] - .05, b[4] - .05, top + 2.5); ob = over.bounding_box()
+                    if over.is_empty() or vol(over ^ union([RV] + self.stones(ob) + [mm for nn, mt, mm, bq in self.parts if bhit(ob, bq)])) > .1 * vol(over): continue   # no room to stand on it
+                    t = near[0]; path = prism(shapely.shortest_line(sg.Point(*t["w"]), q).buffer(.15), t["zt"] + .3, t["zt"] + 3); pb_ = path.bounding_box()
+                    if vol(union([path ^ mm for nn, mt, mm, bq in self.parts if nn != n and mt in ("drywall", "theater_wall") and bhit(pb_, bq)] + [path ^ x for x in self.stones(pb_)])) > 1e-3: continue   # walled off
+                    guarded = vol(union([path ^ x for x in rails])) > 1e-3; lv, rn = self.locate(*t["w"], t["zt"] + 1, 4); inside = any(bhit(b, v, .1) for v in voids)
+                    self.add("b", "warning" if guarded else "error", lv, rn, f"{st['name']}: the top of {n} at z {top:.2f} lies open beside the tread at z {t['zt']:.2f}"
+                             + (" behind its rail" if guarded else "; you can step onto it") + (" (in the open well hollow)" if inside else ""), bb(C), f"{S['nm']} walkable {n}")
+
+    def _near_room(self, S, lv):
+        c = S["fp"].centroid; r = self.room_at(c.x, c.y, lv, 3.0); return r.name if r else None
+
+    # ------------------------------------------------------------ c: lights
+    def lights(self):
+        """Ceiling lights: the exported ones (out/viewer/layout.json) when that is newer than the model and the Blender scene, else the
+        positions blender/build_scene.py lighting() gives them. (x, y, z of the lamp, mount z, kind)."""
+        lay = OUT / "viewer" / "layout.json"; src = [ROOT / "rockhouse" / "model.py", ROOT / "blender" / "build_scene.py", ROOT / "params.yaml"]
+        if lay.exists() and all(lay.stat().st_mtime > p.stat().st_mtime for p in src if p.exists()):
+            L = [l for l in json.loads(lay.read_text())["lights"] if l.get("size", 1) < .6 and 0 < l["p"][0] < self.h.L and 0 < l["p"][1] < self.h.D]     # ceiling lights indoors
+            self.light_src = "out/viewer/layout.json"; return [dict(x=l["p"][0], y=l["p"][1], z=l["p"][2], top=l["p"][2] + .1, mount=l["p"][2] + .15, kind="exported") for l in L]
+        self.light_src = "predicted from blender/build_scene.py lighting()"; return predicted_lights(self.h)
+
+    def c_lights(self):
+        L = self.lights(); self.n_lights = len(L)
+        door_head = {lv: max([d.h + .3 for d in self.h.doors if d.level == lv] + [o.z1 - self.Z[lv] for o in self.h.openings if o.level == lv and o.kind in ("xdoor", "arch", "door")] + [7.0]) for lv in LEVELS}
+        bare = defaultdict(list)
+        for l in L:
+            x, y, z = l["x"], l["y"], l["z"]; lv, rn = self.locate(x, y, z); bot = z - .1; at = [x, y, z]; seen = l["kind"] != "area"
+            for S in self.stairs:                                                                         # in a stair well or over a stair
+                st = S["st"]
+                if not (st["z0"] - .1 < z < st["z1"] + 9) or not S["fp"].buffer(.5).contains(sg.Point(x, y)): continue
+                under = [t["zt"] for t in S["T"] if t["P"].buffer(.6).contains(sg.Point(x, y)) and t["zt"] < z]
+                if under and bot - max(under) < HEADROOM: self.add("c", "error", lv, rn, f"light {bot - max(under):.1f} ft over a tread of {st['name']}: in its headroom", at, f"light {S['nm']}")
+                elif z > st["z1"] - 6 or not under: self.add("c", "error", lv, rn, f"light hangs in the well of {st['name']}", at, f"light well {S['nm']}")
+            up = box(x - .12, y - .12, l["mount"] - .05, x + .12, y + .12, l["mount"] + .35)                 # something to hang from
+            pend = l["kind"] == "exported" and any(rv["exposed"] and rv["r"].level == "attic" and rv["r"].name == rn for rv in self.rooms)   # exported attic pendant: cord to the planks
+            if not pend and not self.hits(up):
+                if seen: self.add("c", "error", lv, rn, f"light floats: nothing within 0.35 ft above its mount at z {l['mount']:.2f}", at, "light floating")
+                else: bare[(lv, rn)].append(at)
+            body = box(x - .2, y - .2, bot, x + .2, y + .2, min(l["top"], l["mount"] - .05))
+            H = [n for n, mat, X in self.hits(body) if mat not in ("ceiling", "dark_panel") and not n.startswith("gallery_deck")] if l["top"] > bot else []
+            if H: self.add("c", "error", lv, rn, f"light fixture inside {', '.join(sorted(set(H)))}", at, "light in solid")
+            if rn is None: self.add("c", "warning", lv, None, "light outside every room", at, "light no room")
+            elif rn.startswith(CIRC) and bot < self.Z[lv] + door_head[lv]: self.add("c", "error", lv, rn, f"light hangs to {bot - self.Z[lv]:.1f} ft above the floor, below the door heads ({door_head[lv]:.1f} ft) of a hall", at, "light low")
+        for (lv, rn), P in bare.items():                                     # lamps with no fixture drawn (unfinished rooms): light only, one line per room
+            P = np.array(P); self.add("c", "warning", lv, rn, f"{len(P)} bare area light(s) with nothing above them (no fixture is drawn; give the room a ceiling or hang them from the joists)", [*P.min(0), *P.max(0)], "bare lights")
+
+    # ------------------------------------------------------------ d: furniture and fixtures
+    def d_items(self):
+        h = self.h; f = h.fin
+        for i in h.items:
+            lv, z0 = i.level, self.Z[i.level]; P = sg.box(i.x0, i.y0, i.x1, i.y1); kind = next((k for k in TALL if k in i.name), None); z1 = max(i.z1, i.z0 + TALL[kind]) if kind else i.z1
+            r = self.room_of_box((i.x0, i.y0, i.x1, i.y1), lv); rn = r.name if r else None; at = [i.x0, i.y0, i.z0, i.x1, i.y1, z1]; solid = z1 - i.z0 > .1 and "rug" not in i.name and "mat" not in i.name.split()
+            if r is None: self.add("d", "error", lv, None, f"{i.name} stands outside every room of its level", at, i.name); continue
+            RP = shapely.union_all([rect(q) for q in r.rects]); out = P.difference(RP.buffer(.05)).area
+            if out > .05: self.add("d", "error", lv, rn, f"{i.name} sticks {out:.1f} sq ft out of its room", at, i.name)
+            if not (z0 - .05 <= i.z0 <= z0 + 12): self.add("d", "error", lv, rn, f"{i.name} at z {i.z0} is not on its level ({lv} {z0})", at, i.name)
+            if not solid: continue
+            for p in h.partitions:
+                if p.level == lv and P.intersection(sg.box(p.x0, p.y0, p.x1, p.y1)).area > .01: self.add("d", "error", lv, rn, f"{i.name} overlaps a partition", at, i.name + " partition")
+            for n, c in self._clear_zones(lv):
+                if P.intersection(c).area > .05: self.add("d", "error", lv, rn, f"{i.name} stands in the clear path of {n}", at, f"{i.name} door {n}")
+            for S in self.stairs:
+                if lv in S["st"]["levels"] and abs(S["st"]["z0"] - z0) < .1 and P.intersection(S["fp"]).area > .05: self.add("d", "error", lv, rn, f"{i.name} stands on {S['st']['name']}", at, f"{i.name} stair")
+            for o in h.openings:                                                                         # in front of a window or outside door
+                if o.kind == "xdoor" or o.kind == "arch" or not (o.z0 - .05 < z1 and i.z0 < o.z1): continue
+                if o.kind != "door" and z1 <= o.z0 + .05: continue
+                span = {"S": sg.box(o.c - o.w / 2, -1, o.c + o.w / 2, f + .6), "N": sg.box(o.c - o.w / 2, h.D - f - .6, o.c + o.w / 2, h.D + 1),
+                        "W": sg.box(-1, o.c - o.w / 2, f + .6, o.c + o.w / 2), "E": sg.box(h.L - f - .6, o.c - o.w / 2, h.L + 1, o.c + o.w / 2)}.get(o.wall)
+                if span is not None and P.intersection(span).area > .02:
+                    self.add("d", "error" if i.mat in ("fixture", "cabinet", "steel") or kind else "warning", lv, rn, f"{i.name} (top z {z1:.1f}) stands across {o.kind} {o.id} (sill z {o.z0:.1f})", at, f"{i.name} {o.id}")
+            Bx = box(i.x0, i.y0, i.z0 + .02, i.x1, i.y1, z1); X = union([Bx ^ m for m in self.stones(Bx.bounding_box())])
+            if vol(X) > .01: self.add("d", "error", lv, rn, f"{i.name} runs into stone ({vol(X):.2f} cu ft)", bb(X), f"{i.name} stone")
+            if MUST_BACK.search(i.name) and not any(k in i.name for k in MAY_FLOAT):
+                walls = self._walls(lv); dist = P.distance(walls)
+                if dist > .5: self.add("d", "error", lv, rn, f"{i.name} floats {dist:.1f} ft from the nearest wall: put its back to a wall", at, i.name + " floating")
+
+    @lru_cache(maxsize=8)
+    def _walls(self, lv):
+        """Everything on a level that is not a room: stone, wall finish and partitions."""
+        h = self.h; return sg.box(-5, -5, h.L + 5, h.D + 5).difference(shapely.union_all([rect(q) for r in h.rooms if r.level == lv for q in r.rects]))
+
+    @lru_cache(maxsize=8)
+    def _clear_zones(self, lv):
+        """(name, plan box) kept clear each side of every doorway on a level: 2.5 ft deep, the door's width."""
+        h = self.h; f, W, b, Dp = h.fin, h.p["plan"]["wing"], h.hall_x[1], 2.5; out = []
+        for d in h.doors:
+            if d.level != lv: continue
+            for s in (-1, 1):
+                a, c = d.y + s * .3, d.y + s * (.3 + Dp)
+                out.append((d.id, sg.box(d.x - d.w / 2, min(a, c), d.x + d.w / 2, max(a, c)) if d.axis == "x" else sg.box(min(d.x + s * .3, d.x + s * (.3 + Dp)), d.y - d.w / 2, max(d.x + s * .3, d.x + s * (.3 + Dp)), d.y + d.w / 2)))
+        for o in h.openings:
+            if o.level != lv: continue
+            if o.kind in ("xdoor", "arch"): x0 = W if o.wall == "CW" else b; out += [(o.id, sg.box(x0 - f - Dp, o.c - o.w / 2, x0 - f, o.c + o.w / 2)), (o.id, sg.box(x0 + 2 + f, o.c - o.w / 2, x0 + 2 + f + Dp, o.c + o.w / 2))]
+            elif o.kind == "door": out.append((o.id, {"N": sg.box(o.c - o.w / 2, h.D - f - Dp, o.c + o.w / 2, h.D - f), "S": sg.box(o.c - o.w / 2, f, o.c + o.w / 2, f + Dp)}.get(o.wall, sg.Polygon())))
+        return tuple(out)
+
+    # ------------------------------------------------------------ e: plan logic
+    def graph(self):
+        """Room connections: doors, cross-wall openings, outside doors, open edges between rooms, stairs."""
+        h = self.h; f = h.fin; W, b = h.p["plan"]["wing"], h.hall_x[1]; E = defaultdict(set); via = {}
+        def link(a, c, how):
+            if a is not None and c is not None and a is not c: E[a.id].add(c.id); E[c.id].add(a.id); via[(a.id, c.id)] = via[(c.id, a.id)] = how
+        for d in h.doors:
+            p = [(d.x, d.y - .55), (d.x, d.y + .55)] if d.axis == "x" else [(d.x - .55, d.y), (d.x + .55, d.y)]; link(self.room_at(*p[0], d.level, .3), self.room_at(*p[1], d.level, .3), f"door {d.id}")
+        for o in h.openings:
+            if o.kind in ("xdoor", "arch") and o.wall in ("CW", "CE"):
+                x0 = W if o.wall == "CW" else b; link(self.room_at(x0 - f - .3, o.c, o.level, .4), self.room_at(x0 + 2 + f + .3, o.c, o.level, .4), f"{o.kind} {o.id}")
+            elif o.kind == "door":
+                p = {"N": (o.c, h.D - f - .3), "S": (o.c, f + .3), "W": (f + .3, o.c), "E": (h.L - f - .3, o.c)}[o.wall]; r = self.room_at(*p, o.level, .4)
+                if r: E[r.id].add("outside"); E["outside"].add(r.id); via[(r.id, "outside")] = f"outside door {o.id}"
+        for lv in LEVELS:                                                                                # open edges: rooms that meet with no partition between
+            R = [r for r in h.rooms if r.level == lv]; parts = shapely.union_all([sg.box(p.x0, p.y0, p.x1, p.y1) for p in h.partitions if p.level == lv])
+            for i, a in enumerate(R):
+                for c in R[i + 1:]:
+                    gap = shapely.union_all([rect(q) for q in a.rects]).buffer(.3, join_style=2).intersection(shapely.union_all([rect(q) for q in c.rects]).buffer(.3, join_style=2))
+                    gap = gap.difference(parts.buffer(.01, join_style=2)) if not parts.is_empty else gap
+                    if any(max(g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1]) > 2.5 for g in getattr(gap, "geoms", [gap]) if not g.is_empty): link(a, c, "open")
+        for S in self.stairs:
+            st = S["st"]; ends = [(st["levels"][0], S["entry"]), (st["levels"][-1], S["exit"])] + [(lv, S["fp"].centroid.coords[0]) for lv in st["levels"][1:-1]]
+            rs = [self.room_at(*p, lv, 2.0) if p else None for lv, p in ends]
+            for k in range(len(rs) - 1): link(rs[k], rs[k + 1], f"stair {st['name']}")
+        return E, via
+
+    def e_plan(self):
+        h = self.h; E, via = self.graph(); byid = {r.id: r for r in h.rooms}; circ = lambda r: r.name.startswith(CIRC)
+        def owned(c, p): return any(c.name.startswith(k) and any(t in p.name.lower() for t in v) for k, v in OWNED.items())
+        for r in h.rooms:
+            N = [byid[i] for i in E[r.id] if i in byid]; at = list(r.rects[0][:2]) + [self.Z[r.level]] + list(r.rects[0][2:]) + [self.Z[r.level] + r.ceiling]
+            if not E[r.id]: self.add("e", "error", r.level, r.name, "room has no door or opening", at, "no door"); continue
+            if circ(r): continue
+            if not any(circ(n) or owned(r, n) for n in N):
+                self.add("e", "error", r.level, r.name, "reached only through " + ", ".join(f"{n.name} ({via[(r.id, n.id)]})" for n in N) + ": open it off a hall, corridor, gallery or vestibule", at, "enfilade")
+            other = [n for n in N if not circ(n) and not owned(r, n) and not owned(n, r)]
+            if len(other) >= 1 and any(circ(n) for n in N) and len(N) >= 2:
+                self.add("e", "warning", r.level, r.name, "also opens straight into " + ", ".join(f"{n.name} ({via[(r.id, n.id)]})" for n in other) + ": rooms of different use in a row", at, "pass-through")
+        seen, todo = {"outside"}, ["outside"]
+        while todo:
+            for k in E[todo.pop()]:
+                if k not in seen: seen.add(k); todo.append(k)
+        for r in h.rooms:
+            if r.id not in seen: self.add("e", "error", r.level, r.name, "cannot be reached from an outside door", list(r.rects[0][:2]) + [self.Z[r.level]], "unreachable")
+
+    # ------------------------------------------------------------ f: stairs
+    def f_stairs(self):
+        for S in self.stairs:
+            st = S["st"]; T = S["T"]; nm = st["name"]; rise = st["rise"]
+            if not T: self.add("f", "error", st["levels"][0], None, f"{nm}: no treads found", [st["z0"]], S["nm"]); continue
+            pts = [(t["w"], t["zt"], k) for k, t in enumerate(T)] + [(S["entry"], st["z0"], "bottom"), (S["exit"], st["z1"], "top")]
+            bad = defaultdict(list)
+            for w, zt, k in pts:
+                if w is None: continue
+                last = k in (len(T) - 1, "top")
+                cyl = Manifold.cylinder(BODY[1] - BODY[0], BODY_R, quality=20).translate((w[0], w[1], zt + BODY[0]))
+                for n, mat, X in self.hits(cyl, skip=S["own"]):
+                    xb = X.bounding_box()
+                    if last and xb[5] <= st["z1"] + .06: continue                                    # the landing it steps onto: floor, its edge and fascia
+                    bad[n].append((k, zt, xb))
+                hr = [hh.distance for n_, mat_, m_, pb in self.parts if not n_.startswith(S["nm"] + "_tr") and bhit((w[0] - .1, w[1] - .1, zt, w[0] + .1, w[1] + .1, zt + HEADROOM), pb)
+                      for hh in m_.ray_cast((w[0], w[1], zt + .05), (w[0], w[1], zt + HEADROOM))] + [hh.distance for m_ in self.stones((w[0], w[1], zt, w[0], w[1], zt + HEADROOM)) for hh in m_.ray_cast((w[0], w[1], zt + .05), (w[0], w[1], zt + HEADROOM))]
+                if hr: bad["headroom"].append((k, zt, (w[0], w[1], zt + .05 + min(hr), w[0], w[1], zt + .05 + min(hr))))
+            for n, L in bad.items():
+                lv = self.locate(*S["fp"].centroid.coords[0], L[0][1] + 1)[0]; xs = np.array([x[2] for x in L]); at = [*xs[:, :3].min(0), *xs[:, 3:].max(0)]
+                what = "headroom under 6 ft 8 in" if n == "headroom" else f"{n} in the walking body column"
+                self.add("f", "error", lv, self._near_room(S, lv), f"{nm}: {what} at {len(L)} step(s) ({', '.join(str(k) for k, _, _ in L[:6])}{'...' if len(L) > 6 else ''})", at, f"{S['nm']} {n}")
+            # starts and ends on the floors of its levels, and every level it passes has a landing on a riser
+            for lv, zt_k, P, w in [(st["levels"][0], st["z0"], T[0]["P"], S["entry"]), (st["levels"][-1], st["z1"], T[-1]["P"], S["exit"])]:
+                if vol(self.floors ^ prism(P.buffer(1.0), zt_k - .1, zt_k + .03)) < 1e-3: self.add("f", "error", lv, self._near_room(S, lv), f"{nm}: no {lv} floor within 1 ft of its {'first' if zt_k == st['z0'] else 'last'} tread", [*P.bounds[:2], zt_k], f"{S['nm']} end {lv}")
+                elif w and vol(self.floors ^ box(w[0] - .3, w[1] - .3, zt_k - .1, w[0] + .3, w[1] + .3, zt_k + .03)) < 1e-3:
+                    self.add("f", "warning", lv, self._near_room(S, lv), f"{nm}: no floor straight ahead of the {'first' if zt_k == st['z0'] else 'last'} tread on the walking line; you step sideways {'onto' if zt_k == st['z0'] else 'off'} it", [w[0], w[1], zt_k], f"{S['nm']} ahead {lv}")
+            if abs(T[0]["zt"] - st["z0"] - rise) > .05 or abs(st["z1"] - T[-1]["zt"] - rise) > .05: self.add("f", "error", st["levels"][0], None, f"{nm}: first or last riser is not {rise * 12:.2f} in", [st["z0"], st["z1"]], f"{S['nm']} riser")
+            for lv in [k for k in LEVELS if st["z0"] + .1 < self.Z[k] < st["z1"] - .1]:
+                zl = self.Z[lv]; k = next((t for t in T if abs(t["zt"] + rise - zl) < .05), None)
+                if k is None: self.add("f", "error", lv, None, f"{nm} passes {lv} (z {zl}) without a riser landing on it", [*S["fp"].centroid.coords[0], zl], f"{S['nm']} pass {lv}")
+                elif lv not in st["levels"] or vol(self.floors ^ prism(k["P"].buffer(1.0), zl - .1, zl + .03)) < 1e-3:
+                    self.add("f", "error", lv, self._near_room(S, lv), f"{nm}: no {lv} floor beside the tread that reaches it", [*k["w"], zl], f"{S['nm']} landing {lv}")
+
+    # ------------------------------------------------------------ g: z-fighting
+    def g_zfight(self):
+        planes = defaultdict(dict)
+        for n, mat, m, pb in self.parts:
+            if mat in STONE: continue
+            q = m.to_mesh(); V = np.asarray(q.vert_properties)[:, :3].astype(float); T = np.asarray(q.tri_verts)
+            if not len(T): continue
+            A, B, C = V[T[:, 0]], V[T[:, 1]], V[T[:, 2]]; N = np.cross(B - A, C - A); L = np.linalg.norm(N, axis=1); ok = L > 1e-9; N[ok] /= L[ok, None]
+            for ax in range(3):
+                sel = ok & (np.abs(N[:, ax]) > .9999)
+                if not sel.any(): continue
+                off = np.round(A[sel, ax], 2); sgn = np.sign(N[sel, ax]).astype(int); o2 = [k for k in range(3) if k != ax]; tri = np.stack([A[sel][:, o2], B[sel][:, o2], C[sel][:, o2]], 1)
+                for key in set(zip(off.tolist(), sgn.tolist())): planes[(ax, *key)][n] = tri[(off == key[0]) & (sgn == key[1])]
+        stone_tris = None
+        for key, D in planes.items():
+            if len(D) < 2: continue
+            names = sorted(D); polys = {n: shapely.union_all(shapely.polygons(D[n])).buffer(0) for n in names}
+            for i, a in enumerate(names):
+                for c in names[i + 1:]:
+                    X = polys[a].intersection(polys[c])
+                    if X.area < .05: continue
+                    ax, off, sgn = key; o2 = [k for k in range(3) if k != ax]
+                    G = sorted([g for g in getattr(X, "geoms", [X]) if g.geom_type == "Polygon"], key=lambda g: -g.area)[:8]; vis = None
+                    for g in G:                                                      # seen only if there is room air just in front of most of the face
+                        rp = g.representative_point(); Q = [(rp.x, rp.y)] + [(x + (rp.x - x) * .1, y + (rp.y - y) * .1) for x, y in list(g.exterior.coords)[:-1][:8]]; ok = []
+                        for u, v in Q:
+                            p = [0, 0, 0]; p[ax] = off + sgn * .008; p[o2[0]], p[o2[1]] = u, v
+                            if not self.solid_at(p) and self.in_room(p): ok.append(p)
+                        if len(ok) >= max(2, len(Q) / 2): vis = ok[0]; break
+                    if vis is None: continue
+                    bx = g.bounds; lo = [0, 0, 0]; hi = [0, 0, 0]; lo[ax] = hi[ax] = off; lo[o2[0]], lo[o2[1]], hi[o2[0]], hi[o2[1]] = bx[0], bx[1], bx[2], bx[3]
+                    lv, rn = self.locate(*vis)
+                    ma, mc = self.s.parts[a][0], self.s.parts[c][0]
+                    self.add("g", "warning" if ma == mc or {ma, mc} & {"bronze", "granite_smooth"} else "error", lv, rn,
+                             f"{a} and {c} share a {'xyz'[ax]}={off:+.2f} face ({'+-'[sgn < 0]}{'xyz'[ax]}) over {X.area:.2f} sq ft in {len(getattr(X, 'geoms', [X]))} place(s); seen here", lo + hi, f"{a}|{c}|{'xyz'[ax]}{off}")
+
+    def solid_at(self, p):
+        return any(bhit((*p, *p), pb) and m.winding_number([p])[0] != 0 for n, mat, m, pb in self.parts if mat not in STONE) or any(m.winding_number([p])[0] != 0 for m in self.stones((*p, *p)))
+
+    def in_room(self, p, g=1.0):
+        """In or beside (window reveals, door openings) a room's open volume."""
+        q = sg.Point(p[0], p[1]); return any(rv["z0"] < p[2] < rv["z1"] and rv["P"].buffer(g).contains(q) for rv in self.rooms)
+
+    # ------------------------------------------------------------ run
+    def run(self):
+        for k, fn in (("a", self.a_clash), ("b", self.b_void), ("c", self.c_lights), ("d", self.d_items), ("e", self.e_plan), ("f", self.f_stairs), ("g", self.g_zfight)):
+            t = time.time(); fn(); self.t[k] = round(time.time() - t, 2)
+        allow = yaml.safe_load(ALLOW.read_text()) if ALLOW.exists() else []
+        for x in self.f:
+            a = next((a for a in allow or [] if fnmatch.fnmatchcase(x.key, a["key"])), None)
+            if a: x.allowed = a["reason"]
+        return self.f
+
+
+def predicted_lights(h):
+    """Ceiling lights where blender/build_scene.py lighting() puts them (kept in step with it by hand): flat ceiling downlights,
+    moved out of stair wells by its off_well(), and attic pendants under the planks, clear of the ribs."""
+    LV = h.lv; out = []
+    def room(n, lv): return next((r for r in h.rooms if r.name == n and r.level == lv), None)
+    def off_well(x, y, z):
+        for s in h.stairs:
+            up = LV[s["levels"][-1]]
+            if not up - 4.6 <= z <= up + .1: continue
+            if s["kind"] == "spiral":
+                (cx, cy), r = s["c"], s["r"] + 1.5; d = math.hypot(x - cx, y - cy)
+                if d < r: k = r / max(d, 1e-3); x, y = (cx + (x - cx) * k, cy + (y - cy) * k) if d > 1e-3 else (cx + r, cy)
+            elif "rect" in s:
+                q0, r0, q1, r1 = s["rect"]
+                if q0 - 1 < x < q1 + 1 and r0 - 1 < y < r1 + 1: x = q0 - 1.5 if x - q0 < q1 - x else q1 + 1.5
+        return x, y
+    def grid(x0, y0, x1, y1, z, step=8.5, dots=True):
+        nx, ny = max(1, round((x1 - x0) / step)), max(1, round((y1 - y0) / step))
+        for i in range(nx):
+            for j in range(ny):
+                x, y = x0 + (i + .5) * (x1 - x0) / nx, y0 + (j + .5) * (y1 - y0) / ny
+                if callable(z):
+                    for f in h.frames:
+                        if abs(x - f) < 1.5: x = f + (1.6 if x >= f else -1.6)
+                    top = z(y); zz = min(top - .8, LV["attic"] + 10.5); out.append(dict(x=x, y=y, z=zz - .3, top=zz, mount=top, kind="pendant"))       # globe zz-.3..zz on a cord
+                else: x, y = off_well(x, y, z); out.append(dict(x=x, y=y, z=z - .02, top=z, mount=z, kind="downlight" if dots else "area"))
+    g, en, gw, ge, br = room("Great hall", "main"), room("Entry", "main"), room("Gallery west", "second"), room("Gallery east", "second"), room("Bridge", "second")
+    special = {id(r) for r in (g, en, gw, ge, br) if r}
+    if g and gw and ge and br:
+        q = g.rects[0]; top = LV["main"] + g.ceiling; a, b = gw.rects[0][2], ge.rects[0][0]; c0, c1 = br.rects[0][1], br.rects[0][3]; tip = gw.rects[0][3]; e = en.rects[0] if en else (q[0], q[3], q[2], q[3])
+        for r in ((a, q[1], b, c0), (a, c1, b, tip), (q[0], tip, q[2], e[3])): grid(*r, top, 9)
+        for r in ((q[0], q[1], a, tip), (b, q[1], q[2], tip), (a, c0, b, c1)): grid(*r, 12.1, 7)
+        for r in (gw, ge, br): grid(*r.rects[0], LV["second"] + r.ceiling, 8)
+    for r in h.rooms:
+        if id(r) in special: continue
+        for q in r.rects:
+            if (q[2] - q[0]) * (q[3] - q[1]) < 4: continue
+            grid(*q, h.z_plank if r.level == "attic" and r.name != "Corridor" else LV[r.level] + r.ceiling, 8.5, r.level != "basement" or r.finish != "unfinished")
+    return out
+
+
+def report(A, path_md=OUT / "audit.md", path_json=OUT / "audit.json", secs=None):
+    F_ = A.f; live = [x for x in F_ if not x.allowed]; count = lambda c, s: sum(1 for x in live if x.check == c and x.sev == s)
+    summ = {c: {s: count(c, s) for s in ("error", "warning", "info")} for c in RATIONALE}
+    path_json.parent.mkdir(parents=True, exist_ok=True)
+    path_json.write_text(json.dumps(dict(summary=summ, seconds=secs, check_seconds=A.t, light_source=getattr(A, "light_src", ""), rationale=RATIONALE, findings=[asdict(x) for x in F_]), indent=1))
+    L = ["# RockHouse pre-delivery audit", "", f"Run time {secs:.1f} s. Lights: {getattr(A, 'light_src', '')} ({getattr(A, 'n_lights', 0)}). Allowlist: rockhouse/audit_allow.yaml.", "",
+         "| check | errors | warnings | info | what it guards |", "|---|---|---|---|---|"]
+    L += [f"| {c} | {summ[c]['error']} | {summ[c]['warning']} | {summ[c]['info']} | {RATIONALE[c]} |" for c in RATIONALE]
+    for sev in ("error", "warning", "info"):
+        X = [x for x in live if x.sev == sev]
+        if not X: continue
+        L += ["", f"## {sev.capitalize()}s ({len(X)})"]
+        for lv in LEVELS + ("-",):
+            for rn in sorted({x.room for x in X if x.level == lv}):
+                L += ["", f"### {lv} / {rn}"] + [f"- **{x.check}** {x.msg}  `at {x.at}`  `{x.key}`" for x in X if x.level == lv and x.room == rn]
+    al = [x for x in F_ if x.allowed]
+    if al: L += ["", f"## Allowed ({len(al)})", ""] + [f"- **{x.check}** {x.msg} `{x.key}`: {x.allowed}" for x in al]
+    path_md.write_text("\n".join(L) + "\n"); return summ
+
+
+def main():
+    t = time.time(); A = Audit(); A.run(); secs = time.time() - t; summ = report(A, secs=secs)
+    print(f"audit {secs:.1f} s  " + "  ".join(f"{c}: {v['error']}E {v['warning']}W" for c, v in summ.items()) + f"  -> {OUT / 'audit.md'}")
+    return sum(v["error"] for v in summ.values())
+
+
+if __name__ == "__main__":
+    sys.exit(1 if main() else 0)
