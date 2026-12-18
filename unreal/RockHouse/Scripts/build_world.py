@@ -44,7 +44,7 @@ def house(h):
             else: tx["Tex"] = texture(f, "Tex" + sx)
         if atlas in bake: tx["LampBake"], tx["SkyBake"] = bake[atlas]
         glow = m.get("emissiveFactor", [0, 0, 0]); s = m.get("extensions", {}).get("KHR_materials_emissive_strength", {}).get("emissiveStrength", 1); k = "granite_roof" if "granite_roof" in slot else "granite" if "granite" in slot else base or ""
-        photo = "Nrm" in tx; sc = dict(Rough=SHINE.get(k, 1) if photo else p.get("roughnessFactor", 1), Metal=p.get("metallicFactor", 1), Bump=1 if photo else 0, Outdoor=1, Live=atlas == "exterior", LampScale=A["atlases"][atlas].get("lamp_scale", 1) if atlas in bake else 1, GlowLamps=1)
+        photo = "Nrm" in tx; sc = dict(Rough=SHINE.get(k, 1) if photo else p.get("roughnessFactor", 1), Metal=p.get("metallicFactor", 1), Bump=1 if photo else 0, Outdoor=1, Live=str(atlas).startswith("exterior"), LampScale=A["atlases"][atlas].get("lamp_scale", 1) if atlas in bake else 1, GlowLamps=1)
         if slot == "V_screen": tx["Tex"] = texture(OUT + "/stills/exterior_south.png"); sc["GlowTex"] = 1; glow = [1.2, 1.2, 1.2]; tint = [1, 1, 1]; s = 1
         mats[key] = instance(key, M, tx, sc, dict(UVScale=(*scale, 0, 0), Tint=(*tint, 1), Glow=(*[g * s for g in glow], 0))); return mats[key]
     for n, me in ms.items():
@@ -157,7 +157,7 @@ def level():
         for k, v in dict(params=collection(), stone_sounds=[snd(f"stone{i}") for i in range(4)], suffix=h["n"], label=h["label"], origin=U.Vector(h["dx"], 0, 0), size=U.Vector(h["L"], h["D"], h["ridge"]), theater=U.Vector4(*h["theater"]),
                          yard_box=U.Vector4(bx[0] - 6, bx[1] - 6, bx[2] + 6, bx[3] + 6), place_names=list(h["spawns"]), place_spots=[U.Vector4(*v) for v in h["spawns"].values()]).items(): B.set_editor_property(k, v)
     noise = noise_tex(); sky = materials.sky(noise); pr = materials.precipitation()
-    for k, v in dict(params=collection(), rain_material=pr["M_Rain"], snow_material=pr["M_SnowFall"], bolt_material=pr["M_Bolt"], rain_sound=snd("rain"), wind_sound=snd("wind"), bird_sound=snd("birds"), night_sound=snd("night"), thunder_near=[snd(f"thunder_near{i}") for i in range(3)], thunder_far=[snd(f"thunder_far{i}") for i in range(3)]).items(): E.set_editor_property(k, v)
+    for k, v in dict(params=collection(), glass_fast=materials.glass(), glass_lit=materials.glass_lit(), look_lut=texture(OUT + "/look/agx_lut.exr", kind="lut", wrap=False) if has(OUT + "/look/agx_lut.exr") else None, rain_material=pr["M_Rain"], snow_material=pr["M_SnowFall"], bolt_material=pr["M_Bolt"], rain_sound=snd("rain"), wind_sound=snd("wind"), bird_sound=snd("birds"), night_sound=snd("night"), thunder_near=[snd(f"thunder_near{i}") for i in range(3)], thunder_far=[snd(f"thunder_far{i}") for i in range(3)]).items(): E.set_editor_property(k, v)
     lights = [(h["dx"], l) for h in HOUSES for l in json.load(open(h["out"] + "/viewer/layout.json"))["lights"]]
     E.set_editor_property("lamp_spots", [U.Vector4(l["p"][0] + dx, l["p"][1], l["p"][2], l["size"]) for dx, l in lights]); E.set_editor_property("lamp_watts", [l["w"] for dx, l in lights])
     d = E.get_editor_property("dome"); d.set_static_mesh(load("/Engine/BasicShapes/Sphere")); d.set_material(0, sky); d.set_editor_property("relative_scale3d", U.Vector(6000, 6000, 6000))

@@ -74,7 +74,7 @@ def instance(name, parent, tex=None, scalar=None, vector=None):
 
 
 def texture(file, folder="Tex", kind="color", wrap=True):
-    """Import one image. kind: color, normal, mask, hdr."""
+    """Import one image. kind: color, normal, normal_dx, mask, hdr, data, lut (a colour grading LUT: 16 bit float, no mips, read as stored)."""
     n = os.path.splitext(os.path.basename(file))[0]; path = f"{W}/{folder}/{n}"
     stamp = str(int(os.path.getmtime(file)))
     if EAL.does_asset_exist(path):
@@ -82,10 +82,11 @@ def texture(file, folder="Tex", kind="color", wrap=True):
         if EAL.get_metadata_tag(t, "rh") == stamp: return t
     k = U.AssetImportTask(); [k.set_editor_property(a, b) for a, b in dict(filename=file, destination_path=f"{W}/{folder}", destination_name=n, automated=True, replace_existing=True, save=False).items()]; AT.import_asset_tasks([k]); t = EAL.load_asset(path)
     if not t: U.log_error(f"RH import failed {file}"); return None
-    C = U.TextureCompressionSettings; t.set_editor_property("srgb", kind == "color"); t.set_editor_property("compression_settings", {"color": C.TC_DEFAULT, "normal": C.TC_NORMALMAP, "normal_dx": C.TC_NORMALMAP, "mask": C.TC_MASKS, "hdr": C.TC_HDR_COMPRESSED, "data": C.TC_HDR_F32}[kind])
+    C = U.TextureCompressionSettings; t.set_editor_property("srgb", kind == "color"); t.set_editor_property("compression_settings", {"color": C.TC_DEFAULT, "normal": C.TC_NORMALMAP, "normal_dx": C.TC_NORMALMAP, "mask": C.TC_MASKS, "hdr": C.TC_HDR_COMPRESSED, "data": C.TC_HDR_F32, "lut": C.TC_HDR}[kind])
     if kind == "normal": t.set_editor_property("flip_green_channel", True)
     if kind == "data": t.set_editor_property("mip_gen_settings", U.TextureMipGenSettings.TMGS_NO_MIPMAPS); t.set_editor_property("filter", U.TextureFilter.TF_NEAREST); t.set_editor_property("never_stream", True)
     if kind == "hdr": t.set_editor_property("mip_gen_settings", U.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE)
+    if kind == "lut": t.set_editor_property("compression_settings", C.TC_HDR); t.set_editor_property("mip_gen_settings", U.TextureMipGenSettings.TMGS_NO_MIPMAPS); t.set_editor_property("lod_group", U.TextureGroup.TEXTUREGROUP_COLOR_LOOKUP_TABLE); t.set_editor_property("never_stream", True)
     a = U.TextureAddress.TA_WRAP if wrap else U.TextureAddress.TA_CLAMP; t.set_editor_property("address_x", a); t.set_editor_property("address_y", a); EAL.set_metadata_tag(t, "rh", stamp); EAL.save_loaded_asset(t); return t
 
 
