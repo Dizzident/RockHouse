@@ -41,18 +41,18 @@
    "info": 0
   }
  },
- "seconds": 19.094252824783325,
+ "seconds": 18.832178115844727,
  "check_seconds": {
-  "a": 5.08,
-  "b": 9.31,
-  "c": 0.75,
+  "a": 5.09,
+  "b": 8.99,
+  "c": 0.76,
   "d": 0.04,
   "e": 0.03,
   "f": 0.56,
-  "g": 0.51,
+  "g": 0.5,
   "h": 0.04
  },
- "light_source": "predicted from blender/build_scene.py lighting()",
+ "light_source": "out/viewer/layout.json",
  "rationale": {
   "a": "Stone ribs poked through bathroom drywall and ceilings, and a partition ran through a rib. Interior solids must not share space with stone where it shows.",
   "b": "Stair wells exposed the hollow between a ceiling and the floor above: you could see and walk between floors. Well sides must be lined, ceiling tops out of reach.",
@@ -494,7 +494,7 @@
    "sev": "error",
    "level": "main",
    "room": "Kitchen",
-   "msg": "reached only through Dining (open), Pantry (door 1-pan), Breakfast / family room (open): open it off a hall, corridor, gallery or vestibule",
+   "msg": "reached only through Dining (open), Breakfast / family room (open), Pantry (door 1-pan): open it off a hall, corridor, gallery or vestibule",
    "at": [
     94.0,
     0.7,

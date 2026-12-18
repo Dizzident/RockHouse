@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461393.7335416665
+2461393.7529166667
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461393.7338773147
+2461393.753229167
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{A96942A8-46F2-47D7-8109-B50375335E56}
+{DDFCCC76-9761-465D-90D7-F92DB920C517}
   9
 $VERSIONGUID
   2
-{C03EC636-E1C2-4DB9-A927-E837E4BD1F1F}
+{4943E1F4-919B-4284-9B4F-9010157499E9}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -26169,19 +26169,19 @@ AcDbPolyline
  20
 690.0
  10
-362.4
+383.4
  20
 690.0
  10
-362.4
+383.4
  20
 855.5999999999999
  10
-368.4
+389.40000000000003
  20
 855.5999999999999
  10
-368.4
+389.40000000000003
  20
 633.0
  10
@@ -26201,11 +26201,11 @@ AcDbPolyline
  20
 633.0
  10
-362.4
+383.4
  20
 633.0
  10
-362.4
+383.4
  20
 684.0
  10
@@ -84129,7 +84129,7 @@ text
 100
 AcDbMText
  10
-297.072
+303.9
  20
 772.8
  30
@@ -84139,7 +84139,7 @@ AcDbMText
  71
 5
   1
-LAUNDRY\P1W6   159 SF   CLG 12'-0"
+LAUNDRY\P1W6   183 SF   CLG 12'-0"
   7
 Arial
   0
@@ -84155,7 +84155,7 @@ text
 100
 AcDbMText
  10
-329.40000000000003
+339.90000000000003
  20
 666.4110000000001
  30
@@ -84165,7 +84165,7 @@ AcDbMText
  71
 5
   1
-STORAGE\P1W7  23 SF
+STORAGE\P1W7  31 SF
   7
 Arial
   0
@@ -84181,7 +84181,7 @@ text
 100
 AcDbMText
  10
-433.20000000000005
+443.70000000000005
  20
 744.3
  30
@@ -84191,7 +84191,7 @@ AcDbMText
  71
 5
   1
-MUSIC ROOM\P1W8   200 SF   CLG 12'-0"
+MUSIC ROOM\P1W8   168 SF   CLG 12'-0"
   7
 Arial
   0
@@ -88845,7 +88845,7 @@ piral stairs (10'-0" diameter, 22 risers a\P   storey) stand free in the hall an
   3
 music room. East\P   wing: kitchen, dining, breakfast / family\P   room, pantry and the service stair down to\P   the mechanical room.\P4. All windows sit at the inner face of the\P   sandstone. Jambs are on the half-block grid,\P   sills and heads o
   1
-n course joints. See A-501\P   and ST-104.\P5. Interior framing, finishes and glazing are\P   replaceable from inside without disturbing\P   stone.\P6. Plan north is up. The big window faces south.\P7. Finished area 4,945 sf.
+n course joints. See A-501\P   and ST-104.\P5. Interior framing, finishes and glazing are\P   replaceable from inside without disturbing\P   stone.\P6. Plan north is up. The big window faces south.\P7. Finished area 4,944 sf.
   7
 Arial
   0
@@ -89955,7 +89955,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T22:36:18.866042+00:00
+1.4.5 @ 2026-12-18T23:04:12.177578+00:00
   0
 VISUALSTYLE
   5
@@ -96517,7 +96517,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T22:36:47.252563+00:00
+1.4.5 @ 2026-12-18T23:04:39.551332+00:00
   0
 ENDSEC
   0
