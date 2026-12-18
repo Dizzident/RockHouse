@@ -501,7 +501,7 @@ class Audit:
                 if vol(X) > .005: out.append((n, kind, X))
             return out
         for o in self.h.openings:                                                          # model openings (their glass and frames are inside them)
-            O = self.opening_box(o); what = {"window": "window", "bigwindow": "window bay", "door": "outside door", "xdoor": "doorway", "arch": "arch"}.get(o.kind, o.kind)
+            O = self.opening_box(o) - union([box(x0, -50, z0, x1, 50, z1) for i, x0, x1, z0, z1 in self.h.spandrels if i == o.id] + [box(x0, -50, -50, x1, 200, 200) for i, x0, x1 in self.h.mullions if i == o.id]); what = {"window": "window", "bigwindow": "window bay", "door": "outside door", "xdoor": "doorway", "arch": "arch"}.get(o.kind, o.kind)
             G = defaultdict(list)
             for n, kind, X in clash(O): G[kind].append((n, X))
             p = {"S": (o.c, self.h.fin + .2), "N": (o.c, self.h.D - self.h.fin - .2), "W": (self.h.fin + .2, o.c), "E": (self.h.L - self.h.fin - .2, o.c)}.get(o.wall)
@@ -559,15 +559,20 @@ def predicted_lights(h):
                 q0, r0, q1, r1 = s["rect"]
                 if q0 - 1 < x < q1 + 1 and r0 - 1 < y < r1 + 1: x = q0 - 1.5 if x - q0 < q1 - x else q1 + 1.5
         return x, y
-    def grid(x0, y0, x1, y1, z, step=8.5, dots=True):
+    def grid(x0, y0, x1, y1, z, step=8.5, dots=True, hang=None):
         nx, ny = max(1, round((x1 - x0) / step)), max(1, round((y1 - y0) / step))
         for i in range(nx):
             for j in range(ny):
                 x, y = x0 + (i + .5) * (x1 - x0) / nx, y0 + (j + .5) * (y1 - y0) / ny
                 if callable(z):
                     for f in h.frames:
-                        if abs(x - f) < 1.5: x = f + (1.6 if x >= f else -1.6)
+                        if abs(x - f) < 2.2: x = f + (2.2 if x >= f else -2.2)
                     top = z(y); zz = min(top - .8, LV["attic"] + 10.5); out.append(dict(x=x, y=y, z=zz - .3, top=zz, mount=top, kind="pendant"))       # globe zz-.3..zz on a cord
+                elif hang is not None:                                                # unfinished basement: caged bulb on a cord from the subfloor, between joists, off the beams
+                    x, y = off_well(x, y, z)
+                    for f in h.frames:
+                        if abs(x - f) < 1.0: x = f + (1.0 if x >= f else -1.0)
+                    y = (math.floor(y / 1.333) + .5) * 1.333; zb = z - .3; out.append(dict(x=x, y=y, z=zb + .15, top=zb + .4, mount=hang, kind="cage"))
                 else: x, y = off_well(x, y, z); out.append(dict(x=x, y=y, z=z - .02, top=z, mount=z, kind="downlight" if dots else "area"))
     g, en, gw, ge, br = room("Great hall", "main"), room("Entry", "main"), room("Gallery west", "second"), room("Gallery east", "second"), room("Bridge", "second")
     special = {id(r) for r in (g, en, gw, ge, br) if r}
@@ -580,7 +585,8 @@ def predicted_lights(h):
         if id(r) in special: continue
         for q in r.rects:
             if (q[2] - q[0]) * (q[3] - q[1]) < 4: continue
-            grid(*q, h.z_plank if r.level == "attic" and r.name != "Corridor" else LV[r.level] + r.ceiling, 8.5, r.level != "basement" or r.finish != "unfinished")
+            bare = r.level == "basement" and r.finish == "unfinished"
+            grid(*q, h.z_plank if r.level == "attic" and r.name != "Corridor" else LV[r.level] + r.ceiling, 8.5, not bare, LV["main"] - .17 if bare else None)
     return out
 
 
