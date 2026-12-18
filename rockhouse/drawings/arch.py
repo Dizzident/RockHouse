@@ -1,121 +1,250 @@
-"""Plans, elevations and building sections."""
+"""Plans, elevations and building sections. Every size comes from the model (rockhouse.model.House)."""
 import math
 import shapely.geometry as sg
 import shapely.affinity as sa
 from shapely.ops import unary_union
-from .engine import Sheet, View, ftin
+from .engine import Sheet, View, ftin, LAYERS
 
-S316, S14, S38, S12 = 3 / 16, 1 / 4, 3 / 8, 1 / 2
-LV = {"basement": "Basement", "main": "Main floor", "second": "Second floor"}
+S18, S316, S14, S38, S12 = 1 / 8, 3 / 16, 1 / 4, 3 / 8, 1 / 2
+LEVELS = ("basement", "main", "second", "attic")
+LV = {"basement": "Basement", "main": "Main floor", "second": "Second floor", "attic": "Attic"}
 box = lambda a: sg.box(*a)
+PW, PS = (-6.2, -22.0), (125.3, 86.0)          # plan window (model ft) and size (model ft) at 1/4" = 1'-0"
 
 
 def HE(h): return h.roof_zones[1][2]                              # great hall south eave
+
+
+def zones(h):
+    """x positions: west wing (0, W), cross walls (W, a) and (b, b2), hall (a, b), east wing (b2, L)."""
+    W = h.p["plan"]["wing"]; a, b = h.hall_x; return W, a, b, b + h.p["plan"]["cross_wall"]
+
+
+def frame_posts(h, level):
+    """Mid-depth C1 posts standing on this level: wing frames on the main and second floors, every frame in the basement."""
+    a, b = h.hall_x
+    if level == "basement": return list(h.frames)
+    if level in ("main", "second"): return [g for g in h.frames if not a < g < b]
+    return []
+
+
+def gallery(h):
+    """The H over the great hall: (hx0, hx1, gallery width, bridge y0, bridge y1, tip y)."""
+    br = next(r for r in h.rooms if r.name == "Bridge").rects[0]; gw = next(r for r in h.rooms if r.name == "Gallery west").rects[0]
+    return gw[0], next(r for r in h.rooms if r.name == "Gallery east").rects[0][2], gw[2] - gw[0], br[1], br[3], gw[3]
+
+
+def guard_edges(h):
+    """Open edges of the H (bannisters), as in scene.interior."""
+    hx0, hx1, g, by0, by1, tip = gallery(h); f = h.fin
+    cs = [s for s in h.stairs if s["kind"] == "curved"]; at = next(s for s in h.stairs if s["name"] == "Attic stair")
+    land = [(s["c"][0] - s["r1"], s["c"][0] - s["r0"]) if s["turn"] == "ccw" else (s["c"][0] + s["r0"], s["c"][0] + s["r1"]) for s in cs]
+    return [((hx0 + g, f), (hx0 + g, by0)), ((hx0 + g, by1), (hx0 + g, tip)), ((hx1 - g, f), (hx1 - g, by0)), ((hx1 - g, by1), (hx1 - g, tip)),
+            ((hx0 + g, by0), (hx1 - g, by0)), ((hx0 + g, by1), (at["rect"][0], by1)), ((at["rect"][2], by1), (hx1 - g, by1)),
+            ((max(land[0][1], hx0), tip), (hx0 + g, tip)), ((hx1 - g, tip), (min(land[1][0], hx1), tip))]
+
+
+def open_to_below(h):
+    hx0, hx1, g, by0, by1, tip = gallery(h); f = h.fin
+    return sg.box(hx0, f, hx1, h.D - f).difference(unary_union([sg.box(hx0, f, hx0 + g, tip), sg.box(hx1 - g, f, hx1, tip), sg.box(hx0 + g, by0, hx1 - g, by1)]))
 
 
 def wall_opening_rect(h, o, pad=0.02):
     c, w = o.c, o.w
     if o.wall == "S": return sg.box(c - w / 2, -h.tw - pad, c + w / 2, pad)
     if o.wall == "N": return sg.box(c - w / 2, h.D - pad, c + w / 2, h.D + h.tw + pad)
-    x0 = h.p["plan"]["wing"] if o.wall == "CW" else h.hall_x[1]
+    if o.wall == "W": return sg.box(-h.tw - pad, c - w / 2, pad, c + w / 2)
+    if o.wall == "E": return sg.box(h.L - pad, c - w / 2, h.L + h.tw + pad, c + w / 2)
+    W, a, b, b2 = zones(h); x0 = W if o.wall == "CW" else b
     return sg.box(x0 - pad, c - w / 2, x0 + h.p["plan"]["cross_wall"] + pad, c + w / 2)
+
+
+def pier_poly(h, p, zc=None):
+    """Plan of a pier, cut at height zc (the top follows the roof underside, so the outer end of a deep pier is below a high cut)."""
+    y0, y1 = sorted((p[4], p[5]))
+    if zc is not None:
+        reach = (zc - h.p["roof"]["plank_z0"]) / h.tan                     # z_plank(y) > zc for y > reach (south), mirrored north
+        if p[1] == "S": y0 = max(y0, reach)
+        else: y1 = min(y1, h.D - reach)
+        if y1 - y0 < .05: return sg.Polygon()
+    return sg.box(p[2], y0, p[3], y1)
 
 
 def stone_polys(h, zc):
     ss = unary_union([sg.box(*w[2:]) for w in h.stone_walls if w[1] == "sandstone"])
     gr = unary_union([sg.box(*w[2:]) for w in h.stone_walls if w[1] == "granite"])
-    if zc > h.lv["rock"]: gr = gr.union(unary_union([sg.box(min(p[2], p[3]), min(p[4], p[5]), max(p[2], p[3]), max(p[4], p[5])) for p in h.piers]))
+    if zc > h.lv["rock"]: gr = gr.union(unary_union([pier_poly(h, p, zc) for p in h.piers]))
     cut = unary_union([wall_opening_rect(h, o) for o in h.openings if o.z0 < zc < o.z1] or [sg.Polygon()])
     return ss.difference(cut), gr.difference(cut).difference(ss)
 
 
-def grid_lines(h, v, y0, y1, ybub, names=True):
+def grid_lines(h, v, y0, y1, ybub):
     for i, g in enumerate(h.grid):
         v.line([(g, y0), (g, y1)], "center", lw=.35); v.bubble(g, ybub, str(i + 1))
+
+
+def isec(v, x, y, d=.79, b=.69, along="y", z=None):
+    """Plan of an I section (flanges across `along`)."""
+    rs = ((-b / 2, -d / 2, b / 2, -d / 2 + .07), (-b / 2, d / 2 - .07, b / 2, d / 2), (-.03, -d / 2, .03, d / 2))
+    for r in rs:
+        if along == "y": v.rect(x + r[0], y + r[1], x + r[2], y + r[3], "steel", "steel", lw=.3)
+        else: v.rect(x + r[1], y + r[0], x + r[3], y + r[2], "steel", "steel", lw=.3)
 
 
 def draw_walls(h, v, level, zc):
     ss, gr = stone_polys(h, zc)
     v.poly(gr, "granite", "cut", lw=1.0); v.poly(ss, "sandstone", "cut")
-    f = h.fin; w = h.p["plan"]["wing"]; a, b = h.hall_x
-    # interior finish line
-    for r in ((0, 0, w, h.D), (a, 0, b, h.D), (b + 2, 0, h.L, h.D)):
+    f = h.fin; W, a, b, b2 = zones(h)
+    unf = next((r.rects[0] for r in h.rooms if r.level == level and r.finish != "finished" and a <= r.rects[0][0] < b), None)
+    for r in ((0, 0, W, h.D), (a, 0, b, h.D), (b2, 0, h.L, h.D)):
         if level == "basement" and r[0] >= b: continue
         ring = box(r).difference(box((r[0] + f, r[1] + f, r[2] - f, r[3] - f)))
         ring = ring.difference(unary_union([wall_opening_rect(h, o, pad=1) for o in h.openings if o.z0 < zc < o.z1] or [sg.Polygon()]))
-        if level == "basement" and r[0] == a: ring = ring.difference(box((56.25, -1, 80, 40)))
+        if level == "basement" and r[0] == a and unf: ring = ring.difference(box((unf[0], -1, b + 1, h.D + 1)))
         v.poly(ring, "wood", "light")
-    P = unary_union([sg.box(p.x0, p.y0, p.x1, p.y1) for p in h.partitions if p.level == level])
-    cuts = []
-    for d in h.doors:
-        if d.level != level: continue
-        cuts.append(sg.box(d.x - d.w / 2, d.y - .4, d.x + d.w / 2, d.y + .4) if d.axis == "x" else sg.box(d.x - .4, d.y - d.w / 2, d.x + .4, d.y + d.w / 2))
+    P = unary_union([sg.box(p.x0, p.y0, p.x1, p.y1) for p in h.partitions if p.level == level] or [sg.Polygon()])
+    cuts = [sg.box(d.x - d.w / 2, d.y - .4, d.x + d.w / 2, d.y + .4) if d.axis == "x" else sg.box(d.x - .4, d.y - d.w / 2, d.x + .4, d.y + d.w / 2) for d in h.doors if d.level == level]
     v.poly(P.difference(unary_union(cuts)) if cuts else P, "grey", "edge")
-    # steel columns in their chases
+    # C1 columns in their chases in the long walls, and the mid-depth posts
     for g in h.frames:
-        for y in (-h.ts / 2, h.D + h.ts / 2):
-            v.rect(g - .5, y - .5, g + .5, y + .5, "white", "light")
-            for r in ((-.34, -.39, .34, -.32), (-.34, .32, .34, .39), (-.03, -.32, .03, .32)): v.rect(g + r[0], y + r[1], g + r[2], y + r[3], "steel", "steel", lw=.3)
+        for y, c0, c1 in ((-1.29, -2.05, .2), (h.D + 1.29, h.D - .2, h.D + 2.05)):     # chase as cut in pieces.Shell.steel
+            v.rect(g - .46, c0, g + .46, c1, "white", "light"); isec(v, g, y)
+    for g in frame_posts(h, level): isec(v, g, h.D / 2)
+    if zc > h.p["rib"]["spring_z"]:                                         # rib haunches standing in the attic, cut
+        lo, hi = 0.0, h.D / 2
+        for _ in range(40): mid = (lo + hi) / 2; lo, hi = (mid, hi) if h.rib_intrados(mid) < zc else (lo, mid)
+        for g in h.frames:
+            for y0, y1 in ((0, lo), (h.D - lo, h.D)):
+                v.poly(sg.box(g - 1.5, y0, g + 1.5, y1).difference(sg.box(g - 5 / 12, -1, g + 5 / 12, h.D + 1)), "sandstone", "cut", lw=1.0)
+                v.rect(g - .35, y0, g + .35, y1, "steel", "steel", lw=.3)
 
 
 def draw_doors(h, v, level):
     for d in h.doors:
         if d.level != level: continue
-        s = 1
         if d.axis == "x":
-            hx = d.x - d.w / 2; s = -1 if d.y < 25 else 1
-            if d.id in ("1W-d", "1W-e", "1W-f"): s = -1
+            hx = d.x - d.w / 2; s = -1 if d.y < h.D / 2 else 1
             v.line([(hx, d.y), (hx, d.y + s * d.w)], "edge"); v.arc((hx, d.y), d.w, 0, 90 * s)
-            v.text(d.x + .1, d.y - s * .75, d.id, .07, color="#1f4e79")
         else:
             hy = d.y - d.w / 2; s = -1 if d.x < h.L / 2 else 1
             v.line([(d.x, hy), (d.x + s * d.w, hy)], "edge"); v.arc((d.x, hy), d.w, 90, 90 + (90 if s < 0 else -90))
-            v.text(d.x - s * .75, d.y, d.id, .07, rot=90, color="#1f4e79")
 
 
-def draw_openings(h, v, zc):
+def draw_openings(h, v, zc, tags=True):
+    W, a, b, b2 = zones(h)
     for o in h.openings:
         if not o.z0 < zc < o.z1: continue
         if o.wall in "SN":
             y = 0 if o.wall == "S" else h.D; s = 1 if o.wall == "S" else -1
             if o.kind == "bigwindow":
-                yg = h.glass["y"]; v.rect(o.c - o.w / 2, yg - .16, o.c + o.w / 2, yg + .18, "glass", "glass"); [v.rect(x - .1, yg - .2, x + .1, yg + .2, "steel", "steel", lw=.4) for x in (o.c - o.w / 2 + .1, o.c - o.w / 6, o.c + o.w / 6, o.c + o.w / 2 - .1)]
+                yg = h.glass["y"]; v.rect(o.c - o.w / 2, yg - .16, o.c + o.w / 2, yg + .18, "glass", "glass")
+                for x in (o.c - o.w / 2 + .1, o.c - o.w / 6, o.c + o.w / 6, o.c + o.w / 2 - .1): v.rect(x - .1, yg - .2, x + .1, yg + .2, "steel", "steel", lw=.4)
             elif o.kind == "door":
                 dw = 3.0; c = o.c
                 v.rect(o.c - o.w / 2, y, o.c + o.w / 2, y + s * .2, "glass", "glass")
-                for hx, a in (((c - dw, 1), (c + dw, -1)) if o.w > 8 else ((c - 1.5, 1),)):
-                    v.line([(hx, y), (hx, y + s * dw)], "edge"); v.arc((hx, y), dw, 0 if a > 0 else 180, (s * 90) if a > 0 else 180 - s * 90)
+                for hx, a_ in (((c - dw, 1), (c + dw, -1)) if o.w > 8 else ((c - o.w / 2 + .25, 1),)):
+                    v.line([(hx, y), (hx, y + s * dw)], "edge"); v.arc((hx, y), dw, 0 if a_ > 0 else 180, (s * 90) if a_ > 0 else 180 - s * 90)
             else: v.rect(o.c - o.w / 2, y + s * .05, o.c + o.w / 2, y + s * .4, "glass", "glass")
-            yt = y - s * (h.tw + 2.0); v.text(o.c, yt, o.id, .1, color="#1f4e79", bg=True)
+            if tags: v.text(o.c, y - s * (h.tw + 1.6), o.id, .1, color="#1f4e79", bg=True)
+        elif o.wall in "WE":
+            x = 0 if o.wall == "W" else h.L; s = 1 if o.wall == "W" else -1
+            v.rect(x + s * .05, o.c - o.w / 2, x + s * .4, o.c + o.w / 2, "glass", "glass")
+            if tags: v.text(x - s * (h.tw + 1.6), o.c, o.id, .1, rot=90, color="#1f4e79", bg=True)
         elif o.kind == "arch":
-            x0 = h.hall_x[1]
-            for x in (x0, x0 + 2): v.line([(x, o.c - o.w / 2), (x, o.c + o.w / 2)], "hidden")
-            v.text(x0 + 1, o.c, f"{o.id}  STONE ARCH {ftin(o.w)} CLEAR", .08, rot=90, bg=True)
+            x0 = b
+            for x in (x0, b2): v.line([(x, o.c - o.w / 2), (x, o.c + o.w / 2)], "hidden")
+            if tags: v.text((x0 + b2) / 2, o.c, f"{o.id}  STONE ARCH {ftin(o.w)} CLEAR", .08, rot=90, bg=True)
         else:
-            x = h.p["plan"]["wing"] + 2 if o.wall == "CW" else h.hall_x[1]; s = 1 if o.wall == "CW" else -1
-            hy = o.c - o.w / 2; v.line([(x, hy), (x + s * o.w, hy)], "edge"); v.arc((x, hy), o.w, 90, 0 if s > 0 else 180); v.text(x - s * 1, o.c, o.id, .065, rot=90, color="#1f4e79")
+            x = a if o.wall == "CW" else b; s = 1 if o.wall == "CW" else -1
+            hy = o.c - o.w / 2; v.line([(x, hy), (x + s * o.w, hy)], "edge"); v.arc((x, hy), o.w, 90, 0 if s > 0 else 180)
+            if tags: v.text(x - s * 1, o.c, o.id, .065, rot=90, color="#1f4e79")
 
 
-def draw_stair(h, v, level):
-    s = h.stair; x0, x1 = s["x0"], s["x1"]
-    st = s["steps"]; brk = 12.5
-    if level == "main": seg = [t for t in st if t[0] < brk + 1]; up = "UP 24R"
-    elif level == "second": seg = st; up = "DN 24R"
-    else: seg = st; up = "UP 24R"
-    for a, b, z in seg: v.rect(x0, a, x1, b, "white", "light")
-    if level == "main":
-        v.line([(x0 - .2, brk + 1.2), (x0 + 1.6, brk + 1.9), (x0 + 1.9, brk + .9), (x1 + .2, brk + 2)], "edge")
-        for a, b, z in st:
-            if a > brk + 1.8: v.rect(x0, a, x1, b, "none", "hidden")
-        v.text((x0 + x1) / 2, 24, "BASEMENT\nSTAIR BELOW", .07, bg=True)
-    v.line([((x0 + x1) / 2, seg[0][0] + .2), ((x0 + x1) / 2, (seg[-1][1] - .5) if level != "main" else 12)], "dim", lw=.8)
-    v.text((x0 + x1) / 2, seg[0][0] + 1.2, up, .09, bg=True)
-    if level != "basement": v.line([(x1, s["y0"]), (x1, s["y1"])], "cut", lw=1.2)
+# ------------------------------------------------------------ stairs
+def sector(c, r0, r1, a, b, n=None):
+    n = n or max(3, int(abs(b - a) / 3) + 2); t = [a + (b - a) * i / (n - 1) for i in range(n)]
+    P = [(c[0] + r1 * math.cos(math.radians(q)), c[1] + r1 * math.sin(math.radians(q))) for q in t]
+    P += [(c[0] + r0 * math.cos(math.radians(q)), c[1] + r0 * math.sin(math.radians(q))) for q in reversed(t)]
+    return sg.Polygon(P)
 
 
+def stair_treads(s):
+    """[(plan polygon, top z, mid point, nosing segment)] for every tread, bottom first (as built in scene.stair)."""
+    n, rise, z0 = s["n"], s["rise"], s["z0"]; out = []
+    if s["kind"] in ("curved", "spiral"):
+        c = s["c"]
+        if s["kind"] == "curved":
+            r0, r1 = s["r0"], s["r1"]; da = (s["a1"] - s["a0"]) / (n - 1); ang = (lambda i: s["a0"] + i * da) if s["turn"] == "ccw" else (lambda i: s["a1"] - i * da)
+        else:
+            r0, r1 = s["post"], s["r"]; da = 360 / s["per_turn"]; ang = lambda i: i * da
+        for i in range(n - 1):
+            a, b = ang(i), ang(i + 1); m = math.radians((a + b) / 2); rm = (r0 + r1) / 2 if s["kind"] == "curved" else r1 * .62
+            q = math.radians(a); nos = ((c[0] + r0 * math.cos(q), c[1] + r0 * math.sin(q)), (c[0] + r1 * math.cos(q), c[1] + r1 * math.sin(q)))
+            out.append((sector(c, r0, r1, min(a, b), max(a, b)), z0 + (i + 1) * rise, (c[0] + rm * math.cos(m), c[1] + rm * math.sin(m)), nos))
+    else:
+        x0, y0, x1, y1 = s["rect"]; run = s["run"]; d = s["down"]; ax = d[1] == "y"; lo, hi = (y0, y1) if ax else (x0, x1)
+        bottom = hi if d[0] == "+" else lo; sg_ = -1 if d[0] == "+" else 1
+        for i in range(n - 1):
+            u0, u1 = bottom + sg_ * i * run, bottom + sg_ * (i + 1) * run; um = (u0 + u1) / 2
+            poly = sg.box(x0, min(u0, u1), x1, max(u0, u1)) if ax else sg.box(min(u0, u1), y0, max(u0, u1), y1)
+            mid = ((x0 + x1) / 2, um) if ax else (um, (y0 + y1) / 2); nos = ((x0, u0), (x1, u0)) if ax else ((u0, y0), (u0, y1))
+            out.append((poly, z0 + (i + 1) * rise, mid, nos))
+    return out
+
+
+def arrow(v, pts, h=.6):
+    v.line(pts, "dim", lw=.9); (x0, y0), (x1, y1) = pts[-2], pts[-1]; a = math.atan2(y1 - y0, x1 - x0)
+    v.line([(x1 - h * math.cos(a - .4), y1 - h * math.sin(a - .4)), (x1, y1), (x1 - h * math.cos(a + .4), y1 - h * math.sin(a + .4))], "dim", lw=.9)
+    v.circle(pts[0], .18, "dim", "white")
+
+
+def stair_polys(h, level):
+    return [t[0] for s in h.stairs if level in s["levels"] for t in stair_treads(s)]
+
+
+def draw_stairs(h, v, level, labels=True):
+    zc = h.lv[level] + 4.0
+    for s in h.stairs:
+        if level not in s["levels"]: continue
+        T = stair_treads(s); lower = level == s["levels"][0]; k = next((i for i, t in enumerate(T) if t[1] > zc), len(T)) if lower else len(T)
+        if s["kind"] == "spiral":
+            v.circle(s["c"], s["r"], "light", "white")
+        for i, (poly, zt, mid, nos) in enumerate(T):
+            if i < k: v.poly(poly, "white", "light", z=2.6)
+            else: v.poly(poly, "none", "hidden", z=2.6)
+        if s["kind"] == "spiral": v.circle(s["c"], s["post"], "edge", "steel")
+        if s["kind"] == "straight":                                         # stringers
+            x0, y0, x1, y1 = s["rect"]; ax = s["down"][1] == "y"
+            for e in ((((x0, y0), (x0, y1)), ((x1, y0), (x1, y1))) if ax else (((x0, y0), (x1, y0)), ((x0, y1), (x1, y1)))): v.line(list(e), "edge")
+        if lower and k < len(T):                                            # break line across the first tread above the cut
+            (p0, p1), (q0, q1) = T[k][3], T[min(k + 1, len(T) - 1)][3]; m0 = ((p0[0] + q1[0]) / 2, (p0[1] + q1[1]) / 2)
+            v.line([p0, ((p0[0] * 2 + p1[0]) / 3, (p0[1] * 2 + p1[1]) / 3), ((p0[0] + 2 * q1[0]) / 3 + (q1[0] - p1[0]) * .3, (p0[1] + 2 * q1[1]) / 3 + (q1[1] - p1[1]) * .3), q1], "cut", lw=1.0)
+        path = [t[2] for t in T[:k]] if lower else [t[2] for t in reversed(T)][:(s.get("per_turn", 99) - 1)]
+        if len(path) >= 2:
+            arrow(v, path)
+            v.text(path[0][0], path[0][1], ("UP " if lower else "DN ") + f"{s['n']}R", .08, bold=True, bg=True, color="#1f4e79")
+        if labels and not any(r.name == s["name"] for r in h.rooms if r.level == level):
+            m = T[len(T) // 2][2] if s["kind"] != "spiral" else (s["c"][0], s["c"][1] - s["r"] - 1.0)
+            if s["kind"] == "curved":
+                c = s["c"]; a = math.atan2(m[1] - c[1], m[0] - c[0]); m = (c[0] + (s["r0"] - 2.2) * math.cos(a), c[1] + (s["r0"] - 2.2) * math.sin(a))
+            if s["kind"] == "straight":
+                x0, y0, x1, y1 = s["rect"]; m = (x1 + 1.0, (y0 + y1) / 2) if s["name"] == "Attic stair" else (x0 - 1.0, (y0 + y1) / 2)
+                v.text(*m, s["name"].upper(), .075, rot=90, bg=True, color="#1f4e79")
+            else: v.text(*m, s["name"].upper(), .075, bg=True, color="#1f4e79")
+        if not lower:                                                       # floor opening at the upper level
+            if s["kind"] == "spiral": v.circle(s["c"], s["r"] + .25, "edge")
+            elif s["kind"] == "straight": x0, y0, x1, y1 = s["rect"]; v.rect(x0 - .05, y0 - .05, x1 + .05, y1 + .05, "none", "edge")
+
+
+def draw_guards(h, v, E, layer="cut", lw=1.3):
+    for p0, p1 in E: v.line([p0, p1], layer, lw=lw)
+
+
+# ------------------------------------------------------------ fixtures and furniture
 def draw_fixture(h, v, i):
     """Plan symbols for toilets, basins, baths and showers. The wall side is the edge nearest the room's wall."""
-    r = next(r for r in h.rooms if r.level == i.level and any(b[0] - .01 <= i.x0 and b[1] - .01 <= i.y0 and b[2] + .01 >= i.x1 and b[3] + .01 >= i.y1 for b in r.rects)); X0, Y0, X1, Y1 = next(b for b in r.rects if b[0] - .01 <= i.x0 and b[2] + .01 >= i.x1)
+    R = [b for r in h.rooms if r.level == i.level for b in r.rects if b[0] - .01 <= i.x0 and b[1] - .01 <= i.y0 and b[2] + .01 >= i.x1 and b[3] + .01 >= i.y1]
+    X0, Y0, X1, Y1 = R[0] if R else (i.x0 - 1, i.y0 - 1, i.x1 + 1, i.y1 + 1)
     w, d = i.x1 - i.x0, i.y1 - i.y0; cx, cy = (i.x0 + i.x1) / 2, (i.y0 + i.y1) / 2; oval = lambda x, y, a, b: v.poly(sa.scale(sg.Point(x, y).buffer(1, 24), a, b), "white", "furn", z=2.2)
     if "wc" in i.name:
         if w > d: s = 1 if i.x0 - X0 < X1 - i.x1 else -1; b = i.x0 if s > 0 else i.x1; v.rect(b, i.y0, b + s * .62, i.y1, "white", "furn", z=2.1); oval(b + s * 1.50, cy, .90, .60)
@@ -123,9 +252,11 @@ def draw_fixture(h, v, i):
     else:
         v.rect(i.x0, i.y0, i.x1, i.y1, "none", "furn", z=1.8)
         if "vanity" in i.name:
-            n = 2 if w > 3.6 else 1
-            for k in range(n): oval(i.x0 + (k + .5) * w / n, cy, min(.8, .4 * w / n), .55)
-        elif "tub" in i.name: v.poly(sg.box(i.x0 + .5, i.y0 + .6, i.x1 - .5, i.y1 - .6).buffer(.3), "white", "furn", z=2.1); v.circle((cx, i.y1 - 1.2), .1, "furn")
+            n = 2 if max(w, d) > 3.6 else 1
+            for k in range(n):
+                if w >= d: oval(i.x0 + (k + .5) * w / n, cy, min(.8, .4 * w / n), min(.55, d * .35))
+                else: oval(cx, i.y0 + (k + .5) * d / n, min(.55, w * .35), min(.8, .4 * d / n))
+        elif "tub" in i.name: v.poly(sg.box(i.x0 + .5, i.y0 + .6, i.x1 - .5, i.y1 - .6).buffer(.3), "white", "furn", z=2.1); v.circle((cx, cy), .1, "furn")
         elif "shower" in i.name: v.line([(i.x0, i.y0), (i.x1, i.y1)], "furn"); v.line([(i.x0, i.y1), (i.x1, i.y0)], "furn"); v.circle((cx, cy), .12, "furn")
 
 
@@ -134,47 +265,101 @@ def draw_items(h, v, level):
         if i.level != level: continue
         if i.mat == "fixture": draw_fixture(h, v, i); continue
         up = "upper" in i.name or "hood" in i.name
-        m = {"counter": "counter", "sink": "white", "glass": "glass"}.get(i.mat, "none")
+        m = {"counter": "counter", "sink": "white", "glass": "glass", "screen": "void"}.get(i.mat, "none")
         v.rect(i.x0, i.y0, i.x1, i.y1, m, "hidden" if up else "furn", z=1.8 if not up else 2.5)
         if i.mat == "sink": v.circle(((i.x0 + i.x1) / 2, (i.y0 + i.y1) / 2), .12, "furn")
+        if i.mat == "wine":                                                   # rack cells
+            long_x = i.x1 - i.x0 > i.y1 - i.y0; a0, a1 = (i.x0, i.x1) if long_x else (i.y0, i.y1); q = a0 + 1.0
+            while q < a1 - .2: v.line([(q, i.y0), (q, i.y1)] if long_x else [(i.x0, q), (i.x1, q)], "furn"); q += 1.0
         if "range" in i.name and not up:
             for a in range(2):
                 for b in range(4): v.circle((i.x0 + .6 + a * 1.0, i.y0 + .65 + b * 1.23), .33, "furn")
 
 
-def plan(h, sh, level, at=(.55, 1.35), scale=S14, furniture=True, tags=True):
-    win = (-6.2, -26.5); size = (125.3 * scale, 82 * scale)
-    v = View(sh, f"{LV[level]} plan", at, size, win, scale, '1/4" = 1\'-0"')
+def obstacles(h, level):
+    """Footprints a room tag should not cover."""
+    O = [sg.box(i.x0, i.y0, i.x1, i.y1) for i in h.items if i.level == level and i.mat not in ("rug",) and "upper" not in i.name and "hood" not in i.name]
+    O += stair_polys(h, level) + [sg.Point(s["c"]).buffer(s["r"]) for s in h.stairs if s["kind"] == "spiral" and level in s["levels"]]
+    for d in h.doors:
+        if d.level == level: O.append(sg.Point(d.x, d.y).buffer(d.w))
+    return unary_union(O) if O else sg.Polygon()
+
+
+def place_tag(rect, w, ht, obst, prefer=None):
+    """Point near the middle of rect (or `prefer`) where a w x ht tag clears the obstacles."""
+    x0, y0, x1, y1 = rect; cx, cy = prefer or ((x0 + x1) / 2, (y0 + y1) / 2); best = None
+    for i in range(41):
+        for j in range(41):
+            x = x0 + w / 2 + .3 + (x1 - x0 - w - .6) * i / 40; y = y0 + ht / 2 + .3 + (y1 - y0 - ht - .6) * j / 40
+            if x1 - x0 < w + .6: x = (x0 + x1) / 2
+            if y1 - y0 < ht + .6: y = (y0 + y1) / 2
+            b = sg.box(x - w / 2, y - ht / 2, x + w / 2, y + ht / 2); bad = b.intersection(obst).area
+            k = (bad > 1e-6, bad, math.hypot(x - cx, y - cy))
+            if best is None or k < best[0]: best = (k, (x, y))
+    return best[1]
+
+
+def room_tags(h, v, level, prefer=None):
+    obst = obstacles(h, level); prefer = prefer or {}
+    if level == "second": obst = obst.union(open_to_below(h))
+    for r in h.rooms:
+        if r.level != level: continue
+        R = max(r.rects, key=lambda q: (q[2] - q[0]) * (q[3] - q[1])); rw, rh = R[2] - R[0], R[3] - R[1]
+        small = min(rw, rh) < 6.2 or r.area < 90; ce = ftin(r.ceiling) + (" MIN" if level == "attic" else "")
+        if small:
+            t = f"{r.name.upper()}\n{r.id}  {r.area:.0f} SF"; hh = .072; rot = 90 if rw < 5 and rh > rw else 0
+        else:
+            t = f"{r.name.upper()}\n{r.id}   {r.area:.0f} SF   CLG {ce}"; hh = .11; rot = 0
+        lines = t.split("\n"); w = max(len(l) for l in lines) * hh * .62 / v.s; ht = len(lines) * hh * 1.25 / v.s
+        if rot: w, ht = ht, w
+        x, y = place_tag(R, w, ht, obst, prefer.get(r.name))
+        v.text(x, y, t, hh, bold=not small, bg=True, rot=rot)
+
+
+# ------------------------------------------------------------ plans
+def plan_view(h, sh, title, label='1/4" = 1\'-0"', at=(.55, 1.3)):
+    return View(sh, title, at, (PS[0] * S14, PS[1] * S14), PW, S14, label)
+
+
+def plan_dims(h, v, level):
+    W, a, b, b2 = zones(h); t = h.tw; D = h.D
+    grid_lines(h, v, -19.8, D + 11.2, D + 13.0)
+    v.chain([-t, 0, W, a, b, b2, h.L, h.L + t], -18.7, -17.3, h=.095)
+    v.dim((-t, -t), (h.L + t, -t), -21.0, h=.1)
+    v.chain(h.grid, D + 10.7, D + 10.2, metric=False, h=.095)
+    v.chain([-t, 0, D, D + t], -4.8, -t, "y", h=.085)
+    v.dim((h.L + 1.0, -t), (h.L + 1.0, D + t), h.L + 4.6, "y", h=.09)
+    hd, dp = h.p["pier"]["hall_depth"], h.p["pier"]["depth"]
+    if level in ("main", "second"): v.chain([-t - hd, -t - dp, -t], h.L + 4.6, h.L + 1.0, "y", metric=False, h=.09); v.chain([D + t, D + t + dp], h.L + 4.6, h.L + 1.0, "y", metric=False, h=.09)
+
+
+def plan(h, sh, level, furniture=True, tags=True):
+    v = plan_view(h, sh, f"{LV[level]} plan")
     zc = h.lv[level] + 4.0
     draw_walls(h, v, level, zc)
-    if furniture: draw_items(h, v, level)
-    draw_openings(h, v, zc); draw_stair(h, v, level); draw_doors(h, v, level)
     if level == "second":
-        a, b = h.hall_x; f = h.fin; x1 = h.stair["x1"]
-        v.line([(a + f, f), (b - f, 26)], "hidden"); v.line([(a + f, 26), (b - f, f)], "hidden")
-        v.text(58, 10, "GREAT HALL BELOW\n24'-0\" CEILING", .12, bold=True, bg=True)
-        v.line([(x1 + .2, 26), (b - f, 26)], "cut", lw=2); v.line([(x1 + .2, 26), (x1 + .2, 31), ], "cut", lw=2)
-        v.note((58, 26), (54, 22.4), "Bannister 3'-6\" high, stainless posts, oak rail", .1)
+        v.poly(open_to_below(h), "open", "light", hatch=True)
+    if furniture: draw_items(h, v, level)
+    draw_openings(h, v, zc); draw_doors(h, v, level)
+    hx0, hx1, g, by0, by1, tip = gallery(h); D = h.D
+    if level == "second":
+        draw_guards(h, v, guard_edges(h))
+        O = open_to_below(h); s_ = O.intersection(sg.box(0, 0, h.L, by0)); n_ = O.intersection(sg.box(0, by1, h.L, D))
+        v.text((hx0 + hx1) / 2, (h.fin + by0) / 2, f"OPEN TO GREAT HALL BELOW\n{ftin(h.lv['hall_ceiling'])} CEILING", .12, bold=True, bg=True)
+        obst = unary_union(stair_polys(h, level)); p_ = place_tag((hx0 + g, by1, hx1 - g, D - h.fin), 9.5, 2.2, obst, (hx0 + g + 5, by1 + 3))
+        v.text(*p_, "OPEN TO\nENTRY BELOW", .1, bold=True, bg=True)
+        v.note((hx0 + g, 12), (hx0 + g + 3.0, 15.5), "Bannister 3'-6\" high", .085)
     if level == "main":
-        v.line([(42.9, 26), (73.3, 26)], "hidden"); v.text(62, 25.2, "LINE OF BALCONY ABOVE", .085)
-    if tags:
-        for r in h.rooms:
-            if r.level != level: continue
-            R = max(r.rects, key=lambda q: (q[2] - q[0]) * (q[3] - q[1])); cx, cy = (R[0] + R[2]) / 2, (R[1] + R[3]) / 2
-            small = min(R[2] - R[0], R[3] - R[1]) < 6.2 or r.area < 90
-            cy += {"Great hall": 11, "Kitchen": 10.6, "Dining": 9.5, "Primary bedroom": -8.8, "Bedroom 2": -8.8, "Bedroom 3": -8.8, "Bedroom 4": -8.8, "Library / office": 8, "Den": 8, "Movie theater": 10.6, "Breakfast room": -3.2}.get(r.name, 0)
-            cx += {"Kitchen": -5.2, "Balcony hallway": 4}.get(r.name, 0)
-            ce = r.ceiling
-            if small: v.text(cx, cy, f"{r.id} {r.name.upper()}\n{r.area:.0f} SF", .075, bg=True, rot=90 if R[2] - R[0] < 4.6 and (R[3] - R[1]) > 5 else 0)
-            else: v.text(cx, cy, f"{r.name.upper()}\n{r.id}   {r.area:.0f} SF   CLG {ftin(ce)}", .115, bold=True, bg=True)
-    # dims and grid
-    grid_lines(h, v, -23.5, 51, 53)
-    y = -18.6; v.chain([-h.tw, 0] + [36, 38, 74, 76, 112, 112 + h.tw], y, -h.tw - (12 if level != "basement" else 0), h=.095)
-    v.dim((-h.tw, -h.tw), (h.L + h.tw, -h.tw), y - 2.6, h=.1)
-    v.chain(h.grid, 49.2, 47, metric=False, h=.095)
-    v.chain([-h.tw, 0, 36, 36 + h.tw], -4.7, -h.tw, "y", h=.085)
-    v.dim((115.5, -h.tw), (115.5, h.D + h.tw), 117.6, "y", h=.09)
-    if level != "basement": v.chain([-h.tw - h.p["pier"]["hall_depth"], -h.tw - 7, -h.tw], 117.6, 115.5, "y", metric=False, h=.09)
+        draw_guards(h, v, guard_edges(h)[:7], "hidden", .6); v.text((hx0 + hx1) / 2, by0 - 1.0, "LINE OF BRIDGE ABOVE", .075, bg=True)
+        v.text(hx0 + g + .4, 8, "LINE OF GALLERY ABOVE", .075, rot=90, bg=True); v.text(hx1 - g - .4, 8, "LINE OF GALLERY ABOVE", .075, rot=90, bg=True)
+    if level == "attic":
+        at = next(s for s in h.stairs if s["name"] == "Attic stair"); x0, y0, x1, y1 = at["rect"]
+        draw_guards(h, v, [((x0 - .05, y0 - .05), (x1 + .05, y0 - .05)), ((x0 - .05, y0 - .05), (x0 - .05, y1 - 3)), ((x1 + .05, y0 - .05), (x1 + .05, y1 - 3))])
+        for g_ in h.frames: v.line([(g_, 5), (g_, D - 5)], "hidden", lw=.4)
+        v.text(h.frames[0] + .6, D * .72, f"TR TIE BARS AT {ftin(h.p['steel_tie_z'])}, TYP.", .07, rot=90, bg=True)
+    draw_stairs(h, v, level)
+    if tags: room_tags(h, v, level)
+    plan_dims(h, v, level)
     return v
 
 
@@ -194,25 +379,38 @@ def legend(sh, x, y):
         sh.ax.add_patch(Rectangle((x, yy - .16), .4, .2, fc=f, ec="#777", hatch=hp, lw=.5)); sh.ptext(x + .55, yy + .02, t, .1)
 
 
+def area(h, level, fin=True): return sum(r.area for r in h.rooms if r.level == level and (r.finish == "finished") == fin)
+
+
 def plans(h, proj):
-    out = []
+    out = []; bed = next(r for r in h.rooms if r.name == "Primary bedroom"); en = next(r for r in h.rooms if r.name == "Ensuite" and r.level == "second")
+    wic = next(r for r in h.rooms if r.name == "Walk-in closet"); S = {s["name"]: s for s in h.stairs}; cel, ser, att, cw = S["Cellar stair"], S["Service stair"], S["Attic stair"], S["Curved stair west"]
+    hx0, hx1, g, by0, by1, tip = gallery(h)
     notes = {
-        "basement": ["1. Basement is cut into sound bedrock. Perimeter crushed-granite drain falls 1% to a rock-cut outlet that must daylight below 16'-6\" on the lot.",
+        "basement": ["1. Basement is cut into sound bedrock. Perimeter crushed-granite drain falls 1% to a rock-cut outlet that must daylight below " + ftin(-(h.lv["basement"] - h.p["footing"]["thickness"] - .5)) + " on the lot.",
                      "2. If the survey shows no point that low, the basement cannot drain by gravity. Raise it, or omit it. A pump is not a 10,000-year solution.",
-                     "3. Theater and lobby are finished. All other areas are unfinished sandstone with granite flags.",
-                     "4. Theater seats 15 on three levels. Screen is 17'-6\" wide on the west wall.", "5. Radon is common on Shield granite: vent the drain layer to the north recess."],
-        "main": ["1. Enter from the north. Facing the big window, the kitchen is to the left (east) and open to the great hall through arch A01.",
-                 "2. All windows sit at the inner face of the sandstone, where it meets interior framing. See A-501.",
-                 "3. Kitchen: 5'-0\" x 14'-7\" granite island with integral sink, 5'-0\" range, 5'-0\" refrigerator, integral granite main sink, walk-in pantry. See A-401.",
-                 "4. Interior framing, finishes and glazing are replaceable from inside without disturbing stone.", "5. " + NORTH],
-        "second": ["1. Every bedroom is 407 sf net inside finishes, with a 12'-0\" ceiling, own bath and closet.",
-                   "2. The balcony hallway overlooks the great hall and joins both wings.",
-                   "3. Guards are 42 in high with openings under 4 in.", "4. Bedroom windows must include a casement meeting the egress opening size.", "5. " + NORTH]}
-    for no, lv in (("A-101", "basement"), ("A-102", "main"), ("A-103", "second")):
-        sh = Sheet(no, f"{LV[lv]} plan", proj); plan(h, sh, lv); north(sh, 30.9, 1.0); N = list(notes[lv])
-        if lv == "basement":
-            a = sum(r.area for r in h.rooms if r.level == lv and r.finish == "finished"); b = sum(r.area for r in h.rooms if r.level == lv and r.finish != "finished")
-            N.append(f"6. Finished area {a:,.0f} sf. Unfinished area {b:,.0f} sf.")
+                     "3. Theater, lobby and wine cellar are finished. AV / storage, the unfinished basement and the mechanical room are sandstone with granite flags.",
+                     f"4. Theater seats 15 on three tiers, screen on the west wall. The wine cellar (glass front, kept at 13 C) opens to the theater and to the lobby.",
+                     f"5. Two ways out: the cellar spiral stair ({cel['n']} risers, {ftin(2 * cel['r'])} diameter) and the straight service stair in the east wing ({ser['n']} risers). A spiral may not be the only exit from a theater.",
+                     f"6. C1 posts at mid-depth (y = {ftin(h.D / 2)}) under every floor beam, on granite pads.", "7. Radon is common on Shield granite: vent the drain layer to a north recess."],
+        "main": ["1. Enter from the north between the twin curved stairs. Facing the big window, the kitchen, dining and family rooms are to the left (east) and open to the great hall through arch A01.",
+                 f"2. Great hall and entry: {ftin(h.lv['hall_ceiling'])} ceiling. The curved stairs ({cw['n']} risers each, {ftin(cw['r1'] - cw['r0'])} wide) climb to the north tips of the H gallery.",
+                 "3. West wing: den, library, mudroom, powder, laundry and the cellar stair. East wing: kitchen, dining, breakfast / family room, pantry and the service stair down to the mechanical room.",
+                 "4. All windows sit at the inner face of the sandstone. Jambs are on the half-block grid, sills and heads on course joints. See A-501 and ST-104.",
+                 "5. Interior framing, finishes and glazing are replaceable from inside without disturbing stone.", "6. " + NORTH],
+        "second": [f"1. Four corner suites, each a bedroom of {bed.area:.0f} sf, ensuite {en.area:.0f} sf, walk-in closet {wic.area:.0f} sf and a vestibule. {ftin(bed.ceiling)} ceilings.",
+                   "2. North suites: the vestibule sits next to the middle wall and the ensuite opens off the bedroom.",
+                   f"3. The H gallery: two {ftin(g)} side galleries along the cross walls and a {ftin(by1 - by0)} bridge across the middle. All other hall area is open to below.",
+                   f"4. The attic stair rises from the bridge, floating over the entry ({att['n']} risers). The curved stairs land at the north tips of the galleries.",
+                   "5. Guards are 42 in high with openings under 4 in.", "6. Bedroom windows must include a casement meeting the egress opening size.", "7. " + NORTH],
+        "attic": ["1. Finished attic under the sandstone roof planks. Clear height at the side walls is " + ftin(h.lv["attic_knee"]) + " and rises with the roof.",
+                  "2. West: gym, attic bath and storage. Middle: rec room over the great hall. East: studio and office.",
+                  "3. Attic floor over the hall: T1 beams spanning the full depth. Wings: B1 beams on mid-depth posts.",
+                  "4. Gable windows in each wing. No roof windows: the roof has no penetrations.",
+                  f"5. Steel rafter ties (TR) cross the rooms at {ftin(h.p['steel_tie_z'])}, {ftin(h.p['steel_tie_z'] - h.lv['attic'])} above the floor.", "6. " + NORTH]}
+    for no, lv in (("A-101", "basement"), ("A-102", "main"), ("A-103", "second"), ("A-104", "attic")):
+        sh = Sheet(no, f"{LV[lv]} plan", proj); plan(h, sh, lv); north(sh, 31.2, 1.05); N = list(notes[lv])
+        N.append(f"{len(N) + 1}. Finished area {area(h, lv):,.0f} sf" + (f". Unfinished area {area(h, lv, False):,.0f} sf." if area(h, lv, False) else "."))
         sh.side_notes(N, legend=legend); out.append(sh)
     return out
 
@@ -220,223 +418,500 @@ def plans(h, proj):
 def roof_outline(h): return unary_union([sg.box(x0, ys, x1, yn) for x0, x1, ys, yn in h.roof_zones])
 
 
+def roof_courses(h):
+    """(y of the lower joint, y of the upper joint, k) of roof granite courses on the south slope, as laid in pieces.Shell.roof."""
+    c = h.p["roof"]["course"]; cs = math.cos(h.pitch); out = []; k = -8
+    while True:
+        y0, y1 = -12.5 + k * c * cs, -12.5 + (k + 1) * c * cs
+        if y0 >= h.D / 2: break
+        out.append((y0, min(y1, h.D / 2), k)); k += 1
+    return out
+
+
 def roof_plan(h, proj):
-    sh = Sheet("A-104", "Roof plan", proj); s = S316
-    v = View(sh, "Roof plan", (2.6, 7.3), (139 * s, 84 * s), (-12, -27), s, '3/16" = 1\'-0"')
+    sh = Sheet("A-105", "Roof plan", proj); s = S316; D = h.D
+    v = View(sh, "Roof plan", (2.6, 5.6), (139 * s, 92 * s), (-12, -24), s, '3/16" = 1\'-0"')
     R = roof_outline(h); v.poly(R, "roof", "cut")
-    dy = h.p["roof"]["course"] * math.cos(h.pitch); J = h.p["stone_unit"]["roof"]; bw = J["width"] / 12
-    for sgn, ye in ((1, HE(h)), (-1, 48.5)):
-        k = 0; y = h.D / 2 - sgn * 1.2
-        while (y - ye) * sgn > 0:
-            v.line([(-5.5, y), (117.5, y)] if abs(y - 18) < 30.5 and not (sgn > 0 and y < -12.5) else [(34.5, y), (77.5, y)], "joint")
-            x = -5.5 + (bw / 2 if k % 2 else 0)
-            while x < 117.5:
-                y2 = y - sgn * dy
-                y2 = max(y2, ye) if sgn > 0 else min(y2, ye)
-                if R.contains(sg.Point(x, (y + y2) / 2)): v.line([(x, y), (x, y2)], "joint", lw=.15)
+    bw = h.p["stone_unit"]["roof"]["width"] / 12; x0r, x1r = min(z[0] for z in h.roof_zones), max(z[1] for z in h.roof_zones)
+    LS = []
+    for side in "SN":
+        for y0, y1, k in roof_courses(h):
+            Y0, Y1 = (y0, y1) if side == "S" else (D - y0, D - y1)
+            LS.append(sg.LineString([(x0r, Y0), (x1r, Y0)]))
+            x = h.L / 2 - (bw / 2 if k % 2 else 0)
+            while x > x0r: x -= bw
+            while x < x1r:
+                if x > x0r: LS.append(sg.LineString([(x, Y0), (x, Y1)]))
                 x += bw
-            y -= sgn * dy; k += 1
-    v.rect(-5.5, 16.8, 117.5, 19.2, "granite", "edge"); v.line([(-5.5, 18), (117.5, 18)], "cut")
-    ss = sg.box(-h.tw, -h.tw, h.L + h.tw, h.D + h.tw); v.line(list(ss.exterior.coords), "hidden")
-    for p in h.piers: v.line(list(sg.box(min(p[2], p[3]), min(p[4], p[5]), max(p[2], p[3]), max(p[4], p[5])).exterior.coords), "hidden")
-    for x, y, d in ((20, 5, -1), (56, 5, -1), (95, 5, -1), (20, 31, 1), (56, 31, 1), (95, 31, 1)):
-        v.line([(x, y), (x, y + d * 6)], "water", lw=1.6); v.line([(x - .7, y + d * 5), (x, y + d * 6), (x + .7, y + d * 5)], "water", lw=1.6); v.text(x + 2.6, y + d * 3, "50 deg", .1, bg=True, color="#1668c7")
-    v.note((20, 18), (24, 22), "R4 granite ridge saddle, continuous"); v.note((36, -14), (12, -17.5), "Great hall eave runs lower on the same plane (no valley)")
-    grid_lines(h, v, -24.5, 50.5, 52.5); v.dim((-5.5, HE(h)), (117.5, HE(h)), -22.5); v.dim((-5.5, -12.5), (-5.5, 48.5), -9, "y"); v.dim((117.5, HE(h)), (117.5, 48.5), 121.5, "y")
+    q = unary_union(LS).intersection(R.buffer(-.05))
+    for e in getattr(q, "geoms", [q]):
+        if e.geom_type == "LineString" and not e.is_empty: v.line(list(e.coords), "joint", lw=.2)
+    v.poly(sg.box(x0r, D / 2 - 1.2, x1r, D / 2 + 1.2), "granite", "edge"); v.line([(x0r, D / 2), (x1r, D / 2)], "cut")
+    ss = sg.box(-h.tw, -h.tw, h.L + h.tw, D + h.tw); v.line(list(ss.exterior.coords), "hidden")
+    for p in h.piers: v.line(list(pier_poly(h, p).exterior.coords), "hidden")
+    for x in (h.grid[1] + 4.5, h.L / 2, h.grid[-2] - 4.5):
+        for y, d in ((D / 2 - 6, -1), (D / 2 + 6, 1)):
+            v.line([(x, y), (x, y + d * 7)], "water", lw=1.6); v.line([(x - .9, y + d * 5.8), (x, y + d * 7), (x + .9, y + d * 5.8)], "water", lw=1.6); v.text(x + 3.2, y + d * 3.5, f"{math.degrees(h.pitch):.1f} deg", .1, bg=True, color="#1668c7")
+    v.note((22, D / 2), (26, D / 2 + 3.2), "R4 granite ridge saddle, continuous"); v.note((h.hall_x[0] - 1, -15), (8, -18.5), "Great hall eave runs lower on the same plane (no valley)")
+    grid_lines(h, v, -22.5, D + 13.5, D + 15.5)
+    zs = h.roof_zones; v.dim((x0r, HE(h)), (x1r, HE(h)), -21.0); v.dim((x0r, zs[0][2]), (x0r, zs[0][3]), x0r - 3.5, "y"); v.dim((x1r, HE(h)), (x1r, zs[1][3]), x1r + 4, "y")
+    v.chain([zs[0][2], 0, D / 2, D, zs[0][3]], x0r - 1.5, x0r, "y", metric=False, h=.08)
     from ..calcs.checks import quantities
-    q = quantities(h)
-    sh.ptext(1.1, 5.9, "NOTES", .13, bold=True)
-    sh.ptext(1.1, 5.6, "\n".join(["1. One ridge, two planes. There are no valleys, dormers, chimneys, skylights, vents or any other roof penetration.",
+    q = quantities(h); J = h.p["stone_unit"]["roof"]; r = h.p["roof"]
+    sh.ptext(1.1, 4.75, "NOTES", .13, bold=True)
+    sh.ptext(1.1, 4.45, "\n".join(["1. One ridge, two planes. There are no valleys, dormers, chimneys, skylights, vents or any other roof penetration. Pitch " + f"{math.degrees(h.pitch):.1f} deg (21 in rise in 18 in run).",
         "2. The range hood, bath fans, plumbing vents and combustion flues leave through the north recess walls below the eave.",
-        "3. Roof build-up, outside in: 18 in lapped granite, 1 in drained cavity, 14 in sandstone planks, steel rafters in twin-leaf stone ribs.",
-        "4. No gutters. Water falls from the drip edge to a granite splash apron falling 5% away from the building.",
-        "5. The attic stays unheated and vented to the recesses so snow melts evenly. Ice dams are the main way water could rise above the laps."]), .115, wrap=150)
-    sh.ptext(1.1, 3.2, f"Roof area {q['roof_area']:,.0f} sf on slope.   Granite {q['roof_granite'] / 27:,.0f} cu yd ({q['roof_granite'] * 168.7 / 2000:,.0f} tons).   Sandstone planks {q['planks'] / 27:,.0f} cu yd.", .13, bold=True)
+        f"3. Roof build-up, outside in: {r['granite_in']:.0f} in lapped granite, {r['cavity_in']:.0f} in drained cavity, {r['plank_in']:.0f} in sandstone planks, steel rafters in twin-leaf stone ribs.",
+        f"4. Roof granite blocks {J['width']:.0f} in wide, {J['course']:.0f} in courses up the slope, running bond laid out from the middle of the house (grid line {ftin(h.L / 2)}).",
+        "5. No gutters. Water falls from the drip edge to a granite splash apron falling 5% away from the building.",
+        "6. The attic is finished: the sandstone planks are its ceiling. Ice dams are the main way water could rise above the laps; keep the attic side of the planks dry and the cavity vented."]), .115, wrap=150)
+    sh.ptext(1.1, 1.55, f"Roof area {q['roof_area']:,.0f} sf on slope.   Granite {q['roof_granite'] / 27:,.0f} cu yd ({q['roof_granite'] * 168.7 / 2000:,.0f} tons).   Sandstone planks {q['planks'] / 27:,.0f} cu yd.", .13, bold=True)
     return sh
 
 
 # ------------------------------------------------------------ elevations
-def courses(v, region, x0, x1, z0, z1, dz, bw, layer="joint"):
-    """Running-bond joint pattern clipped to region."""
-    L = []; k = 0; z = z0
-    while z < z1:
-        L.append(sg.LineString([(x0, z), (x1, z)])); x = x0 + (bw / 2 if k % 2 else 0)
-        while x < x1: L.append(sg.LineString([(x, z), (x, min(z + dz, z1))])); x += bw
-        z += dz; k += 1
+def run_joints(a0, a1, w, shift, anchor):
+    """Joints of one course from a0 to a1, laid out as pieces.Runs.lay: a joint of the unshifted course falls on the anchor."""
+    a = anchor - math.ceil((anchor - a0) / w) * w - shift
+    while a > a0 + .01: a -= w
+    if a + w - a0 < 1 and a1 - a0 > w + 1: a -= w
+    first, J = True, []
+    while a < a1 - .05:
+        rest = a1 - a; last = rest < w + 1; width = rest if last else (2 * w if first and a + w - a0 < 1 else w)
+        a += width; first = False
+        if not last: J.append(a)
+    return J
+
+
+def wall_courses(h, face):
+    """[(z0, z1, joints)] of the granite courses of a face, in x (S, N) or y (W, E), as in pieces.Shell.granite."""
+    c, w, t, s = h.course, 2 * h.half_block, h.tw, h.ts
+    if face in "SN": segs = [(max(x0, -t), min(x1, h.L + t), m) for x0, x1, m in h.bays_x]; top = h.z_plank(-s)
+    else: segs = [(-s, h.D + s, h.D / 2)]; top = h.z_plank(h.D / 2)
+    out, k = [], 0
+    while h.wall_z0 + k * c < top:
+        J = [b for a, b, m in segs[:-1]] + [j for a, b, m in segs for j in run_joints(a, b, w, w / 2 if k % 2 else 0, m)]
+        out.append((h.wall_z0 + k * c, h.wall_z0 + (k + 1) * c, J)); k += 1
+    return out
+
+
+def draw_joints(v, region, courses, X=lambda u: u, layer="joint", lw=None):
+    L = []
+    for z0, z1, J in courses:
+        L.append(sg.LineString([(-1e3, z0), (1e3, z0)]))
+        L += [sg.LineString([(X(j), z0), (X(j), z1)]) for j in J]
     g = unary_union(L).intersection(region)
     for q in getattr(g, "geoms", [g]):
-        if q.geom_type == "LineString" and not q.is_empty: v.line(list(q.coords), layer)
+        if q.geom_type == "LineString" and not q.is_empty: v.line(list(q.coords), layer, lw=lw)
+        elif q.geom_type == "MultiLineString":
+            for e in q.geoms: v.line(list(e.coords), layer, lw=lw)
 
 
-def elev_long(h, sh, side, at, s):
-    """South or north elevation."""
+def draw_window_elev(v, x0, x1, z0, z1, kind, hide=None, low=None):
+    g = sg.box(x0, z0, x1, z1)
+    if hide is not None: g = g.difference(hide)
+    if g.is_empty: return
+    v.poly(g, "glass", "glass")
+    n = 3 if x1 - x0 > 8 else 2; L = []
+    for k in range(1, n): x = x0 + k * (x1 - x0) / n; L.append(sg.LineString([(x, z0), (x, z1)]))
+    if kind == "bigwindow": L += [sg.LineString([(x0, z), (x1, z)]) for z in (8, 15.25)]
+    if kind == "door": L.append(sg.LineString([(x0, z0 + 7.5), (x1, z0 + 7.5)]))
+    q = unary_union(L).intersection(g.buffer(-.02))
+    for e in getattr(q, "geoms", [q]):
+        if e.geom_type == "LineString" and not e.is_empty: v.line(list(e.coords), "glass", lw=.6)
+
+
+def level_marks(h, v, x, extra=(), side=1):
+    L = [(h.lv["main"], "MAIN FLOOR 0'-0\""), (h.lv["second"], "SECOND FLOOR " + ftin(h.lv["second"])), (h.lv["attic"], "ATTIC FLOOR " + ftin(h.lv["attic"])), (h.ridge_top, "TOP OF RIDGE " + ftin(h.ridge_top)), (h.lv["grade"], "GRADE " + ftin(h.lv["grade"]))] + list(extra)
+    for z, t in L: v.level(x, z, t, side)
+
+
+def elev_long(h, sh, side, at, s, label='3/16" = 1\'-0"'):
+    """South or north elevation, with every granite joint on the kit grid."""
     m = 1 if side == "S" else -1; X = (lambda x: x) if m > 0 else (lambda x: h.L - x)
-    v = View(sh, f"{'South' if m > 0 else 'North'} elevation", at, (139 * s, 72 * s), (-12, -6), s, '3/16" = 1\'-0"'); g = h.lv["grade"]
+    v = View(sh, f"{'South' if m > 0 else 'North'} elevation", at, (139 * s, 80 * s), (-12, -6), s, label); g = h.lv["grade"]
     rz = [(min(X(a), X(b)), max(X(a), X(b)), (ys if m > 0 else h.D - yn)) for a, b, ys, yn in h.roof_zones]
     eave = h.eave_low
     Rf = unary_union([sg.box(a, eave(y), b, h.z_top(y)) for a, b, y in rz] + [sg.box(a, h.z_top(y) - .01, b, h.ridge) for a, b, y in rz])
     low = lambda c: min(eave(y) for a, b, y in rz if a <= c <= b)
-    ring = sg.box(-h.tw, g, h.L + h.tw, 25).difference(Rf); v.poly(ring, "void", "edge")
-    back = []
-    for o in h.openings:
-        if o.wall == side and o.z0 < 22:
-            c = X(o.c); back.append(sg.box(c - o.w / 2, o.z0, c + o.w / 2, o.z1))
-    for b_ in back: v.poly(b_.difference(Rf), "glass", "glass")
-    for o in h.openings:
-        if o.wall == side and o.z0 < 12:
-            c = X(o.c); n = 3 if o.w > 8 else 2
-            for k in range(1, n): v.line([(c - o.w / 2 + k * o.w / n, o.z0), (c - o.w / 2 + k * o.w / n, min(o.z1, low(c)))], "glass", lw=.5)
-            v.text(c, max(o.z0 + 3.2, 3.5), o.id, .1, bg=True)
     P = []
     for p in h.piers:
         if p[1] != side: continue
-        a, b = sorted((X(p[2]), X(p[3]))); top = h.z_plank(-(abs(p[5] - p[4]) + h.tw)); P.append(sg.box(a, g, b, top))
-    P = unary_union(P).difference(Rf); v.poly(P, "roof", "cut", lw=1.0); courses(v, P, -h.tw, h.L + h.tw, g, 25, 2, 3.0)
-    v.poly(Rf, "roof", "cut"); courses(v, Rf, -5.5, 117.5, h.ridge - 14 * 1.915 * 2, h.ridge, h.p["roof"]["course"] * math.sin(h.pitch), 4.5)
+        a, b = sorted((X(p[2]), X(p[3]))); P.append((sg.box(a, g, b, h.z_plank(p[5])).difference(Rf), a, b, p))
+    PU = unary_union([q[0] for q in P])
+    wall = sg.box(-h.tw, g, h.L + h.tw, h.z_plank(-h.tw)).difference(Rf); v.poly(wall, "recess", "edge")
+    ops = [o for o in h.openings if o.wall == side]
+    holes = unary_union([sg.box(X(o.c) - o.w / 2, o.z0, X(o.c) + o.w / 2, o.z1) for o in ops])
+    draw_joints(v, wall.difference(holes).difference(PU), wall_courses(h, side), X, lw=.3, layer="light")
+    for o in ops:
+        c = X(o.c); draw_window_elev(v, c - o.w / 2, c + o.w / 2, o.z0, o.z1, o.kind, hide=Rf.union(PU), low=low(c))
+        v.line([(c - o.w / 2 - .25, o.z0), (c + o.w / 2 + .25, o.z0)], "edge", lw=1.0)
+    for o in ops:
+        c = X(o.c); zt = o.z0 + 2.0 if o.kind != "door" else 4.0
+        if zt < low(c) - .5: v.text(c, zt, o.id, .095, bg=True)
+    for poly, a, b, p in P:
+        v.poly(poly, "pier", "cut", lw=1.0)
+        xs = [a, b] if b - a <= 3.01 else [a, (a + b) / 2, b]
+        draw_joints(v, poly, [(z0, z1, xs[1:-1]) for z0, z1, _ in wall_courses(h, side)], lw=.3)
+    v.poly(Rf, "roof", "cut")
+    rc = h.p["roof"]["course"] * math.sin(h.pitch); bw = h.p["stone_unit"]["roof"]["width"] / 12; z0r = h.z_top(-12.5)
+    RC = [(z0r + k * rc, z0r + (k + 1) * rc, [h.L / 2 + j * bw - (bw / 2 if k % 2 else 0) for j in range(-25, 26)]) for _, _, k in roof_courses(h)]
+    draw_joints(v, Rf, RC, X, lw=.25)
     for a, b, y in rz: v.line([(a, h.z_top(y)), (b, h.z_top(y))], "edge", lw=1.2)
-    v.rect(-5.5, h.ridge - .75, 117.5, h.ridge_top, "granite", "cut")
+    xr0, xr1 = min(q[0] for q in rz), max(q[1] for q in rz)
+    v.rect(xr0, h.ridge - .75, xr1, h.ridge_top, "granite", "cut")
     v.line([(-12, g), (127, g)], "cut", lw=2.2)
-    for z, t in ((0, "MAIN FLOOR 0'-0\""), (14, "SECOND FLOOR " + ftin(14)), (h.ridge_top, "TOP OF RIDGE " + ftin(h.ridge_top)), (g, "GRADE " + ftin(g)), (eave(-12.5), "EAVE DRIP EDGE " + ftin(eave(-12.5)))): v.level(119.2, z, t)
+    level_marks(h, v, 119.2, [(eave(rz[0][2]), "WING EAVE DRIP " + ftin(eave(rz[0][2])))])
+    for x0, x1, a in h.bays_x:
+        xa = X(a); v.line([(xa, g - 2.6), (xa, g - .4)], "center", lw=.6); v.text(xa, g - 3.3, "KIT ANCHOR", .07, color="#b03030")
     if m > 0:
-        v.note((56, 8), (83, 29.5), "Two-storey window: three 9'-0\" x 22'-0\" panels set between stone piers. See A-501", .1); v.dim((39.5, 2), (48.5, 2), -3.4, metric=False); v.dim((51.5, 2), (60.5, 2), -3.4, metric=False); v.dim((63.5, 2), (72.5, 2), -3.4, metric=False)
-    else: v.note((56, 6), (70, 27), "D01 front entry in recess", .1)
+        v.note((h.L / 2, 8), (83, h.lv["attic"] + 3), f"Two-storey window: three {ftin(h.glass_bays[0][1] - h.glass_bays[0][0])} x {ftin(h.glass['z1'] - h.glass['z0'])} panels set between stone piers. See A-501", .1)
+        for a, b in h.glass_bays: v.dim((X(a), 2), (X(b), 2), -2.6, metric=False)
+    else:
+        d = next(o for o in ops if o.id == "D01"); v.note((X(d.c), 5), (X(d.c) + 14, h.lv["attic"] + 3), "D01 front entry in recess; twin curved stairs inside", .1)
     return v
 
 
+def gable_courses_y(h, a, b):
+    """Pier stones seen from the side: 3'-6\" long, alternate courses shifted half a stone (pieces.Shell.granite)."""
+    out, k = [], 0
+    while h.wall_z0 + k * h.course < 40:
+        y = a - (1.75 if k % 2 else 0); J = []
+        while y < b: y += 3.5; J.append(y)
+        out.append((h.wall_z0 + k * h.course, h.wall_z0 + (k + 1) * h.course, J)); k += 1
+    return out
+
+
+def saddle(h, mid=None):
+    m = h.D / 2 if mid is None else mid
+    cs, sn = math.cos(h.pitch), math.sin(h.pitch); T, Lr = 11.25 / 12, 22 / 12; a = [(m + q * cs + n * sn, h.ridge - q * sn + n * cs) for q, n in ((Lr, T), (Lr, .04))]
+    return [(m, h.ridge_top)] + a + [(m, h.ridge + .05)] + [(2 * m - x, z) for x, z in reversed(a)]
+
+
 def elev_gable(h, sh, side, at, s):
-    m = 1 if side == "E" else -1; Y = (lambda y: y) if m > 0 else (lambda y: h.D - y); g = h.lv["grade"]
-    v = View(sh, f"{'East' if m > 0 else 'West'} elevation", at, (84 * s, 72 * s), (-24, -6), s, '3/16" = 1\'-0"')
-    he = HE(h); E = lambda ye, n, q, so=True: (lambda t: (Y(t[0]), t[1]))(h.edge(ye, n, q, so)); far = [E(he, 0, 0), E(he, h.LEG, 0), E(he, h.LEG, 12), E(he, 0, 12)]
-    hp = [p for p in h.piers if p[1] == "S" and p[0] in h.cross_lines][0]
-    dh = h.p["pier"]["hall_depth"]; v.poly([(Y(-h.tw - 7), g), (Y(-h.tw - 7), h.z_plank(-h.tw - 7)), (Y(-h.tw - dh), h.z_plank(-h.tw - dh)), (Y(-h.tw - dh), g)], "grey", "light")
-    v.poly(far, "roof", "light")
-    ys = [-h.tw - 7, h.D + h.tw + 7]
-    W = sg.Polygon([(Y(ys[0]), g), (Y(ys[0]), h.z_plank(ys[0])), (Y(18), h.z_plank(18)), (Y(ys[1]), h.z_plank(ys[1])), (Y(ys[1]), g)]); v.poly(W, "roof", "cut")
-    courses(v, W, -20, 60, g, 58, 2, 4.5)
+    m = 1 if side == "E" else -1; Y = (lambda y: y) if m > 0 else (lambda y: h.D - y); g = h.lv["grade"]; D = h.D
+    v = View(sh, f"{'East' if m > 0 else 'West'} elevation", at, (100 * s, 78 * s), (-25, -6), s, '1/4" = 1\'-0"')
+    he = HE(h); E = lambda ye, n, q, so=True: (lambda t: (Y(t[0]), t[1]))(h.edge(ye, n, q, so))
+    hp = next(p for p in h.piers if p[1] == "S" and p[0] in h.cross_lines); end = [p for p in h.piers if p[0] == (0 if m < 0 else h.L)]
+    dS = abs(end[0][5] - end[0][4]); dh = abs(hp[5] - hp[4])
+    v.poly([(Y(-h.tw - dS), g), (Y(-h.tw - dS), h.z_plank(-h.tw - dS)), (Y(-h.tw - dh), h.z_plank(-h.tw - dh)), (Y(-h.tw - dh), g)], "beyond", "light")
+    v.poly([E(he, 0, 0), E(he, h.LEG, 0), E(he, h.LEG, 12), E(he, 0, 12)], "roof", "light")
+    ys = [-h.tw - dS, D + h.tw + abs(end[1][5] - end[1][4])]
+    Wf = sg.Polygon([(Y(ys[0]), g), (Y(ys[0]), h.z_plank(ys[0])), (Y(D / 2), h.z_plank(D / 2)), (Y(ys[1]), h.z_plank(ys[1])), (Y(ys[1]), g)])
+    ops = [o for o in h.openings if o.wall == side]; holes = unary_union([sg.box(Y(o.c) - o.w / 2, o.z0, Y(o.c) + o.w / 2, o.z1) for o in ops])
+    v.poly(Wf, "pier", "cut")
+    face = Wf.intersection(sg.box(min(Y(-h.ts), Y(D + h.ts)), -50, max(Y(-h.ts), Y(D + h.ts)), 200))
+    draw_joints(v, face.difference(holes), wall_courses(h, side), Y, lw=.3)
+    for p in end:
+        a, b = sorted((p[4], p[5])); reg = Wf.intersection(sg.box(min(Y(a), Y(b)), -50, max(Y(a), Y(b)), 200))
+        draw_joints(v, reg, gable_courses_y(h, a, b), Y, lw=.3)
+    corner = Wf.difference(face).difference(unary_union([sg.box(min(Y(p[4]), Y(p[5])), -50, max(Y(p[4]), Y(p[5])), 200) for p in end]))
+    draw_joints(v, corner, [(z0, z1, []) for z0, z1, _ in wall_courses(h, side)], lw=.3)
+    for o in ops:
+        c = Y(o.c); draw_window_elev(v, c - o.w / 2, c + o.w / 2, o.z0, o.z1, o.kind)
+        v.poly([(c - o.w / 2 - .3, o.z0), (c + o.w / 2 + .3, o.z0), (c + o.w / 2 + .3, o.z0 - .35), (c - o.w / 2 - .3, o.z0 - .45)], "granite", "edge")
+        v.text(c, o.z0 - 1.2, o.id, .09, bg=True)
     e0, e1 = h.roof_zones[0][2], h.roof_zones[0][3]
-    ed = sg.Polygon([E(e0, 0, 0), E(e0, h.LEG, 0), (Y(18), h.ridge - h.LEG / math.cos(h.pitch)), E(e1, h.LEG, 0, False), E(e1, 0, 0, False), (Y(18), h.ridge)]); v.poly(ed, "granite", "cut"); v.poly(saddle(h), "granite", "cut")
-    v.line([(-24, g), (60, g)], "cut", lw=2.2)
-    for z, t in ((0, "MAIN FLOOR 0'-0\""), (h.ridge_top, "TOP OF RIDGE " + ftin(h.ridge_top))): v.level(Y(18) + 24 if m > 0 else 42, z, t)
-    v.dim((Y(ys[0]), 0), (Y(ys[1]), 0), -4.6); v.dim((50, g), (50, h.ridge_top), 55, "y") if m > 0 else v.dim((-14, g), (-14, h.ridge_top), -19, "y")
-    v.text(18, 30, "NO OPENINGS IN GABLES:\nTHESE WALLS TAKE THE MOST RAIN", .1, bg=True)
+    ed = sg.Polygon([E(e0, 0, 0), E(e0, h.LEG, 0), (Y(D / 2), h.ridge - h.LEG / math.cos(h.pitch)), E(e1, h.LEG, 0, False), E(e1, 0, 0, False), (Y(D / 2), h.ridge)]); v.poly(ed, "granite", "cut"); v.poly(saddle(h), "granite", "cut")
+    v.line([(-25, g), (75, g)], "cut", lw=2.2)
+    v.line([(Y(D / 2), g - 2.6), (Y(D / 2), g - .4)], "center", lw=.6); v.text(Y(D / 2), g - 2.9, "KIT ANCHOR (MID-DEPTH)", .07, color="#b03030", ha="left")
+    for z, t in ((h.lv["main"], "MAIN 0'-0\""), (h.lv["second"], "SECOND " + ftin(h.lv["second"])), (h.lv["attic"], "ATTIC " + ftin(h.lv["attic"])), (h.ridge_top, "TOP OF RIDGE " + ftin(h.ridge_top))):
+        v.level(Y(ys[1]) + 3 if m > 0 else Y(ys[0]) + 3, z, t)
+    v.dim((Y(ys[0]), g), (Y(ys[1]), g), -5.2)
+    xd = min(Y(ys[0]), Y(ys[1])) - 2.0; v.dim((xd, g), (xd, h.ridge_top), xd - 1.2, "y")
     return v
 
 
 def elevations(h, proj):
-    a = Sheet("A-201", "South elevation", proj); elev_long(h, a, "S", (2.8, 5.0), S316)
-    b = Sheet("A-202", "North elevation", proj); elev_long(h, b, "N", (2.8, 5.0), S316)
-    c = Sheet("A-203", "East and west elevations", proj); elev_gable(h, c, "E", (.8, 5.0), S316); elev_gable(h, c, "W", (16.3, 5.0), S316)
-    for s in (a, b): s.ptext(2.8, 4.1, "Outer faces are smooth, flush granite. Wall courses 24 in, roof courses 30 in on the slope, running bond. Darker areas are recesses behind the piers.", .12)
-    c.ptext(1, 4.1, "Zoning: many Muskoka bylaws limit dwellings to about 35 ft. This ridge is " + ftin(h.ridge_top - h.lv["grade"]) + " above grade, so a variance or a lower scheme is likely to be needed. Confirm before anything else.", .12, wrap=170, bold=True)
-    return [a, b, c]
+    a = Sheet("A-201", "South elevation", proj); elev_long(h, a, "S", (2.8, 4.6), S316)
+    b = Sheet("A-202", "North elevation", proj); elev_long(h, b, "N", (2.8, 4.6), S316)
+    c = Sheet("A-203", "East elevation", proj); elev_gable(h, c, "E", (3.0, 3.1), S14)
+    d = Sheet("A-204", "West elevation", proj); elev_gable(h, d, "W", (3.0, 3.1), S14)
+    wj, rj = h.p["stone_unit"]["wall"], h.p["stone_unit"]["roof"]
+    txt = (f"Outer faces are smooth, flush granite. Wall blocks {wj['width']:.0f} in long in {wj['course']:.0f} in courses ({round(14 / h.course)} to a storey), running bond laid out from a kit anchor in the middle of each bay; "
+           f"every floor level is a course joint. Roof blocks {rj['width']:.0f} in wide in {rj['course']:.0f} in courses on the slope. Openings start and stop on block joints. Darker areas are recesses behind the piers. See ST-104.")
+    for s in (a, b): s.ptext(2.8, 3.4, txt, .12, wrap=190)
+    for s in (c, d): s.ptext(3.0, 2.0, txt, .11, wrap=210)
+    for s in (c, d): s.ptext(3.0, 1.2, "Zoning: many Muskoka bylaws limit dwellings to about 35 ft. This ridge is " + ftin(h.ridge_top - h.lv["grade"]) + " above grade, so a variance is needed. Confirm before anything else.", .12, wrap=170, bold=True)
+    return [a, b, c, d]
 
 
 # ------------------------------------------------------------ sections
-def saddle(h):
-    cs, sn = math.cos(h.pitch), math.sin(h.pitch); T, Lr = 11.25 / 12, 22 / 12; a = [(18 + q * cs + n * sn, h.ridge - q * sn + n * cs) for q, n in ((Lr, T), (Lr, .04))]
-    return [(18, h.ridge_top)] + a + [(18, h.ridge + .05)] + [(36 - x, z) for x, z in reversed(a)]
+def steel_d(h, sec): s = h.p["steel_sections"][sec]; return s["d"] / 304.8, s["b"] / 304.8
 
 
-def roof_section(h, v, line_g, ribs=True):
-    """North-south cut through roof, walls and basement at a rib line (or between ribs)."""
-    hall = line_g in h.hall_lines; dS = h.pier_depth("S", line_g); dN = 7.0; g = h.lv["grade"]; rk = h.lv["rock"]
-    r = h.p["roof"]; cs = math.cos(h.pitch); pl = r["plank_in"] / 12 / cs; cav = r["cavity_in"] / 12 / cs
-    eS, eN = -h.tw - dS - 2, h.D + h.tw + dN + 2
-    z = h.z_plank
-    if ribs:
-        n = 48; rib = [(i * h.D / n, h.rib_intrados(i * h.D / n)) for i in range(n + 1)] + [(h.D, z(h.D)), (18, z(18)), (0, z(0))]
-        v.poly(rib, "sandstone", "cut", lw=1.1)
-    B = h.lv["basement"]; bt = B - 2
-    so = [o for o in h.openings if o.wall == "S" and abs(o.c - line_g) < 4.6] if not ribs else []
-    for side, d in (("S", dS), ("N", dN)):
-        Y = (lambda y: y) if side == "S" else (lambda y: h.D - y); zt = lambda y: z(y)
-        wall = [(Y(0), bt), (Y(0), z(0)), (Y(-h.ts), zt(-h.ts)), (Y(-h.ts), bt)]; gr = [(Y(-h.ts), B - .5), (Y(-h.ts), zt(-h.ts)), (Y(-h.tw), zt(-h.tw)), (Y(-h.tw), B - .5)]
-        v.poly(wall, "sandstone", "cut"); v.poly(gr, "granite", "cut")
-        v.poly([(Y(-h.tw), rk), (Y(-h.tw), zt(-h.tw)), (Y(-h.tw - d), zt(-h.tw - d)), (Y(-h.tw - d), rk)], "granite", "cut") if ribs else None
-        v.poly([(Y(.5), bt), (Y(.5), bt - 2), (Y(-h.tw - 1), bt - 2), (Y(-h.tw - 1), bt)], "granite", "cut")
-        if ribs: v.rect(Y(-h.tw + .0), rk, Y(-h.tw - d - 1), rk - 1.0, "granite", "cut")
-        v.rect(Y(-1.65), -2.2, Y(-.85), h.p["steel_tie_z"], "steel", "steel", lw=.4) if ribs else None
-        v.rect(Y(-1.65), B, Y(-.85), -2.2, "steel", "steel", lw=.4) if ribs else None
-    # roof layers
-    sn = math.sin(h.pitch); T, Lr = 11.25 / 12, 22 / 12; left = sg.box(-60, -40, 18, 90); right = sg.box(18, -40, 96, 90)
-    for ye, sd, half in ((eS, 1, left), (h.D - eN, -1, right)):              # layers square to the slope; granite leg covers the plank end
-        zt = h.z_top(ye); W = lambda n, q: ((ye + q * cs + n * sn) if sd > 0 else h.D - (ye + q * cs + n * sn), zt + q * sn - n * cs)
-        for n0, n1, q0, mat in ((19 / 12, 33 / 12, .6, "sandstone"), (0, 1.5, 0, "granite")): v.poly(sg.Polygon([W(n0, q0), W(n1, q0), W(n1, 80), W(n0, 80)]).intersection(half), mat, "cut", lw=1.0)
-        v.poly([W(1.5, 0), W(33.5 / 12, 0), W(33.5 / 12, .53), W(1.5, .53)], "granite", "cut", lw=1.0)
-    v.poly(saddle(h), "granite", "cut")
-    if ribs:
-        tz = h.p["steel_tie_z"]; v.rect(-1.2, tz - .1, 37.2, tz + .1, "steel", "steel", lw=.4)
-        for a, b in ((-1.25, 18), (37.25, 18)):
-            v.line([(a, z(a if a < 18 else a) - .9), (b, z(18) - .9)], "steel", lw=2.4)
-    # floors
-    for lv, mat in (("main", "granite"), ("second", "wood"), ("attic", "wood")):
-        zf = h.lv[lv]; bm = {"main": "B2", "second": "B1", "attic": "T1"}[lv]; dep = h.p["steel_sections"][bm]["d"] / 304.8
-        y0 = 26 if (lv == "second" and hall) else 0
-        v.rect(y0, zf - .17, 36, zf, mat, "edge")
-        if ribs or True: v.rect(y0 if y0 else -1.2, zf - .17 - dep, 37.2, zf - .17, "steel", "steel", lw=.4)
-        if lv != "main": v.rect(y0 + (.7 if not y0 else 0), zf - 2.05, 35.3, zf - 2.0, "white", "light")
-    if hall: v.rect(.7, 24, 26, 24.05, "white", "edge"); v.line([(26, 24), (26, 26)], "edge"); v.rect(26, 12, 26.15, 17.5, "wood", "edge", lw=.8)
-    v.rect(0, B - .35, 36, B, "granite", "edge"); v.rect(0, B - 1.2, 36, B - .35, "gravel", "light")
-    for y in (0, 36 - .7): v.rect(y, B, y + .7, 28, "wood", "light")
-    # ground
+def beam_elev(v, u0, u1, zc, h, sec, beyond=False):
+    d, b = steel_d(h, sec); v.rect(u0, zc - d / 2, u1, zc + d / 2, "beyond" if beyond else "steel", "steel", lw=.4)
+
+
+def beam_cut(v, u, zc, h, sec):
+    d, b = steel_d(h, sec); tf = h.p["steel_sections"][sec]["tf"] / 304.8
+    for r in ((u - b / 2, zc + d / 2 - tf, u + b / 2, zc + d / 2), (u - b / 2, zc - d / 2, u + b / 2, zc - d / 2 + tf), (u - .03, zc - d / 2, u + .03, zc + d / 2)): v.rect(*r, "steel", "steel", lw=.3)
+
+
+def merge(iv, gap=.6):
+    out = []
+    for a, b in sorted(iv):
+        if out and a <= out[-1][1] + gap: out[-1][1] = max(out[-1][1], b)
+        else: out.append([a, b])
+    return out
+
+
+def space_key(h, level, x, y):
+    W, a, b, b2 = zones(h)
+    if a < x < b: return "HALL"
+    r = room_at(h, level, x, y); return r.id if r else None
+
+
+def stair_visible(h, s, plane, at):
+    """A stair shows in a section if the cut passes through it or through the same room (the hall counts as one space)."""
+    T = stair_treads(s); U = unary_union([t[0] for t in T]); c = U.centroid; lv = s["levels"][0]
+    if U.intersects(sg.LineString([(at, -1e3), (at, 1e3)]) if plane == "x" else sg.LineString([(-1e3, at), (1e3, at)])): return True
+    k = space_key(h, lv, c.x, c.y); return k is not None and k == (space_key(h, lv, at, c.y) if plane == "x" else space_key(h, lv, c.x, at))
+
+
+def stair_profile(h, v, plane, at, look, U):
+    """Treads of every stair seen in a section: cut treads solid, treads beyond drawn light. plane 'x': cut at x = at, looking
+    toward -x (look < 0) or +x; plane 'y': cut at y = at, looking toward +y (look > 0) or -y. U maps the other coordinate to the drawing."""
+    big = 1e3
+    if plane == "x": half = sg.box(-big, -big, at, big) if look < 0 else sg.box(at, -big, big, big); ln = sg.LineString([(at, -big), (at, big)]); k = 1
+    else: half = sg.box(-big, at, big, big) if look > 0 else sg.box(-big, -big, big, at); ln = sg.LineString([(-big, at), (big, at)]); k = 0
+    for s in h.stairs:
+        if not stair_visible(h, s, plane, at): continue
+        T = stair_treads(s)
+        for poly, zt, mid, nos in T:
+            vis = poly.intersection(half)
+            if vis.is_empty or vis.area < 1e-4: continue
+            b = vis.bounds; lo, hi = (b[1], b[3]) if k else (b[0], b[2]); cut = poly.intersects(ln)
+            v.rect(U(lo), zt - .17, U(hi), zt, "wood" if cut else "white", "cut" if cut else "light", lw=.6 if cut else None)
+        if s["kind"] == "spiral":
+            c = s["c"]; u = c[1] if k else c[0]; w = c[0] if k else c[1]
+            if (w - at) * (1 if (plane == "y") == (look > 0) else -1) * (1 if plane == "y" else 1) > -s["post"] or True:
+                v.rect(U(u - s["post"]), s["z0"], U(u + s["post"]), s["z1"] + 3.0, "steel", "light", lw=.4)
+
+
+def room_at(h, level, x, y):
+    return next((r for r in h.rooms if r.level == level for q in r.rects if q[0] - .01 <= x <= q[2] + .01 and q[1] - .01 <= y <= q[3] + .01), None)
+
+
+def ns_section(h, v, x, look=-1, labels=True):
+    """North-south section at x, looking west (look = -1). Horizontal axis = y."""
+    D, B, g, rk = h.D, h.lv["basement"], h.lv["grade"], h.lv["rock"]; z = h.z_plank; t, s_ = h.tw, h.ts; cs = math.cos(h.pitch); sn = math.sin(h.pitch)
+    W, a, b, b2 = zones(h); hall = a < x < b
+    frame = next((f for f in h.frames if abs(f - x) <= 1.5), None)
+    beyond = max([f for f in h.frames if (f < x - 1.5 if look < 0 else False)] or [None], key=lambda q: q if q is not None else -1e9) if look < 0 else min([f for f in h.frames if f > x + 1.5] or [None])
+    zone = next(q for q in h.roof_zones if q[0] <= x <= q[1])
     gx0, gx1 = v.x0, v.x0 + v.size[0] / v.s
-    for a, b in ((gx0, -h.tw), (h.D + h.tw, gx1)):
-        v.poly(sg.box(a, B - 8, b, rk).difference(sg.box(-h.tw - 1, B - 4, h.D + h.tw + 1, B - 2)), "rock", "light", z=1); v.line([(a, g), (b, g)], "cut", lw=2); v.rect(a, rk, b, g, "gravel", "light", z=1)
-    v.rect(gx0, B - 8, gx1, B - 4, "rock", "light", z=1); v.rect(.5, B - 4, 35.5, B - 1.2, "rock", "light", z=1)
+    # ground and rock
+    v.poly(sg.box(gx0, B - 9, gx1, rk).difference(sg.box(-t - 1.0, B - 4.6, D + t + 1.0, rk + 1)), "rock", "light", z=1)
+    for a_, b_ in ((gx0, -t), (D + t, gx1)): v.rect(a_, rk, b_, g, "gravel", "light", z=1); v.line([(a_, g), (b_, g)], "cut", lw=2)
+    v.rect(-t - 1.0, B - 4.6, D + t + 1.0, B - 2.0, "rock", "light", z=1)
+    # piers beyond, then cut
+    for p in h.piers:
+        y0, y1 = sorted((p[4], p[5])); top = lambda y: z(y)
+        poly = [(y0, -2.52), (y0, top(y0)), (y1, top(y1)), (y1, -2.52)]
+        if p[2] <= x <= p[3]:
+            v.poly(poly, "granite", "cut"); fy0, fy1 = (y0 - 1, y1) if p[1] == "S" else (y0, y1 + 1); v.rect(fy0, -4.5, fy1, -2.52, "granite", "cut")
+        elif (p[3] <= x if look < 0 else p[2] >= x): v.poly(poly, "beyond", "light", z=1.5)
+    # walls cut (sandstone inner, granite outer) with openings at x
+    for side in "SN":
+        Y = (lambda y: y) if side == "S" else (lambda y: D - y)
+        ss = sg.Polygon([(Y(0), B - 2), (Y(0), z(0)), (Y(-s_), z(-s_)), (Y(-s_), B - 2)]); gr = sg.Polygon([(Y(-s_), B - 2), (Y(-s_), z(-s_)), (Y(-t), z(-t)), (Y(-t), B - 2)])
+        for o in h.openings:
+            if o.wall == side and o.c - o.w / 2 <= x <= o.c + o.w / 2:
+                hole = sg.box(min(Y(.01), Y(-t - .01)), o.z0, max(Y(.01), Y(-t - .01)), o.z1); ss, gr = ss.difference(hole), gr.difference(hole)
+                yg = Y(h.glass["y"]) if o.kind == "bigwindow" else Y(.2)
+                v.rect(yg - .1, o.z0, yg + .1, o.z1, "glass", "glass")
+                v.rect(min(Y(0), Y(-t)), o.z0 - .3, max(Y(0), Y(-t)), o.z0, "granite", "cut")
+        v.poly(ss, "sandstone", "cut"); v.poly(gr, "granite", "cut")
+        v.rect(Y(1.25), -18, Y(-3.75), -16, "granite", "cut")
+        v.rect(Y(0), B, Y(h.fin), z(h.fin) - .05, "wood", "light")
+        if frame is not None:
+            y0, y1 = sorted((Y(-1.29 - .39), Y(-1.29 + .39))); v.rect(y0, -16, y1, z(-1.29) - 1.4, "steel", "steel", lw=.4)
+    # basement slab
+    v.rect(0, B - .35, D, B, "granite", "edge"); v.rect(0, B - 1.2, D, B - .35, "gravel", "light")
+    if frame is not None: v.rect(D / 2 - 1.5, -18, D / 2 + 1.5, -16, "granite", "cut")
+    # rib: cut or beyond
+    rib = [(i * D / 60, h.rib_intrados(i * D / 60)) for i in range(61)] + [(D, z(D)), (D / 2, z(D / 2)), (0, z(0))]
+    if frame is not None: v.poly(rib, "sandstone", "cut", lw=1.1)
+    elif beyond is not None: v.poly(rib, "beyond", "light", z=1.5)
+    # roof layers, square to the slope; the granite leg covers the plank end
+    left, right = sg.box(-80, -40, D / 2, 120), sg.box(D / 2, -40, D + 80, 120)
+    for ye, sd, half in ((zone[2], 1, left), (D - zone[3], -1, right)):
+        zt = h.z_top(ye); Wq = lambda n, q: ((ye + q * cs + n * sn) if sd > 0 else D - (ye + q * cs + n * sn), zt + q * sn - n * cs)
+        for n0, n1, q0, mat in ((19 / 12, 33 / 12, .6, "sandstone"), (0, 1.5, 0, "granite")): v.poly(sg.Polygon([Wq(n0, q0), Wq(n1, q0), Wq(n1, 120), Wq(n0, 120)]).intersection(half), mat, "cut", lw=1.0)
+        v.poly([Wq(1.5, 0), Wq(33.5 / 12, 0), Wq(33.5 / 12, .53), Wq(1.5, .53)], "granite", "cut", lw=1.0)
+    v.poly(saddle(h), "granite", "cut")
+    # steel frame (cut at a frame line)
+    if frame is not None:
+        R = "R2" if hall else "R1"; rd = steel_d(h, R)[0] / 2 + .04
+        for sd in (1, -1):
+            Y = (lambda y: y) if sd > 0 else (lambda y: D - y)
+            v.line([(Y(-1.89), z(-1.89) - rd / cs), (Y(D / 2 - .03), z(D / 2 - .03) - rd / cs)], "steel", lw=2.6)
+        tz = h.p["steel_tie_z"]; v.rect(-.8, tz - .08, D + .8, tz + .08, "steel", "steel", lw=.4)
+        beam_elev(v, -.9, D + .9, -1.15, h, "B2"); v.rect(D / 2 - .39, B, D / 2 + .39, -1.6, "steel", "steel", lw=.4)
+        if hall: beam_elev(v, -.9, D + .9, h.lv["attic"] - .9, h, "T1")
+        else:
+            beam_elev(v, -.9, D + .9, 12.75, h, "B1"); beam_elev(v, -.9, D + .9, h.lv["attic"] - 1.25, h, "B1")
+            for z0_, z1_ in ((0, 12.3), (14, h.lv["attic"] - 1.7)): v.rect(D / 2 - .39, z0_, D / 2 + .39, z1_, "steel", "steel", lw=.4)
+    # floors, ceilings and partitions from the rooms that the cut passes through
+    for lv in ("main", "second", "attic"):
+        zf = h.lv[lv]; iv = merge([(q[1], q[3]) for r in h.rooms if r.level == lv for q in r.rects if q[0] <= x <= q[2]])
+        for y0, y1 in iv:
+            y0 = 0 if y0 < 1 else y0; y1 = D if y1 > D - 1 else y1
+            if lv == "attic" and any(st["kind"] == "straight" and st["levels"][-1] == "attic" and st["rect"][0] <= x <= st["rect"][2] for st in h.stairs):
+                st = next(st for st in h.stairs if st["name"] == "Attic stair"); segs = [(y0, st["rect"][1]), (st["rect"][3], y1)]
+            else: segs = [(y0, y1)]
+            for p0, p1 in segs:
+                if p1 - p0 > .1: v.rect(p0, zf - .17, p1, zf, "granite" if lv == "main" else "wood", "edge")
+            if lv != "main" and not (hall and lv == "second"): v.rect(max(y0, h.fin), zf - 2.05, min(y1, D - h.fin), zf - 2.0, "white", "light")
+    if hall:
+        v.rect(h.fin, h.lv["hall_ceiling"], D - h.fin, h.lv["hall_ceiling"] + .05, "white", "edge")
+        hx0, hx1, gw, by0, by1, tip = gallery(h)
+        if hx0 + gw < x < hx1 - gw:
+            for yb in (D / 2 - 2.75, D / 2 + 2.75): beam_cut(v, yb, 12.75, h, "G1")      # as pieces.Shell.steel
+            for yb in (by0, by1): v.rect(yb - .05, 14, yb + .05, 17.5, "steel", "steel", lw=.3)
+            for k in range(1, 12): v.line([(by0 + k * (by1 - by0) / 12, 14), (by0 + k * (by1 - by0) / 12, 17.5)], "light", lw=.2)
+        if look < 0:                                                         # gallery beyond, along the west cross wall
+            v.rect(h.fin, 12.0, tip, 14.0, "beyond", "light"); v.line([(h.fin, 17.5), (tip, 17.5)], "light"); v.line([(tip, 14), (tip, 17.5)], "light")
+            for o in h.openings:
+                if o.wall == "CW" and o.kind == "xdoor": v.rect(o.c - o.w / 2, o.z0, o.c + o.w / 2, o.z1, "white", "light")
+    for p in h.partitions:
+        if p.x0 < x < p.x1 and p.y1 - p.y0 < 1:
+            zf = h.lv[p.level]; zt = zf + (12 if p.level != "attic" else min(z(p.y0), 40) - zf - .2)
+            v.rect(p.y0, zf, p.y1, zt, "grey", "edge")
+    stair_profile(h, v, "x", x, look, lambda u: u)
+    if labels:
+        for lv in LEVELS:
+            zf = h.lv[lv]
+            seen = {}
+            for y in [i * .5 for i in range(1, int(D * 2))]:
+                r = room_at(h, lv, x, y)
+                if r is not None: seen.setdefault(r.id, r)
+            for r in seen.values():
+                q = next(q for q in r.rects if q[0] - .01 <= x <= q[2] + .01); w = q[3] - q[1]
+                if w < 3: continue
+                ztx = zf + (min(r.ceiling, 12) / 2 if lv != "second" or not hall else 3.5) + (0 if lv != "attic" else -.5)
+                v.text((q[1] + q[3]) / 2, ztx, r.name.upper() if w > 9 else r.name.upper().replace(" ", "\n"), .085 if w > 7 else .07, bold=True, bg=True)
+    return v
+
+
+def ew_section(h, v, yc, look=1):
+    """East-west section at y = yc, looking north. Horizontal axis = x."""
+    D, L, B, g, rk = h.D, h.L, h.lv["basement"], h.lv["grade"], h.lv["rock"]; zp = h.z_plank(yc); t, s_ = h.tw, h.ts; W, a, b, b2 = zones(h)
+    pl = h.p["roof"]["plank_in"] / 12 / math.cos(h.pitch)
+    gx0, gx1 = v.x0, v.x0 + v.size[0] / v.s
+    v.rect(gx0, B - 9, gx1, B - 4.6, "rock", "light", z=1); v.rect(gx0, B - 4.6, -t - 1, rk, "rock", "light", z=1); v.rect(L + t + 1, B - 4.6, gx1, rk, "rock", "light", z=1)
+    for a_, b_ in ((gx0, -t), (L + t, gx1)): v.rect(a_, rk, b_, g, "gravel", "light", z=1); v.line([(a_, g), (b_, g)], "cut", lw=2)
+    v.rect(-t - 1, B - 4.6, L + t + 1, B - 2, "rock", "light", z=1)
+    for x0, x1, nm in ((-s_, 0, "W"), (L, L + s_, "E"), (W, a, "CW"), (b, b2, "CE")):
+        w = sg.box(x0, B - 2, x1, zp)
+        for o in h.openings:
+            if o.wall == nm and o.c - o.w / 2 <= yc <= o.c + o.w / 2: w = w.difference(sg.box(x0 - 1, o.z0, x1 + 1, o.z1))
+        v.poly(w, "sandstone", "cut")
+        fx = {"W": (-3.75, 1.25), "E": (L - 1.25, L + 3.75), "CW": (W - 1.5, W + 3.5), "CE": (b - 1.5, b + 3.5)}[nm]; v.rect(fx[0], -18, fx[1], -16, "granite", "cut")
+    for x0, x1 in ((-t, -s_), (L + s_, L + t)): v.rect(x0, B - .5, x1, zp, "granite", "cut")
+    xr0, xr1 = min(q[0] for q in h.roof_zones), max(q[1] for q in h.roof_zones)
+    v.rect(xr0 + .5, zp, xr1 - .5, zp + pl, "sandstone", "cut"); v.rect(xr0, zp + pl + .08, xr1, zp + h.roof_dz, "granite", "cut")
+    for x in (xr0, xr1 - .5): v.rect(x, zp - .9, x + .5, zp + pl + .08, "granite", "cut")
+    for gl in h.frames:
+        zi = h.rib_intrados(yc); v.rect(gl - 1.5, zi, gl - 5 / 12, zp, "sandstone", "cut"); v.rect(gl + 5 / 12, zi, gl + 1.5, zp, "sandstone", "cut")
+        d, bf = steel_d(h, "R2" if gl in h.hall_lines else "R1"); v.rect(gl - bf / 2, zp - .1 - d, gl + bf / 2, zp - .1, "steel", "steel", lw=.4)
+        tz = h.p["steel_tie_z"]
+        if tz < zp: v.circle((gl - .2, tz), .1, "steel", "steel"); v.circle((gl + .2, tz), .1, "steel", "steel")
+    for lv in ("main", "second", "attic"):
+        zf = h.lv[lv]; iv = merge([(q[0], q[2]) for r in h.rooms if r.level == lv for q in r.rects if q[1] <= yc <= q[3]])
+        for x0, x1 in iv:
+            x0 = {0.7: 0, 38.7: a, 76.7: b2}.get(round(x0, 1), x0); x1 = {35.3: W, 73.3: b, 111.3: L}.get(round(x1, 1), x1)
+            v.rect(x0, zf - .17, x1, zf, "granite" if lv == "main" else "wood", "edge")
+            if lv != "main" and not (lv == "second" and a <= x0 < b): v.rect(x0 + h.fin, zf - 2.05, x1 - h.fin, zf - 2.0, "white", "light")
+        for gl in h.frames:
+            hall = gl in h.hall_lines
+            if lv == "main": beam_cut(v, gl, -1.15, h, "B2")
+            elif lv == "second" and not hall: beam_cut(v, gl, 12.75, h, "B1")
+            elif lv == "attic": beam_cut(v, gl, (h.lv["attic"] - .9) if hall else (h.lv["attic"] - 1.25), h, "T1" if hall else "B1")
+    v.rect(0, B - .35, W, B, "granite", "edge"); v.rect(a, B - .35, b, B, "granite", "edge"); v.rect(b2, B - .35, L, B, "granite", "edge")
+    hx0, hx1, gw, by0, by1, tip = gallery(h)
+    v.rect(a + h.fin, h.lv["hall_ceiling"], b - h.fin, h.lv["hall_ceiling"] + .05, "white", "edge")
+    if yc < tip:
+        for xg in (hx0 + gw, hx1 - gw): beam_cut(v, xg, 12.75, h, "G1"); v.rect(xg - .05, 14, xg + .05, 17.5, "steel", "steel", lw=.3)
+    if yc < by0:                                                              # the bridge beyond
+        v.rect(hx0 + gw, 12.0, hx1 - gw, 14.0, "beyond", "light")
+        v.line([(hx0 + gw, 17.5), (hx1 - gw, 17.5)], "light")
+        for k in range(1, 46): xx = hx0 + gw + k * (hx1 - hx0 - 2 * gw) / 46; v.line([(xx, 14), (xx, 17.5)], "light", lw=.2)
+    for p in h.partitions:
+        if p.y0 < yc < p.y1 and p.x1 - p.x0 < 1:
+            zf = h.lv[p.level]; zt = zf + (12 if p.level != "attic" else zp - zf - .3); v.rect(p.x0, zf, p.x1, zt, "grey", "edge")
+    stair_profile(h, v, "y", yc, look, lambda u: u)
+    for lv in LEVELS:
+        zf = h.lv[lv]; seen = set()
+        for xx in [i * .5 for i in range(1, int(L * 2))]:
+            r = room_at(h, lv, xx, yc)
+            if r is None or r.id in seen: continue
+            seen.add(r.id); q = next(q for q in r.rects if q[1] - .01 <= yc <= q[3] + .01); w = q[2] - q[0]
+            if w < 4: continue
+            zt = zf + (min(r.ceiling, 12) / 2 if not (lv == "main" and a < q[0] < b) else 8)
+            v.text((q[0] + q[2]) / 2, zt if lv != "second" or not a < q[0] < b else zf + 6, r.name.upper() if w > 10 else r.name.upper().replace(" ", "\n"), .08 if w > 8 else .07, bold=True, bg=True)
+    return v
+
+
+def section_levels(h, v, x, extra=()):
+    for z, t_ in ((h.lv["basement"], "BASEMENT " + ftin(h.lv["basement"])), (h.lv["main"], "MAIN 0'-0\""), (h.lv["second"], "SECOND " + ftin(h.lv["second"])), (h.lv["attic"], "ATTIC " + ftin(h.lv["attic"])), (h.ridge, "RIDGE " + ftin(h.ridge)), (h.lv["grade"], "GRADE " + ftin(h.lv["grade"]))) + tuple(extra):
+        v.level(x, z, t_)
 
 
 def sections(h, proj):
-    out = []
-    a = Sheet("A-301", "Section through great hall", proj); s = S14
-    v = View(a, "Section A, north-south through great hall at grid 6 (looking west)", (1.6, 1.5), (90 * s, 84 * s), (-27, -21), s, '1/4" = 1\'-0"'); roof_section(h, v, 50)
-    v.rect(h.glass["y"] - .1, .5, h.glass["y"] + .1, 22.5, "glass", "glass")
-    for z, t in ((-14, "BASEMENT " + ftin(-14)), (0, "MAIN 0'-0\""), (14, "SECOND " + ftin(14)), (28, "ATTIC " + ftin(28)), (h.ridge, "RIDGE " + ftin(h.ridge)), (h.lv["grade"], "GRADE " + ftin(h.lv["grade"]))): v.level(50.5, z, t)
-    v.dim((10, 0), (10, 24), 10, "y"); v.dim((31, 0), (31, 12), 31, "y"); v.dim((31, 14), (31, 26), 31, "y"); v.dim((10, -14), (10, -2), 10, "y")
-    v.text(14, 8, "GREAT HALL", .16, bold=True, bg=True); v.text(29, 22.5, "BALCONY\nHALLWAY", .11, bold=True, bg=True); v.text(28.4, 5, "ENTRY", .12, bold=True, bg=True); v.text(20, -8, "LOBBY", .12, bold=True, bg=True); v.text(18, 31, "ATTIC (UNHEATED, VENTED)", .1, bg=True)
-    v.note((.2, 15), (-24, 33), "Window at inner sandstone face", .1); v.note((-9, 8), (-25.5, 24), "Stone porch pier, solid granite", .1); v.note((8, h.rib_intrados(8) + 2), (-24, 46), "Twin-leaf sandstone rib. Stands without the steel", .1)
-    v.note((9, h.z_plank(9) - .9), (-24, 50), "Duplex steel rafter in slot between rib leaves", .1); v.note((4, h.z_top(4) - .8), (-24, 54), "18 in lapped granite over 1 in drained cavity", .1); v.note((18, 34.5), (24, 63), "Steel rafter tie, 2 bars", .1)
-    zn = h.z_top(HE(h)); v.line([(HE(h), zn), (HE(h) + zn - h.lv["grade"], h.lv["grade"])], "water", ls="--"); v.text(-11.5, 4.5, "45 deg rain", .09, rot=-45, color="#1668c7", bg=True)
-    a.ptext(24.6, 22.6, "SECTION NOTES", .14, bold=True)
-    a.ptext(24.6, 22.25, "\n".join(["1. Gravity load path in service: granite, sandstone planks, steel rafters, steel columns, rock.", "2. Rafter shoes stand 10 mm proud of the stone rib. If the steel is ever lost, planks settle 10 mm onto the ribs, which then work as pointed arches. Piers resist their thrust.",
-        "3. Rain falling at 45 degrees past the porch drip edge reaches the floor before it reaches the glass. Stronger wind-driven rain can wet the bottom of the glass. See the calculation report, section on rain reach.",
-        "4. Steel floor beams would be lost with the steel. The roof and walls do not rely on them."]), .11, wrap=62); out.append(a)
-    b = Sheet("A-302", "Section through wing", proj)
-    v = View(b, "Section B, north-south through wing at grid 4 (looking west)", (1.6, 1.5), (90 * s, 84 * s), (-27, -21), s, '1/4" = 1\'-0"'); roof_section(h, v, 27)
-    v.rect(24.6, 14, 25.1, 26, "grey", "edge"); v.rect(30.4, 14, 30.9, 26, "grey", "edge"); v.rect(24.6, 0, 25.1, 12, "grey", "edge"); v.rect(30.4, 0, 30.9, 12, "grey", "edge"); v.rect(24.6, -14, 25.1, -2, "grey", "edge")
-    for z, t in ((-14, "BASEMENT " + ftin(-14)), (0, "MAIN 0'-0\""), (14, "SECOND " + ftin(14)), (28, "ATTIC " + ftin(28)), (h.ridge, "RIDGE " + ftin(h.ridge))): v.level(50.5, z, t)
-    for z in (-14, 0, 14): v.dim((4, z), (4, z + 12), 4, "y")
-    for y, z, t in ((13, 20, "BEDROOM 2"), (13, 6, "LIBRARY / OFFICE"), (13, -8, "MOVIE THEATER"), (33.1, 20, "CORR."), (33.1, 6, "CORR."), (27.7, 20, "CLOSET")): v.text(y, z, t, .11, bold=True, bg=True)
-    v.dim((0, 37), (36, 37), 37.2); v.dim((-10.5, -5.5), (-3.5, -5.5), -6.6); v.dim((-3.5, -19), (0, -19), -20.2, metric=False)
-    for x0, hh in ((8, 0), (14, 0)): pass
-    b.ptext(24.6, 22.6, "SECTION NOTES", .14, bold=True); b.ptext(24.6, 22.25, "\n".join(["1. Section is cut at a pier line, so windows are beyond the cut.", "2. Outside wall, outside in: 12 in granite, drained joint, 30 in sandstone, 2 in vented air gap, 6 in insulated framing, drywall.",
-        "3. Keep vapour-open insulation (mineral wool) and the 2 in gap so stone can dry. Energy model and dew-point study by others.", "4. Ledge between pier footing and basement cut must be sound, unfractured rock. Geotechnical engineer to confirm."]), .11, wrap=62); out.append(b)
-    c = Sheet("A-303", "Longitudinal section", proj); s = S316
-    v = View(c, "Section C, east-west through great hall at y = 13 ft (looking north)", (2.6, 4.2), (139 * s, 88 * s), (-12, -20), s, '3/16" = 1\'-0"'); yc = 13; zp = h.z_plank(yc); cs = math.cos(h.pitch); pl = 14 / 12 / cs
-    B = h.lv["basement"]
-    v.rect(-12, -20, 127, -16, "rock", "light", z=1); v.rect(-12, -20, -4.5, h.lv["rock"], "rock", "light", z=1); v.rect(116.5, -20, 127, h.lv["rock"], "rock", "light", z=1)
-    for x0, x1 in ((-2.5, 0), (112, 114.5), (36, 38), (74, 76)):
-        w = sg.box(x0, B - 2, x1, zp)
-        if x0 == 74: w = w.difference(sg.box(73, 0, 77, 11.5))
-        v.poly(w, "sandstone", "cut"); v.rect(x0 - 1, B - 4, x1 + 1, B - 2, "granite", "cut")
-    for x0, x1 in ((-3.5, -2.5), (114.5, 115.5)): v.rect(x0, B - .5, x1, zp, "granite", "cut")
-    v.rect(-5, zp, 117, zp + pl, "sandstone", "cut"); [v.rect(x, zp - .06, x + .44, zp + pl + .13, "granite", "cut") for x in (-5.5, 117.06)]; v.rect(-5.5, zp + pl + .13, 117.5, zp + h.roof_dz, "granite", "cut")
-    for g in h.frames: v.rect(g - 1.5, h.rib_intrados(yc), g + 1.5, zp, "sandstone", "cut"); v.rect(g - .4, h.rib_intrados(yc) + .5, g + .4, zp, "steel", "steel", lw=.3)
-    for x0, x1, hall in ((0, 36, 0), (38, 74, 1), (76, 112, 0)):
-        for lv in ("main", "second", "attic"):
-            if hall and lv == "second": continue
-            z = h.lv[lv]; v.rect(x0, z - .17, x1, z, "granite" if lv == "main" else "wood", "edge"); bm = {"main": "B2", "second": "B1", "attic": "T1"}[lv]; st = h.p["steel_sections"][bm]
-            for g in h.frames:
-                if x0 < g < x1:
-                    d, b_ = st["d"] / 304.8, st["b"] / 304.8
-                    v.rect(g - b_ / 2, z - .25, g + b_ / 2, z - .17, "steel", "steel", lw=.4); v.rect(g - b_ / 2, z - .17 - d, g + b_ / 2, z - .09 - d, "steel", "steel", lw=.4); v.rect(g - .04, z - d, g + .04, z - .25, "steel", "steel", lw=.4)
-            if lv != "main" and not hall: v.line([(x0, z - 2), (x1, z - 2)], "edge")
-        v.rect(x0, B - .35, x1, B, "granite", "edge")
-    v.line([(38, 24), (74, 24)], "edge"); v.line([(38, -2), (56, -2)], "light"); v.line([(0, -2), (36, -2)], "light")
-    for x0, x1 in ((17.75, 18.25), (93.75, 94.25)): v.rect(x0, 14, x1, 26, "grey", "edge")
-    v.rect(17.75, 0, 18.25, 12, "grey", "edge"); v.rect(55.75, -14, 56.25, -2, "grey", "edge")
-    v.rect(42.9, 12, 73.3, 14, "wood", "edge"); v.rect(42.9, 14, 73.3, 17.5, "none", "light")
-    for k in range(60): v.line([(43 + k * .5, 14), (43 + k * .5, 17.5)], "light", lw=.2)
-    for x, z, t in ((9, 20, "PRIMARY BEDROOM"), (27, 20, "BEDROOM 2"), (85, 20, "BEDROOM 3"), (103, 20, "BEDROOM 4"), (9, 6, "DEN"), (27, 6, "LIBRARY"), (58, 8, "GREAT HALL"), (85, 6, "DINING"), (103, 6, "KITCHEN"), (18, -8, "MOVIE THEATER"), (48, -8, "LOBBY"), (65, -8, "UNFINISHED"), (94, -8, "MECHANICAL / UNFINISHED"), (58, 20, "BALCONY BEYOND")): v.text(x, z, t, .105, bold=True, bg=True)
-    v.line([(-12, -1.5), (-3.5, -1.5)], "cut", lw=2); v.line([(115.5, -1.5), (127, -1.5)], "cut", lw=2); grid_lines(h, v, -18, 62, 64.5); v.dim((56, 0), (56, 24), 52, "y"); v.dim((30, 14), (30, 26), 33, "y"); v.chain([0, 36, 38, 74, 76, 112], 59.5, zp + 4, h=.075)
-    c.ptext(2.6, 3.2, "The two cross walls and two gables are full-height stone from rock to roof. They brace the house north-south and carry the roof planks directly.", .12); out.append(c)
+    out = []; s = S316; D = h.D; W, a, b, b2 = zones(h); hx0, hx1, gw, by0, by1, tip = gallery(h)
+    xm = h.L / 2 + 1.0                                     # just east of the basement partition on the centre line
+    gi = lambda x: h.grid.index(x) + 1
+    win = (-24, -21); size = (100 * s, 98 * s); s2 = S18; size2 = (92 * s2, 98 * s2); win2 = (-20, -21)
+    A = Sheet("A-301", "Sections through great hall", proj)
+    v = View(A, f"Section A, north-south through the great hall at x = {ftin(xm)} (looking west)", (1.0, 2.2), size, win, s, '3/16" = 1\'-0"'); ns_section(h, v, xm)
+    section_levels(h, v, D + 12.5)
+    v.dim((6, 0), (6, h.lv["hall_ceiling"]), 6, "y", h=.09); v.dim((D - 4, h.lv["basement"]), (D - 4, h.lv["basement"] + 12), D - 4, "y", h=.09)
+    v.dim((0, -20), (D, -20), -19.4, h=.09)
+    v.note((2, 15), (-22, 30), "Two-storey window at the inner sandstone face", .09); v.note((-12, 8), (-22, 24), "Hall pier beyond, solid granite", .09)
+    v.note((7, h.rib_intrados(7) + 1.5), (-22, 46), "Twin-leaf sandstone rib beyond (grid " + str(gi(max(f for f in h.frames if f < xm))) + ")", .09)
+    v.note((5, h.z_top(5) - .8), (-22, 54), "18 in lapped granite over 1 in drained cavity", .09)
+    v.note((D / 2, 13.2), (D / 2 - 9, 19.5), "Bridge on two G1 girders, wall to wall", .09)
+    g6 = h.hall_lines[0]
+    v2 = View(A, f"Section A2 at grid {gi(g6)}, the hall frame (looking west)", (20.1, 2.2), size2, win2, s2, '1/8" = 1\'-0"'); ns_section(h, v2, g6, labels=False)
+    v2.note((D / 2, h.lv["attic"] - .9), (D / 2 + 3, h.lv["attic"] + 4), "T1 attic floor beam, full depth", .085); v2.note((D / 2 - 2.75, 12.75), (6, 6), "G1 bridge girders", .085)
+    v2.note((-1.3, 6), (-18, 2), "C1 column in wall chase", .085); v2.note((D / 2, -8), (D / 2 + 4, -10), "C1 post, basement", .085)
+    A.ptext(19.3, 22.6, "SECTION NOTES", .14, bold=True)
+    A.ptext(19.3, 22.25, "\n".join([
+        "1. Gravity load path in service: granite, sandstone planks, steel rafters, C1 columns in the wall chases, footings on rock.",
+        "2. Rafter shoes stand 10 mm proud of the stone rib. If the steel is ever lost, planks settle 10 mm onto the ribs, which then work as pointed arches springing at " + ftin(h.p["rib"]["spring_z"]) + ". Piers resist their thrust.",
+        f"3. The great hall rises {ftin(h.lv['hall_ceiling'])} to a flat ceiling under the attic floor. The attic floor spans the full {ftin(D)} depth on T1 beams at grids {gi(h.hall_lines[0])} and {gi(h.hall_lines[1])}.",
+        f"4. The bridge of the H gallery ({ftin(by1 - by0)} wide) crosses the hall at mid-depth on two G1 girders. The attic stair floats from the bridge to the attic over the entry.",
+        "5. Rain falling at 45 degrees past the porch drip edge reaches the floor before it reaches the glass. Stronger wind-driven rain can wet the bottom of the glass. See the calculation report.",
+        "6. Steel floor beams would be lost with the steel. The roof and walls do not rely on them."]), .11, wrap=110)
+    out.append(A)
+    gw_ = 27 if 27 in h.frames else h.frames[2]
+    B_ = Sheet("A-302", "Sections through wing", proj)
+    v = View(B_, f"Section B, north-south through the west wing at grid {gi(gw_)}, a frame line (looking west)", (1.0, 2.2), size, win, s, '3/16" = 1\'-0"'); ns_section(h, v, gw_)
+    section_levels(h, v, D + 12.5)
+    for z0 in (h.lv["basement"], h.lv["main"], h.lv["second"]): v.dim((3, z0), (3, z0 + 12), 3, "y", h=.085)
+    v.dim((0, -20), (D / 2, -20), -19.4, h=.09); v.dim((D / 2, -20), (D, -20), -19.4, h=.09)
+    v.note((D / 2, 6), (D / 2 + 4, 9.5), "C1 post at mid-depth", .085); v.note((D / 2, 20), (D / 2 + 4, 22.5), "C1 post in the suite party wall", .085)
+    v.note((-8, 12), (-22, 26), "Wing pier, solid granite", .085)
+    xw = (h.frames[0] + h.frames[1]) / 2
+    v2 = View(B_, f"Section B2 through the west wing at x = {ftin(xw)}, between frames (looking west)", (20.1, 2.2), size2, win2, s2, '1/8" = 1\'-0"'); ns_section(h, v2, xw, labels=False)
+    v2.note((-1.5, 6), (-18, 3), "Window cut", .085)
+    B_.ptext(19.3, 22.6, "SECTION NOTES", .14, bold=True)
+    B_.ptext(19.3, 22.25, "\n".join([
+        "1. Section B is cut on a frame line, through the rib, the steel frame and the piers. Section B2 is cut between frames, through the windows.",
+        f"2. Outside wall, outside in: {h.tg * 12:.0f} in granite, drained joint, {h.ts * 12:.0f} in sandstone, vented air gap, insulated framing, drywall ({h.fin * 12:.1f} in in all).",
+        f"3. Floors in the wings: B2 (main), B1 (second and attic) span to C1 posts at mid-depth, {ftin(D / 2)} from each wall. The posts stand inside the party wall between the north and south suites and on granite pads in the basement.",
+        "4. The rib haunches stand in the attic rooms between the floor and the roof planks, finished as exposed sandstone.",
+        "5. Keep vapour-open insulation (mineral wool) and the air gap so stone can dry. Energy model and dew-point study by others.",
+        "6. The ledge between pier footing and basement cut must be sound, unfractured rock. Geotechnical engineer to confirm."]), .11, wrap=110)
+    out.append(B_)
+    C = Sheet("A-303", "Longitudinal section", proj); yc = 20.0 if 20.0 < by0 else by0 - 2
+    v = View(C, f"Section C, east-west at y = {ftin(yc)} (looking north)", (2.0, 2.6), (139 * s, 98 * s), (-12, -22), s, '3/16" = 1\'-0"'); ew_section(h, v, yc)
+    for z_, t_ in ((h.lv["basement"], "BASEMENT " + ftin(h.lv["basement"])), (h.lv["main"], "MAIN 0'-0\""), (h.lv["second"], "SECOND " + ftin(h.lv["second"])), (h.lv["attic"], "ATTIC " + ftin(h.lv["attic"]))): v.level(118.5, z_, t_)
+    zt_ = h.z_top(yc); grid_lines(h, v, -19, zt_ + 4.2, zt_ + 6.0)
+    v.dim((xm + 4, 0), (xm + 4, h.lv["hall_ceiling"]), xm + 4, "y"); v.chain([0, W, a, b, b2, h.L], zt_ + 2.6, zt_ + 1.0, h=.075)
+    C.ptext(2.0, 1.9, f"The two cross walls and the two gables are full-height stone from rock to roof. They brace the house north-south and carry the roof planks directly. The cut passes through the H gallery legs; the bridge (y = {ftin(by0)} to {ftin(by1)}) and the curved stairs are beyond.", .12, wrap=200)
+    out.append(C)
     return out

@@ -28,6 +28,7 @@ MATS = {
     "wood": ("#f6efe2", None, "ANSI32", 6.0), "insul": ("#fbe9ef", "xx", "ANSI37", 8.0), "rock": ("#dcd8d2", "\\\\", "ANSI33", 30.0),
     "gravel": ("#ecebe8", "oo", "GRAVEL", 6.0), "white": ("white", None, None, 1), "grey": ("#f2f2f2", None, None, 1), "roof": ("#e4e6ea", None, None, 1),
     "void": ("#5b6068", None, None, 1), "glass": ("#cfe6f3", None, None, 1), "counter": ("#b9bdc4", None, None, 1), "none": (None, None, None, 1),
+    "open": (None, "//", "ANSI31", 40.0), "recess": ("#b4b9c0", None, None, 1), "pier": ("#e4e6ea", None, None, 1), "beyond": ("#eeeeee", None, None, 1),
 }
 
 
@@ -220,7 +221,7 @@ class Sheet:
         self.pline([(x, 4.0), (W - .5, 4.0)])
         self.ptext(x + .12, 3.9, "SHEET TITLE", .085); self.ptext(x + .12, 3.68, self.title.upper(), .17, bold=True, wrap=26)
         self.pline([(x, 2.35), (W - .5, 2.35)])
-        self.ptext(x + .12, 2.28, f"Date: {p['date']}\nRevision: {p['rev']}\nDrawn: RockHouse parametric model", .095)
+        self.ptext(x + .12, 2.28, f"Date: {p['date']}\nVersion: {p.get('version', '')}    Revision: {p['rev']}\nDrawn: RockHouse parametric model", .095)
         self.pline([(x, 1.5), (W - .5, 1.5)]); self.ptext(c, 1.0, self.no, .5, ha="center", va="center", bold=True)
 
     def side_notes(self, lines, title="NOTES", legend=None):

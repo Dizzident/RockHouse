@@ -5,13 +5,13 @@ project: {name: RockHouse, version: v2, address: "Muskoka / Canadian Shield, Ont
 
 plan: {length: 112.0, depth: 50.0, wing: 36.0, hall: 36.0, cross_wall: 2.0}
 wall: {sandstone: 2.0, granite: 1.0, finish: 0.7}      # finish = air gap + framing + drywall
-pier: {width: 3.0, end_width: 5.0, depth: 7.0, hall_depth: 14.0}
+pier: {width: 3.0, end_width: 4.5, depth: 7.0, hall_depth: 14.0}
 grid_x: [0, 9, 18, 27, 37, 50, 62, 75, 85, 94, 103, 112]
 
 levels: {grade: -1.5, rock: -3.5, basement: -14.0, main: 0.0, second: 14.0, attic: 28.0, floor_depth: 2.0,
   ceiling: 12.0, hall_ceiling: 24.0, attic_knee: 7.5}
 
-roof: {pitch_deg: 49.3987, plank_z0: 35.5, plank_in: 14.0, cavity_in: 1.0, granite_in: 18.0, overhang: 2.0, verge: 2.0,
+roof: {pitch_deg: 49.3987, plank_z0: 35.5, plank_in: 14.0, cavity_in: 1.0, granite_in: 18.0, overhang: 2.0, wing_overhang: 2.5, verge: 2.0,
   course: 2.5}
 steel_tie_z: 35.25                  # 7 ft 3 in clear above the finished attic floor
 rib: {leaf_in: 13.0, slot_in: 10.0, spring_z: 20.0, apex_depth: 12.0, control: [12.0, 54.0]}   # control: bezier point (y, z). Shape from rockhouse.study

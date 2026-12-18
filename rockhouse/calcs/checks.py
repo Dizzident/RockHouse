@@ -111,14 +111,14 @@ def run(h=None):
     eq = 3.0 + 8 * R * a / sp ** 2                                       # two symmetric point loads as the UDL with the same mid-span moment
     beam("Bridge girder", "G1", eq * FT, d["floor"], l["floor"], sp=sp * FT)
     # kitchen arch lintel: 60 degree triangle of wall
-    b = 21 * FT; tri = 2 * FT * 23 * (b / 2 * math.tan(math.radians(60))); s = section(st["L1"]); M = 1.25 * tri * b ** 2 / 12
+    b = (next(o.w for o in h.openings if o.id == "A01") + 1) * FT; tri = 2 * FT * 23 * (b / 2 * math.tan(math.radians(60))); s = section(st["L1"]); M = 1.25 * tri * b ** 2 / 12
     add("Steel", "Kitchen arch lintel L1 pair", M, 2 * phi * s["Z"] * Fy, "kNm", "Triangular load inside 60 deg relieving arch")
     s = section(st["M1"]); lm = 22.5 * FT; w = L["gust"] * 3.0 * FT
     add("Steel", "Window mullion M1: wind bending", w * lm ** 2 / 8, phi * s["Z"] * Fy, "kNm", "9 ft panel between piers, 3 lights")
     add("Steel", "Window mullion M1: wind deflection", 5 * (w / 1.4 * .75) * lm ** 4 / (384 * E * s["I"]) * 1000, lm / 175 * 1000, "mm", "L/175, service wind")
     # ---- stone
     lt = p["materials"]["long_term_stress_ratio"]; ss, gr = p["materials"]["sandstone"], p["materials"]["granite"]
-    for nm, c_c in (("wings, 9 ft", 9), ("hall, 12 ft", 12)):
+    for nm, c_c in ((f"wings, {h.bay('wing'):g} ft", h.bay("wing")), (f"hall, {h.bay('hall'):g} ft", h.bay("hall"))):
         sp = (c_c - 1.5) * FT; wn = (L["roof_dead"] + L["snow"]) * math.cos(h.pitch) ** 2; t = p["roof"]["plank_in"] * IN
         add("Stone", f"Roof plank bending, {nm}", wn * sp ** 2 / 8 / (t * t / 6) / 1000, lt * ss["mor"], "MPa", "Service load; tension limited to 20% of MOR for long-term crack growth")
     # kitchen relieving arch

@@ -2,26 +2,27 @@
  "p": {
   "project": {
    "name": "RockHouse",
+   "version": "v2",
    "address": "Muskoka / Canadian Shield, Ontario (site to be confirmed)",
-   "rev": "A",
+   "rev": "B",
    "date": "2026-12-17",
    "status": "ISSUED FOR ENGINEERING REVIEW - NOT FOR CONSTRUCTION"
   },
   "plan": {
    "length": 112.0,
-   "depth": 36.0,
+   "depth": 50.0,
    "wing": 36.0,
    "hall": 36.0,
    "cross_wall": 2.0
   },
   "wall": {
-   "sandstone": 2.5,
+   "sandstone": 2.0,
    "granite": 1.0,
    "finish": 0.7
   },
   "pier": {
    "width": 3.0,
-   "end_width": 5.0,
+   "end_width": 4.5,
    "depth": 7.0,
    "hall_depth": 14.0
   },
@@ -48,27 +49,29 @@
    "attic": 28.0,
    "floor_depth": 2.0,
    "ceiling": 12.0,
-   "hall_ceiling": 24.0
+   "hall_ceiling": 24.0,
+   "attic_knee": 7.5
   },
   "roof": {
-   "pitch_deg": 50.0,
+   "pitch_deg": 49.3987,
    "plank_z0": 35.5,
    "plank_in": 14.0,
    "cavity_in": 1.0,
    "granite_in": 18.0,
    "overhang": 2.0,
+   "wing_overhang": 2.5,
    "verge": 2.0,
    "course": 2.5
   },
-  "steel_tie_z": 34.5,
+  "steel_tie_z": 35.25,
   "rib": {
    "leaf_in": 13.0,
    "slot_in": 10.0,
-   "spring_z": 27.0,
-   "apex_depth": 8.0,
+   "spring_z": 20.0,
+   "apex_depth": 12.0,
    "control": [
-    4.0,
-    41.0
+    12.0,
+    54.0
    ]
   },
   "footing": {
@@ -80,7 +83,7 @@
    "roof": {
     "t": 18.0,
     "course": 30.0,
-    "width": 54.0,
+    "width": 36.0,
     "lip": 13.75,
     "tongue": 3.875,
     "gap": 0.375,
@@ -99,8 +102,8 @@
    },
    "wall": {
     "t": 12.0,
-    "course": 24.0,
-    "width": 54.0,
+    "course": 21.0,
+    "width": 36.0,
     "lip": 8.25,
     "tongue": 3.375,
     "gap": 0.375,
@@ -180,41 +183,41 @@
   "steel_sections": {
    "R1": {
     "use": "Roof rafter, wings",
-    "d": 500,
-    "b": 200,
-    "tf": 20,
+    "d": 600,
+    "b": 250,
+    "tf": 25,
     "tw": 12
    },
    "R2": {
     "use": "Roof rafter, hall",
-    "d": 550,
-    "b": 210,
-    "tf": 25,
+    "d": 650,
+    "b": 260,
+    "tf": 27,
     "tw": 12
    },
    "T1": {
-    "use": "Attic tie beam",
-    "d": 450,
-    "b": 200,
-    "tf": 20,
-    "tw": 10
+    "use": "Attic floor beam over the great hall, full depth",
+    "d": 800,
+    "b": 300,
+    "tf": 30,
+    "tw": 14
    },
    "B1": {
-    "use": "Second floor beam, wings",
+    "use": "Second and attic floor beam, wings, posts at mid-depth",
     "d": 530,
     "b": 210,
     "tf": 25,
     "tw": 12
    },
    "B2": {
-    "use": "Main floor beam",
+    "use": "Main floor beam, posts at mid-depth in the basement",
     "d": 550,
     "b": 230,
     "tf": 30,
     "tw": 12
    },
    "G1": {
-    "use": "Gallery edge girder",
+    "use": "Gallery and bridge edge girder",
     "d": 500,
     "b": 200,
     "tf": 25,
@@ -255,9 +258,9 @@
    "wall": "S",
    "level": "main",
    "c": 4.5,
-   "w": 6,
-   "z0": 1.0,
-   "z1": 10,
+   "w": 6.0,
+   "z0": 1.75,
+   "z1": 10.5,
    "note": ""
   },
   {
@@ -266,9 +269,9 @@
    "wall": "S",
    "level": "second",
    "c": 4.5,
-   "w": 6,
-   "z0": 15,
-   "z1": 24,
+   "w": 6.0,
+   "z0": 15.75,
+   "z1": 24.5,
    "note": ""
   },
   {
@@ -277,9 +280,9 @@
    "wall": "S",
    "level": "main",
    "c": 13.5,
-   "w": 6,
-   "z0": 1.0,
-   "z1": 10,
+   "w": 6.0,
+   "z0": 1.75,
+   "z1": 10.5,
    "note": ""
   },
   {
@@ -288,9 +291,9 @@
    "wall": "S",
    "level": "second",
    "c": 13.5,
-   "w": 6,
-   "z0": 15,
-   "z1": 24,
+   "w": 6.0,
+   "z0": 15.75,
+   "z1": 24.5,
    "note": ""
   },
   {
@@ -299,9 +302,9 @@
    "wall": "S",
    "level": "main",
    "c": 22.5,
-   "w": 6,
-   "z0": 1.0,
-   "z1": 10,
+   "w": 6.0,
+   "z0": 1.75,
+   "z1": 10.5,
    "note": ""
   },
   {
@@ -310,10 +313,10 @@
    "wall": "S",
    "level": "second",
    "c": 22.5,
-   "w": 6,
-   "z0": 15,
-   "z1": 24,
-   "note": ""
+   "w": 6.0,
+   "z0": 17.5,
+   "z1": 24.5,
+   "note": "Ensuite: obscured glass, sill 3 ft 6 in"
   },
   {
    "id": "W07",
@@ -321,9 +324,9 @@
    "wall": "S",
    "level": "main",
    "c": 31.5,
-   "w": 6,
-   "z0": 1.0,
-   "z1": 10,
+   "w": 6.0,
+   "z0": 1.75,
+   "z1": 10.5,
    "note": ""
   },
   {
@@ -332,10 +335,10 @@
    "wall": "S",
    "level": "second",
    "c": 31.5,
-   "w": 6,
-   "z0": 15,
-   "z1": 24,
-   "note": ""
+   "w": 6.0,
+   "z0": 17.5,
+   "z1": 24.5,
+   "note": "Ensuite: obscured glass, sill 3 ft 6 in"
   },
   {
    "id": "W09",
@@ -343,9 +346,9 @@
    "wall": "S",
    "level": "main",
    "c": 80.5,
-   "w": 6,
-   "z0": 1.0,
-   "z1": 10,
+   "w": 6.0,
+   "z0": 1.75,
+   "z1": 10.5,
    "note": ""
   },
   {
@@ -354,10 +357,10 @@
    "wall": "S",
    "level": "second",
    "c": 80.5,
-   "w": 6,
-   "z0": 15,
-   "z1": 24,
-   "note": ""
+   "w": 6.0,
+   "z0": 17.5,
+   "z1": 24.5,
+   "note": "Ensuite: obscured glass, sill 3 ft 6 in"
   },
   {
    "id": "W11",
@@ -365,9 +368,9 @@
    "wall": "S",
    "level": "main",
    "c": 89.5,
-   "w": 6,
-   "z0": 1.0,
-   "z1": 10,
+   "w": 6.0,
+   "z0": 1.75,
+   "z1": 10.5,
    "note": ""
   },
   {
@@ -376,10 +379,10 @@
    "wall": "S",
    "level": "second",
    "c": 89.5,
-   "w": 6,
-   "z0": 15,
-   "z1": 24,
-   "note": ""
+   "w": 6.0,
+   "z0": 17.5,
+   "z1": 24.5,
+   "note": "Ensuite: obscured glass, sill 3 ft 6 in"
   },
   {
    "id": "W13",
@@ -387,9 +390,9 @@
    "wall": "S",
    "level": "main",
    "c": 98.5,
-   "w": 6,
+   "w": 6.0,
    "z0": 3.5,
-   "z1": 10,
+   "z1": 10.5,
    "note": ""
   },
   {
@@ -398,9 +401,9 @@
    "wall": "S",
    "level": "second",
    "c": 98.5,
-   "w": 6,
-   "z0": 15,
-   "z1": 24,
+   "w": 6.0,
+   "z0": 15.75,
+   "z1": 24.5,
    "note": ""
   },
   {
@@ -409,9 +412,9 @@
    "wall": "S",
    "level": "main",
    "c": 107.5,
-   "w": 6,
+   "w": 6.0,
    "z0": 3.5,
-   "z1": 10,
+   "z1": 10.5,
    "note": ""
   },
   {
@@ -420,9 +423,9 @@
    "wall": "S",
    "level": "second",
    "c": 107.5,
-   "w": 6,
-   "z0": 15,
-   "z1": 24,
+   "w": 6.0,
+   "z0": 15.75,
+   "z1": 24.5,
    "note": ""
   },
   {
@@ -431,9 +434,9 @@
    "wall": "N",
    "level": "main",
    "c": 4.5,
-   "w": 6,
-   "z0": 0,
-   "z1": 10,
+   "w": 6.0,
+   "z0": 0.0,
+   "z1": 10.5,
    "note": "Mudroom door with sidelight"
   },
   {
@@ -442,9 +445,9 @@
    "wall": "N",
    "level": "second",
    "c": 4.5,
-   "w": 6,
-   "z0": 15,
-   "z1": 24,
+   "w": 6.0,
+   "z0": 15.75,
+   "z1": 24.5,
    "note": ""
   },
   {
@@ -453,9 +456,9 @@
    "wall": "N",
    "level": "main",
    "c": 13.5,
-   "w": 6,
-   "z0": 1.0,
-   "z1": 10,
+   "w": 6.0,
+   "z0": 1.75,
+   "z1": 10.5,
    "note": ""
   },
   {
@@ -464,9 +467,9 @@
    "wall": "N",
    "level": "second",
    "c": 13.5,
-   "w": 6,
-   "z0": 15,
-   "z1": 24,
+   "w": 6.0,
+   "z0": 15.75,
+   "z1": 24.5,
    "note": ""
   },
   {
@@ -475,9 +478,9 @@
    "wall": "N",
    "level": "main",
    "c": 22.5,
-   "w": 6,
-   "z0": 1.0,
-   "z1": 10,
+   "w": 6.0,
+   "z0": 1.75,
+   "z1": 10.5,
    "note": ""
   },
   {
@@ -486,10 +489,10 @@
    "wall": "N",
    "level": "second",
    "c": 22.5,
-   "w": 6,
-   "z0": 15,
-   "z1": 24,
-   "note": ""
+   "w": 6.0,
+   "z0": 17.5,
+   "z1": 24.5,
+   "note": "Ensuite: obscured glass, sill 3 ft 6 in"
   },
   {
    "id": "W23",
@@ -497,9 +500,9 @@
    "wall": "N",
    "level": "main",
    "c": 31.5,
-   "w": 6,
-   "z0": 1.0,
-   "z1": 10,
+   "w": 6.0,
+   "z0": 1.75,
+   "z1": 10.5,
    "note": ""
   },
   {
@@ -508,10 +511,10 @@
    "wall": "N",
    "level": "second",
    "c": 31.5,
-   "w": 6,
-   "z0": 15,
-   "z1": 24,
-   "note": ""
+   "w": 6.0,
+   "z0": 17.5,
+   "z1": 24.5,
+   "note": "Ensuite: obscured glass, sill 3 ft 6 in"
   },
   {
    "id": "W25",
@@ -519,9 +522,9 @@
    "wall": "N",
    "level": "main",
    "c": 80.5,
-   "w": 6,
-   "z0": 1.0,
-   "z1": 10,
+   "w": 6.0,
+   "z0": 1.75,
+   "z1": 10.5,
    "note": ""
   },
   {
@@ -530,10 +533,10 @@
    "wall": "N",
    "level": "second",
    "c": 80.5,
-   "w": 6,
-   "z0": 15,
-   "z1": 24,
-   "note": ""
+   "w": 6.0,
+   "z0": 17.5,
+   "z1": 24.5,
+   "note": "Ensuite: obscured glass, sill 3 ft 6 in"
   },
   {
    "id": "W27",
@@ -541,9 +544,9 @@
    "wall": "N",
    "level": "main",
    "c": 89.5,
-   "w": 6,
-   "z0": 1.0,
-   "z1": 10,
+   "w": 6.0,
+   "z0": 1.75,
+   "z1": 10.5,
    "note": ""
   },
   {
@@ -552,10 +555,10 @@
    "wall": "N",
    "level": "second",
    "c": 89.5,
-   "w": 6,
-   "z0": 15,
-   "z1": 24,
-   "note": ""
+   "w": 6.0,
+   "z0": 17.5,
+   "z1": 24.5,
+   "note": "Ensuite: obscured glass, sill 3 ft 6 in"
   },
   {
    "id": "W29",
@@ -563,9 +566,9 @@
    "wall": "N",
    "level": "main",
    "c": 98.5,
-   "w": 6,
-   "z0": 1.0,
-   "z1": 10,
+   "w": 6.0,
+   "z0": 1.75,
+   "z1": 10.5,
    "note": ""
   },
   {
@@ -574,9 +577,9 @@
    "wall": "N",
    "level": "second",
    "c": 98.5,
-   "w": 6,
-   "z0": 15,
-   "z1": 24,
+   "w": 6.0,
+   "z0": 15.75,
+   "z1": 24.5,
    "note": ""
   },
   {
@@ -585,9 +588,9 @@
    "wall": "N",
    "level": "main",
    "c": 107.5,
-   "w": 6,
+   "w": 6.0,
    "z0": 3.5,
-   "z1": 10,
+   "z1": 10.5,
    "note": ""
   },
   {
@@ -596,9 +599,9 @@
    "wall": "N",
    "level": "second",
    "c": 107.5,
-   "w": 6,
-   "z0": 15,
-   "z1": 24,
+   "w": 6.0,
+   "z0": 15.75,
+   "z1": 24.5,
    "note": ""
   },
   {
@@ -606,10 +609,10 @@
    "kind": "bigwindow",
    "wall": "S",
    "level": "main",
-   "c": 44,
-   "w": 9,
-   "z0": 0.5,
-   "z1": 22.5,
+   "c": 44.0,
+   "w": 9.0,
+   "z0": 0.0,
+   "z1": 22.75,
    "note": "Bay of two-storey window"
   },
   {
@@ -617,21 +620,21 @@
    "kind": "window",
    "wall": "N",
    "level": "second",
-   "c": 44,
-   "w": 9,
-   "z0": 15,
-   "z1": 24,
-   "note": "Balcony hallway window"
+   "c": 44.0,
+   "w": 9.0,
+   "z0": 15.75,
+   "z1": 24.5,
+   "note": "Gallery window over the entry"
   },
   {
    "id": "W71",
    "kind": "window",
    "wall": "N",
    "level": "main",
-   "c": 44,
-   "w": 9,
-   "z0": 1,
-   "z1": 10,
+   "c": 44.0,
+   "w": 9.0,
+   "z0": 1.75,
+   "z1": 10.5,
    "note": ""
   },
   {
@@ -639,10 +642,10 @@
    "kind": "bigwindow",
    "wall": "S",
    "level": "main",
-   "c": 56,
-   "w": 9,
-   "z0": 0.5,
-   "z1": 22.5,
+   "c": 56.0,
+   "w": 9.0,
+   "z0": 0.0,
+   "z1": 22.75,
    "note": "Bay of two-storey window"
   },
   {
@@ -650,21 +653,21 @@
    "kind": "window",
    "wall": "N",
    "level": "second",
-   "c": 56,
-   "w": 9,
-   "z0": 15,
-   "z1": 24,
-   "note": "Balcony hallway window"
+   "c": 56.0,
+   "w": 9.0,
+   "z0": 15.75,
+   "z1": 24.5,
+   "note": "Gallery window over the entry"
   },
   {
    "id": "D01",
    "kind": "door",
    "wall": "N",
    "level": "main",
-   "c": 56,
-   "w": 9,
-   "z0": 0,
-   "z1": 10,
+   "c": 56.0,
+   "w": 9.0,
+   "z0": 0.0,
+   "z1": 10.5,
    "note": "Front entry, pair with sidelights"
   },
   {
@@ -672,10 +675,10 @@
    "kind": "bigwindow",
    "wall": "S",
    "level": "main",
-   "c": 68,
-   "w": 9,
-   "z0": 0.5,
-   "z1": 22.5,
+   "c": 68.0,
+   "w": 9.0,
+   "z0": 0.0,
+   "z1": 22.75,
    "note": "Bay of two-storey window"
   },
   {
@@ -683,44 +686,231 @@
    "kind": "window",
    "wall": "N",
    "level": "second",
-   "c": 68,
-   "w": 9,
-   "z0": 15,
-   "z1": 24,
-   "note": "Balcony hallway window"
+   "c": 68.0,
+   "w": 9.0,
+   "z0": 15.75,
+   "z1": 24.5,
+   "note": "Gallery window over the entry"
   },
   {
    "id": "W73",
    "kind": "window",
    "wall": "N",
    "level": "main",
-   "c": 68,
-   "w": 9,
-   "z0": 1,
-   "z1": 10,
+   "c": 68.0,
+   "w": 9.0,
+   "z0": 1.75,
+   "z1": 10.5,
    "note": ""
+  },
+  {
+   "id": "W800",
+   "kind": "window",
+   "wall": "W",
+   "level": "second",
+   "c": 13.0,
+   "w": 6.0,
+   "z0": 15.75,
+   "z1": 24.5,
+   "note": "Corner bedroom gable window"
+  },
+  {
+   "id": "W801",
+   "kind": "window",
+   "wall": "W",
+   "level": "second",
+   "c": 37.0,
+   "w": 6.0,
+   "z0": 15.75,
+   "z1": 24.5,
+   "note": "Corner bedroom gable window"
+  },
+  {
+   "id": "W900",
+   "kind": "window",
+   "wall": "W",
+   "level": "attic",
+   "c": 13.0,
+   "w": 6.0,
+   "z0": 29.75,
+   "z1": 36.75,
+   "note": "Attic gable window"
+  },
+  {
+   "id": "W901",
+   "kind": "window",
+   "wall": "W",
+   "level": "attic",
+   "c": 25.0,
+   "w": 6.0,
+   "z0": 29.75,
+   "z1": 36.75,
+   "note": "Attic gable window"
+  },
+  {
+   "id": "W902",
+   "kind": "window",
+   "wall": "W",
+   "level": "attic",
+   "c": 37.0,
+   "w": 6.0,
+   "z0": 29.75,
+   "z1": 36.75,
+   "note": "Attic gable window"
+  },
+  {
+   "id": "W810",
+   "kind": "window",
+   "wall": "E",
+   "level": "second",
+   "c": 13.0,
+   "w": 6.0,
+   "z0": 15.75,
+   "z1": 24.5,
+   "note": "Corner bedroom gable window"
+  },
+  {
+   "id": "W811",
+   "kind": "window",
+   "wall": "E",
+   "level": "second",
+   "c": 37.0,
+   "w": 6.0,
+   "z0": 15.75,
+   "z1": 24.5,
+   "note": "Corner bedroom gable window"
+  },
+  {
+   "id": "W910",
+   "kind": "window",
+   "wall": "E",
+   "level": "attic",
+   "c": 13.0,
+   "w": 6.0,
+   "z0": 29.75,
+   "z1": 36.75,
+   "note": "Attic gable window"
+  },
+  {
+   "id": "W911",
+   "kind": "window",
+   "wall": "E",
+   "level": "attic",
+   "c": 25.0,
+   "w": 6.0,
+   "z0": 29.75,
+   "z1": 36.75,
+   "note": "Attic gable window"
+  },
+  {
+   "id": "W912",
+   "kind": "window",
+   "wall": "E",
+   "level": "attic",
+   "c": 37.0,
+   "w": 6.0,
+   "z0": 29.75,
+   "z1": 36.75,
+   "note": "Attic gable window"
   },
   {
    "id": "D10",
    "kind": "xdoor",
    "wall": "CW",
    "level": "main",
-   "c": 33.0,
+   "c": 27.25,
    "w": 3,
    "z0": 0,
    "z1": 7.5,
-   "note": ""
+   "note": "Hall to west corridor"
+  },
+  {
+   "id": "D15",
+   "kind": "xdoor",
+   "wall": "CW",
+   "level": "main",
+   "c": 12.0,
+   "w": 4,
+   "z0": 0,
+   "z1": 8,
+   "note": "Hall to library"
+  },
+  {
+   "id": "D16",
+   "kind": "xdoor",
+   "wall": "CE",
+   "level": "main",
+   "c": 37.25,
+   "w": 3,
+   "z0": 0,
+   "z1": 7.5,
+   "note": "Entry to breakfast room"
   },
   {
    "id": "D11",
    "kind": "xdoor",
    "wall": "CW",
    "level": "second",
-   "c": 33.0,
+   "c": 16.55,
    "w": 3,
    "z0": 14,
    "z1": 21.5,
-   "note": ""
+   "note": "Gallery to primary suite"
+  },
+  {
+   "id": "D17",
+   "kind": "xdoor",
+   "wall": "CW",
+   "level": "second",
+   "c": 27.0,
+   "w": 3,
+   "z0": 14,
+   "z1": 21.5,
+   "note": "Gallery to bedroom 2"
+  },
+  {
+   "id": "D13",
+   "kind": "xdoor",
+   "wall": "CE",
+   "level": "second",
+   "c": 16.55,
+   "w": 3,
+   "z0": 14,
+   "z1": 21.5,
+   "note": "Gallery to bedroom 4"
+  },
+  {
+   "id": "D18",
+   "kind": "xdoor",
+   "wall": "CE",
+   "level": "second",
+   "c": 27.0,
+   "w": 3,
+   "z0": 14,
+   "z1": 21.5,
+   "note": "Gallery to bedroom 3"
+  },
+  {
+   "id": "D19",
+   "kind": "xdoor",
+   "wall": "CW",
+   "level": "attic",
+   "c": 25.0,
+   "w": 3.5,
+   "z0": 28,
+   "z1": 35.5,
+   "note": "Rec room to gym"
+  },
+  {
+   "id": "D20",
+   "kind": "xdoor",
+   "wall": "CE",
+   "level": "attic",
+   "c": 25.0,
+   "w": 3.5,
+   "z0": 28,
+   "z1": 35.5,
+   "note": "Rec room to studio"
   },
   {
    "id": "D12",
@@ -731,25 +921,25 @@
    "w": 3.5,
    "z0": -14,
    "z1": -6.5,
-   "note": "Theater"
+   "note": "Lobby to theater"
   },
   {
-   "id": "D13",
+   "id": "D21",
    "kind": "xdoor",
-   "wall": "CE",
-   "level": "second",
-   "c": 33.0,
+   "wall": "CW",
+   "level": "basement",
+   "c": 31.75,
    "w": 3,
-   "z0": 14,
-   "z1": 21.5,
-   "note": ""
+   "z0": -14,
+   "z1": -6.5,
+   "note": "Wine cellar to lobby"
   },
   {
    "id": "D14",
    "kind": "xdoor",
    "wall": "CE",
    "level": "basement",
-   "c": 33.0,
+   "c": 47.0,
    "w": 3,
    "z0": -14,
    "z1": -6.5,
@@ -769,326 +959,308 @@
  ],
  "rooms": [
   {
-   "id": "2W1",
+   "id": "2W11",
    "name": "Primary bedroom",
    "level": "second",
    "rects": [
     [
      0.7,
      0.7,
-     17.75,
-     24.6
+     18.2,
+     24.75
     ]
    ],
    "ceiling": 12.0,
    "finish": "finished",
-   "area": 407.49500000000006
+   "area": 420.875
   },
   {
-   "id": "2W2",
+   "id": "2W12",
+   "name": "Ensuite",
+   "level": "second",
+   "rects": [
+    [
+     18.7,
+     0.7,
+     35.3,
+     14.3
+    ]
+   ],
+   "ceiling": 12.0,
+   "finish": "finished",
+   "area": 225.76
+  },
+  {
+   "id": "2W13",
+   "name": "Vestibule",
+   "level": "second",
+   "rects": [
+    [
+     18.7,
+     14.8,
+     35.3,
+     18.3
+    ]
+   ],
+   "ceiling": 12.0,
+   "finish": "finished",
+   "area": 58.099999999999994
+  },
+  {
+   "id": "2W14",
+   "name": "Walk-in closet",
+   "level": "second",
+   "rects": [
+    [
+     18.7,
+     18.8,
+     35.3,
+     24.75
+    ]
+   ],
+   "ceiling": 12.0,
+   "finish": "finished",
+   "area": 98.76999999999998
+  },
+  {
+   "id": "2W21",
    "name": "Bedroom 2",
    "level": "second",
    "rects": [
     [
-     18.25,
      0.7,
-     35.3,
-     24.6
+     25.25,
+     18.2,
+     49.3
     ]
    ],
    "ceiling": 12.0,
    "finish": "finished",
-   "area": 407.49499999999995
+   "area": 420.87499999999994
   },
   {
-   "id": "2W3",
+   "id": "2W22",
    "name": "Ensuite",
    "level": "second",
    "rects": [
     [
-     0.7,
-     25.1,
-     8.0,
-     35.3
-    ]
-   ],
-   "ceiling": 12.0,
-   "finish": "finished",
-   "area": 74.45999999999997
-  },
-  {
-   "id": "2W4",
-   "name": "Walk-in",
-   "level": "second",
-   "rects": [
-    [
-     8.5,
-     25.1,
-     12.75,
-     30.4
-    ]
-   ],
-   "ceiling": 12.0,
-   "finish": "finished",
-   "area": 22.524999999999988
-  },
-  {
-   "id": "2W5",
-   "name": "Vestibule",
-   "level": "second",
-   "rects": [
-    [
-     13.25,
-     25.1,
-     17.75,
-     30.9
-    ],
-    [
-     8.5,
-     30.9,
-     17.75,
-     35.3
-    ]
-   ],
-   "ceiling": 12.0,
-   "finish": "finished",
-   "area": 66.79999999999998
-  },
-  {
-   "id": "2W6",
-   "name": "Ensuite",
-   "level": "second",
-   "rects": [
-    [
-     18.25,
-     25.1,
-     26.1,
-     30.4
-    ]
-   ],
-   "ceiling": 12.0,
-   "finish": "finished",
-   "area": 41.60499999999998
-  },
-  {
-   "id": "2W7",
-   "name": "Closet",
-   "level": "second",
-   "rects": [
-    [
-     26.6,
-     25.1,
-     30.8,
-     30.4
-    ]
-   ],
-   "ceiling": 12.0,
-   "finish": "finished",
-   "area": 22.259999999999984
-  },
-  {
-   "id": "2W8",
-   "name": "Vestibule",
-   "level": "second",
-   "rects": [
-    [
-     31.3,
-     25.1,
+     18.7,
+     35.7,
      35.3,
-     30.9
+     49.3
     ]
    ],
    "ceiling": 12.0,
    "finish": "finished",
-   "area": 23.199999999999967
+   "area": 225.75999999999988
   },
   {
-   "id": "2W9",
-   "name": "Corridor",
+   "id": "2W23",
+   "name": "Vestibule",
    "level": "second",
    "rects": [
     [
-     18.25,
-     30.9,
-     36,
-     35.3
+     18.7,
+     25.25,
+     35.3,
+     28.75
     ]
    ],
    "ceiling": 12.0,
    "finish": "finished",
-   "area": 78.09999999999998
+   "area": 58.099999999999994
   },
   {
-   "id": "2E1",
-   "name": "Bedroom 4",
+   "id": "2W24",
+   "name": "Walk-in closet",
    "level": "second",
    "rects": [
     [
-     94.25,
-     0.7,
-     111.3,
-     24.6
+     18.7,
+     29.25,
+     35.3,
+     35.2
     ]
    ],
    "ceiling": 12.0,
    "finish": "finished",
-   "area": 407.49499999999995
+   "area": 98.77000000000004
   },
   {
-   "id": "2E2",
+   "id": "2E21",
    "name": "Bedroom 3",
    "level": "second",
    "rects": [
     [
+     93.8,
+     25.25,
+     111.3,
+     49.3
+    ]
+   ],
+   "ceiling": 12.0,
+   "finish": "finished",
+   "area": 420.87499999999994
+  },
+  {
+   "id": "2E22",
+   "name": "Ensuite",
+   "level": "second",
+   "rects": [
+    [
+     76.7,
+     35.7,
+     93.3,
+     49.3
+    ]
+   ],
+   "ceiling": 12.0,
+   "finish": "finished",
+   "area": 225.75999999999982
+  },
+  {
+   "id": "2E23",
+   "name": "Vestibule",
+   "level": "second",
+   "rects": [
+    [
+     76.7,
+     25.25,
+     93.3,
+     28.75
+    ]
+   ],
+   "ceiling": 12.0,
+   "finish": "finished",
+   "area": 58.09999999999998
+  },
+  {
+   "id": "2E24",
+   "name": "Walk-in closet",
+   "level": "second",
+   "rects": [
+    [
+     76.7,
+     29.25,
+     93.3,
+     35.2
+    ]
+   ],
+   "ceiling": 12.0,
+   "finish": "finished",
+   "area": 98.77000000000001
+  },
+  {
+   "id": "2E11",
+   "name": "Bedroom 4",
+   "level": "second",
+   "rects": [
+    [
+     93.8,
+     0.7,
+     111.3,
+     24.75
+    ]
+   ],
+   "ceiling": 12.0,
+   "finish": "finished",
+   "area": 420.875
+  },
+  {
+   "id": "2E12",
+   "name": "Ensuite",
+   "level": "second",
+   "rects": [
+    [
      76.7,
      0.7,
-     93.75,
-     24.6
+     93.3,
+     14.3
     ]
    ],
    "ceiling": 12.0,
    "finish": "finished",
-   "area": 407.49499999999995
+   "area": 225.75999999999993
   },
   {
-   "id": "2E3",
-   "name": "Ensuite",
-   "level": "second",
-   "rects": [
-    [
-     104.0,
-     25.1,
-     111.3,
-     35.3
-    ]
-   ],
-   "ceiling": 12.0,
-   "finish": "finished",
-   "area": 74.45999999999994
-  },
-  {
-   "id": "2E4",
-   "name": "Walk-in",
-   "level": "second",
-   "rects": [
-    [
-     99.25,
-     25.1,
-     103.5,
-     30.4
-    ]
-   ],
-   "ceiling": 12.0,
-   "finish": "finished",
-   "area": 22.524999999999988
-  },
-  {
-   "id": "2E5",
-   "name": "Vestibule",
-   "level": "second",
-   "rects": [
-    [
-     94.25,
-     25.1,
-     98.75,
-     30.9
-    ],
-    [
-     94.25,
-     30.9,
-     103.5,
-     35.3
-    ]
-   ],
-   "ceiling": 12.0,
-   "finish": "finished",
-   "area": 66.79999999999998
-  },
-  {
-   "id": "2E6",
-   "name": "Ensuite",
-   "level": "second",
-   "rects": [
-    [
-     85.9,
-     25.1,
-     93.75,
-     30.4
-    ]
-   ],
-   "ceiling": 12.0,
-   "finish": "finished",
-   "area": 41.60499999999995
-  },
-  {
-   "id": "2E7",
-   "name": "Closet",
-   "level": "second",
-   "rects": [
-    [
-     81.2,
-     25.1,
-     85.4,
-     30.4
-    ]
-   ],
-   "ceiling": 12.0,
-   "finish": "finished",
-   "area": 22.26
-  },
-  {
-   "id": "2E8",
+   "id": "2E13",
    "name": "Vestibule",
    "level": "second",
    "rects": [
     [
      76.7,
-     25.1,
-     80.7,
-     30.9
+     14.8,
+     93.3,
+     18.3
     ]
    ],
    "ceiling": 12.0,
    "finish": "finished",
-   "area": 23.19999999999999
+   "area": 58.09999999999998
   },
   {
-   "id": "2E9",
-   "name": "Corridor",
+   "id": "2E14",
+   "name": "Walk-in closet",
    "level": "second",
    "rects": [
     [
-     76.0,
-     30.9,
-     93.75,
-     35.3
+     76.7,
+     18.8,
+     93.3,
+     24.75
     ]
    ],
    "ceiling": 12.0,
    "finish": "finished",
-   "area": 78.09999999999998
+   "area": 98.76999999999995
   },
   {
    "id": "2H1",
-   "name": "Balcony hallway",
+   "name": "Gallery west",
    "level": "second",
    "rects": [
     [
-     42.9,
-     26,
-     73.3,
-     31
-    ],
-    [
      38.7,
-     31,
-     73.3,
-     35.3
+     0.7,
+     44.7,
+     29.5
     ]
    ],
-   "ceiling": 12.0,
+   "ceiling": 10,
    "finish": "finished",
-   "area": 300.77999999999986
+   "area": 172.8
+  },
+  {
+   "id": "2H2",
+   "name": "Gallery east",
+   "level": "second",
+   "rects": [
+    [
+     67.3,
+     0.7,
+     73.3,
+     29.5
+    ]
+   ],
+   "ceiling": 10,
+   "finish": "finished",
+   "area": 172.8
+  },
+  {
+   "id": "2H3",
+   "name": "Bridge",
+   "level": "second",
+   "rects": [
+    [
+     44.7,
+     22.0,
+     67.3,
+     28.0
+    ]
+   ],
+   "ceiling": 10,
+   "finish": "finished",
+   "area": 135.59999999999997
   },
   {
    "id": "1H1",
@@ -1096,21 +1268,15 @@
    "level": "main",
    "rects": [
     [
-     42.9,
-     0.7,
-     73.3,
-     26
-    ],
-    [
      38.7,
      0.7,
-     42.9,
-     6
+     73.3,
+     32
     ]
    ],
    "ceiling": 24.0,
    "finish": "finished",
-   "area": 791.38
+   "area": 1082.9799999999998
   },
   {
    "id": "1H2",
@@ -1118,21 +1284,15 @@
    "level": "main",
    "rects": [
     [
-     42.9,
-     26,
-     73.3,
-     35.3
-    ],
-    [
      38.7,
-     31,
-     42.9,
-     35.3
+     32,
+     73.3,
+     49.3
     ]
    ],
-   "ceiling": 12.0,
+   "ceiling": 24.0,
    "finish": "finished",
-   "area": 300.77999999999986
+   "area": 598.5799999999998
   },
   {
    "id": "1E1",
@@ -1168,19 +1328,19 @@
   },
   {
    "id": "1E3",
-   "name": "Breakfast room",
+   "name": "Breakfast / family room",
    "level": "main",
    "rects": [
     [
      76.7,
      25.0,
      102.5,
-     35.3
+     49.3
     ]
    ],
    "ceiling": 12.0,
    "finish": "finished",
-   "area": 265.7399999999999
+   "area": 626.9399999999998
   },
   {
    "id": "1E4",
@@ -1190,13 +1350,35 @@
     [
      103,
      25.5,
+     107.3,
+     49.3
+    ],
+    [
+     107.3,
+     25.5,
      111.3,
-     35.3
+     28.5
     ]
    ],
    "ceiling": 12.0,
    "finish": "finished",
-   "area": 81.33999999999995
+   "area": 114.33999999999992
+  },
+  {
+   "id": "1E5",
+   "name": "Service stair",
+   "level": "main",
+   "rects": [
+    [
+     107.8,
+     28.5,
+     111.3,
+     49.3
+    ]
+   ],
+   "ceiling": 12.0,
+   "finish": "finished",
+   "area": 72.79999999999998
   },
   {
    "id": "1W1",
@@ -1207,12 +1389,12 @@
      18.25,
      0.7,
      35.3,
-     24.6
+     24.75
     ]
    ],
    "ceiling": 12.0,
    "finish": "finished",
-   "area": 407.49499999999995
+   "area": 410.05249999999995
   },
   {
    "id": "1W2",
@@ -1223,44 +1405,44 @@
      0.7,
      0.7,
      17.75,
-     24.6
+     24.75
     ]
    ],
    "ceiling": 12.0,
    "finish": "finished",
-   "area": 407.49500000000006
+   "area": 410.0525
   },
   {
    "id": "1W3",
+   "name": "Corridor",
+   "level": "main",
+   "rects": [
+    [
+     0.7,
+     25.25,
+     35.3,
+     29.25
+    ]
+   ],
+   "ceiling": 12.0,
+   "finish": "finished",
+   "area": 138.39999999999998
+  },
+  {
+   "id": "1W4",
    "name": "Mudroom",
    "level": "main",
    "rects": [
     [
      0.7,
-     25.1,
-     8.75,
-     35.3
+     29.75,
+     12.0,
+     49.3
     ]
    ],
    "ceiling": 12.0,
    "finish": "finished",
-   "area": 82.10999999999997
-  },
-  {
-   "id": "1W4",
-   "name": "Storage",
-   "level": "main",
-   "rects": [
-    [
-     9.25,
-     25.1,
-     14.0,
-     30.4
-    ]
-   ],
-   "ceiling": 12.0,
-   "finish": "finished",
-   "area": 25.174999999999986
+   "area": 220.915
   },
   {
    "id": "1W5",
@@ -1268,15 +1450,15 @@
    "level": "main",
    "rects": [
     [
-     21.5,
-     25.1,
-     27.0,
-     30.4
+     12.5,
+     29.75,
+     18.0,
+     34.0
     ]
    ],
    "ceiling": 12.0,
    "finish": "finished",
-   "area": 29.149999999999984
+   "area": 23.375
   },
   {
    "id": "1W6",
@@ -1284,37 +1466,149 @@
    "level": "main",
    "rects": [
     [
-     27.5,
-     25.1,
-     35.3,
-     30.4
+     12.5,
+     34.5,
+     24.0,
+     49.3
     ]
    ],
    "ceiling": 12.0,
    "finish": "finished",
-   "area": 41.33999999999996
+   "area": 170.19999999999996
   },
   {
    "id": "1W7",
-   "name": "Corridor",
+   "name": "Storage",
    "level": "main",
    "rects": [
     [
-     9.25,
-     30.9,
-     36,
-     35.3
-    ],
-    [
-     14.5,
-     25.1,
-     21.0,
-     30.9
+     18.5,
+     29.75,
+     24.0,
+     34.0
     ]
    ],
    "ceiling": 12.0,
    "finish": "finished",
-   "area": 155.39999999999995
+   "area": 23.375
+  },
+  {
+   "id": "1W8",
+   "name": "Cellar stair",
+   "level": "main",
+   "rects": [
+    [
+     24.5,
+     29.75,
+     35.3,
+     49.3
+    ]
+   ],
+   "ceiling": 12.0,
+   "finish": "finished",
+   "area": 211.1399999999999
+  },
+  {
+   "id": "3W1",
+   "name": "Gym",
+   "level": "attic",
+   "rects": [
+    [
+     0.7,
+     0.7,
+     18.2,
+     49.3
+    ]
+   ],
+   "ceiling": 7.5,
+   "finish": "finished",
+   "area": 850.4999999999999
+  },
+  {
+   "id": "3W2",
+   "name": "Attic bath",
+   "level": "attic",
+   "rects": [
+    [
+     18.7,
+     0.7,
+     27.0,
+     14.3
+    ]
+   ],
+   "ceiling": 7.5,
+   "finish": "finished",
+   "area": 112.88000000000002
+  },
+  {
+   "id": "3W3",
+   "name": "Storage",
+   "level": "attic",
+   "rects": [
+    [
+     27.5,
+     0.7,
+     35.3,
+     49.3
+    ],
+    [
+     18.7,
+     14.8,
+     27.5,
+     49.3
+    ]
+   ],
+   "ceiling": 7.5,
+   "finish": "finished",
+   "area": 682.6799999999998
+  },
+  {
+   "id": "3H1",
+   "name": "Rec room",
+   "level": "attic",
+   "rects": [
+    [
+     38.7,
+     0.7,
+     73.3,
+     49.3
+    ]
+   ],
+   "ceiling": 7.5,
+   "finish": "finished",
+   "area": 1681.5599999999995
+  },
+  {
+   "id": "3E1",
+   "name": "Studio",
+   "level": "attic",
+   "rects": [
+    [
+     76.7,
+     0.7,
+     93.5,
+     49.3
+    ]
+   ],
+   "ceiling": 7.5,
+   "finish": "finished",
+   "area": 816.4799999999998
+  },
+  {
+   "id": "3E2",
+   "name": "Office",
+   "level": "attic",
+   "rects": [
+    [
+     94.0,
+     0.7,
+     111.3,
+     49.3
+    ]
+   ],
+   "ceiling": 7.5,
+   "finish": "finished",
+   "area": 840.7799999999997
   },
   {
    "id": "0W1",
@@ -1325,12 +1619,12 @@
      0.7,
      0.7,
      35.3,
-     24.6
+     24.75
     ]
    ],
    "ceiling": 12.0,
    "finish": "finished",
-   "area": 826.9399999999999
+   "area": 832.1299999999999
   },
   {
    "id": "0W2",
@@ -1339,14 +1633,30 @@
    "rects": [
     [
      0.7,
-     25.1,
-     35.3,
-     35.3
+     25.25,
+     20.5,
+     49.3
     ]
    ],
    "ceiling": 12.0,
    "finish": "unfinished",
-   "area": 352.9199999999998
+   "area": 476.18999999999994
+  },
+  {
+   "id": "0W3",
+   "name": "Wine cellar",
+   "level": "basement",
+   "rects": [
+    [
+     21.0,
+     25.25,
+     35.3,
+     49.3
+    ]
+   ],
+   "ceiling": 12.0,
+   "finish": "finished",
+   "area": 343.9149999999999
   },
   {
    "id": "0H1",
@@ -1354,27 +1664,15 @@
    "level": "basement",
    "rects": [
     [
-     42.9,
+     38.7,
      0.7,
      55.75,
-     35.3
-    ],
-    [
-     38.7,
-     0.7,
-     42.9,
-     6
-    ],
-    [
-     38.7,
-     31,
-     42.9,
-     35.3
+     49.3
     ]
    ],
    "ceiling": 12.0,
    "finish": "finished",
-   "area": 484.9299999999999
+   "area": 828.6299999999998
   },
   {
    "id": "0H2",
@@ -1385,12 +1683,12 @@
      56.25,
      0,
      74,
-     36
+     50.0
     ]
    ],
    "ceiling": 12.0,
    "finish": "unfinished",
-   "area": 639.0
+   "area": 887.5
   },
   {
    "id": "0E1",
@@ -1401,203 +1699,168 @@
      76,
      0,
      112.0,
-     36
+     50.0
     ]
    ],
    "ceiling": 12.0,
    "finish": "unfinished",
-   "area": 1296.0
+   "area": 1800.0
   }
  ],
  "partitions": [
   {
    "level": "second",
    "x0": 0.7,
-   "y0": 24.6,
+   "y0": 24.75,
    "x1": 35.3,
-   "y1": 25.1
+   "y1": 25.25
   },
   {
    "level": "second",
    "x0": 76.7,
-   "y0": 24.6,
+   "y0": 24.75,
    "x1": 111.3,
-   "y1": 25.1
+   "y1": 25.25
   },
   {
    "level": "second",
-   "x0": 17.75,
+   "x0": 18.2,
    "y0": 0.7,
-   "x1": 18.25,
-   "y1": 24.6
+   "x1": 18.7,
+   "y1": 24.75
   },
   {
    "level": "second",
-   "x0": 93.75,
+   "x0": 18.2,
+   "y0": 25.25,
+   "x1": 18.7,
+   "y1": 49.3
+  },
+  {
+   "level": "second",
+   "x0": 93.3,
    "y0": 0.7,
-   "x1": 94.25,
-   "y1": 24.6
+   "x1": 93.8,
+   "y1": 24.75
   },
   {
    "level": "second",
-   "x0": 17.75,
-   "y0": 25.1,
-   "x1": 18.25,
-   "y1": 35.3
+   "x0": 93.3,
+   "y0": 25.25,
+   "x1": 93.8,
+   "y1": 49.3
   },
   {
    "level": "second",
-   "x0": 93.75,
-   "y0": 25.1,
-   "x1": 94.25,
-   "y1": 35.3
+   "x0": 18.7,
+   "y0": 14.3,
+   "x1": 35.3,
+   "y1": 14.8
   },
   {
    "level": "second",
-   "x0": 8.0,
-   "y0": 25.1,
-   "x1": 8.5,
-   "y1": 35.3
+   "x0": 76.7,
+   "y0": 14.3,
+   "x1": 93.3,
+   "y1": 14.8
   },
   {
    "level": "second",
-   "x0": 103.5,
-   "y0": 25.1,
-   "x1": 104.0,
-   "y1": 35.3
+   "x0": 18.7,
+   "y0": 18.3,
+   "x1": 35.3,
+   "y1": 18.8
   },
   {
    "level": "second",
-   "x0": 12.75,
-   "y0": 25.1,
-   "x1": 13.25,
-   "y1": 30.4
+   "x0": 76.7,
+   "y0": 18.3,
+   "x1": 93.3,
+   "y1": 18.8
   },
   {
    "level": "second",
-   "x0": 98.75,
-   "y0": 25.1,
-   "x1": 99.25,
-   "y1": 30.4
+   "x0": 18.7,
+   "y0": 35.2,
+   "x1": 35.3,
+   "y1": 35.7
   },
   {
    "level": "second",
-   "x0": 8.5,
-   "y0": 30.4,
-   "x1": 13.25,
-   "y1": 30.9
+   "x0": 76.7,
+   "y0": 35.2,
+   "x1": 93.3,
+   "y1": 35.7
   },
   {
    "level": "second",
-   "x0": 98.75,
-   "y0": 30.4,
-   "x1": 103.5,
-   "y1": 30.9
+   "x0": 18.7,
+   "y0": 28.75,
+   "x1": 35.3,
+   "y1": 29.25
   },
   {
    "level": "second",
-   "x0": 18.25,
-   "y0": 30.4,
-   "x1": 31.3,
-   "y1": 30.9
-  },
-  {
-   "level": "second",
-   "x0": 80.7,
-   "y0": 30.4,
-   "x1": 93.75,
-   "y1": 30.9
-  },
-  {
-   "level": "second",
-   "x0": 26.1,
-   "y0": 25.1,
-   "x1": 26.6,
-   "y1": 30.4
-  },
-  {
-   "level": "second",
-   "x0": 85.4,
-   "y0": 25.1,
-   "x1": 85.9,
-   "y1": 30.4
-  },
-  {
-   "level": "second",
-   "x0": 30.8,
-   "y0": 25.1,
-   "x1": 31.3,
-   "y1": 30.4
-  },
-  {
-   "level": "second",
-   "x0": 80.7,
-   "y0": 25.1,
-   "x1": 81.2,
-   "y1": 30.4
+   "x0": 76.7,
+   "y0": 28.75,
+   "x1": 93.3,
+   "y1": 29.25
   },
   {
    "level": "main",
    "x0": 0.7,
-   "y0": 24.6,
+   "y0": 24.75,
    "x1": 35.3,
-   "y1": 25.1
+   "y1": 25.25
   },
   {
    "level": "main",
    "x0": 17.75,
    "y0": 0.7,
    "x1": 18.25,
-   "y1": 24.6
+   "y1": 24.75
   },
   {
    "level": "main",
-   "x0": 8.75,
-   "y0": 25.1,
-   "x1": 9.25,
-   "y1": 35.3
-  },
-  {
-   "level": "main",
-   "x0": 14.0,
-   "y0": 25.1,
-   "x1": 14.5,
-   "y1": 30.4
-  },
-  {
-   "level": "main",
-   "x0": 21.0,
-   "y0": 25.1,
-   "x1": 21.5,
-   "y1": 30.4
-  },
-  {
-   "level": "main",
-   "x0": 27.0,
-   "y0": 25.1,
-   "x1": 27.5,
-   "y1": 30.4
-  },
-  {
-   "level": "main",
-   "x0": 9.25,
-   "y0": 30.4,
-   "x1": 14.5,
-   "y1": 30.9
-  },
-  {
-   "level": "main",
-   "x0": 21.0,
-   "y0": 30.4,
+   "x0": 0.7,
+   "y0": 29.25,
    "x1": 35.3,
-   "y1": 30.9
+   "y1": 29.75
+  },
+  {
+   "level": "main",
+   "x0": 12.0,
+   "y0": 29.75,
+   "x1": 12.5,
+   "y1": 49.3
+  },
+  {
+   "level": "main",
+   "x0": 18.0,
+   "y0": 29.75,
+   "x1": 18.5,
+   "y1": 34.0
+  },
+  {
+   "level": "main",
+   "x0": 12.5,
+   "y0": 34.0,
+   "x1": 24.0,
+   "y1": 34.5
+  },
+  {
+   "level": "main",
+   "x0": 24.0,
+   "y0": 29.75,
+   "x1": 24.5,
+   "y1": 49.3
   },
   {
    "level": "main",
    "x0": 102.5,
    "y0": 25.0,
    "x1": 103.0,
-   "y1": 35.3
+   "y1": 49.3
   },
   {
    "level": "main",
@@ -1607,223 +1870,245 @@
    "y1": 25.5
   },
   {
+   "level": "main",
+   "x0": 107.3,
+   "y0": 28.5,
+   "x1": 107.8,
+   "y1": 49.3
+  },
+  {
+   "level": "attic",
+   "x0": 18.2,
+   "y0": 0.7,
+   "x1": 18.7,
+   "y1": 49.3
+  },
+  {
+   "level": "attic",
+   "x0": 27.0,
+   "y0": 0.7,
+   "x1": 27.5,
+   "y1": 49.3
+  },
+  {
+   "level": "attic",
+   "x0": 18.7,
+   "y0": 14.3,
+   "x1": 27.0,
+   "y1": 14.8
+  },
+  {
+   "level": "attic",
+   "x0": 93.5,
+   "y0": 0.7,
+   "x1": 94.0,
+   "y1": 49.3
+  },
+  {
    "level": "basement",
    "x0": 0.7,
-   "y0": 24.6,
+   "y0": 24.75,
    "x1": 35.3,
-   "y1": 25.1
+   "y1": 25.25
   },
   {
    "level": "basement",
    "x0": 55.75,
    "y0": 0.7,
    "x1": 56.25,
-   "y1": 35.3
+   "y1": 49.3
+  },
+  {
+   "level": "basement",
+   "x0": 20.5,
+   "y0": 25.25,
+   "x1": 21.0,
+   "y1": 49.3
   }
  ],
  "doors": [
   {
-   "id": "2W-a",
+   "id": "2-bed",
    "level": "second",
+   "axis": "y",
+   "x": 18.45,
+   "y": 16.55,
+   "w": 3.0,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "2-bedE",
+   "level": "second",
+   "axis": "y",
+   "x": 93.55,
+   "y": 16.55,
+   "w": 3.0,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "2-bath",
+   "level": "second",
+   "axis": "x",
+   "x": 27.0,
+   "y": 14.55,
+   "w": 2.83,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "2-bathE",
+   "level": "second",
+   "axis": "x",
+   "x": 85.0,
+   "y": 14.55,
+   "w": 2.83,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "2-wic",
+   "level": "second",
+   "axis": "x",
+   "x": 27.0,
+   "y": 18.55,
+   "w": 2.67,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "2-wicE",
+   "level": "second",
+   "axis": "x",
+   "x": 85.0,
+   "y": 18.55,
+   "w": 2.67,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "2-bedN",
+   "level": "second",
+   "axis": "y",
+   "x": 18.45,
+   "y": 27.0,
+   "w": 3.0,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "2-bedNE",
+   "level": "second",
+   "axis": "y",
+   "x": 93.55,
+   "y": 27.0,
+   "w": 3.0,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "2-wicN",
+   "level": "second",
+   "axis": "x",
+   "x": 27.0,
+   "y": 29.0,
+   "w": 2.67,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "2-wicNE",
+   "level": "second",
+   "axis": "x",
+   "x": 85.0,
+   "y": 29.0,
+   "w": 2.67,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "2-bathN",
+   "level": "second",
+   "axis": "y",
+   "x": 18.45,
+   "y": 42.5,
+   "w": 2.83,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "2-bathNE",
+   "level": "second",
+   "axis": "y",
+   "x": 93.55,
+   "y": 42.5,
+   "w": 2.83,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "1-den",
+   "level": "main",
    "axis": "y",
    "x": 18.0,
-   "y": 33.1,
+   "y": 12.0,
    "w": 2.83,
    "h": 7.0,
    "cased": false
   },
   {
-   "id": "2E-a",
-   "level": "second",
-   "axis": "y",
-   "x": 94.0,
-   "y": 33.1,
-   "w": 2.83,
-   "h": 7.0,
-   "cased": false
-  },
-  {
-   "id": "2W-b",
-   "level": "second",
+   "id": "1-mud",
+   "level": "main",
    "axis": "x",
-   "x": 15.5,
-   "y": 24.85,
+   "x": 6.0,
+   "y": 29.5,
    "w": 3.0,
    "h": 7.0,
    "cased": false
   },
   {
-   "id": "2E-b",
-   "level": "second",
+   "id": "1-pwd",
+   "level": "main",
    "axis": "x",
-   "x": 96.5,
-   "y": 24.85,
+   "x": 15.25,
+   "y": 29.5,
+   "w": 2.67,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "1-lau",
+   "level": "main",
+   "axis": "y",
+   "x": 12.25,
+   "y": 42.0,
+   "w": 2.83,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "1-sto",
+   "level": "main",
+   "axis": "x",
+   "x": 21.25,
+   "y": 29.5,
+   "w": 2.67,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "1-cel",
+   "level": "main",
+   "axis": "x",
+   "x": 30.0,
+   "y": 29.5,
    "w": 3.0,
    "h": 7.0,
    "cased": false
   },
   {
-   "id": "2W-c",
-   "level": "second",
-   "axis": "y",
-   "x": 8.25,
-   "y": 33.1,
-   "w": 2.67,
-   "h": 7.0,
-   "cased": false
-  },
-  {
-   "id": "2E-c",
-   "level": "second",
-   "axis": "y",
-   "x": 103.75,
-   "y": 33.1,
-   "w": 2.67,
-   "h": 7.0,
-   "cased": false
-  },
-  {
-   "id": "2W-d",
-   "level": "second",
-   "axis": "y",
-   "x": 13.0,
-   "y": 27.7,
-   "w": 2.67,
-   "h": 7.0,
-   "cased": false
-  },
-  {
-   "id": "2E-d",
-   "level": "second",
-   "axis": "y",
-   "x": 99.0,
-   "y": 27.7,
-   "w": 2.67,
-   "h": 7.0,
-   "cased": false
-  },
-  {
-   "id": "2W-e",
-   "level": "second",
-   "axis": "x",
-   "x": 33.3,
-   "y": 24.85,
-   "w": 2.83,
-   "h": 7.0,
-   "cased": false
-  },
-  {
-   "id": "2E-e",
-   "level": "second",
-   "axis": "x",
-   "x": 78.7,
-   "y": 24.85,
-   "w": 2.83,
-   "h": 7.0,
-   "cased": false
-  },
-  {
-   "id": "2W-f",
-   "level": "second",
-   "axis": "y",
-   "x": 31.05,
-   "y": 27.7,
-   "w": 2.67,
-   "h": 7.0,
-   "cased": false
-  },
-  {
-   "id": "2E-f",
-   "level": "second",
-   "axis": "y",
-   "x": 80.95,
-   "y": 27.7,
-   "w": 2.67,
-   "h": 7.0,
-   "cased": false
-  },
-  {
-   "id": "2W-g",
-   "level": "second",
-   "axis": "x",
-   "x": 21.0,
-   "y": 24.85,
-   "w": 2.67,
-   "h": 7.0,
-   "cased": false
-  },
-  {
-   "id": "2E-g",
-   "level": "second",
-   "axis": "x",
-   "x": 91.0,
-   "y": 24.85,
-   "w": 2.67,
-   "h": 7.0,
-   "cased": false
-  },
-  {
-   "id": "1W-a",
-   "level": "main",
-   "axis": "x",
-   "x": 19.7,
-   "y": 24.85,
-   "w": 2.67,
-   "h": 7.0,
-   "cased": false
-  },
-  {
-   "id": "1W-b",
-   "level": "main",
-   "axis": "x",
-   "x": 16.2,
-   "y": 24.85,
-   "w": 2.67,
-   "h": 7.0,
-   "cased": false
-  },
-  {
-   "id": "1W-c",
-   "level": "main",
-   "axis": "y",
-   "x": 9.0,
-   "y": 33.1,
-   "w": 2.83,
-   "h": 7.0,
-   "cased": false
-  },
-  {
-   "id": "1W-d",
-   "level": "main",
-   "axis": "x",
-   "x": 11.6,
-   "y": 30.65,
-   "w": 2.67,
-   "h": 7.0,
-   "cased": false
-  },
-  {
-   "id": "1W-e",
-   "level": "main",
-   "axis": "x",
-   "x": 24.2,
-   "y": 30.65,
-   "w": 2.67,
-   "h": 7.0,
-   "cased": false
-  },
-  {
-   "id": "1W-f",
-   "level": "main",
-   "axis": "x",
-   "x": 31.4,
-   "y": 30.65,
-   "w": 2.83,
-   "h": 7.0,
-   "cased": false
-  },
-  {
-   "id": "1E-a",
+   "id": "1-pan",
    "level": "main",
    "axis": "x",
    "x": 105.0,
@@ -1833,22 +2118,82 @@
    "cased": false
   },
   {
-   "id": "0W-a",
-   "level": "basement",
-   "axis": "x",
-   "x": 33.0,
-   "y": 24.85,
+   "id": "3-bath",
+   "level": "attic",
+   "axis": "y",
+   "x": 18.45,
+   "y": 7.5,
+   "w": 2.67,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "3-gym",
+   "level": "attic",
+   "axis": "y",
+   "x": 18.45,
+   "y": 30.0,
+   "w": 3.0,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "3-sto",
+   "level": "attic",
+   "axis": "y",
+   "x": 27.25,
+   "y": 30.0,
    "w": 2.83,
    "h": 7.0,
    "cased": false
   },
   {
-   "id": "0H-a",
+   "id": "3-off",
+   "level": "attic",
+   "axis": "y",
+   "x": 93.75,
+   "y": 25.0,
+   "w": 3.0,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "0-th",
+   "level": "basement",
+   "axis": "x",
+   "x": 33.0,
+   "y": 25.0,
+   "w": 2.83,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "0-unf",
    "level": "basement",
    "axis": "y",
    "x": 56.0,
-   "y": 33.0,
+   "y": 47.0,
    "w": 3.0,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "0-av",
+   "level": "basement",
+   "axis": "y",
+   "x": 20.75,
+   "y": 30.0,
+   "w": 2.83,
+   "h": 7.0,
+   "cased": false
+  },
+  {
+   "id": "0-th2",
+   "level": "basement",
+   "axis": "x",
+   "x": 10.0,
+   "y": 25.0,
+   "w": 2.83,
    "h": 7.0,
    "cased": false
   }
@@ -2075,34 +2420,23 @@
    "mat": "fabric"
   },
   {
-   "name": "pantry shelving S",
-   "level": "main",
-   "x0": 107.5,
-   "y0": 25.5,
-   "x1": 111.3,
-   "y1": 26.9,
-   "z0": 0,
-   "z1": 8,
-   "mat": "cabinet"
-  },
-  {
-   "name": "pantry shelving E",
-   "level": "main",
-   "x0": 109.89999999999999,
-   "y0": 26.9,
-   "x1": 111.3,
-   "y1": 35.3,
-   "z0": 0,
-   "z1": 8,
-   "mat": "cabinet"
-  },
-  {
    "name": "pantry shelving W",
    "level": "main",
    "x0": 103,
    "y0": 28.9,
    "x1": 104.2,
-   "y1": 35.3,
+   "y1": 48.5,
+   "z0": 0,
+   "z1": 8,
+   "mat": "cabinet"
+  },
+  {
+   "name": "pantry shelving N",
+   "level": "main",
+   "x0": 104.2,
+   "y0": 47.8,
+   "x1": 107.3,
+   "y1": 49.3,
    "z0": 0,
    "z1": 8,
    "mat": "cabinet"
@@ -2218,6 +2552,28 @@
    "mat": "fabric"
   },
   {
+   "name": "family sofa",
+   "level": "main",
+   "x0": 81,
+   "y0": 44,
+   "x1": 91,
+   "y1": 47,
+   "z0": 0,
+   "z1": 1.4,
+   "mat": "fabric"
+  },
+  {
+   "name": "family rug",
+   "level": "main",
+   "x0": 80,
+   "y0": 36,
+   "x1": 98,
+   "y1": 47.5,
+   "z0": 0,
+   "z1": 0.05,
+   "mat": "rug"
+  },
+  {
    "name": "rug",
    "level": "main",
    "x0": 49,
@@ -2273,210 +2629,276 @@
    "mat": "counter"
   },
   {
-   "name": "bed WA",
+   "name": "bed W1",
    "level": "second",
-   "x0": 0.9,
-   "y0": 9.5,
-   "x1": 7.9,
-   "y1": 16.0,
-   "z0": 14,
+   "x0": 5.75,
+   "y0": 17.6,
+   "x1": 12.25,
+   "y1": 24.6,
+   "z0": 14.0,
    "z1": 16.0,
    "mat": "linen"
   },
   {
-   "name": "bed WB",
-   "level": "second",
-   "x0": 28.1,
-   "y0": 9.5,
-   "x1": 35.1,
-   "y1": 16.0,
-   "z0": 14,
-   "z1": 16.0,
-   "mat": "linen"
-  },
-  {
-   "name": "rug W",
+   "name": "rug W1",
    "level": "second",
    "x0": 3,
-   "y0": 7.5,
-   "x1": 13,
-   "y1": 18,
-   "z0": 14,
+   "y0": 12,
+   "x1": 15,
+   "y1": 22.5,
+   "z0": 14.0,
    "z1": 14.05,
    "mat": "rug"
   },
   {
-   "name": "tub A W",
+   "name": "tub W1",
    "level": "second",
-   "x0": 0.8,
-   "y0": 25.2,
-   "x1": 3.3,
-   "y1": 30.5,
-   "z0": 14,
+   "x0": 28.5,
+   "y0": 1.2,
+   "x1": 34.0,
+   "y1": 4.0,
+   "z0": 14.0,
    "z1": 15.8,
    "mat": "fixture"
   },
   {
-   "name": "vanity A W",
+   "name": "shower W1",
    "level": "second",
-   "x0": 3.9,
-   "y0": 25.2,
-   "x1": 7.9,
-   "y1": 27.0,
-   "z0": 14,
-   "z1": 16.8,
-   "mat": "fixture"
-  },
-  {
-   "name": "wc A W",
-   "level": "second",
-   "x0": 0.7,
-   "y0": 31.85,
-   "x1": 3.1,
-   "y1": 33.15,
-   "z0": 14,
-   "z1": 15.4,
-   "mat": "fixture"
-  },
-  {
-   "name": "shower B W",
-   "level": "second",
-   "x0": 22.7,
-   "y0": 25.1,
-   "x1": 26.1,
-   "y1": 27.85,
-   "z0": 14,
+   "x0": 18.8,
+   "y0": 0.8,
+   "x1": 23.5,
+   "y1": 5.3,
+   "z0": 14.0,
    "z1": 14.4,
    "mat": "fixture"
   },
   {
-   "name": "vanity B W",
+   "name": "vanity W1",
    "level": "second",
-   "x0": 18.3,
-   "y0": 28.6,
-   "x1": 21.6,
-   "y1": 30.4,
-   "z0": 14,
+   "x0": 19.0,
+   "y0": 12.3,
+   "x1": 25.2,
+   "y1": 14.25,
+   "z0": 14.0,
    "z1": 16.8,
    "mat": "fixture"
   },
   {
-   "name": "wc B W",
+   "name": "wc W1",
    "level": "second",
-   "x0": 23.7,
-   "y0": 28.45,
-   "x1": 26.1,
-   "y1": 29.75,
-   "z0": 14,
+   "x0": 32.85,
+   "y0": 5.85,
+   "x1": 35.25,
+   "y1": 7.15,
+   "z0": 14.0,
    "z1": 15.4,
    "mat": "fixture"
   },
   {
-   "name": "bed EA",
+   "name": "bed W2",
    "level": "second",
-   "x0": 104.1,
-   "y0": 9.5,
-   "x1": 111.1,
-   "y1": 16.0,
-   "z0": 14,
+   "x0": 5.75,
+   "y0": 25.4,
+   "x1": 12.25,
+   "y1": 32.4,
+   "z0": 14.0,
    "z1": 16.0,
    "mat": "linen"
   },
   {
-   "name": "bed EB",
+   "name": "rug W2",
    "level": "second",
-   "x0": 76.9,
-   "y0": 9.5,
-   "x1": 83.9,
-   "y1": 16.0,
-   "z0": 14,
+   "x0": 3,
+   "y0": 27.5,
+   "x1": 15,
+   "y1": 38.0,
+   "z0": 14.0,
+   "z1": 14.05,
+   "mat": "rug"
+  },
+  {
+   "name": "tub W2",
+   "level": "second",
+   "x0": 28.5,
+   "y0": 46.0,
+   "x1": 34.0,
+   "y1": 48.8,
+   "z0": 14.0,
+   "z1": 15.8,
+   "mat": "fixture"
+  },
+  {
+   "name": "shower W2",
+   "level": "second",
+   "x0": 18.8,
+   "y0": 44.7,
+   "x1": 23.5,
+   "y1": 49.2,
+   "z0": 14.0,
+   "z1": 14.4,
+   "mat": "fixture"
+  },
+  {
+   "name": "vanity W2",
+   "level": "second",
+   "x0": 19.0,
+   "y0": 35.75,
+   "x1": 25.2,
+   "y1": 37.7,
+   "z0": 14.0,
+   "z1": 16.8,
+   "mat": "fixture"
+  },
+  {
+   "name": "wc W2",
+   "level": "second",
+   "x0": 32.85,
+   "y0": 42.85,
+   "x1": 35.25,
+   "y1": 44.15,
+   "z0": 14.0,
+   "z1": 15.4,
+   "mat": "fixture"
+  },
+  {
+   "name": "bed E2",
+   "level": "second",
+   "x0": 99.75,
+   "y0": 25.4,
+   "x1": 106.25,
+   "y1": 32.4,
+   "z0": 14.0,
    "z1": 16.0,
    "mat": "linen"
   },
   {
-   "name": "rug E",
+   "name": "rug E2",
    "level": "second",
-   "x0": 99.0,
-   "y0": 7.5,
+   "x0": 97.0,
+   "y0": 27.5,
    "x1": 109.0,
-   "y1": 18,
-   "z0": 14,
+   "y1": 38.0,
+   "z0": 14.0,
    "z1": 14.05,
    "mat": "rug"
   },
   {
-   "name": "tub A E",
+   "name": "tub E2",
    "level": "second",
-   "x0": 108.7,
-   "y0": 25.2,
-   "x1": 111.2,
-   "y1": 30.5,
-   "z0": 14,
+   "x0": 78.0,
+   "y0": 46.0,
+   "x1": 83.5,
+   "y1": 48.8,
+   "z0": 14.0,
    "z1": 15.8,
    "mat": "fixture"
   },
   {
-   "name": "vanity A E",
+   "name": "shower E2",
    "level": "second",
-   "x0": 104.1,
-   "y0": 25.2,
-   "x1": 108.1,
-   "y1": 27.0,
-   "z0": 14,
-   "z1": 16.8,
-   "mat": "fixture"
-  },
-  {
-   "name": "wc A E",
-   "level": "second",
-   "x0": 108.9,
-   "y0": 31.85,
-   "x1": 111.3,
-   "y1": 33.15,
-   "z0": 14,
-   "z1": 15.4,
-   "mat": "fixture"
-  },
-  {
-   "name": "shower B E",
-   "level": "second",
-   "x0": 85.9,
-   "y0": 25.1,
-   "x1": 89.3,
-   "y1": 27.85,
-   "z0": 14,
+   "x0": 88.5,
+   "y0": 44.7,
+   "x1": 93.2,
+   "y1": 49.2,
+   "z0": 14.0,
    "z1": 14.4,
    "mat": "fixture"
   },
   {
-   "name": "vanity B E",
+   "name": "vanity E2",
    "level": "second",
-   "x0": 90.4,
-   "y0": 28.6,
-   "x1": 93.7,
-   "y1": 30.4,
-   "z0": 14,
+   "x0": 86.8,
+   "y0": 35.75,
+   "x1": 93.0,
+   "y1": 37.7,
+   "z0": 14.0,
    "z1": 16.8,
    "mat": "fixture"
   },
   {
-   "name": "wc B E",
+   "name": "wc E2",
    "level": "second",
-   "x0": 85.9,
-   "y0": 28.45,
-   "x1": 88.3,
-   "y1": 29.75,
-   "z0": 14,
+   "x0": 76.75,
+   "y0": 42.85,
+   "x1": 79.15,
+   "y1": 44.15,
+   "z0": 14.0,
+   "z1": 15.4,
+   "mat": "fixture"
+  },
+  {
+   "name": "bed E1",
+   "level": "second",
+   "x0": 99.75,
+   "y0": 17.6,
+   "x1": 106.25,
+   "y1": 24.6,
+   "z0": 14.0,
+   "z1": 16.0,
+   "mat": "linen"
+  },
+  {
+   "name": "rug E1",
+   "level": "second",
+   "x0": 97.0,
+   "y0": 12,
+   "x1": 109.0,
+   "y1": 22.5,
+   "z0": 14.0,
+   "z1": 14.05,
+   "mat": "rug"
+  },
+  {
+   "name": "tub E1",
+   "level": "second",
+   "x0": 78.0,
+   "y0": 1.2,
+   "x1": 83.5,
+   "y1": 4.0,
+   "z0": 14.0,
+   "z1": 15.8,
+   "mat": "fixture"
+  },
+  {
+   "name": "shower E1",
+   "level": "second",
+   "x0": 88.5,
+   "y0": 0.8,
+   "x1": 93.2,
+   "y1": 5.3,
+   "z0": 14.0,
+   "z1": 14.4,
+   "mat": "fixture"
+  },
+  {
+   "name": "vanity E1",
+   "level": "second",
+   "x0": 86.8,
+   "y0": 12.3,
+   "x1": 93.0,
+   "y1": 14.25,
+   "z0": 14.0,
+   "z1": 16.8,
+   "mat": "fixture"
+  },
+  {
+   "name": "wc E1",
+   "level": "second",
+   "x0": 76.75,
+   "y0": 5.85,
+   "x1": 79.15,
+   "y1": 7.15,
+   "z0": 14.0,
    "z1": 15.4,
    "mat": "fixture"
   },
   {
    "name": "powder wc",
    "level": "main",
-   "x0": 22.15,
-   "y0": 25.1,
-   "x1": 23.45,
-   "y1": 27.5,
+   "x0": 15.6,
+   "y0": 31.85,
+   "x1": 18.0,
+   "y1": 33.15,
    "z0": 0,
    "z1": 1.4,
    "mat": "fixture"
@@ -2484,10 +2906,10 @@
   {
    "name": "powder vanity",
    "level": "main",
-   "x0": 24.2,
-   "y0": 25.1,
-   "x1": 26.9,
-   "y1": 26.85,
+   "x0": 12.5,
+   "y0": 30.1,
+   "x1": 13.8,
+   "y1": 32.4,
    "z0": 0,
    "z1": 2.8,
    "mat": "fixture"
@@ -2495,10 +2917,10 @@
   {
    "name": "washer dryer",
    "level": "main",
-   "x0": 27.7,
-   "y0": 25.2,
-   "x1": 33.5,
-   "y1": 27.7,
+   "x0": 13.0,
+   "y0": 46.8,
+   "x1": 18.8,
+   "y1": 49.25,
    "z0": 0,
    "z1": 3.2,
    "mat": "steel"
@@ -2520,6 +2942,17 @@
    "x0": 34.1,
    "y0": 2,
    "x1": 35.3,
+   "y1": 9.5,
+   "z0": 0,
+   "z1": 9,
+   "mat": "cabinet"
+  },
+  {
+   "name": "library shelves N",
+   "level": "main",
+   "x0": 34.1,
+   "y0": 14.5,
+   "x1": 35.3,
    "y1": 23,
    "z0": 0,
    "z1": 9,
@@ -2535,6 +2968,94 @@
    "z0": 0,
    "z1": 1.4,
    "mat": "fabric"
+  },
+  {
+   "name": "attic wc",
+   "level": "attic",
+   "x0": 24.6,
+   "y0": 1.0,
+   "x1": 25.9,
+   "y1": 3.4,
+   "z0": 28.0,
+   "z1": 29.4,
+   "mat": "fixture"
+  },
+  {
+   "name": "attic vanity",
+   "level": "attic",
+   "x0": 19.0,
+   "y0": 11.8,
+   "x1": 23.0,
+   "y1": 14.25,
+   "z0": 28.0,
+   "z1": 30.8,
+   "mat": "fixture"
+  },
+  {
+   "name": "attic shower",
+   "level": "attic",
+   "x0": 18.8,
+   "y0": 0.8,
+   "x1": 22.8,
+   "y1": 4.8,
+   "z0": 28.0,
+   "z1": 28.4,
+   "mat": "fixture"
+  },
+  {
+   "name": "pool table",
+   "level": "attic",
+   "x0": 41,
+   "y0": 31,
+   "x1": 49,
+   "y1": 35.5,
+   "z0": 28.0,
+   "z1": 30.6,
+   "mat": "wood"
+  },
+  {
+   "name": "rec sofa",
+   "level": "attic",
+   "x0": 51,
+   "y0": 8,
+   "x1": 61,
+   "y1": 11,
+   "z0": 28.0,
+   "z1": 29.4,
+   "mat": "fabric"
+  },
+  {
+   "name": "rec rug",
+   "level": "attic",
+   "x0": 48,
+   "y0": 5,
+   "x1": 64,
+   "y1": 18,
+   "z0": 28.0,
+   "z1": 28.05,
+   "mat": "rug"
+  },
+  {
+   "name": "office desk",
+   "level": "attic",
+   "x0": 104,
+   "y0": 20,
+   "x1": 110,
+   "y1": 23,
+   "z0": 30.3,
+   "z1": 30.5,
+   "mat": "wood"
+  },
+  {
+   "name": "gym mat",
+   "level": "attic",
+   "x0": 3,
+   "y0": 14,
+   "x1": 15,
+   "y1": 36,
+   "z0": 28.0,
+   "z1": 28.05,
+   "mat": "rug"
   },
   {
    "name": "screen",
@@ -2737,175 +3258,202 @@
   {
    "name": "lobby bar",
    "level": "basement",
-   "x0": 50,
+   "x0": 40,
    "y0": 12,
-   "x1": 52.5,
+   "x1": 42.5,
    "y1": 24,
    "z0": -14.0,
    "z1": -10.5,
    "mat": "cabinet"
+  },
+  {
+   "name": "wine racks W",
+   "level": "basement",
+   "x0": 21.0,
+   "y0": 32.0,
+   "x1": 22.3,
+   "y1": 49.3,
+   "z0": -14.0,
+   "z1": -5.0,
+   "mat": "wine"
+  },
+  {
+   "name": "wine racks N",
+   "level": "basement",
+   "x0": 22.3,
+   "y0": 48.0,
+   "x1": 35.3,
+   "y1": 49.3,
+   "z0": -14.0,
+   "z1": -5.0,
+   "mat": "wine"
+  },
+  {
+   "name": "wine racks E",
+   "level": "basement",
+   "x0": 34.0,
+   "y0": 34.0,
+   "x1": 35.3,
+   "y1": 48.0,
+   "z0": -14.0,
+   "z1": -5.0,
+   "mat": "wine"
+  },
+  {
+   "name": "tasting table",
+   "level": "basement",
+   "x0": 23.5,
+   "y0": 27.5,
+   "x1": 29.0,
+   "y1": 30.5,
+   "z0": -14.0,
+   "z1": -10.5,
+   "mat": "counter"
   }
  ],
- "stair": {
-  "n": 24,
-  "rise": 0.5833333333333334,
-  "run": 0.9166666666666666,
-  "x0": 38.7,
-  "x1": 42.7,
-  "y0": 6.0,
-  "y1": 31.00000000000001,
-  "landing": 4.833333333333336,
-  "steps": [
-   [
-    6.0,
-    6.916666666666667,
-    0.5833333333333334
+ "stairs": [
+  {
+   "name": "Curved stair west",
+   "kind": "curved",
+   "c": [
+    57.5,
+    29.5
    ],
-   [
-    6.916666666666667,
-    7.833333333333334,
-    1.1666666666666667
+   "r0": 14.0,
+   "r1": 18.5,
+   "a0": 110.94221983407189,
+   "a1": 180.0,
+   "turn": "ccw",
+   "z0": 0.0,
+   "z1": 14.0,
+   "n": 22,
+   "rise": 0.6363636363636364,
+   "run": 0.86,
+   "levels": [
+    "main",
+    "second"
    ],
-   [
-    7.833333333333334,
-    8.75,
-    1.75
+   "guard": 3.0
+  },
+  {
+   "name": "Curved stair east",
+   "kind": "curved",
+   "c": [
+    54.5,
+    29.5
    ],
-   [
-    8.75,
-    9.666666666666666,
-    2.3333333333333335
+   "r0": 14.0,
+   "r1": 18.5,
+   "a0": 0.0,
+   "a1": 69.05778016592811,
+   "turn": "cw",
+   "z0": 0.0,
+   "z1": 14.0,
+   "n": 22,
+   "rise": 0.6363636363636364,
+   "run": 0.86,
+   "levels": [
+    "main",
+    "second"
    ],
-   [
-    9.666666666666666,
-    10.583333333333332,
-    2.916666666666667
+   "guard": 3.0
+  },
+  {
+   "name": "Attic stair",
+   "kind": "straight",
+   "rect": [
+    54.25,
+    28.0,
+    57.75,
+    46.06
    ],
-   [
-    10.583333333333332,
-    11.499999999999998,
-    3.5
+   "z0": 14.0,
+   "z1": 28.0,
+   "n": 22,
+   "rise": 0.6363636363636364,
+   "run": 0.86,
+   "down": "-y",
+   "levels": [
+    "second",
+    "attic"
    ],
-   [
-    11.499999999999998,
-    12.416666666666664,
-    4.083333333333334
+   "guard": 3.0,
+   "floating": true
+  },
+  {
+   "name": "Cellar stair",
+   "kind": "spiral",
+   "c": [
+    29.5,
+    40.5
    ],
-   [
-    12.416666666666664,
-    13.33333333333333,
-    4.666666666666667
+   "r": 4.25,
+   "post": 0.3,
+   "z0": -14.0,
+   "z1": 0.0,
+   "n": 21,
+   "rise": 0.6666666666666666,
+   "per_turn": 12,
+   "levels": [
+    "basement",
+    "main"
    ],
-   [
-    13.33333333333333,
-    14.249999999999996,
-    5.25
+   "guard": 3.0
+  },
+  {
+   "name": "Service stair",
+   "kind": "straight",
+   "rect": [
+    107.8,
+    28.5,
+    111.3,
+    46.56
    ],
-   [
-    14.249999999999996,
-    15.166666666666663,
-    5.833333333333334
+   "z0": -14.0,
+   "z1": 0.0,
+   "n": 22,
+   "rise": 0.6363636363636364,
+   "run": 0.86,
+   "down": "+y",
+   "levels": [
+    "basement",
+    "main"
    ],
-   [
-    15.166666666666663,
-    16.08333333333333,
-    6.416666666666667
-   ],
-   [
-    16.08333333333333,
-    20.916666666666664,
-    7.0
-   ],
-   [
-    20.916666666666664,
-    21.833333333333332,
-    7.583333333333334
-   ],
-   [
-    21.833333333333332,
-    22.75,
-    8.166666666666668
-   ],
-   [
-    22.75,
-    23.666666666666668,
-    8.75
-   ],
-   [
-    23.666666666666668,
-    24.583333333333336,
-    9.333333333333334
-   ],
-   [
-    24.583333333333336,
-    25.500000000000004,
-    9.916666666666668
-   ],
-   [
-    25.500000000000004,
-    26.41666666666667,
-    10.5
-   ],
-   [
-    26.41666666666667,
-    27.33333333333334,
-    11.083333333333334
-   ],
-   [
-    27.33333333333334,
-    28.250000000000007,
-    11.666666666666668
-   ],
-   [
-    28.250000000000007,
-    29.166666666666675,
-    12.25
-   ],
-   [
-    29.166666666666675,
-    30.083333333333343,
-    12.833333333333334
-   ],
-   [
-    30.083333333333343,
-    31.00000000000001,
-    13.416666666666668
-   ]
-  ],
-  "guard": 3.5
- },
+   "guard": 3.0
+  }
+ ],
  "walls": [
   [
    "S",
    "sandstone",
-   -2.5,
-   -2.5,
-   114.5,
+   -2.0,
+   -2.0,
+   114.0,
    0
   ],
   [
    "N",
    "sandstone",
-   -2.5,
-   36.0,
-   114.5,
-   38.5
+   -2.0,
+   50.0,
+   114.0,
+   52.0
   ],
   [
    "W",
    "sandstone",
-   -2.5,
+   -2.0,
    0,
    0,
-   36.0
+   50.0
   ],
   [
    "E",
    "sandstone",
    112.0,
    0,
-   114.5,
-   36.0
+   114.0,
+   50.0
   ],
   [
    "CW",
@@ -2913,7 +3461,7 @@
    36.0,
    0,
    38.0,
-   36.0
+   50.0
   ],
   [
    "CE",
@@ -2921,260 +3469,260 @@
    74.0,
    0,
    76.0,
-   36.0
+   50.0
   ],
   [
    "Sg",
    "granite",
-   -3.5,
-   -3.5,
-   115.5,
-   -2.5
+   -3.0,
+   -3.0,
+   115.0,
+   -2.0
   ],
   [
    "Ng",
    "granite",
-   -3.5,
-   38.5,
-   115.5,
-   39.5
+   -3.0,
+   52.0,
+   115.0,
+   53.0
   ],
   [
    "Wg",
    "granite",
-   -3.5,
-   -2.5,
-   -2.5,
-   38.5
+   -3.0,
+   -2.0,
+   -2.0,
+   52.0
   ],
   [
    "Eg",
    "granite",
-   114.5,
-   -2.5,
-   115.5,
-   38.5
+   114.0,
+   -2.0,
+   115.0,
+   52.0
   ]
  ],
  "piers": [
   [
    0,
    "S",
-   -3.5,
+   -3.0,
    1.5,
-   -3.5,
-   -10.5
+   -3.0,
+   -10.0
   ],
   [
    9,
    "S",
    7.5,
    10.5,
-   -3.5,
-   -10.5
+   -3.0,
+   -10.0
   ],
   [
    18,
    "S",
    16.5,
    19.5,
-   -3.5,
-   -10.5
+   -3.0,
+   -10.0
   ],
   [
    27,
    "S",
    25.5,
    28.5,
-   -3.5,
-   -10.5
+   -3.0,
+   -10.0
   ],
   [
    37,
    "S",
-   34.5,
-   39.5,
-   -3.5,
-   -17.5
+   34.75,
+   39.25,
+   -3.0,
+   -17.0
   ],
   [
    50,
    "S",
    48.5,
    51.5,
-   -3.5,
-   -17.5
+   -3.0,
+   -17.0
   ],
   [
    62,
    "S",
    60.5,
    63.5,
-   -3.5,
-   -17.5
+   -3.0,
+   -17.0
   ],
   [
    75,
    "S",
-   72.5,
-   77.5,
-   -3.5,
-   -17.5
+   72.75,
+   77.25,
+   -3.0,
+   -17.0
   ],
   [
    85,
    "S",
    83.5,
    86.5,
-   -3.5,
-   -10.5
+   -3.0,
+   -10.0
   ],
   [
    94,
    "S",
    92.5,
    95.5,
-   -3.5,
-   -10.5
+   -3.0,
+   -10.0
   ],
   [
    103,
    "S",
    101.5,
    104.5,
-   -3.5,
-   -10.5
+   -3.0,
+   -10.0
   ],
   [
    112,
    "S",
    110.5,
-   115.5,
-   -3.5,
-   -10.5
+   115.0,
+   -3.0,
+   -10.0
   ],
   [
    0,
    "N",
-   -3.5,
+   -3.0,
    1.5,
-   39.5,
-   46.5
+   53.0,
+   60.0
   ],
   [
    9,
    "N",
    7.5,
    10.5,
-   39.5,
-   46.5
+   53.0,
+   60.0
   ],
   [
    18,
    "N",
    16.5,
    19.5,
-   39.5,
-   46.5
+   53.0,
+   60.0
   ],
   [
    27,
    "N",
    25.5,
    28.5,
-   39.5,
-   46.5
+   53.0,
+   60.0
   ],
   [
    37,
    "N",
-   34.5,
-   39.5,
-   39.5,
-   46.5
+   34.75,
+   39.25,
+   53.0,
+   60.0
   ],
   [
    50,
    "N",
    48.5,
    51.5,
-   39.5,
-   46.5
+   53.0,
+   60.0
   ],
   [
    62,
    "N",
    60.5,
    63.5,
-   39.5,
-   46.5
+   53.0,
+   60.0
   ],
   [
    75,
    "N",
-   72.5,
-   77.5,
-   39.5,
-   46.5
+   72.75,
+   77.25,
+   53.0,
+   60.0
   ],
   [
    85,
    "N",
    83.5,
    86.5,
-   39.5,
-   46.5
+   53.0,
+   60.0
   ],
   [
    94,
    "N",
    92.5,
    95.5,
-   39.5,
-   46.5
+   53.0,
+   60.0
   ],
   [
    103,
    "N",
    101.5,
    104.5,
-   39.5,
-   46.5
+   53.0,
+   60.0
   ],
   [
    112,
    "N",
    110.5,
-   115.5,
-   39.5,
-   46.5
+   115.0,
+   53.0,
+   60.0
   ]
  ],
  "roof_zones": [
   [
-   -5.5,
-   34.5,
+   -5.0,
+   34.75,
    -12.5,
-   48.5
+   62.5
   ],
   [
-   34.5,
-   77.5,
-   -19.5,
-   48.5
+   34.75,
+   77.25,
+   -19.0,
+   62.5
   ],
   [
-   77.5,
-   117.5,
+   77.25,
+   117.0,
    -12.5,
-   48.5
+   62.5
   ]
  ],
  "glass": {
   "x0": 39.5,
   "x1": 72.5,
-  "z0": 0.5,
-  "z1": 22.5,
+  "z0": 0.0,
+  "z1": 22.75,
   "y": -0.22
  },
  "frames": [
@@ -3195,252 +3743,252 @@
   38.0,
   74.0
  ],
- "ridge": 61.22980519056191,
- "roof_dz": 4.278240523866134,
+ "ridge": 68.8922852319618,
+ "roof_dz": 4.225624082166605,
  "rib": [
   [
    0.0,
-   27.0,
+   20.0,
    35.5
   ],
   [
-   0.75,
-   29.330041894842086,
-   36.39381519444566
+   1.0416666666666667,
+   22.87974934859559,
+   36.71527754790813
   ],
   [
-   1.5,
-   31.241076625243323,
-   37.287630388891316
+   2.0833333333333335,
+   25.61724586985461,
+   37.93055509581627
   ],
   [
-   2.25,
-   32.879510189943815,
-   38.18144558333697
+   3.125,
+   28.214008409514793,
+   39.1458326437244
   ],
   [
-   3.0,
-   34.32229279106721,
-   39.07526077778263
+   4.166666666666667,
+   30.67152897609522,
+   40.361110191632534
   ],
   [
-   3.75,
-   35.61581105186934,
-   39.96907597222829
+   5.208333333333333,
+   32.991273400120825,
+   41.576387739540664
   ],
   [
-   4.5,
-   36.790587094028915,
-   40.86289116667395
+   6.25,
+   35.174681972672154,
+   42.791665287448794
   ],
   [
-   5.25,
-   37.86797242626456,
-   41.756706361119605
+   7.291666666666667,
+   37.223170064047586,
+   44.00694283535693
   ],
   [
-   6.0,
-   38.86359651869411,
-   42.65052155556526
+   8.333333333333334,
+   39.138128723289576,
+   45.22222038326506
   ],
   [
-   6.75,
-   39.78930805132992,
-   43.54433675001091
+   9.375,
+   40.92092525929364,
+   46.4374979311732
   ],
   [
-   7.5,
-   40.65434349037838,
-   44.43815194445658
+   10.416666666666666,
+   42.57290380418685,
+   47.65277547908133
   ],
   [
-   8.25,
-   41.46606861566222,
-   45.33196713890223
+   11.458333333333334,
+   44.09538585963267,
+   48.86805302698946
   ],
   [
-   9.0,
-   42.230469538002666,
-   46.225782333347894
+   12.5,
+   45.48967082668964,
+   50.083330574897595
   ],
   [
-   9.75,
-   42.952489477852964,
-   47.119597527793545
+   13.541666666666666,
+   46.75703651982651,
+   51.298608122805724
   ],
   [
-   10.5,
-   43.636266686680926,
-   48.0134127222392
+   14.583333333333334,
+   47.89873966566732,
+   52.51388567071386
   ],
   [
-   11.25,
-   44.28530682158389,
-   48.90722791668486
+   15.625,
+   48.916016387018445,
+   53.72916321862199
   ],
   [
-   12.0,
-   44.90261057932399,
-   49.80104311113052
+   16.666666666666668,
+   49.810082672704254,
+   54.94444076653012
   ],
   [
-   12.75,
-   45.49077001393201,
-   50.694858305576176
-  ],
-  [
-   13.5,
-   46.052042446609505,
-   51.588673500021834
-  ],
-  [
-   14.25,
-   46.58840802800945,
-   52.48248869446749
-  ],
-  [
-   15.0,
-   47.101615166337,
-   53.37630388891315
-  ],
-  [
-   15.75,
-   47.59321680843475,
-   54.27011908335881
-  ],
-  [
-   16.5,
-   48.06459972898203,
-   55.163934277804465
-  ],
-  [
-   17.25,
-   48.51700840737624,
-   56.05774947225012
-  ],
-  [
-   18.0,
-   48.95156466669578,
-   56.95156466669578
+   17.708333333333332,
+   50.58213483371741,
+   56.15971831443825
   ],
   [
    18.75,
-   48.51700840737624,
-   56.05774947225012
+   51.233349946166896,
+   57.37499586234639
   ],
   [
-   19.5,
-   48.06459972898203,
-   55.163934277804465
+   19.791666666666668,
+   51.76488628148885,
+   58.590273410254525
   ],
   [
-   20.25,
-   47.59321680843475,
-   54.27011908335881
+   20.833333333333332,
+   52.177883724364136,
+   59.805550958162655
   ],
   [
-   21.0,
-   47.101615166337,
-   53.37630388891315
+   21.875,
+   52.47346417876986,
+   61.020828506070785
   ],
   [
-   21.75,
-   46.58840802800945,
-   52.48248869446749
+   22.916666666666668,
+   52.652731962573924,
+   62.23610605397892
   ],
   [
-   22.5,
-   46.052042446609505,
-   51.588673500021834
+   23.958333333333332,
+   52.716774191065035,
+   63.45138360188705
   ],
   [
-   23.25,
-   45.49077001393201,
-   50.694858305576176
+   25.0,
+   52.66666114979519,
+   64.66666114979519
   ],
   [
-   24.0,
-   44.90261057932399,
-   49.80104311113052
+   26.041666666666668,
+   52.716774191065035,
+   63.45138360188705
   ],
   [
-   24.75,
-   44.28530682158389,
-   48.90722791668486
+   27.083333333333332,
+   52.652731962573924,
+   62.23610605397892
   ],
   [
-   25.5,
-   43.636266686680926,
-   48.0134127222392
+   28.125,
+   52.47346417876986,
+   61.020828506070785
   ],
   [
-   26.25,
-   42.952489477852964,
-   47.119597527793545
+   29.166666666666668,
+   52.177883724364136,
+   59.805550958162655
   ],
   [
-   27.0,
-   42.230469538002666,
-   46.225782333347894
+   30.208333333333332,
+   51.76488628148885,
+   58.590273410254525
   ],
   [
-   27.75,
-   41.46606861566222,
-   45.33196713890223
+   31.25,
+   51.233349946166896,
+   57.37499586234639
   ],
   [
-   28.5,
-   40.65434349037838,
-   44.43815194445658
+   32.291666666666664,
+   50.58213483371741,
+   56.15971831443826
   ],
   [
-   29.25,
-   39.78930805132992,
-   43.54433675001091
+   33.333333333333336,
+   49.810082672704254,
+   54.94444076653012
   ],
   [
-   30.0,
-   38.86359651869411,
-   42.65052155556526
+   34.375,
+   48.916016387018445,
+   53.72916321862199
   ],
   [
-   30.75,
-   37.86797242626456,
-   41.756706361119605
+   35.416666666666664,
+   47.89873966566732,
+   52.51388567071386
   ],
   [
-   31.5,
-   36.790587094028915,
-   40.86289116667395
+   36.458333333333336,
+   46.75703651982651,
+   51.298608122805724
   ],
   [
-   32.25,
-   35.61581105186934,
-   39.96907597222829
+   37.5,
+   45.48967082668964,
+   50.083330574897595
   ],
   [
-   33.0,
-   34.32229279106721,
-   39.07526077778263
+   38.541666666666664,
+   44.09538585963267,
+   48.868053026989465
   ],
   [
-   33.75,
-   32.879510189943815,
-   38.18144558333697
+   39.583333333333336,
+   42.57290380418685,
+   47.65277547908133
   ],
   [
-   34.5,
-   31.241076625243323,
-   37.287630388891316
+   40.625,
+   40.92092525929364,
+   46.4374979311732
   ],
   [
-   35.25,
-   29.330041894842086,
-   36.39381519444566
+   41.666666666666664,
+   39.138128723289576,
+   45.22222038326507
   ],
   [
-   36.0,
-   27.0,
+   42.708333333333336,
+   37.223170064047586,
+   44.006942835356924
+  ],
+  [
+   43.75,
+   35.174681972672154,
+   42.791665287448794
+  ],
+  [
+   44.791666666666664,
+   32.991273400120825,
+   41.576387739540664
+  ],
+  [
+   45.833333333333336,
+   30.67152897609522,
+   40.36111019163253
+  ],
+  [
+   46.875,
+   28.214008409514793,
+   39.1458326437244
+  ],
+  [
+   47.916666666666664,
+   25.61724586985461,
+   37.93055509581627
+  ],
+  [
+   48.958333333333336,
+   22.87974934859559,
+   36.71527754790813
+  ],
+  [
+   50.0,
+   20.0,
    35.5
   ]
  ]

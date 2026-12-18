@@ -139,7 +139,7 @@ def run(h=None):
     w = c["q50"] * 2.0
     ero, up = [h.p["weathering"][k] * h.p["weathering"]["years"] / 1000 for k in ("design", "upper")]
     out = []
-    for name, trib, sd, win in (("Wing rib", 9.0, h.p["pier"]["depth"], .35), ("Hall rib", 12.0, h.p["pier"]["hall_depth"], .6)):
+    for name, trib, sd, win in (("Wing rib", h.bay("wing"), h.p["pier"]["depth"], .35), ("Hall rib", h.bay("hall"), h.p["pier"]["hall_depth"], .6)):
         for case, kw in (("Self-weight", {}), ("+ full snow", dict(snow=(S, S))), ("+ snow one side", dict(snow=(S, 0))),
                          ("+ 1/50 wind x1.4", dict(wind=1.4 * w, gamma_d=.9)), ("Seismic 0.15 g", dict(ah=.15)),
                          ("Self-weight, eroded 87 mm", dict(erode_mm=ero)), ("Snow one side, eroded 87 mm", dict(erode_mm=ero, snow=(S, 0))),

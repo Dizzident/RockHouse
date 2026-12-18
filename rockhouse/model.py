@@ -92,6 +92,12 @@ class House:
         yg = self.glass["y"] if zone == 1 else 0
         return min(zt + (ye - yg) / (v / 6.5), zt - n * math.cos(self.pitch) + (ye - yg + n * math.sin(self.pitch)) / (v / 6.5))
 
+    def bay(self, zone):
+        """Largest rib spacing (centre to centre of the south piers) in the wings or the hall, ft."""
+        xs = sorted({(q[2] + q[3]) / 2 for q in self.piers if q[1] == "S"}); a, b = self.hall_x
+        d = [(x1 - x0, (x0 + x1) / 2) for x0, x1 in zip(xs, xs[1:])]
+        return max(w for w, m in d if (a < m < b) == (zone == "hall"))
+
     @property
     def hall_x(self): return (self.p["plan"]["wing"] + self.p["plan"]["cross_wall"],
                               self.L - self.p["plan"]["wing"] - self.p["plan"]["cross_wall"])
@@ -134,9 +140,10 @@ class House:
     def roof_zones(self):
         """(x0, x1, y_south_eave, y_north_eave). One plane per slope; the hall zone slides lower on the south."""
         v, o = self.p["roof"]["verge"], self.p["roof"]["overhang"]
-        s = -self.tw - self.p["pier"]["depth"] - o
+        ow = self.p["roof"].get("wing_overhang", o)          # wing eaves sit a whole number of courses (along the slope) from the hall eave
+        s = -self.tw - self.p["pier"]["depth"] - ow
         sh = -self.tw - self.p["pier"]["hall_depth"] - o
-        n = self.D + self.tw + self.p["pier"]["depth"] + o
+        n = self.D + self.tw + self.p["pier"]["depth"] + ow
         ew = self.p["pier"]["end_width"] / 2
         a, b = self.cross_lines[0] - ew, self.cross_lines[1] + ew
         return [(-self.tw - v, a, s, n), (a, b, sh, n), (b, self.L + self.tw + v, s, n)]
