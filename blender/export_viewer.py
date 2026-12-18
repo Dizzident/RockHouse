@@ -42,6 +42,7 @@ def convert(old):
     if n in ("granite", "granite_roof"): return [material(f"{n}_{k}", f"{n}_{k}", rough=ROUGH[n]) for k in "abcd"], TILE[n], None
     if n in ("granite_smooth", "detail"): return [material(n, "granite_d", rough=.35)], TILE["granite"], None
     if n == "flags_out": return [material(n, "flags", (.62, .62, .62), rough=.6)], TILE["flags"], None
+    if n == "granite_tread": return [material(n, "granite_d", (.6, .6, .62), rough=.62)], TILE["granite"], None          # dark flamed fins: the light granite, tinted
     if n in TILE: return [material(n, n, rough=ROUGH[n])], TILE[n], ax or ("z" if n == "oak_door" else None)
     if n == "glass": return [material(n, None, (.75, .86, .84), .03, 0, .16)], (1, 1), None
     if n == "screen": return [material(n, None, (0, 0, 0), 1, emit=(.5, .6, .7), es=1.0)], None, None

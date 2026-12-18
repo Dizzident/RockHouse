@@ -26,19 +26,19 @@ This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at 
 
 ## The house
 
-15,629 sq ft finished: basement 2,005, main floor 4,944, second floor 3,695, attic 4,985. The basement also has 3,164 sq ft unfinished.
+16,029 sq ft finished: basement 2,415, main floor 4,945, second floor 3,728, attic 4,941. The basement also has 2,716 sq ft unfinished.
 
 - **Roof:** one 49.4 degree gable with a single straight ridge. No valleys, dormers, chimneys or roof penetrations.
-- **Entry:** you come in from the north. Two curved stairs float up either side of the entry to a gallery.
-- **Gallery:** shaped like an H. A gallery runs along each side of the great hall, joined by a bridge across the middle. A floating stair rises from the bridge to the attic.
+- **Entry:** you come in from the north. Two spiral stairs stand free either side of the entry and run the full height, basement to attic: dark flamed-granite fins on a brushed-stainless newel, their tips hung from 13 stainless rods, inside a frameless glass helix. All their metal, and the hardware of every glass guard, is brushed stainless.
+- **Gallery:** shaped like an H. A gallery runs along each side of the great hall, joined by a bridge across the middle. The spiral stairs step off onto the north tips of the H, cut round their wells.
 - **Great hall:** 24 ft ceiling. The two-storey south window sits behind a 14 ft deep stone porch: three panels, 9 ft x 22 ft 9 in, each set between stone piers.
 - **Kitchen:** on the left as you come in, open to the hall. It has an island with a sink, a 5 ft gas range, a large refrigerator, granite sinks cut into the counters, and a pantry with a service stair down to the basement.
 - **Second floor:** a suite in each corner. Each has a 421 sq ft bedroom with a 12 ft ceiling, a 226 sq ft ensuite (three times v1's) and a 99 sq ft walk-in closet.
 - **Attic:** a finished floor with a 1,682 sq ft rec room under the stone ribs, a gym, a bath, a studio, an office and storage.
 - **Basement:**
-  - A spiral stair goes down from the west wing into a 344 sq ft wine cellar with racks on three walls.
-  - The cellar opens to a 15-seat theater.
-  - There is a lobby, a mechanical room and unfinished space.
+  - The spiral stairs come down into the theater lobby (west) and the lower hall (east), which open into each other.
+  - A 344 sq ft wine cellar with racks on three walls opens off the lobby and to a 15-seat theater.
+  - There is a storage room, a mechanical room and unfinished space. The west wing's main floor has a music room where the cellar stair was.
 
 ## How the shell works
 
@@ -73,8 +73,9 @@ This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at 
 10. The basement drains by gravity, so the lot needs a point lower than about 16.5 ft below the main floor.
 11. **The ridge is about 71 ft above grade.** A zoning variance is likely.
 12. **Hall roof planks are 13 ft long,** more than a usual quarry block. They and the planks over 12 ft come from large prime blocks.
-13. **Stair values to confirm** against the current Ontario Building Code text: the curved and spiral stair limits.
-    The spiral stair is not the only way out of the basement; the service stair is the second.
+13. **Stair values to confirm** against the current Ontario Building Code text: the spiral stair limits (ASSUMED: rise <= 240 mm,
+    run >= 190 mm at 300 mm from the narrow edge, width >= 860 mm, headroom >= 1980 mm). The spirals are not the only way out of the
+    basement; the service stair is the second. The fins hang from steel (rods to a crown ring on the newel): an engineer must check it.
 14. The attic has windows only in the gables. Fire exit from the attic needs the designer's review.
 
 ## Rebuild

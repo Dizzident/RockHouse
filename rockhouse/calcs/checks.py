@@ -166,9 +166,10 @@ def run(h=None):
     beam("Attic floor beam", "T1", hb * FT, d["floor"] + d["partitions"], l["floor"])
     beam("Attic floor beam, wings", "B1", wb * FT, d["floor"] + d["partitions"], l["floor"], sp=half)
     beam("Main floor beam (hall)", "B2", hb * FT, d["main_floor"], l["floor"], sp=half)
-    # H gallery: edge girders run from the south wall to the bridge and cantilever to the north tips; the two bridge girders
-    # span wall to wall across the hall and pick the gallery girders up 6.7 ft in from each cross wall.
-    by = h.D / 2 - 2.75; tip = h.D / 2 + h.GALLERY_TIP; gl = by + .9; ov = tip - by
+    # H gallery: edge girders run from the south wall to the bridge and cantilever past it to the spiral wells; a trimmer from the cross wall to each
+    # girder end carries the deck tip cut round the well (taken here as a point load of half the tip at the girder end, as extra cantilever length).
+    # The two bridge girders span wall to wall across the hall and pick the gallery girders up 6.7 ft in from each cross wall.
+    by = h.D / 2 - 2.75; tip = h.D / 2 + h.GALLERY_TIP; gl = by + .9; ov = h.gallery_girder_end - by + (tip - h.gallery_girder_end) * 6 / 2 / 3.5 / 2
     beam("Gallery girder", "G1", 3.5 * FT, d["floor"], l["floor"], sp=gl * FT)
     R = 3.5 * (gl / 2 + ov + ov ** 2 / (2 * gl)); sp = h.hall_x[1] - h.hall_x[0] + 1; a = 6.7 + .5
     eq = 3.0 + 8 * R * a / sp ** 2                                       # two symmetric point loads as the UDL with the same mid-span moment
@@ -209,7 +210,7 @@ def run(h=None):
     add("Stone", f"Wall skin: bearing on the land under {nb} courses", nb * Ab * IN ** 2 * gr["gamma"] / (strip_w * IN) / 1000, 0.1 * gr["fc"], "MPa", f"Bars stacked from the plinth to the eave on a level strip {strip_w:g} in wide; limit 10% of f'c")
     add("Stone", "Wall skin: weight of a bar from the middle of the land", abs(yb - (Wj.land + Wj.lip) / 2), strip_w / 2, "in", "Centre of the bar section over the bearing strip: the stack stands without pulling on the tails")
     # cross-wall lintel under a bridge-girder pocket: the girder bears on the course over the door head
-    by_ = h.D / 2 - 2.75; tip_ = h.D / 2 + h.GALLERY_TIP; gl_ = by_ + .9; ov_ = tip_ - by_; Rg = 3.5 * (gl_ / 2 + ov_ + ov_ ** 2 / (2 * gl_)); spb = h.hall_x[1] - h.hall_x[0] + 1
+    by_ = h.D / 2 - 2.75; tip_ = h.D / 2 + h.GALLERY_TIP; gl_ = by_ + .9; ov_ = h.gallery_girder_end - by_ + (tip_ - h.gallery_girder_end) * 6 / 2 / 3.5 / 2; Rg = 3.5 * (gl_ / 2 + ov_ + ov_ ** 2 / (2 * gl_)); spb = h.hall_x[1] - h.hall_x[0] + 1
     Pg = (p["dead"]["floor"] + p["live"]["floor"]) * ((3.0 * spb / 2 + Rg) * FT ** 2); cw_ = p["plan"]["cross_wall"]; worst = None
     for o in h.openings:
         if o.kind != "xdoor": continue
@@ -296,10 +297,24 @@ def run(h=None):
     add("Durability", "Wall lip at upper rate, reduced by sheltering", 0.5 * 250, (u["side_lip"] - u["rib"] - u["gap"]) * 25.4, "mm", "ASSUMES vertical sheltered faces lose half the horizontal rate")
     dT = p["climate"]["t_max"] + 30 - p["climate"]["t_min"]
     add("Durability", "Granite block thermal movement vs joint gap", gr["alpha"] * u["width"] * 25.4 * dT, u["gap"] * 25.4, "mm", f"{u['width']:g} in block, {dT} C range including sun heating")
+    # ---- bare sandstone (owner, 2026-12-18): the hall's outer walls lose their lining; the face must stay above the dew point at the design low
+    t = exposed_stone(h)
+    add("Thermal", f"Bare sandstone wall face at {t['t_out']} C (U {t['U']:.2f} W/m2K): winter indoor RH vs condensation limit", 100 * t["rh_in"], 100 * t["rh_max"], "%", f"Steady state, Rsi {t['Rsi']}, granite left out (drained joint); face {t['t_si']:.1f} C")
+    add("Thermal", f"Bare sandstone where air is still (corners, behind art) at {t['t_out']} C: cold-snap indoor RH vs condensation limit", 100 * t["rh_snap"], 100 * t["rh_max_still"], "%", f"Rsi {t['Rsi_still']}; face {t['t_si_still']:.1f} C. Humidistat steps RH down in deep cold (CMHC schedule)")
     # ---- rain reach on the big window
     r = p["roof"]; drip_y = h.tw + p["pier"]["hall_depth"] + r["overhang"]; zd = h.z_plank(-drip_y)
     g = h.lv["grade"]; add("Water", "Big window: rain at 45 degrees, highest wet point vs sill (above grade)", h.wet_height(1, 6.5) - g, h.glass["z0"] - g, "ft", "Straight-line rain past the drip edge")
     return C
+
+
+def exposed_stone(h, area_ft2=0.0):
+    """Bare 2 ft sandstone outer wall (granite outside it, ignored: its drained joint is open): U, inner face temperature and the indoor RH that
+    just condenses on it at the design low, plain and where air is still; extra design heat loss (W) over area_ft2 against the insulated lining."""
+    c = h.p["thermal"]; to, ti = h.p["climate"]["t_min"], c["t_in"]; R = h.ts * FT / c["k_sandstone"]
+    es = lambda t: 6.112 * math.exp(17.62 * t / (243.12 + t)); tsi = lambda rsi: ti - (ti - to) * rsi / (rsi + R + c["Rse"])
+    U = 1 / (c["Rsi"] + R + c["Rse"]); Ul = 1 / (c["Rsi"] + c["R_lining"] + R + c["Rse"])
+    return dict(t_out=to, U=U, U_lined=Ul, Rsi=c["Rsi"], Rsi_still=c["Rsi_still"], t_si=tsi(c["Rsi"]), t_si_still=tsi(c["Rsi_still"]), rh_max=es(tsi(c["Rsi"])) / es(ti),
+                rh_max_still=es(tsi(c["Rsi_still"])) / es(ti), rh_in=c["rh_winter"], rh_snap=c["rh_coldsnap"], extra_W=(U - Ul) * area_ft2 * FT * FT * (ti - to))
 
 
 def rain_reach(h):

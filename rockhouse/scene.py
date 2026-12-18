@@ -73,10 +73,11 @@ class Scene:
 
     # ---------------------------------------------------------------- interior
     FLAGS = ("Great hall", "Entry", "Kitchen", "Mudroom", "Pantry", "Laundry", "Powder", "Corridor", "Ensuite", "Attic bath", "Wine cellar",
-             "Service stair", "Cellar stair", "Storage", "Vestibule")
+             "Service stair", "Storage", "Vestibule")
 
     def _grown(self, r, level):
-        """A room rectangle grown to the stone faces it stands within a finish of, and halfway across the partitions it shares."""
+        """A room rectangle grown to the stone faces it stands within a finish of, and halfway across the partitions it shares
+        (an edge grows only where the strip it gains is clear of every other room: interior() floors what is left under partitions)."""
         h = self.h; f = h.fin; W = h.p["plan"]["wing"]; a, b = h.hall_x
         X = [0, W, W + 2, a, b, b + 2, h.L]; Y = [0, h.D]; q = list(r)
         others = [s for R in h.rooms if R.level == level for s in R.rects if list(s) != list(r)]
@@ -85,8 +86,11 @@ class Scene:
             if near: q[i] = near[0]; continue
             ax = i % 2; lo, hi = q[1 - ax], q[3 - ax]
             for s in others:
-                gap = (s[(i + 2) % 4] - v) * -sg
-                if 0 < gap <= .6 and s[1 - ax] < hi - .01 and s[3 - ax] > lo + .01: q[i] = v - sg * gap / 2; break
+                gap = (s[(i + 2) % 4] - v) * sg                                      # the neighbour's facing edge, beyond v
+                if 0 < gap <= .6 and s[1 - ax] < hi - .01 and s[3 - ax] > lo + .01:
+                    u0, u1 = sorted((v, v + sg * gap / 2)); st = [u0, lo, u1, hi] if ax == 0 else [lo, u0, hi, u1]
+                    if not any(t[0] < st[2] - .01 and t[2] > st[0] + .01 and t[1] < st[3] - .01 and t[3] > st[1] + .01 for t in others): q[i] = v + sg * gap / 2
+                    break
         return q
 
     @staticmethod
@@ -131,9 +135,9 @@ class Scene:
         surface at plan length s from P[0] (floor level, or the nosing line on a stair); the guard stands to zf(s) + H. Panels about PANEL ft long with
         GLASS_GAP gaps, trimmed end ft from the ends; curved polylines give curved panels. walk(s), if given, is the walking line the height and handrail
         are measured from when zf is only the mounting line (a stringer top).
-        mount "shoe": panels stand in a low bronze base shoe on the walking surface (floor edges; raked on top of a stair stringer).
-        mount "face": panels hang drop ft below the walking line (not below zmin), held by bronze point fittings at fix [(s, z), ...] into tread ends.
-        cap: slim bronze cap channel on the top edge (floor guards). hand: a 1 1/2 in bronze handrail on stand-off brackets through the glass, its centre
+        mount "shoe": panels stand in a low brushed-stainless base shoe on the walking surface (floor edges; raked on top of a stair stringer).
+        mount "face": panels hang drop ft below the walking line (not below zmin), held by stainless point fittings at fix [(s, z), ...] into tread ends.
+        cap: slim stainless cap channel on the top edge (floor guards). hand: a 1 1/2 in brushed-stainless handrail on stand-off brackets through the glass, its centre
         hand ft left (+) or right (-) of the direction of P (stairs). ext: shoe and cap run on past each end (to close corners).
         Returns (glass, metal, rail): lists of Manifolds for the "glass" material, the shoe/cap/fittings and the handrail."""
         P = np.asarray(P, float)[:, :2]; L_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; Lg = L_[-1]
@@ -168,46 +172,81 @@ class Scene:
         return gl, mt, rl
 
     def stair(self, s):
-        """Treads, structure and glass guards of one stair from model.stairs: (treads, structure, glass, shoe and fittings, handrail)."""
+        """Treads, structure and glass guards of one stair from model.stairs: (treads, structure, glass, shoe and fittings, handrail). Spirals: see fins()."""
         T, ST, GL, MT, RL = [], [], [], [], []; n, rise, z0, z1, H = s["n"], s["rise"], s["z0"], s["z1"], s["guard"]
         left = lambda P, q: math.copysign(1, (P[1][0] - P[0][0]) * (q[1] - P[0][1]) - (P[1][1] - P[0][1]) * (q[0] - P[0][0]))   # +1: q lies left of P's start
         def guard(P, zf, q, **k):                                                    # q: a point on the stair, so the handrail goes on its side of the glass
             g, m, r = self.glass_guard(P, zf, k.pop("H", H), hand=self.RAIL_OFF * left(P, q), **k); GL.extend(g); MT.extend(m); RL.extend(r)
-        def helix(c, ang, r, rm):                                                     # glass just outside the tread ends, on a fitting into every tread
-            u = np.linspace(0, n - 1, 8 * n); P = [(c[0] + r * math.cos(ang(x)), c[1] + r * math.sin(ang(x))) for x in u]; k = abs(ang(1) - ang(0)) * r
-            guard(P, lambda q: z0 + rise + q / k * rise, (c[0] + rm * math.cos(ang(0)), c[1] + rm * math.sin(ang(0))), mount="face", cap=False, zmin=z0 + .02, end=(.03, .25),
-                  fix=[((i + .5) * k, z0 + (i + 1) * rise - .1) for i in range(n - 1)])
-        if s["kind"] == "curved":
-            c, r0, r1 = s["c"], s["r0"], s["r1"]; a0, a1 = math.radians(s["a0"]), math.radians(s["a1"]); da = (a1 - a0) / (n - 1)
-            ang = (lambda i: a0 + i * da) if s["turn"] == "ccw" else (lambda i: a1 - i * da)            # angle at the start of tread i, climbing
-            ov = da * .12
-            for i in range(n - 1):
-                zt = z0 + (i + 1) * rise; ta, tb = sorted((ang(i), ang(i + 1))); ta, tb = (ta - ov, tb) if s["turn"] == "cw" else (ta, tb + ov)
-                T.append(self.sector(c, r0, r1, ta, tb, zt - .2, zt)); ST.append(self.sector(c, (r0 + r1) / 2 - .35, (r0 + r1) / 2 + .35, min(ang(i), ang(i + 1)), max(ang(i), ang(i + 1)) + .002, zt - .85, zt - .2))
-            for r in (r0 - .075, r1 + .075): helix(c, ang, r, (r0 + r1) / 2)
-        elif s["kind"] == "spiral":
-            c, r = s["c"], s["r"]; da = 2 * math.pi / s["per_turn"]
-            ST.append(Manifold.cylinder(z1 - z0 + 3.2, .3, quality=24).translate((c[0], c[1], z0)))
-            for i in range(n - 1):
-                zt = z0 + (i + 1) * rise; T.append(self.sector(c, .25, r, i * da, (i + 1.12) * da, zt - .17, zt))
-            helix(c, lambda x: x * da, r + .075, r * .62)
-        else:
-            x0, y0, x1, y1 = s["rect"]; run = s["run"]; d = s["down"]; ax = 1 if d[1] == "y" else 0; lo, hi = (y0, y1) if ax else (x0, x1)
-            bottom = hi if d[0] == "+" else lo; sg = -1 if d[0] == "+" else 1                                # climbing from the bottom end goes this way
-            a, b = ((x0 + .15, x1 - .15) if ax else (y0 + .15, y1 - .15))                                     # treads stop at the stringers' inner faces
-            for i in range(n - 1):
-                zt = z0 + (i + 1) * rise; u0, u1 = sorted((bottom + sg * i * run, bottom + sg * (i + 1) * run)); u0 -= .1 * (sg < 0); u1 += .1 * (sg > 0)
-                T.append(box(a, u0, zt - .2, b, u1, zt) if ax else box(u0, a, zt - .2, u1, b, zt))
-            far = bottom + sg * (n - 1) * run; Lr = (n - 1) * run
-            for w0 in ((x0, x0 + .15), (x1 - .15, x1)) if ax else ((y0, y0 + .15), (y1 - .15, y1)):            # two plate stringers
-                pts = [(bottom - sg * .3, z0 - .1), (bottom, z0 - .1), (far, z1 - .3), (far, z1 - .05), (far - sg * .4, z1 - .05), (bottom, z0 + .6), (bottom - sg * .3, z0 + .6)]
-                pr = CrossSection([_ccw([(u, z) for u, z in pts])]); m = Manifold.extrude(pr, w0[1] - w0[0])
-                ST.append(_xf(m, np.array([[0, 0, 1, w0[0]], [1, 0, 0, 0], [0, 1, 0, 0]], float)) if ax else _xf(m, np.array([[1, 0, 0, 0], [0, 0, 1, w0[0]], [0, 1, 0, 0]], float)))
-            mid = ((x0 + x1) / 2, (bottom + far) / 2) if ax else ((bottom + far) / 2, (y0 + y1) / 2)
-            for v in ((x0 + .075, x1 - .075) if ax else (y0 + .075, y1 - .075))[:2 if s.get("floating") else 1]:   # glass in a raked shoe on the stringer top
-                P = [(v, u) if ax else (u, v) for u in (bottom, far - sg * .4, far)]                              # the stringer top rakes, then runs level .4 ft
-                guard(P, lambda q: z0 + .6 + min(q / (Lr - .4), 1) * (z1 - .65 - z0), mid, walk=lambda q: z0 + rise + q * rise / run, cap=False, shoe=(.15, .25))
+        x0, y0, x1, y1 = s["rect"]; run = s["run"]; d = s["down"]; ax = 1 if d[1] == "y" else 0; lo, hi = (y0, y1) if ax else (x0, x1)
+        bottom = hi if d[0] == "+" else lo; sg = -1 if d[0] == "+" else 1                                # climbing from the bottom end goes this way
+        a, b = ((x0 + .13, x1 - .13) if ax else (y0 + .13, y1 - .13))                                     # treads run .02 into the stringers (no shared faces)
+        for i in range(n - 1):
+            zt = z0 + (i + 1) * rise; u0, u1 = sorted((bottom + sg * i * run, bottom + sg * (i + 1) * run)); u0 -= .1 * (sg < 0); u1 += .1 * (sg > 0)
+            T.append(box(a, u0, zt - .2, b, u1, zt) if ax else box(u0, a, zt - .2, u1, b, zt))
+        far = bottom + sg * (n - 1) * run; Lr = (n - 1) * run
+        for w0 in ((x0, x0 + .15), (x1 - .15, x1)) if ax else ((y0, y0 + .15), (y1 - .15, y1)):            # two plate stringers
+            pts = [(bottom - sg * .3, z0 - .1), (bottom, z0 - .1), (far, z1 - .3), (far, z1 - .05), (far - sg * .4, z1 - .05), (bottom, z0 + .6), (bottom - sg * .3, z0 + .6)]
+            pr = CrossSection([_ccw([(u, z) for u, z in pts])]); m = Manifold.extrude(pr, w0[1] - w0[0])
+            ST.append(_xf(m, np.array([[0, 0, 1, w0[0]], [1, 0, 0, 0], [0, 1, 0, 0]], float)) if ax else _xf(m, np.array([[1, 0, 0, 0], [0, 0, 1, w0[0]], [0, 1, 0, 0]], float)))
+        mid = ((x0 + x1) / 2, (bottom + far) / 2) if ax else ((bottom + far) / 2, (y0 + y1) / 2)
+        for v in ((x0 + .075, x1 - .075) if ax else (y0 + .075, y1 - .075))[:2 if s.get("floating") else 1]:   # glass in a raked shoe on the stringer top
+            P = [(v, u) if ax else (u, v) for u in (bottom, far - sg * .4, far)]                              # the stringer top rakes, then runs level .4 ft
+            guard(P, lambda q: z0 + .6 + min(q / (Lr - .4), 1) * (z1 - .65 - z0), mid, walk=lambda q: z0 + rise + q * rise / run, cap=False, shoe=(.15, .25))
         return union(T), union(ST), union(GL), union(MT), union(RL)
+
+    def fins(self, s):
+        """"Floating fins" spiral (model.FINS): dark flamed-granite fins clamped on a brushed-stainless newel, their tips hung from 13 rods (one on each
+        fin joint line, through the lapped corners of two fins) to a crown ring on spokes from the newel head; a brushed-stainless anti-slip insert
+        with a carborundum grit line behind every nosing; a frameless glass helix outside the fins on a point fixing into every fin end, with a handrail
+        on pins inside it. The floor and approach fins at each floor run out to the well; the glass, handrail and rods stop there (the step-off).
+        Returns {part suffix: (material, solid)}."""
+        from .model import spiral_fins
+        c, n, rise, z0, z1 = s["c"], s["n"], s["rise"], s["z0"], s["z1"]; t = 1 if s["turn"] == "ccw" else -1; th = 360 / s["per_turn"]; fin, lap = s["fin"], s["lap"]
+        Fs = spiral_fins(s); R = math.radians; r_in = s["post"] + .02; Z = {k: self.h.lv[k] for k in s["levels"]}
+        T, IN, GR, ST, GL, MT, RL = [], [], [], [], [], [], []
+        for f in Fs:
+            ro = s["r"] if f["kind"] == "tread" else s["well"] - .09; a, b = sorted((f["a0"], f["a1"] + t * lap)); z = f["z"]
+            T.append(self.sector(c, r_in, ro, R(a), R(b), z - fin, z, 12))
+            ST.append(Manifold.cylinder(.23, s["post"] + .11, quality=32).translate((c[0], c[1], z - fin - .23)))                   # clamp collar under the fin
+            u = (math.cos(R(f["a0"])), math.sin(R(f["a0"]))); v = (-u[1] * t, u[0] * t)                                          # nosing edge, and into the fin
+            ins = []                                                                                                              # 35 mm insert let into a groove 32 mm behind the nosing, an 8 mm grit line let into it, 1.5 mm proud
+            for wd, dz0, dz1 in ((.115, -.013, 0.0), (.026, -.009, .005)):
+                d = .105 + .0575; p0, p1 = r_in + .25, ro - .4
+                Q = [(c[0] + r * u[0] + (d + e) * v[0], c[1] + r * u[1] + (d + e) * v[1]) for r, e in ((p0, -wd / 2), (p1, -wd / 2), (p1, wd / 2), (p0, wd / 2))]
+                ins.append(Manifold.extrude(CrossSection([_ccw(Q)]), dz1 - dz0).translate((0, 0, z + dz0)))
+            T[-1] -= ins[0]; IN.append(ins[0] - ins[1]); GR.append(ins[1])
+        top = s["ring_z"]; ST.append(Manifold.cylinder(top + .35 - z0, s["post"], quality=32).translate((c[0], c[1], z0)))      # newel, on its own footing
+        ST.append(Manifold.cylinder(.06, s["post"] + .04, quality=32).translate((c[0], c[1], top + .35)))                        # cap
+        ST.append(self.sector(c, s["rod_r"] - .1, s["rod_r"] + .1, 0, 2 * math.pi, top - .25, top, 96))                        # crown ring
+        for j in range(4):                                                                                                    # spokes, newel head to ring
+            a = R(s["a1st"] + 45 + 90 * j); q0, q1 = (c[0] + s["post"] * .5 * math.cos(a), c[1] + s["post"] * .5 * math.sin(a)), (c[0] + (s["rod_r"] - .05) * math.cos(a), c[1] + (s["rod_r"] - .05) * math.sin(a))
+            ST.append(self.sweep([(*q0, top - .125), (*q1, top - .125)], .17, .25))
+        gaps = {k: v for k, v in s["gaps"].items()}
+        def blocked(a, zb, zt):                                                       # a rod segment through a step-off (its gap, 7 ft 3 in over the floor)
+            return any(any(lo - 4 <= a + 360 * m <= hi + 4 for m in range(-8, 9)) and zb < Z[lv] + 7.25 and zt > Z[lv] - .01 for lv, (lo, hi) in gaps.items())
+        for j in range(s["per_turn"]):                                                # 13 rods, one on each joint line
+            a = Fs[0]["a0"] + t * (j * th + lap / 2); P = (c[0] + s["rod_r"] * math.cos(R(a)), c[1] + s["rod_r"] * math.sin(R(a)))
+            hit = sorted(f["z"] for f in Fs if any(min(f["a0"], f["a1"] + t * lap) <= a + 360 * m <= max(f["a0"], f["a1"] + t * lap) for m in range(-8, 9)))
+            sta = [(z - fin, z) for z in hit] + [(top - .25, top - .25)]; cur = sta[0][0]
+            for (b0, b1), (c0, c1) in zip(sta, sta[1:]):
+                if blocked(a, b1, c0):
+                    if b1 - cur > .01: ST.append(Manifold.cylinder(b1 - cur, s["rod"], quality=10).translate((*P, cur)))
+                    cur = c0
+            if top - .25 - cur > .01: ST.append(Manifold.cylinder(top - .25 - cur, s["rod"], quality=10).translate((*P, cur)))
+        # glass helix with its handrail, in spans between the step-offs; a point fixing into every fin end
+        zn = lambda a: z0 + rise * (1 + (a - Fs[0]["a0"]) * t / th)                 # pitch line (through the nosings) at climbing angle a
+        ps = s["per_storey"]; g0 = Fs[0]["a0"] - t * th; spans = []                  # the same gaps as model.stairs "gaps", on the climb
+        for i in range(1, len(s["levels"])): spans.append((g0, Fs[ps * i - 2]["a0"] - t * 2)); g0 = Fs[ps * i - 1]["a1"] + t * (lap + 2)
+        gr = s["glass_r"]
+        for A, B in spans:
+            if abs(B - A) < 5: continue
+            As = np.linspace(A, B, max(2, int(abs(B - A) / 1.5) + 1)); P = [(c[0] + gr * math.cos(R(a)), c[1] + gr * math.sin(R(a))) for a in As]
+            ang = lambda q, A=A: A + t * math.degrees(q / gr)
+            fx = [((f["am"] - A) * t * math.pi / 180 * gr, f["z"] - fin / 2) for f in Fs if f["kind"] == "tread" and 0 < (f["am"] - A) * t < abs(B - A)]
+            g, m, r = self.glass_guard(P, lambda q, ang=ang: zn(ang(q)), s["guard"] + .12, mount="face", drop=1.3, cap=False, hand=t * (gr - s["rail_r"]), fix=fx, zmin=z0 + .02, end=(.03, .03))
+            GL += g; MT += m; RL += r
+        return {"treads": ("granite_tread", union(T)), "antislip": ("brushed_steel", union(IN)), "grit": ("carborundum", union(GR)), "structure": ("brushed_steel", union(ST)),
+                "glass": ("glass", union(GL)), "fixings": ("brushed_steel", union(MT)), "rail": ("brushed_steel", union(RL))}
 
     def rib_casings(self, RB, win, Z):
         """Where a stone rib springs into a finished room below the attic, a hollow drywall casing boxes its haunch in: from just inside
@@ -235,11 +274,12 @@ class Scene:
     def bare_air(self, g=0.0):
         """Room air the sandstone is left bare to, grown g: {room: [solids]}. The great hall and entry (all four walls, floor to the 24 ft ceiling, the
         galleries' back walls and the open frame chases between the twin ribs included), the attic rec room the spiral stairs rise into (all four
-        walls, to the roof) and the theater lobby's cross wall beside the west stair; with every opening through those faces, so its reveals are stone too. Outer basement walls keep their insulated lining."""
+        walls, to the roof), and in the basement the cross walls the two stairs come down beside (the theater lobby's west wall, the lower hall's east wall); with
+        every opening through those faces, so its reveals are stone too. Outer basement walls, below grade, keep their insulated lining."""
         h = self.h; a, b = h.hall_x; D, f, lv = h.D, h.fin, h.lv; B = lv["basement"]
         R = {"Great hall": [box(a - g, -g, lv["main"] - g, b + g, D + g, lv["hall_ceiling"] + g)] + [box(x - .5 - g, y0, lv["main"] - g, x + .5 + g, y1, lv["hall_ceiling"] + g) for x in h.hall_lines
               for y0, y1 in ((-h.ts - .01, 0), (D, D + h.ts + .01))], "Rec room": [box(a - g, -g, lv["attic"] - g, b + g, D + g, lv["attic"] + 40)],
-             "Theater lobby": [box(a - g, f - g, B - g, a + f, D - f + g, B + h.p["levels"]["ceiling"] + g)]}
+             "Theater lobby": [box(a - g, f - g, B - g, a + f, D - f + g, B + h.p["levels"]["ceiling"] + g)], "Lower hall": [box(b - f, 25.25 - g, B - g, b + g, D - f + g, B + h.p["levels"]["ceiling"] + g)]}
         for o, r in [(o, r) for o in h.openings for r, M in R.items() if not (self.cut(o, .05) ^ M[0]).is_empty()]: R[r].append(self.cut(o, g))
         return R
 
@@ -259,7 +299,10 @@ class Scene:
             c = np.array([(b[i] + b[i + 3]) / 2 for i in range(3)]); sz = np.array([b[i + 3] - b[i] for i in range(3)]); k = (sz - self.JOINT) / sz
             m = (p.m.translate(tuple(-c)).scale(tuple(k)).translate(tuple(c)) ^ A1)
             if not m.is_empty() and m.volume() > 1e-5: FC.append(m)
-        SW, RB = (self.parts[n][1] for n in ("sandstone_walls", "sandstone_ribs")); X = A2 - A1
+        SW, RB = (self.parts[n][1] for n in ("sandstone_walls", "sandstone_ribs")); X = A2 - A1; a, b = self.h.hall_x; J = self.JOINT / 2
+        for x0, y0 in [(x0, self.h.D / 2 + s_ * 2.75 - .75) for x0 in (a - 1, b) for s_ in (-1, 1)]:      # bridge girder pockets (pieces.cross_walls): packed with a dressed
+            V = box(x0 + J, y0 + J, 10.5 + J, x0 + 1 - J, y0 + 1.5 - J, 12.08) - SW - RB                         # stone under the girder to the deck soffit (by the arch: the void left)
+            if V.volume() > .01: FC.append(V)
         return union(FC), union([SW ^ X, RB ^ X]), (SW - A2, RB - A2)
 
     def expose(self):
@@ -271,9 +314,9 @@ class Scene:
         """Exposed sandstone face area (sq ft) by room and face, from the face layer: {room: {face: area}}; outer walls are S, N, gables none."""
         h = self.h; a, b = h.hall_x; out = {}; FC = self.parts["sandstone_ashlar"][1] if "sandstone_ashlar" in self.parts else self.bare_faces()[0]; t = self.SKIN - self.JOINT / 2
         for r, M in self.bare_air().items():
-            z0, z1 = M[0].bounding_box()[2], min(M[0].bounding_box()[5], 70)
+            x0, y0, z0, x1, y1, z1 = M[0].bounding_box(); z1 = min(z1, 70); M0 = box(x0 - .3, y0 - .3, z0, x1 + .3, y1 + .3, z1)
             for nm, q in (("N", box(a - 1, h.D - .01, z0, b + 1, h.D + .2, z1)), ("S", box(a - 1, -.2, z0, b + 1, .01, z1)), ("CW", box(a - .2, -.01, z0, a + .01, h.D + .01, z1)), ("CE", box(b - .01, -.01, z0, b + .2, h.D + .01, z1))):
-                v = (FC ^ q).volume() / t
+                v = (FC ^ q ^ M0).volume() / t
                 if v > 1: out.setdefault(r, {})[nm] = round(v)
         return out
 
@@ -287,7 +330,7 @@ class Scene:
         th_y = next(r for r in h.rooms if r.name == "Movie theater").rects[0][3] + .1
         wings = ((0, W), (b + 2, L)); attic = lambda m: m ^ self.under
         Dw = [liner(x0, x1, z, z + 12) for x0, x1 in wings for z in (0, 14)] + [attic(liner(x0, x1, A, A + 9)) for x0, x1 in wings]          # hall, entry and rec room: bare sandstone (bare_air)
-        Dw += [liner(0, W, B, B + 12), liner(a, b, B, B + 12) - box(56.25, -1, B - 1, b + 1, D + 1, 0) - box(a - 1, f, B - 1, a + f, D - f, B + 13)]
+        Dw += [liner(0, W, B, B + 12), liner(a, b, B, B + 12) - box(56.25, -1, B - 1, b + 1, 25.25, 0) - box(a - 1, f, B - 1, a + f, D - f, B + 13) - box(b - f, 25.25, B - 1, b + 1, D - f, B + 13)]   # storage east of the lobby
         th = liner(0, W, B, B + 12) ^ box(-1, -1, B - 1, W + 1, th_y, 0); self.add("theater_walls", "theater_wall", th - win)
         self.add("drywall_shell", "drywall", union(Dw) - win - box(-1, -1, B - 1, W + 1, th_y, -1) - cut - PL)
         for lvl, z0 in Z.items():
@@ -306,16 +349,19 @@ class Scene:
         holes = {lv_: [] for lv_ in Z}
         for s in h.stairs:
             up = s["levels"][-1]
-            if s["kind"] == "spiral": holes[up].append(Manifold.cylinder(4, s["r"] + .25, quality=48).translate((s["c"][0], s["c"][1], Z[up] - 2)))
+            if s["kind"] == "spiral": [holes[l_].append(Manifold.cylinder(4, s["well"], quality=120).translate((s["c"][0], s["c"][1], Z[l_] - 2))) for l_ in s["levels"][1:]]   # every floor it passes
             elif s["kind"] == "straight": x0, y0, x1, y1 = s["rect"]; holes[up].append(box(x0 - .05, y0 - .05, Z[up] - 2, x1 + .05, y1 + .05, Z[up] + 2))
         FL = {"flags": [], "oak_floor": [], "carpet": []}; TH = []
         for r in h.rooms:
             z = Z[r.level]; m = "carpet" if r.name == "Movie theater" else "flags" if r.name in self.FLAGS or r.finish != "finished" else "oak_floor"
             for q in r.rects: g = self._grown(q, r.level); FL[m].append(box(g[0], g[1], z - .17, g[2], g[3], z) - union(holes[r.level]))
+        for lvl, z in Z.items():                                                     # the slab under partitions no room grew across (T junctions, mixed edges)
+            under = union([box(p.x0, p.y0, z - .17, p.x1, p.y1, z) for p in h.partitions if p.level == lvl])
+            FL["flags"].append(under - union([m for v in FL.values() for m in v]) - union(holes[lvl]))
         for d in h.doors:
-            z = Z[d.level]; TH.append(box(d.x - d.w / 2, d.y - .3, z - .17, d.x + d.w / 2, d.y + .3, z + e) if d.axis == "x" else box(d.x - .3, d.y - d.w / 2, z - .17, d.x + .3, d.y + d.w / 2, z + e))
+            z = Z[d.level]; TH.append(box(d.x - d.w / 2, d.y - .3, z - .12, d.x + d.w / 2, d.y + .3, z + e) if d.axis == "x" else box(d.x - .3, d.y - d.w / 2, z - .12, d.x + .3, d.y + d.w / 2, z + e))   # bedded in the floor slab: no face shared with its underside
         for o in h.openings:
-            if o.wall in ("CW", "CE") and o.kind in ("xdoor", "arch"): x0 = W if o.wall == "CW" else b; TH.append(box(x0 - f - .02, o.c - o.w / 2, o.z0 - .17, x0 + 2 + f + .02, o.c + o.w / 2, o.z0 + e))
+            if o.wall in ("CW", "CE") and o.kind in ("xdoor", "arch"): x0 = W if o.wall == "CW" else b; TH.append(box(x0 - f - .02, o.c - o.w / 2, o.z0 - .12, x0 + 2 + f + .02, o.c + o.w / 2, o.z0 + e))
             elif o.kind == "door": TH.append(box(o.c - o.w / 2 + .02, D - f - .02, o.z0 - .2, o.c + o.w / 2 - .02, D + h.tw - .02, o.z0 + e))
         # stair wells: a stair passes up through the floor above it and through any ceiling hung within 4.5 ft below that floor
         well = union([m.translate((0, 0, -2.5)) for v in holes.values() for m in v] + [m for v in holes.values() for m in v])
@@ -333,39 +379,46 @@ class Scene:
                 z = Z[r.level] + r.ceiling; CE.append(box(g[0], g[1], z, g[2], g[3], z + .1))
         CE.append(box(a, 0, lv["hall_ceiling"], b, D, lv["hall_ceiling"] + .1) - union(holes["attic"]))
         self.add("ceilings", "ceiling", union(CE) - well - cut); self.add("ceiling_theater", "dark_panel", box(0, 0, B + 12, W, th_y, B + 12.1))
-        deck = union(DK); self.add("gallery_deck_under", "drywall", deck)
+        deck = union(DK) - union(holes["second"]); self.add("gallery_deck_under", "drywall", deck)
         grow = union([box(*(np.array(m.bounding_box()[:3]) - (.2, .2, .2)), *(np.array(m.bounding_box()[3:]) + (.2, .2, .2))) for m in DK])
-        self.add("gallery_fascia", "oak", (grow - union([box(*(np.array(m.bounding_box()[:3]) - (0, 0, 1)), *(np.array(m.bounding_box()[3:]) + (0, 0, 1))) for m in DK])) ^ box(a, 0, 11.9, b, D, 14.02))
-        # glass guards round the H, and round the attic stair opening
-        hx0, hx1 = a + f, b - f; g = 6.0; tip = D / 2 + h.GALLERY_TIP; by0, by1 = D / 2 - 3, D / 2 + 3
-        cs = [s for s in h.stairs if s["kind"] == "curved"]; at = next(s for s in h.stairs if s["name"] == "Attic stair")
-        land = [(s["c"][0] - s["r1"], s["c"][0] - s["r0"]) if s["turn"] == "ccw" else (s["c"][0] + s["r0"], s["c"][0] + s["r1"]) for s in cs]
-        E2 = [((hx0 + g, f), (hx0 + g, by0)), ((hx0 + g, by1), (hx0 + g, tip)), ((hx1 - g, f), (hx1 - g, by0)), ((hx1 - g, by1), (hx1 - g, tip)),
-              ((hx0 + g, by0), (hx1 - g, by0)), ((hx0 + g, by1), (at["rect"][0], by1)), ((at["rect"][2], by1), (hx1 - g, by1)),
-              ((max(land[0][1], hx0), tip), (hx0 + g, tip)), ((hx1 - g, tip), (min(land[1][0], hx1), tip))]
-        x0, y0, x1, y1 = at["rect"]; EA = [((x0 - .05, y0 - .05), (x1 + .05, y0 - .05)), ((x0 - .05, y0 - .05), (x0 - .05, y1 - 3)), ((x1 + .05, y0 - .05), (x1 + .05, y1 - 3))]
+        self.add("gallery_fascia", "oak", ((grow - union([box(*(np.array(m.bounding_box()[:3]) - (0, 0, 1)), *(np.array(m.bounding_box()[3:]) + (0, 0, 1))) for m in DK])) ^ box(a, 0, 11.9, b, D, 14.02)) - well)
+        # spiral wells: lined from the ceiling below to the floor above (no hollow between floors shows), oak round the gallery tips like their fascia
+        LN, LG = [], []
+        for s in [s for s in h.stairs if s.get("style") == "fins"]:
+            ring = lambda z0_, z1_, r0, r1, s=s: self.sector(s["c"], s["well"] + r0, s["well"] + r1, 0, 2 * math.pi, z0_, z1_, 120)
+            for l_ in s["levels"][1:]:
+                if l_ == "second": LG.append(ring(11.9, Z[l_], -.04, 0) ^ grow); continue
+                zb = Z[l_] - (h.lv["attic"] - lv["hall_ceiling"]) if l_ == "attic" else B + 12            # ceiling under it: a face to the floor top, a curb ring behind it
+                LN += [ring(zb, Z[l_], -.04, 0), ring(zb + .1, Z[l_] - .17, 0, .5)]
+        self.add("well_linings", "drywall", union(LN)); self.add("gallery_well_fascia", "oak", union(LG))
+        # glass guards at the open floor edges (model.floor_guards): round the H, the gallery tips and the spiral wells, open where the stairs step off
         GL, MT = [], []
-        for E_, z in ((E2, lv["second"]), (EA, A)):
-            ends = [p for e_ in E_ for p in e_]
-            for p0, p1 in E_:                                                       # shoe and cap run on through corners shared with another edge
-                q = self.glass_guard([p0, p1], lambda s_, z=z: z, h.GUARD, ext=tuple(.09 if sum(math.dist(p, x) < .01 for x in ends) > 1 else 0 for p in (p0, p1))); GL += q[0]; MT += q[1]
-        self.add("bannister_glass", "glass", union(GL)); self.add("bannister_bronze", "bronze", union(MT))
+        for lv_, E_ in h.floor_guards.items():
+            z = Z[lv_]; ends = [p for e_ in E_ for p in (e_[0], e_[-1])]
+            for P in E_:                                                            # shoe and cap run on through corners shared with another edge
+                q = self.glass_guard(P, lambda s_, z=z: z, h.GUARD, ext=tuple(.09 if sum(math.dist(p, x) < .01 for x in ends) > 1 else 0 for p in (P[0], P[-1]))); GL += q[0]; MT += q[1]
+        self.add("bannister_glass", "glass", union(GL)); self.add("bannister_metal", "brushed_steel", union(MT))
         # stairs
         for s in h.stairs:
-            nm = s["name"].lower().replace(" ", "_"); T, ST, GL, MT, RL = self.stair(s)
-            self.add(f"{nm}_treads", "oak", T); self.add(f"{nm}_structure", "black_steel" if s["kind"] != "spiral" else "stainless", ST)
-            self.add(f"{nm}_glass", "glass", GL); self.add(f"{nm}_bronze", "bronze", MT); self.add(f"{nm}_rail", "bronze", RL)
+            nm = s["name"].lower().replace(" ", "_")
+            if s["kind"] == "spiral":
+                for k, (mat, m) in self.fins(s).items(): self.add(f"{nm}_{k}", mat, m)
+                continue
+            T, ST, GL, MT, RL = self.stair(s)
+            self.add(f"{nm}_treads", "oak", T); self.add(f"{nm}_structure", "black_steel", ST)
+            self.add(f"{nm}_glass", "glass", GL); self.add(f"{nm}_fixings", "brushed_steel", MT); self.add(f"{nm}_rail", "brushed_steel", RL)
         # steel and joists left showing in the unfinished basement; posts at mid-depth carry the floor beams
         sb = h.p["steel_sections"]["B2"]; d, bf = sb["d"] / 304.8, sb["b"] / 304.8; BM = []
         for g_ in [x for x in h.frames if x > 56.25]:
-            BM += [box(g_ - bf / 2, 0, -.27, g_ + bf / 2, D, -.17), box(g_ - bf / 2, 0, -.17 - d, g_ + bf / 2, D, -.07 - d), box(g_ - .03, 0, -.1 - d, g_ + .03, D, -.2), box(g_ - .25, D / 2 - .25, B, g_ + .25, D / 2 + .25, -.17 - d)]
-        self.add("steel_beams_basement", "stainless", union(BM) - well); J = []
+            BM += [box(g_ - bf / 2, 0, -.27, g_ + bf / 2, D, -.17), box(g_ - bf / 2, 0, -.17 - d, g_ + bf / 2, D, -.07 - d), box(g_ - .03, 0, -.1 - d, g_ + .03, D, -.2), box(g_ - .3, D / 2 - .3, B, g_ + .3, D / 2 + .3, -.17 - d)]       # posts stand .05 proud of a partition on the post line
+        bare = box(56.25, -1, B - 1, b, 24.75, 1) + box(b + 2, -1, B - 1, L + 1, D + 1, 1)        # only over the unfinished rooms: storage and mechanical
+        self.add("steel_beams_basement", "stainless", (union(BM) - well) ^ bare); J = []
         for x0, x1 in ((56.25, b), (b + 2, L)):
             for k in range(1, int(D / 1.333) + 1): J.append(box(x0, k * 1.333 - .06, -.95, x1, k * 1.333 + .06, -.18))
-        self.add("joists_basement", "lumber", union(J) - well)
+        self.add("joists_basement", "lumber", (union(J) - well) ^ bare)
 
     def windows(self):
-        h = self.h; F, G = [], []; w = .2
+        h = self.h; F, G, MU = [], [], []; w = .2
         for o in h.openings:
             if o.wall not in "SN" or o.kind == "bigwindow": continue
             y0, y1 = (.05, .4) if o.wall == "S" else (h.D + .05, h.D + .4) if self.bare(o) else (h.D - .4, h.D - .05); a, b, z0, z1 = o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1   # set in the stone reveal where the wall is bare
@@ -379,6 +432,8 @@ class Scene:
             else: fr += box(o.c + 1.5, y0, 0, o.c + 1.7, y1, z1) + box(a, y0, 8.0, b, y1, 8.2) + box(o.c - 1.7, y0, 0, o.c - 1.5, y1, z1)
             F.append(fr); ym = (y0 + y1) / 2; pane = box(a + .1, ym - .02, z0 + .05, b - .1, ym + .02, z1 - .1)
             if o.kind == "door": pane = pane - box(o.c - (3.1 if o.w > 8 else 1.6), ym - 1, -1, o.c + (3.1 if o.w > 8 else 1.6), ym + 1, 8.1)
+            for _, m0, m1 in [m for m in h.mullions if m[0] == o.id]:                 # a partition dies into a solid mullion from the room face to the frame
+                yr = (y0, h.fin) if o.wall == "S" else (h.D - h.fin, y1); MU.append(box(m0, yr[0] + (.02 if o.wall == "S" else 0), z0 + .01, m1, yr[1] - (.02 if o.wall == "N" else 0), z1 - .01)); pane = pane - box(m0, -1, z0 - 1, m1, h.D + 1, z1 + 1)
             G.append(pane)
         for o in h.openings:
             if o.wall not in "WE": continue
@@ -386,10 +441,12 @@ class Scene:
             fr = box(x0, a, z0, x1, b, z1) - box(x0 - 1, a + w, z0 + w, x1 + 1, b - w, z1 - w); m = (a + b) / 2; fr += box(x0, m - .1, z0, x1, m + .1, z1) + box(x0, a, z0 + 2.4, x1, b, z0 + 2.6)
             F.append(fr); xm = (x0 + x1) / 2; G.append(box(xm - .02, a + .1, z0 + .05, xm + .02, b - .1, z1 - .1))
         g = h.glass; Z0, Z1, yg = g["z0"], g["z1"], g["y"]; fr, gb, e = [], [], .04             # e: frame let into a rebate in the pier
+        SP = {(x0, x1): (z0, z1) for _, x0, x1, z0, z1 in h.spandrels}; sp = []                  # a gallery deck dies into a stainless band, back to the room face
         for a, b in h.glass_bays:
             fr += [box(a - e, yg - .16, Z0 - .28, a + .14, yg + .18, Z1 + e), box(b - .14, yg - .16, Z0 - .28, b + e, yg + .18, Z1 + e), box(a, yg - .16, Z0 - .28, b, yg + .18, Z0 + .07), box(a, yg - .16, Z1 - .18, b, yg + .18, Z1 + e)]
-            fr += [box(a + k * (b - a) / 3 - .1, yg - .2, Z0, a + k * (b - a) / 3 + .1, yg + .2, Z1) for k in (1, 2)] + [box(a, yg - .14, z - .08, b, yg + .16, z + .08) for z in (8, 15.25)]; gb.append(box(a, yg - .02, Z0, b, yg + .02, Z1))
-        self.add("window_frames", "bronze", union(F + fr)); self.add("glass", "glass", union(G)); self.add("glass_big", "glass", union(gb))
+            fr += [box(a + k * (b - a) / 3 - .1, yg - .2, Z0, a + k * (b - a) / 3 + .1, yg + .2, Z1) for k in (1, 2)] + [box(a, yg - .14, z - .08, b, yg + .16, z + .08) for z in ((8,) if (a, b) in SP else (8, 15.25))]
+            band = box(a + .14, yg - .12, SP[a, b][0], b - .14, 0, SP[a, b][1]) if (a, b) in SP else Manifold(); sp.append(band); gb.append(box(a, yg - .02, Z0, b, yg + .02, Z1) - band)
+        self.add("window_frames", "bronze", union(F + fr)); self.add("glass", "glass", union(G)); self.add("glass_big", "glass", union(gb)); self.add("spandrels", "stainless", union(sp)); self.add("window_mullions", "stainless", union(MU))
         self.add("granite_sills", "granite_smooth", self.pieces("granite_sills"))            # one-piece sills and thresholds through the wall
         D_ = h.D; fd = next(o for o in h.openings if o.id == "D01"); md = next(o for o in h.openings if o.id == "D02")
         y = D_ + .45 if self.bare(fd) else D_                                                  # front door leaves stand in their frame

@@ -135,67 +135,105 @@ def straight_section(h, v, s, U=lambda u: u):
 
 
 def stairs_sheet(h, proj):
-    sh = Sheet("A-402", "Stairs and bannister", proj); W, a, b, b2 = zones(h); D = h.D
-    cw, ce, at, ce_, sv = stair(h, "Curved stair west"), stair(h, "Curved stair east"), stair(h, "Attic stair"), stair(h, "Cellar stair"), stair(h, "Service stair")
-    s = S38; v = View(sh, "Twin curved stairs, plan at the main floor", (.9, 12.4), (38 * s, 25.5 * s), (a - 1, D / 2 - .5), s, '3/8" = 1\'-0"')
-    draw_walls(h, v, "main", 4.0); draw_openings(h, v, 4.0, tags=False); draw_stairs(h, v, "main", labels=False)
-    for st in (cw, ce):
-        c = st["c"]; v.circle(c, .2, "center"); v.line([(c[0] - 1, c[1]), (c[0] + 1, c[1])], "center"); v.line([(c[0], c[1] - 1), (c[0], c[1] + 1)], "center")
-        sgn = -1 if st["turn"] == "ccw" else 1; aa = math.radians(st["a1"] if st["turn"] == "ccw" else st["a0"])
-        v.dim((c[0], c[1]), (c[0] + sgn * st["r0"], c[1]), c[1] - 1.2, h=.085, metric=False); v.dim((c[0] + sgn * st["r0"], c[1]), (c[0] + sgn * st["r1"], c[1]), c[1] - 1.2, h=.085, metric=False)
-        v.text(c[0] + sgn * .2, c[1] + .9, f"C ({ftin(c[0])}, {ftin(c[1])})", .075, ha="right" if sgn > 0 else "left", bg=True)
-    v.text(h.L / 2, D - 6, "ENTRY", .13, bold=True, bg=True)
-    v.text(h.L / 2, D / 2 + 1.5, f"LANDINGS AT THE NORTH TIPS OF THE GALLERY, y = {ftin(D / 2 + h.GALLERY_TIP)}", .085, bg=True)
-    # development of the curved stair along its walking line
-    rm = (cw["r0"] + cw["r1"]) / 2; go = math.radians(abs(cw["a1"] - cw["a0"]) / (cw["n"] - 1)) * rm; nl = cw["r0"] + .984; gn = math.radians(abs(cw["a1"] - cw["a0"]) / (cw["n"] - 1)) * nl
-    s2 = S38; d = View(sh, "Curved stair, development along the walking line", (.9, 1.3), (26 * s2, 19.5 * s2), (-3, -1.5), s2, '3/8" = 1\'-0"')
-    d.poly([(0, 0), (0, .45), ((cw["n"] - 1) * go, cw["z1"] - .2), ((cw["n"] - 1) * go, cw["z1"] - .9)], "steel", "steel", lw=.4)
-    for i in range(cw["n"] - 1):
-        zt = cw["z0"] + (i + 1) * cw["rise"]; d.rect(i * go, zt - .17, (i + 1) * go + .1, zt, "wood", "cut", lw=.6)
-    d.poly([(0, .02), ((cw["n"] - 1) * go, cw["z1"] - 1), ((cw["n"] - 1) * go, cw["z1"] + cw["guard"]), (0, cw["rise"] + cw["guard"])], "glass", "glass", lw=.5, z=1)   # curved glass on a fitting at each tread end
-    d.line([(0, cw["rise"] + 2.92), ((cw["n"] - 1) * go, cw["z1"] + 2.92)], "steel", lw=1.4); d.rect(-2.5, -.17, 0, 0, "granite", "cut"); d.rect((cw["n"] - 1) * go, cw["z1"] - 2, (cw["n"] - 1) * go + 2.5, cw["z1"], "wood", "cut")
-    d.dim((-1, 0), (-1, cw["z1"]), -2.2, "y", h=.085); d.dim((0, -.4), (go, -.4), -1.2, h=.08, metric=False, text=inch(go * 12, 2)); d.level((cw["n"] - 1) * go + 2.5, cw["z1"], "GALLERY " + ftin(cw["z1"]))
-    # cellar spiral
-    s3 = S12; c = ce_["c"]; p = View(sh, "Cellar spiral stair, plan at the main floor", (16.0, 15.0), (12 * s3, 14 * s3), (c[0] - 6, c[1] - 9.5), s3, '1/2" = 1\'-0"')
-    draw_walls(h, p, "main", 4.0); draw_doors(h, p, "main"); draw_stairs(h, p, "main", labels=False)
-    p.dim((c[0] - ce_["r"], c[1] - ce_["r"] - 1), (c[0] + ce_["r"], c[1] - ce_["r"] - 1), c[1] - ce_["r"] - 1.8, h=.09)
-    # straight stairs in section
+    from ..model import spiral_fins
+    from .arch import spirals, rod_angles, spiral_elev, sector
+    sh = Sheet("A-402", "Spiral stairs and guards", proj); W, a, b, b2 = zones(h); D = h.D; st = spirals(h)[0]; sv = stair(h, "Service stair"); c = st["c"]; F = spiral_fins(st)
+    t = 1 if st["turn"] == "ccw" else -1; th = 360 / st["per_turn"]; mm = lambda ft: ft * 304.8; MM = 1 / 304.8; zl = {lv: st["z0"] + i * st["per_storey"] * st["rise"] for i, lv in enumerate(st["levels"])}
+    pol = lambda r, a_: (c[0] + r * math.cos(math.radians(a_)), c[1] + r * math.sin(math.radians(a_)))
+    run300 = math.radians(th) * (st["post"] + 300 * MM); runmid = math.radians(th) * (st["post"] + st["r"]) / 2; head = (st["per_turn"] - 1) * st["rise"] - st["fin"]; width = st["rail_r"] - .0625 - st["post"]
+    # (a) plan of the west stair at the second floor, with the step-offs of every floor
+    s = .75; v = View(sh, f"Spiral stair west (east mirrored), plan at the second floor", (.9, 11.3), (11.4, 11.4), (c[0] - 7.4, c[1] - 7.7), s, '3/4" = 1\'-0"')
+    draw_walls(h, v, "second", 18.0); tip = sg.box(*h.gallery_tip(0)[:4]).difference(sg.Point(c).buffer(st["well"], 96)); v.poly(tip, "wood", "edge")
+    gal = sg.box(h.hall_x[0] + h.fin, h.fin, h.hall_x[0] + h.fin + 6, D / 2 + 3).difference(sg.Point(c).buffer(st["well"], 96)); v.poly(gal, "wood", "edge")
+    v.circle(c, st["well"], "cut"); v.circle(c, st["glass_r"], "glass"); v.circle(c, st["rail_r"], "steel")
+    for k in range(31, 44): P = sector(c, st["post"], st["r"] if F[k]["kind"] == "tread" else st["well"] - .09, *sorted((F[k]["a0"], F[k]["a1"] + t * st["lap"]))); v.poly(P, "granite", "edge", z=1.2)
+    for a_ in rod_angles(st): v.circle(pol(st["rod_r"], a_), .08, "steel", "steel")
+    v.circle(c, st["post"], "edge", "steel"); v.arc(c, st["post"] + 300 * MM, 0, 360, "center")
+    for P in h.floor_guards["second"]:
+        if sg.LineString(P).distance(sg.Point(c)) < st["well"] + 2: draw_guards(h, v, [P])
+    for i, (lv, rr) in enumerate((("main", .45), ("second", .8), ("attic", 1.15))):
+        g0, g1 = st["gaps"][lv]; v.arc(c, st["well"] + rr, g0, g1, "cut"); am = (g0 + g1) / 2; k = st["levels"].index(lv) * st["per_storey"]
+        v.text(*pol(st["well"] + rr + .55, am), f"{lv.upper()} STEP-OFF\nFIN {k} AT {ftin(zl[lv])}", .07, bold=True, bg=True, color="#1f4e79")
+    for k in range(31, 44): v.text(*pol(st["r"] * .78, F[k]["am"]), str(F[k]["k"]), .065, bold=F[k]["kind"] != "tread")
+    a0_ = F[37]["a0"]; a1_ = F[37]["a1"]; v.arc(c, st["post"] + 300 * MM, a0_, a1_, "dim"); v.note(pol(st["post"] + 300 * MM, (a0_ + a1_) / 2), (c[0] + 5.7, c[1] - 3.0), f"Run {mm(run300):.0f} mm on the line\n300 mm from the newel face\n({mm(runmid):.0f} mm at mid-width)", .075)
+    v.dim((c[0], c[1] + st["r"]), (c[0] + st["r"], c[1] + st["r"]), c[1] + 6.1, h=.075, text=f"R {ftin(st['r'])}"); v.dim((c[0] - st["well"], c[1]), (c[0] + st["well"], c[1]), c[1] + 6.7, h=.075, text=f"WELL {ftin(2 * st['well'])}")
+    v.note(pol(st["rod_r"], rod_angles(st)[5]), (c[0] + 5.6, c[1] + 4.6), f"{st['per_turn']} rods, 5/8 in brushed stainless,\non the fin joint lines, R {ftin(st['rod_r'])}", .075)
+    v.note(pol(st["glass_r"], 20), (c[0] + 5.6, c[1] + 2.4), f"Glass helix R {ftin(st['glass_r'])}, handrail R {ftin(st['rail_r'])}", .075)
+    v.note(pol(st["post"], 200), (c[0] + 5.7, c[1] - 5.2), f"Newel {inch(2 * st['post'] * 12, 4)} brushed stainless", .075)
+    v.text(c[0] - 4.6, c[1] - 4.9, "GALLERY TIP\n(cut round the well)", .075, bg=True)
+    # (b) section through the newel, looking west
+    s2 = .25; z_lo, z_hi = st["z0"] - 2.4, st["ring_z"] + 2.0; ya, yb = c[1] - 12.0, c[1] + 12.4
+    q = View(sh, "Spiral stair west, section through the newel (looking west)", (12.9, 8.9), ((yb - ya) * s2, (z_hi - z_lo) * s2), (ya, z_lo), s2, '1/4" = 1\'-0"')
+    half = sg.box(-1e3, -1e3, c[0], 1e3); ln = sg.LineString([(c[0], -1e3), (c[0], 1e3)])
+    for poly, zt, mid, nos in stair_treads(st):
+        vis = poly.intersection(half)
+        if vis.is_empty or vis.area < 1e-4: continue
+        bb = vis.bounds; cut = poly.intersects(ln); q.rect(bb[1], zt - st["fin"], bb[3], zt, "granite" if cut else "white", "cut" if cut else "light", lw=.5 if cut else .3)
+    spiral_elev(q, st, 1, lambda u: u)
+    for lv in st["levels"]:
+        z = zl[lv]; segs = [(ya, yb)] if lv == "basement" else [(ya, c[1] - st["well"]), (c[1] + st["well"], yb)]
+        if lv == "second": segs = [(max(ya, D / 2 + 3), c[1] - st["well"])] if c[1] - st["well"] > D / 2 + 3 else []
+        for p0, p1 in segs: q.rect(p0, z - (.35 if lv == "basement" else .17), p1, z, "granite" if lv in ("basement", "main") else "wood", "cut")
+        q.level(yb - .3, z, f"{lv.upper()} {ftin(z)}", side=-1)
+    for z0_, z1_ in ((-2.0, -.17), (h.lv["hall_ceiling"], h.lv["attic"] - .17)):                       # ceiling and lined well between floors
+        for sd in (-1, 1): y_ = c[1] + sd * st["well"]; q.rect(y_, z0_, y_ - sd * .04, z1_, "white", "edge"); q.rect(min(y_, y_ + sd * 3), z0_, max(y_, y_ + sd * 3), z0_ + .1, "white", "edge")
+    q.rect(c[1] - st["well"] - 3.5, 12.1, c[1] - st["well"], 13.83, "white", "edge")
+    q.dim((c[1] - 1.0, F[40]["z"]), (c[1] - 1.0, F[40]["z"] + head), c[1] - 1.6, "y", h=.075, text=f"{ftin(head)} HEADROOM")
+    q.note((c[1], st["ring_z"]), (c[1] + 3.0, st["ring_z"] + 1.3), f"Crown ring at {ftin(st['ring_z'])} on 4 spokes from the newel head", .075)
+    q.note((c[1] - st["well"] + .02, 25.5), (ya + .3, 31.5), "Well lined between the hall\nceiling and the attic floor", .075)
+    q.note((c[1] - st["well"] + .02, -1.0), (ya + .3, -6.0), "Well lined between the\nlobby ceiling and the\nmain floor", .075)
+    q.note((c[1] + st["post"], st["z0"] + .2), (c[1] + 2.2, st["z0"] - 1.7), "Newel on its own granite pad on rock", .075)
+    # (c) fin details: development at the rod line, nosing section, newel clamp
+    rr = st["rod_r"]; L1 = math.radians(th) * rr; lap = math.radians(st["lap"]) * rr; T = st["fin"]
+    d = View(sh, "Fins at the rod line, unrolled (3 deg lap, rod through both fins)", (.9, 6.0), (10.8, 4.0), (-.6, -1.05), 2.0, '2" = 1\'-0"')
+    for i in range(2):
+        u0 = i * L1; z = i * st["rise"]; d.rect(u0, z - T, u0 + L1 + lap, z, "granite", "cut", lw=.6)
+        d.rect(u0 + 32 * MM - 17.5 * MM, z - 4 * MM, u0 + 32 * MM + 17.5 * MM, z + .8 * MM, "steel", "steel", lw=.3); d.rect(u0 + 32 * MM - 4 * MM, z - 2 * MM, u0 + 32 * MM + 4 * MM, z + 1.6 * MM, "void", "edge", lw=.2)
+    xr = L1 + lap / 2; d.rect(xr - st["rod"], -T - .22, xr + st["rod"], st["rise"] + .3, "steel", "steel", lw=.3)
+    for zz in (-T, st["rise"] - T): d.rect(xr - .07, zz - .04, xr + .07, zz, "steel", "steel", lw=.3)
+    d.line([(-.4, -.4 * st["rise"] / L1), (2 * L1 + .1, (2 * L1 + .1) * st["rise"] / L1)], "center"); d.text(1.2, 1.2 * st["rise"] / L1 - .1, "Pitch line through the nosings", .07, ha="left", va="top", bg=True)
+    d.dim((L1, 0), (L1, st["rise"]), 2 * L1 + lap + .35, "y", h=.075); d.dim((0, -T - .2), (L1, -T - .2), -T - .45, h=.075, text=f"{ftin(L1)} at the rods"); d.dim((L1 - .5, -T), (L1 - .5, 0), L1 - .7, "y", h=.07)
+    d.note((xr, st["rise"] + .3), (xr + .5, st["rise"] + .4), "5/8 in rod through the lapped corners; nut and washer under each fin", .075)
+    d.note((32 * MM, 0), (.3, .55), "Anti-slip insert, every fin (detail beside)", .075)
+    e = View(sh, "Nosing: anti-slip insert", (.9, 1.2), (4.9, 4.4), (-.15, -.48), 6.0, '6" = 1\'-0"')
+    e.rect(-.15, -T, .62, 0, "granite", "cut"); e.rect(32 * MM - 17.5 * MM, -4 * MM, 32 * MM + 17.5 * MM, .8 * MM, "steel", "steel", lw=.4); e.rect(32 * MM - 4 * MM, -2 * MM, 32 * MM + 4 * MM, 1.6 * MM, "void", "edge", lw=.3)
+    e.dim((0, 0), (32 * MM, 0), .04, h=.07, text="32 mm", metric=False); e.dim((32 * MM - 17.5 * MM, -.06), (32 * MM + 17.5 * MM, -.06), -.08, h=.07, text="35 mm", metric=False); e.dim((-.05, -T), (-.05, 0), -.1, "y", h=.07, text="120 mm", metric=False)
+    e.note((32 * MM + 12 * MM, 0), (.2, .11), "Brushed stainless insert 35 x 4 mm,\nin epoxy, 0.8 mm proud", .07); e.note((32 * MM, 1.6 * MM), (.2, .2), "Carborundum grit line 8 mm, 1.6 mm proud", .07)
+    e.text(.25, -.22, "DARK FLAMED GRANITE FIN\n(house granite, flamed finish)", .07, bg=True)
+    f_ = View(sh, "Fin at the newel: clamp collar", (6.2, 1.2), (5.5, 3.9), (-.55, -.85), 3.0, '3" = 1\'-0"')
+    f_.rect(-st["post"], -.85, st["post"], .4, "steel", "steel", lw=.4); f_.rect(st["post"], -T, 1.25, 0, "granite", "cut"); f_.rect(-st["post"] - .04, -T - .23, st["post"] + .04, -T - .01, "steel", "edge", lw=.4)
+    f_.rect(st["post"] + .02, -T - .23, .75, -T - .14, "steel", "steel", lw=.3); f_.rect(.55, -T - .14, .6, 0.0, "steel", "edge", lw=.2)
+    f_.note((st["post"] + .04, -T - .12), (.65, -.7), "Split collar clamps each fin; stud through the fin", .07); f_.note((0, .3), (.4, .3), f"Newel {inch(2 * st['post'] * 12, 4)} brushed stainless tube", .07)
+    # service stair, section
     s4 = S14; x0, y0, x1, y1 = sv["rect"]
-    q = View(sh, "Service stair, section looking east", (11.4, 1.3), (27 * s4, 19 * s4), (y0 - 2.5, h.lv["basement"] - 2.5), s4, '1/4" = 1\'-0"')
-    straight_section(h, q, sv); q.rect(y0 - 2.5, -.17, y0, 0, "wood", "cut"); q.rect(y0 - 2.5, -2.0, y0, -.17, "steel", "steel", lw=.4); q.rect(y0, h.lv["basement"] - .35, D, h.lv["basement"], "granite", "cut")
-    q.rect(D, h.lv["basement"] - 2, D + h.ts, 2.4, "sandstone", "cut"); q.dim((y0 - 1.5, h.lv["basement"]), (y0 - 1.5, 0), y0 - 1.9, "y", h=.085)
-    q.dim((y0, h.lv["basement"] - 1.2), (y1, h.lv["basement"] - 1.2), h.lv["basement"] - 1.9, h=.085); q.level(y0 - 2.4, 0, "MAIN"); q.level(y0 - 2.4, h.lv["basement"], "BASEMENT")
-    x0, y0, x1, y1 = at["rect"]
-    r = View(sh, "Attic stair, section looking west", (18.9, 1.3), (31 * s4, 19.5 * s4), (y0 - 7.5, h.lv["second"] - 3), s4, '1/4" = 1\'-0"')
-    straight_section(h, r, at); hx0, hx1, gw, by0, by1, tip = gallery(h)
-    r.rect(by0, 13.83, by1, 14, "wood", "cut"); r.rect(by0, 12.0, by1, 13.83, "white", "edge")
-    for yb in (D / 2 - 2.75, D / 2 + 2.75): beam_cut(r, yb, 12.75, h, "G1")
-    r.rect(y0 - 7.5, h.lv["attic"] - .17, y0, h.lv["attic"], "wood", "cut"); r.rect(y1, h.lv["attic"] - .17, D, h.lv["attic"], "wood", "cut")
-    r.rect(y0 - 7.5, h.lv["hall_ceiling"], y0, h.lv["hall_ceiling"] + .05, "white", "edge"); r.rect(y1, h.lv["hall_ceiling"], D, h.lv["hall_ceiling"] + .05, "white", "edge")
-    r.dim((y0, 12.6), (y1, 12.6), 11.8, h=.085); r.level(y0 - 7.4, h.lv["second"], "BRIDGE " + ftin(h.lv["second"])); r.level(y0 - 7.4, h.lv["attic"], "ATTIC " + ftin(h.lv["attic"]))
-    r.note((y0 + 6, h.lv["second"] + 6 * at["rise"] / at["run"] - .4), (y0 + 9, 16.5), "Floating flight: two plate stringers,\nno support between bridge and attic", .085)
-    # bannister
-    g = View(sh, "Gallery glass guard, elevation and section", (22.6, 15.6), (9.0, 6.3), (-.5, -2.6), .75, '3/4" = 1\'-0"')
+    r_ = View(sh, "Service stair, section looking east", (12.9, 1.2), (27 * s4, 19 * s4), (y0 - 2.5, h.lv["basement"] - 2.5), s4, '1/4" = 1\'-0"')
+    straight_section(h, r_, sv); r_.rect(y0 - 2.5, -.17, y0, 0, "wood", "cut"); r_.rect(y0 - 2.5, -2.0, y0, -.17, "steel", "steel", lw=.4); r_.rect(y0, h.lv["basement"] - .35, D, h.lv["basement"], "granite", "cut")
+    r_.rect(D, h.lv["basement"] - 2, D + h.ts, 2.4, "sandstone", "cut"); r_.dim((y0 - 1.5, h.lv["basement"]), (y0 - 1.5, 0), y0 - 1.9, "y", h=.085)
+    r_.dim((y0, h.lv["basement"] - 1.2), (y1, h.lv["basement"] - 1.2), h.lv["basement"] - 1.9, h=.085); r_.level(y0 - 2.4, 0, "MAIN"); r_.level(y0 - 2.4, h.lv["basement"], "BASEMENT")
+    # floor-edge guard
+    g = View(sh, "Gallery glass guard, elevation and section", (21.0, 16.4), (9.0, 6.3), (-.5, -2.6), .75, '3/4" = 1\'-0"')
     g.rect(-.5, -2.0, 7.2, 0, "wood", "edge"); g.rect(-.5, 0, 7.2, .3, "steel", "steel", lw=.4); g.rect(-.5, 3.4, 7.2, 3.5, "steel", "steel", lw=.4)
     for x0, x1 in ((-.5, -.03), (0, 4.5), (4.53, 7.2)): g.rect(x0, .3, x1, 3.4, "glass", "glass", lw=.5)
     g.dim((6.8, 0), (6.8, 3.5), 7.5, "y", h=.1); g.dim((0, 3.5), (4.5, 3.5), 4.2, h=.1, metric=False); g.note((2.2, 1.8), (4.75, 2.6), "Laminated glass panels,\n3/8 in joints", .1)
     g.rect(8.4, -2, 9.2, -.17, "steel", "steel"); g.rect(8.3, -.17, 9.6, 0, "wood", "edge"); g.rect(8.47, 0, 8.65, .3, "steel", "steel"); g.rect(8.533, .03, 8.587, 3.43, "glass", "glass", lw=.5); g.rect(8.505, 3.4, 8.615, 3.5, "steel", "steel")
-    g.text(8.8, -1.1, "G1", .12, color="white", bold=True); g.note((8.6, 3.45), (7.6, 4.3), "Bronze cap", .09); g.note((8.65, .15), (9.0, .9), "Bronze\nbase shoe", .09)
+    g.text(8.8, -1.1, "G1", .12, color="white", bold=True); g.note((8.6, 3.45), (7.4, 4.3), "Brushed stainless cap", .09); g.note((8.65, .15), (9.0, .9), "Brushed stainless\nbase shoe", .09)
     rows = []
-    for st in h.stairs:
-        lv = f"{LV[st['levels'][0]]} to {LV[st['levels'][1]].lower()}"
-        if st["kind"] == "curved": wd, go_ = f"{ftin(st['r1'] - st['r0'])} wide, R {ftin(st['r0'])} to {ftin(st['r1'])}", inch(st["run"] * 12, 4) + " at 1 ft from inside"
-        elif st["kind"] == "spiral": wd, go_ = f"{ftin(2 * st['r'])} diameter, {st['per_turn']} treads a turn", inch(math.radians(360 / st['per_turn']) * st['r'] * .62 * 12, 4) + " at walking line"
-        else: wd, go_ = ftin(st["rect"][2] - st["rect"][0] if st["down"][1] == "y" else st["rect"][3] - st["rect"][1]) + " wide" + (", floating" if st.get("floating") else ""), inch(st["run"] * 12, 4)
-        rows.append([st["name"], st["kind"], lv, str(st["n"]), inch(st["rise"] * 12, 8), go_, wd])
-    sh.table(16.0, 13.7, ["Stair", "Type", "Levels", "Risers", "Rise", "Going", "Width"], rows, [1.9, .9, 2.2, .7, .8, 2.0, 2.9], h=.1, title="STAIR SCHEDULE", rh=.26)
-    sh.ptext(16.0, 11.4, "NOTES", .14, bold=True)
-    sh.ptext(16.0, 11.1, "\n".join([f"1. Every storey is {ftin(h.lv['second'] - h.lv['main'])}. Rises stay under the 200 mm private-stair limit; goings on the curved stairs are measured 300 mm in from the narrow edge.",
-        f"2. Curved stairs: open risers, oak treads on a steel spine, {ftin(cw['guard'])} curved glass guards on both sides, on a fitting at each tread end. They rise from either side of the front door and land on the north tips of the H gallery.",
-        "3. The attic stair rises from the middle of the bridge over the entry, on two plate stringers only. Glass guard on both stringers; at the attic a 42 in glass guard closes the opening on three sides.",
-        "4. The cellar spiral stair turns around a duplex post into the wine cellar. A spiral may not be the only way out of the theater: the service stair is the second exit.",
-        "5. All guards are frameless laminated tempered glass, 2 x 10 mm with an SGP interlayer (about 13/16 in), in panels near 4'-6\" with 3/8 in joints. Gallery, bridge and opening guards: 42 in, in a 4 in bronze base shoe bolted through the deck edge to the G1 girders, bronze cap channel on top. Stair guards: 36 in over the nosing line, in a raked shoe on the stringer or on bronze point fittings into the tread ends, with a 1 1/2 in bronze handrail on stand-offs at 35 in. Heights ASSUMED from OBC 9.8.8, to confirm.",
-        "6. Guard design loads to OBC 4.1.5.14: 0.75 kN/m on the cap or handrail and a 1.0 kN point load. The glazier's engineer sizes the glass, shoe and fittings; a broken ply must still stand."]), .115, wrap=120)
+    for x in h.stairs:
+        lv = f"{LV[x['levels'][0]]} to {LV[x['levels'][-1]].lower()}"
+        if x.get("style") == "fins": wd, go_ = f"{ftin(2 * x['r'])} dia., {x['per_turn']} fins a turn", f"{mm(run300):.0f} mm at 300 mm, {mm(runmid):.0f} mid"
+        else: wd, go_ = ftin(x["rect"][2] - x["rect"][0] if x["down"][1] == "y" else x["rect"][3] - x["rect"][1]) + " wide", inch(x["run"] * 12, 4)
+        rows.append([x["name"], "spiral, fins" if x.get("style") else x["kind"], lv, str(x["n"]), inch(x["rise"] * 12, 8), go_, wd])
+    sh.table(20.0, 15.6, ["Stair", "Type", "Levels", "Risers", "Rise", "Going", "Width"], rows, [1.9, 1.0, 2.1, .7, .8, 2.5, 2.4], h=.1, title="STAIR SCHEDULE", rh=.26)
+    sh.ptext(20.0, 13.65, "NOTES", .14, bold=True)
+    sh.ptext(20.0, 13.35, "\n".join([f"1. Two spiral stairs stand free in the entry hall at the tips of the H gallery, centres ({ftin(c[0])}, {ftin(c[1])}) and ({ftin(h.L - c[0])}, {ftin(c[1])}), mirror images. Each runs basement to attic: {st['n']} risers of {inch(st['rise'] * 12, 8)} ({mm(st['rise']):.0f} mm), {st['per_storey']} a storey, {st['per_turn']} fins a turn, so the exit turns {(st['per_storey'] * th) % 360:.0f} deg a storey: main floor east, second floor south onto the gallery tip, attic north-west (west stair).",
+        f"2. OBC 9.8.4.7 spiral stair values, ASSUMED, to confirm: rise {mm(st['rise']):.0f} mm (max 240); run {mm(run300):.0f} mm 300 mm from the narrow edge at the newel face (min 190), {mm(runmid):.0f} mm at mid-width; clear width newel to handrail {mm(width) / 1000:.2f} m (min 0.86); headroom {mm(head) / 1000:.2f} m from the pitch line, 12 risers less one fin (min 1.98).",
+        f"3. Fins: 120 mm dark flamed granite, the house granite with a flamed finish, {ftin(st['r'])} long; the fin flush with each floor runs out to the well. Every fin has a brushed-stainless anti-slip insert 35 x 4 mm, 32 mm back from the nosing, with an 8 mm carborundum grit line.",
+        f"4. Structure: brushed-stainless newel {inch(2 * st['post'] * 12, 4)} on its own granite pad on rock; split collars clamp every fin. {st['per_turn']} x 5/8 in brushed-stainless rods on the fin joint lines thread the lapped corners and hang the fin tips from a crown ring at {ftin(st['ring_z'])} ({ftin(st['ring_z'] - h.lv['attic'])} over the attic floor), carried on four spokes from the newel head. Rods stop short of every step-off. The fins flush with the floors are pinned to the well curbs for lateral restraint. The fins hang on steel: structural engineer to design and confirm.",
+        f"5. Guard: frameless laminated glass helix (2 x 10 mm, SGP interlayer) just outside the fins, {ftin(st['guard'])} over the nosing line (900 mm), on brushed-stainless point fittings into the fin ends; brushed-stainless handrail on pins, 865-965 mm over the nosings. It opens only where you step off at each floor.",
+        "6. Floor openings: glass guards 42 in (1070 mm) in brushed-stainless base shoes with cap channels ring the wells at the main floor and the attic and follow the gallery tip, open at the step-off. Every well is lined between the ceiling below and the floor above.",
+        "7. All metal on the stairs and on every glass guard in the house is brushed stainless (no bronze or brass).",
+        f"8. Service stair: straight, {sv['n']} risers, the basement's second way out (a spiral may not be the only exit from a theater).",
+        "9. Guard design loads to OBC 4.1.5.14: 0.75 kN/m on the cap or handrail and a 1.0 kN point load. The glazier's engineer sizes the glass, shoes and fittings; a broken ply must still stand."]), .105, wrap=150)
     return sh
 
 
@@ -325,17 +363,18 @@ def framing(h, proj):
         f"6. Highest rock pressure with no steel is under a wing pier; see the calculation report. Assumed capacity {h.p['rock_bearing_kpa']} kPa."]); out.append(sh)
     # ---- S-102 main floor
     sh, v, ss, gr = base("S-102", "Main floor framing", "Main floor framing plan (B2 at -1'-2\")", 4.0)
-    cel, ser = S["Cellar stair"], S["Service stair"]; H1 = sg.Point(cel["c"]).buffer(cel["r"] + .25, 32); H2 = sg.box(*ser["rect"]); HH = unary_union([H1, H2])
+    SP = [x for x in h.stairs if x.get("style") == "fins"]; ser = S["Service stair"]; WL = lambda: [sg.Point(x["c"]).buffer(x["well"], 64) for x in SP]; H2 = sg.box(*ser["rect"]); HH = unary_union(WL() + [H2])
     xs = sorted(set([0, W_, a, b, L - W_, L] + F))
     for p, q in zip(xs[:-1], xs[1:]):
         if q - p > 1: joists(v, p, q, h.fin, D - h.fin, "x", hole=HH)
     v.poly(gr, "granite", "edge"); v.poly(ss, "sandstone", "cut")
     for g in F: beam(v, g, -.9, D + .9, "B2", D * .28); post(v, g, D / 2)
-    hole(v, H1, "CELLAR\nSTAIR"); hole(v, H2, "SERVICE\nSTAIR", ((ser["rect"][0] + ser["rect"][2]) / 2, ser["rect"][1] + 4))
+    for w_ in WL(): hole(v, w_, "SPIRAL\nSTAIR WELL")
+    hole(v, H2, "SERVICE\nSTAIR", ((ser["rect"][0] + ser["rect"][2]) / 2, ser["rect"][1] + 4))
     fin(v)
     sh.side_notes([f"1. B2 at every frame line, spanning wall to wall ({ftin(D + 1.8)}) with a C1 post at mid-depth in the basement, so each span is {ftin(D / 2)}.",
         "2. Deck between beams: 3 in granite flags on duplex trays in the hall, kitchen and wet rooms; joists at 16 in with subfloor elsewhere. Joists span frame to frame (east-west).",
-        "3. Trim the cellar spiral and service stair openings with duplex angles hung from B2.", "4. Isolate every steel-to-stone bearing with a 1/8 in duplex shim pack. Leave 1 in expansion gap at beam ends.",
+        "3. Ring each spiral stair well with a curved duplex curb hung from B2 (the B2 flange at grids 6 and 7 is coped round the well) and trim the service stair opening with duplex angles.", "4. Isolate every steel-to-stone bearing with a 1/8 in duplex shim pack. Leave 1 in expansion gap at beam ends.",
         "5. Posts and pads are in the basement partitions and the unfinished areas; keep them clear of the theater seating."]); out.append(sh)
     # ---- S-103 second floor
     sh, v, ss, gr = base("S-103", "Second floor framing", "Second floor framing plan (B1 and G1 at 12'-9\")", 18.0)
@@ -346,31 +385,36 @@ def framing(h, proj):
     for g in WG: beam(v, g, -.9, D + .9, "B1", D * .28); post(v, g, D / 2)
     for y in (by0, by1): v.line([(a - .6, y), (b + .6, y)], "steel", lw=3.0)
     v.text(L / 2, by1 + .9, "G1 BRIDGE GIRDERS, WALL TO WALL", .1, color=INK, bold=True, bg=True)
-    for x in (hx0 + gw, hx1 - gw): v.line([(x, -.9), (x, tip)], "steel", lw=3.0); v.text(x + (.7 if x < L / 2 else -.7), 8, "G1 GALLERY EDGE GIRDER", .09, rot=90, color=INK, bold=True, bg=True)
-    v.poly(open_to_below(h), "open", "light", hatch=True); v.text(L / 2, 12, "OPEN TO HALL BELOW", .14, bold=True, bg=True); v.text(L / 2 - 8, by1 + 6.5, "OPEN TO ENTRY BELOW", .11, bold=True, bg=True)
+    ge = h.gallery_girder_end; joists(v, hx0, hx0 + gw, by1, tip, "x", hole=unary_union(WL())); joists(v, hx1 - gw, hx1, by1, tip, "x", hole=unary_union(WL()))
+    for x in (hx0 + gw, hx1 - gw): v.line([(x, -.9), (x, ge)], "steel", lw=3.0); v.text(x + (.7 if x < L / 2 else -.7), 8, "G1 GALLERY EDGE GIRDER", .09, rot=90, color=INK, bold=True, bg=True)
+    for x0_, x1_ in ((a - .6, hx0 + gw), (hx1 - gw, b + .6)): v.line([(x0_, ge), (x1_, ge)], "steel", lw=2.2)
+    for w_ in WL(): v.poly(w_, "white", "cut", lw=.8)
+    v.text(hx0 + 1.2, ge - .7, "G1 TRIMMER", .07, color=INK, bold=True, bg=True)
+    v.poly(open_to_below(h), "open", "light", hatch=True); v.text(L / 2, 12, "OPEN TO HALL BELOW", .14, bold=True, bg=True); v.text(L / 2, by1 + 12, "OPEN TO ENTRY BELOW", .11, bold=True, bg=True)
+    for x_ in SP: v.text(*x_["c"], "SPIRAL\nSTAIR WELL", .09, bold=True, color=INK)
     A01 = next(o for o in h.openings if o.id == "A01"); xl = b + 1.0
     for dx in (-.35, .35): v.line([(xl + dx, A01.c - A01.w / 2 - 1.5), (xl + dx, A01.c + A01.w / 2 + 1.5)], "steel", lw=2.2)
     v.text(xl + 1.6, A01.c, "L1 PAIR OVER ARCH A01", .09, rot=90, color=INK, bold=True, bg=True)
     fin(v)
     sh.side_notes([f"1. Wings: B1 at every wing frame line on a C1 post at mid-depth, in the party wall between the north and south suites. Spans {ftin(D / 2)}.",
         f"2. H gallery: two G1 edge girders run from the south wall to the bridge, {ftin(gw)} from the cross walls; two G1 bridge girders span wall to wall at y = {ftin(by0)} and {ftin(by1)}. Galleries and bridge are joisted between girder and wall.",
-        "3. The glass guard shoe bolts through the deck edge to the G1 girders. The attic stair stringers bear on the bridge girders.", f"4. L1 pair carries the stone over arch A01 ({ftin(A01.w)} wide) between the great hall and the kitchen.",
+        f"3. The gallery edge girders stop at y = {ftin(h.gallery_girder_end)}, clear of the spiral wells; a G1 trimmer from the cross wall carries the gallery tip, cut round the well. The glass guard shoes bolt through the deck edges.", f"4. L1 pair carries the stone over arch A01 ({ftin(A01.w)} wide) between the great hall and the kitchen.",
         "5. Joists at 16 in, replaceable, hung between beam flanges.", "6. Hall frames (grids " + ", ".join(str(h.grid.index(g) + 1) for g in HL) + ") have no second floor beam: the hall is open to " + ftin(h.lv["hall_ceiling"]) + "."]); out.append(sh)
     # ---- S-104 attic floor
     sh, v, ss, gr = base("S-104", "Attic floor framing", "Attic floor framing plan", h.lv["attic"] + 4)
-    at = S["Attic stair"]; H3 = sg.box(*at["rect"])
+    H3 = unary_union(WL())
     for p, q in zip([0] + WG[:3], WG[:3] + [W_]): joists(v, p, q, h.fin, D - h.fin, "x")
     for p, q in zip([L - W_] + WG[3:], WG[3:] + [L]): joists(v, p, q, h.fin, D - h.fin, "x")
     for p, q in zip([a] + HL, HL + [b]): joists(v, p, q, h.fin, D - h.fin, "x", hole=H3)
     v.poly(gr, "granite", "edge"); v.poly(ss, "sandstone", "cut")
     for g in WG: beam(v, g, -.9, D + .9, "B1", D * .28); post(v, g, D / 2)
     for g in HL: beam(v, g, -.9, D + .9, "T1", D * .28, lw=4.0)
-    hole(v, H3, "ATTIC\nSTAIR")
+    for w_ in WL(): hole(v, w_, "SPIRAL\nSTAIR WELL")
     for g in F: v.line([(g, -1.9), (g, D + 1.9)], "hidden", lw=.4)
     v.text(F[0] + .7, D * .75, f"TR TIE BARS AT {ftin(h.p['steel_tie_z'])}", .075, rot=90, color=INK, bg=True)
     fin(v)
     sh.side_notes([f"1. Hall: T1 at grids " + ", ".join(str(h.grid.index(g) + 1) for g in HL) + f", full depth ({ftin(D + 1.8)}) with no intermediate support, at {ftin(h.lv['attic'] - .9)}.",
-        f"2. Wings: B1 at {ftin(h.lv['attic'] - 1.25)} on C1 posts at mid-depth, as on the second floor.", "3. The attic stair opening is trimmed between the hall T1 beams with duplex angles.",
+        f"2. Wings: B1 at {ftin(h.lv['attic'] - 1.25)} on C1 posts at mid-depth, as on the second floor.", "3. Each spiral stair well is ringed by a curved duplex curb hung from the hall T1 (its flange coped round the well) and from trimmers off the cross wall.",
         f"4. TR: two {h.p['steel_sections']['TR']['bar_d']} mm duplex tie bars at each frame, at {ftin(h.p['steel_tie_z'])}, tie the rafter feet. They cross the attic rooms {ftin(h.p['steel_tie_z'] - h.lv['attic'])} above the floor.",
         "5. Rib haunches stand in the attic rooms between floor and roof planks; floor framing stops 1/2 in clear of the rib faces."]); out.append(sh)
     # ---- S-105 roof
@@ -484,8 +528,14 @@ def schedules(h, proj):
     sh = Sheet("A-601", "Schedules", proj)
     order = {"basement": 0, "main": 1, "second": 2, "attic": 3}; R = sorted(h.rooms, key=lambda r: (order[r.level], r.id))
     fl = {"Great hall": "Granite flags", "Kitchen": "Granite flags", "Entry": "Granite flags", "Dining": "Oak", "Movie theater": "Carpet", "Ensuite": "Granite tile", "Powder": "Granite tile", "Mudroom": "Granite flags", "Laundry": "Granite tile", "Breakfast / family room": "Oak", "Pantry": "Granite flags", "Attic bath": "Granite tile", "Wine cellar": "Granite flags", "Gym": "Rubber on oak"}
-    wl = lambda r: "Sandstone" if r.finish != "finished" else ("Acoustic panel" if "theater" in r.name.lower() else ("Sandstone, exposed" if r.name in ("Great hall", "Entry") else "Drywall"))
-    sh.table(.9, 22.9, ["No.", "Room", "Area sf", "Ceiling", "Floor", "Walls"], [[r.id, r.name, f"{r.area:.0f}", ftin(r.ceiling), "Granite flags" if r.finish != "finished" else fl.get(r.name, "Oak"), wl(r)] for r in R], [.7, 2.7, .85, .95, 1.5, 1.6], h=.115, title="ROOMS", rh=.235)
+    wl = lambda r: "Sandstone" if r.finish != "finished" else ("Acoustic panel" if r.name == "Movie theater" else ("Sandstone, exposed" if r.name in ("Great hall", "Entry", "Rec room") else
+        "W stone, drywall" if r.name == "Theater lobby" else "E stone, drywall" if r.name == "Lower hall" else "Drywall"))
+    yr = sh.table(.9, 22.9, ["No.", "Room", "Area sf", "Ceiling", "Floor", "Walls"], [[r.id, r.name, f"{r.area:.0f}", ftin(r.ceiling), "Granite flags" if r.finish != "finished" else fl.get(r.name, "Oak"), wl(r)] for r in R], [.7, 2.7, .85, .95, 1.5, 1.6], h=.115, title="ROOMS", rh=.235)
+    sh.ptext(.9, yr - .25, "EXPOSED SANDSTONE (owner, 2026-12-18). Great hall and entry (all four walls, floor to the 24 ft ceiling, gallery walls and frame chases included), "
+             "attic rec room (all four walls), the theater lobby's west and the lower hall's east cross walls: dressed sandstone left bare, no lining, drywall, paint or trim. "
+             "Joints follow the stone kit (21 in courses, 36/24/18/12 in stones in running bond), raked back 3/8 in in lime mortar. Openings have stone reveals; windows and "
+             "the front door are set back in them. No switch, outlet, box or fixing in these faces: keypads in the frame chases, floor boxes, ceiling and stair lighting only; "
+             "art hangs on bronze pins in the bed joints. Bare outer walls: U 2.3 W/m2K against 0.29 lined; see the calculation report (Thermal) and M-101 note 8.", .1, wrap=125)
     O = [o for o in h.openings if o.kind in ("window", "bigwindow")]; grp = {}
     for o in O: grp.setdefault((o.w, o.h, o.kind, round(o.z0 - h.lv[o.level], 2)), []).append(o.id)
     y = sh.table(9.6, 22.9, ["Marks", "Size w x h", "Sill above floor", "Type"], [["\n".join([", ".join(v[i:i + 6]) for i in range(0, len(v), 6)]), f"{ftin(k[0])} x {ftin(k[1])}", ftin(k[3]), "Fixed, between stone piers" if k[2] == "bigwindow" else "Fixed + casement"] for k, v in grp.items()], [4.1, 2.2, 1.3, 2.5], h=.12, title="WINDOWS (stone opening sizes, on the kit grid)", rh=.72)
@@ -525,10 +575,10 @@ def services(h, proj):
     rg = item(h, "double-wide gas range"); v.line([(mx + 6, D + h.tw), (mx + 6, my - 3), ((rg.x0 + rg.x1) / 2, my - 3), ((rg.x0 + rg.x1) / 2, (rg.y0 + rg.y1) / 2)], "center", color=Y, lw=1.8)
     v.note((mx + 6, D - 4), (mx - 24, D + 9.2), "Propane enters below grade, sleeved, up to the range", .1)
     v.rect(mx - 1.5, my - 1.0, mx + 1.5, my, "none", "cut"); v.text(mx, my - 1.8, "PANEL (BELOW)", .08)
-    sh.side_notes(["1. Schematic only. Mechanical, plumbing, gas and electrical design by licensed trades and engineers.", "2. Red: exhaust. Blue: water and drains. Dashed gold: gas.", "3. All routes stay inside the framing zone, so no pipe or wire is ever cast or cut into stone. They can be replaced.",
+    sh.side_notes(["1. Schematic only. Mechanical, plumbing, gas and electrical design by licensed trades and engineers.", "2. Red: exhaust. Blue: water and drains. Dashed gold: gas.", "3. All routes stay inside the framing zone, so no pipe or wire is ever cast or cut into stone. They can be replaced. The bare stone of the hall, entry, rec room and the two basement cross walls has no framing zone: their switches, outlets and lights move to keypads in the frame chases, floor boxes and the ceilings.",
         "4. Every wall penetration is in a north recess, at least 5 ft below the soffit, sleeved in duplex steel with an outward fall.", "5. Plumbing vents use a north recess outlet. This needs approval as an alternative solution, because codes normally expect vents above the roof.",
         "6. The mechanical room is the unfinished east half of the basement, reached by the service stair. Combustion appliances: sealed, direct-vent only.", "7. Suggested heat source: ground-source heat pump. High thermal mass suits slow, steady heating.",
-        "8. Heat recovery ventilator with humidity control. Keep winter indoor humidity below 35% to protect the cold stone from condensation.", "9. Lightning protection: duplex down conductors at each gable. Stone roofs do get struck."], legend=None); return sh
+        "8. Heat recovery ventilator with humidity control. Keep winter indoor humidity at 30% or less, stepping down to 15% below -30 C outdoors (CMHC schedule): the bare outer sandstone of the hall and rec room condenses above 33% at -35 C, and above 18% where air is still.", "9. Lightning protection: duplex down conductors at each gable. Stone roofs do get struck."], legend=None); return sh
 
 
 def all_details(h, proj):

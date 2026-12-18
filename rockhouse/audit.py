@@ -27,9 +27,9 @@ from .model import House, ROOT
 OUT = ROOT / "out"; ALLOW = ROOT / "rockhouse" / "audit_allow.yaml"
 LEVELS = ("basement", "main", "second", "attic")
 STONE = {"sandstone", "granite", "granite_roof", "ashlar", "mortar"}                # ashlar, mortar: the dressed faces and joints of the bare sandstone (Scene.expose)
-INTERIOR = {"drywall", "ceiling", "oak", "oak_floor", "flags", "theater_wall", "dark_panel", "carpet", "black_steel", "glass", "stainless", "lumber"}
+INTERIOR = {"drywall", "ceiling", "oak", "oak_floor", "flags", "theater_wall", "dark_panel", "carpet", "black_steel", "glass", "stainless", "lumber", "brushed_steel", "granite_tread", "carborundum"}
 FLOORS = {"flags", "oak_floor", "carpet"}
-CIRC = ("Great hall", "Entry", "Corridor", "Gallery", "Bridge", "Vestibule", "Theater lobby", "Rec room")      # halls every room should open onto
+CIRC = ("Great hall", "Entry", "Corridor", "Gallery", "Bridge", "Vestibule", "Theater lobby", "Lower hall", "Rec room")      # halls every room should open onto
 OWNED = {"Ensuite": ("bedroom",), "Walk-in closet": ("bedroom",), "Closet": ("bedroom",), "Pantry": ("kitchen",), "Service stair": ("pantry", "kitchen"), "AV": ("theater",)}   # child: parents it may open off
 MAY_FLOAT = ("rug", "island", "dining table", "breakfast table", "coffee table", "pool table", "tasting table", "sofa", "chair", "stool", "recliner", "riser", "mat")
 MUST_BACK = re.compile(r"\b(table|desk|bed|vanity|tub|wc|cabinet|shelv\w*|counter|range|refrigerator|washer|racks?|bar|screen|dresser|piano)\b")
@@ -46,7 +46,7 @@ RATIONALE = {
     "g": "Coplanar faces of two parts flicker (z-fighting) in the game.",
     "h": "The entry's gallery windows ran up past the hall ceiling: glass disappeared into the ceiling. Openings and glass stay clear of ceilings, floors, partitions and stairs.",
 }
-GUARD_SUFFIX = re.compile(r"_(glass|bronze|rail)$")
+GUARD_SUFFIX = re.compile(r"_(glass|bronze|metal|rail)$")
 SLABS = FLOORS | {"ceiling", "dark_panel"}                               # floors and ceilings by material; plus the gallery deck and its fascia by name
 SLAB_NAMES = ("gallery_deck_under", "gallery_fascia")
 
@@ -162,7 +162,7 @@ class Audit:
             v0, v1 = step(out[0]["w"], out[1]["w"]), step(out[-2]["w"], out[-1]["w"])
             entry = (out[0]["w"][0] - v0[0], out[0]["w"][1] - v0[1]); exit_ = (out[-1]["w"][0] + v1[0], out[-1]["w"][1] + v1[1])
         else: entry = exit_ = None
-        return dict(st=st, nm=nm, T=out, fp=fp, entry=entry, exit=exit_, own={f"{nm}_treads", f"{nm}_structure"})
+        return dict(st=st, nm=nm, T=out, fp=fp, entry=entry, exit=exit_, own={f"{nm}_treads", f"{nm}_structure", f"{nm}_antislip", f"{nm}_grit"})
 
     @staticmethod
     def _cells(b, g=6.0):
@@ -375,7 +375,8 @@ class Audit:
                     gap = gap.difference(parts.buffer(.01, join_style=2)) if not parts.is_empty else gap
                     if any(max(g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1]) > 2.5 for g in getattr(gap, "geoms", [gap]) if not g.is_empty): link(a, c, "open")
         for S in self.stairs:
-            st = S["st"]; ends = [(st["levels"][0], S["entry"]), (st["levels"][-1], S["exit"])] + [(lv, S["fp"].centroid.coords[0]) for lv in st["levels"][1:-1]]
+            st = S["st"]; mid = lambda lv: next((t["w"] for t in S["T"] if abs(t["zt"] - self.Z[lv]) < .05), S["fp"].centroid.coords[0])   # a tread flush with the floor, else the middle
+            ends = [(st["levels"][0], S["entry"])] + [(lv, mid(lv)) for lv in st["levels"][1:-1]] + [(st["levels"][-1], S["exit"])]
             rs = [self.room_at(*p, lv, 2.0) if p else None for lv, p in ends]
             for k in range(len(rs) - 1): link(rs[k], rs[k + 1], f"stair {st['name']}")
         return E, via
@@ -422,9 +423,10 @@ class Audit:
                 what = "headroom under 6 ft 8 in" if n == "headroom" else f"{n} in the walking body column"
                 self.add("f", "error", lv, self._near_room(S, lv), f"{nm}: {what} at {len(L)} step(s) ({', '.join(str(k) for k, _, _ in L[:6])}{'...' if len(L) > 6 else ''})", at, f"{S['nm']} {n}")
             # starts and ends on the floors of its levels, and every level it passes has a landing on a riser
+            fl = self.floors + union([m for n, mat, m, pb in self.parts if n == S["nm"] + "_treads"]) if st["kind"] == "spiral" else self.floors   # a spiral's top fin is flush with the floor
             for lv, zt_k, P, w in [(st["levels"][0], st["z0"], T[0]["P"], S["entry"]), (st["levels"][-1], st["z1"], T[-1]["P"], S["exit"])]:
-                if vol(self.floors ^ prism(P.buffer(1.0), zt_k - .1, zt_k + .03)) < 1e-3: self.add("f", "error", lv, self._near_room(S, lv), f"{nm}: no {lv} floor within 1 ft of its {'first' if zt_k == st['z0'] else 'last'} tread", [*P.bounds[:2], zt_k], f"{S['nm']} end {lv}")
-                elif w and vol(self.floors ^ box(w[0] - .3, w[1] - .3, zt_k - .1, w[0] + .3, w[1] + .3, zt_k + .03)) < 1e-3:
+                if vol(fl ^ prism(P.buffer(1.0), zt_k - .1, zt_k + .03)) < 1e-3: self.add("f", "error", lv, self._near_room(S, lv), f"{nm}: no {lv} floor within 1 ft of its {'first' if zt_k == st['z0'] else 'last'} tread", [*P.bounds[:2], zt_k], f"{S['nm']} end {lv}")
+                elif w and vol(fl ^ box(w[0] - .3, w[1] - .3, zt_k - .1, w[0] + .3, w[1] + .3, zt_k + .03)) < 1e-3:
                     self.add("f", "warning", lv, self._near_room(S, lv), f"{nm}: no floor straight ahead of the {'first' if zt_k == st['z0'] else 'last'} tread on the walking line; you step sideways {'onto' if zt_k == st['z0'] else 'off'} it", [w[0], w[1], zt_k], f"{S['nm']} ahead {lv}")
             if abs(T[0]["zt"] - st["z0"] - rise) > .05 or abs(st["z1"] - T[-1]["zt"] - rise) > .05: self.add("f", "error", st["levels"][0], None, f"{nm}: first or last riser is not {rise * 12:.2f} in", [st["z0"], st["z1"]], f"{S['nm']} riser")
             for lv in [k for k in LEVELS if st["z0"] + .1 < self.Z[k] < st["z1"] - .1]:
@@ -501,7 +503,7 @@ class Audit:
                 if vol(X) > .005: out.append((n, kind, X))
             return out
         for o in self.h.openings:                                                          # model openings (their glass and frames are inside them)
-            O = self.opening_box(o); what = {"window": "window", "bigwindow": "window bay", "door": "outside door", "xdoor": "doorway", "arch": "arch"}.get(o.kind, o.kind)
+            O = self.opening_box(o) - union([box(x0, -50, z0, x1, 50, z1) for i, x0, x1, z0, z1 in self.h.spandrels if i == o.id] + [box(x0, -50, -50, x1, 200, 200) for i, x0, x1 in self.h.mullions if i == o.id]); what = {"window": "window", "bigwindow": "window bay", "door": "outside door", "xdoor": "doorway", "arch": "arch"}.get(o.kind, o.kind)
             G = defaultdict(list)
             for n, kind, X in clash(O): G[kind].append((n, X))
             p = {"S": (o.c, self.h.fin + .2), "N": (o.c, self.h.D - self.h.fin - .2), "W": (self.h.fin + .2, o.c), "E": (self.h.L - self.h.fin - .2, o.c)}.get(o.wall)
@@ -551,23 +553,29 @@ def predicted_lights(h):
     def off_well(x, y, z):
         for s in h.stairs:
             up = LV[s["levels"][-1]]
-            if not up - 4.6 <= z <= up + .1: continue
-            if s["kind"] == "spiral":
+            if s["kind"] == "spiral":                                        # a spiral passes up through every floor above its first: its whole height is a well
+                if not s["z0"] < z < s["z1"] + .1: continue
                 (cx, cy), r = s["c"], s["r"] + 1.5; d = math.hypot(x - cx, y - cy)
                 if d < r: k = r / max(d, 1e-3); x, y = (cx + (x - cx) * k, cy + (y - cy) * k) if d > 1e-3 else (cx + r, cy)
-            elif "rect" in s:
+            elif "rect" in s and up - 4.6 <= z <= up + .1:
                 q0, r0, q1, r1 = s["rect"]
                 if q0 - 1 < x < q1 + 1 and r0 - 1 < y < r1 + 1: x = q0 - 1.5 if x - q0 < q1 - x else q1 + 1.5
         return x, y
-    def grid(x0, y0, x1, y1, z, step=8.5, dots=True):
+    def grid(x0, y0, x1, y1, z, step=8.5, dots=True, hang=None):
         nx, ny = max(1, round((x1 - x0) / step)), max(1, round((y1 - y0) / step))
         for i in range(nx):
             for j in range(ny):
                 x, y = x0 + (i + .5) * (x1 - x0) / nx, y0 + (j + .5) * (y1 - y0) / ny
                 if callable(z):
                     for f in h.frames:
-                        if abs(x - f) < 1.5: x = f + (1.6 if x >= f else -1.6)
+                        if abs(x - f) < 2.2: x = f + (2.2 if x >= f else -2.2)
+                    x, y = off_well(x, y, LV["attic"])
                     top = z(y); zz = min(top - .8, LV["attic"] + 10.5); out.append(dict(x=x, y=y, z=zz - .3, top=zz, mount=top, kind="pendant"))       # globe zz-.3..zz on a cord
+                elif hang is not None:                                                # unfinished basement: caged bulb on a cord from the subfloor, between joists, off the beams
+                    x, y = off_well(x, y, z)
+                    for f in h.frames:
+                        if abs(x - f) < 1.0: x = f + (1.0 if x >= f else -1.0)
+                    y = (math.floor(y / 1.333) + .5) * 1.333; zb = z - .3; out.append(dict(x=x, y=y, z=zb + .15, top=zb + .4, mount=hang, kind="cage"))
                 else: x, y = off_well(x, y, z); out.append(dict(x=x, y=y, z=z - .02, top=z, mount=z, kind="downlight" if dots else "area"))
     g, en, gw, ge, br = room("Great hall", "main"), room("Entry", "main"), room("Gallery west", "second"), room("Gallery east", "second"), room("Bridge", "second")
     special = {id(r) for r in (g, en, gw, ge, br) if r}
@@ -580,7 +588,8 @@ def predicted_lights(h):
         if id(r) in special: continue
         for q in r.rects:
             if (q[2] - q[0]) * (q[3] - q[1]) < 4: continue
-            grid(*q, h.z_plank if r.level == "attic" and r.name != "Corridor" else LV[r.level] + r.ceiling, 8.5, r.level != "basement" or r.finish != "unfinished")
+            bare = r.level == "basement" and r.finish == "unfinished"
+            grid(*q, h.z_plank if r.level == "attic" and r.name != "Corridor" else LV[r.level] + r.ceiling, 8.5, not bare, LV["main"] - .17 if bare else None)
     return out
 
 

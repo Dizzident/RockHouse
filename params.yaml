@@ -49,6 +49,8 @@ climate:                            # PROVISIONAL: confirm every value against O
   t_max: 35
   rain_24h_mm: 110
   verified: false
+thermal: {k_granite: 2.8, k_sandstone: 2.3, Rsi: 0.13, Rsi_still: 0.25, Rse: 0.04, R_lining: 3.0, t_in: 21, rh_winter: 0.30, rh_coldsnap: 0.15}   # W/mK, m2K/W, C. ASSUMED;
+  # R_lining: effective RSI of the insulated framing the bare walls gave up. rh_coldsnap: CMHC/HRAI humidistat schedule at -30 C and below
 live: {floor: 2.4, bedroom: 1.9, attic: 1.0}             # kPa
 dead: {floor: 2.5, main_floor: 4.5, attic: 1.2, partitions: 1.0}
 rock_bearing_kpa: 1000                                    # presumptive sound rock; geotechnical confirmation required

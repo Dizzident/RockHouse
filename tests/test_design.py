@@ -99,29 +99,45 @@ def test_baths_three_times_v1_and_walk_in_closets(h):
 
 def test_every_storey_has_its_stairs(h):
     S = h.stairs; reach = {lv for s in S for lv in s["levels"]}; assert reach == {"basement", "main", "second", "attic"}
-    assert sum(s["kind"] == "curved" for s in S) == 2 and any(s["kind"] == "spiral" and "basement" in s["levels"] for s in S)
+    sp = [s for s in S if s["kind"] == "spiral"]; assert len(sp) == 2 and all(s["levels"] == ["basement", "main", "second", "attic"] for s in sp)
     assert any(s["kind"] == "straight" and "basement" in s["levels"] for s in S)          # a spiral may not be the only way out of a theater
+    assert not any(n in r.name for r in h.rooms for n in ("Cellar stair", "Attic stair", "Curved stair"))
 
 
-@pytest.mark.parametrize("i", range(5))
+@pytest.mark.parametrize("i", range(3))
 def test_stair_geometry(h, i):
-    """OBC 9.8 private stairs: rise <= 200 mm; run >= 255 mm, on tapered treads 300 mm in from the narrow edge; width >= 860 mm.
-    Spiral stairs (9.8.4.7, ASSUMED values to confirm in the 2024 text): rise <= 240 mm, run >= 190 mm at 300 mm, clear width >= 860 mm."""
+    """OBC 9.8 private stairs: rise <= 200 mm; run >= 255 mm; width >= 860 mm. Spiral stairs (9.8.4.7, ASSUMED values to confirm in the 2024 text):
+    rise <= 240 mm, run >= 190 mm 300 mm from the narrow edge (the newel), clear width >= 860 mm (newel to rods/handrail), headroom >= 1980 mm from the
+    pitch line: the worst point is the back of a tread, under the fin one turn up (per_turn - 1 risers less the fin)."""
     s = h.stairs[i]; mm = lambda ft: ft * 304.8; assert abs(s["n"] * s["rise"] - (s["z1"] - s["z0"])) < 1e-6
     if s["kind"] == "spiral":
-        run = (s["post"] + .984) * 2 * math.pi / s["per_turn"]; assert mm(s["rise"]) <= 240 and mm(run) >= 190 and mm(s["r"] - s["post"]) - 100 >= 860
-        assert mm(s["per_turn"] * s["rise"] - .2) >= 1980                              # headroom one turn up
+        th = 2 * math.pi / s["per_turn"]; assert mm(s["rise"]) <= 240 and mm((s["post"] + .984) * th) >= 190 and mm(s["rod_r"] - s["rod"] - s["post"]) >= 860
+        assert mm((s["per_turn"] - 1) * s["rise"] - s["fin"]) >= 1980 and mm(s["rail_r"] - .0625 - s["rod_r"] - s["rod"]) >= 50        # handrail clear of the rods
+        assert s["post"] < s["rod_r"] < s["rail_r"] < s["r"] < s["glass_r"] < s["well"]
+        assert s["n"] % s["per_storey"] == 0 and all(abs(s["z0"] + s["levels"].index(lv) * s["per_storey"] * s["rise"] - h.lv[lv]) < 1e-6 for lv in s["levels"])
+        foot = sg.Point(s["c"]).buffer(s["well"] - .3)                                 # stands in the open hall: no room with a door holds it
+        for r in h.rooms:
+            if any(sg.box(*b).intersects(foot) for b in r.rects): assert r.name in ("Great hall", "Entry", "Gallery west", "Gallery east", "Rec room", "Theater lobby", "Lower hall"), r.name
         return
     assert mm(s["rise"]) <= 200 and s["guard"] >= 3
-    if s["kind"] == "curved":
-        sweep = math.radians(s["a1"] - s["a0"]); run = (s["r0"] + .984) * sweep / (s["n"] - 1); assert 255 <= mm(run) <= 355 and mm(s["r1"] - s["r0"]) >= 860
-        assert mm(s["r0"] * sweep / (s["n"] - 1)) >= 150                               # narrow end
-        t = np.radians(np.linspace(s["a0"], s["a1"], 40)); c = s["c"]
-        foot = sg.Polygon(np.r_[np.c_[c[0] + s["r1"] * np.cos(t), c[1] + s["r1"] * np.sin(t)], np.c_[c[0] + s["r0"] * np.cos(t[::-1]), c[1] + s["r0"] * np.sin(t[::-1])]]).buffer(-.3)
-        for r in h.rooms:                                                              # floats in the open hall: nothing over it but the hall ceiling
-            if r.level == "second": assert not any(sg.box(*b).intersects(foot) for b in r.rects), r.name
-    else:
-        x0, y0, x1, y1 = s["rect"]; assert 255 <= mm(s["run"]) <= 355 and mm(min(x1 - x0, y1 - y0)) >= 860 and abs(max(x1 - x0, y1 - y0) - (s["n"] - 1) * s["run"]) < .01
+    x0, y0, x1, y1 = s["rect"]; assert 255 <= mm(s["run"]) <= 355 and mm(min(x1 - x0, y1 - y0)) >= 860 and abs(max(x1 - x0, y1 - y0) - (s["n"] - 1) * s["run"]) < .01
+
+
+def test_spiral_steps_off_at_every_floor(h, scene):
+    """Each spiral's fin at each floor lies flush with it and runs out to the well, the floor (gallery tip at the second floor) is there beside it,
+    its glass guards stop there, and the floor guards leave it open; the well is lined from the ceiling below to the floor above."""
+    from rockhouse.model import spiral_fins
+    P = scene.parts; fl = P["floor_oak"][1] + P["floor_flags"][1]
+    for s in [s for s in h.stairs if s["kind"] == "spiral"]:
+        nm = s["name"].lower().replace(" ", "_"); F = spiral_fins(s); c = s["c"]
+        for lv in s["levels"][1:]:
+            f = F[s["levels"].index(lv) * s["per_storey"] - 1]; assert f["kind"] in ("floor", "top") and abs(f["z"] - h.lv[lv]) < 1e-6
+            a = math.radians(f["am"]); q = (c[0] + (s["well"] + .4) * math.cos(a), c[1] + (s["well"] + .4) * math.sin(a))
+            assert not (fl ^ box(q[0] - .1, q[1] - .1, h.lv[lv] - .1, q[0] + .1, q[1] + .1, h.lv[lv])).is_empty(), (s["name"], lv)            # floor beside the step-off
+            p = (c[0] + (s["well"] + .12) * math.cos(a), c[1] + (s["well"] + .12) * math.sin(a)); col = box(p[0] - .2, p[1] - .2, h.lv[lv] + .5, p[0] + .2, p[1] + .2, h.lv[lv] + 3)
+            assert (P["bannister_glass"][1] ^ col).is_empty() and (P[nm + "_glass"][1] ^ col).is_empty(), (s["name"], lv)   # open there
+        L = P["well_linings"][1]
+        for z in (-1.0, 26.0): assert not (L ^ box(c[0] - s["well"] - .1, c[1] - .2, z, c[0] - s["well"] + .1, c[1] + .2, z + .1)).is_empty()
 
 
 def test_glass_guards(h, scene):
@@ -201,9 +217,9 @@ def test_hall_stone_bare_bedrooms_lined(h):
     s = Scene(h); s.stone(); s.interior(); s.windows(); s.expose(); P = s.parts; a, b = h.hall_x; D, f = h.D, h.fin
     dw = [m for n, (mat, m) in P.items() if mat in ("drywall", "oak") and not n.startswith("gallery_")]                # the gallery deck and fascia butt the stone
     faces = {"N": box(a, D - f, 0, b, D, 24), "S": box(a, 0, 0, b, f, 24), "CW": box(a, 0, 0, a + f, D, 24), "CE": box(b - f, 0, 0, b, D, 24),
-             "rec CW": box(a, 0, 28, a + f, D, 36), "lobby CW": box(a, f, -14, a + f, D - f, -2)}
+             "rec CW": box(a, 0, 28, a + f, D, 36), "lobby CW": box(a, f, -14, a + f, D - f, -2), "lower hall CE": box(b - f, 25.3, -14, b, D - f, -2)}
     for k, F in faces.items(): assert all((m ^ F).volume() < 1e-3 for m in dw), k
-    A = s.bare_areas(); assert all(A["Great hall"][k] > 150 for k in ("N", "S", "CW", "CE")) and A["Rec room"]["CW"] > 500 and A["Theater lobby"]["CW"] > 300
+    A = s.bare_areas(); assert all(A["Great hall"][k] > 150 for k in ("N", "S", "CW", "CE")) and A["Rec room"]["CW"] > 500 and A["Theater lobby"]["CW"] > 300 and A["Lower hall"]["CE"] > 200
     assert len(P["sandstone_ashlar"][1].decompose()) > 1000 and P["sandstone_joints"][0] == "mortar" and P["sandstone_ashlar"][0] == "ashlar"
     lined = {"Primary bedroom W": box(0, 1, 14.5, f, 24, 23), "Bedroom 2 N": box(1, D - f, 14.5, 20, D, 23), "Den W": box(0, 1, .5, f, 24, 11)}
     for k, F in lined.items(): assert (P["drywall_shell"][1] ^ F).volume() > .5, k

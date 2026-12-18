@@ -123,22 +123,33 @@ class Shell:
     def steel(self):
         """Frames stand in 12 in chases between the sandstone runs and between the two leaves of each rib."""
         h = self.h; S = h.p["steel_sections"]; hall = h.hall_lines; off = lambda q: S[q]["d"] / 304.8 / 2; cs = math.cos(h.pitch); r = h.p["roof"]; base = -189 / 12 + .02
+        wells = [s_ for s_ in h.stairs if s_.get("style") == "fins"]; rw = lambda s_: s_["well"] + .6
+        for k, s_ in enumerate(wells):                                            # a steel ring curb round each spiral well at the main floor and the attic: the hall beams frame into it
+            for j, (z_, sec) in enumerate(((-1.15, "B2"), (h.lv["attic"] - .9, "T1"))):
+                d_ = S[sec]["d"] / 304.8; m = Manifold.cylinder(d_, rw(s_), quality=96) - Manifold.cylinder(d_ + 1, s_["well"], quality=96).translate((0, 0, -.5))
+                self.add(m.translate((*s_["c"], z_ - d_ / 2)), "steel", "stainless", (1, 93, 2 * k + j), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "s", (0, 0, 4), yard="N")
+        def runs(g):                                                              # a hall beam on grid g stops at the ring curbs it meets
+            cut = sorted((s_["c"][1] - math.sqrt(rw(s_) ** 2 - (g - s_["c"][0]) ** 2), s_["c"][1] + math.sqrt(rw(s_) ** 2 - (g - s_["c"][0]) ** 2)) for s_ in wells if abs(g - s_["c"][0]) < rw(s_))
+            out, y = [], -.9
+            for a_, b_ in cut: out.append((y, a_ + .05)); y = b_ - .05
+            return out + [(y, h.D + .9)]
         for i, g in enumerate(h.frames):
             R = "R2" if g in hall else "R1"; rd = off(R) + .04 + ((r.get("plank_hall_in", r["plank_in"]) - r["plank_in"]) / 12 if g in hall else 0)     # hall planks are thicker downward
             for side in (0, 1):
                 Y = (lambda v: v) if not side else (lambda v: h.D - v); yc = -1.29
                 z = lambda v: h.z_plank(v) - rd / cs; self.beam((g, Y(yc), base), (g, Y(yc), z(yc) - .9), "C1", (0, i, side), up=(0, 1, 0), slide=(0, 0, 6)); self.beam((g, Y(yc - .15), z(yc - .15)), (g, Y(h.D / 2 - .03), z(h.D / 2 - .03)), R, (2, i, side), slide=(0, 0, 5))
             D, B = h.D, h.lv["basement"]
-            if g in hall: self.beam((g, -.9, h.lv["attic"] - .9), (g, D + .9, h.lv["attic"] - .9), "T1", (1, i, 3))
+            if g in hall: [self.beam((g, y0_, h.lv["attic"] - .9), (g, y1_, h.lv["attic"] - .9), "T1", (1, i, 3 + 10 * q)) for q, (y0_, y1_) in enumerate(runs(g))]
             else:                                                                 # wings: second and attic floors on B1, posts at mid-depth in the suite party wall
                 self.beam((g, -.9, 12.75), (g, D + .9, 12.75), "B1", (1, i, 1)); self.beam((g, -.9, h.lv["attic"] - 1.25), (g, D + .9, h.lv["attic"] - 1.25), "B1", (1, i, 3))
                 for z0_, z1_ in ((0, 12.3), (14, h.lv["attic"] - 1.7)): self.beam((g, D / 2, z0_), (g, D / 2, z1_), "C1", (1, i, 4), up=(0, 1, 0), slide=(0, 0, 6))
-            self.beam((g, -.9, -1.15), (g, D + .9, -1.15), "B2", (1, i, 0)); self.beam((g, D / 2, B), (g, D / 2, -1.6), "C1", (1, i, 5), up=(0, 1, 0), slide=(0, 0, 6))
+            [self.beam((g, y0_, -1.15), (g, y1_, -1.15), "B2", (1, i, 10 * q)) for q, (y0_, y1_) in enumerate(runs(g))]; self.beam((g, D / 2, B), (g, D / 2, -1.6), "C1", (1, i, 5), up=(0, 1, 0), slide=(0, 0, 6))
             for dx in (-.2, .2):                                                  # ties run rafter to rafter, below the planks
                 self.add(Manifold.cylinder(h.D - 1.2, S["TR"]["bar_d"] / 609.6, quality=12).transform(np.array([[1, 0, 0, g + dx], [0, 0, 1, .6], [0, 1, 0, h.p["steel_tie_z"]]], float)), "steel", "stainless", (3, i, 0), ((0, 1, 0), (0, 0, 1), (1, 0, 0)), "s", (0, 0, 4), yard="N")
-        a, b = h.hall_x; f = h.fin; D = h.D; by = (D / 2 - 2.75, D / 2 + 2.75); gx = (a + f + 6, b - f - 6); tip = D / 2 + h.GALLERY_TIP
+        a, b = h.hall_x; f = h.fin; D = h.D; by = (D / 2 - 2.75, D / 2 + 2.75); gx = (a + f + 6, b - f - 6); ye = h.gallery_girder_end
         for j, y in enumerate(by): self.beam((a - .6, y, 12.75), (b + .6, y, 12.75), "G1", (1, 90, j))                  # bridge girders, wall to wall across the hall: pockets in the cross walls
-        for j, x in enumerate(gx): self.beam((x, -.9, 12.75), (x, tip, 12.75), "G1", (1, 91, j))                         # gallery edge girders, south wall to the bridge
+        for j, x in enumerate(gx): self.beam((x, -.9, 12.75), (x, ye, 12.75), "G1", (1, 91, j))                          # gallery edge girders, south wall past the bridge, stopping short of the spiral wells
+        for j, (x0_, x1_) in enumerate(((a + .01, gx[0]), (gx[1], b - .01))): self.beam((x0_, ye, 12.75), (x1_, ye, 12.75), "G1", (1, 92, j))   # tip trimmers: on a seat angle bolted to the cross wall, to the girder end; the deck tip cantilevers round the well
         # steel is fabricated to fit: where two members meet, the one set later is coped round the other
         S = [p for p in self.P if p.kind == "steel"]; B = [p.m.bounding_box() for p in S]
         for i, p in enumerate(S):
