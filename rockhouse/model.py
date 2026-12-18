@@ -1,6 +1,7 @@
 """Single source of truth for geometry. Everything else (calcs, sheets, Blender) reads this."""
 from __future__ import annotations
 import json, math
+import numpy as np
 from dataclasses import dataclass, field, asdict
 from functools import cached_property
 from pathlib import Path
@@ -40,6 +41,16 @@ class IntDoor:
 @dataclass
 class Item:
     name: str; level: str; x0: float; y0: float; x1: float; y1: float; z0: float; z1: float; mat: str = "wood"
+
+
+def spiral_fins(s):
+    """Fins of a spiral stair from model.stairs, bottom first: k (1..n), a0 nosing angle, a1 back edge (degrees, in the climbing direction), am middle,
+    z top, kind: tread, approach (the one under a floor), floor (flush with a floor, out to the well), top (flush with the top floor)."""
+    th = 360 / s["per_turn"]; t = 1 if s["turn"] == "ccw" else -1; ps = s.get("per_storey", s["n"]); out = []
+    for k in range(1, s["n"] + 1):
+        a0 = s["a1st"] + t * ((k - 1) * th - th / 2); m = k % ps
+        out.append(dict(k=k, a0=a0, a1=a0 + t * th, am=a0 + t * th / 2, z=s["z0"] + k * s["rise"], kind="top" if k == s["n"] else "floor" if m == 0 else "approach" if m == ps - 1 else "tread"))
+    return out
 
 
 class House:
@@ -192,7 +203,7 @@ class House:
               Opening("D11", "xdoor", "CW", "second", s, 3, 14, 14 + hd, "Gallery to primary suite"), Opening("D17", "xdoor", "CW", "second", n_, 3, 14, 14 + hd, "Gallery to bedroom 2"),
               Opening("D13", "xdoor", "CE", "second", s, 3, 14, 14 + hd, "Gallery to bedroom 4"), Opening("D18", "xdoor", "CE", "second", n_, 3, 14, 14 + hd, "Gallery to bedroom 3"),
               Opening("D19", "xdoor", "CW", "attic", D / 2 + .25, 3.5, 28, 28 + hd, "Rec room to gym"), Opening("D20", "xdoor", "CE", "attic", D / 2 + .25, 3.5, 28, 28 + hd, "Rec room to studio"),
-              Opening("D12", "xdoor", "CW", "basement", 3.75, 3.5, -14, -14 + hd, "Lobby to theater"), Opening("D21", "xdoor", "CW", "basement", 31.5, 3, -14, -14 + hd, "Wine cellar to lobby"),
+              Opening("D12", "xdoor", "CW", "basement", 3.75, 3.5, -14, -14 + hd, "Lobby to theater"), Opening("D21", "xdoor", "CW", "basement", 28.0, 3, -14, -14 + hd, "Wine cellar to lobby"),
               Opening("D14", "xdoor", "CE", "basement", D - 3.5, 3, -14, -14 + hd),
               Opening("A01", "arch", "CE", "main", 13.0, 20, 0, 11.5, "Open-concept arch, hall to kitchen")]
         return [self._snap(q) for q in o]
@@ -267,7 +278,7 @@ class House:
         return {"bed": [0.7, D / 2 + .25, 18.2, D - .7], "bath": [18.7, D - 14.3, 35.3, D - .7], "hall": [18.7, D / 2 + .25, 35.3, D / 2 + 4.75],
                 "wic": [18.7, D / 2 + 5.25, 35.3, D - 14.8]}
 
-    GALLERY_TIP = 4.5        # north gallery legs end this far past mid-depth; the curved stairs land there
+    GALLERY_TIP = 7.25       # north gallery legs end this far past mid-depth, the well of each spiral stair cut out of the tip: the stairs step off onto it
     GUARD = 3.5              # glass guards at floor edges (gallery, bridge, openings): 1070 mm, ASSUMED from OBC 9.8.8.3, to confirm. Stairs: their own "guard", 900 mm
 
     def _quad(self, r, mx, my):
@@ -308,7 +319,7 @@ class House:
               Room("1W5", "Powder", "main", [[12.5, 30.75, 18.0, 35.0]], c),
               Room("1W6", "Laundry", "main", [[12.5, 35.5, 24.0, yN]], c),
               Room("1W7", "Storage", "main", [[18.5, 30.75, 24.0, 35.0]], c),
-              Room("1W8", "Cellar stair", "main", [[24.5, 30.75, 35.3, yN]], c)]
+              Room("1W8", "Music room", "main", [[24.5, 30.75, 35.3, yN]], c)]
         # attic: sloped ceilings under the roof planks; 'ceiling' is the lowest clear height, at the side walls
         # each wing: a 6 ft hallway from the rec room to the middle gable window (flat ceiling at 9.5 ft), every room off it; walls stand in the gaps between twin ribs
         R += [Room("3W4", "Corridor", "attic", [[18.25, 22.0, 35.3, 28.0]], 9.5), Room("3E4", "Corridor", "attic", [[76.7, 22.0, 93.75, 28.0]], 9.5),
@@ -326,7 +337,7 @@ class House:
               Room("0W3", "Wine cellar", "basement", [[21.0, 25.25, 35.3, yN]], c),
               Room("0H1", "Theater lobby", "basement", [[hx0, yS, 55.75, yN]], c),
               Room("0H3", "Storage", "basement", [[56.25, 0, 74, 24.75]], c, "unfinished"),
-              Room("0H2", "Unfinished basement", "basement", [[56.25, 25.25, 74, D]], c, "unfinished"),
+              Room("0H2", "Lower hall", "basement", [[56.25, 25.25, hx1, yN]], c),                # the east spiral stair lands here, open to the theater lobby
               Room("0E1", "Mechanical / unfinished", "basement", [[76, 0, L, D]], c, "unfinished")]
         return R
 
@@ -347,7 +358,7 @@ class House:
         for x0, x1 in ((18.25, 35.3), (76.7, 93.75)): add("attic", x0, 21.5, x1, 22.0); add("attic", x0, 28.0, x1, 28.5)
         for x in (17.75, 93.75): add("attic", x, f, x + .5, y1)
         add("attic", 26.75, 28.5, 27.25, y1); add("attic", 84.75, 28.5, 85.25, y1)
-        for r in [(f, 24.75, 35.3, 25.25), (55.75, f, 56.25, y1), (20.5, 25.25, 21.0, y1), (56.25, 24.75, 74.0, 25.25)]: add("basement", *r)
+        for r in [(f, 24.75, 35.3, 25.25), (55.75, f, 56.25, 25.25), (20.5, 25.25, 21.0, y1), (56.25, 24.75, 74.0, 25.25)]: add("basement", *r)
         return W
 
     @cached_property
@@ -367,37 +378,74 @@ class House:
         add("3-bedW", "attic", "y", 18.0, 25.0, 3.0); add("3-bedE", "attic", "y", 94.0, 25.0, 3.0)                 # at the hallway ends
         add("3-gym", "attic", "x", 30.0, 21.75, 3.0); add("3-bath", "attic", "x", 22.5, 28.25, 2.83); add("3-lin", "attic", "x", 31.25, 28.25, 2.67)
         add("3-stu", "attic", "x", 81.0, 21.75, 3.0); add("3-off", "attic", "x", 80.75, 28.25, 3.0); add("3-bathE", "attic", "x", 89.5, 28.25, 2.83)
-        add("0-th", "basement", "x", 33.0, 25.0); add("0-sto", "basement", "y", 56.0, 12.0, 3.0); add("0-unf", "basement", "y", 56.0, D - 3, 3.0)
+        add("0-th", "basement", "x", 33.0, 25.0); add("0-sto", "basement", "y", 56.0, 12.0, 3.0)
         add("0-av", "basement", "y", 20.75, 30.0, 2.83); add("0-th2", "basement", "x", 10.0, 25.0, 2.83)
         return d
 
     # ---------- stairs ----------
     TREAD = 0.86             # run 300 mm in from the narrow edge (OBC private stair minimum 255 mm)
     RISERS = 22              # 14 ft storey: 7.64 in (194 mm) rise, under the 200 mm limit
+    # "Floating fins" spiral (owner's choice, concepts/stairs/d_floating_fins.py): 10 ft diameter, 7 1/2 in brushed-stainless newel, 120 mm dark flamed
+    # granite fins, 13 a turn so the fin joints stack on 13 vertical lines; a 5/8 in stainless rod on each line hangs the fin tips from a crown ring
+    # carried on spokes from the newel head; frameless glass helix outside the fins. Feet.
+    FINS = dict(r=5.0, post=3.75 / 12, well=5.36, per_turn=13, fin=.12 / FT, lap=3.0, rod_r=4.62, rod=.026, ring_z=35.25, glass_r=5.06, rail_r=4.9, land=-110.0)
 
     @cached_property
     def stairs(self):
-        """Twin curved stairs rise from either side of the front door and land on the north tips of the H gallery. A straight
-        floating flight climbs from the middle of the bridge to the attic. A spiral stair in the west wing descends into the
-        glass wine cellar, which opens to the theater; a straight service stair off the pantry serves the mechanical room,
-        furniture and deliveries, and is the basement's second way out (a spiral stair may not be the only one for a theater)."""
-        L, D, lv = self.L, self.D, self.lv; s = []; n = self.RISERS; rise = (lv["second"] - lv["main"]) / n
-        hx0 = self.hall_x[0] + self.fin; tip = D / 2 + self.GALLERY_TIP
-        r1 = 18.5; r0 = 14.0; cx = hx0 + 0.3 + r1                     # top tread lands on the gallery tip, 4.5 ft wide
-        sweep = math.degrees((n - 1) * self.TREAD / (r0 + 0.984))
-        for name, c, a0, a1, turn in (("Curved stair west", (cx, tip), 180 - sweep, 180.0, "ccw"), ("Curved stair east", (L - cx, tip), 0.0, sweep, "cw")):
-            s.append(dict(name=name, kind="curved", c=c, r0=r0, r1=r1, a0=a0, a1=a1, turn=turn, z0=lv["main"], z1=lv["second"], n=n, rise=rise,
-                          run=self.TREAD, levels=["main", "second"], guard=3.0))
-        run = self.TREAD; ln = (n - 1) * run; y0 = D / 2 + 3.0
-        s.append(dict(name="Attic stair", kind="straight", rect=[L / 2 - 1.75, y0, L / 2 + 1.75, y0 + ln], z0=lv["second"], z1=lv["attic"], n=n, rise=rise, run=run,
-                      down="-y", levels=["second", "attic"], guard=3.0, floating=True))
-        m = round((lv["main"] - lv["basement"]) / (8 / 12))
-        s.append(dict(name="Cellar stair", kind="spiral", c=(29.5, 40.5), r=4.25, post=.3, z0=lv["basement"], z1=lv["main"], n=m, rise=(lv["main"] - lv["basement"]) / m,
-                      per_turn=12, levels=["basement", "main"], guard=3.0))
-        e = L - self.fin
+        """Two spiral stairs stand in the entry hall, one each side of the front door at the tips of the H gallery, and run the full height: basement
+        (theater lobby, lower hall), main floor, second floor (you step off south onto the gallery tip, cut round the well) and attic (rec room). They
+        stand free in the open hall, in no room with a door. A straight service stair off the pantry serves the mechanical room, furniture and
+        deliveries, and is the basement's second way out (a spiral stair may not be the only one for a theater)."""
+        L, D, lv = self.L, self.D, self.lv; s = []; n = self.RISERS; rise = (lv["second"] - lv["main"]) / n; Fn = self.FINS; th = 360 / Fn["per_turn"]
+        levels = ["basement", "main", "second", "attic"]; N = n * (len(levels) - 1)
+        a1 = Fn["land"] - 2 * n * th + th                                  # centre angle of the first fin, so the second-floor fin faces the gallery tip (west stair)
+        a1 = (a1 + 180) % 360 - 180
+        for name, c, t, a in (("Spiral stair west", (44.6, 34.6), 1, a1), ("Spiral stair east", (L - 44.6, 34.6), -1, 180 - a1)):
+            st = dict(name=name, kind="spiral", style="fins", c=c, **{k: Fn[k] for k in ("r", "post", "well", "per_turn", "fin", "lap", "rod_r", "rod", "ring_z", "glass_r", "rail_r")},
+                      turn="ccw" if t > 0 else "cw", a1st=a, z0=lv["basement"], z1=lv["attic"], n=N, rise=rise, per_storey=n, levels=levels, guard=3.0)
+            F = spiral_fins(st); w = lambda q: (q + 180) % 360 - 180                # exits: plan angle you step off at each floor (basement: on), gaps: open arc of the well guards there
+            st["exits"] = {"basement": w(F[0]["a0"] - t * th / 2)} | {lv_: w(F[n * i - 1]["am"]) for i, lv_ in enumerate(levels) if i}
+            st["gaps"] = {lv_: [w(g[0]), w(g[0]) + g[1] - g[0]] for i, lv_ in enumerate(levels) if i for g in [sorted((F[n * i - 2]["a0"] - t * 2, F[n * i - 1]["a1"] + t * (Fn["lap"] + 2)))]}
+            s.append(st)
+        e = L - self.fin; run = self.TREAD; ln = (n - 1) * run
         s.append(dict(name="Service stair", kind="straight", rect=[107.8, 28.5, e, 28.5 + ln], z0=lv["basement"], z1=lv["main"], n=n, rise=rise, run=run,
                       down="+y", levels=["basement", "main"], guard=3.0))
         return s
+
+    def gallery_tip(self, side=0):
+        """Plan of the north tip of a gallery leg (0 west, 1 east) past the bridge, with the arc of the spiral well cut out: (x0, y0, x1, y1, well centre, well radius)."""
+        hx0, hx1 = self.hall_x[0] + self.fin, self.hall_x[1] - self.fin; st = self.stairs[side]
+        return (hx0, self.D / 2 + 3, hx0 + 6, self.D / 2 + self.GALLERY_TIP, st["c"], st["well"]) if side == 0 else (hx1 - 6, self.D / 2 + 3, hx1, self.D / 2 + self.GALLERY_TIP, st["c"], st["well"])
+
+    @cached_property
+    def floor_guards(self):
+        """Glass guards at open floor edges, {level: [plan polyline [(x, y), ...]]}: the H gallery and bridge edges (second), the gallery tips cut round
+        the spiral wells, and the well rims at the main floor and the attic. Each well rim is open where the stair steps off (its gap)."""
+        f, D = self.fin, self.D; hx0, hx1 = self.hall_x[0] + f, self.hall_x[1] - f; g = 6.0; by0, by1 = D / 2 - 3, D / 2 + 3; tip = D / 2 + self.GALLERY_TIP
+        sp = [s for s in self.stairs if s.get("style") == "fins"]; G = {"main": [], "second": [], "attic": []}
+        def rim(s, lv, keep=lambda x, y: True, off=.12):                   # arcs of the well rim, outside the step-off gap, where keep(x, y)
+            (cx, cy), r = s["c"], s["well"] + off; lo, hi = s["gaps"][lv]; A = np.arange(hi, lo + 360 + .01, 1.0); out, cur = [], []
+            for a in A:
+                p = (cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a)))
+                if keep(*p): cur.append(p)
+                elif cur: out.append(cur); cur = []
+            return [q for q in out + [cur] if len(q) > 1 and math.dist(q[0], q[-1]) > .4]
+        def meet(s, x):                                                     # y where the line x = const meets the well, south side
+            (cx, cy), r = s["c"], s["well"]; return cy - math.sqrt(max(r * r - (x - cx) ** 2, 0))
+        def arc_x(s, y, west):
+            (cx, cy), r = s["c"], s["well"]; d = math.sqrt(max(r * r - (y - cy) ** 2, 0)); return cx - d if west else cx + d
+        W, E = sp
+        G["second"] += [[(hx0 + g, f), (hx0 + g, by0)], [(hx0 + g, by1), (hx0 + g, meet(W, hx0 + g) - .1)], [(hx1 - g, f), (hx1 - g, by0)], [(hx1 - g, by1), (hx1 - g, meet(E, hx1 - g) - .1)],
+                        [(hx0 + g, by0), (hx1 - g, by0)], [(hx0 + g, by1), (hx1 - g, by1)], [(hx0, tip), (arc_x(W, tip, True), tip)], [(arc_x(E, tip, False), tip), (hx1, tip)]]
+        for s, (x0, x1) in ((W, (hx0, hx0 + g)), (E, (hx1 - g, hx1))):
+            G["second"] += rim(s, "second", lambda x, y: x0 + .1 < x < x1 - .1 and by1 < y < tip - .1)
+            for lv in ("main", "attic"): G[lv] += rim(s, lv)
+        return G
+
+    @property
+    def gallery_girder_end(self):
+        """y where the gallery edge girders stop, clear of the spiral wells (they cantilever past the bridge to here)."""
+        st = self.stairs[0]; x = self.hall_x[0] + self.fin + 6; dx = abs(x - st["c"][0]) + .35; return st["c"][1] - math.sqrt(max(st["well"] ** 2 - dx * dx, 0)) - .3
 
     # ---------- fixed items (cabinets, fixtures, furniture) ----------
     @cached_property
@@ -441,7 +489,7 @@ class House:
             a(f"attic wc{e}", "attic", wc[0], 36.0, wc[1], 37.3, A, A + 1.4, m="fixture"); a(f"attic vanity{e}", "attic", xw, 31.5, xw + 2.1, 36.0, A, A + 2.8, m="fixture")
             a(f"attic shower{e}", "attic", xs, 44.0, xs + 4.0, 48.0, A, A + .4, m="fixture")
         for s, x0 in (("AW", 10.6), ("AE", 94.4)): a(f"bed {s}", "attic", x0, 9.0, x0 + 7.0, 15.5, A, A + 2.0, m="linen")       # headboard on the hallway-end wall
-        a("pool table", "attic", 41, 31, 49, 35.5, A, A + 2.6, m="wood"); a("rec sofa", "attic", 51, 8, 61, 11, A, A + 1.4, m="fabric"); a("rec rug", "attic", 48, 5, 64, 18, A, A + .05, m="rug")
+        a("pool table", "attic", 52, 21.5, 60, 26, A, A + 2.6, m="wood"); a("rec sofa", "attic", 51, 8, 61, 11, A, A + 1.4, m="fabric"); a("rec rug", "attic", 48, 5, 64, 18, A, A + .05, m="rug")
         a("office desk", "attic", 76.75, 33.0, 79.75, 39.0, A + 2.3, A + 2.5, m="wood"); a("gym mat", "attic", 20, 3.5, 32, 14.5, A, A + .05, m="rug")
         # theater: screen on west, three tiers
         B = self.lv["basement"]

@@ -87,6 +87,9 @@ def mats():
         g.set(c, rough)
     wood("oak_floor", (.36, .21, .10), (.52, .33, .17), .32, plank=True); [wood("oak_" + a, (.38, .22, .11), (.54, .34, .18), .4, axis=x) for a, x in (("x", (1, 12, 12)), ("y", (12, 1, 12)), ("z", (12, 12, 1)))]; [wood("wood_" + a, (.26, .14, .07), (.38, .22, .12), .35, axis=x) for a, x in (("x", (1, 12, 12)), ("y", (12, 1, 12)), ("z", (12, 12, 1)))]; MAT["oak"] = MAT["oak_x"]; wood("oak_door", (.30, .16, .07), (.42, .24, .12), .4, axis=(14, 14, 1)); wood("lumber", (.62, .46, .28), (.78, .62, .42), .7); MAT["wood"] = MAT["wood_x"]
     N("drywall").set((.83, .81, .77), .9); N("theater_wall").set((.10, .11, .155), .95); N("ceiling").set((.88, .87, .85), .95); N("dark_panel").set((.055, .055, .07), .9); N("carpet").set((.10, .075, .115), 1.0); N("cabinet").set((.055, .085, .09), .42); N("cabinet_light").set((.70, .67, .60), .5)
+    g = N("brushed_steel"); nz = g.n("ShaderNodeTexNoise", i_Scale=6.0, i_Detail=12.0); g.l(g.coord((900, 900, 2.5)), nz.inputs["Vector"]); g.bump(nz.outputs["Fac"], .06, .002)      # brushed stainless: stairs, rods, guard shoes, caps, rails
+    g.set((.70, .71, .72), .3, 1.0, Anisotropic=.55)
+    granite("granite_tread", [(0, (.16, .16, .17)), (.5, (.22, .22, .23)), (.8, (.27, .25, .25)), (1, (.19, .19, .21))], .62, spk=260); N("carborundum").set((.05, .05, .055), .95)     # dark flamed granite fins; grit line
     N("stainless").set((.62, .63, .65), .27, 1.0); N("black_steel").set((.025, .025, .028), .38, .7); N("bronze").set((.06, .05, .045), .4, .8); N("brass").set((.75, .52, .22), .25, 1.0); N("black").set((.01, .01, .01), .35); N("white_ceramic").set((.84, .84, .83), .12); N("chrome").set((.80, .81, .83), .07, 1.0); N("mirror").set((.88, .89, .89), .02, 1.0); N("display").set((.03, .10, .12), .15); N("wine").set((.012, .035, .018), .05)
     for n, c in (("fabric", (.46, .42, .36)), ("fabric_blue", (.10, .16, .24)), ("linen", (.80, .77, .71)), ("linen_green", (.20, .27, .22)), ("leather", (.16, .05, .03)), ("rug", (.24, .17, .12)), ("rug_grey", (.50, .49, .47)), ("bark", (.10, .07, .05)), ("book1", (.35, .08, .06)), ("book2", (.08, .15, .25)), ("book3", (.45, .36, .2)), ("food", (.6, .45, .2))): g = N(n); nz = g.n("ShaderNodeTexNoise", i_Scale=120.0); g.bump(nz.outputs["Fac"], .15, .003); g.set(c, .9 if n != "leather" else .4)
     g = N("needles"); geo = g.n("ShaderNodeObjectInfo"); g.set(g.ramp(geo.outputs["Random"], [(0, (.012, .035, .014)), (1, (.035, .07, .022))]), .8)
@@ -787,11 +790,11 @@ def lighting():
         """A ceiling light that would fall in a stair well (the stair passes up through the ceiling there) moves to the well's side."""
         for s in M["stairs"]:
             up = LV[s["levels"][-1]]
-            if not up - 4.6 <= z <= up + .1: continue
-            if s["kind"] == "spiral":
+            if s["kind"] == "spiral":                                        # a spiral passes up through every floor above its first: its whole height is a well
+                if not s["z0"] < z < s["z1"] + .1: continue
                 (cx, cy), r = s["c"], s["r"] + 1.5; d = math.hypot(x - cx, y - cy)
                 if d < r: k = r / max(d, 1e-3); x, y = (cx + (x - cx) * k, cy + (y - cy) * k) if d > 1e-3 else (cx + r, cy)
-            elif "rect" in s:
+            elif "rect" in s and up - 4.6 <= z <= up + .1:
                 q0, r0, q1, r1 = s["rect"]
                 if q0 - 1 < x < q1 + 1 and r0 - 1 < y < r1 + 1: x = q0 - 1.5 if x - q0 < q1 - x else q1 + 1.5
         return x, y
@@ -812,6 +815,7 @@ def lighting():
                 if callable(z):                                              # attic: hang clear of the ribs, under the sloping planks
                     for f in M["frames"]:                                    # the twin rib leaves stand f +- .5..1.5: the globe (r .28) hangs clear of both
                         if abs(x - f) < 2.2: x = f + (2.2 if x >= f else -2.2)
+                    x, y = off_well(x, y, LV["attic"])
                     top = z(y); zz = min(top - .8, LV["attic"] + 10.5); light(x, y, zz - .4, 1.4, 1.4, pw, warm); cyl("pend_cord", "black", x, y, zz, top + .2, .015, n=6, c="lights"); cyl("globe", "downlight", x, y, zz - .3, zz, .28, .2, n=16, c="lights")
                 elif hang is not None:
                     x, y = off_well(x, y, z)

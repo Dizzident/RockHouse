@@ -166,9 +166,10 @@ def run(h=None):
     beam("Attic floor beam", "T1", hb * FT, d["floor"] + d["partitions"], l["floor"])
     beam("Attic floor beam, wings", "B1", wb * FT, d["floor"] + d["partitions"], l["floor"], sp=half)
     beam("Main floor beam (hall)", "B2", hb * FT, d["main_floor"], l["floor"], sp=half)
-    # H gallery: edge girders run from the south wall to the bridge and cantilever to the north tips; the two bridge girders
-    # span wall to wall across the hall and pick the gallery girders up 6.7 ft in from each cross wall.
-    by = h.D / 2 - 2.75; tip = h.D / 2 + h.GALLERY_TIP; gl = by + .9; ov = tip - by
+    # H gallery: edge girders run from the south wall to the bridge and cantilever past it to the spiral wells; a trimmer from the cross wall to each
+    # girder end carries the deck tip cut round the well (taken here as a point load of half the tip at the girder end, as extra cantilever length).
+    # The two bridge girders span wall to wall across the hall and pick the gallery girders up 6.7 ft in from each cross wall.
+    by = h.D / 2 - 2.75; tip = h.D / 2 + h.GALLERY_TIP; gl = by + .9; ov = h.gallery_girder_end - by + (tip - h.gallery_girder_end) * 6 / 2 / 3.5 / 2
     beam("Gallery girder", "G1", 3.5 * FT, d["floor"], l["floor"], sp=gl * FT)
     R = 3.5 * (gl / 2 + ov + ov ** 2 / (2 * gl)); sp = h.hall_x[1] - h.hall_x[0] + 1; a = 6.7 + .5
     eq = 3.0 + 8 * R * a / sp ** 2                                       # two symmetric point loads as the UDL with the same mid-span moment
@@ -209,7 +210,7 @@ def run(h=None):
     add("Stone", f"Wall skin: bearing on the land under {nb} courses", nb * Ab * IN ** 2 * gr["gamma"] / (strip_w * IN) / 1000, 0.1 * gr["fc"], "MPa", f"Bars stacked from the plinth to the eave on a level strip {strip_w:g} in wide; limit 10% of f'c")
     add("Stone", "Wall skin: weight of a bar from the middle of the land", abs(yb - (Wj.land + Wj.lip) / 2), strip_w / 2, "in", "Centre of the bar section over the bearing strip: the stack stands without pulling on the tails")
     # cross-wall lintel under a bridge-girder pocket: the girder bears on the course over the door head
-    by_ = h.D / 2 - 2.75; tip_ = h.D / 2 + h.GALLERY_TIP; gl_ = by_ + .9; ov_ = tip_ - by_; Rg = 3.5 * (gl_ / 2 + ov_ + ov_ ** 2 / (2 * gl_)); spb = h.hall_x[1] - h.hall_x[0] + 1
+    by_ = h.D / 2 - 2.75; tip_ = h.D / 2 + h.GALLERY_TIP; gl_ = by_ + .9; ov_ = h.gallery_girder_end - by_ + (tip_ - h.gallery_girder_end) * 6 / 2 / 3.5 / 2; Rg = 3.5 * (gl_ / 2 + ov_ + ov_ ** 2 / (2 * gl_)); spb = h.hall_x[1] - h.hall_x[0] + 1
     Pg = (p["dead"]["floor"] + p["live"]["floor"]) * ((3.0 * spb / 2 + Rg) * FT ** 2); cw_ = p["plan"]["cross_wall"]; worst = None
     for o in h.openings:
         if o.kind != "xdoor": continue

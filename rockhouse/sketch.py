@@ -34,15 +34,13 @@ def draw(h, level, ax):
         if d.level == level: ax.plot([d.x - d.w / 2, d.x + d.w / 2] if d.axis == "x" else [d.x, d.x], [d.y, d.y] if d.axis == "x" else [d.y - d.w / 2, d.y + d.w / 2], color="#b33", lw=2)
     for s in getattr(h, "stairs", []):
         if level in s["levels"]:
-            if s["kind"] == "spiral":
-                ax.add_patch(Circle(s["c"], s["r"], fc="none", ec="#246", lw=1)); ax.add_patch(Circle(s["c"], .4, fc="#246"))
-                ax.text(s["c"][0], s["c"][1] - s["r"] - 1.2, s["name"], ha="center", fontsize=6, color="#246")
-            elif s["kind"] == "curved":                          # annular sector, with every tread line
-                (cx, cy), r0, r1 = s["c"], s["r0"], s["r1"]; t = np.radians(np.linspace(s["a0"], s["a1"], 60))
-                ax.add_patch(Polygon(np.r_[np.c_[cx + r1 * np.cos(t), cy + r1 * np.sin(t)], np.c_[cx + r0 * np.cos(t[::-1]), cy + r0 * np.sin(t[::-1])]], fc="#e8eef5", ec="#246", lw=1))
-                for a in np.radians(np.linspace(s["a0"], s["a1"], s["n"])): ax.plot([cx + r0 * np.cos(a), cx + r1 * np.cos(a)], [cy + r0 * np.sin(a), cy + r1 * np.sin(a)], color="#246", lw=.4)
-                up = s["a1"] if s["turn"] == "ccw" else s["a0"]; am = np.radians((s["a0"] + s["a1"]) / 2)
-                ax.text(cx + (r1 + 1.5) * np.cos(am), cy + (r1 + 1.5) * np.sin(am), s["name"] + "\nUP to gallery", ha="center", fontsize=6, color="#246")
+            if s["kind"] == "spiral":                           # fins spiral: well, glass circle, newel and one turn of fins
+                (cx, cy), r = s["c"], s["r"]
+                if level != s["levels"][0]: ax.add_patch(Circle(s["c"], s.get("well", r + .3), fc="none", ec="#222", lw=1))
+                ax.add_patch(Circle(s["c"], s.get("glass_r", r), fc="#e8eef5", ec="#4a9cc9", lw=1)); ax.add_patch(Circle(s["c"], s.get("post", .4), fc="#246"))
+                for j in range(s.get("per_turn", 13)):
+                    a = np.radians(s.get("a1st", 0) + j * 360 / s.get("per_turn", 13)); ax.plot([cx + s.get("post", .4) * np.cos(a), cx + r * np.cos(a)], [cy + s.get("post", .4) * np.sin(a), cy + r * np.sin(a)], color="#246", lw=.4)
+                ax.text(cx, cy + s.get("well", r) + 1.0, s["name"], ha="center", fontsize=6, color="#246")
             else:
                 x0, y0, x1, y1 = s["rect"]; ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc="#e8eef5", ec="#246", lw=1))
                 vert = s["down"][1] == "y"; k = np.linspace(y0 if vert else x0, y1 if vert else x1, s["n"])
