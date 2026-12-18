@@ -1,7 +1,35 @@
 # Accepted exceptions to the pre-delivery audit (rockhouse/audit.py). Keep this short: every entry needs a reason the owner agreed to.
 # key: a finding key from out/audit.json, or an fnmatch pattern for it ("check:level:room:subject@x,y"). reason: why it is accepted.
 # An allowed finding is listed under "Allowed" in out/audit.md and does not fail tests/test_audit.py.
-#
-# - key: "d:basement:Theater lobby:lobby bar floating@*"
-#   reason: "Free-standing bar between the lobby seating and the theater doors (owner, date)"
-[]
+
+# a: the great hall's south wall ribs (frames 50 and 62, two ribs each) spring bare from the stone piers between the glass bays. The drywall
+# band and the hall ceiling stop clean against them (checked: no volume shared). If a finish ever cuts one, the finding's key becomes
+# "stone in room cut" and these entries no longer cover it.
+- key: "a:main:Great hall:stone in room@49,1"
+  reason: "Exposed by design: the rib springs from the bare stone pier between glass bays W51 and W52; ceiling and drywall cut clean round it"
+- key: "a:main:Great hall:stone in room@51,1"
+  reason: "Exposed by design: the rib springs from the bare stone pier between glass bays W51 and W52; ceiling and drywall cut clean round it"
+- key: "a:main:Great hall:stone in room@61,1"
+  reason: "Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it"
+- key: "a:main:Great hall:stone in room@63,1"
+  reason: "Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it"
+
+# e: plan logic the owner asked for or accepted
+- key: "e:basement:Movie theater:pass-through Wine cellar@*"
+  reason: "Owner asked for the basement route to pass through a large wine fridge into the theater"
+- key: "e:basement:Wine cellar:pass-through Movie theater@*"
+  reason: "Owner asked for the basement route to pass through a large wine fridge into the theater"
+- key: "e:main:Kitchen:enfilade@*"
+  reason: "owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall"
+- key: "e:main:Dining:pass-through Kitchen@*"
+  reason: "owner: one open living area, no doors between (2026-12-18)"
+- key: "e:main:Dining:pass-through Breakfast / family room@*"
+  reason: "owner: one open living area, no doors between (2026-12-18)"
+- key: "e:main:Breakfast / family room:pass-through Kitchen@*"
+  reason: "owner: one open living area, no doors between (2026-12-18)"
+- key: "e:main:Breakfast / family room:pass-through Dining@*"
+  reason: "owner: one open living area, no doors between (2026-12-18)"
+- key: "e:main:Laundry:enfilade@*"
+  reason: "owner chose the mudroom-to-laundry route (2026-12-18)"
+- key: "e:main:Mudroom:pass-through Laundry@*"
+  reason: "owner chose the mudroom-to-laundry route (2026-12-18)"
