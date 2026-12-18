@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 from rockhouse.model import House
 from rockhouse.pieces import PHASE, Shell, hits, lay, schedule
+from rockhouse.stone import Kit
 
 
 @pytest.fixture(scope="module")
@@ -30,3 +31,28 @@ def test_backing_is_set_before_the_granite_it_carries(shell):
         if p.kind == "sandstone_wall" and p.key[2] in "SNWE": k = (p.key[2], p.key[0]); last[k] = max(last.get(k, 0), t)
         if p.kind == "granite_wall": k = (p.key[2], p.key[0]); first[k] = min(first.get(k, 9), t)
     assert all(last[k] < first[k] for k in first if k in last)
+
+
+def test_every_piece_comes_from_the_catalogue(shell):
+    """Each stone of the build is a catalogue type turned and moved into place: never mirrored, stretched or cut to fit.
+    The solids are made again from a fresh catalogue, so a piece trimmed after it was set would show."""
+    K = Kit(House()); used = set()
+    for p in shell.P:
+        if p.kind == "steel": assert p.code is None; continue
+        assert p.code in K.types, p.kind; t = K.types[p.code]; used.add(p.code); assert (t["kind"], t["mat"]) == (p.kind, p.mat)
+        R = np.asarray(p.T)[:, :3] * 12; assert np.allclose(R @ R.T, np.eye(3), atol=1e-9) and np.linalg.det(R) > 0, p.code
+        m = K.solid(p.code).transform(p.T); v = m.volume(); assert abs(p.m.volume() - v) < 1e-6 * v and (m ^ p.m).volume() > v * (1 - 1e-6), p.code
+    assert len(used) < 200                                                  # the kit stays a kit
+
+
+def test_every_stone_rests_on_something(shell):
+    """Lowered by a twentieth of an inch, a stone must cut into the piece under it: nothing is drawn hanging in the air.
+    Footings stand on the rock. A baffle is a loose strip in its kerfs, drawn a tenth of an inch clear of the wash it stands on."""
+    P = shell.P; B = [np.array(p.m.bounding_box()) for p in P]; cell = defaultdict(list); near = defaultdict(set)
+    for i, b in enumerate(B):
+        for k in itertools.product(*[range(int((b[a] - .1) // 5), int((b[a + 3] + .1) // 5) + 1) for a in range(3)]): cell[k].append(i)
+    for L in cell.values():
+        for a, b in itertools.combinations(L, 2):
+            if all(B[a][i] - .02 < B[b][i + 3] and B[b][i] - .02 < B[a][i + 3] for i in range(3)): near[a].add(b); near[b].add(a)
+    def held(i, d): m = P[i].m.translate((0, 0, -d / 12)); return sum((m ^ P[j].m).volume() for j in near[i] if B[j][2] < B[i][5]) * 1728 > .02
+    assert [(p.code, p.key) for i, p in enumerate(P) if p.kind not in ("footing", "steel") and not held(i, .25 if p.kind == "granite_baffle" else .05)] == []

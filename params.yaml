@@ -1,28 +1,37 @@
 # RockHouse parameters. Lengths in FEET unless the key says otherwise. x = east, y = north, z = up.
 # Origin: inner sandstone face of the west gable / south wall, z = 0 at finished main floor.
-project: {name: RockHouse, version: v2, address: "Muskoka / Canadian Shield, Ontario (site to be confirmed)", rev: B, date: "2026-12-17",
+project: {name: RockHouse, version: v2, address: "Muskoka / Canadian Shield, Ontario (site to be confirmed)", rev: C, date: "2026-12-18",
   status: "ISSUED FOR ENGINEERING REVIEW - NOT FOR CONSTRUCTION"}
 
 plan: {length: 112.0, depth: 50.0, wing: 36.0, hall: 36.0, cross_wall: 2.0}
 wall: {sandstone: 2.0, granite: 1.0, finish: 0.7}      # finish = air gap + framing + drywall
-pier: {width: 3.0, end_width: 4.5, depth: 7.0, hall_depth: 14.0}
+pier: {width: 3.0, end_width: 4.5, cross_width: 5.0, depth: 7.0, hall_depth: 14.0}   # cross_width: piers on the cross-wall lines (skin panels beside them are whole blocks)
 grid_x: [0, 9, 18, 27, 37, 50, 62, 75, 85, 94, 103, 112]
 
 levels: {grade: -1.5, rock: -3.5, basement: -14.0, main: 0.0, second: 14.0, attic: 28.0, floor_depth: 2.0,
   ceiling: 12.0, hall_ceiling: 24.0, attic_knee: 7.5}
 
-roof: {pitch_deg: 49.3987, plank_z0: 35.5, plank_in: 14.0, cavity_in: 1.0, granite_in: 18.0, overhang: 2.0, wing_overhang: 2.5, verge: 2.0,
-  course: 2.5}
+# Kit lattice: every plank seat is a wall course joint, 18 in apart in plan, with one on the sandstone face. plank_z0 421 in lets the 15 in hall planks clear the wall head;
+# course = hypot(18, 21) in, one wall course of rise; verge and hall_past make each roof run a whole number of half blocks.
+roof: {pitch_deg: 49.398705355, plank_z0: 35.0833333, plank_in: 14.0, plank_hall_in: 15.0, cavity_in: 1.0, granite_in: 18.0, overhang: 1.5, wing_overhang: 2.5,
+  verge: 1.75, hall_past: 0.25, course: 2.3048861, seat_in: 6.0, seat_rise_in: 7.0}
 steel_tie_z: 35.25                  # 7 ft 3 in clear above the finished attic floor
-rib: {leaf_in: 13.0, slot_in: 10.0, spring_z: 20.0, apex_depth: 12.0, control: [12.0, 54.0]}   # control: bezier point (y, z). Shape from rockhouse.study
+rib: {leaf_in: 12.0, slot_in: 12.0, spring_z: 20.0, apex_depth: 12.0, control: [12.0, 54.0]}   # control: bezier point (y, z). Shape from rockhouse.study
 
-footing: {wall_width: 5.0, pier_width: 5.0, thickness: 2.0}
+footing: {wall_width: 5.0, pier_width: 5.0, thickness: 2.25}
 
-stone_unit:                         # granite block joint profile (inches). Kit: 36 in blocks, 21 in wall courses (8 to a 14 ft storey); pitch atan(21/18)
-  roof: {t: 18.0, course: 30.0, width: 36.0, lip: 13.75, tongue: 3.875, gap: 0.375, lap: 10.0, side_lip: 12.0, rib: 1.0, side_lap: 8.0,
-         groove_d: 1.25, groove_w: 2.5, nose: 2.0, fall_deg: 10.0, key_d: 4.0, key_w: 8.0, key_flare: 1.0, key_h: 10.0}
-  wall: {t: 12.0, course: 21.0, width: 36.0, lip: 8.25, tongue: 3.375, gap: 0.375, lap: 7.0, side_lip: 6.5, rib: 1.0, side_lap: 6.0,
-         groove_d: 1.25, groove_w: 2.5, nose: 0.0, fall_deg: 10.0, key_d: 4.0, key_w: 8.0, key_flare: 1.0, key_h: 10.0}
+stone_unit:                         # sawn bar profiles (inches). Kit: 36 in blocks, 21 in wall courses (8 to a 14 ft storey); pitch atan(21/18)
+  # roof bar: v2 Z section on the 27.66 in course; land = bearing strip on the bar below; heel = level-bedded nib that sits in the plank rebate.
+  # side lap as v2 but sawn only: no raised rib, the gutter is one saw slot (groove_w x groove_d)
+  roof: {t: 18.0, course: 27.658633, width: 36.0, lip: 13.75, tongue: 3.875, gap: 0.375, lap: 10.0, side_lip: 11.5, rib: 0.0, side_lap: 8.0,
+         groove_d: 2.0, groove_w: 1.0, nose: 2.0, fall_deg: 10.0, land: 2.25, heel: 6.0, heel_stop: 2.0, ridge_gap: 1.4,
+         key_d: 4.0, key_w: 8.0, key_flare: 1.0, key_h: 10.0}
+  # wall bar: 11.5 in body + 0.5 in cavity in front of the 24 in sandstone. land = level bearing strip behind the wash (from `land` to lip + gap);
+  # tail = hooked tongue in the sandstone bed joint; side joint = butt with a loose baffle in a saw kerf (groove_w x groove_d each end);
+  # side_lip = stone in front of the baffle + gap, so side_lip - rib - gap is the cover, as for v2
+  wall: {t: 11.5, course: 21.0, width: 36.0, lip: 8.0, tongue: 3.125, gap: 0.375, lap: 7.0, side_lip: 5.6, rib: 0.0, side_lap: 3.0,
+         groove_d: 1.5, groove_w: 0.5, nose: 0.0, fall_deg: 10.0, land: 6.0, tail: 6.0, tail_t: 4.0, lug: 2.0, lug_h: 1.5, nib: 3.125, cavity: 0.5, rake_gap: 0.5,
+         key_d: 4.0, key_w: 8.0, key_flare: 1.0, key_h: 10.0}
 
 materials:
   granite:   {gamma: 26.5, E: 50000, fc: 131, mor: 10.3, alpha: 8.0e-6, src: "ASTM C615 minimum strengths; unit weight 165-169 pcf"}

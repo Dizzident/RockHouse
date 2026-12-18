@@ -1,10 +1,12 @@
-"""Solid geometry for Blender, built from the model with manifold3d. Units: feet. Writes out/scene/*.npz + model.json"""
+"""Solid geometry for Blender, built from the model with manifold3d. Units: feet. Writes out/scene/*.npz + model.json
+The stone shell is the loose pieces of rockhouse.pieces joined into parts: every wall, pier, rib, plank and roof part is
+catalogue stones in place, so what is drawn is what is built. Interior, glass and ground come from the model."""
 import math
 import shutil
 import numpy as np
 from manifold3d import Manifold, CrossSection
 from .model import House, ROOT
-from .stone import Joint, profile, _ccw, block, backing, _xf
+from .stone import Joint, _ccw, block, backing, _xf
 
 OUT = ROOT / "out" / "scene"
 
@@ -26,7 +28,14 @@ def prism_x(poly_yz, x0, x1):
 
 class Scene:
     def __init__(self, h):
-        self.h = h; self.parts = {}; self.under = self._under_roof(); self.cuts = self._openings()
+        self.h = h; self.parts = {}; self.under = self._under_roof(); self.cuts = self._openings(); self._shell = None
+
+    def pieces(self, *parts, faces=None):
+        """Union of the loose pieces that belong to the named parts (and, if given, to walls with these face letters)."""
+        if self._shell is None:
+            from .pieces import Shell
+            self._shell = Shell(self.h)
+        return union([p.m for p in self._shell.P if p.part in parts and (faces is None or p.key[2] in faces)])
 
     def add(self, name, mat, m):
         if not m.is_empty(): self.parts[name] = (mat, m)
@@ -53,99 +62,14 @@ class Scene:
         return union(C)
 
     # ---------------------------------------------------------------- stone
-    def blocks(self, axis, a0, a1, z0, z1, d0, d1, bw, hh=2.0, g=0.375 / 12, anchor=None):
-        """Running-bond blocks on a wall plane. axis 'x': wall runs along x, d = y range; axis 'y': along y, d = x range.
-        anchor: a joint of the first course falls there (the kit lays every run out from the middle of its bay)."""
-        L = []; k = 0; z = z0
-        while z < z1 - .01:
-            a = a0 - (bw / 2 if k % 2 else 0)
-            if anchor is not None: a = anchor - math.ceil((anchor - a0) / bw) * bw - (bw / 2 if k % 2 else 0)
-            while a < a1 - .01:
-                u0, u1 = max(a, a0), min(a + bw, a1) - g
-                if u1 - u0 > .05:
-                    L.append(box(u0, d0, z, u1, d1, min(z + hh, z1) - g) if axis == "x" else box(d0, u0, z, d1, u1, min(z + hh, z1) - g))
-                a += bw
-            z += hh; k += 1
-        return union(L)
-
     def stone(self):
-        h = self.h; s, t, L, D = h.ts, h.tw, h.L, h.D; g0 = h.wall_z0; B = h.lv["basement"]; bw, hh = h.half_block * 2, h.course
-        ring = box(-s, -s, B - 2, L + s, D + s, 62) - box(0, 0, B - 3, L, D, 63)
-        c0, c1 = h.p["plan"]["wing"], h.hall_x[1]
-        ring += box(c0, -.1, B - 2, c0 + 2, D + .1, 62) + box(c1, -.1, B - 2, c1 + 2, D + .1, 62)
-        self.add("sandstone_walls", "sandstone", (ring ^ self.under) - self.cuts)
-        top = 62; gr = []
-        for d0, d1 in ((-t, -s), (D + s, D + t)):
-            for x0, x1, m in h.bays_x: gr.append(self.blocks("x", max(x0, -t), min(x1, L + t), g0, 34, d0, d1, bw, hh, anchor=m))
-        self.add("granite_wall_SN", "granite", (union(gr) ^ self.under) - self.cuts)
-        self.add("granite_gable_W", "granite", (self.blocks("y", -s, D + s, g0, top, -t, -s, bw, hh, anchor=D / 2) ^ self.under) - self.cuts)
-        self.add("granite_gable_E", "granite", (self.blocks("y", -s, D + s, g0, top, L + s, L + t, bw, hh, anchor=D / 2) ^ self.under) - self.cuts)
-        P = []
-        for g, side, x0, x1, yi, yo in h.piers:
-            a, b = sorted((yi, yo)); P.append(self.blocks("y", a, b, g0, 34, x0, x1, 3.5, hh))
-        self.add("granite_piers", "granite", union(P) ^ self.under)
-        # roof courses from the true block profile
-        J = Joint(h, "roof"); R = []; p = [(n / 12, q / 12) for n, q in profile(J)]; cs, sn = math.cos(h.pitch), math.sin(h.pitch); gap = J.gap / 12
-        cells = []
-        for (x0, x1, ys, yn) in h.roof_zones: cells += [(x0, x1, "S", ys), (x0, x1, "N", yn)]
-        slope_len = (h.D / 2 + 12.5) / cs
-        for side in "SN":
-            for k in range(-4, 60):
-                s0 = k * J.course / 12                                   # distance up-slope from the wing eave line
-                zones = [(x0, x1) for x0, x1, sd, ye in cells if sd == side and s0 * cs - 12.5 + .01 >= (ye if side == "S" else D - ye) - .05]
-                if s0 > slope_len or not zones: continue
-                lo, hi = min(z[0] for z in zones), max(z[1] for z in zones); bw = J.width / 12; x = lo - (bw / 2 if k % 2 else 0)
-                # (n, s) -> (y, z): weather plane passes z_top; n inward
-                def W(n, s_):
-                    y = -12.5 + s_ * cs + n * sn; z = h.z_top(-12.5) + s_ * sn - n * cs
-                    return (y if side == "S" else D - y, z)
-                poly = [W(n, s0 + q) for n, q in p]
-                while x < hi - .02:
-                    u0, u1 = max(x, lo), min(x + bw, hi) - gap
-                    if u1 - u0 > .1: R.append((side, prism_x(poly, u0, u1)))
-                    x += bw
-        for (x0, x1, side, ye) in cells:                                 # R2 eave blocks: solid nose to the eave line
-            e = ((ye if side == "S" else D - ye) + 12.5) / cs; s0 = math.ceil((e - .06) / (J.course / 12)) * J.course / 12; T_ = J.t / 12
-            q = [(0, e), (T_, e), (T_, s0 + 1.5), (0, s0 + 1.5)]
-            def W(n, s_):
-                y = -12.5 + s_ * cs + n * sn; z = h.z_top(-12.5) + s_ * sn - n * cs
-                return (y if side == "S" else D - y, z)
-            x = x0
-            while x < x1 - .02: R.append((side, prism_x([W(*t) for t in q], x, min(x + J.width / 12, x1) - gap))); x += J.width / 12
-            q = [(T_ - .01, e), (33.5 / 12, e), (33.5 / 12, e + .53), (T_ - .01, e + .53)]; x = x0             # leg covering the plank ends
-            while x < x1 - .02: R.append((side, prism_x([W(*t) for t in q], x, min(x + J.width / 12, x1) - gap))); x += J.width / 12
-            nb = [z for z in h.roof_zones if z[0] == x1 or z[1] == x0]
-            for xe, lo in ((x0, x0), (x1, x1 - .5)):                     # verge legs at gables and where the hall eave runs lower
-                nx_ = [z for z in h.roof_zones if (z[1] == xe if xe == x0 else z[0] == xe)]; ye2 = None if not nx_ else (nx_[0][2] if side == "S" else D - nx_[0][3]); my = ye if side == "S" else D - ye
-                if ye2 is not None and ye2 <= my: continue
-                top = slope_len if ye2 is None else (ye2 + 12.5) / cs; sq = e + .53
-                while sq < top - .05: R.append((side, prism_x([W(*t) for t in ((T_ - .01, sq), (33.5 / 12, sq), (33.5 / 12, min(sq + 2.5, top) - gap), (T_ - .01, min(sq + 2.5, top) - gap))], lo, lo + .5))); sq += 2.5
-        half = [prism_x([(-40, -40), (D / 2, -40), (D / 2, 120), (-40, 120)], -20, L + 30), prism_x([(D / 2, -40), (D + 44, -40), (D + 44, 120), (D / 2, 120)], -20, L + 30)]
-        S_ = union([r for sd, r in R if sd == "S"]) ^ half[0]; N_ = union([r for sd, r in R if sd == "N"]) ^ half[1]       # each slope stops at the ridge
-        self.add("granite_roof_S", "granite_roof", S_); self.add("granite_roof_N", "granite_roof", N_)
-        # ridge saddles
-        T = 11.25 / 12; Lr = 22 / 12; zr = h.ridge; pr = [(D / 2, zr + T / cs)]
-        for sg in (1, -1):
-            q = [(Lr, T), (Lr, .04)] if sg > 0 else [(Lr, .04), (Lr, T)]
-            pr += [(D / 2 + sg * (d * cs + n * sn), zr - d * sn + n * cs) for d, n in q]
-        x = h.roof_zones[0][0] - .03; rd = []
-        while x < h.roof_zones[-1][1] - .02: rd.append(prism_x(pr, x, min(x + 4.5, h.roof_zones[-1][1] + .03 + gap) - gap)); x += 4.5
-        self.add("granite_ridge", "granite_roof", union(rd))
-        # planks (soffit) and ribs
-        z = h.z_plank; PK = []
-        for x0, x1, side, ye in cells:
-            e = ((ye if side == "S" else D - ye) + 12.5) / cs + .6
-            def W(n, s_):
-                y = -12.5 + s_ * cs + n * sn; zz = h.z_top(-12.5) + s_ * sn - n * cs
-                return (y if side == "S" else D - y, zz)
-            ends = [z_[0] for z_ in h.roof_zones] + [z_[1] for z_ in h.roof_zones]; i0 = .56 if x0 == min(ends) else 0; i1 = .56 if x1 == max(ends) else 0
-            if x0 != min(ends) and x1 != max(ends): i0 = i1 = .56                                     # hall zone: its lower edge is also covered
-            PK.append(prism_x([W(19 / 12, e), W(33 / 12, e), W(33 / 12, slope_len + 4), W(19 / 12, slope_len + 4)], x0 + i0, x1 - i1) ^ half[0 if side == "S" else 1])
-        self.add("sandstone_planks", "sandstone", union(PK))
-        n = 60; rib = [(i * D / n, h.rib_intrados(i * D / n)) for i in range(n + 1)] + [(D, z(D)), (D / 2, z(D / 2)), (0, z(0))]; RB = []
-        for g in h.frames:
-            for a, b in ((g - 1.5, g - 5 / 12), (g + 5 / 12, g + 1.5)): RB.append(prism_x(rib, a, b))
-        self.add("sandstone_ribs", "sandstone", union(RB) ^ box(-5, -1, h.lv["attic"] + .1, L + 8, D + 1, 90))
+        """Sandstone walls with the cross walls, the granite skin with its plinth, heads and baffles by wall, piers, roof
+        slopes (bars and the granite eave planks), ridge saddles, planks and ribs."""
+        P = self.pieces
+        self.add("sandstone_walls", "sandstone", P("sandstone_walls")); self.add("granite_wall_SN", "granite", P("granite_wall", faces="SN"))
+        self.add("granite_gable_W", "granite", P("granite_wall", faces="W")); self.add("granite_gable_E", "granite", P("granite_wall", faces="E"))
+        self.add("granite_piers", "granite", P("granite_piers")); self.add("granite_roof_S", "granite_roof", P("granite_roof_S")); self.add("granite_roof_N", "granite_roof", P("granite_roof_N"))
+        self.add("granite_ridge", "granite_roof", P("granite_ridge")); self.add("sandstone_planks", "sandstone", P("sandstone_planks")); self.add("sandstone_ribs", "sandstone", P("sandstone_ribs"))
 
     # ---------------------------------------------------------------- interior
     FLAGS = ("Great hall", "Entry", "Kitchen", "Mudroom", "Pantry", "Laundry", "Powder", "Corridor", "Ensuite", "Attic bath", "Wine cellar",
@@ -318,7 +242,7 @@ class Scene:
         self.add("joists_basement", "lumber", union(J))
 
     def windows(self):
-        h = self.h; F, G, S_ = [], [], []; w = .2
+        h = self.h; F, G = [], []; w = .2
         for o in h.openings:
             if o.wall not in "SN" or o.kind == "bigwindow": continue
             y0, y1 = (.05, .4) if o.wall == "S" else (h.D - .4, h.D - .05); a, b, z0, z1 = o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1
@@ -333,24 +257,17 @@ class Scene:
             F.append(fr); ym = (y0 + y1) / 2; pane = box(a + .1, ym - .02, z0 + .05, b - .1, ym + .02, z1 - .1)
             if o.kind == "door": pane = pane - box(o.c - (3.1 if o.w > 8 else 1.6), ym - 1, -1, o.c + (3.1 if o.w > 8 else 1.6), ym + 1, 8.1)
             G.append(pane)
-            fall = math.tan(math.radians(10)); s = 1 if o.wall == "S" else -1; yy = (lambda v: v) if s > 0 else (lambda v: h.D - v)
-            if o.kind == "window": S_.append(prism_x([(yy(-.01), z0 - .6), (yy(-.01), z0 + .02), (yy(-.4), z0 + .02), (yy(-3.8), z0 - 3.4 * fall), (yy(-3.8), z0 - .75), (yy(-3.5), z0 - .75)], a + .02, b - .02))
         for o in h.openings:
             if o.wall not in "WE": continue
             x0, x1 = (.05, .4) if o.wall == "W" else (h.L - .4, h.L - .05); a, b, z0, z1 = o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1
             fr = box(x0, a, z0, x1, b, z1) - box(x0 - 1, a + w, z0 + w, x1 + 1, b - w, z1 - w); m = (a + b) / 2; fr += box(x0, m - .1, z0, x1, m + .1, z1) + box(x0, a, z0 + 2.4, x1, b, z0 + 2.6)
             F.append(fr); xm = (x0 + x1) / 2; G.append(box(xm - .02, a + .1, z0 + .05, xm + .02, b - .1, z1 - .1))
-            fall = math.tan(math.radians(10)); sg_ = 1 if o.wall == "W" else -1; xx = (lambda v: v) if sg_ > 0 else (lambda v: h.L - v)
-            sill = prism_x([(xx(-.01), z0 - .6), (xx(-.01), z0 + .02), (xx(-.4), z0 + .02), (xx(-3.8), z0 - 3.4 * fall), (xx(-3.8), z0 - .75), (xx(-3.5), z0 - .75)], a + .02, b - .02)
-            S_.append(_xf(sill, np.array([[0, 1, 0, 0], [1, 0, 0, 0], [0, 0, 1, 0]], float)))
         g = h.glass; Z0, Z1, yg = g["z0"], g["z1"], g["y"]; fr, gb, e = [], [], .04             # e: frame let into a rebate in the pier
         for a, b in h.glass_bays:
             fr += [box(a - e, yg - .16, Z0 - .28, a + .14, yg + .18, Z1 + e), box(b - .14, yg - .16, Z0 - .28, b + e, yg + .18, Z1 + e), box(a, yg - .16, Z0 - .28, b, yg + .18, Z0 + .07), box(a, yg - .16, Z1 - .18, b, yg + .18, Z1 + e)]
             fr += [box(a + k * (b - a) / 3 - .1, yg - .2, Z0, a + k * (b - a) / 3 + .1, yg + .2, Z1) for k in (1, 2)] + [box(a, yg - .14, z - .08, b, yg + .16, z + .08) for z in (8, 15.25)]; gb.append(box(a, yg - .02, Z0, b, yg + .02, Z1))
         self.add("window_frames", "bronze", union(F + fr)); self.add("glass", "glass", union(G)); self.add("glass_big", "glass", union(gb))
-        z0 = h.glass["z0"]
-        for a, b in h.glass_bays: S_.append(prism_x([(-.01, z0 - .6), (-.01, z0 + .22), (-.4, z0 + .22), (-3.8, z0 - .38), (-3.8, z0 - .8)], a + .02, b - .02))
-        self.add("granite_sills", "granite_smooth", union(S_))
+        self.add("granite_sills", "granite_smooth", self.pieces("granite_sills"))            # one-piece sills and thresholds through the wall
         D_ = h.D; fd = next(o for o in h.openings if o.id == "D01"); md = next(o for o in h.openings if o.id == "D02")
         self.add("door_front_L", "oak_door", box(fd.c - 3.0, D_ - .35, .05, fd.c - .03, D_ - .15, 8.0)); self.add("door_front_R", "oak_door", box(fd.c + .03, D_ - .35, .05, fd.c + 3.0, D_ - .15, 8.0))
         self.add("door_mud", "oak_door", box(md.c - 1.5, D_ - .35, .05, md.c + 1.5, D_ - .15, 8.0))
@@ -366,10 +283,10 @@ class Scene:
                                                         box(md.c - md.w / 2, y + 2.6, g - .3, md.c + md.w / 2, y + 3.8, g + .7)]))
 
     def detail(self):
-        """True interlocking blocks (inches -> feet) for the exploded shot."""
+        """One wall bar and one roof bar with the sandstone they sit on (inches -> feet) for the exploded shot."""
         for kind in ("roof", "wall"):
             J = Joint(self.h, kind)
-            for nm, m in (("block", block(J)), ("backing", backing(J, depth=14 if kind == "roof" else 20))): self.add(f"detail_{kind}_{nm}", "detail", m.scale((1 / 12,) * 3))
+            for nm, m in (("block", block(J)), ("backing", backing(J))): self.add(f"detail_{kind}_{nm}", "detail", m.scale((1 / 12,) * 3))
 
     def save(self):
         shutil.rmtree(OUT, ignore_errors=True); OUT.mkdir(parents=True)

@@ -8,4 +8,7 @@
   uv run python -m rockhouse.kitlab --v2         re-measure the v2 blocks (only in a tree whose rockhouse.stone is v2)
 
 Nothing here is imported by the rest of rockhouse, and nothing here edits the model. plan.py is a snapshot of the v2
-shell in inches; baseline_v2.json is a copy of the v2 bill, used when out/v2/bill.json is not in the tree."""
+shell in inches; baseline_v2.json is a copy of the v2 bill from before the kit.
+
+The kit is now built into the model itself (rockhouse.stone.Kit, rockhouse.pieces.Shell). This package stays as the
+study behind docs/kit_research.md: its numbers are the proposal measured against v2, not the house as it is now modelled."""

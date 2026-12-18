@@ -123,12 +123,12 @@ class House:
     def piers(self):
         """(grid, side, x0, x1, y_inner, y_outer) granite piers outside the ring wall."""
         out = []
-        pw, ew = self.p["pier"]["width"], self.p["pier"]["end_width"]
+        pw, ew = self.p["pier"]["width"], self.p["pier"]["end_width"]; cw = self.p["pier"].get("cross_width", ew)
         for side in "SN":
             for g in self.grid:
                 if g == 0: x0, x1 = -self.tw, -self.tw + ew
                 elif g == self.L: x0, x1 = self.L + self.tw - ew, self.L + self.tw
-                elif g in self.cross_lines: x0, x1 = g - ew / 2, g + ew / 2
+                elif g in self.cross_lines: x0, x1 = g - cw / 2, g + cw / 2
                 else: x0, x1 = g - pw / 2, g + pw / 2
                 d = self.pier_depth(side, g)
                 if side == "S" and g in self.cross_lines: d = self.p["pier"]["hall_depth"]
@@ -144,7 +144,7 @@ class House:
         s = -self.tw - self.p["pier"]["depth"] - ow
         sh = -self.tw - self.p["pier"]["hall_depth"] - o
         n = self.D + self.tw + self.p["pier"]["depth"] + ow
-        ew = self.p["pier"]["end_width"] / 2
+        ew = self.p["pier"].get("cross_width", self.p["pier"]["end_width"]) / 2 + self.p["roof"].get("hall_past", 0)   # the hall roof runs just past the cross-line piers
         a, b = self.cross_lines[0] - ew, self.cross_lines[1] + ew
         return [(-self.tw - v, a, s, n), (a, b, sh, n), (b, self.L + self.tw + v, s, n)]
 
@@ -185,14 +185,15 @@ class House:
         for wall in "WE":
             for k, c in enumerate((12.5, D - 12.5)): o.append(Opening(f"W8{'WE'.index(wall)}{k}", "window", wall, "second", c, 6, 15, 24, "Corner bedroom gable window"))
             for k, c in enumerate((D / 2 - 12.5, D / 2, D / 2 + 12.5)): o.append(Opening(f"W9{'WE'.index(wall)}{k}", "window", wall, "attic", c, 6, 29.5, 37.5, "Attic gable window"))
-        s, n_ = 16.55, D / 2 + 2.0                 # north suites are entered next to the bridge, at the tips of the H
-        o += [Opening("D10", "xdoor", "CW", "main", 27.25, 3, 0, 7.5, "Hall to west corridor"), Opening("D15", "xdoor", "CW", "main", 12.0, 4, 0, 8, "Hall to library"),
-              Opening("D16", "xdoor", "CE", "main", D - 12.75, 3, 0, 7.5, "Entry to breakfast room"),
-              Opening("D11", "xdoor", "CW", "second", s, 3, 14, 21.5, "Gallery to primary suite"), Opening("D17", "xdoor", "CW", "second", n_, 3, 14, 21.5, "Gallery to bedroom 2"),
-              Opening("D13", "xdoor", "CE", "second", s, 3, 14, 21.5, "Gallery to bedroom 4"), Opening("D18", "xdoor", "CE", "second", n_, 3, 14, 21.5, "Gallery to bedroom 3"),
-              Opening("D19", "xdoor", "CW", "attic", D / 2, 3.5, 28, 35.5, "Rec room to gym"), Opening("D20", "xdoor", "CE", "attic", D / 2, 3.5, 28, 35.5, "Rec room to studio"),
-              Opening("D12", "xdoor", "CW", "basement", 3.0, 3.5, -14, -6.5, "Lobby to theater"), Opening("D21", "xdoor", "CW", "basement", 31.75, 3, -14, -6.5, "Wine cellar to lobby"),
-              Opening("D14", "xdoor", "CE", "basement", D - 3, 3, -14, -6.5),
+        # Cross-wall doors: jambs on the 6 in module and heads on a course joint (8 ft 9 in above the floor), so the walls fill from stock lengths
+        s, n_, hd = 16.5, D / 2 + 2.0, 8.75        # north suites are entered next to the bridge, at the tips of the H
+        o += [Opening("D10", "xdoor", "CW", "main", 27.0, 3, 0, hd, "Hall to west corridor"), Opening("D15", "xdoor", "CW", "main", 12.25, 3.5, 0, hd, "Hall to library"),
+              Opening("D16", "xdoor", "CE", "main", D - 13.0, 3, 0, hd, "Entry to breakfast room"),
+              Opening("D11", "xdoor", "CW", "second", s, 3, 14, 14 + hd, "Gallery to primary suite"), Opening("D17", "xdoor", "CW", "second", n_, 3, 14, 14 + hd, "Gallery to bedroom 2"),
+              Opening("D13", "xdoor", "CE", "second", s, 3, 14, 14 + hd, "Gallery to bedroom 4"), Opening("D18", "xdoor", "CE", "second", n_, 3, 14, 14 + hd, "Gallery to bedroom 3"),
+              Opening("D19", "xdoor", "CW", "attic", D / 2 + .25, 3.5, 28, 28 + hd, "Rec room to gym"), Opening("D20", "xdoor", "CE", "attic", D / 2 + .25, 3.5, 28, 28 + hd, "Rec room to studio"),
+              Opening("D12", "xdoor", "CW", "basement", 3.75, 3.5, -14, -14 + hd, "Lobby to theater"), Opening("D21", "xdoor", "CW", "basement", 31.5, 3, -14, -14 + hd, "Wine cellar to lobby"),
+              Opening("D14", "xdoor", "CE", "basement", D - 3.5, 3, -14, -14 + hd),
               Opening("A01", "arch", "CE", "main", 13.0, 20, 0, 11.5, "Open-concept arch, hall to kitchen")]
         return [self._snap(q) for q in o]
 

@@ -30,6 +30,6 @@ stones:
 # Which stone each slot uses by default, and what a stone must meet to fill it.
 # skin: faces the weather for 10,000 years. backing: sheltered structure (walls, ribs, planks).
 slots:
-  skin:    {default: grey_granite, kinds: [granite_wall, granite_pier, granite_roof, granite_eave, granite_verge, granite_ridge, granite_sill]}
+  skin:    {default: grey_granite, kinds: [granite_wall, granite_pier, granite_roof, granite_eave, granite_verge, granite_ridge, granite_sill, granite_head, granite_baffle, granite_plank]}
   backing: {default: quartz_sandstone, kinds: [sandstone_wall, sandstone_rib, sandstone_plank, footing]}
 freeze_ok: {skin: [A], backing: [A, B]}     # A: frost-proof for exposed use, B: frost-resistant when sheltered, C: needs shelter and drainage

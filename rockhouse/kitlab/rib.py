@@ -112,7 +112,7 @@ class Soffit(Ring):
 class RingArch(thrust.Arch):
     """thrust.Arch with the rib cuts replaced by ring joints (ring=None reproduces thrust.Arch on the v2 shell)."""
     def __init__(self, h, trib_ft, s_depth, n_depth, ring=None, **kw):
-        self.ring = ring; super().__init__(h, trib_ft, s_depth, n_depth, **kw)
+        self.ring = ring; super().__init__(h, trib_ft, s_depth, n_depth, stones=False, **kw)       # stones=False: the cuts come from _build below, not from the built kit
 
     def _build(self, side):                                    # as thrust.Arch._build, with GW in place of stone.granite_weights(h)
         h, b, r = self.h, self.b, self.h.p["roof"]; c = math.cos(h.pitch)

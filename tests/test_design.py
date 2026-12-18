@@ -172,8 +172,9 @@ def test_stone_stands_without_steel_new_and_eroded(h):
 
 
 def test_known_limit_wing_rib_alone_at_015g(h):
-    """Documented weakness: if this starts passing, update S-301, the report and the README."""
-    d = next(d for d in thrust.run(h) if d["rib"] == "Wing rib" and "Seismic" in d["case"]); assert d["gsf"] == 0
+    """Documented weakness: a wing rib standing alone has next to no margin at 0.15 g. On the real joints of the kit a
+    thrust line just fits (1.03); on v2's vertical cuts none did (0). If this moves, update S-301, the report and the README."""
+    d = next(d for d in thrust.run(h) if d["rib"] == "Wing rib" and "Seismic" in d["case"]); assert d["gsf"] < 1.1
 
 
 # ---- interlocking stone

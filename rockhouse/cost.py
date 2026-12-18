@@ -3,7 +3,12 @@
   uv run python -m rockhouse.cost out/v1/bill.json [skin=basalt backing=dolostone]
 
 Prices: kit/costs.yaml. Stones and what each slot needs: kit/stones.yaml. A swap re-runs the structural and
-durability checks with the new stone; a stone that fails any check is reported and not priced as usable."""
+durability checks with the new stone; a stone that fails any check is reported and not priced as usable.
+
+Cutting is priced in three lines. `sawing` is the area of every face. `through passes` charges each pass of the saw
+through the whole piece beyond the six of a plain block: the profile of a bar, made once along a run of pieces.
+`positioned faces` charges each face that stops inside the piece, where the tool is set on that piece alone. A bill
+written before the kit does not say which faces are which: all its faces beyond six are priced as positioned."""
 import copy
 import json
 import sys
@@ -46,10 +51,12 @@ def price(bill, scenario="low", choice=None, C=COST):
         g["raw block"] += vol / st["yield"][i] * st["price"][i]
         g["freight"] += tonnes_each * n * v(sh["freight_t"])
         g["sawing"] += area * sh["sawn_m2"]["v"][cls][i]
-        g["features"] += max(t["faces"] - 6, 0) * n * sh["feature"]["v"][cls][i]
+        g["through passes"] += max(t.get("passes", 6) - 6, 0) * n * sh["pass"]["v"][cls][i]
+        g["positioned faces"] += t.get("positioned", max(t["faces"] - 6, 0)) * n * sh["feature"]["v"][cls][i]
         if s == "skin": g["honed face"] += area * v(sh["exposed"]) * sh["finish_m2"]["v"][cls][i]
-        g["setting"] += n * sh["setting"]["crew_h"][i] * (sh["setting"]["h_piece"][i] + sh["setting"]["h_tonne"][i] * tonnes_each)
-        g["programs and jigs"] += (2 if t["chiral"] else 1) * v(sh["per_type"])
+        hand = tonnes_each * 1000 <= sh["setting"].get("hand_kg", 0)                          # a strip one mason places by hand
+        g["setting"] += n * sh["setting"]["crew_h"][i] * (sh["setting"]["h_hand"][i] if hand else sh["setting"]["h_piece"][i] + sh["setting"]["h_tonne"][i] * tonnes_each)
+        g["programs and jigs"] += (0 if "shape_of" in t else 2 if t["chiral"] else 1) * v(sh["per_type"])
     stone_work = sum(sum(g.values()) for k, g in out.items())
     out["stone: temporary works"]["scaffold, cranes"] = stone_work * v(sh["temporary"])
     out["steel"]["duplex 2205"] = bill["steel_ft3"] * M3 * 7.8 * v(C["steel_t"])
@@ -61,7 +68,7 @@ def price(bill, scenario="low", choice=None, C=COST):
     out["openings"]["interior doors"] = bill["int_doors"] * v(C["int_door"]); out["site"]["site works"] = v(C["site"])
     direct = sum(sum(g.values()) for g in out.values()); tot = direct
     for k, e in C["markups"].items(): out["markups"][k] = tot * v(e); tot += out["markups"][k]
-    types = sum(1 for t in bill["pieces"] if t["kind"] != "steel"); progs = sum(2 if t["chiral"] else 1 for t in bill["pieces"] if t["kind"] != "steel")
+    types = sum(1 for t in bill["pieces"] if t["kind"] != "steel"); progs = sum(0 if "shape_of" in t else 2 if t["chiral"] else 1 for t in bill["pieces"] if t["kind"] != "steel")
     return dict(scenario=scenario, choice=choice, groups={k: dict(g) for k, g in out.items()}, direct=direct, total=tot, finished_ft2=fin,
                 per_ft2=tot / fin, stone_ft3=dict(stone_ft3), stone_per_ft2=sum(stone_ft3.values()) / fin, types=types, programs=progs,
                 pieces=sum(t["count"] for t in bill["pieces"] if t["kind"] != "steel"))

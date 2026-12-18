@@ -171,9 +171,9 @@ def build(shell=None):
 
 # ---------- bills and the cost model ----------
 def baseline():
-    """The v2 bill: out/v2/bill.json when this tree has it, else the copy kept beside this file."""
-    f = ROOT / "out/v2/bill.json"
-    return json.loads((f if f.exists() else HERE / "baseline_v2.json").read_text())
+    """The v2 bill as it was before the kit was built into the model: the copy kept beside this file.
+    (out/v2/bill.json is now the bill of the kit itself.)"""
+    return json.loads((HERE / "baseline_v2.json").read_text())
 
 
 def bill(types, base=None):

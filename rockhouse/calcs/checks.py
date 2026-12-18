@@ -2,7 +2,7 @@
 import math
 from dataclasses import dataclass
 from ..model import House, FT
-from ..stone import granite_weights
+from ..stone import granite_weights, Joint, plank_section, wall_section, pier_edge, SKEW
 
 IN = 0.0254
 
@@ -27,42 +27,105 @@ def section(s):
 
 def loads(h):
     m, r, c = h.p["materials"], h.p["roof"], h.p["climate"]
-    cs = math.cos(h.pitch)
-    plank = r["plank_in"] * IN * m["sandstone"]["gamma"] / cs
-    gw = granite_weights(h); line = lambda cuft_ft: cuft_ft * FT ** 2 * m["granite"]["gamma"]           # kN per metre run
-    gran = r["granite_in"] * IN * m["granite"]["gamma"] / cs * gw["roof_factor"]                         # true blocks: keys and noses included
+    cs = math.cos(h.pitch); gw = granite_weights(h); line = lambda cuft_ft: cuft_ft * FT ** 2 * m["granite"]["gamma"]           # kN per metre run
+    plank = r["plank_in"] * IN * m["sandstone"]["gamma"] / cs * gw["plank_factor"]                       # true bars: rebates, laps, lands and heels included
+    gran = r["granite_in"] * IN * m["granite"]["gamma"] / cs * gw["roof_factor"]
     S = 0.8 * c["Ss"] + c["Sr"]                  # Cb 0.8; slope reduction conservatively ignored (Cs = 1)
     return dict(plank=plank, granite=gran, roof_dead=plank + gran, snow=S, roof_factored=1.25 * (plank + gran) + 1.5 * S,
                 ridge_line=line(gw["ridge"]), eave_line=line(gw["eave"]), gust=1.4 * c["q50"] * 2.0)
 
 
 def quantities(h):
-    """Stone volumes (ft3), gross of pockets, net of openings."""
-    L, D, s, t = h.L, h.D, h.ts, h.tw
-    cs = math.cos(h.pitch); r = h.p["roof"]
-    base = h.lv["basement"] - h.p["footing"]["thickness"]; g0 = h.lv["rock"]
-    area = {"S": 0, "N": 0}
-    for o in h.openings:
-        if o.wall in area: area[o.wall] += o.w * o.h
-    zr = h.z_plank(0)
-    ring_s = sum((L + 2 * s) * s * (zr - base) - area[k] * s for k in "SN")
-    gable_poly = D * (zr - base) + D / 2 * (h.z_plank(D / 2) - zr)
-    ring_s += 2 * s * gable_poly
+    """Stone volumes (ft3) by the rules of the kit, net of openings; footings are not included.
+    Walls: sandstone from the footings to the roof steps, less the chases at the frames, the openings with their through-wall
+    sills and heads, and the through-wall plinth course. Granite: bars in front of the sandstone, plinth, sills and heads.
+    Ribs: everything between the soffit and the hall planks, out to the outer sandstone face from the springing course up."""
+    L, D, s, t = h.L, h.D, h.ts, h.tw; cs = math.cos(h.pitch); r = h.p["roof"]; c = h.course; gw = granite_weights(h); rb = h.p["rib"]
+    base = h.lv["basement"] - c; g0 = h.lv["rock"]; z0 = r["plank_z0"]; step = c / 4                    # stepped tops lie about a quarter course under the plank line
+    hole = lambda o: o.w * (o.h + 2 * c)                                                              # the sill and head courses are granite through the wall
+    area = {k: sum(hole(o) for o in h.openings if o.wall == k) for k in "SNWE"}; glass = {k: sum(o.w * o.h for o in h.openings if o.wall == k) for k in "SNWE"}
+    panels = {k: sum(b[2] - a[3] for a, b in zip(P, P[1:])) for k in "SN" for P in [sorted(q for q in h.piers if q[1] == k)]}
+    zs = math.floor(rb["spring_z"] / c) * c; top = h.z_plank(-s); nf = len(h.frames); slot = rb["slot_in"] / 12; pw = h.p["pier"]["width"]
+    chase = nf * (slot * (zs - base) + pw * (top - zs))
+    long_s = sum(((L + 2 * s) * (top - base) - area[k] - chase - panels[k] * c) * s for k in "SN")
+    gable_poly = D * (z0 - step - base) + D * D / 4 * h.tan; gable_s = sum((gable_poly - area[k] - D * c) * s for k in "WE")
     cw = h.p["plan"]["cross_wall"]; arch = next(o for o in h.openings if o.kind == "arch")
     cross = 2 * cw * gable_poly - cw * arch.w * arch.h * .9 - sum(cw * o.w * o.h for o in h.openings if o.kind == "xdoor")
-    n = 200; rib = 0
-    for i in range(n):
-        y = (i + .5) * D / n; rib += (h.z_plank(y) - h.rib_intrados(y)) * D / n
-    ribs = rib * 2 * h.p["rib"]["leaf_in"] / 12 * len(h.frames)
-    roofA = sum((x1 - x0) * ((D / 2 - ys) + (yn - D / 2)) / cs for x0, x1, ys, yn in h.roof_zones)
-    planks = roofA * r["plank_in"] / 12; gw = granite_weights(h)
-    run_ = sum(x1 - x0 for x0, x1, *_ in h.roof_zones); rg = roofA * r["granite_in"] / 12 * gw["roof_factor"] + run_ * (gw["ridge"] + 2 * gw["eave"]) + 4 * (D / 2 + 12.5) / cs * gw["verge"]
-    wall_g = sum((L + 2 * t) * h.tg * (zr - 2 - h.lv["basement"]) - area[k] * h.tg for k in "SN") + 2 * h.tg * (gable_poly + 2 * s * (zr - base))
-    wall_g *= gw["wall_factor"]
+    n = 400; zp = lambda y: z0 - (r.get("plank_hall_in", r["plank_in"]) - r["plank_in"]) / 12 / cs + h.tan * y; rib = (zp(-s / 2) - zs) * s        # springers stand in the wall
+    for i in range(n): y = (i + .5) * D / 2 / n; rib += (zp(y) - h.rib_intrados(y)) * D / 2 / n
+    ribs = rib * 2 * 2 * rb["leaf_in"] / 12 * nf
+    # roof: planks from the second course to the ridge, short of the verge legs; the first plank of each slope is granite
+    Z = h.roof_zones; ph = r.get("plank_hall_in", r["plank_in"]); x0, x1 = h.cross_lines; pc = 1.5; pl = pc / cs * gw["plank_factor"]; planks = eave_pl = 0
+    for a, b, ys, yn in Z:
+        w = b - a - (.5 if a == Z[0][0] else 0) - (.5 if b == Z[-1][1] else 0)
+        for run_ in (D / 2 - ys, yn - D / 2):
+            nc = round((run_ - 1.0) / pc); eave_pl += w * pl * r["plank_in"] / 12; planks += w * (nc - 1) * pl * (ph if x0 <= a and b <= x1 else r["plank_in"]) / 12
+    planks += (Z[-1][1] - Z[0][0] - 1) * gw["ridge_plank"]
+    roofA = sum((b - a) * ((D / 2 - ys) + (yn - D / 2)) / cs for a, b, ys, yn in Z); run_ = sum(b - a for a, b, *_ in Z)
+    rg = roofA * r["granite_in"] / 12 * gw["roof_factor"] + run_ * (gw["ridge"] + 2 * gw["eave"]) + 4 * (D / 2 - Z[0][2]) / cs * gw["verge"] + eave_pl
+    W = h.p["stone_unit"]["wall"]; skin = W["t"] / 12 * gw["wall_factor"]; zk = 18 * c                                       # the skin stops under the eave planks, 18 courses up
+    wall_g = sum(((L + 2 * t) - sum(q[3] - q[2] for q in h.piers if q[1] == k)) * (zk + c) * skin - (area[k] - glass[k] * 0) * skin for k in "SN")
+    wall_g += sum((D + 2 * s) * (z0 - step + c) + (D + 2 * s) ** 2 / 4 * h.tan - area[k] for k in "WE") * skin
+    wall_g += (sum(panels.values()) + 2 * (D + 2 * t)) * c * t + sum(o.w * 2 * c * t for o in h.openings if o.wall in "SNWE")    # plinth; sills and heads
     pier = 0
-    for g, side, x0, x1, yi, yo in h.piers:
-        o = abs(yo - yi); y1 = h.tw; avg = h.z_plank(-(y1 + o / 2)); pier += (x1 - x0) * o * (avg - g0)
-    return dict(sandstone_walls=ring_s + cross, ribs=ribs, planks=planks, roof_granite=rg, wall_granite=wall_g, pier_granite=pier, roof_area=roofA)
+    for g, side, a, b, yi, yo in h.piers:
+        o = abs(yo - yi); pier += (b - a) * ((o + h.tg) * (h.z_plank(-(t + o)) - g0) + (o + h.tg) ** 2 / 2 * h.tan - (o + h.tg) * step)
+    return dict(sandstone_walls=long_s + gable_s + cross, ribs=ribs, planks=planks, roof_granite=rg, wall_granite=wall_g, pier_granite=pier, roof_area=roofA)
+
+
+def props(P):
+    """Area, centroid and second moments about the centroid of a polygon (x, y): A, cx, cy, Ixx (about the x axis), Iyy, Ixy."""
+    x, y = [q[0] for q in P], [q[1] for q in P]; n = len(P); x1, y1 = x[1:] + x[:1], y[1:] + y[:1]; c = [x[i] * y1[i] - x1[i] * y[i] for i in range(n)]; A = sum(c) / 2
+    if A < 0: return props(P[::-1])
+    cx = sum((x[i] + x1[i]) * c[i] for i in range(n)) / (6 * A); cy = sum((y[i] + y1[i]) * c[i] for i in range(n)) / (6 * A)
+    Ixx = sum((y[i] ** 2 + y[i] * y1[i] + y1[i] ** 2) * c[i] for i in range(n)) / 12 - A * cy * cy; Iyy = sum((x[i] ** 2 + x[i] * x1[i] + x1[i] ** 2) * c[i] for i in range(n)) / 12 - A * cx * cx
+    Ixy = sum((x[i] * y1[i] + 2 * x[i] * y[i] + 2 * x1[i] * y1[i] + x1[i] * y[i]) * c[i] for i in range(n)) / 24 - A * cx * cy
+    return A, cx, cy, Ixx, Iyy, Ixy
+
+
+def bend(P, M):
+    """Largest tension (MPa) in a bar of section P (y, z in inches) under a moment M (kNm, sagging positive) from plumb load.
+    The section is a leaning parallelogram, so a free bar also bends sideways; the larger of free and held straight is returned."""
+    A, cy, cz, Iy, Iz, Iyz = props(P); f = 25.4 ** 4; Iy, Iz, Iyz = Iy * f, Iz * f, Iyz * f; M = M * 1e6; den = Iy * Iz - Iyz ** 2
+    held = max(-M * (z - cz) * 25.4 / Iy for y, z in P); free = max(-M * (Iz * (z - cz) - Iyz * (y - cy)) * 25.4 / den for y, z in P)
+    return max(held, free)
+
+
+def plank_spans(h):
+    """Largest plank span, centre to centre of its bearings (ft), in the wings and in the hall. A plank ends on a frame line
+    and bears on the rib leaf beside it; at a cross wall it bears on half the wall; in the end bay on the gable's sandstone."""
+    rb = h.p["rib"]; e = (rb["slot_in"] + rb["leaf_in"]) / 24; cw = h.p["plan"]["cross_wall"] / 4; x0, x1 = h.cross_lines
+    S = [(0.0, -h.ts / 2)] + sorted([(g, e) for g in h.frames] + [(g, cw) for g in h.cross_lines]) + [(h.L, -h.ts / 2)]
+    sp = [(b - eb - a - ea, x0 <= a and b <= x1) for (a, ea), (b, eb) in zip(S, S[1:])]
+    return max(v for v, hall in sp if not hall), max(v for v, hall in sp if hall)
+
+
+def flat_arches(h):
+    """The flat arch over every outer opening: one course deep, through the wall, carrying itself and the 60 degree triangle
+    of wall over it. Lever arm 0.8 of the course. Its thrust leaves through the skewback in the granite zone into the pier.
+    Returns the arches (dicts, kN and m) and, for the south and north walls, the worst pier (ratio, where) in sliding on the
+    bed under the heads and in overturning along the wall. Equal arches either side of a pier balance; the last pier of a
+    row and a pier between unequal arches take the difference. Between two rows of windows the wall is solid from pier to
+    pier, so a pier can only turn over the height of the openings beside it."""
+    m = h.p["materials"]; gs, gg = m["sandstone"]["gamma"], m["granite"]["gamma"]; W = h.p["stone_unit"]["wall"]; gw = granite_weights(h); mu = h.p["friction"]["stone_stone"]
+    c = h.course * FT; face = h.ts * FT * gs + W["t"] * IN * gw["wall_factor"] * gg; t60 = math.tan(math.radians(60)); al = math.atan(SKEW / W["course"]); A = []
+    for o in h.openings:
+        if o.wall not in "SNWE": continue
+        L = o.w * FT; top = (18.5 * h.course if o.wall in "SN" else h.z_plank(min(o.c, h.D - o.c)) - h.course / 2) * FT; hf = L / 2 * t60; ht = max(min(hf, top - o.z1 * FT - c), 0.0)
+        Wf = L * hf / 2 * face; cut = hf - ht; W2 = cut * cut / t60 * face; b2 = 2 * cut / t60; Wh = L * c * h.tw * FT * gg
+        M0 = Wf * L / 6 - W2 * (L / 4 - b2 / 12) + Wh * L / 8; H = M0 / (.8 * c); V = (Wf - W2 + Wh) / 2; N = H * math.cos(al) + V * math.sin(al); S = abs(V * math.cos(al) - H * math.sin(al))
+        nose = h.tg * FT * (W["course"] - W["lap"] - W["gap"]) * IN / math.cos(al)                    # skewback: the granite zone, above the upstand of the course below
+        A.append(dict(o=o, H=H, V=V, k=round(o.z1 / h.course), n=round(o.h / h.course), stress=N / nose / 1000, slide=S / N))
+    slide = over = (0.0, "")
+    for wall in "SN":
+        for g, _, x0, x1, yi, yo in sorted(q for q in h.piers if q[1] == wall):
+            ev = [(a["k"], -a["H"] if abs(a["o"].c - a["o"].w / 2 - x1) < .01 else a["H"], a["V"], a["n"]) for a in A if a["o"].wall == wall and (abs(a["o"].c - a["o"].w / 2 - x1) < .01 or abs(a["o"].c + a["o"].w / 2 - x0) < .01)]
+            nose = -(h.tw + abs(yo - yi)) * 12; wt = lambda k: sum((x1 - x0) * (-h.ts * 12 - pier_edge(nose, q)) / 12 * h.course for q in range(k, 18)) * FT ** 3 * gg
+            for k in sorted({e[0] for e in ev}, reverse=True):                  # heads within one course of each other act together
+                grp = [e for e in ev if abs(e[0] - k) <= 1]; up = [e for e in ev if e[0] >= k - 1]; kb = k - max(e[3] for e in grp); nm = f"{'south' if wall == 'S' else 'north'} pier at {g:g} ft, heads at course {k}"
+                slide = max(slide, (abs(sum(e[1] for e in grp)) / (mu * (wt(k - 1) + sum(e[2] for e in up)) / 1.5), nm))
+                Mo = abs(sum(e[1] * ((e[0] - kb) * c + .1 * c) for e in grp)); over = max(over, (Mo / ((wt(kb) + sum(e[2] for e in up)) * (x1 - x0) * FT / 2 / 1.5), nm))
+    return A, slide, over
 
 
 def run(h=None):
@@ -118,9 +181,44 @@ def run(h=None):
     add("Steel", "Window mullion M1: wind deflection", 5 * (w / 1.4 * .75) * lm ** 4 / (384 * E * s["I"]) * 1000, lm / 175 * 1000, "mm", "L/175, service wind")
     # ---- stone
     lt = p["materials"]["long_term_stress_ratio"]; ss, gr = p["materials"]["sandstone"], p["materials"]["granite"]
-    for nm, c_c in ((f"wings, {h.bay('wing'):g} ft", h.bay("wing")), (f"hall, {h.bay('hall'):g} ft", h.bay("hall"))):
-        sp = (c_c - 1.5) * FT; wn = (L["roof_dead"] + L["snow"]) * math.cos(h.pitch) ** 2; t = p["roof"]["plank_in"] * IN
-        add("Stone", f"Roof plank bending, {nm}", wn * sp ** 2 / 8 / (t * t / 6) / 1000, lt * ss["mor"], "MPa", "Service load; tension limited to 20% of MOR for long-term crack growth")
+    # roof planks: real section with the rebate for the bar heels; the plank carries itself, one course of granite and its snow
+    R = Joint(h, "roof"); gw = granite_weights(h); Kp = h.tan; strip = 18 * IN; lim = lt * ss["mor"]; cs_ = math.cos(h.pitch); spans = plank_spans(h); rb = p["rib"]
+    def plank_w(t): P = plank_section(R, t); return P, props(P)[0] * IN ** 2 * ss["gamma"] + (L["granite"] + L["snow"]) * strip      # kN/m, service
+    for nm, t, sp in (("wings", R.plank_t, spans[0]), ("hall", R.plank_hall, spans[1])):
+        P, w = plank_w(t); add("Stone", f"Roof plank at its rebate, {nm}: bending over {sp:g} ft", bend(P, w * (sp * FT) ** 2 / 8), lim, "MPa",
+                               f"{t:g} in bar less the rebate for the bar heels, {w:.1f} kN/m, simple span between bearing centres; tension limited to 20% of MOR for long-term crack growth")
+    P, w = plank_w(R.plank_hall); Lp = (h.bay("hall") * 12 - R.gap) * IN; Rr = w * Lp / 2; sw = (R.seat[1] + R.drop) / Kp - R.seat[0]; A_, cy = props(P)[:2]
+    add("Stone", "Plank seat on a rib leaf, hall: bearing", Rr / (rb["leaf_in"] * IN * sw * IN) / 1000, 0.25 * ss["fc"], "MPa", f"Half a {h.bay('hall'):g} ft plank with granite and snow, {Rr:.0f} kN, on a level sawn seat {sw:.1f} x {rb['leaf_in']:g} in; 0.25 f'c")
+    yr = (A_ * IN ** 2 * ss["gamma"] * cy + (L["granite"] + L["snow"]) * strip * (R.seat[0] + R.heel / 2)) / w                                      # line of the load: own weight at the centroid, the granite on the heel
+    add("Stone", "Plank seat, hall: line of load from the middle of the seat", abs(yr - R.seat[0] - sw / 2), sw / 2, "in", "Level seat with a plumb stop: the plank neither slides nor tips; no load on its neighbours")
+    # end-bay plank: runs over the gable to the verge in one piece. Hogging over the gable puts the rebate in tension
+    Z = h.roof_zones; a1 = -h.ts - (Z[0][0] + .5); a2 = -h.ts - Z[0][0]; P, w = plank_w(R.plank_t); wp = props(P)[0] * IN ** 2 * ss["gamma"]; leg = gw["verge"] * R.course / 12 * FT ** 3 * gr["gamma"]
+    Mh = wp * (a1 * FT) ** 2 / 2 + (w - wp) * (a2 * FT) ** 2 / 2 + leg * a2 * FT
+    add("Stone", "End-bay plank: bending over the gable, verge side", bend(P, -Mh), lim, "MPa", f"Cantilever {a1 * 12:.0f} in past the sandstone with the verge bar and its leg; rebate on the tension side")
+    # flat arches over the outer openings
+    FA, sl, ov = flat_arches(h); mu = p["friction"]["stone_stone"]; big = max(FA, key=lambda q: q["H"]); steep = max(FA, key=lambda q: q["slide"])
+    add("Stone", f"Flat arch over a {big['o'].w:g} ft opening: compression on the skewback", big["stress"], 0.1 * gr["fc"], "MPa", f"Thrust {big['H']:.0f} kN from the head and the 60 degree triangle of wall, lever 0.8 of the course; nose in the granite zone; limit 10% of f'c")
+    add("Stone", f"Flat arch over a {steep['o'].w:g} ft opening: sliding on the skewback", steep["slide"], mu / 1.5, "-", f"Shear over normal force on a joint leaning {SKEW:g} in in one course; friction {mu}, factor 1.5")
+    add("Stone", "Flat-arch thrust on a pier: sliding on the bed under the heads", sl[0], 1.0, "-", f"Worst: {sl[1]}. Unequal arches either side, or the last bay of a row; weight of the pier above and of the arches; friction {mu}, factor 1.5")
+    add("Stone", "Flat-arch thrust on a pier: overturning along the wall", ov[0], 1.0, "-", f"Worst: {ov[1]}. Pier free over the height of the openings beside it, solid wall above and below; factor 1.5")
+    og = max((q for q in FA if q["o"].wall in "WE"), key=lambda q: q["o"].z1); o = og["o"]; u0 = min(o.c, h.D - o.c) - o.w / 2; ua = (o.z1 - p["roof"]["plank_z0"]) / h.tan       # last bay of a gable: the wall between the window and the roof
+    Wg = (h.tan * (u0 * u0 - ua * ua) / 2 - (o.z1 - p["roof"]["plank_z0"]) * (u0 - ua)) * FT ** 2 * (h.ts * FT * ss["gamma"] + p["stone_unit"]["wall"]["t"] * IN * gw["wall_factor"] * gr["gamma"])
+    add("Stone", "Flat arch at the outer attic window of a gable: sliding of the wall beside it", og["H"], mu * (Wg + og["V"]) / 1.5, "kN", f"Wall between the jamb and the roof steps above the bed of the head, {Wg:.0f} kN; the planks bearing on it are ignored; friction {mu}, factor 1.5")
+    # granite skin: every bar stands on the land of the bar below; its hooked tail only keeps it upright
+    Wj = Joint(h, "wall"); Ab, yb = props(wall_section(Wj))[:2]; nb = 18; strip_w = Wj.lip - Wj.land
+    add("Stone", f"Wall skin: bearing on the land under {nb} courses", nb * Ab * IN ** 2 * gr["gamma"] / (strip_w * IN) / 1000, 0.1 * gr["fc"], "MPa", f"Bars stacked from the plinth to the eave on a level strip {strip_w:g} in wide; limit 10% of f'c")
+    add("Stone", "Wall skin: weight of a bar from the middle of the land", abs(yb - (Wj.land + Wj.lip) / 2), strip_w / 2, "in", "Centre of the bar section over the bearing strip: the stack stands without pulling on the tails")
+    # cross-wall lintel under a bridge-girder pocket: the girder bears on the course over the door head
+    by_ = h.D / 2 - 2.75; tip_ = h.D / 2 + h.GALLERY_TIP; gl_ = by_ + .9; ov_ = tip_ - by_; Rg = 3.5 * (gl_ / 2 + ov_ + ov_ ** 2 / (2 * gl_)); spb = h.hall_x[1] - h.hall_x[0] + 1
+    Pg = (p["dead"]["floor"] + p["live"]["floor"]) * ((3.0 * spb / 2 + Rg) * FT ** 2); cw_ = p["plan"]["cross_wall"]; worst = None
+    for o in h.openings:
+        if o.kind != "xdoor": continue
+        for yg in (by_, h.D - by_):
+            if o.level == "main" and o.c - o.w / 2 < yg < o.c + o.w / 2: worst = max(worst or (0, o), (min(yg - o.c + o.w / 2, o.c + o.w / 2 - yg), o), key=lambda q: q[0])
+    if worst:
+        a_, o = worst; Ll = o.w * FT; tri = Ll * (Ll / 2 * math.tan(math.radians(60))) / 2 * cw_ * FT * ss["gamma"]; Wl = Ll * h.course * FT * cw_ * FT * ss["gamma"]
+        Ml = Pg * a_ * (o.w - a_) / o.w * FT + tri * Ll / 6 + Wl * Ll / 8; Sl = cw_ * FT * (h.course * FT) ** 2 / 6
+        add("Stone", f"Cross-wall lintel under a bridge girder ({o.id})", Ml / Sl / 1000, lim, "MPa", f"One-piece sandstone lintel, one course deep, {o.w:g} ft door; girder reaction {Pg:.0f} kN (service) {a_ * 12:.0f} in from a jamb plus the 60 degree triangle of wall; 20% of MOR")
     # kitchen relieving arch
     ar = next(o for o in h.openings if o.kind == "arch"); a2 = ar.w * FT
     wq = 2 * FT * 23 * 26 * FT + L["roof_dead"] * 10.5 * FT + L["snow"] * 10.5 * FT; H = wq * a2 ** 2 / (8 * 10 * FT)
@@ -137,11 +235,20 @@ def run(h=None):
     # compression
     from .thrust import Arch
     a_ = Arch(h, 12, p["pier"]["hall_depth"], 7, win=.6, snow=(L["snow"], L["snow"])); g, sol = a_.gsf(); ln = a_.line(sol.x)["S"]
-    rib = 2 * p["rib"]["leaf_in"] * IN; worst = 0
-    for (kind, v, I, O), q_ in zip(a_.cuts["S"], ln):
-        Ls = math.dist(I, O) * FT; e = min(q_[4], 1 - q_[4]); F = math.hypot(q_[2], q_[3]); wdt = rib if kind == "v" else p["pier"]["width"] * FT
-        worst = max(worst, F / (2 * e * Ls * wdt) / 1000)
+    worst = 0
+    for cut, q_ in zip(a_.cuts["S"], ln):
+        Ls = math.dist(cut[2], cut[3]) * FT; e = min(q_[4], 1 - q_[4]); F = math.hypot(q_[2], q_[3]); worst = max(worst, F / (2 * e * Ls * a_.width(cut)) / 1000)
     add("Stone", "Peak compression in rib and pier, no steel", worst, 0.1 * ss["fc"], "MPa", "Uniform block about thrust line; limit 10% of f'c")
+    # sliding where the rib meets the wall: level beds of the springers, ring joints square to the soffit
+    for nm, trib, sd, wn_ in (("Wing", wb, wd, .35), ("Hall", hb, p["pier"]["hall_depth"], .6)):
+        a_ = Arch(h, trib, sd, 7, win=wn_, snow=(L["snow"], L["snow"]))
+        if not a_.kit: continue
+        m_ = a_.solve(1.0); worst = (0.0, "")
+        for cut, q_ in zip(a_.cuts["S"], a_.line(m_.x)["S"]):
+            if a_.width(cut) > 2 * p["rib"]["leaf_in"] * IN + 1e-9: continue
+            d_ = (cut[3][0] - cut[2][0], cut[3][1] - cut[2][1]); n_ = math.hypot(*d_); T_ = abs(q_[2] * d_[0] + q_[3] * d_[1]) / n_; N_ = abs(q_[2] * d_[1] - q_[3] * d_[0]) / n_
+            worst = max(worst, (T_ / N_, f"bed under course {cut[1]}" if cut[0] == "h" else "ring joint"))
+        add("Stone", f"{nm} rib: sliding where it meets the wall, no steel", worst[0], mu / 1.5, "-", f"Shear over normal force at the {worst[1]}, the worst of the level springer beds and ring joints, on the line of least thrust ({m_.x[0]:.0f} kN) with full snow; friction {mu}, factor 1.5")
     # ---- foundation
     for nm, trib, sd, wn_, base in (("Wing pier", wb, wd, .35, h.tw + wd), ("Hall pier", hb, p["pier"]["hall_depth"], .6, h.tw + p["pier"]["hall_depth"])):
         a_ = Arch(h, trib, sd, 7, win=wn_, snow=(L["snow"], L["snow"])); g, sol = a_.gsf(); b_ = a_.line(sol.x)["S"][-1]

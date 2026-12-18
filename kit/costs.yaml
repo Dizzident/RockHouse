@@ -10,14 +10,19 @@ stone_handling:
   sawn_m2:   {v: {granite: [90, 220], sandstone: [35, 100], limestone: [30, 90], basalt: [110, 260], quartzite: [110, 260]},
               unit: "$/m2 of sawn face (all faces of every piece)",
               src: "ASSUMED; scaled from automatic bridge-saw cost of $2-2.50/lineal ft for thin slab (Stone World) to full-depth block faces"}
+  pass:      {v: {granite: [6, 30], sandstone: [2, 12], limestone: [2, 11], basalt: [7, 34], quartzite: [7, 34]},
+              unit: "$ per piece per through pass beyond the six of a plain block (the profile of a bar: set the blade once for a run of pieces)",
+              src: "ASSUMED: 2 to 5 minutes of set-up per pass at shop rates of $120-250/h, shared by about three pieces of a bar in granite; the sawn area is in sawn_m2"}
   feature:   {v: {granite: [40, 150], sandstone: [15, 60], limestone: [15, 55], basalt: [45, 170], quartzite: [45, 170]},
-              unit: "$ per face beyond the six of a plain block (keys, laps, drips, bevels)", src: ASSUMED}
+              unit: "$ per positioned face: one that stops inside the piece (kerfs, seats, laps, stopped legs). Bills without the split: every face beyond six",
+              src: ASSUMED}
   finish_m2: {v: {granite: [50, 150], sandstone: [20, 60], limestone: [20, 60], basalt: [55, 160], quartzite: [55, 160]},
               unit: "$/m2 of exposed honed face", src: ASSUMED}
   exposed:   {v: [0.17, 0.17], unit: "share of a skin piece's surface that faces the weather or the room", src: "measured: one face of six"}
-  setting:   {crew_h: [550, 750], h_piece: [0.20, 0.45], h_tonne: [0.10, 0.20],
-              unit: "crew of four masons + crane: $/h, hours per piece, extra hours per tonne", src: "ASSUMED; shop labour $65-120/h loaded (Dynamic Stone Tools)"}
-  per_type:  {v: [500, 8000], unit: "$ per shape type (and again for its mirror hand): CNC program, jig, first-article check",
+  setting:   {crew_h: [550, 750], h_piece: [0.20, 0.45], h_tonne: [0.10, 0.20], hand_kg: 25, h_hand: [0.01, 0.03],
+              unit: "crew of four masons + crane: $/h, hours per piece, extra hours per tonne. A piece of hand_kg or less (the baffle strips) is dropped in by one mason: h_hand crew hours",
+              src: "ASSUMED; shop labour $65-120/h loaded (Dynamic Stone Tools)"}
+  per_type:  {v: [500, 8000], unit: "$ per shape (and again for its mirror hand; once for a shape cut in two stones): CNC program, jig, first-article check",
               src: "ASSUMED; low = shared over a production run of houses"}
   temporary: {v: [0.08, 0.15], unit: "share of stone work: scaffold, cranes standing, protection", src: ASSUMED}
 
