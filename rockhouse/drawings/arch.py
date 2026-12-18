@@ -36,7 +36,7 @@ def gallery(h):
 
 
 def guard_edges(h):
-    """Open edges of the H (bannisters), as in scene.interior."""
+    """Open edges of the H (glass guards), as in scene.interior."""
     hx0, hx1, g, by0, by1, tip = gallery(h); f = h.fin
     cs = [s for s in h.stairs if s["kind"] == "curved"]; at = next(s for s in h.stairs if s["name"] == "Attic stair")
     land = [(s["c"][0] - s["r1"], s["c"][0] - s["r0"]) if s["turn"] == "ccw" else (s["c"][0] + s["r0"], s["c"][0] + s["r1"]) for s in cs]
@@ -238,7 +238,10 @@ def draw_stairs(h, v, level, labels=True):
 
 
 def draw_guards(h, v, E, layer="cut", lw=1.3):
-    for p0, p1 in E: v.line([p0, p1], layer, lw=lw)
+    """Glass guards: the base shoe outline with the glass pane on its centre line (a plain line when hidden)."""
+    for p0, p1 in E:
+        if layer == "hidden": v.line([p0, p1], layer, lw=lw); continue
+        v.poly(sg.LineString([p0, p1]).buffer(.09, cap_style=2), "glass", "edge", lw=.35); v.line([p0, p1], "glass", lw=lw * .8)
 
 
 # ------------------------------------------------------------ fixtures and furniture
@@ -349,7 +352,7 @@ def plan(h, sh, level, furniture=True, tags=True):
         v.text((hx0 + hx1) / 2, (h.fin + by0) / 2, f"OPEN TO GREAT HALL BELOW\n{ftin(h.lv['hall_ceiling'])} CEILING", .12, bold=True, bg=True)
         obst = unary_union(stair_polys(h, level)); p_ = place_tag((hx0 + g, by1, hx1 - g, D - h.fin), 9.5, 2.2, obst, (hx0 + g + 5, by1 + 3))
         v.text(*p_, "OPEN TO\nENTRY BELOW", .1, bold=True, bg=True)
-        v.note((hx0 + g, 12), (hx0 + g + 3.0, 15.5), "Bannister 3'-6\" high", .085)
+        v.note((hx0 + g, 12), (hx0 + g + 3.0, 15.5), "Glass guard 3'-6\" high", .085)
     if level == "main":
         draw_guards(h, v, guard_edges(h)[:7], "hidden", .6); v.text((hx0 + hx1) / 2, by0 - 1.0, "LINE OF BRIDGE ABOVE", .075, bg=True)
         v.text(hx0 + g + .4, 8, "LINE OF GALLERY ABOVE", .075, rot=90, bg=True); v.text(hx1 - g - .4, 8, "LINE OF GALLERY ABOVE", .075, rot=90, bg=True)
@@ -403,7 +406,7 @@ def plans(h, proj):
                    "2. North suites: the vestibule sits next to the middle wall and the ensuite opens off the bedroom.",
                    f"3. The H gallery: two {ftin(g)} side galleries along the cross walls and a {ftin(by1 - by0)} bridge across the middle. All other hall area is open to below.",
                    f"4. The attic stair rises from the bridge, floating over the entry ({att['n']} risers). The curved stairs land at the north tips of the galleries.",
-                   "5. Guards are 42 in high with openings under 4 in.", "6. Bedroom windows must include a casement meeting the egress opening size.", "7. " + NORTH],
+                   "5. Guards are frameless laminated glass: 42 in high at floor edges, 36 in on stairs (ASSUMED, to confirm).", "6. Bedroom windows must include a casement meeting the egress opening size.", "7. " + NORTH],
         "attic": ["1. Finished attic under the sandstone roof planks. Clear height at the side walls is " + ftin(h.lv["attic_knee"]) + " and rises with the roof.",
                   "2. West: gym, attic bath and storage. Middle: rec room over the great hall. East: studio and office.",
                   "3. Attic floor over the hall: T1 beams spanning the full depth. Wings: B1 beams on mid-depth posts.",

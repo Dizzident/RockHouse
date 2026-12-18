@@ -31,12 +31,13 @@ PAD = 4                                                                     # te
 ATLAS = {"interior": (4096, .020), "furniture": (4096, .010), "exterior": (2048, .06)}
 SPP = {k: max(1, int(v * A.spp)) for k, v in (dict(valid=64, lamps=64, sky=64) if DRAFT else dict(valid=512, lamps=2048, sky=2048)).items()}
 EXTERIOR = ("H_granite_", "H_entry_steps", "H_sandstone_planks", "H_sandstone_ribs"); GLASS = ("H_glass", "H_glass_big")
+def glassy(n): return n in GLASS or n.startswith("H_") and n.endswith("_glass")      # windows, and the glass guards (bannister_glass, <stair>_glass): see-through, no atlas
 # relative texel size inside an atlas (1 = the atlas texel)
 CURVED = ("white_ceramic",)                                                 # smooth curved parts whose light is refitted in 3D across island borders (post)
 REL = {"H_joists_basement": 2, "H_steel_beams_basement": 2, "H_sandstone_walls": 1.5, "H_granite_sills": .6, "H_entry_steps": .6, "H_floor_basement_unfinished": 1.5}
 
 
-def atlas_of(n): return None if n in GLASS else "furniture" if n.startswith("F_") else "exterior" if n.startswith(EXTERIOR) else "interior"
+def atlas_of(n): return None if glassy(n) else "furniture" if n.startswith("F_") else "exterior" if n.startswith(EXTERIOR) else "interior"
 
 
 def log(*a): print(f"[{time.strftime('%H:%M:%S')}]", *a, flush=True)
@@ -165,7 +166,7 @@ def eyes(objs):
     hx0, hx1 = M["hall_x"][0] - 1, M["hall_x"][1] + 1
     P = [Vector(p) * F for p in P if not (hx0 < p[0] < hx1 and 0 < p[1] < D and lv["hall_ceiling"] - .5 < p[2] < lv["attic"])]; V, Q = [], []      # the void between the hall ceiling and the attic floor
     for o in objs:
-        if o.name not in GLASS: a = arrays(o); k = len(V); V += a["v"].tolist(); Q += [(a["lv"][s:s + t] + k).tolist() for s, t in zip(a["s"], a["t"])]
+        if not glassy(o.name): a = arrays(o); k = len(V); V += a["v"].tolist(); Q += [(a["lv"][s:s + t] + k).tolist() for s, t in zip(a["s"], a["t"])]
     T = BVHTree.FromPolygons(V, Q); dirs = [Vector(d).normalized() for d in ((1, .13, .07), (-1, .11, .05), (.09, 1, .06), (.07, -1, -.08), (.05, .07, 1), (.06, .04, -1))]; keep = []
     for p in P:
         back = 0
@@ -185,7 +186,7 @@ def visibility(objs, arr):
         for f in np.flatnonzero(a["t"] > 4): q = np.arange(a["t"][f]) * 2 * np.pi / a["t"][f]; uv[a["s"][f]:a["s"][f] + a["t"][f]] = org[f] + (np.stack([np.cos(q), np.sin(q)], 1) * .5 + .5) * w
         uvs.append(uv); k += nf
     sc = bpy.context.scene; wm = simple("vis_white", lambda t: white_first(t, None)); gm = simple("vis_glass", lambda t: t.nodes.new("ShaderNodeBsdfTransparent").outputs[0]); far = ray_test("vis_far", lambda t, lp: mnode(t, "GREATER_THAN", lp.outputs["Ray Length"], .10))
-    idx = [np.full(len(arr[o.name]["s"]), int(o.name in GLASS)) for o in objs]; m = merged("vis", [arr[o.name] for o in objs], [u / size for u in uvs], idx, [wm, gm]); col = bpy.data.collections.new("eyes"); sc.collection.children.link(col)
+    idx = [np.full(len(arr[o.name]["s"]), int(glassy(o.name))) for o in objs]; m = merged("vis", [arr[o.name] for o in objs], [u / size for u in uvs], idx, [wm, gm]); col = bpy.data.collections.new("eyes"); sc.collection.children.link(col)
     for p in eyes(objs): d = bpy.data.lights.new("eye", "POINT"); d.energy = 100; d.shadow_soft_size = 0; q = bpy.data.objects.new("eye", d); q.location = p; col.objects.link(q)
     world(0, 0); sc.cycles.max_bounces = 0; see = bake(m, size, 128 if DRAFT else 1024).max(2)
     bpy.data.batch_remove(list(col.objects)); bpy.data.batch_remove([d for d in bpy.data.lights if d.name.startswith("eye")])

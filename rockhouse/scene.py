@@ -90,18 +90,29 @@ class Scene:
         return q
 
     @staticmethod
-    def sweep(P, w, hh):
-        """A w x hh rectangle swept along the points P (horizontal frames): handrails and stringers on curved and straight stairs."""
+    def loft(R):
+        """Closed solid through rings of points R (n rings x k points, all wound the same way, each ring convex): sweeps and glass panels."""
         from manifold3d import Mesh
-        P = np.asarray(P, float); n = len(P); t = np.gradient(P[:, :2], axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; nr = np.c_[-t[:, 1], t[:, 0]]
-        V = [(p[0] + su * q[0] * w / 2, p[1] + su * q[1] * w / 2, p[2] + sv * hh / 2) for p, q in zip(P, nr) for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        F = [tri for i in range(n - 1) for k in range(4) for tri in ((4 * i + k, 4 * i + 4 + k, 4 * i + 4 + (k + 1) % 4), (4 * i + k, 4 * i + 4 + (k + 1) % 4, 4 * i + (k + 1) % 4))]
-        e = 4 * (n - 1); F += [(0, 1, 2), (0, 2, 3), (e, e + 2, e + 1), (e, e + 3, e + 2)]
+        R = np.asarray(R, float); n, k = R.shape[:2]; e = k * (n - 1)
+        F = [tri for i in range(n - 1) for j in range(k) for tri in ((k * i + j, k * i + k + j, k * i + k + (j + 1) % k), (k * i + j, k * i + k + (j + 1) % k, k * i + (j + 1) % k))]
+        F += [(0, j, j + 1) for j in range(1, k - 1)] + [(e, e + j + 1, e + j) for j in range(1, k - 1)]
         for FF in (F, [f[::-1] for f in F]):
-            try: m = Manifold(Mesh(vert_properties=np.array(V, np.float32), tri_verts=np.array(FF, np.uint32)))
+            try: m = Manifold(Mesh(vert_properties=R.reshape(-1, 3).astype(np.float32), tri_verts=np.array(FF, np.uint32)))
             except Exception: continue
             if not m.is_empty() and m.volume() > 0: return m
         return Manifold()
+
+    @staticmethod
+    def frames(P):
+        """Unit plan tangents and left normals along the points P."""
+        P = np.asarray(P, float); t = np.gradient(P[:, :2], axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; return t, np.c_[-t[:, 1], t[:, 0]]
+
+    @staticmethod
+    def sweep(P, w, hh, k=0):
+        """A w x hh rectangle (or, with k, a k-sided ellipse) swept along the points P (horizontal frames): rails, caps, shoes and stringers."""
+        P = np.asarray(P, float); nr = Scene.frames(P)[1]
+        Q = [(su * w / 2, sv * hh / 2) for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1))] if not k else [(w / 2 * math.cos(a), hh / 2 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, k, endpoint=False)]
+        return Scene.loft([[(p[0] + u * q[0], p[1] + u * q[1], p[2] + v) for u, v in Q] for p, q in zip(P, nr)])
 
     @staticmethod
     def sector(c, r0, r1, t0, t1, z0, z1, k=8):
@@ -109,20 +120,63 @@ class Scene:
         t = np.linspace(t0, t1, k); P = np.r_[np.c_[c[0] + r1 * np.cos(t), c[1] + r1 * np.sin(t)], np.c_[c[0] + r0 * np.cos(t[::-1]), c[1] + r0 * np.sin(t[::-1])]]
         return Manifold.extrude(CrossSection([_ccw(P)]), z1 - z0).translate((0, 0, z0))
 
-    def guard(self, p0, p1, z, H=3.5, posts=6.0):
-        """Bannister on a straight edge at floor level z: balusters, posts, bottom bar (steel) and an oak rail."""
-        (x0, y0), (x1, y1) = p0, p1; Lg = math.hypot(x1 - x0, y1 - y0)
+    # Glass guards (ASSUMED, to confirm against OBC 9.8.8): 1070 mm (3'-6") above floor edges (gallery, bridge, openings; House.GUARD) and 900 mm (3'-0") above
+    # the nosing line on stairs (stair "guard"); handrail 865-965 mm above the nosings (9.8.7.4). Laminated tempered glass about 3/4 in (2 x 10 mm plies, SGP
+    # interlayer) so a broken ply still stands; 0.75 kN/m on the cap or handrail and 1.0 kN point loads (4.1.5.14). Gaps between panels stay under 4 in.
+    GLASS_T, GLASS_GAP, PANEL, SHOE, CAP, RAIL_Z, RAIL_OFF = .055, .03, 4.5, (.18, .3), (.11, .1), 2.92, .27
+
+    @staticmethod
+    def glass_guard(P, zf, H=3.5, mount="shoe", drop=1.0, cap=True, hand=0.0, fix=(), zmin=None, end=(.03, .03), ext=(0, 0), sink=0.0, shoe=None, walk=None):
+        """Frameless laminated glass guard along the plan polyline P [(x, y), ...] (straight edge, a stair's run or a sampled helix). zf(s) is the walking
+        surface at plan length s from P[0] (floor level, or the nosing line on a stair); the guard stands to zf(s) + H. Panels about PANEL ft long with
+        GLASS_GAP gaps, trimmed end ft from the ends; curved polylines give curved panels. walk(s), if given, is the walking line the height and handrail
+        are measured from when zf is only the mounting line (a stringer top).
+        mount "shoe": panels stand in a low bronze base shoe on the walking surface (floor edges; raked on top of a stair stringer).
+        mount "face": panels hang drop ft below the walking line (not below zmin), held by bronze point fittings at fix [(s, z), ...] into tread ends.
+        cap: slim bronze cap channel on the top edge (floor guards). hand: a 1 1/2 in bronze handrail on stand-off brackets through the glass, its centre
+        hand ft left (+) or right (-) of the direction of P (stairs). ext: shoe and cap run on past each end (to close corners).
+        Returns (glass, metal, rail): lists of Manifolds for the "glass" material, the shoe/cap/fittings and the handrail."""
+        P = np.asarray(P, float)[:, :2]; L_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; Lg = L_[-1]
         if Lg < .3: return [], [], []
-        u = ((x1 - x0) / Lg, (y1 - y0) / Lg); pt = lambda s: (x0 + u[0] * s, y0 + u[1] * s)
-        def bar(s0, s1, w, z0, z1):
-            (a0, b0), (a1, b1) = pt(s0), pt(s1); return box(min(a0, a1) - w / 2, min(b0, b1) - w / 2, z0, max(a0, a1) + w / 2, max(b0, b1) + w / 2, z1)
-        BL = [bar(s, s, .055, z + .25, z + H - .1) for s in np.arange(.2, Lg - .1, .375)] + [bar(0, Lg, .06, z + .18, z + .25)]
-        PO = [bar(s, s, .16, z, z + H - .1) for s in np.linspace(0, Lg, max(2, round(Lg / posts) + 1))]
-        return BL, PO, [bar(-.06, Lg + .06, .26, z + H - .14, z + H)]
+        T, G, gp = Scene.GLASS_T, Scene.GLASS_GAP, Scene.PANEL
+        def at(S):                                                                   # points at plan lengths S, with P's own vertices kept between them
+            S = np.unique(np.r_[S, L_[(L_ > min(S)) & (L_ < max(S))]]); return np.c_[np.interp(S, L_, P[:, 0]), np.interp(S, L_, P[:, 1])], S
+        def ends(a, b):                                                              # P run on along its end tangents
+            Q, S = at([0, Lg]); t0, t1 = (Q[1] - Q[0]) / np.linalg.norm(Q[1] - Q[0]), (Q[-1] - Q[-2]) / np.linalg.norm(Q[-1] - Q[-2])
+            return np.vstack([Q[:1] - a * t0][:a > 0] + [Q] + [Q[-1:] + b * t1][:b > 0]), np.r_[[S[0] - a][:a > 0], S, [S[-1] + b][:b > 0]]
+        zs = lambda S, f=zf: np.array([f(min(max(x, 0), Lg)) for x in S]); zw = lambda S: zs(S, walk or zf); gl, mt, rl = [], [], []
+        s0, s1 = end[0], Lg - end[1]; n = max(1, round((s1 - s0 + G) / (gp + G))); pl = (s1 - s0 - (n - 1) * G) / n
+        lo = (lambda S: zs(S) + .03) if mount == "shoe" else (lambda S: np.maximum(zs(S) - drop, -1e9 if zmin is None else zmin))
+        top = lambda S: zw(S) + H - (.07 if cap else 0)                             # into the cap channel
+        for i in range(n):
+            Q, S = at(np.linspace(s0 + i * (pl + G), s0 + i * (pl + G) + pl, 2)); nr = Scene.frames(Q)[1]; zb, zt = lo(S), top(S)
+            gl.append(Scene.loft([[(*(q - u * T / 2 * m), z) for u, z in ((-1, b), (1, b), (1, t), (-1, t))] for q, m, b, t in zip(Q, nr, zb, zt)]))
+        Q, S = ends(*ext); z = zs(S)
+        sw, sh = shoe or Scene.SHOE
+        if mount == "shoe": mt.append(Scene.sweep(np.c_[Q, z + (sh - sink) / 2], sw, sh + sink))
+        if cap: mt.append(Scene.sweep(np.c_[Q, zw(S) + H - Scene.CAP[1] / 2], Scene.CAP[0], Scene.CAP[1]))
+        for s, zz in fix:                                                            # point fittings: a 2 in disc each side of the glass, bolted through
+            Q, _ = at([max(s - .01, 0), min(s + .01, Lg)]); q = Q.mean(0); m = Scene.frames(Q)[1].mean(0); m /= np.linalg.norm(m)
+            mt.append(Scene.sweep([(*(q - m * (T / 2 + .045)), zz), (*(q + m * (T / 2 + .045)), zz)], .17, .17, k=12))
+        if hand:
+            Q, S = at(np.linspace(0, Lg, max(2, int(Lg / .4) + 1))); nr = Scene.frames(Q)[1]; zr = zw(S) + Scene.RAIL_Z
+            rl.append(Scene.sweep(np.c_[Q + hand * nr, zr], .125, .125, k=10))
+            for i in range(n):                                                       # two stand-off brackets a panel, through the glass
+                for f in (.25, .75):
+                    s = s0 + i * (pl + G) + f * pl; Q, S = at([max(s - .01, 0), min(s + .01, Lg)]); q = Q.mean(0); m = Scene.frames(Q)[1].mean(0); m /= np.linalg.norm(m); zz = (walk or zf)(s) + Scene.RAIL_Z - .03
+                    rl.append(Scene.sweep([(*(q - m * np.sign(hand) * (T / 2 + .03)), zz), (*(q + m * (hand - np.sign(hand) * .03)), zz)], .055, .055, k=8))
+        return gl, mt, rl
 
     def stair(self, s):
-        """Treads, structure and rails of one stair from model.stairs."""
-        T, ST, RL, BL = [], [], [], []; n, rise, z0, z1 = s["n"], s["rise"], s["z0"], s["z1"]
+        """Treads, structure and glass guards of one stair from model.stairs: (treads, structure, glass, shoe and fittings, handrail)."""
+        T, ST, GL, MT, RL = [], [], [], [], []; n, rise, z0, z1, H = s["n"], s["rise"], s["z0"], s["z1"], s["guard"]
+        left = lambda P, q: math.copysign(1, (P[1][0] - P[0][0]) * (q[1] - P[0][1]) - (P[1][1] - P[0][1]) * (q[0] - P[0][0]))   # +1: q lies left of P's start
+        def guard(P, zf, q, **k):                                                    # q: a point on the stair, so the handrail goes on its side of the glass
+            g, m, r = self.glass_guard(P, zf, k.pop("H", H), hand=self.RAIL_OFF * left(P, q), **k); GL.extend(g); MT.extend(m); RL.extend(r)
+        def helix(c, ang, r, rm):                                                     # glass just outside the tread ends, on a fitting into every tread
+            u = np.linspace(0, n - 1, 8 * n); P = [(c[0] + r * math.cos(ang(x)), c[1] + r * math.sin(ang(x))) for x in u]; k = abs(ang(1) - ang(0)) * r
+            guard(P, lambda q: z0 + rise + q / k * rise, (c[0] + rm * math.cos(ang(0)), c[1] + rm * math.sin(ang(0))), mount="face", cap=False, zmin=z0 + .02, end=(.03, .25),
+                  fix=[((i + .5) * k, z0 + (i + 1) * rise - .1) for i in range(n - 1)])
         if s["kind"] == "curved":
             c, r0, r1 = s["c"], s["r0"], s["r1"]; a0, a1 = math.radians(s["a0"]), math.radians(s["a1"]); da = (a1 - a0) / (n - 1)
             ang = (lambda i: a0 + i * da) if s["turn"] == "ccw" else (lambda i: a1 - i * da)            # angle at the start of tread i, climbing
@@ -130,38 +184,30 @@ class Scene:
             for i in range(n - 1):
                 zt = z0 + (i + 1) * rise; ta, tb = sorted((ang(i), ang(i + 1))); ta, tb = (ta - ov, tb) if s["turn"] == "cw" else (ta, tb + ov)
                 T.append(self.sector(c, r0, r1, ta, tb, zt - .2, zt)); ST.append(self.sector(c, (r0 + r1) / 2 - .35, (r0 + r1) / 2 + .35, min(ang(i), ang(i + 1)), max(ang(i), ang(i + 1)) + .002, zt - .85, zt - .2))
-            for r in (r0 + .12, r1 - .12):
-                q = [(c[0] + r * math.cos(ang(i)), c[1] + r * math.sin(ang(i)), z0 + i * rise + 3.0) for i in np.linspace(0, n - 1, 6 * n)]
-                q = [(x, y, z0 + 3.0 + (t / (n - 1)) * (z1 - z0)) for (x, y, _), t in zip(q, np.linspace(0, n - 1, 6 * n))]; RL.append(self.sweep(q, .22, .14))
-                for i in range(n - 1):
-                    t = (ang(i) + ang(i + 1)) / 2; x, y = c[0] + r * math.cos(t), c[1] + r * math.sin(t); zt = z0 + (i + 1) * rise
-                    BL.append(box(x - .03, y - .03, zt, x + .03, y + .03, z0 + 3.0 + ((i + .5) / (n - 1)) * (z1 - z0) - .07))
+            for r in (r0 - .075, r1 + .075): helix(c, ang, r, (r0 + r1) / 2)
         elif s["kind"] == "spiral":
             c, r = s["c"], s["r"]; da = 2 * math.pi / s["per_turn"]
             ST.append(Manifold.cylinder(z1 - z0 + 3.2, .3, quality=24).translate((c[0], c[1], z0)))
             for i in range(n - 1):
                 zt = z0 + (i + 1) * rise; T.append(self.sector(c, .25, r, i * da, (i + 1.12) * da, zt - .17, zt))
-                t = (i + .5) * da; x, y = c[0] + (r - .12) * math.cos(t), c[1] + (r - .12) * math.sin(t); BL.append(box(x - .03, y - .03, zt, x + .03, y + .03, zt + 2.9))
-            q = [(c[0] + (r - .12) * math.cos(t * da), c[1] + (r - .12) * math.sin(t * da), z0 + rise + 3.0 + t * rise) for t in np.linspace(0, n - 1.5, 10 * n)]; RL.append(self.sweep(q, .2, .12))
+            helix(c, lambda x: x * da, r + .075, r * .62)
         else:
             x0, y0, x1, y1 = s["rect"]; run = s["run"]; d = s["down"]; ax = 1 if d[1] == "y" else 0; lo, hi = (y0, y1) if ax else (x0, x1)
             bottom = hi if d[0] == "+" else lo; sg = -1 if d[0] == "+" else 1                                # climbing from the bottom end goes this way
+            a, b = ((x0 + .15, x1 - .15) if ax else (y0 + .15, y1 - .15))                                     # treads stop at the stringers' inner faces
             for i in range(n - 1):
                 zt = z0 + (i + 1) * rise; u0, u1 = sorted((bottom + sg * i * run, bottom + sg * (i + 1) * run)); u0 -= .1 * (sg < 0); u1 += .1 * (sg > 0)
-                T.append(box(x0, u0, zt - .2, x1, u1, zt) if ax else box(u0, y0, zt - .2, u1, y1, zt))
-            far = bottom + sg * (n - 1) * run
+                T.append(box(a, u0, zt - .2, b, u1, zt) if ax else box(u0, a, zt - .2, u1, b, zt))
+            far = bottom + sg * (n - 1) * run; Lr = (n - 1) * run
             for w0 in ((x0, x0 + .15), (x1 - .15, x1)) if ax else ((y0, y0 + .15), (y1 - .15, y1)):            # two plate stringers
                 pts = [(bottom - sg * .3, z0 - .1), (bottom, z0 - .1), (far, z1 - .3), (far, z1 - .05), (far - sg * .4, z1 - .05), (bottom, z0 + .6), (bottom - sg * .3, z0 + .6)]
                 pr = CrossSection([_ccw([(u, z) for u, z in pts])]); m = Manifold.extrude(pr, w0[1] - w0[0])
                 ST.append(_xf(m, np.array([[0, 0, 1, w0[0]], [1, 0, 0, 0], [0, 1, 0, 0]], float)) if ax else _xf(m, np.array([[1, 0, 0, 0], [0, 0, 1, w0[0]], [0, 1, 0, 0]], float)))
-            sides = (x0 + .1, x1 - .1) if s.get("floating") else ((x0 + .1,) if ax else (y0 + .1,))
-            for v in sides:
-                q = [(v, bottom + sg * t, z0 + 3.0 + (t / ((n - 1) * run)) * (z1 - z0)) if ax else (bottom + sg * t, v, z0 + 3.0 + (t / ((n - 1) * run)) * (z1 - z0)) for t in np.linspace(0, (n - 1) * run, 12)]
-                RL.append(self.sweep(q, .2, .12))
-                for i in range(n - 1):
-                    u = bottom + sg * (i + .5) * run; zt = z0 + (i + 1) * rise; zr = z0 + 3.0 + ((i + .5) / (n - 1)) * (z1 - z0)
-                    BL.append(box(v - .03, u - .03, zt, v + .03, u + .03, zr - .07) if ax else box(u - .03, v - .03, zt, u + .03, v + .03, zr - .07))
-        return union(T), union(ST), union(RL), union(BL)
+            mid = ((x0 + x1) / 2, (bottom + far) / 2) if ax else ((bottom + far) / 2, (y0 + y1) / 2)
+            for v in ((x0 + .075, x1 - .075) if ax else (y0 + .075, y1 - .075))[:2 if s.get("floating") else 1]:   # glass in a raked shoe on the stringer top
+                P = [(v, u) if ax else (u, v) for u in (bottom, far - sg * .4, far)]                              # the stringer top rakes, then runs level .4 ft
+                guard(P, lambda q: z0 + .6 + min(q / (Lr - .4), 1) * (z1 - .65 - z0), mid, walk=lambda q: z0 + rise + q * rise / run, cap=False, shoe=(.15, .25))
+        return union(T), union(ST), union(GL), union(MT), union(RL)
 
     def interior(self):
         h = self.h; f = h.fin; W = h.p["plan"]["wing"]; a, b = h.hall_x; lv = h.lv; B, A = lv["basement"], lv["attic"]; L, D = h.L, h.D; e = .015
@@ -219,7 +265,7 @@ class Scene:
         deck = union(DK); self.add("gallery_deck_under", "drywall", deck)
         grow = union([box(*(np.array(m.bounding_box()[:3]) - (.2, .2, .2)), *(np.array(m.bounding_box()[3:]) + (.2, .2, .2))) for m in DK])
         self.add("gallery_fascia", "oak", (grow - union([box(*(np.array(m.bounding_box()[:3]) - (0, 0, 1)), *(np.array(m.bounding_box()[3:]) + (0, 0, 1))) for m in DK])) ^ box(a, -1, 11.9, b, D + 1, 14.02))
-        # bannisters round the H, and round the attic stair opening
+        # glass guards round the H, and round the attic stair opening
         hx0, hx1 = a + f, b - f; g = 6.0; tip = D / 2 + h.GALLERY_TIP; by0, by1 = D / 2 - 3, D / 2 + 3
         cs = [s for s in h.stairs if s["kind"] == "curved"]; at = next(s for s in h.stairs if s["name"] == "Attic stair")
         land = [(s["c"][0] - s["r1"], s["c"][0] - s["r0"]) if s["turn"] == "ccw" else (s["c"][0] + s["r0"], s["c"][0] + s["r1"]) for s in cs]
@@ -227,14 +273,17 @@ class Scene:
               ((hx0 + g, by0), (hx1 - g, by0)), ((hx0 + g, by1), (at["rect"][0], by1)), ((at["rect"][2], by1), (hx1 - g, by1)),
               ((max(land[0][1], hx0), tip), (hx0 + g, tip)), ((hx1 - g, tip), (min(land[1][0], hx1), tip))]
         x0, y0, x1, y1 = at["rect"]; EA = [((x0 - .05, y0 - .05), (x1 + .05, y0 - .05)), ((x0 - .05, y0 - .05), (x0 - .05, y1 - 3)), ((x1 + .05, y0 - .05), (x1 + .05, y1 - 3))]
-        BL, PO, RA = [], [], []
+        GL, MT = [], []
         for E_, z in ((E2, lv["second"]), (EA, A)):
-            for p0, p1 in E_: q = self.guard(p0, p1, z); BL += q[0]; PO += q[1]; RA += q[2]
-        self.add("bannister_balusters", "black_steel", union(BL)); self.add("bannister_posts", "black_steel", union(PO)); self.add("bannister_rail", "oak", union(RA))
+            ends = [p for e_ in E_ for p in e_]
+            for p0, p1 in E_:                                                       # shoe and cap run on through corners shared with another edge
+                q = self.glass_guard([p0, p1], lambda s_, z=z: z, h.GUARD, ext=tuple(.09 if sum(math.dist(p, x) < .01 for x in ends) > 1 else 0 for p in (p0, p1))); GL += q[0]; MT += q[1]
+        self.add("bannister_glass", "glass", union(GL)); self.add("bannister_bronze", "bronze", union(MT))
         # stairs
         for s in h.stairs:
-            nm = s["name"].lower().replace(" ", "_"); T, ST, RL, BL = self.stair(s)
-            self.add(f"{nm}_treads", "oak", T); self.add(f"{nm}_structure", "black_steel" if s["kind"] != "spiral" else "stainless", ST); self.add(f"{nm}_rail", "oak", RL); self.add(f"{nm}_balusters", "black_steel", BL)
+            nm = s["name"].lower().replace(" ", "_"); T, ST, GL, MT, RL = self.stair(s)
+            self.add(f"{nm}_treads", "oak", T); self.add(f"{nm}_structure", "black_steel" if s["kind"] != "spiral" else "stainless", ST)
+            self.add(f"{nm}_glass", "glass", GL); self.add(f"{nm}_bronze", "bronze", MT); self.add(f"{nm}_rail", "bronze", RL)
         # steel and joists left showing in the unfinished basement; posts at mid-depth carry the floor beams
         sb = h.p["steel_sections"]["B2"]; d, bf = sb["d"] / 304.8, sb["b"] / 304.8; BM = []
         for g_ in [x for x in h.frames if x > 56.25]:

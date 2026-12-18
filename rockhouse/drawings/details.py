@@ -129,7 +129,8 @@ def straight_section(h, v, s, U=lambda u: u):
     b0 = bot[0] if up > 0 else bot[1]; t1 = top[1] if up > 0 else top[0]
     v.poly([(U(b0), s["z0"]), (U(b0), s["z0"] + .45), (U(t1), s["z1"] - .2), (U(t1), s["z1"] - .9)], "steel", "steel", lw=.4)
     for lo, hi, zt in pts: v.rect(U(lo), zt - .17, U(hi), zt, "wood", "cut", lw=.6)
-    v.line([(U(b0), s["z0"] + s["guard"] + .5), (U(t1), s["z1"] + s["guard"] + .5)], "edge", lw=1.2)
+    v.poly([(U(b0), s["z0"] + .6), (U(t1), s["z1"] - .05), (U(t1), s["z1"] + s["guard"]), (U(b0), s["z0"] + s["rise"] + s["guard"])], "glass", "glass", lw=.5, z=1)   # glass guard in a raked shoe on the stringer, behind it
+    v.line([(U(b0), s["z0"] + s["rise"] + 2.92), (U(t1), s["z1"] + 2.92)], "steel", lw=1.4)
     return b0, t1
 
 
@@ -151,7 +152,8 @@ def stairs_sheet(h, proj):
     d.poly([(0, 0), (0, .45), ((cw["n"] - 1) * go, cw["z1"] - .2), ((cw["n"] - 1) * go, cw["z1"] - .9)], "steel", "steel", lw=.4)
     for i in range(cw["n"] - 1):
         zt = cw["z0"] + (i + 1) * cw["rise"]; d.rect(i * go, zt - .17, (i + 1) * go + .1, zt, "wood", "cut", lw=.6)
-    d.line([(0, cw["guard"]), ((cw["n"] - 1) * go, cw["z1"] + cw["guard"])], "edge", lw=1.2); d.rect(-2.5, -.17, 0, 0, "granite", "cut"); d.rect((cw["n"] - 1) * go, cw["z1"] - 2, (cw["n"] - 1) * go + 2.5, cw["z1"], "wood", "cut")
+    d.poly([(0, .02), ((cw["n"] - 1) * go, cw["z1"] - 1), ((cw["n"] - 1) * go, cw["z1"] + cw["guard"]), (0, cw["rise"] + cw["guard"])], "glass", "glass", lw=.5, z=1)   # curved glass on a fitting at each tread end
+    d.line([(0, cw["rise"] + 2.92), ((cw["n"] - 1) * go, cw["z1"] + 2.92)], "steel", lw=1.4); d.rect(-2.5, -.17, 0, 0, "granite", "cut"); d.rect((cw["n"] - 1) * go, cw["z1"] - 2, (cw["n"] - 1) * go + 2.5, cw["z1"], "wood", "cut")
     d.dim((-1, 0), (-1, cw["z1"]), -2.2, "y", h=.085); d.dim((0, -.4), (go, -.4), -1.2, h=.08, metric=False, text=inch(go * 12, 2)); d.level((cw["n"] - 1) * go + 2.5, cw["z1"], "GALLERY " + ftin(cw["z1"]))
     # cellar spiral
     s3 = S12; c = ce_["c"]; p = View(sh, "Cellar spiral stair, plan at the main floor", (16.0, 15.0), (12 * s3, 14 * s3), (c[0] - 6, c[1] - 9.5), s3, '1/2" = 1\'-0"')
@@ -173,12 +175,12 @@ def stairs_sheet(h, proj):
     r.dim((y0, 12.6), (y1, 12.6), 11.8, h=.085); r.level(y0 - 7.4, h.lv["second"], "BRIDGE " + ftin(h.lv["second"])); r.level(y0 - 7.4, h.lv["attic"], "ATTIC " + ftin(h.lv["attic"]))
     r.note((y0 + 6, h.lv["second"] + 6 * at["rise"] / at["run"] - .4), (y0 + 9, 16.5), "Floating flight: two plate stringers,\nno support between bridge and attic", .085)
     # bannister
-    g = View(sh, "Gallery bannister, elevation and section", (22.6, 15.6), (9.0, 6.3), (-.5, -2.6), .75, '3/4" = 1\'-0"')
-    g.rect(-.5, -2.0, 7.2, 0, "wood", "edge"); g.rect(-.5, 3.36, 7.2, 3.5, "wood", "cut")
-    for k in range(20): g.rect(-.3 + k * .375, .25, -.3 + k * .375 + .055, 3.36, "steel", "steel", lw=.3)
-    for x in (.4, 4.4): g.rect(x, 0, x + .17, 3.36, "steel", "steel")
-    g.rect(-.5, .18, 7.2, .25, "steel", "steel", lw=.4); g.dim((6.8, 0), (6.8, 3.5), 7.5, "y", h=.1); g.dim((.485, 4), (4.485, 4), 4.2, h=.1, metric=False); g.note((1.39, 1.5), (2.2, -1.2), "Balusters 4 1/2 in c-c, 3 7/8 in clear", .1)
-    g.rect(8.4, -2, 9.2, -.17, "steel", "steel"); g.rect(8.3, -.17, 9.6, 0, "wood", "edge"); g.rect(8.5, 0, 8.62, 3.36, "steel", "steel"); g.rect(8.43, 3.36, 8.69, 3.5, "wood", "cut"); g.text(8.8, -1.1, "G1", .12, color="white", bold=True)
+    g = View(sh, "Gallery glass guard, elevation and section", (22.6, 15.6), (9.0, 6.3), (-.5, -2.6), .75, '3/4" = 1\'-0"')
+    g.rect(-.5, -2.0, 7.2, 0, "wood", "edge"); g.rect(-.5, 0, 7.2, .3, "steel", "steel", lw=.4); g.rect(-.5, 3.4, 7.2, 3.5, "steel", "steel", lw=.4)
+    for x0, x1 in ((-.5, -.03), (0, 4.5), (4.53, 7.2)): g.rect(x0, .3, x1, 3.4, "glass", "glass", lw=.5)
+    g.dim((6.8, 0), (6.8, 3.5), 7.5, "y", h=.1); g.dim((0, 3.5), (4.5, 3.5), 4.2, h=.1, metric=False); g.note((2.2, 1.8), (4.75, 2.6), "Laminated glass panels,\n3/8 in joints", .1)
+    g.rect(8.4, -2, 9.2, -.17, "steel", "steel"); g.rect(8.3, -.17, 9.6, 0, "wood", "edge"); g.rect(8.47, 0, 8.65, .3, "steel", "steel"); g.rect(8.533, .03, 8.587, 3.43, "glass", "glass", lw=.5); g.rect(8.505, 3.4, 8.615, 3.5, "steel", "steel")
+    g.text(8.8, -1.1, "G1", .12, color="white", bold=True); g.note((8.6, 3.45), (7.6, 4.3), "Bronze cap", .09); g.note((8.65, .15), (9.0, .9), "Bronze\nbase shoe", .09)
     rows = []
     for st in h.stairs:
         lv = f"{LV[st['levels'][0]]} to {LV[st['levels'][1]].lower()}"
@@ -189,11 +191,11 @@ def stairs_sheet(h, proj):
     sh.table(16.0, 13.7, ["Stair", "Type", "Levels", "Risers", "Rise", "Going", "Width"], rows, [1.9, .9, 2.2, .7, .8, 2.0, 2.9], h=.1, title="STAIR SCHEDULE", rh=.26)
     sh.ptext(16.0, 11.4, "NOTES", .14, bold=True)
     sh.ptext(16.0, 11.1, "\n".join([f"1. Every storey is {ftin(h.lv['second'] - h.lv['main'])}. Rises stay under the 200 mm private-stair limit; goings on the curved stairs are measured 300 mm in from the narrow edge.",
-        f"2. Curved stairs: open risers, oak treads on a steel spine, {ftin(cw['guard'])} guards on both sides. They rise from either side of the front door and land on the north tips of the H gallery.",
-        "3. The attic stair rises from the middle of the bridge over the entry, on two plate stringers only. Guard on both sides; at the attic a 42 in guard closes the opening on three sides.",
+        f"2. Curved stairs: open risers, oak treads on a steel spine, {ftin(cw['guard'])} curved glass guards on both sides, on a fitting at each tread end. They rise from either side of the front door and land on the north tips of the H gallery.",
+        "3. The attic stair rises from the middle of the bridge over the entry, on two plate stringers only. Glass guard on both stringers; at the attic a 42 in glass guard closes the opening on three sides.",
         "4. The cellar spiral stair turns around a duplex post into the wine cellar. A spiral may not be the only way out of the theater: the service stair is the second exit.",
-        "5. Gallery and bridge guards 42 in. Balusters at 4 1/2 in centres leave 3 7/8 in clear, so a 4 in ball cannot pass. Posts weld to brackets on the G1 girders at 4'-0\" maximum.",
-        "6. Guard design loads to OBC 4.1.5.14: 0.75 kN/m on the rail and a 1.0 kN point load. Engineer to size brackets."]), .115, wrap=120)
+        "5. All guards are frameless laminated tempered glass, 2 x 10 mm with an SGP interlayer (about 13/16 in), in panels near 4'-6\" with 3/8 in joints. Gallery, bridge and opening guards: 42 in, in a 4 in bronze base shoe bolted through the deck edge to the G1 girders, bronze cap channel on top. Stair guards: 36 in over the nosing line, in a raked shoe on the stringer or on bronze point fittings into the tread ends, with a 1 1/2 in bronze handrail on stand-offs at 35 in. Heights ASSUMED from OBC 9.8.8, to confirm.",
+        "6. Guard design loads to OBC 4.1.5.14: 0.75 kN/m on the cap or handrail and a 1.0 kN point load. The glazier's engineer sizes the glass, shoe and fittings; a broken ply must still stand."]), .115, wrap=120)
     return sh
 
 
@@ -352,7 +354,7 @@ def framing(h, proj):
     fin(v)
     sh.side_notes([f"1. Wings: B1 at every wing frame line on a C1 post at mid-depth, in the party wall between the north and south suites. Spans {ftin(D / 2)}.",
         f"2. H gallery: two G1 edge girders run from the south wall to the bridge, {ftin(gw)} from the cross walls; two G1 bridge girders span wall to wall at y = {ftin(by0)} and {ftin(by1)}. Galleries and bridge are joisted between girder and wall.",
-        "3. The bannister posts weld to brackets on the G1 girders. The attic stair stringers bear on the bridge girders.", f"4. L1 pair carries the stone over arch A01 ({ftin(A01.w)} wide) between the great hall and the kitchen.",
+        "3. The glass guard shoe bolts through the deck edge to the G1 girders. The attic stair stringers bear on the bridge girders.", f"4. L1 pair carries the stone over arch A01 ({ftin(A01.w)} wide) between the great hall and the kitchen.",
         "5. Joists at 16 in, replaceable, hung between beam flanges.", "6. Hall frames (grids " + ", ".join(str(h.grid.index(g) + 1) for g in HL) + ") have no second floor beam: the hall is open to " + ftin(h.lv["hall_ceiling"]) + "."]); out.append(sh)
     # ---- S-104 attic floor
     sh, v, ss, gr = base("S-104", "Attic floor framing", "Attic floor framing plan", h.lv["attic"] + 4)

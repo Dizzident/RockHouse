@@ -246,6 +246,7 @@ class House:
                 "wic": [18.7, D / 2 + 5.25, 35.3, D - 14.8]}
 
     GALLERY_TIP = 4.5        # north gallery legs end this far past mid-depth; the curved stairs land there
+    GUARD = 3.5              # glass guards at floor edges (gallery, bridge, openings): 1070 mm, ASSUMED from OBC 9.8.8.3, to confirm. Stairs: their own "guard", 900 mm
 
     def _quad(self, r, mx, my):
         r = self._my(r) if my else r; return self._mx(r) if mx else r
