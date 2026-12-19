@@ -6,6 +6,7 @@ from dataclasses import dataclass, field, asdict
 from functools import cached_property
 from pathlib import Path
 import yaml
+from . import heater as HT
 
 ROOT = Path(__file__).resolve().parent.parent
 FT = 0.3048
@@ -458,8 +459,11 @@ class House:
         def arc_x(s, y, west):
             (cx, cy), r = s["c"], s["well"]; d = math.sqrt(max(r * r - (y - cy) ** 2, 0)); return cx - d if west else cx + d
         W, E = sp
+        L_, cx, cy = HT.LANDING, *HT.C; xc = math.sqrt((L_["r"] - .2) ** 2 - (by0 - cy) ** 2); a = math.degrees(math.asin((by0 - cy) / L_["r"]))     # the heater's round landing on the bridge's south edge
+        land = [(cx + (L_["r"] - .2) * math.cos(math.radians(t)), cy + (L_["r"] - .2) * math.sin(math.radians(t))) for t in np.linspace(180 - a, 360 + a, 49)]
         G["second"] += [[(hx0 + g, f), (hx0 + g, by0)], [(hx0 + g, by1), (hx0 + g, meet(W, hx0 + g) - .1)], [(hx1 - g, f), (hx1 - g, by0)], [(hx1 - g, by1), (hx1 - g, meet(E, hx1 - g) - .1)],
-                        [(hx0 + g, by0), (hx1 - g, by0)], [(hx0 + g, by1), (hx1 - g, by1)], [(hx0, tip), (arc_x(W, tip, True), tip)], [(arc_x(E, tip, False), tip), (hx1, tip)]]
+                        [(hx0 + g, by0), (cx - xc, by0)] + land[1:-1] + [(cx + xc, by0), (hx1 - g, by0)], [(hx0 + g, by1), (hx1 - g, by1)], [(hx0, tip), (arc_x(W, tip, True), tip)], [(arc_x(E, tip, False), tip), (hx1, tip)],
+                        HT.circle(L_["guard"], 72) + [HT.circle(L_["guard"], 72)[0]]]                # round the oculus, closed
         for s, (x0, x1) in ((W, (hx0, hx0 + g)), (E, (hx1 - g, hx1))):
             G["second"] += rim(s, "second", lambda x, y: x0 + .1 < x < x1 - .1 and by1 < y < tip - .1)
             for lv in ("main", "attic"): G[lv] += rim(s, lv)
@@ -494,8 +498,7 @@ class House:
             a(f"chair W{k}", "main", 79.9, 7.8 + 2.6 * k, 81.4, 9.3 + 2.6 * k, 0, 1.5, m="fabric"); a(f"chair E{k}", "main", 86.1, 7.8 + 2.6 * k, 87.6, 9.3 + 2.6 * k, 0, 1.5, m="fabric")
         a("family sofa", "main", 81, 44, 91, 47, 0, 1.4, m="fabric"); a("family rug", "main", 80, 36, 98, 47.5, 0, 0.05, m="rug")
         # great hall
-        a("rug", "main", 49, 5, 67, 20, 0, 0.05, m="rug"); a("sofa N", "main", 53, 17, 63, 20, 0, 1.4, m="fabric"); a("sofa W", "main", 48.5, 7.5, 51.5, 15.5, 0, 1.4, m="fabric")
-        a("sofa E", "main", 64.5, 7.5, 67.5, 15.5, 0, 1.4, m="fabric"); a("coffee table", "main", 55, 10, 61, 13.5, 0.9, 1.3, m="counter")
+        # great hall: the heater's sunken ring of sofas (rockhouse.heater) replaced the rug, the three sofas and the coffee table (2026-12-19)
         # suites
         for mx, my, name, s in self.SUITES:
             q = lambda *r: self._quad(list(r), mx, my); z = self.lv["second"]
@@ -512,7 +515,8 @@ class House:
             a(f"attic wc{e}", "attic", wc[0], 36.0, wc[1], 37.3, A, A + 1.4, m="fixture"); a(f"attic vanity{e}", "attic", xw, 31.5, xw + 2.1, 36.0, A, A + 2.8, m="fixture")
             a(f"attic shower{e}", "attic", xs, 44.0, xs + 4.0, 48.0, A, A + .4, m="fixture")
         for s, x0 in (("AW", 10.6), ("AE", 94.4)): a(f"bed {s}", "attic", x0, 9.0, x0 + 7.0, 15.5, A, A + 2.0, m="linen")       # headboard on the hallway-end wall
-        a("pool table", "attic", 52, 21.5, 60, 26, A, A + 2.6, m="wood"); a("rec sofa", "attic", 51, 8, 61, 11, A, A + 1.4, m="fabric"); a("rec rug", "attic", 48, 5, 64, 18, A, A + .05, m="rug")
+        # rec room: the heater's flue shell stands at (56, 20); the pool table moved south of it (5 ft cue room all round), the sofa to the north wall facing it
+        a("pool table", "attic", 52, 9, 60, 13.5, A, A + 2.6, m="wood"); a("rec sofa", "attic", 52, 46.8, 60, 49.79, A, A + 1.4, m="fabric"); a("rec rug", "attic", 50.5, 41, 61.5, 49.5, A, A + .05, m="rug")
         a("office desk", "attic", 76.75, 33.0, 79.75, 39.0, A + 2.3, A + 2.5, m="wood"); a("gym mat", "attic", 20, 3.5, 32, 14.5, A, A + .05, m="rug")
         # theater: screen on west, three tiers
         B = self.lv["basement"]
@@ -546,7 +550,7 @@ class House:
              "partitions": [asdict(w) for w in self.partitions], "doors": [asdict(x) for x in self.doors], "items": [asdict(i) for i in self.items],
              "stairs": self.stairs, "walls": self.stone_walls, "piers": self.piers, "roof_zones": self.roof_zones, "glass": self.glass,
              "frames": self.frames, "cross_lines": self.cross_lines, "hall_x": self.hall_x, "ridge": self.ridge, "roof_dz": self.roof_dz,
-             "rib": [(y, self.rib_intrados(y), self.z_plank(y)) for y in [i * self.D / 48 for i in range(49)]]}
+             "rib": [(y, self.rib_intrados(y), self.z_plank(y)) for y in [i * self.D / 48 for i in range(49)]], "heater": HT.info()}
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         Path(path).write_text(json.dumps(d, indent=1))
         return d

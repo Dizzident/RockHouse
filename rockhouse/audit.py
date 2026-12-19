@@ -9,6 +9,9 @@ Checks (each finding: check, severity error/warning/info, level, room, at = [x0,
   f  stair    a 0.8 ft body column and 6 ft 8 in headroom over every tread, and the stair starts and ends on the floors of its levels
   g  zfight   two parts with coplanar faces facing the same way over the same area
   h  opening  a window or door opening, or a pane of guard glass, that runs into a ceiling, floor slab, partition or stair
+  i  heater   the masonry heater (parts heater_*, rockhouse.heater): it shares space with nothing; the bridge never touches the column;
+              guards and headroom on the landing; the fire doors' clear zones and the pit's aisles; clearances to combustibles; the stack's
+              height; headroom under the basin; the piers off the basement doors; room round the pool table; the spirals clear of the pit
 Generic: stairs are read from model.stairs fields (kind, c, r, rect, levels, z0, z1, n, rise) and their tread solids, not their names.
 Assemblies: a stair's parts (<stair>_*) and a glass guard's glass with its bronze shoe, cap, fittings and rail (<x>_glass, <x>_bronze, <x>_rail)
 are one assembly; parts of one assembly never clash with each other (glass seated in its shoe is how it is built).
@@ -23,6 +26,7 @@ import shapely.geometry as sg
 import yaml
 from manifold3d import Manifold, CrossSection, OpType
 from .model import House, ROOT
+from . import heater as HT
 
 OUT = ROOT / "out"; ALLOW = ROOT / "rockhouse" / "audit_allow.yaml"
 LEVELS = ("basement", "main", "second", "attic")
@@ -46,6 +50,7 @@ RATIONALE = {
     "f": "A stale ceiling blocked a spiral stair. Every tread needs a clear body column and headroom, and the stair must land on the floors it serves.",
     "g": "Coplanar faces of two parts flicker (z-fighting) in the game.",
     "h": "The entry's gallery windows ran up past the hall ceiling: glass disappeared into the ceiling. Openings and glass stay clear of ceilings, floors, partitions and stairs.",
+    "i": "The heater is 100 t of stone through four floors: it may touch nothing it does not bear on, the bridge must never touch it, and the fire needs its clearances.",
 }
 GUARD_SUFFIX = re.compile(r"_(glass|bronze|metal|rail)$")
 SLABS = FLOORS | {"ceiling", "dark_panel"}                               # floors and ceilings by material; plus the gallery deck and its fascia by name
@@ -106,8 +111,9 @@ class Audit:
         if h is None: h, s = scene()
         self.h, self.s = h, s; self.Z = {k: h.lv[k] for k in LEVELS}; self.f = []; self.t = {}
         self.parts = [(n, mat, m, m.bounding_box()) for n, (mat, m) in s.parts.items()]
-        self.S = union([m for n, mat, m, _ in self.parts if mat in STONE and n not in LINING]); self.S.volume()     # the envelope stays out: it lies outside every room (checked on its own in a_clash)
+        self.S = union([m for n, mat, m, _ in self.parts if mat in STONE and n not in LINING and not n.startswith("heater_")]); self.S.volume()     # the envelope stays out: it lies outside every room (checked on its own in a_clash); the heater is checked on its own (i)
         sh = getattr(s, "_shell", None); self.SP = [(p.m, p.m.bounding_box(), p.part) for p in sh.P if p.part and p.mat in STONE] if sh else [(self.S, self.S.bounding_box(), "stone")]
+        self.SP += [(m, pb, n) for n, mat, m, pb in self.parts if n.startswith("heater_") and (mat in STONE or mat == "soapstone")]    # heater stone: items, lights and stairs see it
         self.cell = defaultdict(list)                                                # the loose stones on a 6 ft grid, for quick local probes
         for i, (m, b, _) in enumerate(self.SP):
             for k in self._cells(b): self.cell[k].append(i)
@@ -554,6 +560,71 @@ class Audit:
                     b = C.bounding_box(); lv, rn = self.locb(b, 2.0)
                     self.add("h", "error", lv, rn, f"{n} runs into {k} ({kind}) at z {b[2]:.2f} to {b[5]:.2f} ({vol(C):.3f} cu ft)", bb(C), f"{n} {k}")
 
+    # ------------------------------------------------------------ i: the heater
+    def i_heater(self):
+        h = self.h; H = [(n, mat, m, pb) for n, mat, m, pb in self.parts if n.startswith("heater_")]; c = HT.C; cx, cy = c; L = HT.LANDING; at = lambda b: [round(float(v), 2) for v in b]
+        if not H: self.add("i", "error", "main", "Great hall", "no heater parts in the scene", [cx, cy, 0], "missing"); return
+        # 1. it shares space with nothing (the floors, deck and ceilings are cut round it; stone it bears on only touches it)
+        for n, mat, m, pb in H:
+            for o, omat, om, ob in self.parts:
+                if o.startswith("heater_") or not bhit(pb, ob): continue
+                X = m ^ om
+                if vol(X) > 2e-3: b = X.bounding_box(); lv, rn = self.locb(b); self.add("i", "error", lv, rn, f"{n} runs into {o} ({vol(X):.3f} cu ft)", bb(X), f"{n}|{o}")
+            X = union([m ^ q for q, qb, part in self.SP if not str(part).startswith("heater_") and bhit(pb, qb)])
+            if vol(X) > 2e-3: b = X.bounding_box(); lv, rn = self.locb(b); self.add("i", "error", lv, rn, f"{n} runs into the shell stone ({self.stone_names(X)}, {vol(X):.3f} cu ft)", bb(X), f"{n}|stone")
+        # 2. the bridge and its landing never touch the column: clear gap all round at the deck
+        col = next(m for n, mat, m, pb in H if n == "heater_column"); deck = [m for n, mat, m, pb in self.parts if (n.startswith(("heater_landing", "heater_oculus", "gallery_", "bannister", "floor_oak")) and bhit(pb, (cx - 4, cy - 4, 11.5, cx + 4, cy + 4, 18)))]
+        for z in (11.95, 12.75, 13.9, 14.5, 17.4):
+            P = poly2d(col.slice(z)); Q = shapely.union_all([poly2d(m.slice(z)) for m in deck]); gap = P.distance(Q) if not (P.is_empty or Q.is_empty) else 99
+            if gap < 1.0: self.add("i", "error", "second", "Bridge", f"the deck or its guard comes within {gap:.2f} ft of the column at z {z} (keep 1 ft: the heater moves on its own)", [cx, cy, z], f"bridge gap {z}")
+        # 3. guards round the oculus and on the landing's arc: 42 in over the deck
+        G = union([m for n, mat, m, pb in self.parts if n in ("bannister_glass", "bannister_metal")]); ring = lambda r0, r1: (Manifold.cylinder(10, r1, quality=96) - Manifold.cylinder(12, r0, quality=96).translate((0, 0, -1))).translate((cx, cy, 13.0))
+        for nm, r0, r1, frac in (("oculus", L["guard"] - .3, L["guard"] + .3, .9), ("landing arc", L["r"] - .5, L["r"] + .1, .45)):
+            X = G ^ ring(r0, r1); top = bb(X)[5] if not X.is_empty() else 0
+            if top < L["deck"][2] + h.GUARD - .05: self.add("i", "error", "second", "Bridge", f"the {nm} guard tops out at z {top:.2f}, under {h.GUARD * 12:.0f} in over the deck", [cx, cy, top], f"guard {nm}")
+            arcs = poly2d(X.slice(L["deck"][2] + 1.5)); got = arcs.length / 2 / (2 * math.pi * L["guard"]) if nm == "oculus" else 1
+            if got < frac: self.add("i", "error", "second", "Bridge", f"the {nm} guard runs round only {got:.0%} of the oculus", [cx, cy, 15.5], f"guard {nm} round")
+        # 4. headroom over the landing: nothing but the column and the guards within 6 ft 8 in of the deck
+        air = (Manifold.cylinder(HEADROOM, L["r"] - .1, quality=96) - Manifold.cylinder(HEADROOM + 2, L["guard"] + .1, quality=96).translate((0, 0, -1))).translate((cx, cy, L["deck"][2] + .05))
+        X = union([air ^ m for n, mat, m, pb in self.parts if not n.startswith(("heater_column", "bannister")) and bhit(pb, air.bounding_box())])
+        if vol(X) > 1e-3: self.add("i", "error", "second", "Bridge", f"headroom over the landing: {vol(X):.2f} cu ft of solid within 6 ft 8 in of the deck", bb(X), "landing headroom")
+        # 5. the fire doors: 4 ft clear in front of the glass (to the sofas); the aisles 3 ft wide, clear of the upholstery
+        S = shapely.union_all([sg.Polygon(q) for mat, q, z0, z1, bev in HT.sofa_parts()]); b0 = HT.FORM["b0"]; dw = HT.FB["door"][0] / 2
+        for s_ in (-1, 1):
+            zone = sg.box(cx - dw - .5, cy + s_ * b0, cx + dw + .5, cy + s_ * (b0 + 4.0)) if s_ > 0 else sg.box(cx - dw - .5, cy - b0 - 4.0, cx + dw + .5, cy - b0)
+            if zone.intersection(S).area > .01: self.add("i", "error", "main", "Great hall", f"a sofa stands within 4 ft of the {'north' if s_ > 0 else 'south'} fire door", [*zone.bounds], f"door zone {s_}")
+        for k in range(4):
+            A = sg.Polygon(HT.aisle(k, HT.PIT["r_front"], HT.PIT["r_rim"], HT.PIT["gap"] - .02))
+            if A.intersection(S).area > .01: self.add("i", "error", "main", "Great hall", f"the aisle at {HT.GAPS[k]} degrees is narrower than {HT.PIT['gap']:.0f} ft", [*A.bounds], f"aisle {k}")
+        # 6. combustibles: 4 in from the heater's surface (IRC R1002.5 exception: walls 8 in and more), wood and upholstery included
+        comb = [(n, m) for n, mat, m, pb in self.parts if mat in ("oak", "oak_floor", "drywall", "lumber", "fabric", "carpet", "rug") and bhit(pb, (cx - 6, cy - 6, HT.FL, cx + 6, cy + 6, 28))]
+        for z in np.arange(HT.FL + .3, HT.CEIL, 1.0):
+            P = sg.Polygon(HT.outline(float(z)))
+            for n, m in comb:
+                Q = poly2d(m.slice(float(z)))
+                if not Q.is_empty and P.distance(Q) < 4 / 12: self.add("i", "error", *self.locate(cx, cy, float(z)), f"{n} within 4 in of the heater at z {z:.1f}", [cx, cy, float(z)], f"combustible {n}")
+        # 7. the stack: 3 ft above the ridge it passes, 2 ft above anything within 10 ft (the ridge is the highest thing there)
+        st = self.s.parts.get("granite_stack"); rd = self.s.parts.get("granite_ridge")
+        if st is None or rd is None: self.add("i", "error", "attic", "Rec room", "no stack on the ridge", [cx, 25, 70], "stack")
+        else:
+            top = st[1].bounding_box()[5] - HT.STACK["posts"] - HT.STACK["cap"]; near = (rd[1] ^ box(cx - 12, 13, 0, cx + 12, 37, 99)).bounding_box()[5]
+            if top < near + HT.STACK["above"] - .01: self.add("i", "error", "attic", "Rec room", f"the stack's shaft stops at z {top:.2f}, under 3 ft over the ridge (z {near:.2f})", [cx, 25, top], "stack height")
+        # 8. headroom under the basin and the ring beam in the lobby, the lower hall and storage; the piers clear of the basement doors
+        lo = min(m.bounding_box()[2] for n, mat, m, pb in H if n in ("heater_basin", "heater_ring_beam"))
+        if lo - h.lv["basement"] < HEADROOM: self.add("i", "error", "basement", "Theater lobby", f"{lo - h.lv['basement']:.2f} ft under the ring beam", [cx, cy, lo], "basin headroom")
+        PR = shapely.union_all([sg.box(*q) for q in HT.piers()] + [sg.box(*HT.HEARTH_PIER)])
+        for nm, Z in self._clear_zones("basement"):
+            if Z.intersection(PR).area > .01: self.add("i", "error", "basement", self.room_at(*Z.centroid.coords[0], "basement").name if self.room_at(*Z.centroid.coords[0], "basement") else None, f"a heater pier stands in the clear path of door {nm}", [*Z.bounds], f"pier door {nm}")
+        # 9. the pool table keeps 4 1/2 ft of cue room clear of stone and the flue; the spiral wells keep 4 ft from the pit's rim
+        pt = next((i for i in h.items if i.name == "pool table"), None)
+        if pt:
+            q = box(pt.x0 - 4.5, pt.y0 - 4.5, pt.z0 + 2.4, pt.x1 + 4.5, pt.y1 + 4.5, pt.z0 + 3.4); X = union([q ^ m for n, mat, m, pb in H if bhit(pb, q.bounding_box())] + [q ^ m for m in self.stones(q.bounding_box())])
+            if vol(X) > .01: self.add("i", "error", "attic", "Rec room", f"the pool table's cue room runs into stone ({self.stone_names(X) if vol(X) else ''})", bb(X), "pool table cue room")
+        for s_ in [s_ for s_ in h.stairs if s_["kind"] == "spiral"]:
+            d = math.dist(s_["c"], c) - s_["well"] - HT.PIT["r_rim"]
+            if d < 4.0: self.add("i", "error", "main", "Great hall", f"{s_['name']}: its well is {d:.2f} ft from the pit's rim (keep 4 ft)", [*s_["c"], 0], f"spiral {s_['name']}")
+        self.add("i", "info", "main", "Great hall", f"{len(H)} heater parts checked; column to deck {min(poly2d(col.slice(z)).distance(shapely.union_all([poly2d(m.slice(z)) for m in deck])) for z in (12.75, 13.9)):.2f} ft at the deck", [cx, cy, 0], "summary")
+
     def solid_at(self, p):
         return any(bhit((*p, *p), pb) and m.winding_number([p])[0] != 0 for n, mat, m, pb in self.parts if mat not in STONE) or any(m.winding_number([p])[0] != 0 for m in self.stones((*p, *p)))
 
@@ -563,7 +634,7 @@ class Audit:
 
     # ------------------------------------------------------------ run
     def run(self):
-        for k, fn in (("a", self.a_clash), ("b", self.b_void), ("c", self.c_lights), ("d", self.d_items), ("e", self.e_plan), ("f", self.f_stairs), ("g", self.g_zfight), ("h", self.h_openings)):
+        for k, fn in (("a", self.a_clash), ("b", self.b_void), ("c", self.c_lights), ("d", self.d_items), ("e", self.e_plan), ("f", self.f_stairs), ("g", self.g_zfight), ("h", self.h_openings), ("i", self.i_heater)):
             t = time.time(); fn(); self.t[k] = round(time.time() - t, 2)
         return self.apply_allow()
 
@@ -582,6 +653,9 @@ def predicted_lights(h):
     LV = h.lv; out = []
     def room(n, lv): return next((r for r in h.rooms if r.name == n and r.level == lv), None)
     def off_well(x, y, z):
+        if z < -.1:                                                          # off the heater's basin and ring beam in the basement
+            R = HT.BASIN["ledge"][1] + 1.0; d = math.hypot(x - HT.C[0], y - HT.C[1])
+            if d < R: x, y = (HT.C[0] + (x - HT.C[0]) * R / d, HT.C[1] + (y - HT.C[1]) * R / d) if d > 1e-3 else (HT.C[0] + R, HT.C[1])
         for s in h.stairs:
             up = LV[s["levels"][-1]]
             if s["kind"] == "spiral":                                        # a spiral passes up through every floor above its first: its whole height is a well

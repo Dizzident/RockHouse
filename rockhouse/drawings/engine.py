@@ -27,7 +27,7 @@ MATS = {
     "sandstone": ("#efe0bf", "...", "AR-SAND", 1.0), "granite": ("#c9ccd1", "///", "ANSI31", 18.0), "steel": ("#0b5c74", None, "SOLID", 1),
     "wood": ("#f6efe2", None, "ANSI32", 6.0), "insul": ("#fbe9ef", "xx", "ANSI37", 8.0), "rock": ("#dcd8d2", "\\\\", "ANSI33", 30.0),
     "gravel": ("#ecebe8", "oo", "GRAVEL", 6.0), "white": ("white", None, None, 1), "grey": ("#f2f2f2", None, None, 1), "roof": ("#e4e6ea", None, None, 1),
-    "void": ("#5b6068", None, None, 1), "glass": ("#cfe6f3", None, None, 1), "counter": ("#b9bdc4", None, None, 1), "none": (None, None, None, 1),
+    "void": ("#5b6068", None, None, 1), "soapstone": ("#aebcb8", None, "SOLID", 1), "glass": ("#cfe6f3", None, None, 1), "counter": ("#b9bdc4", None, None, 1), "none": (None, None, None, 1),
     "open": (None, "//", "ANSI31", 40.0), "recess": ("#b4b9c0", None, None, 1), "pier": ("#e4e6ea", None, None, 1), "beyond": ("#eeeeee", None, None, 1),
 }
 

@@ -1654,7 +1654,7 @@
    "name": "Roof strut: plumb granite, 1.25 in square, plank rebate to the slot under a roof bar",
    "kind": "granite_strut",
    "mat": "granite",
-   "count": 4090,
+   "count": 4084,
    "ft3": 0.014,
    "ft2": 0.57,
    "faces": 6,
@@ -1673,7 +1673,7 @@
    "name": "Roof strut under a top-course bar: plumb granite, 1.25 in square, ridge-plank channel to the bar's slot",
    "kind": "granite_strut",
    "mat": "granite",
-   "count": 164,
+   "count": 158,
    "ft3": 0.015,
    "ft2": 0.61,
    "faces": 6,
@@ -3635,16 +3635,18 @@
   },
   {
    "id": "S004",
-   "kind": "steel",
-   "mat": "stainless",
-   "count": 8,
-   "ft3": 1.389,
-   "ft2": 51.03,
-   "faces": 14,
+   "kind": "granite_stack",
+   "code": "HS1",
+   "name": "Heater stack piece, 1.8 x 4.0 x 4.0 ft",
+   "mat": "granite",
+   "count": 7,
+   "ft3": 25.667,
+   "ft2": 65.5,
+   "faces": 10,
    "dims": [
-    0.69,
-    0.79,
-    11.95
+    1.75,
+    4.0,
+    4.0
    ],
    "chiral": false
   },
@@ -3697,6 +3699,21 @@
    "id": "S008",
    "kind": "steel",
    "mat": "stainless",
+   "count": 6,
+   "ft3": 1.389,
+   "ft2": 51.03,
+   "faces": 14,
+   "dims": [
+    0.69,
+    0.79,
+    11.95
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S009",
+   "kind": "steel",
+   "mat": "stainless",
    "count": 4,
    "ft3": 5.415,
    "ft2": 198.29,
@@ -3709,7 +3726,7 @@
    "chiral": false
   },
   {
-   "id": "S009",
+   "id": "S010",
    "kind": "steel",
    "mat": "stainless",
    "count": 4,
@@ -3724,7 +3741,39 @@
    "chiral": false
   },
   {
-   "id": "S010",
+   "id": "S011",
+   "kind": "granite_stack",
+   "code": "HS2",
+   "name": "Heater stack piece, 0.5 x 0.5 x 0.8 ft",
+   "mat": "granite",
+   "count": 4,
+   "ft3": 0.207,
+   "ft2": 2.16,
+   "faces": 6,
+   "dims": [
+    0.5,
+    0.5,
+    0.83
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S012",
+   "kind": "steel",
+   "mat": "stainless",
+   "count": 3,
+   "ft3": 0.323,
+   "ft2": 11.7,
+   "faces": 20,
+   "dims": [
+    0.66,
+    1.64,
+    1.97
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S013",
    "kind": "steel",
    "mat": "stainless",
    "count": 2,
@@ -3739,7 +3788,7 @@
    "chiral": false
   },
   {
-   "id": "S011",
+   "id": "S014",
    "kind": "steel",
    "mat": "stainless",
    "count": 2,
@@ -3754,7 +3803,7 @@
    "chiral": false
   },
   {
-   "id": "S012",
+   "id": "S015",
    "kind": "steel",
    "mat": "stainless",
    "count": 2,
@@ -3769,7 +3818,7 @@
    "chiral": false
   },
   {
-   "id": "S013",
+   "id": "S016",
    "kind": "steel",
    "mat": "stainless",
    "count": 2,
@@ -3784,7 +3833,7 @@
    "chiral": false
   },
   {
-   "id": "S014",
+   "id": "S017",
    "kind": "steel",
    "mat": "stainless",
    "count": 2,
@@ -3799,7 +3848,7 @@
    "chiral": false
   },
   {
-   "id": "S015",
+   "id": "S018",
    "kind": "steel",
    "mat": "stainless",
    "count": 2,
@@ -3814,22 +3863,37 @@
    "chiral": false
   },
   {
-   "id": "S016",
+   "id": "S019",
    "kind": "steel",
    "mat": "stainless",
    "count": 2,
-   "ft3": 6.963,
-   "ft2": 215.97,
-   "faces": 27,
+   "ft3": 2.974,
+   "ft2": 92.36,
+   "faces": 22,
    "dims": [
     0.75,
     1.8,
-    33.03
+    14.04
    ],
    "chiral": false
   },
   {
-   "id": "S017",
+   "id": "S020",
+   "kind": "steel",
+   "mat": "stainless",
+   "count": 2,
+   "ft3": 1.083,
+   "ft2": 34.21,
+   "faces": 19,
+   "dims": [
+    0.75,
+    1.8,
+    5.27
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S021",
    "kind": "steel",
    "mat": "stainless",
    "count": 2,
@@ -3844,22 +3908,52 @@
    "chiral": false
   },
   {
-   "id": "S018",
+   "id": "S022",
    "kind": "steel",
    "mat": "stainless",
    "count": 2,
-   "ft3": 6.166,
-   "ft2": 217.09,
+   "ft3": 1.442,
+   "ft2": 52.96,
    "faces": 14,
    "dims": [
-    0.66,
-    1.64,
-    37.2
+    0.69,
+    0.79,
+    12.4
    ],
    "chiral": false
   },
   {
-   "id": "S019",
+   "id": "S023",
+   "kind": "steel",
+   "mat": "stainless",
+   "count": 2,
+   "ft3": 2.68,
+   "ft2": 94.54,
+   "faces": 14,
+   "dims": [
+    0.66,
+    1.64,
+    16.17
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S024",
+   "kind": "steel",
+   "mat": "stainless",
+   "count": 2,
+   "ft3": 3.45,
+   "ft2": 104.67,
+   "faces": 22,
+   "dims": [
+    0.98,
+    2.62,
+    11.8
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S025",
    "kind": "steel",
    "mat": "stainless",
    "count": 2,
@@ -3874,7 +3968,7 @@
    "chiral": false
   },
   {
-   "id": "S020",
+   "id": "S026",
    "kind": "steel",
    "mat": "stainless",
    "count": 2,
@@ -3887,9 +3981,117 @@
     6.2
    ],
    "chiral": false
+  },
+  {
+   "id": "S027",
+   "kind": "steel",
+   "mat": "stainless",
+   "count": 1,
+   "ft3": 6.166,
+   "ft2": 217.09,
+   "faces": 14,
+   "dims": [
+    0.66,
+    1.64,
+    37.2
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S028",
+   "kind": "steel",
+   "mat": "stainless",
+   "count": 1,
+   "ft3": 18.823,
+   "ft2": 86.14,
+   "faces": 214,
+   "dims": [
+    1.64,
+    6.7,
+    6.7
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S029",
+   "kind": "steel",
+   "mat": "stainless",
+   "count": 1,
+   "ft3": 12.867,
+   "ft2": 86.58,
+   "faces": 132,
+   "dims": [
+    1.64,
+    7.62,
+    11.34
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S030",
+   "kind": "granite_stack",
+   "code": "HS3",
+   "name": "Heater stack piece, 1.4 x 4.0 x 4.0 ft",
+   "mat": "granite",
+   "count": 1,
+   "ft3": 20.1,
+   "ft2": 57.66,
+   "faces": 10,
+   "dims": [
+    1.37,
+    4.0,
+    4.0
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S031",
+   "kind": "granite_stack",
+   "code": "HS4",
+   "name": "Heater stack piece, 3.6 x 4.8 x 4.9 ft",
+   "mat": "granite",
+   "count": 1,
+   "ft3": 2.672,
+   "ft2": 45.05,
+   "faces": 63,
+   "dims": [
+    3.56,
+    4.8,
+    4.9
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S032",
+   "kind": "granite_stack",
+   "code": "HS5",
+   "name": "Heater stack piece, 0.7 x 4.5 x 4.5 ft",
+   "mat": "granite",
+   "count": 1,
+   "ft3": 13.568,
+   "ft2": 52.56,
+   "faces": 6,
+   "dims": [
+    0.67,
+    4.5,
+    4.5
+   ],
+   "chiral": false
   }
  ],
- "steel_ft3": 696.0425423028676,
+ "steel_ft3": 729.0905892044486,
+ "heater": {
+  "soapstone_ft3": 184.2,
+  "sandstone_ft3": 1383.9,
+  "black_granite_ft3": 45.3,
+  "sandstone_pit_ft3": 45.5,
+  "firebrick_ft3": 6.3,
+  "soapstone_blocks": 104,
+  "sofa_quadrants": 4,
+  "glass_guard_ft": 39.2,
+  "roof_trims": 31,
+  "mass_t": 129.7
+ },
  "floor_ft2": {
   "second:finished": 3851.948618995555,
   "main:finished": 5107.331952295554,

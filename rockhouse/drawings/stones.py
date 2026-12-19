@@ -311,7 +311,7 @@ def rib_pier_head(h, proj):
 # ------------------------------------------------------------ ST-106 piece catalogue
 KINDS = [("granite_wall", "Granite wall skin"), ("granite_baffle", "Baffles"), ("granite_head", "Flat-arch heads"), ("granite_sill", "Sills and thresholds"), ("granite_pier", "Granite pier and plinth blocks"),
          ("footing", "Footings"), ("granite_roof", "Roof bars"), ("granite_eave", "Eave bars"), ("granite_verge", "Verge bars"), ("granite_ridge", "Ridge saddles"), ("granite_plank", "Granite planks"),
-         ("sandstone_wall", "Sandstone walls"), ("sandstone_plank", "Sandstone planks"), ("sandstone_rib", "Sandstone ribs")]
+         ("sandstone_wall", "Sandstone walls"), ("sandstone_plank", "Sandstone planks"), ("sandstone_rib", "Sandstone ribs"), ("granite_stack", "Heater stack (A-503)")]
 
 
 def catalogue(h, proj):

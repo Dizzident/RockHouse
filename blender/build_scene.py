@@ -6,6 +6,7 @@ import random
 import sys
 from pathlib import Path
 import bpy
+import mathutils
 import bmesh
 import numpy as np
 
@@ -114,7 +115,16 @@ def mats():
     def em(n, c, s): g = N(n); g.set((0, 0, 0), 1); g.b.inputs["Emission Color"].default_value = (*c, 1); g.b.inputs["Emission Strength"].default_value = s; return g
     em("lamp", (1, .78, .52), 14); em("downlight", (1, .86, .68), 9); g = em("screen", (.25, .45, .8), .55); im = OUT / "stills" / "exterior_south.png"
     if im.exists(): t = g.n("ShaderNodeTexImage"); t.image = bpy.data.images.load(str(im)); t.image.pack(); g.l(t.outputs[0], g.b.inputs["Emission Color"])
-    em("flame", (.15, .35, 1.0), 6)
+    em("flame", (.15, .35, 1.0), 6); em("fire", (1.0, .45, .12), 18)
+    # the heater (rockhouse.heater): oiled soapstone, grey-green with pale talc veins, satin; darker in the joints (mesh attribute jt) and the flute bottoms (cav)
+    g = N("soapstone"); tc = g.n("ShaderNodeTexCoord"); cl = g.n("ShaderNodeTexNoise", i_Scale=1.6, i_Detail=6.0, i_Roughness=.6); g.l(tc.outputs["Object"], cl.inputs["Vector"])
+    vn = g.n("ShaderNodeTexNoise", i_Scale=2.5, i_Detail=8.0, i_Distortion=1.5); g.l(tc.outputs["Object"], vn.inputs["Vector"]); vr = g.n("ShaderNodeMath", operation="SUBTRACT", i_0=.5); g.l(vn.outputs["Fac"], vr.inputs[1])
+    va = g.n("ShaderNodeMath", operation="ABSOLUTE"); g.l(vr.outputs[0], va.inputs[0]); vm = g.n("ShaderNodeMapRange", i_2=.005, i_3=.4, i_4=0.0); g.l(va.outputs[0], vm.inputs[0])
+    base = g.mix(g.ramp(cl.outputs["Fac"], [(.25, (.085, .12, .13)), (.8, (.20, .26, .27))]), (.27, .33, .34), vm.outputs[0])
+    jt = g.n("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="jt"); cv = g.n("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="cav")
+    c = g.mix(g.mix(base, (.35, .35, .35), jt.outputs["Fac"], "MULTIPLY"), (.62, .64, .64), cv.outputs["Fac"], "MULTIPLY")
+    fn = g.n("ShaderNodeTexNoise", i_Scale=60.0, i_Detail=4.0); g.l(tc.outputs["Object"], fn.inputs["Vector"]); g.bump(fn.outputs["Fac"], .05, .002); g.set(c, .4, Coat_Weight=.22, Coat_Roughness=.18)
+    N("firebrick").set((.42, .27, .17), .9); N("fabric_dk").set((.37, .31, .25), .95)
 
 
 # ------------------------------------------------------------ geometry helpers (feet in)
@@ -282,8 +292,18 @@ def facing(i, x, y):
 
 
 # ------------------------------------------------------------ house
+def heater_column():
+    """The fluted soapstone skin of the heater (rockhouse.heater.Column), in place of the scene's plain solid: joints and flute bottoms as attributes."""
+    sys.path.insert(0, str(ROOT)); from rockhouse import heater as HT
+    V, T, jt, cav = HT.Column().mesh(); me = bpy.data.meshes.new("heater_column"); me.vertices.add(len(V)); me.vertices.foreach_set("co", (V * F).astype("f4").ravel())
+    me.loops.add(3 * len(T)); me.polygons.add(len(T)); me.loops.foreach_set("vertex_index", T.astype("i4").ravel()); me.polygons.foreach_set("loop_start", np.arange(0, 3 * len(T), 3, dtype="i4")); me.update()
+    for n, a in (("jt", jt), ("cav", cav)): at = me.attributes.new(n, "FLOAT", "POINT"); at.data.foreach_set("value", a.astype("f4"))
+    me.materials.append(MAT["soapstone"]); me.shade_smooth(); o = bpy.data.objects.new("heater_column", me); col("house").objects.link(o); return o
+
+
 def house():
     for p in sorted((OUT / "scene").glob("*.npz")):
+        if p.stem == "heater_column": heater_column(); continue
         d = np.load(p, allow_pickle=False); c = "detail" if p.stem.startswith("detail") else ("site" if str(d["mat"]) == "flags_out" else "house"); mt = str(d["mat"]); mt = ("oak_z" if "trim" in p.stem else "oak_y" if "stringer" in p.stem else "oak_x") if mt == "oak" else mt; mesh(p.stem, *(grid_cut(d["v"], d["f"]) if p.stem.startswith(("drywall", "partitions", "theater_walls", "ceilings")) else (d["v"], d["f"])), mt, c)
     for s in "LR":                                                       # front door pulls move with the leaves
         o = bpy.data.objects.get("door_front_" + s)
@@ -310,6 +330,16 @@ def grid_cut(v, f, step=3.0):
 
 
 # ------------------------------------------------------------ furniture builders (feet)
+def prism_obj(name, mat, poly, z0, z1, bev=0.0, c="furniture"):
+    """A plan polygon (feet) extruded from z0 to z1, its edges bevelled (upholstery)."""
+    n = len(poly); V = [(x, y, z0) for x, y in poly] + [(x, y, z1) for x, y in poly]; A = sum(poly[i][0] * poly[(i + 1) % n][1] - poly[(i + 1) % n][0] * poly[i][1] for i in range(n))
+    bot, top = (list(range(n))[::-1], list(range(n, 2 * n))) if A > 0 else (list(range(n)), list(range(n, 2 * n))[::-1])
+    sides = [[i, (i + 1) % n, n + (i + 1) % n, n + i] if A > 0 else [(i + 1) % n, i, n + i, n + (i + 1) % n] for i in range(n)]
+    o = mesh(name, V, [bot, top] + sides, mat, c)
+    if bev: b = o.modifiers.new("b", "BEVEL"); b.width = bev * F; b.segments = 4; b.limit_method = "ANGLE"; [setattr(p, "use_smooth", True) for p in o.data.polygons]
+    return o
+
+
 def tube(P, r, mat, c="furniture"):
     cu = bpy.data.curves.new("tube", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = r * F; s = cu.splines.new("POLY"); s.points.add(len(P) - 1)
     for q, p in zip(s.points, P): q.co = (p[0] * F, p[1] * F, p[2] * F, 1)
@@ -495,11 +525,16 @@ def great_hall():
     if ct:
         x0, y0, x1, y1 = B(ct); bx("ctable", ct["mat"], x0, y0, ct["z1"] - .2, x1, y1, ct["z1"], .02); [bx("cleg", "black_steel", x, y, LV[ct["level"]], x + .15, y + .15, ct["z1"] - .2, 0) for x in (x0 + .3, x1 - .45) for y in (y0 + .3, y1 - .45)]
         [bx("book", m, x0 + 1 + .02 * k, y0 + 1 + .03 * k, ct["z1"] + .12 * k, x0 + 2.1, y0 + 1.8, ct["z1"] + .11 + .12 * k, .01) for k, m in enumerate(("book1", "book2", "book3"))]
-    if gw and ge and br:                                                 # chandelier: rings of light in the open middle of the hall
-        cx, cy = (gw["rects"][0][2] + ge["rects"][0][0]) / 2, (q[1] + br["rects"][0][1]) / 2
-        for r, z in ((3.2, top - 7), (2.2, top - 5.4)):
-            P_ = [(cx + r * math.cos(2 * math.pi * i / 48), cy + r * math.sin(2 * math.pi * i / 48), z) for i in range(49)]; tube(P_, .09, "black_steel"); tube([(p[0], p[1], p[2] - .11) for p in P_], .05, "lamp")
-            for i in range(0, 48, 16): tube([P_[i], (cx, cy, top)], .012, "black")
+    H = M.get("heater")
+    if H:                                                                # the heater's sunken ring (the ring chandelier came down, 2026-12-19): quadrant sofas on stone toes
+        sys.path.insert(0, str(ROOT)); from rockhouse import heater as HT
+        for k, (mat, poly, z0, z1, bev) in enumerate(HT.sofa_parts()): prism_obj("pit_sofa", mat, poly, z0, z1, bev)
+        cx, cy = H["c"]; L = H["landing"]; r = L["well"] + .25; zt = L["deck"][2] + .03
+        for i in range(8):                                               # eight uplights in the honed ring round the oculus graze the flutes to the collar
+            a = math.radians(22.5 + 45 * i); x, y = cx + r * math.cos(a), cy + r * math.sin(a); cyl("uplight_trim", "bronze", x, y, zt - .01, zt + .005, .09, n=16, c="lights")
+            d = bpy.data.lights.new("heater_up", "SPOT"); d.energy = 22; d.spot_size = math.radians(26); d.spot_blend = .6; d.shadow_soft_size = .02; d.color = (1, .86, .7)
+            o = bpy.data.objects.new("heater_up", d); o.location = (x * F, y * F, (zt + .02) * F); col("lights").objects.link(o)
+            t = mathutils.Vector(((cx + 1.7 * math.cos(a)) * F, (cy + 1.7 * math.sin(a)) * F, 23.0 * F)); o.rotation_euler = (t - o.location).to_track_quat("-Z", "Y").to_euler()
     if BARE:                                                             # services off the bare stone: scene keypads on bronze plates over the frame chases each side
         for g_ in [x for x in M["frames"] if q[0] < x < q[2]]:           # of the front door (wires run up the chase), brass floor boxes in the flags for the lamps
             bx("keypad_plate", "bronze", g_ - .55, D - .05, 3.7, g_ + .55, D + .005, 4.5, .01); bx("keypad", "black", g_ - .12, D - .07, 3.85, g_ + .12, D - .05, 4.35, .005)
@@ -821,7 +856,12 @@ def lighting():
     d = bpy.data.lights.new("sun", "SUN"); d.energy = 4.2; d.angle = math.radians(.6); d.color = (1, .91, .79); o = bpy.data.objects.new("sun", d); o.rotation_euler = (math.radians(58), 0, math.radians(-35)); col("lights").objects.link(o)     # from the south-west
     warm = (1, .84, .66)
     def off_well(x, y, z):
-        """A ceiling light that would fall in a stair well (the stair passes up through the ceiling there) moves to the well's side."""
+        """A ceiling light that would fall in a stair well (the stair passes up through the ceiling there) moves to the well's side; one over the
+        heater's basin and ring beam in the basement moves out past the ring (rockhouse.heater)."""
+        H = M.get("heater")
+        if H and z < -.1:
+            (hx, hy), R = H["c"], H["basin"]["ledge"][1] + 1.0; d = math.hypot(x - hx, y - hy)
+            if d < R: x, y = (hx + (x - hx) * R / d, hy + (y - hy) * R / d) if d > 1e-3 else (hx + R, hy)
         for s in M["stairs"]:
             up = LV[s["levels"][-1]]
             if s["kind"] == "spiral":                                        # a spiral passes up through every floor above its first: its whole height is a well

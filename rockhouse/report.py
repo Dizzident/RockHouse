@@ -11,6 +11,7 @@ from reportlab.lib.units import inch
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, PageBreak, KeepTogether, CondPageBreak
 from .model import House, ROOT, FT
 from .calcs import checks
+from . import heater as HT
 from .calcs.thrust import run as thrust_run, Arch
 from .calcs.envelope import envelope, RISK
 from . import stone as ST
@@ -193,6 +194,24 @@ def build():
         get = lambda nm: [r for r in rows if r[0].startswith(nm)][0]
         t, pr, pc = get("Stone types"), get("Machining programs"), get("Stone pieces")
         E += [P(f"Result: {pc[-2]} stones of {t[-2]} types and {pr[-2]} programs" + (f", against {pc[2]} stones of {t[2]} types in revision B" if "keyed" in cols else "") + ". The kit holds more stone because it adds heads, through-wall sills and bonded piers that revision B did not have.")]
+    from .calcs import heater as CH; HR = CH.run(h); o, b_, y_, st_, bs_ = HR["output"], HR["bearing"], HR["yoke"], HR["stack"], HR["basin"]; n += 1
+    E += [CondPageBreak(3 * inch), P(f"{n}. The masonry heater", H1),
+          P(f"The owner's choice of 2026-12-19: one oiled soapstone column with 24 twisting flutes in the middle of the great hall, in a sunken pit of four quadrant sofas; "
+            f"see A-503. It is a contraflow heater: a see-through firebox ({HT.FB['w']:g} x {HT.FB['d']:g} x {HT.FB['h']:g} ft, glass doors N and S), a bell in the flare, two down channels, a loop "
+            f"under the hearth ring and a riser into a 12 x 16 in flue up the core of the column, the rec-room shell and a granite stack on the ridge."),
+          tbl(["Quantity", "Value", "Basis"], [["Fuel a firing", f"{o['fuel_kg']} kg (firebox allows {o['fuel_max_kg']})", "900 cm2 of firebox surface a kg"], ["Heat a firing", f"{o['heat_kwh']} kWh: {o['kw_12h']} kW over 12 h, {o['kw_24h']} kW over 24 h", "78 %, 4.16 kWh/kg"],
+                   ["Gas path", f"{o['path_m']} m (minimum {o['path_min_m']})", "1.3 sqrt(m)"], ["Active mass", f"{o['active_t']} t of soapstone, mean rise {o['mean_rise_K']} K a firing", "lower body, FL to the flare's top"],
+                   ["Surface, peak", f"body {o['t_body']:.0f} C, door surround {o['t_hot']:.0f} C, column {o['t_column']:.0f} C (room 20 C)", f"peak release {o['peak_kw']} kW, h 9 W/m2K"],
+                   ["Weight", f"soapstone {HR['soapstone_t']} t ({HR['soapstone_ft3']} ft3); all heater stone {HR['mass_t']} t", "pit, basin, ring beam, piers, core, shell, yoke, stack"],
+                   ["Hearth pier on rock", f"{b_['hearth_pier_kPa']} kPa ({b_['hearth_pier_kN']} kN factored)", f"limit {b_['rock_kPa']} kPa"], ["Ring piers on rock", f"{b_['ring_pier_kPa']} kPa", f"pit live load {CH.LIVE_PIT} kPa, ASSUMED"],
+                   ["Column, no steel", f"{HR['column_stone_only']['capacity_g']:.2f} g against {HR['column_stone_only']['demand_g']:.3f} g", "three-hinge rocking, flare to yoke"],
+                   ["Stone yoke", f"{y_['stress_MPa']:.2f} MPa (limit {y_['limit_MPa']:.1f}); lean {y_['lean_thrust_kN']} kN + seismic {y_['seismic_kN']} kN", "horizontal bending, one beam"],
+                   ["Stack", f"rocking {st_['capacity_g']:.2f} g against {st_['demand_g']:.2f} g; top z {st_['top_z']:g}", "stone only, 3 ft above the ridge"],
+                   ["Basin slab", f"{bs_['stress_MPa']:.2f} MPa (limit {bs_['limit_MPa']:.1f})", f"{bs_['span_m']} m radial span"]], [.2, .5, .3]),
+          P("<b>No steel holds stone.</b> The attic floor's steel frame round the core gives lateral bearing only; without it the column and flue still stand between the flare and the stone yoke on the rib leaves. "
+            "The stack bears on the flue shell and laps the roof with a skirt course, no flashing and no sealant. The 31 roof stones it displaces are trimmed on site. "
+            "<b>Risks:</b> (1) the stack is a stone thermal bridge through the roof's cellular glass, about 2.8 W/K; (2) a firing heats the soapstone 35-40 K, so its joints are dry and its courses free to move "
+            "(no mortar in the soapstone); (3) the surface temperatures use a simple release curve and a 9 W/m2K coefficient: a heater mason's own sizing must confirm them; (4) the pit's live load and the rock under the piers need the geotechnical report.")]
     E += [P(f"{n + 1}. Open items for the professionals", H1)] + [P(f"{i}. {t}") for i, t in enumerate(["Replace the placeholder snow, wind and earthquake values with the official ones for the site.", "Geotechnical report: rock quality, the bench between pier footings and the basement cut, groundwater, and a gravity outlet for the drain.", "Quarry tests: strength, absorption, freeze-thaw and thermal expansion for both stones.", "Full-size wall and roof mock-up with a wind-driven rain spray test before ordering stone: above all the loose baffle in the wall perpends, and the roof side lap. Check every baffle at setting.", "Connection design, erection bracing and centering under the ribs.", RISK, "Two leaves: check the granite struts across the glass behind the frame piers (PS level, PZ climbing), their seating in the pier and the sandstone's bed rebate, and the wing ribs' earthquake reserve with the leaves apart.",
                   "Skin: the bar's weight lies only " + f"{ST.verify(h, 'wall')['cg_n_in'] - ST.Joint(h, 'wall').land:.2f}" + " in inside the front edge of its land; any push leans it on its ties. Confirm the 2 kPa tie load (cladding Sp, corner wind) and test the ties' necks and lugs.",
                   "Energy: the whole-house trade-off in section 8 is a design-stage estimate with a thin margin that rests on U 0.8 windows. An energy advisor's certified SB-12 performance model is needed; keep the window U, or break the eave bridge, to hold the margin.",

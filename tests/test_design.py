@@ -200,7 +200,7 @@ def test_bigger_house_for_less_stone():
 def test_roof_has_no_holes(scene, h):
     """Vertical rays over the whole roof must all meet granite; block joints are lapped, so none may show daylight."""
     import manifold3d as m3
-    roof = scene.parts["granite_roof_S"][1] + scene.parts["granite_roof_N"][1] + scene.parts["granite_ridge"][1]; pr = roof.project()
+    roof = scene.parts["granite_roof_S"][1] + scene.parts["granite_roof_N"][1] + scene.parts["granite_ridge"][1] + scene.parts["granite_stack"][1]; pr = roof.project()      # the heater's stack closes its opening
     x0, y0, x1, y1 = pr.bounds(); want = sum((b - a) * (n - s) for a, b, s, n in h.roof_zones); assert abs(pr.area() - want) / want < .01
 
 
@@ -256,7 +256,7 @@ def test_no_stone_path_through_the_insulation(h, env):
     P = env.parts; i0, i1 = h.ins; L, D = h.L, h.D; zr = h.lv["rock"]; a, b = i0 + .05, h.pier_back - .03
     assert b > a + .1
     U = env.under.translate((0, 0, -1.5)); slabs = [M ^ U for M in (box(-b, -b, zr, L + b, -a, 80), box(-b, D + a, zr, L + b, D + b, 80), box(-b, -b, zr, -a, D + b, 80), box(L + a, -b, zr, L + b, D + b, 80))]    # under the planks
-    allowed = ("granite_ties", "granite_struts")
+    allowed = ("granite_ties", "granite_struts", "granite_stack")                     # and the heater's stack: one stone bridge through the roof's glass (README, risks)
     stone = [(n, m) for n, (mat, m) in P.items() if mat.startswith(("granite", "sandstone")) and n not in allowed]
     bad = [(n, round((m ^ S).volume(), 3)) for n, m in stone for S in slabs if (m ^ S).volume() > 1e-3]; assert not bad, bad
     T = P["granite_ties"][1]; assert all((T ^ S).volume() > 1 for S in slabs)                                          # the ties are there, in every wall

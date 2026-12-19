@@ -6,7 +6,7 @@ from .model import ROOT
 
 OUT = ROOT / "out" / "textures"; N = 1024
 # material: tile size in metres (u, v), used by the exporter for UVs
-TILE = {"granite": (1, 1), "sandstone": (2.2, 1.2), "ashlar": (1, 1), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "flags": (1.82, 1.22), "counter": (.8, .8), "ground": (9, 9), "fabric": (.5, .5), "rug": (.8, .8)}
+TILE = {"soapstone": (1, 1), "granite": (1, 1), "sandstone": (2.2, 1.2), "ashlar": (1, 1), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "flags": (1.82, 1.22), "counter": (.8, .8), "ground": (9, 9), "fabric": (.5, .5), "rug": (.8, .8)}
 
 
 def noise(rng, sx, sy=None, p=1.0):
@@ -45,6 +45,8 @@ def build():
     ids, jt = grid(2, 2, 4); a = lerp(q, (0, (.60, .59, .58)), (1, (.74, .73, .71))); a = np.where((b > .88)[..., None], a * .7, a) * rng.uniform(.93, 1.04, 4)[ids][..., None]; save("flags", np.where(jt[..., None], a * .6, a))
     g1, g2, r1 = noise(rng, 2, 4), noise(rng, 14), noise(rng, 90); a = lerp(.6 * g1 + .4 * g2, (0, (.16, .21, .09)), (1, (.36, .41, .20))); rock = lerp(g2, (0, (.42, .41, .40)), (1, (.58, .55, .53))); m = np.clip((r1 - .74) / .04, 0, 1)[..., None]; save("ground", a * (1 - m) + rock * m)
     y, x = np.mgrid[0:N, 0:N]; wv = .5 + .25 * np.sin(x * 2 * np.pi / 8) * np.sin(y * 2 * np.pi / 8); save("weave", np.repeat((.86 + .14 * (.6 * wv + .4 * spk))[..., None], 3, -1))
+    vn = np.abs(noise(rng, 45) - .5); cl = noise(rng, 70); a = lerp(cl, (.25, (.085, .12, .13)), (.8, (.20, .26, .27)))      # oiled soapstone (the heater): grey-green clouding, pale talc veins
+    save("soapstone", np.where((vn < .02)[..., None], a * .4 + np.array([.27, .33, .34]) * .6, a))
     save("ashlar", lerp(.65 * bed + .35 * spk, (0, (.72, .56, .38)), (.5, (.80, .66, .47)), (1, (.88, .76, .58))))        # the exposed walls' dressed faces: no joints (theirs are geometry), 1 m tile
     from . import photo_textures as ph                                                                                   # and the joint-free photo for Blender and Unreal
     if not (ph.DST / "P_ashlar.jpg").exists() and (ph.SRC / "sandstone_blocks_08" / "color.jpg").exists(): ph.ashlar()

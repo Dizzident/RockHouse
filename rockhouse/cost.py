@@ -67,6 +67,12 @@ def price(bill, scenario="low", choice=None, C=COST):
     out["interior"]["mechanical, electrical"] = fin * v(C["interior"]["mep_ft2"])
     out["openings"]["glazing"] = bill["glazing_ft2"] * v(C["glazing_ft2"]); out["openings"]["exterior doors"] = bill["ext_doors"] * v(C["ext_door"])
     out["openings"]["interior doors"] = bill["int_doors"] * v(C["int_door"]); out["site"]["site works"] = v(C["site"])
+    if "heater" in bill and "heater" in C:                                                     # the masonry heater (its stack is priced with the skin stone, its steel with the steel)
+        b, c = bill["heater"], C["heater"]; g = out["heater"]
+        g["soapstone column"] = b["soapstone_ft3"] * M3 * v(c["soapstone_m3"]); g["firebox, doors, channels"] = v(c["core"])
+        g["sandstone: piers, basin, pit, core, flue shell, yoke"] = (b["sandstone_ft3"] + b["sandstone_pit_ft3"]) * M3 * v(c["sandstone_m3"])
+        g["black granite: hearth, toes, oculus ring"] = b["black_granite_ft3"] * M3 * v(c["black_granite_m3"]); g["pit sofas"] = b["sofa_quadrants"] * v(c["sofas"])
+        g["landing and oculus guards"] = b["glass_guard_ft"] * v(c["glass_guard_ft"]); g["roof stones trimmed round the stack"] = b["roof_trims"] * v(c["roof_trim"])
     direct = sum(sum(g.values()) for g in out.values()); tot = direct
     for k, e in C["markups"].items(): out["markups"][k] = tot * v(e); tot += out["markups"][k]
     types = sum(1 for t in bill["pieces"] if t["kind"] != "steel"); progs = sum(0 if "shape_of" in t else 2 if t["chiral"] else 1 for t in bill["pieces"] if t["kind"] != "steel")
