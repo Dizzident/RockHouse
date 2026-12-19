@@ -60,6 +60,7 @@ def price(bill, scenario="low", choice=None, C=COST):
     stone_work = sum(sum(g.values()) for k, g in out.items())
     out["stone: temporary works"]["scaffold, cranes"] = stone_work * v(sh["temporary"])
     out["steel"]["duplex 2205"] = bill["steel_ft3"] * M3 * 7.8 * v(C["steel_t"])
+    for k, f3 in bill.get("cg_ft3", {}).items(): out["insulation"][f"cellular glass, {k}"] = f3 * M3 * v(C["cellular_glass_m3"])
     out["excavation"]["soil"] = bill["soil_ft3"] * M3 * v(C["excavation"]["soil_m3"]); out["excavation"]["rock"] = bill["rock_ft3"] * M3 * v(C["excavation"]["rock_m3"])
     fin = sum(a for k, a in bill["floor_ft2"].items() if k.endswith(":finished")); unf = sum(a for k, a in bill["floor_ft2"].items() if k.endswith(":unfinished"))
     out["interior"]["finished rooms"] = fin * v(C["interior"]["finished_ft2"]); out["interior"]["unfinished rooms"] = unf * v(C["interior"]["unfinished_ft2"])

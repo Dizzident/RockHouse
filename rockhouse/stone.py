@@ -3,10 +3,15 @@
 Kit axes of every solid made here (inches, right-handed): x along the piece, y inward from the weather face (walls: level;
 roof: square to the slope), z up (roof: up the slope). Planks, ribs and blocks use x along, y north, z up.
 
-Wall skin   a granite bar: wash and level land on top, upstand behind them, a hooked tail that lies in the sandstone bed
-            joint, and a saw kerf in each end for a loose baffle. It bears on the land of the bar below.
-Roof skin   the v2 Z section on an 18 in plan course, with a land that carries the bar above, a level heel that sits in a
-            rebate of the plank, and the v2 side lap cut with a saw (no raised rib; the gutter is a slot).
+Wall skin   a granite bar: wash and level land on top, upstand behind them, a saw kerf in each end for a loose baffle and a
+            dovetail kerf along its back. It stands on the land of the bar below, its centre of gravity over that land. Between it and
+            the sandstone: a drained gap and cellular glass, crossed only by two loose granite ties a bar (tie()), whose noses hang in
+            the dovetail kerf and whose tails lie in the rebate of the sandstone bed joint, a lug behind the sandstone's nib.
+Roof skin   the v2 Z section on an 18 in plan course, with a land that carries the bar above. Under it a drained cavity and cellular
+            glass on the planks; the bar stands on two plumb granite struts (roof_strut()) from the level rebate of a plank to a
+            level slot sawn along its underside, and the v2 side lap cut with a saw (no raised rib; the gutter is a slot).
+Piers       plain granite blocks standing clear of the sandstone: the cellular glass runs on behind them, and the rib thrust crosses
+            it on granite struts (pier_strut()) in the rebates of the sandstone bed joints.
 Sandstone   a rebated bar behind the skin, plain blocks elsewhere; planks are bars with plumb beds, one rebate and two seats.
 
 The functions block(), backing(), special(), make() return the same solids in the axes the shop drawings were written for
@@ -16,7 +21,7 @@ from functools import lru_cache
 from pathlib import Path
 import numpy as np
 import trimesh
-from manifold3d import Manifold, CrossSection, Mesh
+from manifold3d import Manifold, CrossSection, Mesh, JoinType
 from .model import House, ROOT
 
 IN = 1.0
@@ -68,6 +73,9 @@ class Joint:
         self.slope = d[1] / d[0]                                               # ds/dn along the shoulder
         self.cs, self.sn = math.cos(a), math.sin(a); self.tanf = math.tan(f)
         r = h.p["roof"]; self.plank_t, self.cavity = r["plank_in"], (r["cavity_in"] if kind == "roof" else self.u.get("cavity", .5))
+        self.cg = r.get("cg_in", 0.0) if kind == "roof" else self.cavity - self.u.get("drain", self.cavity); self.strut = r.get("strut_in", 1.25)   # cellular glass; roof strut, square
+        self.pier_back = self.u.get("pier_back", self.u["t"] + self.cavity)                                      # back of a pier block from the skin face
+        self.sand = self.u["t"] + self.cavity                                                                     # the sandstone face, from the skin face
         self.cover = self.side_lip - self.rib - self.gap                       # stone in front of the side-joint water stop
         self.tanp = h.tan                                                      # roof pitch: the gable skin is cut to it
         self.plank_hall = r.get("plank_hall_in", r["plank_in"]); self.drop = (self.plank_hall - self.plank_t) / math.cos(h.pitch)   # hall planks are thicker downward
@@ -76,6 +84,7 @@ class Joint:
         self.ridge_h = r["plank_z0"] * 12 + h.tan * (h.D * 6 - 6) + self.plank_t / math.cos(h.pitch) - 21 * 36 + 1      # ridge plank: from the top of wall course 35 to 1 in above the top arris of the last plank
         self.rake0 = r["plank_z0"] * 12 - h.tan * 360                         # plank soffit above the bed of a rake bar at its low end (the bar starts 360 in + 18 in a course back from the wall face)
         self.cope = math.floor(r["plank_z0"] * 12 - self.drop - h.tan * h.ts * 12 - 18 * 21 - .25)     # wall-head course: height left at its outer face under the hall planks
+        self.eave_cut = r["plank_z0"] * 12 - self.drop - h.tan * h.tw * 12 - 17 * 21 - self.u.get("rake_gap", .5)   # top skin course (17): its top, at the face, cut parallel to the planks
 
     def world(self, n, s):
         """(n, s) -> (horizontal inward, vertical up)."""
@@ -89,61 +98,153 @@ class Joint:
 
 # ------------------------------------------------------------ sections (n, s)
 def wall_section(J):
-    """Wall bar: bed, rebate over the upstand below, back, hooked tail, upstand, level land, wash."""
-    g, c, t, lip, tf = J.gap, J.course, J.t, J.lip, J.lip + J.gap; e = t + J.tail; a = c + g; b = a + J.tail_t
-    return [(0, 0), (lip, 0), (lip, J.lap + g), (t, J.lap + g), (t, a), (e, a), (e, b + J.lug_h), (e - J.lug, b + J.lug_h), (e - J.lug, b), (t, b),
-            (t, c + J.lap), (tf, c + J.lap), (tf, c), (J.land, c), (0, c - J.land * J.tanf)]
+    """Wall bar: bed, rebate over the upstand below, back, upstand, level land, wash. No tail: it stands on its land."""
+    g, c, t, lip, tf = J.gap, J.course, J.t, J.lip, J.lip + J.gap
+    return [(0, 0), (lip, 0), (lip, J.lap + g), (t, J.lap + g), (t, c + J.lap), (tf, c + J.lap), (tf, c), (J.land, c), (0, c - J.land * J.tanf)]
+
+
+FLARE = 0.5                                                                 # the dovetail kerf and the tie's nose widen this much, up and down, over the kerf depth
+
+
+def tie_kerf(J):
+    """(n, s) section of the dovetail kerf along the back of a wall bar, two inclined saw passes: its mouth takes the tie with play, its
+    flanks widen inward so that the tie's nose cannot pull out. The tie lies on the sandstone course at s = course."""
+    c, a, p, d, t = J.course, J.tie, J.play, J.kerf_d, J.t
+    return [(t + .01, c - p / 2), (t - d, c - FLARE - p / 2), (t - d, c + a + FLARE + p / 2), (t + .01, c + a + p / 2)]
+
+
+def tie_section(J):
+    """(n, s) section of a wall tie, s = 0 on the sandstone course it lies on: dovetail nose in the bar's kerf, body across the drained gap
+    and the cellular glass, tail in the rebate of the sandstone course above with a lug behind the nib, and a drip notch in the gap."""
+    a, p, d, t = J.tie, J.play, J.kerf_d, J.t; n0 = t - d + p; fd = FLARE * (d - p) / d; e = J.sand + J.tie_in; q = t + J.drain / 2
+    return [(n0, -fd), (t, 0), (q - .125, 0), (q - .125, .25), (q + .125, .25), (q + .125, 0), (e, 0), (e, a + J.lug_h), (e - J.lug, a + J.lug_h), (e - J.lug, a), (t, a), (n0, a + fd)]
+
+
+def tie(J):
+    """A loose granite wall tie, J.tie wide: kit x along the wall, y = n from the skin face, z = 0 on the sandstone course."""
+    return bar(tie_section(J), 0, J.tie)
+
+
+def sand_rebate(J):
+    """(rebate height, groove height, nib, rebate depth) of the front rebate in a sandstone bed, from its outer face: it takes the tie's tail
+    and lug (with play), and the pier struts."""
+    p = J.play; return J.tie + p, J.tie + J.lug_h + 2 * p, J.tie_in - J.lug - p, J.tie_in + p
 
 
 def sand_section(J, depth=24.0):
-    """Sandstone bar behind the wall skin, y from its outer face: the rebate in its bed takes the tail and lug of the granite course below."""
-    g = J.gap; r1 = g + J.tail_t + g; rw = J.t + J.tail - (J.t + J.cavity) + g
-    return [(0, r1), (J.nib, r1), (J.nib, r1 + J.lug_h), (rw, r1 + J.lug_h), (rw, 0), (depth, 0), (depth, J.course), (0, J.course)]
+    """Sandstone bar behind the wall skin, y from its outer face: the rebate in its bed takes the ties and lugs of the granite course below."""
+    r1, rg, nib, rw = sand_rebate(J)
+    return [(0, r1), (nib, r1), (nib, rg), (rw, rg), (rw, 0), (depth, 0), (depth, J.course), (0, J.course)]
 
 
-def head_section(J, depth=36.0):
-    """Through-wall flat-arch stone: flat soffit, the wall bar's wash, land and upstand on top."""
+def pier_strut(J, w=None):
+    """Granite strut across the cellular glass behind a pier, w wide (kit x), J.tie high: from the pier's back face to the back of the
+    rebate in the sandstone (or rib springer) bed, where it bears. It carries the rib's thrust in compression; it lies on the course below."""
+    w = w or J.strut_w; return cube(0, J.pier_back, 0, w, J.sand + sand_rebate(J)[3], J.tie)
+
+
+def zstrut_section(J):
+    """(n, z) section of the climbing pier strut, z from the bed it stands on: a granite slab that leans inward across the cellular glass and
+    climbs two courses, from a toe on the pier course below (let into the back of the pier block above it) to a stepped head under both
+    ceilings of the sandstone's bed rebate two courses up (let into the sandstone course between). It carries the rib's weight and thrust
+    down and out onto the pier along its own axis, about 78 degrees from level. A foot at the toe reaches out under the pier block above, and the head
+    stands behind the sandstone's nib on the course below it, so the strut is hooked at both ends: it also carries tension (stone.zstrut_tension),
+    which bonds the two leaves (2026-12-19)."""
+    r1, rg, nib, rw = sand_rebate(J); p = J.play / 2; n0 = J.pier_back - J.toe; b = J.web; zr = 21.0 * J.rise; s = (J.sand + rw / 2 - (n0 + b / 2)) / (zr + r1)
+    f, fh = J.u.get("foot", 0.0), J.u.get("foot_h", 0.0); ft = [(n0 - f, 0), (n0 + b, 0)] if f else [(n0, 0), (n0 + b, 0)]     # the foot reaches out under the pier block above: hooked
+    return ft + [(n0 + b + s * zr, zr), (J.sand + rw - p, zr), (J.sand + rw - p, zr + rg), (J.sand + nib + p, zr + rg), (J.sand + nib + p, zr + r1), (n0 + s * (zr + r1), zr + r1)] + ([(n0 + s * fh, fh), (n0 - f, fh)] if f else [])
+
+
+def zstrut(J): return bar(zstrut_section(J), 0, J.zstrut_w)
+
+
+def zstrut_tension(J, m):
+    """Tension one climbing strut carries, kN, and what limits it (long-term stress 0.2 MOR in tension, 0.2 f'c in bearing): the granite neck; the foot,
+    a granite cantilever under the pier block above that holds the vertical part; the sandstone nib, which holds the horizontal part at the head,
+    spread at 45 degrees over its height."""
+    r1, rg, nib, rw = sand_rebate(J); lt = m["long_term_stress_ratio"]; I = .0254; th = math.atan2(21 * J.rise + J.tie, J.sand + rw / 2 - (J.pier_back - J.toe + J.web / 2))
+    neck = J.zstrut_w * J.web * I * I * m["granite"]["mor"] * lt * 1000
+    foot = (J.zstrut_w * J.u["foot_h"] ** 2 / 6 * I ** 3 * m["granite"]["mor"] * lt * 1000) / (J.u["foot"] / 2 * I) / math.sin(th) if J.u.get("foot") else 0.0
+    hn = rg - r1; wn = J.zstrut_w + 2 * hn; nib_ = (wn * nib ** 2 / 6 * I ** 3 * m["sandstone"]["mor"] * lt * 1000) / (hn / 2 * I) / math.cos(th)
+    return dict(T=min(neck, foot, nib_), neck=neck, foot=foot, nib=nib_, deg=math.degrees(th))
+
+
+def zstrut_pocket(J, x0):
+    """The pocket the climbing strut needs in a pier block or a sandstone block, kit axes of the strut (x along, y = n, z from its bed), x0 along."""
+    return bar(_cs(zstrut_section(J)).offset(J.play / 3, JoinType.Miter), x0 - J.play / 3, x0 + J.zstrut_w + J.play / 3)
+
+
+ZX = ((5.75, 0.5), (0.25, 6.5))      # climbing strut and level strut along the left and the right 12 in rib leaf behind a frame pier, from the leaf's left end
+
+
+def head_section(J, depth=12.0):
+    """Flat-arch stone of the skin, from the face to the pier backs (over the drained gap): flat soffit, the wall bar's wash, land and upstand
+    on top. The sandstone over the opening is a separate lintel, behind the cellular glass."""
     c, tf = J.course, J.lip + J.gap
     return [(0, 0), (depth, 0), (depth, c), (J.t, c), (J.t, c + J.lap), (tf, c + J.lap), (tf, c), (J.land, c), (0, c - J.land * J.tanf)]
 
 
-def sill_section(J, depth=36.0, flat=False, nose=3.0):
-    """One-piece sill through the wall: wash falling outward from the glass line (flat for a door), nose, and one rebate
-    over the upstand, tail and lug of the course below."""
-    c, g = J.course, J.gap; r = J.t + J.tail + g; top = [(depth, c), (-nose, c), (-nose, c - 5), (0, c - 5)] if flat else \
+def sill_section(J, depth=12.0, flat=False, nose=3.0):
+    """Sill in the skin, across the drained gap to the cellular glass under the window frame: wash falling outward from the frame (flat for a
+    door), nose, and one rebate over the upstand of the course below."""
+    c, g = J.course, J.gap; top = [(depth, c), (-nose, c), (-nose, c - 5), (0, c - 5)] if flat else \
         [(depth, c), (depth - 5, c), (-nose, c - (depth - 5 + nose) * J.tanf), (-nose, c - (depth - 5 + nose) * J.tanf - 5), (0, c - (depth - 5 + nose) * J.tanf - 5)]
-    return [(0, 0), (J.lip, 0), (J.lip, J.lap + g), (r, J.lap + g), (r, 0), (depth, 0)] + top
+    return [(0, 0), (J.lip, 0), (J.lip, J.lap + g), (depth, J.lap + g)] + top
+
+
+STRUT_Y = 36.5                                                              # plan, from a roof bar's lower nose: the down-slope face of its struts (6 1/2 in up a plank's rebate)
+
+
+def strut_rows(J, kind):
+    """(plan y of the strut's down-slope face, level floor it stands on) for each row of struts under a roof bar, in bar axes (plan in, up in,
+    from the bar's lower nose on its weather face). Field bars: one row, in the rebate of the plank under the bar's back, the land of the bar
+    below carrying the lower end; eave bars: a second row a course lower; top bars: in the channel of the ridge plank."""
+    K = J.sn / J.cs; step = 18.0; under = (J.t + J.cavity + J.cg) / J.cs                                         # bar face to plank top, plumb
+    if kind == "ridge": return [(STRUT_Y - 4, K * (2 * step - 6) - under - (J.heel_stop - 1))]
+    fl = K * 2 * step - under - J.heel_stop; rows = [(STRUT_Y, fl)]
+    return rows + [(STRUT_Y - step, fl - step * K)] if kind == "eave" else rows
+
+
+def strut_slot(J, y0):
+    """Top of the level slot sawn along a roof bar's underside for a strut whose down-slope face is at plan y0 (bar axes), and the slot."""
+    K = J.sn / J.cs; zu = lambda y: K * y - J.t / J.cs; p = .1875; ya, yb = y0 - p, y0 + J.strut + p; zt = zu(yb) + 1.5
+    return zt, [J.ns(ya, zu(ya) - 1), J.ns(ya, zt), J.ns(yb, zt), J.ns(yb, zu(yb) - 1)]
+
+
+def roof_strut(J, kind="field"):
+    """Plumb granite strut, strut x strut in, from a plank's rebate floor through the cellular glass and the drained cavity into the slot of
+    a roof bar: kit x along the bar, y up the slope in plan, z up."""
+    y0, fl = strut_rows(J, kind)[0]; zt, _ = strut_slot(J, y0); return cube(0, 0, 0, J.strut, J.strut, zt - fl)
 
 
 def roof_section(J, kind="field", end=False):
-    """Roof bar as a CrossSection. field: v2 Z section + land + heel. eave: solid square nose, heel and toe heel.
-    ridge: weather face carried up to a plumb cut near the ridge, short heel on the ridge plank. end: the ridge bar at a
+    """Roof bar as a CrossSection. field: v2 Z section + land, with a level slot along its underside for the heads of its struts.
+    eave: solid square nose, two strut slots. ridge: weather face carried up to a plumb cut near the ridge, its strut slot over the
+    channel of the ridge plank. end: the ridge bar at a
     gable, which runs on to the ridge line under the saddle so that the two slopes close the gap between them (a number:
     that far past half a joint short of the ridge line)."""
     g, c, lip, t, ns, k = J.gap, J.course, J.lip, J.t, J.nose, J.slope; sh = lambda n: k * n; tf = lip + g; rear0 = sh(tf) + J.lap + g; top = c + sh(tf) + J.lap
     K = J.sn / J.cs; zu = lambda y: K * y - t / J.cs; step = 18.0; drop = step * K                                  # underside of the bar, plan step of one course
-    def heel(y0, y1, floor): return [J.ns(y0, zu(y0) + 1), J.ns(y0, floor), J.ns(y1, floor), J.ns(y1, zu(y1) + 1)]
-    y0 = 2 * step; floor = K * y0 - (t + J.cavity) / J.cs - J.heel_stop                                               # level floor of the plank rebate
+    slots = _cs(*[strut_slot(J, y)[1] for y, _ in strut_rows(J, kind)])
     land = [(lip - J.land, c + sh(lip - J.land)), (lip, c + sh(lip)), (lip, c + sh(lip) + g), (lip - J.land, c + sh(lip - J.land) + g)]
     if kind == "ridge":
-        yc = 2 * step - J.ridge_gap; s0, s1 = yc / J.cs, (yc - t * J.sn) / J.cs; zf = K * (2 * step - 6) - (t + J.cavity) / J.cs - (J.heel_stop - 1)      # heel floor: the bed of the channel in the ridge plank, which stands 1 in above the top arris of the last plank
+        yc = 2 * step - J.ridge_gap; s0, s1 = yc / J.cs, (yc - t * J.sn) / J.cs
         ye = yc if end is False else 2 * step - g / 2 + (0 if end is True else end); on = [J.ns(ye, zu(ye)), J.ns(ye, K * yc)] if end is not False else []
-        return _cs([(-ns, sh(-ns) + g), (lip, sh(lip) + g), (lip, rear0), (t, rear0), (t, s1)] + on + [(0, s0), (0, c)], [J.ns(yc - 2.6, zu(yc - 2.6) + 1), J.ns(yc - 2.6, zf), J.ns(ye, zf), J.ns(ye, zu(ye) + 1)])
+        return _cs([(-ns, sh(-ns) + g), (lip, sh(lip) + g), (lip, rear0), (t, rear0), (t, s1)] + on + [(0, s0), (0, c)]) - slots
     low = [(0, 0), (t, 0)] if kind == "eave" else [(-ns, sh(-ns) + g), (lip, sh(lip) + g), (lip, rear0)]
     P = low + [(t, rear0), (t, top), (tf, top), (tf, c + sh(tf)), (0, c)]
-    S = _cs(P, land, heel(y0, y0 + J.heel, floor))
-    return S + _cs(heel(y0 - step, y0 - step + J.heel, floor - drop)) if kind == "eave" else S
+    return _cs(P, land) - slots
 
 
 def profile(J):
-    """Field bar section in (n, s) for the drawings: outline of the wall bar, or of the roof bar with its land and heel."""
+    """Field bar section in (n, s) for the drawings: outline of the wall bar, or of the roof bar with its land and strut slot."""
     if J.kind == "wall": return _ccw(wall_section(J))
     return _ccw(max(roof_section(J).to_polygons(), key=len))
 
 
 def plank_section(J, t=None, groove=True):
     """Roof plank in (y, z): plumb beds, sloping faces; y from its lower bed, z from the wing soffit line there. A plank
-    thicker than the wing plank grows downward. The rebate in the top is level: it takes the heel of the granite bar."""
+    thicker than the wing plank grows downward. The rebate in the top is level: it seats the struts of the granite bar above."""
     t = t or J.plank_t; K = J.sn / J.cs; W = 18.0 - J.gap; T = J.plank_t / J.cs; d = (t - J.plank_t) / J.cs; top = lambda y: K * y + T; a = 6.0; b = a + J.heel + .25
     P = [(0, -d), (W, K * W - d), (W, top(W))] + ([(b, top(b)), (b, top(a) - J.heel_stop), (a, top(a) - J.heel_stop), (a, top(a))] if groove else []) + [(0, top(0))]
     return P
@@ -157,23 +258,25 @@ def kerf(J, x0, x1, z0=-1.0, z1=None, up=0.0, y0=0.0):
     return bar([(n(z0) - w, z0), (n(z0) + w, z0), (n(z1) + w, z1), (n(z1) - w, z1)], x0, x1)
 
 
-def wall_bar(J, L=None, kerfs=(True, True), skew=None, rake=None):
-    """Wall skin bar. kerfs: baffle kerf in the left and right end. skew 'L'/'R': that end cut back to seat a flat arch.
-    rake 'L'/'R'/'A': top cut to the roof line rising from that end, rake_gap under the plank soffit (A: both, the apex
-    stone; it is whole, and the ridge plank is cut to pass over it)."""
-    L = L or J.width; m = bar(wall_section(J), 0, L); d = J.groove_d; top = J.course + J.lap + 2; K = J.tanp; h0 = J.lap + J.gap; r0 = J.rake0 - J.rake_gap
+def wall_bar(J, L=None, kerfs=(True, True), skew=None, rake=None, cope=False):
+    """Wall skin bar, with the dovetail kerf for its ties along its back. kerfs: baffle kerf in the left and right end. skew 'L'/'R': that
+    end cut back to seat a flat arch. rake 'L'/'R'/'A': top cut to the roof line rising from that end, rake_gap under the plank soffit (A: both,
+    the apex stone; it is whole, and the ridge plank is cut to pass over it). cope: the top course of a long wall, its top cut parallel to the
+    planks over it."""
+    L = L or J.width; m = bar(_cs(wall_section(J)) - _cs(tie_kerf(J)), 0, L); d = J.groove_d; top = J.course + J.lap + 2; K = J.tanp; h0 = J.lap + J.gap; r0 = J.rake0 - J.rake_gap
     if kerfs[0]: m -= kerf(J, -.01, d)
     if kerfs[1]: m -= kerf(J, L - d, L + .01)
     if skew == "R": m -= slab([(L, h0), (L + 1, h0), (L + 1, J.course), (L - SKEW, J.course)], -1, J.t + J.cavity)
     if skew == "L": m -= slab([(0, h0), (SKEW, J.course), (-1, J.course), (-1, h0)], -1, J.t + J.cavity)
-    if rake in ("L", "A"): m ^= slab([(-r0 / K, 0), (L + 1, 0), (L + 1, top), (min((top - r0) / K, L + 1), top)], -1, J.t + J.tail + 1)
-    if rake in ("R", "A"): m ^= slab([(L + r0 / K, 0), (max(L - (top - r0) / K, -1), top), (-1, top), (-1, 0)], -1, J.t + J.tail + 1)
+    if rake in ("L", "A"): m ^= slab([(-r0 / K, 0), (L + 1, 0), (L + 1, top), (min((top - r0) / K, L + 1), top)], -1, J.t + 1)
+    if rake in ("R", "A"): m ^= slab([(L + r0 / K, 0), (max(L - (top - r0) / K, -1), top), (-1, top), (-1, 0)], -1, J.t + 1)
+    if cope: m ^= bar([(-1, -1), (J.t + 1, -1), (J.t + 1, J.eave_cut + K * (J.t + 1)), (-1, J.eave_cut - K)], -1, L + 1)
     return m
 
 
 def baffle(J):
     """Loose granite strip that closes a vertical skin joint: stands in the two kerfs, leaning with them."""
-    return cube(-J.groove_d + .125, -.1875, 0, J.groove_d - .125, .1875, (J.course + J.lap) / math.cos(math.radians(J.fall_deg)) - .25)
+    t = (J.groove_w - .125) / 2; return cube(-J.groove_d + .125, -t, 0, J.groove_d - .125, t, (J.course + J.lap) / math.cos(math.radians(J.fall_deg)) - .25)     # 1/16 in play each side in the kerf
 
 
 def sand_bar(J, L, depth=24.0, cope=False):
@@ -189,7 +292,7 @@ def pier_block(J, wx, ly, flags=()):
     """Plain pier block (wx along the wall, ly deep, back face at y = ly) with what the skin needs from it.
     'a'/'b': baffle kerfs in the left/right side (the course beside it and the top of the course below);
     'na'/'nb': skewback for a flat arch on that side; 'ca'/'cb': kerfs in the back face for the gable skin at that corner."""
-    m = cuboid(wx, ly, J.course); d = J.groove_d; y0 = ly - J.t - J.cavity; c = J.course; h0 = J.lap + J.gap
+    m = cuboid(wx, ly, J.course); d = J.groove_d; y0 = ly - J.pier_back; c = J.course; h0 = J.lap + J.gap
     for f in flags:
         if f in "ab":
             x0, x1 = (-.01, d) if f == "a" else (wx - d, wx + .01); m -= kerf(J, x0, x1, -1, c + 1, y0=y0) + kerf(J, x0, x1, -1, J.lap + .5, up=c, y0=y0)
@@ -201,19 +304,19 @@ def pier_block(J, wx, ly, flags=()):
     return m
 
 
-def head(J, kind, w=24.0, depth=36.0):
+def head(J, kind, w=24.0, depth=12.0):
     """Flat-arch stone, soffit from x = 0 to w. 'VL'/'VR': voussoir leaning left/right; 'VLe'/'VRe': the end one, whose nose
     sits in the skewback of the pier or skin (granite zone only) and whose upstand stops at the jamb; 'K': key."""
     c = J.course; t = c + J.lap + 1; s = SKEW; A = lambda P: slab(P, -1, depth + 1); m = bar(head_section(J, depth), -s - 1, w + s + 1); h0 = J.lap + J.gap
     if kind == "K": return m ^ A([(0, 0), (w, 0), (w + s, c), (w + s, t), (-s, t), (-s, c)])
     left = kind.startswith("VL"); P = [(0, 0), (w, 0), (w - s, c), (w - s, t), (-s, t), (-s, c)]
-    if kind.endswith("e"): cut = slab([(0, 0), (w, 0), (w - s, c), (w - s, t), (0, t), (0, c), (-s, c), (0, h0)], -1, J.t + J.cavity) + slab([(0, 0), (w, 0), (w - s, c), (w - s, t), (0, t)], J.t + J.cavity, depth + 1)
+    if kind.endswith("e"): cut = slab([(0, 0), (w, 0), (w - s, c), (w - s, t), (0, t), (0, c), (-s, c), (0, h0)], -1, J.pier_back) + slab([(0, 0), (w, 0), (w - s, c), (w - s, t), (0, t)], J.pier_back, depth + 1)
     else: cut = A(P)
     m ^= cut
     return m if left else m.mirror((1, 0, 0)).translate((w, 0, 0))
 
 
-def sill(J, L, flat=False, depth=36.0): return bar(sill_section(J, depth, flat), 0, L)
+def sill(J, L, flat=False, depth=None): return bar(sill_section(J, depth or J.pier_back, flat), 0, L)
 
 
 # ------------------------------------------------------------ roof pieces
@@ -237,7 +340,7 @@ def roof_bar(J, kind="field", L=None, left=True, right=True, leg=None, top=False
         m -= cube(gx - J.groove_w / 2, sl, S0, gx + J.groove_w / 2, sl + g + J.groove_d, S1)
     if leg:                                                              # an eave bar's leg starts at the nose
         s0 = 0 if kind == "eave" else k * (J.lip + g) + J.lap + g + .2; x0 = 0 if leg == "L" else w - 6; yc = 54 - J.ridge_gap - 2.8 if top is True else top
-        q = cube(x0, J.t - .01, s0, x0 + 6, J.t + J.cavity + J.plank_t + (1. if top is True else .5), c + k * (J.lip + g) + J.lap)    # the last leg under the ridge hangs half an inch lower: it closes the corner between the apex stone, the ridge plank and the top plank
+        q = cube(x0, J.t - .01, s0, x0 + 6, J.t + J.cavity + J.cg + J.plank_t + (1. if top is True else .5), c + k * (J.lip + g) + J.lap)    # the last leg under the ridge hangs half an inch lower: it closes the corner between the apex stone, the ridge plank and the top plank
         m += q ^ bar([J.ns(-99, -99), J.ns(yc, -99), J.ns(yc, 199), J.ns(-99, 199)], x0 - 1, x0 + 7) if top else q
     return m
 
@@ -286,6 +389,19 @@ def pier_edge(nose, k):
     ke = int((nose + 348) // 18); return 18 * k - 348 if k >= ke else (nose + 18 * ke - 348) / 2 if k == ke - 1 else nose
 
 
+def pocketed(h):
+    """Rib springer courses that a climbing pier strut passes through (the course above its toe); the other such courses take an SB12."""
+    k0 = math.floor(h.p["rib"]["spring_z"] * 12 / 21); ks = math.ceil(348 / 18 + 1e-9); sh = short_springers(h)
+    return {f"RS{k + 1}" for k in h.p["pier"]["struts"]["PZ"] if k0 <= k + 1 < ks and k + 1 not in sh}
+
+
+def short_springers(h):
+    """Springer courses that stop at the inner face of the wall: the head courses of the outer openings beside the ribs. There the sandstone over
+    the opening is a lintel that bears 12 in on the wall's own stones in the springer's place, behind the cellular glass."""
+    k0, ks = math.floor(h.p["rib"]["spring_z"] * 12 / 21), math.ceil(348 / 18 + 1e-9)
+    return {round(o.z1 * 12 / 21) for o in h.openings if o.wall in "SN"} & set(range(k0, ks))
+
+
 def rib_stones(h):
     """One half of one rib leaf from the wall to the crown, as stones: dicts of code, name, poly (y, z in inches), order.
     Springers (tas-de-charge) are level-bedded courses of the wall, one stone each, from the outer sandstone face to the soffit.
@@ -300,8 +416,11 @@ def rib_stones(h):
     nose = lambda j: (18.0 * j - 366, c * j); horn = lambda j: ((c * j - zp(0)) / tan, c * j); O = lambda j: (18.0 * j - 353, zp(18.0 * j - 353))
     def foot(o): i = int(np.argmin(((C - o) ** 2).sum(1))); return i
     ks = math.ceil(348 / 18 + 1e-9); k0 = math.floor(P[0][1] / c); jc = math.ceil((P[2][1] + 40) / c); out = []; joints = []
+    short = short_springers(h)
     for k in range(k0, ks):                                                                                       # springers
-        z0, z1 = c * k, c * k + c; a = max(-h.ts * 12, 18.0 * k - 348); q = [(a, z0), (yi(z0), z0)] + ([tuple(P[0])] if z0 < P[0][1] < z1 else []) + [(yi(z1), z1), (a, z1)]
+        z0, z1 = c * k, c * k + c; a = 0.0 if k in short else max(-h.ts * 12, 18.0 * k - 348); r1, rg, nib, rw = sand_rebate(Joint(h, "wall"))
+        bed = [(a, z0 + r1), (a + nib, z0 + r1), (a + nib, z0 + rg), (a + rw, z0 + rg), (a + rw, z0)] if a == -h.ts * 12 else [(a, z0)]        # at the wall face: the bed rebate the pier struts bear in
+        q = bed + [(yi(z0), z0)] + ([tuple(P[0])] if z0 < P[0][1] < z1 else []) + [(yi(z1), z1), (a, z1)]
         out.append(dict(code=f"RS{k}", name=f"Rib springer, course {k}", poly=q, order=k - k0)); joints.append(((yi(z1), z1), (a, z1)))
     F = {j: foot(O(j)) for j in range(ks + 1, jc)}; f = lambda j: tuple(C[F[j]]); j0 = ks + 1
     out.append(dict(code=f"RK{ks}", name="Rib skewback", poly=[(18.0 * ks - 348, c * ks), (yi(c * ks), c * ks), f(j0), O(j0), horn(j0), nose(j0)], order=ks - k0))
@@ -363,43 +482,57 @@ class Kit:
         for L in (36, 18):
             add(f"WB{L}", f"Wall bar, {L} in", *G, lambda L=L: wall_bar(W, L))
             for e in "LR": add(f"WB{L}s{e}", f"Wall bar, {L} in, {'left' if e == 'L' else 'right'} end cut back to seat a flat arch", *G, lambda L=L, e=e: wall_bar(W, L, (e == "R", e == "L"), skew=e))
+            add(f"WB{L}c", f"Wall bar, {L} in, top course of a long wall: top cut parallel to the planks over it", *G, lambda L=L: wall_bar(W, L, cope=True))
+        for L in (42, 24): add(f"WB{L}", f"Wall bar, {L} in, at the end of a gable course: runs on behind the corner pier's back", *G, lambda L=L: wall_bar(W, L))
+        add("WT", "Wall tie: loose granite, dovetail nose in the bar's back kerf, tail and lug in the sandstone bed rebate", "granite_tie", "granite", lambda: tie(W), "yzx")
+        add("PS", f"Level pier strut: granite, {W.strut_w:g} x {W.tie:g} in, across the cellular glass from the pier's back into the sandstone bed rebate", "granite_tie", "granite", lambda: pier_strut(W), "yzx")
+        add("PZ", f"Climbing pier strut: granite slab {W.zstrut_w:g} in wide, {W.web:g} in thick, from a toe on the pier, its foot hooked under the pier block, two courses up into the sandstone bed rebate", "granite_tie", "granite", lambda: zstrut(W), "yzx")
+        for L in (36, 24): add(f"GP{L}", f"Skin plinth block on the levelled rock, {L} in, {W.t + W.drain:g} in deep", "footing", "granite", lambda L=L: cuboid(L, W.t + W.drain, c))
         add("WRL", "Gable rake bar, rising to the right", *G, lambda: wall_bar(W, 48, (False, True), rake="L")); add("WRR", "Gable rake bar, rising to the left", *G, lambda: wall_bar(W, 48, (True, False), rake="R"))
         add("WA60", "Gable apex stone", *G, lambda: wall_bar(W, 60, (False, False), rake="A")); add("BF", "Baffle strip for a vertical skin joint", "granite_baffle", "granite", lambda: baffle(W), "zyx")
         for k, n in (("VLe", "end voussoir, left"), ("VL", "voussoir, left"), ("VR", "voussoir, right"), ("VRe", "end voussoir, right")): add("H" + k, "Flat arch " + n, "granite_head", "granite", lambda k=k: head(W, k))
         for w in (24, 12): add(f"HK{w}", f"Flat arch key, {w} in soffit", "granite_head", "granite", lambda w=w: head(W, "K", w))
         for L in (72, 108):
-            add(f"SL{L}", f"Window sill, {L} in, one piece through the wall", "granite_sill", "granite_smooth", lambda L=L: sill(W, L)); add(f"TH{L}", f"Door threshold, {L} in, one piece through the wall", "granite_sill", "granite_smooth", lambda L=L: sill(W, L, True))
+            add(f"SL{L}", f"Window sill, {L} in, in the skin: to the frame in the plane of the cellular glass", "granite_sill", "granite_smooth", lambda L=L: sill(W, L)); add(f"TH{L}", f"Door threshold, {L} in, in the skin", "granite_sill", "granite_smooth", lambda L=L: sill(W, L, True))
         # granite blocks: plinth and piers. Plain blocks are named long side first; blocks that carry kerfs or a skewback are named width x depth
-        for a, b in ((36, 36), (36, 24), (36, 18), (24, 24), (24, 18), (18, 18)): add(f"G{a}x{b}", f"Granite block {a} x {b}", "granite_pier", "granite", lambda a=a, b=b: cuboid(a, b, c))
+        for a, b in ((36, 36), (36, 24), (36, 18), (24, 24), (24, 18), (18, 18), (36, 12), (24, 12), (18, 12)): add(f"G{a}x{b}", f"Granite block {a} x {b}", "granite_pier", "granite", lambda a=a, b=b: cuboid(a, b, c))
         for a in (36, 24, 18):
-            for b in (36, 24, 18):
+            for b in (36, 24, 18, 12):                                          # 12 deep: the top course of a pier, which stops 6 in short of the sandstone
                 for f in PIER_FLAGS[1:]:
                     n = ", ".join({"a": "baffle kerfs left", "b": "baffle kerfs right", "na": "skewback left", "nb": "skewback right", "ca": "kerfs for the gable skin, left", "cb": "kerfs for the gable skin, right"}[q] for q in f)
                     add(f"G{a}x{b}" + "".join(f), f"Pier block {a} x {b}: {n}", "granite_pier", "granite", lambda a=a, b=b, f=f: pier_block(W, a, b, f))
+        for b in (36, 24, 18, 12):                                              # the back block of a frame pier at a climbing strut's toe: two pockets
+            for f in PIER_FLAGS:
+                add(f"G36x{b}" + "".join(f) + "z", f"Pier block 36 x {b}" + ("".join(", " + q for q in f)) + ", pocketed for two climbing struts", "granite_pier", "granite",
+                    lambda b=b, f=f: pier_block(W, 36, b, f) - sum((zstrut_pocket(W, l + ZX[i][0]).translate((0, b - W.pier_back, 0)) for i, l in enumerate((0, 24))), Manifold()))
         add("FT", "Footing block", "footing", "granite_smooth", lambda: cuboid(36, 30, 27))
         # sandstone walls
         for L in (36, 24, 18, 12):
             add(f"SR{L}", f"Sandstone bar behind the skin, {L} in", *S, lambda L=L: sand_bar(W, L)); add(f"ST{L}", f"Sandstone wall-head bar, {L} in", *S, lambda L=L: sand_bar(W, L, cope=True))
         add("SQ24", "Sandstone corner bar, 36 deep", *S, lambda: sand_bar(W, 24, 36.0))
+        for i, sfx in enumerate(("", "b")): add("SB12" + sfx, f"Sandstone bar on the {('left', 'right')[i]} rib leaf behind a frame pier, 12 in, pocketed for a climbing pier strut", *S, lambda i=i: sand_bar(W, 12) - zstrut_pocket(W, ZX[i][0]).translate((0, -W.sand, -c)))
         for L in (36, 30, 24, 18, 12): add(f"SC{L}", f"Sandstone block, {L} in", *S, lambda L=L: cuboid(L, 24, c))
         for L in (48, 54): add(f"LT{L}", f"Sandstone lintel, {L} in", *S, lambda L=L: cuboid(L, 24, c))
+        for L in (96, 102, 132): add(f"LR{L}", f"Sandstone lintel over an outer opening, {L} in (12 in bearing each side, 18 in at a corner), rebated like the bars for the ties", *S, lambda L=L: sand_bar(W, L))
         add("SP18", "Sandstone block behind a girder pocket", *S, lambda: cuboid(18, 12, c))
         self.arch = A = arch_stones(h); add("AV", "Kitchen arch voussoir", *S, lambda: slab(A["vous"], 0, A["thick"]), "xyz")
         for d in A["fill"]:
             if d["code"] not in self.types: q = np.array(d["poly"]) * ((-1, 1) if d["flip"] else (1, 1)); add(d["code"], d["name"], *S, lambda q=q: slab(q - q.min(0), 0, A["thick"]))
         # ribs
         self.rib, self.rib_joints, self.rib_info = rib_stones(h); self.leaf = h.p["rib"]["leaf_in"]
-        for d in self.rib: add(d["code"], d["name"], "sandstone_rib", "sandstone", lambda q=np.array(d["poly"]): bar(q - q.min(0), 0, self.leaf), "yxz")
+        Z = pocketed(h)
+        for d in self.rib:
+            for i, sfx in enumerate(("", "b") if d["code"] in Z else ("",)): add(d["code"] + sfx, d["name"] + ((", pocketed for a climbing pier strut, " + ("left", "right")[i] + " leaf") if d["code"] in Z else ""), "sandstone_rib", "sandstone", lambda q=np.array(d["poly"]), z=d["code"] in Z, i=i: bar(q - q.min(0), 0, self.leaf) - (zstrut_pocket(W, ZX[i][0]).translate((0, -W.sand, -c)) if z else Manifold()), "yxz")
         add("RL36", "Rib crown block", "sandstone_rib", "sandstone", lambda: bar([(0, 0), (36, 0), (36, c), (0, c)], 0, self.leaf), "yxz")
         # planks: seats at a rib or pier, at a cross wall, and the stopped seats of the end bay over the gable wall or the end pier
-        fr, cr, e = 18.25, 30.25, 51 - g / 2; og, op, hp = (e - 24.25, e + .25), (e - 36.25, e + 18.25), 57.25; neg = lambda q: (-q[1], -q[0]); th = R.plank_hall
+        fr, cr, e = 18.25, 30.25, 51 - g / 2; og, op, hp = (e - 24.25, e + .25), (e - h.tw * 12 - .25, e + 18.25), 57.25; neg = lambda q: (-q[1], -q[0]); th = R.plank_hall
         P = [("P108", 108, None, ((0, fr), (-fr, 0))), ("P120", 120, None, ((0, cr), (-cr, 0))), ("P159gL", 159, None, (og, (-fr, 0))), ("P159gR", 159, None, ((0, fr), neg(og))), ("P159pL", 159, None, (op, (-fr, 0))), ("P159pR", 159, None, ((0, fr), neg(op))),
              ("PH144", 144, th, ((0, fr), (-fr, 0))), ("PH156", 156, th, ((0, cr), (-cr, 0)))]
         for code, L, t, seats in P: add(code, f"Roof plank, {L} in" + (f", {th:g} in thick" if t else ""), "sandstone_plank", "sandstone", lambda L=L, t=t, seats=seats: plank(R, L - g, t, seats), lie="n")
         for code, L, seats in [("E108", 108, P[0][3]), ("E120", 120, P[1][3]), ("E144", 144, P[6][3]), ("E156", 156, P[7][3]), ("E159L", 159, P[4][3]), ("E159R", 159, P[5][3]), ("E183L", 183, ((0, hp), (-fr, 0))), ("E183R", 183, ((0, fr), (-hp, 0)))]:
             add(code, f"Granite plank, {L} in, for an eave or the side of the hall roof", "granite_plank", "granite_roof", lambda L=L, seats=seats: plank(R, L - g, None, seats), lie="n")
         for L in (108, 120, 144, 156): add(f"RP{L}", f"Ridge plank, {L} in", "sandstone_plank", "sandstone", lambda L=L: ridge_plank(R, L - g))
-        add("RP159", "Granite ridge plank at a gable, 159 in: cut to pass over the apex stone; its end shows between the verge legs", "granite_plank", "granite_roof", lambda: ridge_plank(R, 159 - g, end=(e - W.t - W.cavity - 24 + W.t + W.tail + .25, W.lap + W.rake_gap)))       # cut back to a quarter inch behind the tail of the apex stone
+        add("RP159", "Granite ridge plank at a gable, 159 in: cut to pass over the apex stone; its end shows between the verge legs", "granite_plank", "granite_roof", lambda: ridge_plank(R, 159 - g, end=(e - W.cavity - 24 + .25, W.lap + W.rake_gap)))       # cut back to a quarter inch behind the back of the apex stone
         # roof skin. L/R: that end is square (no lap); v: verge bar with a leg over the plank ends; H: half length
         N = dict(field=("R", "Roof bar", "granite_roof"), eave=("RE", "Roof eave bar", "granite_eave"), ridge=("RR", "Roof bar of the top course", "granite_roof"))
         for kind, (pre, name, k) in N.items():
@@ -412,6 +545,8 @@ class Kit:
                     add(pre + suf + "T", n + ", leg stopped at the ridge", "granite_verge", "granite_roof", lambda L=L, lf=lf, rt=rt, leg=leg: roof_bar(R, "field", L, bool(lf), bool(rt), leg, top=True), lie="n")
                     add(pre + suf + "S", n + ", leg stopped under the wing eave", "granite_verge", "granite_roof", lambda L=L, lf=lf, rt=rt, leg=leg: roof_bar(R, "field", L, bool(lf), bool(rt), leg, top=48 - g), lie="n")
         add("REFj", "Roof eave bar, right lip cut to lie on the lower hall roof", "granite_eave", "granite_roof", lambda: roof_bar(R, "eave", 36, over=True), lie="n")
+        add("RT", f"Roof strut: plumb granite, {R.strut:g} in square, plank rebate to the slot under a roof bar", "granite_strut", "granite", lambda: roof_strut(R), "zxy")
+        add("RTr", f"Roof strut under a top-course bar: plumb granite, {R.strut:g} in square, ridge-plank channel to the bar's slot", "granite_strut", "granite", lambda: roof_strut(R, "ridge"), "zxy")
         add("SD", "Ridge saddle", "granite_ridge", "granite_roof", lambda: saddle(h, R), "zyx"); add("SDa", "Ridge saddle, first of the run", "granite_ridge", "granite_roof", lambda: saddle(h, R, left=False), "zyx")
         add("SD18", "Ridge saddle, last of the run", "granite_ridge", "granite_roof", lambda: saddle(h, R, 18.0, right=False), "zyx")
 
@@ -450,7 +585,7 @@ def backing(J: Joint, width=None, depth=None, above=True):
     w = width or J.width
     if J.kind == "wall":
         b = sand_bar(J, w, depth or 24.0).translate((0, J.t + J.cavity, 0)); return (b + b.translate((0, 0, J.course)) if above else b).transform(SWAP)
-    K = J.sn / J.cs; z = lambda y0: K * y0 - (J.t + J.cavity + J.plank_t) / J.cs; p = plank(J, w, depth, seats=())
+    K = J.sn / J.cs; z = lambda y0: K * y0 - (J.t + J.cavity + J.cg + J.plank_t) / J.cs; p = plank(J, w, depth, seats=())
     m = p.translate((0, 30, z(30))); return (m + p.translate((0, 12, z(12))) if above else m).transform(from_world(J))
 
 
@@ -486,8 +621,20 @@ def verify(h, kind, erode=0.0):
     up = np.array((0, 1, 0) if kind == "wall" else (0, J.sn, -J.cs), float)
     fixed = [b.translate((w, 0, 0)), b.translate((w / 2, -c, 0)), b.translate((-w / 2, -c, 0)), backing(J, above=kind == "roof")]
     r["assembly_collision_in3"] = max(sum(volume(b.translate(tuple(up * d)) ^ f) for f in fixed) for d in np.linspace(0, c + 14, 23))
-    # pulled straight out (wind suction, frost jacking) the lug must bind behind the sandstone nib, the heel behind the plank's stop
-    r["pullout_bind_in3"] = volume(b.translate((0, 0, -1.5)) ^ back)
+    # pulled out (wind suction, frost jacking, earthquake): wall: the bar binds on its ties' noses and each tie's lug behind the sandstone nib, within
+    # the play; roof: pushed down the slope, the bar's slot binds on its strut heads. Kit axes here (x along, y inward or plan up the slope, z up)
+    if kind == "wall":
+        kb = wall_bar(J); T = [tie(J).translate((x - J.tie / 2, 0, c)) for x in (w / 4, 3 * w / 4)]; S2 = sand_bar(J, w).translate((0, J.sand, c)); S1 = sand_bar(J, w).translate((0, J.sand, 0))
+        r["tie_overlap_in3"] = sum(volume(q ^ (kb + S1 + S2)) for q in T)
+        bind = lambda mv: min(sum(volume(kb.translate((0, -mv, 0)) ^ q) for q in T), sum(volume(q.translate((0, -mv, 0)) ^ S2) for q in T))
+        lo, hi = 0.0, 1.0                                                              # how far it moves before the dovetail and the lug both bind
+        for _ in range(12): m = (lo + hi) / 2; lo, hi = (lo, m) if bind(m) > 1e-3 else (m, hi)
+        r["pullout_travel_in"] = hi; r["pullout_bind_in3"] = bind(hi + .1)
+        A = CrossSection([_ccw(wall_section(J))]) - CrossSection([_ccw(tie_kerf(J))]); P = np.array(A.to_polygons()[0]); x_, y_ = P[:, 0], P[:, 1]; cr = x_ * np.roll(y_, -1) - np.roll(x_, -1) * y_
+        r["cg_n_in"] = float(((x_ + np.roll(x_, -1)) * cr).sum() / (3 * cr.sum())); r["land_in"] = (J.land, J.lip); r["stands_on_land"] = J.land < r["cg_n_in"] < J.lip
+    else:
+        kb = roof_bar(J).transform(roof_axes(J)); y0, fl = strut_rows(J, "field")[0]; q = roof_strut(J).translate((w / 4, y0, fl)) + roof_strut(J).translate((3 * w / 4, y0, fl))
+        r["tie_overlap_in3"] = volume(kb ^ q); r["pullout_bind_in3"] = volume(kb.translate((0, -1.5, 0)) ^ q)
     # lap that remains: vertical climb water must make to pass the upstand
     tf = J.lip + J.gap; e = erode / 25.4
     r["upstand_mm"] = J.lap * math.sin(math.radians(J.angle)) * 25.4
@@ -538,7 +685,7 @@ def verify_edges(h):
 
 def verify_corner(h):
     """Pier block with baffle kerfs: the wall bar beside it, the baffle in the two kerfs, and the block above."""
-    J = Joint(h, "wall"); q = pier_block(J, 36.0, 36.0, ("a",)).translate((0, J.t + J.cavity - 36, 0)); b = wall_bar(J).translate((-36, 0, 0)); F = math.radians(J.fall_deg)
+    J = Joint(h, "wall"); q = pier_block(J, 36.0, 36.0, ("a",)).translate((0, J.pier_back - 36, 0)); b = wall_bar(J).translate((-36, 0, 0)); F = math.radians(J.fall_deg)
     R = np.array([[1, 0, 0, 0], [0, math.cos(F), math.sin(F), J.cover + J.groove_w / 2 + .1 * math.sin(F)], [0, -math.sin(F), math.cos(F), .1 * math.cos(F)]], float); bf = baffle(J).transform(R)
     lift = lambda d: bf.translate((0, d * math.sin(F), d * math.cos(F))); c = J.course; here = q + b + q.translate((0, 0, -c)) + b.translate((0, 0, -c))
     return {"stack_overlap_in3": volume(q ^ q.translate((0, 0, c))), "neighbour_overlap_in3": volume(q ^ b),                              # the baffle goes in before the course above
@@ -558,6 +705,6 @@ if __name__ == "__main__":
     h = House()
     for k in ("roof", "wall"):
         for e in (0, 87):
-            print(k, e, {a: (b if isinstance(b, (dict, bool)) else round(b, 2)) for a, b in verify(h, k, e).items()})
-    print("edges", {k: round(v, 3) for k, v in verify_edges(h).items()}, "corner", {k: round(v, 3) for k, v in verify_corner(h).items()}, "weights", {k: round(v, 4) for k, v in granite_weights(h).items()})
+            print(k, e, {a: (round(b, 2) if isinstance(b, (int, float)) and not isinstance(b, bool) else b) for a, b in verify(h, k, e).items()})
+    print("edges", {k: (round(v, 3) if isinstance(v, float) else v) for k, v in verify_edges(h).items()}, "corner", {k: (round(v, 3) if isinstance(v, float) else v) for k, v in verify_corner(h).items()}, "weights", {k: round(v, 4) for k, v in granite_weights(h).items()})
     for c_, n, m in export_stl(h): print(c_, n, "watertight", m.is_watertight, "bodies", m.body_count, "ft3", round(m.volume / 1728, 2), "extent in", m.extents.round(1))

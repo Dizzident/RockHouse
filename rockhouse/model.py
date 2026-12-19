@@ -59,8 +59,9 @@ class House:
         p = self.p
         self.L, self.D = p["plan"]["length"], p["plan"]["depth"]
         self.ts, self.tg = p["wall"]["sandstone"], p["wall"]["granite"]
-        self.tw = self.ts + self.tg
-        self.fin = p["wall"]["finish"]
+        self.tw = self.ts + self.tg                                       # sandstone + skin zone (granite bar, drained gap, cellular glass)
+        self.fin = p["wall"]["finish"]                                    # outer wall of a drywall room: service layer + drywall (the stone is warm)
+        self.fin_x = p["wall"].get("finish_cross", self.fin)              # finish zone on a cross wall
         self.grid = p["grid_x"]
         self.lv = p["levels"]
         self.pitch = math.radians(p["roof"]["pitch_deg"])
@@ -73,7 +74,7 @@ class House:
 
     @property
     def roof_t(self):
-        r = self.p["roof"]; return (r["plank_in"] + r["cavity_in"] + r["granite_in"]) / 12
+        r = self.p["roof"]; return (r["plank_in"] + r.get("cg_in", 0) + r["cavity_in"] + r["granite_in"]) / 12
 
     @property
     def roof_dz(self): return self.roof_t / math.cos(self.pitch)
@@ -90,7 +91,26 @@ class House:
         """World (y, z) of a roof-edge point: n feet in from the weather face, q feet up the slope from the nose at plan position ye."""
         c, t = math.cos(self.pitch), math.sin(self.pitch); d = 1 if south else -1; return ye + d * (q * c + n * t), self.z_top(ye) + q * t - n * c
 
-    LEG = 33.5 / 12                                                     # depth of the roof edge, granite face to leg tip
+    @property
+    def LEG(self):
+        """Depth of the roof edge, granite face to leg tip (ft): granite, cavity, cellular glass, plank, 1/2 in."""
+        r = self.p["roof"]; return (r["granite_in"] + r["cavity_in"] + r.get("cg_in", 0) + r["plank_in"] + .5) / 12
+
+    @property
+    def ins(self):
+        """The cellular glass between the granite skin and the sandstone, as distances out from the inner face of an outer wall (ft): (inner, outer)
+        in the field of a wall; behind a pier it is pier_back to the sandstone."""
+        W = self.p["stone_unit"]["wall"]; return self.ts, self.tw - (W["t"] + W["drain"]) / 12
+
+    @property
+    def pier_back(self):
+        """Back face of a granite pier, out from the inner face of the wall (ft): the cellular glass runs on behind it."""
+        return self.tw - self.p["stone_unit"]["wall"]["pier_back"] / 12
+
+    @property
+    def win_d(self):
+        """Windows and doors stand in the plane of the insulation: the middle of their frames this far out from the inner face (ft)."""
+        a, b = self.ins; return (a + b) / 2
 
     def eave_low(self, ye): return self.edge(ye, self.LEG, 0)[1]         # lowest point of the granite eave
 
@@ -99,8 +119,8 @@ class House:
 
     def wet_height(self, zone, v):
         """Highest point (z, ft) that rain blown at v m/s reaches on the south glass. A ray must clear both the nose and the granite leg."""
-        ye = self.roof_zones[zone][2]; n = (self.p["roof"]["granite_in"] + 1 + self.p["roof"]["plank_in"] + .5) / 12; zt = self.z_top(ye)
-        yg = self.glass["y"] if zone == 1 else 0
+        ye = self.roof_zones[zone][2]; n = self.LEG; zt = self.z_top(ye)
+        yg = self.glass["y"] if zone == 1 else -self.win_d
         return min(zt + (ye - yg) / (v / 6.5), zt - n * math.cos(self.pitch) + (ye - yg + n * math.sin(self.pitch)) / (v / 6.5))
 
     def bay(self, zone):
@@ -171,7 +191,8 @@ class House:
     # ---------- openings ----------
     @cached_property
     def openings(self):
-        """Windows sit at the inner sandstone face. Bays line up between the buttresses (grid lines 9 ft apart)."""
+        """Windows and doors stand in the plane of the cellular glass (win_d); the sandstone is a deep reveal round them inside. Bays line up between
+        the buttresses (grid lines 9 ft apart)."""
         o = []; D = self.D
         bays = [(4.5, 6), (13.5, 6), (22.5, 6), (31.5, 6)]
         east = [(self.L - c, w) for c, w in reversed(bays)]
@@ -238,9 +259,9 @@ class House:
 
     @property
     def glass(self):
-        """Big window: three panels, each let into the stone piers either side, at the inner face of the sandstone."""
+        """Big window: three panels between the stone piers, in the plane of the cellular glass, behind the piers' back faces."""
         B = [o for o in self.openings if o.kind == "bigwindow"]
-        return {"x0": min(o.c - o.w / 2 for o in B), "x1": max(o.c + o.w / 2 for o in B), "z0": B[0].z0, "z1": B[0].z1, "y": -0.22}
+        return {"x0": min(o.c - o.w / 2 for o in B), "x1": max(o.c + o.w / 2 for o in B), "z0": B[0].z0, "z1": B[0].z1, "y": -self.win_d}
 
     @property
     def glass_bays(self): return [(o.c - o.w / 2, o.c + o.w / 2) for o in self.openings if o.kind == "bigwindow"]
@@ -275,7 +296,7 @@ class House:
     def suite_n(self):
         """North suites: bedroom and ensuite mirror the south ones, but the vestibule sits against the middle wall."""
         D = self.D
-        return {"bed": [0.7, D / 2 + .25, 18.2, D - .7], "bath": [18.7, D - 14.3, 35.3, D - .7], "hall": [18.7, D / 2 + .25, 35.3, D / 2 + 4.75],
+        f = self.fin; return {"bed": [f, D / 2 + .25, 18.2, D - f], "bath": [18.7, D - 14.3, 35.3, D - f], "hall": [18.7, D / 2 + .25, 35.3, D / 2 + 4.75],
                 "wic": [18.7, D / 2 + 5.25, 35.3, D - 14.8]}
 
     GALLERY_TIP = 7.25       # north gallery legs end this far past mid-depth, the well of each spiral stair cut out of the tip: the stairs step off onto it
@@ -285,7 +306,9 @@ class House:
         r = self._my(r) if my else r; return self._mx(r) if mx else r
 
     # suite in the south-west corner of the second floor; the other three are mirror images
-    SUITE = {"bed": [0.7, 0.7, 18.2, 24.75], "bath": [18.7, 0.7, 35.3, 14.3], "hall": [18.7, 14.8, 35.3, 19.3], "wic": [18.7, 19.8, 35.3, 24.75]}      # vestibules 4.5 ft wide
+    @property
+    def SUITE(self):
+        f = self.fin; return {"bed": [f, f, 18.2, 24.75], "bath": [18.7, f, 35.3, 14.3], "hall": [18.7, 14.8, 35.3, 19.3], "wic": [18.7, 19.8, 35.3, 24.75]}      # vestibules 4.5 ft wide
     SUITES = ((False, False, "Primary bedroom", "W1"), (False, True, "Bedroom 2", "W2"), (True, True, "Bedroom 3", "E2"), (True, False, "Bedroom 4", "E1"))
 
     # ---------- rooms ----------
@@ -293,8 +316,8 @@ class House:
     def rooms(self):
         f, L, D = self.fin, self.L, self.D
         c = self.lv["ceiling"]; k = self.lv["attic_knee"]
-        hx0, hx1 = self.hall_x[0] + f, self.hall_x[1] - f
-        yS, yN = f, D - f
+        hx0, hx1 = self.hall_x[0] + self.fin_x, self.hall_x[1] - self.fin_x
+        yS, yN = f, D - f; bS, bN = 0.0, D                                 # hall, entry, galleries and rec room: bare sandstone to the outer walls
         R = []
         for mx, my, name, s in self.SUITES:
             S = self.suite_n if my else self.SUITE; q = lambda r: self._quad(r, mx, False)
@@ -302,11 +325,11 @@ class House:
                   Room(f"2{s}3", "Vestibule", "second", [q(S["hall"])], c), Room(f"2{s}4", "Walk-in closet", "second", [q(S["wic"])], c)]
         g = 6.0; by = (D / 2 - 3, D / 2 + 3)
         tip = D / 2 + self.GALLERY_TIP
-        R += [Room("2H1", "Gallery west", "second", [[hx0, yS, hx0 + g, tip]], 10), Room("2H2", "Gallery east", "second", [[hx1 - g, yS, hx1, tip]], 10),
+        R += [Room("2H1", "Gallery west", "second", [[hx0, bS, hx0 + g, tip]], 10), Room("2H2", "Gallery east", "second", [[hx1 - g, bS, hx1, tip]], 10),
               Room("2H3", "Bridge", "second", [[hx0 + g, by[0], hx1 - g, by[1]]], 10)]
         # main
-        R += [Room("1H1", "Great hall", "main", [[hx0, yS, hx1, 32]], self.lv["hall_ceiling"]),
-              Room("1H2", "Entry", "main", [[hx0, 32, hx1, yN]], self.lv["hall_ceiling"]),
+        R += [Room("1H1", "Great hall", "main", [[hx0, bS, hx1, 32]], self.lv["hall_ceiling"]),
+              Room("1H2", "Entry", "main", [[hx0, 32, hx1, bN]], self.lv["hall_ceiling"]),
               Room("1E1", "Kitchen", "main", [[94, yS, L - f, 25.0]], c),
               Room("1E2", "Dining", "main", [[76.7, yS, 94, 25.0]], c),
               Room("1E3", "Breakfast / family room", "main", [[76.7, 25.0, 102.5, yN]], c),
@@ -327,7 +350,7 @@ class House:
               Room("3W5", "Attic bedroom west", "attic", [[f, yS, 17.75, yN]], k),
               Room("3W1", "Gym", "attic", [[18.25, yS, 35.3, 21.5]], k), Room("3W2", "Attic bath", "attic", [[18.25, 28.5, 26.75, yN]], k),
               Room("3W3", "Linen closet", "attic", [[27.25, 28.5, 35.3, yN]], k),
-              Room("3H1", "Rec room", "attic", [[hx0, yS, hx1, yN]], k),
+              Room("3H1", "Rec room", "attic", [[hx0, bS, hx1, bN]], k),
               Room("3E1", "Studio", "attic", [[76.7, yS, 93.75, 21.5]], k), Room("3E2", "Office", "attic", [[76.7, 28.5, 84.75, yN]], k),
               Room("3E3", "Attic bath", "attic", [[85.25, 28.5, 93.75, yN]], k),
               Room("3E5", "Attic bedroom east", "attic", [[94.25, yS, L - f, yN]], k)]
@@ -414,14 +437,14 @@ class House:
 
     def gallery_tip(self, side=0):
         """Plan of the north tip of a gallery leg (0 west, 1 east) past the bridge, with the arc of the spiral well cut out: (x0, y0, x1, y1, well centre, well radius)."""
-        hx0, hx1 = self.hall_x[0] + self.fin, self.hall_x[1] - self.fin; st = self.stairs[side]
+        hx0, hx1 = self.hall_x[0] + self.fin_x, self.hall_x[1] - self.fin_x; st = self.stairs[side]
         return (hx0, self.D / 2 + 3, hx0 + 6, self.D / 2 + self.GALLERY_TIP, st["c"], st["well"]) if side == 0 else (hx1 - 6, self.D / 2 + 3, hx1, self.D / 2 + self.GALLERY_TIP, st["c"], st["well"])
 
     @cached_property
     def floor_guards(self):
         """Glass guards at open floor edges, {level: [plan polyline [(x, y), ...]]}: the H gallery and bridge edges (second), the gallery tips cut round
         the spiral wells, and the well rims at the main floor and the attic. Each well rim is open where the stair steps off (its gap)."""
-        f, D = self.fin, self.D; hx0, hx1 = self.hall_x[0] + f, self.hall_x[1] - f; g = 6.0; by0, by1 = D / 2 - 3, D / 2 + 3; tip = D / 2 + self.GALLERY_TIP
+        f, D = 0.0, self.D; hx0, hx1 = self.hall_x[0] + self.fin_x, self.hall_x[1] - self.fin_x; g = 6.0; by0, by1 = D / 2 - 3, D / 2 + 3; tip = D / 2 + self.GALLERY_TIP
         sp = [s for s in self.stairs if s.get("style") == "fins"]; G = {"main": [], "second": [], "attic": []}
         def rim(s, lv, keep=lambda x, y: True, off=.12):                   # arcs of the well rim, outside the step-off gap, where keep(x, y)
             (cx, cy), r = s["c"], s["well"] + off; lo, hi = s["gaps"][lv]; A = np.arange(hi, lo + 360 + .01, 1.0); out, cur = [], []
@@ -445,27 +468,27 @@ class House:
     @property
     def gallery_girder_end(self):
         """y where the gallery edge girders stop, clear of the spiral wells (they cantilever past the bridge to here)."""
-        st = self.stairs[0]; x = self.hall_x[0] + self.fin + 6; dx = abs(x - st["c"][0]) + .35; return st["c"][1] - math.sqrt(max(st["well"] ** 2 - dx * dx, 0)) - .3
+        st = self.stairs[0]; x = self.hall_x[0] + self.fin_x + 6; dx = abs(x - st["c"][0]) + .35; return st["c"][1] - math.sqrt(max(st["well"] ** 2 - dx * dx, 0)) - .3
 
     # ---------- fixed items (cabinets, fixtures, furniture) ----------
     @cached_property
     def items(self):
         I = []; L, D = self.L, self.D
         def a(n, lv, *b, m="wood"): I.append(Item(n, lv, *b, m))
-        e = L - self.fin
+        e = L - self.fin; o = self.fin - .7                                 # o: the layout was drawn for a 0.7 ft finish zone on the outer walls
         # kitchen: east run + south run + island. counters 3'-0", tops 2 in granite
-        a("base cabinet E1", "main", e - 2, 2.7, e, 10.5, 0, 2.83, m="cabinet"); a("base cabinet E2", "main", e - 2, 15.5, e, 19.4, 0, 2.83, m="cabinet")
-        a("base cabinet S", "main", 94, self.fin, e, 2.7, 0, 2.83, m="cabinet")
-        a("granite counter E1", "main", e - 2.1, 2.8, e, 10.5, 2.83, 3.0, m="counter"); a("granite counter E2", "main", e - 2.1, 15.5, e, 19.4, 2.83, 3.0, m="counter")
-        a("granite counter S", "main", 94, self.fin, e, 2.8, 2.83, 3.0, m="counter")
+        a("base cabinet E1", "main", e - 2, 2.7 + o, e, 10.5, 0, 2.83, m="cabinet"); a("base cabinet E2", "main", e - 2, 15.5, e, 19.4, 0, 2.83, m="cabinet")
+        a("base cabinet S", "main", 94, self.fin, e, 2.7 + o, 0, 2.83, m="cabinet")
+        a("granite counter E1", "main", e - 2.1, 2.8 + o, e, 10.5, 2.83, 3.0, m="counter"); a("granite counter E2", "main", e - 2.1, 15.5, e, 19.4, 2.83, 3.0, m="counter")
+        a("granite counter S", "main", 94, self.fin, e, 2.8 + o, 2.83, 3.0, m="counter")
         a("double-wide gas range", "main", e - 2.3, 10.5, e, 15.5, 0, 3.0, m="steel"); a("range hood", "main", e - 2, 10.5, e, 15.5, 6.0, 8.5, m="steel")
         a("refrigerator", "main", e - 2.5, 19.5, e, 24.5, 0, 7.5, m="steel")
-        a("upper cabinet E1", "main", e - 1.1, 2.7, e, 10.3, 4.6, 8.5, m="cabinet"); a("upper cabinet E2", "main", e - 1.1, 15.7, e, 19.4, 4.6, 8.5, m="cabinet")
+        a("upper cabinet E1", "main", e - 1.1, 2.7 + o, e, 10.3, 4.6, 8.5, m="cabinet"); a("upper cabinet E2", "main", e - 1.1, 15.7, e, 19.4, 4.6, 8.5, m="cabinet")
         a("island base", "main", 100.2, 6.5, 103.8, 20.5, 0, 2.83, m="cabinet"); a("island granite top", "main", 99, 6.2, 104, 20.8, 2.83, 3.0, m="counter")
         a("integral granite sink (island)", "main", 101.9, 12.0, 103.5, 14.7, 2.1, 3.0, m="sink")
-        a("integral granite sink (main)", "main", 96.9, 1.0, 100.1, 2.5, 2.1, 3.0, m="sink")
+        a("integral granite sink (main)", "main", 96.9, 1.0 + o, 100.1, 2.5 + o, 2.1, 3.0, m="sink")
         for k in range(5): a(f"stool {k+1}", "main", 97.6, 7.5 + 2.6 * k, 98.9, 8.8 + 2.6 * k, 0, 2.2, m="fabric")
-        a("pantry shelving W", "main", 103, 28.9, 104.0, D - .7, 0, 8, m="cabinet"); a("pantry shelving E", "main", 106.3, 28.9, 107.3, D - 3.0, 0, 8, m="cabinet")   # the north wall is window: kept clear in front of it
+        a("pantry shelving W", "main", 103, 28.9, 104.0, D - self.fin, 0, 8, m="cabinet"); a("pantry shelving E", "main", 106.3, 28.9, 107.3, D - 3.0, 0, 8, m="cabinet")   # the north wall is window: kept clear in front of it
         a("dining table", "main", 81.5, 7, 86, 18, 2.3, 2.5, m="wood"); a("breakfast table", "main", 85, 28.5, 90, 32.5, 2.3, 2.5, m="wood")
         for k in range(4):
             a(f"chair W{k}", "main", 79.9, 7.8 + 2.6 * k, 81.4, 9.3 + 2.6 * k, 0, 1.5, m="fabric"); a(f"chair E{k}", "main", 86.1, 7.8 + 2.6 * k, 87.6, 9.3 + 2.6 * k, 0, 1.5, m="fabric")
@@ -478,7 +501,7 @@ class House:
             q = lambda *r: self._quad(list(r), mx, my); z = self.lv["second"]
             a(f"bed {s}", "second", *q(5.75, 17.6, 12.25, 24.6), z, z + 2.0, m="linen"); a(f"rug {s}", "second", *q(3, 12, 15, 22.5), z, z + .05, m="rug")
             # tub (low) under the outer window, shower in the inner corner by the cross wall, wc on the cross wall between them, vanity beside the door
-            a(f"tub {s}", "second", *q(28.5, 1.2, 34.0, 4.0), z, z + 1.8, m="fixture"); a(f"shower {s}", "second", *q(30.6, 9.6, 35.3, 14.3), z, z + .4, m="fixture")
+            a(f"tub {s}", "second", *q(28.5, 1.2 + o, 34.0, 4.0 + o), z, z + 1.8, m="fixture"); a(f"shower {s}", "second", *q(30.6, 9.6, 35.3, 14.3), z, z + .4, m="fixture")
             a(f"vanity {s}", "second", *q(19.0, 12.3, 25.2, 14.25), z, z + 2.8, m="fixture"); a(f"wc {s}", "second", *q(32.85, 5.85, 35.25, 7.15), z, z + 1.4, m="fixture")
         a("powder wc", "main", 12.5, 32.85, 14.9, 34.15, 0, 1.4, m="fixture"); a("powder vanity", "main", 12.55, 30.75, 14.7, 32.0, 0, 2.8, m="fixture")
         a("washer dryer", "main", 17.5, 35.55, 23.3, 38.05, 0, 3.2, m="steel"); a("library desk", "main", 18.3, 9.0, 21.3, 15.0, 2.3, 2.5, m="wood")   # laundry: the north wall is window; desk on the den wall
@@ -493,14 +516,14 @@ class House:
         a("office desk", "attic", 76.75, 33.0, 79.75, 39.0, A + 2.3, A + 2.5, m="wood"); a("gym mat", "attic", 20, 3.5, 32, 14.5, A, A + .05, m="rug")
         # theater: screen on west, three tiers
         B = self.lv["basement"]
-        a("screen", "basement", 0.8, 4, 1.0, 21.5, B + 2.5, B + 10.5, m="screen")
+        a("screen", "basement", self.fin + .1, 4, self.fin + .3, 21.5, B + 2.5, B + 10.5, m="screen")
         for k, (x0, h) in enumerate([(13, 0.0), (19.5, 1.0), (26, 2.0)]):
             if h: a(f"riser {k}", "basement", x0 - 1, 5.2, 31.2, 24.6, B + h - 1, B + h, m="carpet")
             for j in range(5): a(f"recliner {k}{j}", "basement", x0, 6.4 + 3.5 * j, x0 + 3, 9.2 + 3.5 * j, B + h, B + h + 1.5, m="leather")
         a("lobby bar", "basement", 38.7, 12, 41.2, 24, B, B + 3.5, m="cabinet")      # back to the cross wall, shelves above
         # wine cellar: glass front to the lobby side, kept at 13 C; racks floor to ceiling round three walls
-        a("wine racks W", "basement", 21.0, 32.0, 22.3, D - .7, B, B + 9, m="wine"); a("wine racks N", "basement", 22.3, D - 2.0, 35.3, D - .7, B, B + 9, m="wine")
-        a("wine racks E", "basement", 34.0, 34.0, 35.3, D - 2.0, B, B + 9, m="wine"); a("tasting table", "basement", 24.0, 27.5, 29.5, 30.5, B, B + 3.5, m="counter")
+        a("wine racks W", "basement", 21.0, 32.0, 22.3, D - self.fin, B, B + 9, m="wine"); a("wine racks N", "basement", 22.3, D - 2.0 - o, 35.3, D - self.fin, B, B + 9, m="wine")
+        a("wine racks E", "basement", 34.0, 34.0, 35.3, D - 2.0 - o, B, B + 9, m="wine"); a("tasting table", "basement", 24.0, 27.5, 29.5, 30.5, B, B + 3.5, m="counter")
         return I
 
     # ---------- walls for drawing and 3D ----------
@@ -513,6 +536,8 @@ class House:
         W = [("S", "sandstone", -s, -s, L + s, 0), ("N", "sandstone", -s, D, L + s, D + s), ("W", "sandstone", -s, 0, 0, D), ("E", "sandstone", L, 0, L + s, D),
              ("CW", "sandstone", c0, 0, c0 + cw, D), ("CE", "sandstone", c1, 0, c1 + cw, D),
              ("Sg", "granite", -t, -t, L + t, -s), ("Ng", "granite", -t, D + s, L + t, D + t), ("Wg", "granite", -t, -s, -s, D + s), ("Eg", "granite", L + s, -s, L + t, D + s)]
+        i = self.ins[1]                                                    # the skin zone holds the cellular glass next to the sandstone
+        W += [("Si", "insulation", -i, -i, L + i, -s), ("Ni", "insulation", -i, D + s, L + i, D + i), ("Wi", "insulation", -i, -s, -s, D + s), ("Ei", "insulation", L + s, -s, L + i, D + s)]
         return W
 
     def export(self, path):

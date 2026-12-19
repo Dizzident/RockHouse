@@ -134,6 +134,9 @@ def plants():
     U.log(f"RH plants {len(I)}")
 
 
+ENVELOPE = ("cavity_insulation", "roof_insulation", "granite_ties", "granite_struts")   # concept A (2026-12-18): the cellular glass and the stone ties and struts through it. In build mode the ties and struts come as granite pieces (out/pieces), drawn by material slot
+
+
 def level():
     P = f"/Game/Maps/RockHouse"; LES = U.get_editor_subsystem(U.LevelEditorSubsystem); EAS = U.get_editor_subsystem(U.EditorActorSubsystem)
     if EAL.does_asset_exist(P): LES.load_level(P); [EAS.destroy_actor(a) for a in EAS.get_all_level_actors() if not isinstance(a, (U.WorldSettings, U.Brush))]
@@ -143,6 +146,7 @@ def level():
     for h in HOUSES:                                    # each house's meshes are in its own plan feet; v1 stands V1_DX ft east
         x, at, lb = h["n"], loc(h["dx"], 0, 0), h["label"]
         for me in allm("House" + x):
+            if me.get_name().removeprefix("H_") in ENVELOPE: continue                                         # inside the walls and the roof: never shown (the scene does not export them)
             a = put(me, f"House {lb}", at); a.tags = ["House" + x] + (["Twin"] if "granite" in me.get_name() and "sill" not in me.get_name() else []); c = a.static_mesh_component; n = me.get_name(); c.set_editor_property("cast_shadow", "glass" not in n)
             if "glass" in n: c.set_collision_profile_name("BlockAll")
             if n.startswith("F_"): c.set_editor_property("cast_shadow", True)

@@ -70,28 +70,29 @@ def block_types(h, proj):
     from .details import iso
     sh = Sheet("ST-101", "Stone types", proj); W, R = J(h); K = KD.model(h).K; n = KD.counts(h)
     def kit(code): return ST.to_trimesh(K.solid(code).transform(ST.SWAP))
-    T = [("W1", "Wall bar WB36", lambda: ST.to_trimesh(ST.make(h, "W1")), f"Sawn granite bar {W.width:.0f} x {W.course:.0f} x {W.t:g} in: wash, level land, upstand, hooked tail and lug, a baffle kerf in each end. Half bar WB18. {n['WB36'] + n['WB18']:,} set.", -38),
+    T = [("W1", "Wall bar WB36", lambda: ST.to_trimesh(ST.make(h, "W1")), f"Sawn granite bar {W.width:.0f} x {W.course:.0f} x {W.t:g} in: wash, level land, upstand, a dovetail kerf along the back for the ties, a baffle kerf in each end. No tail: it stands on its land. Half bar WB18. {n['WB36'] + n['WB18']:,} set.", -38),
+         ("WT", "Wall tie WT", lambda: kit("WT"), f"Loose granite, {inch(W.tie)} square, two to a bar: dovetail nose in the bar's kerf, across the {W.drain:g} in gap and {W.cavity - W.drain:g} in of cellular glass, tail and lug in the sandstone bed rebate. {inch(W.play)} play. {n['WT']:,} set.", -38),
          ("BF", "Baffle strip", lambda: kit("BF"), f"Loose granite strip {W.groove_w - .125:g} in thick standing in the kerfs of two bars; it closes the perpend and drains on to the wash below. {n['BF']:,} set.", -38),
          ("W2", "Pier block with baffle kerfs", lambda: ST.to_trimesh(ST.make(h, "W2")), "Plain pier block (36, 24 or 18 in each way, 21 in high), here with the kerfs that take the baffle where a skin panel ends against the pier.", 45),
          ("W3", "Window sill", lambda: ST.to_trimesh(ST.make(h, "W3")), f"One piece through the wall, 72 or 108 in; wash falls out from the glass line, rebate over the course below. {sum(v for k, v in n.items() if k[:2] in ('SL', 'TH'))} set.", -38),
          ("R1", "Roof bar RF", lambda: ST.to_trimesh(ST.make(h, "R1")), f"v2 Z section on a {R.course:.2f} in course ({h.course * 12 * 18 / 21:.0f} in on plan): land, level heel in the plank rebate, sawn side lap with a gutter slot. {n['RF']:,} set.", -38),
          ("R2", "Roof eave bar RE", lambda: ST.to_trimesh(ST.make(h, "R2")), "First course: square nose and drip, two heels, one in the granite eave plank and one in the plank above.", -38),
-         ("R3", "Roof verge bar", lambda: ST.to_trimesh(ST.make(h, "R3")), "Gable end of a course, square end and a leg that covers the plank ends. Made left and right, full and half.", -38),
          ("R4", "Ridge saddle SD", lambda: ST.to_trimesh(ST.make(h, "R4")), "Over both top courses, 36 in long, its outer layer laps the next saddle with a gutter slot under it.", -38),
          ("HVLe", "Flat-arch end voussoir", lambda: kit("HVLe"), "Through the wall, one course deep. Its nose sits in the skewback of the pier; keys HK24 or HK12 close the arch.", -38),
-         ("SR36", "Sandstone bar SR36", lambda: kit("SR36"), f"{h.ts * 12:.0f} in deep behind the skin. Its rebate takes the tail and lug of the granite course below. Lengths 36, 24, 18 and 12 in.", -38),
+         ("SR36", "Sandstone bar SR36", lambda: kit("SR36"), f"{h.ts * 12:.0f} in deep behind the cellular glass. The rebate in its bed takes the tails and lugs of the ties below. Lengths 36, 24, 18 and 12 in.", -38),
          ("PH144", "Hall plank PH144", lambda: kit("PH144"), f"Sandstone bar {R.plank_hall:g} in thick over the hall ({R.plank_t:g} in in the wings), plumb beds, one rebate for the bar heels, a level sawn seat at each end.", -38),
-         ("RW25", "Rib wedge RW25", lambda: kit("RW25"), f"One of the ring of wedges of a rib leaf, {h.p['rib']['leaf_in']:.0f} in thick, joints square to the soffit, a level seat on top for its plank.", -38)]
+         ("RT", "Roof strut RT", lambda: kit("RT"), f"Plumb granite, {inch(R.strut)} square, two under each roof bar: foot in the plank rebate, head in a slot under the bar, through {R.cg:g} in of cellular glass. {n['RT']:,} set.", -38)]
     for i, (code, name, mk, txt, az) in enumerate(T):
         m = mk(); c, r = i % 4, i // 4; x, y = .9 + c * 7.6, 17.4 - r * 6.15
+        if code in ("WT", "RT"): m.apply_scale(3.0)                     # small pieces drawn three times larger
         if code in ("R4", "W3"): mm = m.copy(); mm.vertices = np.c_[m.vertices[:, 2], m.vertices[:, 1], m.vertices[:, 0]]; mm.invert(); m = mm
-        iso(sh, m, (x, y + .9), (7.0, 4.7), f"{code}  {name.upper()}", az=az, el=28)
-        w = abs(m.volume) / 1728; g = SAND if code in ("SR36", "PH144", "RW25") else GRAN
+        iso(sh, m, (x, y + .9), (7.0, 4.7), f"{code}  {name.upper()}" + ("  (x3)" if code in ("WT", "RT") else ""), az=az, el=28)
+        w = abs(m.volume) / 1728 / (27 if code in ("WT", "RT") else 1); g = SAND if code in ("SR36", "PH144", "RW25") else GRAN
         sh.ptext(x + 3.5, y + .55, f"{txt}\nVolume {w:.2f} cu ft, {w * g:,.0f} lb", .1, ha="center", wrap=82)
     sh.ptext(.9, 4.85, "SHOP NOTES", .16, bold=True)
     sh.ptext(.9, 4.5, "\n".join(["1. Drawn from the catalogue solids (rockhouse.stone.Kit) that the model sets and that are exported as STL in out/stl, true size in inches. The full catalogue is on ST-106.",
         "2. Every profile is a bar: sawn to section by full-length passes, then cross-cut to length. Work on a single piece is limited to kerfs, skewbacks, seats and rake cuts (the positioned faces on ST-106).",
-        f"3. Outer faces honed. Joint faces sawn. Tolerance +/- 1/16 in on lands, heels, tails and kerfs; lug and groove have {W.gap:g} in clearance all round. Ease exposed arrises 1/4 in.",
+        f"3. Outer faces honed. Joint faces sawn. Tolerance +/- 1/16 in on lands, heels, ties and kerfs; ties have {inch(W.play)} play in kerf and rebate, lugs and grooves {W.gap:g} in clearance. Ease exposed arrises 1/4 in.",
         f"4. All granite joints are dry and {W.gap:g} in open. Do not fill, caulk or grout them. Sandstone is bedded on thin lime mortar for even bearing only.",
         "5. Reject stone with cracks, mica bands, iron staining or sulphides. Granite absorption 0.40% maximum. Match thermal expansion within about 2 x 10^-6 per C if granites are mixed; one granite per course.",
         "6. Lift with clamps. No lifting holes in an outer face. Spares: 2% of every type, and 5% of baffle strips, stored on site."]), .12, wrap=260)
@@ -105,16 +106,15 @@ def bars(h, proj):
     # 1. wall section through the west gable, clear of openings and joints
     y0 = h.D / 2 - 1 + .03; s = .125; w1 = (-43, 44, 36, 130); M = plane_y(y0)
     a = View(sh, "Wall bars, section through the west gable", (.9, 12.6), ((w1[2] - w1[0]) * s, (w1[3] - w1[1]) * s), w1[:2], s, IN, unit="in")
-    stones(a, h, M, (-43, 44, 3, 122))
     k = 4; z = 21 * k; x0 = -h.tw * 12; tf = W.lip + W.gap; zl = z + c
+    a.rect(x0 + W.t + W.drain, 44, x0 + W.t + W.cavity, 122, "insul", "edge", lw=.3); stones(a, h, M, (-43, 44, 3, 122))
     a.line([(x0 - 6, zl + 16), (x0 - .4, zl + 10), (x0 - .4, zl + 1.2), (x0 + 2.5, zl + .8), (x0 + W.land - 1, zl + .4)], "water")
     a.note((x0 + (W.land + tf) / 2, zl + .1), (7, zl + 14), f"Level land {tf - W.land:.2f} in wide: each bar stands on the bar below", .1)
     a.note((x0 + 3, zl - .2), (7, zl + 6), f"Wash falls out {W.fall_deg:.0f} deg", .1)
     a.note((x0 + W.t - .5, zl + W.lap - 1), (7, zl - 2), f"Upstand {W.lap:g} in: water must climb it", .1)
-    a.note((x0 + W.t + W.tail - 1, zl + W.gap + W.tail_t + W.lug_h - .5), (7, zl - 11), f"Hooked tail {W.tail:g} in long, {W.tail_t:g} in thick, {W.lug:g} in lug: ties the skin back,\ncarries no weight", .1)
-    a.note((x0 + W.t + W.cavity + 3, zl + W.gap + W.tail_t + W.lug_h + 1), (7, zl - 22), "Rebate in the sandstone bar over the tail; it opens\ndownward, so it cannot hold water", .1)
-    a.note((x0 + W.t + .25, z + 10), (7, z - 12), f"{W.cavity:g} in cavity drains at every course through the bed\njoints and perpends", .1)
-    top = 122; a.dim((x0, top), (x0 + W.t, top), top + 3, h=.09, metric=False); a.dim((x0 + W.t + W.cavity, top), (0, top), top + 3, h=.09, text=f"Sandstone {h.ts * 12:.0f} in")
+    a.note((x0 + W.t + W.drain + 2, z + 8), (7, zl - 11), f"{W.cavity - W.drain:g} in cellular glass, laid dry; two {inch(W.tie)} granite ties a bar\ncross it at the sandstone beds (A-502). No tail: the bar carries no tie load in its land", .1)
+    a.note((x0 + W.t + W.drain / 2, z + 14), (7, z - 12), f"{W.drain:g} in drained gap behind the bar, open at every perpend;\nit drains out at the plinth", .1)
+    top = 122; a.dim((x0, top), (x0 + W.t, top), top + 3, h=.09, metric=False); a.dim((x0 + W.t + W.drain, top), (x0 + W.t + W.cavity, top), top + 3, h=.09, text=f"CG {W.cavity - W.drain:g}"); a.dim((x0 + W.t + W.cavity, top), (0, top), top + 3, h=.09, text=f"Sandstone {h.ts * 12:.0f} in")
     a.dim((x0 - 3, z), (x0 - 3, z + c), x0 - 6, "y", h=.09, metric=False)
     # 2. vertical skin joint, plan, at a baffle in the same gable
     zp = 21 * k + 12; bf = min((p for p in Mo.P if p.kind == "granite_baffle" and p.key[2] == "W" and p.key[0] == k), key=lambda p: abs(np.mean(p.m.bounding_box()[1::3]) - h.D / 2))
@@ -127,12 +127,14 @@ def bars(h, proj):
     # 3. roof bar section on x = 14 ft, mid-bar, away from ribs and plank joints
     xr = 14.03; yc = 7.0; zc = h.z_plank(yc) + 1; w3 = (yc * 12 - 40, zc * 12 - 40, yc * 12 + 40, zc * 12 + 40); M3 = plane_x(xr)
     r = View(sh, "Roof bars, section on the slope", (21.6, 12.6), ((w3[2] - w3[0]) * s, (w3[3] - w3[1]) * s), w3[:2], s, IN, unit="in")
-    stones(r, h, M3, w3)
+    t0, t1 = R.plank_t / math.cos(h.pitch), (R.plank_t + R.cg) / math.cos(h.pitch); Y = np.linspace(w3[0], w3[2], 3)
+    r.poly(sg.Polygon([(y, h.z_plank(y / 12) * 12 + t0) for y in Y] + [(y, h.z_plank(y / 12) * 12 + t1) for y in Y[::-1]]).intersection(sg.box(*w3)), "insul", "edge", lw=.3); stones(r, h, M3, w3)
     cs, sn = R.cs, R.sn; zt = lambda y: (h.z_top(y / 12)) * 12; zpk = lambda y: h.z_plank(y / 12) * 12
     yy = yc * 12; zz = zc * 12; r.note((yy - 12, zt(yy - 12) - 4), (w3[0] + 2, zz + 36), f"{R.t:g} in granite bar, {R.course:.2f} in course on the slope,\n{h.course * 12 * 18 / 21:.0f} in on plan and {h.course * 12:.0f} in of rise", .1)
-    r.note((yy - 2, zpk(yy - 2) + 3), (w3[0] + 2, zz + 26), "Level heel in the plank rebate; the bar bears\non the land of the bar below", .1)
+    r.note((yy - 2, zpk(yy - 2) + t1 + .5), (w3[0] + 2, zz + 26), "The bar bears on the land of the bar below and\non two plumb granite struts through the glass", .1)
     r.note((yy + 16, zpk(yy + 16) - 6), (w3[2] - 2, zz - 30), f"{R.plank_t:g} in sandstone plank, rebated;\n{R.plank_hall:g} in over the hall", .1, ha="right")
-    r.note((yy + 26, zpk(yy + 26) + .5), (w3[2] - 2, zz - 20), f"{R.cavity:g} in cavity drains down the slope\nto the eave", .1, ha="right")
+    r.note((yy - 14, zpk(yy - 14) + t1 + .5), (w3[2] - 2, zz - 20), f"{R.cavity:g} in cavity drains down the slope\nto the eave", .1, ha="right")
+    r.note((yy + 4, zpk(yy + 4) + (t0 + t1) / 2), (w3[2] - 2, zz - 10), f"{R.cg:g} in cellular glass on the planks; two {inch(R.strut)} granite\nstruts carry each bar through it (A-502)", .1, ha="right")
     # 4. roof side lap: two field bars from the catalogue, cut square to the slope at mid-course
     K = Mo.K; A = K.solid("RF"); Bm = A.translate((R.width, 0, 0)); zm = R.course / 2 + 2; Mk = np.array([[1, 0, 0, 0], [0, -1, 0, 0], [0, 0, -1, zm]], float)
     s4 = .1875; w4 = (R.width - 22, -R.t - 3, R.width + 26, 4)
@@ -160,9 +162,9 @@ def bars(h, proj):
         "1. Shed. Most water runs down the face and off the nose. Courses lap like shingles; no joint faces uphill.",
         f"2. Drain. Water that enters a bed joint lands on a wash or bed that falls outward {W.fall_deg:.0f} deg. Water in a wall perpend runs down the face of the baffle on to the wash of the course below, in front of the land. Water in a roof side joint falls into the sawn gutter slot, which empties over the course below.",
         f"3. Block. Past the wash, water must climb the upstand: {V[2]['upstand_mm']:.0f} mm (wall) and {V[0]['upstand_mm']:.0f} mm vertically (roof) against {gust:.0f} mm from the design gust on an unvented joint. A {W.gap:g} in gap is too wide for capillary rise.",
-        "4. Second line. What still gets past stands in a drained cavity. In the wall the tail is a tray at every course that drains forward through the bed joints and perpends; on the roof the cavity drains down the slope to the eave.",
+        f"4. Second line. What still gets past falls in a drained gap: in the wall the {inch(W.drain)} gap in front of the cellular glass, out at the plinth (each tie has a drip notch in the gap); on the roof the cavity over the glass drains down the slope to the eave.",
         "5. Erosion works from the weather face only. Land, upstand, kerf and gutter are inside the stone and keep working until the stone in front of them is gone.",
-        "6. Changed from the keyed block (rev B): the keys, pockets and milled side ribs are gone. Each wall bar stands on a land; its tail is tied by the sandstone above. The roof keeps the v2 side lap, now cut with saws only. See docs/kit_research.md, sections 3 and 4."]), .12, wrap=130)
+        "6. Changed from the keyed block (rev B): the keys, pockets and milled side ribs are gone. Each wall bar stands on its land and is tied back by two loose granite ties (concept A, owner 2026-12-18: the tail is gone so the cellular glass can pass). The roof keeps the v2 side lap, cut with saws only. See docs/kit_research.md, sections 3 and 4, and A-502."]), .12, wrap=130)
     sh.ptext(24.6, 10.9, "NOT PROVEN: TEST BEFORE ORDERING STONE", .16, bold=True, color="#b02a1e")
     sh.ptext(24.6, 10.55, "\n".join([
         "1. The wall baffle is a loose part. Open joints with baffles are the usual drained joint of precast cladding, and the baffle is its commonest fault in service. Build a full-size wall mock-up with baffles and spray-test it. Check every baffle at setting: one left out is not seen afterwards.",
@@ -205,7 +207,7 @@ def edges(h, proj):
         f"3. Verge: the roof runs {ftin(h.p['roof']['verge'])} past the gable face; every course is {int((h.roof_zones[-1][1] - h.roof_zones[0][0]) * 12 // 36)} bars and one half bar, the half at alternate ends. The leg of the verge bar covers the plank end.",
         "4. The end-bay plank runs over the gable on to the verge in one piece. A separate verge plank would need its joint over the gable and was checked at 1.4 against overturning; the one-piece plank is checked in bending (calculation report).",
         "5. Ridge: the saddles sit on the faces of both top courses. The ridge plank on the rib crown blocks gives the top courses a level bed for their heels.",
-        "6. Base: the skin starts on a granite plinth block that goes through the wall at course -2, below grade. The sandstone wall continues down to the strip footing on rock; the cavity weeps through the perpends at the plinth.",
+        "6. Base: the skin starts on a granite plinth block on the rock outside the cellular glass, below grade. The sandstone wall continues down to the strip footing on rock; the drained gap weeps through the perpends at the plinth. These sheets show stone only: the cellular glass between skin and sandstone is on A-502.",
         "7. Setting: work in rings, one sandstone course, then its pier blocks and granite course, then the baffles, all round the house. Roof: planks first, then bars from both eaves to the ridge; each course is laid from its right-hand end so every lip comes down on its neighbour."]), .12, wrap=150)
     return sh
 
@@ -270,7 +272,7 @@ def rib_pier_head(h, proj):
     B = KD.seen(h, M, rib, w, near=0.0, far=-1.2); KD.draw(v, B, lambda p: "sandstone" if p.kind == "sandstone_rib" else "granite", "edge", lw=.4)
     KD.draw(v, KD.cut(h, M, win=w), None, "edge", lw=.5)
     label_codes(v, B, .065, only=lambda p, g: p.kind == "sandstone_rib" and g.area > 2.2)
-    v.note((0, h.p["rib"]["spring_z"] + 1), (-17, 24), f"Springers RS: level courses of the wall,\nbonded into wall and pier", .085)
+    v.note((0, h.p["rib"]["spring_z"] + 1), (-17, 24), f"Springers RS: level courses of the\nsandstone wall", .085)
     v.note((14, h.rib_intrados(14) + 2), (2, 60), "One ring of wedges RW on the v2 soffit,\neach with a level seat for its plank", .085)
     v.note((D / 2 - 2, 58), (8, 68), "Level crown courses RL36 over the key", .085)
     # springers and seats, larger
@@ -296,11 +298,11 @@ def rib_pier_head(h, proj):
     G = {x.item: x for x in checks.run(h)}; fa = [x for x in G.values() if "lat arch" in x.item]
     sh.ptext(19.0, 8.0, "NOTES", .16, bold=True)
     sh.ptext(19.0, 7.65, "\n".join([
-        f"1. Rib: each leaf is {h.p['rib']['leaf_in']:.0f} in sandstone, one ring of {sum(1 for d in K.rib if d['code'].startswith('RW')) + 1} wedges and {sum(1 for d in K.rib if d['code'].startswith('RC'))} crown pieces per half on the v2 soffit, joints square to it. Below plank level the rib is {sum(1 for d in K.rib if d['code'].startswith('RS'))} level-bedded springers bonded into the wall and pier (tas-de-charge). Springers are assumed, not designed: structural engineer to confirm.",
+        f"1. Rib: each leaf is {h.p['rib']['leaf_in']:.0f} in sandstone, one ring of {sum(1 for d in K.rib if d['code'].startswith('RW')) + 1} wedges and {sum(1 for d in K.rib if d['code'].startswith('RC'))} crown pieces per half on the v2 soffit, joints square to it. Below plank level the rib is {sum(1 for d in K.rib if d['code'].startswith('RS'))} level-bedded springers in the sandstone wall (tas-de-charge). Springers are assumed, not designed: structural engineer to confirm.",
         f"2. Rib sliding where it meets the wall: use {max(G[x].ratio for x in G if 'sliding where it meets the wall' in x):.2f} of friction 0.6 at the worst level bed (calculation report). The v2 vertical joint would not hold; the springer courses are what make it work.",
         f"3. Planks: {R.plank_t:g} in in the wings, {R.plank_hall:g} in over the hall, plumb beds, one rebate. Each end sits on a level seat cut in the rib wedge, wall or pier step below it.",
-        "4. Piers are plain granite blocks bonded through the skin zone to the sandstone face, in alternate courses. The end pier forms the corner: there are no corner stones. Where a skin panel ends against a pier, the pier block carries the baffle kerfs (a, b); at a corner the gable skin meets its back face (ca, cb).",
-        "5. The joint between the sandstone wall and a pier is straight; the thrust calculation treats them as one section. Engineer to confirm or add bond stones.",
+        f"4. Piers are plain granite blocks standing outside the cellular glass, their backs {inch(h.p['stone_unit']['wall']['pier_back'])} from the skin face; the glass runs on behind them. The end pier forms the corner: there are no corner stones. Where a skin panel ends against a pier, the pier block carries the baffle kerfs (a, b); at a corner the gable skin meets its back face (ca, cb).",
+        "5. Pier and sandstone wall are two leaves with the cellular glass between them. A frame pier takes the rib's thrust on granite struts across the glass (level PS and climbing PZ, A-502); the climbing struts, on most courses and hooked at both ends, bond the two leaves in tension as well. Engineer to confirm. These sheets show stone only: the glass is on A-502.",
         f"6. Heads: a flat arch one course deep through the wall over every opening, 3 pieces over 6 ft and 5 over 9 ft. The end voussoirs sit in skewbacks cut in the pier blocks (na, nb), inside the piers. Worst use in the flat-arch checks: {max(x.ratio for x in fa):.2f}.",
         "7. Sills stay one piece through the wall (SL72, SL108, thresholds TH), so no joint is under a window."]), .115, wrap=105)
     return sh
