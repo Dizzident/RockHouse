@@ -41,18 +41,18 @@
    "info": 0
   }
  },
- "seconds": 10.896196603775024,
+ "seconds": 10.966828346252441,
  "check_seconds": {
-  "a": 3.75,
-  "b": 1.16,
-  "c": 0.77,
+  "a": 3.78,
+  "b": 1.18,
+  "c": 0.78,
   "d": 0.04,
   "e": 0.03,
   "f": 0.57,
   "g": 0.51,
   "h": 0.04
  },
- "light_source": "predicted from blender/build_scene.py lighting()",
+ "light_source": "out/viewer/layout.json",
  "rationale": {
   "a": "Stone ribs poked through bathroom drywall and ceilings, and a partition ran through a rib. Interior solids must not share space with stone where it shows.",
   "b": "Stair wells exposed the hollow between a ceiling and the floor above: you could see and walk between floors. Well sides must be lined, ceiling tops out of reach.",
@@ -494,7 +494,7 @@
    "sev": "error",
    "level": "main",
    "room": "Kitchen",
-   "msg": "reached only through Breakfast / family room (open), Dining (open), Pantry (door 1-pan): open it off a hall, corridor, gallery or vestibule",
+   "msg": "reached only through Dining (open), Breakfast / family room (open), Pantry (door 1-pan): open it off a hall, corridor, gallery or vestibule",
    "at": [
     94.0,
     0.7,
@@ -505,23 +505,6 @@
    ],
    "key": "e:main:Kitchen:enfilade@103,13",
    "allowed": "owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall"
-  },
-  {
-   "check": "e",
-   "sev": "warning",
-   "level": "main",
-   "room": "Dining",
-   "msg": "also opens straight into Breakfast / family room (open): rooms of different use in a row",
-   "at": [
-    76.7,
-    0.7,
-    0.0,
-    94.0,
-    25.0,
-    12.0
-   ],
-   "key": "e:main:Dining:pass-through Breakfast / family room@85,13",
-   "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {
    "check": "e",
@@ -544,17 +527,17 @@
    "check": "e",
    "sev": "warning",
    "level": "main",
-   "room": "Breakfast / family room",
-   "msg": "also opens straight into Kitchen (open): rooms of different use in a row",
+   "room": "Dining",
+   "msg": "also opens straight into Breakfast / family room (open): rooms of different use in a row",
    "at": [
     76.7,
-    25.0,
+    0.7,
     0.0,
-    102.5,
-    49.3,
+    94.0,
+    25.0,
     12.0
    ],
-   "key": "e:main:Breakfast / family room:pass-through Kitchen@90,37",
+   "key": "e:main:Dining:pass-through Breakfast / family room@85,13",
    "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {
@@ -572,6 +555,23 @@
     12.0
    ],
    "key": "e:main:Breakfast / family room:pass-through Dining@90,37",
+   "allowed": "owner: one open living area, no doors between (2026-12-18)"
+  },
+  {
+   "check": "e",
+   "sev": "warning",
+   "level": "main",
+   "room": "Breakfast / family room",
+   "msg": "also opens straight into Kitchen (open): rooms of different use in a row",
+   "at": [
+    76.7,
+    25.0,
+    0.0,
+    102.5,
+    49.3,
+    12.0
+   ],
+   "key": "e:main:Breakfast / family room:pass-through Kitchen@90,37",
    "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {
@@ -630,23 +630,6 @@
    "sev": "warning",
    "level": "basement",
    "room": "Wine cellar",
-   "msg": "also opens straight into Movie theater (door 0-th): rooms of different use in a row",
-   "at": [
-    21.0,
-    25.25,
-    -14.0,
-    35.3,
-    49.3,
-    -2.0
-   ],
-   "key": "e:basement:Wine cellar:pass-through Movie theater@28,37",
-   "allowed": "Owner asked for the basement route to pass through a large wine fridge into the theater"
-  },
-  {
-   "check": "e",
-   "sev": "warning",
-   "level": "basement",
-   "room": "Wine cellar",
    "msg": "also opens straight into AV / storage (door 0-av): rooms of different use in a row",
    "at": [
     21.0,
@@ -658,6 +641,23 @@
    ],
    "key": "e:basement:Wine cellar:pass-through AV / storage@28,37",
    "allowed": ""
+  },
+  {
+   "check": "e",
+   "sev": "warning",
+   "level": "basement",
+   "room": "Wine cellar",
+   "msg": "also opens straight into Movie theater (door 0-th): rooms of different use in a row",
+   "at": [
+    21.0,
+    25.25,
+    -14.0,
+    35.3,
+    49.3,
+    -2.0
+   ],
+   "key": "e:basement:Wine cellar:pass-through Movie theater@28,37",
+   "allowed": "Owner asked for the basement route to pass through a large wine fridge into the theater"
   },
   {
    "check": "e",
