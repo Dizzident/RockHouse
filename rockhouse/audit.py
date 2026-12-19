@@ -6,7 +6,8 @@ Checks (each finding: check, severity error/warning/info, level, room, at = [x0,
   c  light    ceiling lights in a stair well, not hung from anything, inside a wall, or lower than the door heads in a hall
   d  item     furniture and fixtures outside their room, in a partition, a doorway, a stair, stone, in front of a window, or floating mid-room
   e  plan     every room has a door, opens off a hall (or belongs to the room it opens from), and can be reached from the front door
-  f  stair    a 0.8 ft body column and 6 ft 8 in headroom over every tread, and the stair starts and ends on the floors of its levels
+  f  stair    a 0.8 ft body column and 6 ft 8 in headroom over every tread, the stair starts and ends on the floors of its levels, and a straight
+               stair has a clear landing (its width x 860 mm, OBC 9.8.6.3) past each end: no chase, partition or furniture on it
   g  zfight   two parts with coplanar faces facing the same way over the same area
   h  opening  a window or door opening, or a pane of guard glass, that runs into a ceiling, floor slab, partition or stair
   i  heater   the masonry heater (parts heater_*, rockhouse.heater): it shares space with nothing; the bridge never touches the column;
@@ -40,6 +41,7 @@ MAY_FLOAT = ("rug", "island", "dining table", "breakfast table", "coffee table",
 MUST_BACK = re.compile(r"\b(table|desk|bed|vanity|tub|wc|cabinet|shelv\w*|counter|range|refrigerator|washer|racks?|bar|screen|dresser|piano)\b")
 TALL = {"shower": 6.8}                                              # fixtures drawn taller than their model box: shower glass and walls
 HEADROOM, BODY_R, BODY = 6 + 8 / 12, .8, (.3, 6.4)
+LANDING = 860 / 304.8                                                  # OBC 9.8.6.3: landings in a dwelling unit at least 860 mm long, as wide as the stair
 EXPOSED_LEVELS = {"attic"}                                         # the attic shows its sandstone planks and ribs where it has no flat ceiling
 RATIONALE = {
     "a": "Stone ribs poked through bathroom drywall and ceilings, and a partition ran through a rib. Interior solids must not share space with stone where it shows.",
@@ -47,7 +49,7 @@ RATIONALE = {
     "c": "Ceiling lights were left floating in a stair well. Every light hangs from a ceiling, clear of walls, wells and head height in halls.",
     "d": "Tables floated mid-room and a shower glass crossed a window. Furniture stays in its room, off doors, stairs, stone and windows, backed to a wall unless it is meant to float.",
     "e": "Rooms were strung one after another. Every room opens off a hall, gallery, corridor or vestibule, or belongs to the room it opens from.",
-    "f": "A stale ceiling blocked a spiral stair. Every tread needs a clear body column and headroom, and the stair must land on the floors it serves.",
+    "f": "A stale ceiling blocked a spiral stair. Every tread needs a clear body column and headroom, and the stair must land on the floors it serves. A chase stood on the service stair's top landing: a straight stair keeps a clear landing its width by 860 mm past each end.",
     "g": "Coplanar faces of two parts flicker (z-fighting) in the game.",
     "h": "The entry's gallery windows ran up past the hall ceiling: glass disappeared into the ceiling. Openings and glass stay clear of ceilings, floors, partitions and stairs.",
     "i": "The heater is 100 t of stone through four floors: it may touch nothing it does not bear on, the bridge must never touch it, and the fire needs its clearances.",
@@ -298,6 +300,13 @@ class Audit:
                     self.add("b", "warning" if guarded else "error", lv, rn, f"{st['name']}: the top of {n} at z {top:.2f} lies open beside the tread at z {t['zt']:.2f}"
                              + (" behind its rail" if guarded else "; you can step onto it") + (" (in the open well hollow)" if inside else ""), bb(C), f"{S['nm']} walkable {n}")
 
+    def landings(self, st):
+        """(level, floor z, plan box) of the clear landing past each end of a straight stair: its width across, LANDING along the travel (a dwelling unit)."""
+        x0, y0, x1, y1 = st["rect"]; sgn, ax = st["down"][0], st["down"][1]; L, e = LANDING, .03
+        lo, hi = (y0, y1) if ax == "y" else (x0, x1); top, bot = ((lo - L, lo), (hi, hi + L)) if sgn == "+" else ((hi, hi + L), (lo - L, lo))
+        box_ = lambda a, b: (x0 + e, a, x1 - e, b) if ax == "y" else (a, y0 + e, b, y1 - e)
+        return [(st["levels"][-1], st["z1"], box_(*top)), (st["levels"][0], st["z0"], box_(*bot))]
+
     def _near_room(self, S, lv):
         c = S["fp"].centroid; r = self.room_at(c.x, c.y, lv, 3.0); return r.name if r else None
 
@@ -460,6 +469,11 @@ class Audit:
                 lv = self.locate(*S["fp"].centroid.coords[0], L[0][1] + 1)[0]; xs = np.array([x[2] for x in L]); at = [*xs[:, :3].min(0), *xs[:, 3:].max(0)]
                 what = "headroom under 6 ft 8 in" if n == "headroom" else f"{n} in the walking body column"
                 self.add("f", "error", lv, self._near_room(S, lv), f"{nm}: {what} at {len(L)} step(s) ({', '.join(str(k) for k, _, _ in L[:6])}{'...' if len(L) > 6 else ''})", at, f"{S['nm']} {n}")
+            if "rect" in st and st.get("down"):                                     # landings: a clear stair width x LANDING past the top and bottom nosings (OBC 9.8.6.3)
+                for lv, zt_k, Q in self.landings(st):
+                    at = [Q[0], Q[1], zt_k, Q[2], Q[3], zt_k + HEADROOM]; M = box(Q[0], Q[1], zt_k + .05, Q[2], Q[3], zt_k + HEADROOM); P = sg.box(*Q)
+                    H = sorted({n for n, mat, X in self.hits(M, skip=S["own"])} | {i.name for i in self.h.items if i.level == lv and "rug" not in i.name and "mat" not in i.name.split() and i.z1 - i.z0 > .1 and P.intersection(sg.box(i.x0, i.y0, i.x1, i.y1)).area > .01})
+                    if H: self.add("f", "error", lv, self._near_room(S, lv), f"{nm}: {', '.join(H)} on the {'top' if zt_k == st['z1'] else 'bottom'} landing (clear {Q[2] - Q[0]:.2f} x {Q[3] - Q[1]:.2f} ft needed)", at, f"{S['nm']} landing {lv}")
             # starts and ends on the floors of its levels, and every level it passes has a landing on a riser
             fl = self.floors + union([m for n, mat, m, pb in self.parts if n == S["nm"] + "_treads"]) if st["kind"] == "spiral" else self.floors   # a spiral's top fin is flush with the floor
             for lv, zt_k, P, w in [(st["levels"][0], st["z0"], T[0]["P"], S["entry"]), (st["levels"][-1], st["z1"], T[-1]["P"], S["exit"])]:
