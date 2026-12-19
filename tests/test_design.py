@@ -219,8 +219,11 @@ def test_hall_stone_bare_bedrooms_lined(h):
     faces = {"N": box(a, D - f, 0, b, D, 24), "S": box(a, 0, 0, b, f, 24), "CW": box(a, 0, 0, a + f, D, 24), "CE": box(b - f, 0, 0, b, D, 24),
              "rec CW": box(a, 0, 28, a + f, D, 36), "lobby CW": box(a, f, -14, a + f, D - f, -2), "lower hall CE": box(b - f, 25.3, -14, b, D - f, -2)}
     for k, F in faces.items(): assert all((m ^ F).volume() < 1e-3 for m in dw), k
-    A = s.bare_areas(); assert all(A["Great hall"][k] > 150 for k in ("N", "S", "CW", "CE")) and A["Rec room"]["CW"] > 500 and A["Theater lobby"]["CW"] > 300 and A["Lower hall"]["CE"] > 200
+    A = s.bare_areas(); assert all(A["Great hall"][k] > 150 for k in ("CW", "CE")) and A["Rec room"]["CW"] > 500 and A["Theater lobby"]["CW"] > 300 and A["Lower hall"]["CE"] > 200
     assert len(__import__("rockhouse.audit", fromlist=["split"]).split(P["sandstone_ashlar"][1])) > 1000 and P["sandstone_joints"][0] == "mortar" and P["sandstone_ashlar"][0] == "ashlar"
+    for w, F in (("N", faces["N"]), ("S", faces["S"]), ("rec N", box(a, D - f, 28, b, D, 36)), ("rec S", box(a, 0, 28, b, f, 36))):      # owner, 2026-12-18: the outer walls carry the
+        assert (P["sandstone_slips"][1] ^ F).volume() > 1 and (P["lining_insulation"][1] ^ F).volume() > 1, w                      # insulated lining with a sandstone slip face
+    for w in ("CW", "CE"): F = faces[w] ^ box(a - 1, f + .05, -20, b + 1, D - f - .05, 80); assert (P["sandstone_slips"][1] ^ F).volume() < 1e-3 and (P["lining_insulation"][1] ^ F).volume() < 1e-3, w   # the cross walls stay bare (the lining returns only at the corners)
     lined = {"Primary bedroom W": box(0, 1, 14.5, f, 24, 23), "Bedroom 2 N": box(1, D - f, 14.5, 20, D, 23), "Den W": box(0, 1, .5, f, 24, 11)}
     for k, F in lined.items(): assert (P["drywall_shell"][1] ^ F).volume() > .5, k
 
