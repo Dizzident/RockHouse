@@ -295,10 +295,11 @@ def facing(i, x, y):
 def heater_column():
     """The fluted soapstone skin of the heater (rockhouse.heater.Column), in place of the scene's plain solid: joints and flute bottoms as attributes."""
     sys.path.insert(0, str(ROOT)); from rockhouse import heater as HT
-    V, T, jt, cav = HT.Column().mesh(); me = bpy.data.meshes.new("heater_column"); me.vertices.add(len(V)); me.vertices.foreach_set("co", (V * F).astype("f4").ravel())
+    cl = HT.Column(); V, T, jt, cav = cl.mesh(); me = bpy.data.meshes.new("heater_column"); me.vertices.add(len(V)); me.vertices.foreach_set("co", (V * F).astype("f4").ravel())
     me.loops.add(3 * len(T)); me.polygons.add(len(T)); me.loops.foreach_set("vertex_index", T.astype("i4").ravel()); me.polygons.foreach_set("loop_start", np.arange(0, 3 * len(T), 3, dtype="i4")); me.update()
     for n, a in (("jt", jt), ("cav", cav)): at = me.attributes.new(n, "FLOAT", "POINT"); at.data.foreach_set("value", a.astype("f4"))
-    me.materials.append(MAT["soapstone"]); me.shade_smooth(); o = bpy.data.objects.new("heater_column", me); col("house").objects.link(o); return o
+    me.materials.append(MAT["soapstone"]); me.shade_smooth(); o = bpy.data.objects.new("heater_column", me); col("house").objects.link(o)
+    o["grid_nt"] = int(cl.sk.rho.shape[1]); return o                     # rows of grid_nt vertices round the axis: export_viewer.grid_uv maps it without seams
 
 
 def house():

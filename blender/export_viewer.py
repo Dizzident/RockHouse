@@ -9,7 +9,7 @@ import bmesh
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "out"; V = OUT / "viewer"; V.mkdir(parents=True, exist_ok=True); TEX = OUT / "textures"; F = .3048
-TILE = {"soapstone": (1, 1), "granite": (1, 1), "granite_roof": (1, 1), "sandstone": (2.2, 1.2), "ashlar": (1, 1), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "flags": (1.82, 1.22), "counter": (.8, .8), "ground": (9, 9), "weave": (.25, .25)}
+TILE = {"soapstone": (2, 2), "granite": (1, 1), "granite_roof": (1, 1), "sandstone": (2.2, 1.2), "ashlar": (1, 1), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "flags": (1.82, 1.22), "counter": (.8, .8), "ground": (9, 9), "weave": (.25, .25)}
 ROUGH = {"soapstone": .4, "granite": .5, "granite_roof": .55, "granite_smooth": .35, "sandstone": .85, "ashlar": .85, "mortar": .95, "oak_floor": .35, "oak": .42, "wood": .38, "oak_door": .42, "lumber": .7, "flags": .32, "flags_out": .6, "counter": .14, "ground": .95}
 FABRIC = {"fabric", "fabric_dk", "fabric_blue", "linen", "linen_green", "rug", "rug_grey", "carpet"}
 new = {}
@@ -53,6 +53,20 @@ def convert(old):
     return [material(n, None, c, r, me)], (1, 1), None
 
 
+GRID = dict(k=2, tv=2.0)          # the heater column's UVs: k texture tiles round it (whole, so no seam), one tile every tv metres up the stone
+
+
+def grid_uv(me, uv, nt):
+    """A mesh made of rows of nt vertices round an axis (the heater column, rockhouse.heater.Column): u = GRID k tiles round, exactly periodic;
+    v = arc length up the stone / tv, so the flare and the collar are not stretched. Box projection would switch axis across every flute."""
+    co = np.empty(len(me.vertices) * 3, "f4"); me.vertices.foreach_get("co", co); P = co.reshape(-1, nt, 3).astype("f8")
+    s = np.repeat(np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2).mean(1))], nt)     # one v a row (the mean arc length): a column's own length drifts over the joints and flutes and would fold the rows
+    lv = np.empty(len(me.loops), "i4"); me.loops.foreach_get("vertex_index", lv); st = np.empty(len(me.polygons), "i4"); me.polygons.foreach_get("loop_start", st); tt = np.empty(len(me.polygons), "i4"); me.polygons.foreach_get("loop_total", tt)
+    j = (lv % nt).astype("f8"); f = np.repeat(np.arange(len(st)), tt); lo, hi = np.full(len(st), 1e9), np.full(len(st), -1e9); np.minimum.at(lo, f, j); np.maximum.at(hi, f, j)
+    j = np.where((hi - lo > nt / 2)[f] & (j < nt / 2), j + nt, j)                 # a face across the seam: its first-column corners go round once more
+    uv.data.foreach_set("uv", np.stack([j / nt * GRID["k"], s[lv] / GRID["tv"]], 1).astype("f4").ravel())
+
+
 def islands(me):
     """Connected-component id per face (one per stone block)."""
     p = list(range(len(me.vertices)))
@@ -84,6 +98,7 @@ def process(o):
         if ax: g = "xyz".index(ax); a, b = (g, a if b == g else b) if g in (a, b) else (a, b)
         off = ((isl[p.index] * .377) % 1,) * 2 if len(ms) > 1 else ((isl[p.index] * .377) % 1 * 3, (isl[p.index] * .619) % 1 * 3) if each[k] else (0, 0)
         for li in p.loop_indices: c = me.vertices[me.loops[li].vertex_index].co; uv.data[li].uv = (c[a] / tile[0] + off[0], c[b] / tile[1] + off[1])
+    if "grid_nt" in o and not keep_uv: grid_uv(me, uv, int(o["grid_nt"]))
     return me
 
 
