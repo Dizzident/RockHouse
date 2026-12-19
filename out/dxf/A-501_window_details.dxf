@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.027777778
+2461394.034652778
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.0283564813
+2461394.035243056
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{9798E11C-DA3B-49E0-AF8C-F1C9CA459D40}
+{198FF16D-0A9F-4C74-B0F8-36E7518714EB}
   9
 $VERSIONGUID
   2
-{46303014-C227-4D66-8D1C-298DA869B635}
+{6DE54AE5-DA84-4816-A75C-3F3705A48ABF}
   9
 $EXTNAMES
 290
@@ -17551,11 +17551,13 @@ AcDbMText
   3
  wind, so their granite sills, end dams and\P   frames are detailed to drain.\P3. Every window and door sits in the plane of the cellular glass, 2'-3 1/2" out from the room face, so the glass wraps its frame (psi about 0.01 W/mK); the sandstone\P   i
   3
-nside it is a deep, bare reveal (A-502). The big window's panels are let into the piers' backs, up to 16'-2 1/2" behind the pier noses.\P4. Frames are duplex steel with triple glazing. Expect to replace sealed units every 25 to 40 years. All are remo
+nside it is a deep, bare reveal (A-502). A 1/4 in bronze return of the frame lines the jambs and head for the outer 5 in of the sandstone, over the open ends of\P   the ties' bed slots. The big window's panels are let into the piers' backs, up to 16'
   3
-ved from inside.\P5. Mullions M1 span floor to head (22'-9"). Transoms at 8'-0" and 15'-3". Lower panes must be safety glass.\P6. Kit rule: every window fills the skin panel between two granite piers on the 18 in lattice; the sill and the flat-arch h
+-2 1/2" behind the pier noses.\P4. Frames are duplex steel with triple glazing. Expect to replace sealed units every 25 to 40 years. All are removed from inside.\P5. Mullions M1 span floor to head (22'-9"). Transoms at 8'-0" and 15'-3". Lower panes m
+  3
+ust be safety glass.\P6. Kit rule: every window fills the skin panel between two granite piers on the 18 in lattice; the sill and the flat-arch head are each one course (21 in). See\P   ST-104 and ST-105.\P7. One casement per bedroom meets egress siz
   1
-ead are each one course (21 in). See\P   ST-104 and ST-105.\P7. One casement per bedroom meets egress size. Big window is fixed; ventilation is mechanical plus casements in the wings.
+e. Big window is fixed; ventilation is mechanical plus casements in the wings.
   7
 Arial
   0
@@ -18665,7 +18667,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T05:40:00.028756+00:00
+1.4.5 @ 2026-12-19T05:49:54.649099+00:00
   0
 VISUALSTYLE
   5
@@ -25227,7 +25229,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T05:40:50.455669+00:00
+1.4.5 @ 2026-12-19T05:50:45.317048+00:00
   0
 ENDSEC
   0

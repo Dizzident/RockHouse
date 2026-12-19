@@ -57,9 +57,9 @@ def test_rib_casings_hide_the_stone_they_box_in(A):
     rooms = {r.name for r in A.h.rooms if r.level == "second"}
     assert not [f for f in A.f if f.check == "a" and f.room in rooms and "sandstone_ribs" in f.msg]
     hall = [f for f in A.f if f.check == "a" and f.room == "Great hall" and "protrudes" in f.msg]
-    assert len({f.key for f in hall}) == 4 and all(f.allowed and f.key.endswith((",1", ",0")) for f in hall)     # by key: each bare rib shows as its voussoirs
+    assert {f.key.split("@")[1].split(",")[0] for f in hall} == {"49", "51", "61", "63"} and all(f.allowed and f.key.endswith((",1", ",0")) for f in hall)     # each bare rib's two leaves, as their voussoirs
     entry = [f for f in A.f if f.check == "a" and f.room == "Entry" and "protrudes" in f.msg]
-    assert len({f.key for f in entry}) == 4 and all(f.allowed.startswith("owner: exposed sandstone") and f.key.endswith(",49") for f in entry)
+    assert {f.key.split("@")[1].split(",")[0] for f in entry} == {"49", "51", "61", "63"} and all(f.allowed.startswith("owner: exposed sandstone") and f.key.endswith((",49", ",50")) for f in entry)
 
 
 def test_a_finish_cutting_an_allowed_rib_is_still_an_error():
@@ -71,7 +71,7 @@ def test_a_finish_cutting_an_allowed_rib_is_still_an_error():
 
 def test_catches_glass_into_a_ceiling_floor_or_partition():
     a = fresh(); w = next(o for o in a.h.openings if o.id == "W02"); z = (w.z0 + w.z1) / 2
-    for n, mat, m in (("test ceiling", "ceiling", au.box(w.c - 4, 0, z, w.c + 4, 3, z + .1)), ("partitions_test", "drywall", au.box(w.c - .25, .7, w.z0, w.c + .25, 6, w.z1))):
+    for n, mat, m in (("test ceiling", "ceiling", au.box(w.c - 4, 0, z, w.c + 4, 3, z + .1)), ("partitions_test", "drywall", au.box(w.c - .25, a.h.fin + .1, w.z0, w.c + .25, 6, w.z1))):
         a.parts.append((n, mat, m, m.bounding_box()))
     a.h_openings(); msgs = [f.msg for f in a.f if f.check == "h" and f.sev == "error" and "W02" in f.msg]
     assert any("test ceiling" in m and "runs into the ceiling" in m for m in msgs) and any("partitions_test" in m for m in msgs)

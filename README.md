@@ -127,8 +127,8 @@ The menu's **House** row shows v2, v1 or both side by side. Places, number keys 
 | F | Top face button | Torch |
 | 1 to 9, 0 | | Jump to a place in the house in use |
 
-**Build mode** moves 13,021 separate pieces in the order they would be set: every footing, steel member, sandstone bar, rib wedge, granite bar and joint strip (v1: 7,171).
-Every stone comes from the 155 types on sheet ST-106. The steel has no bolts or plates.
+**Build mode** moves 20,845 separate pieces in the order they would be set: every footing, steel member, sandstone bar, rib wedge, granite bar, joint strip, wall tie and strut (v1: 7,171).
+Every stone comes from the 182 types on sheet ST-106. The steel has no bolts or plates.
 
 Photo textures are CC0 scans from Poly Haven and ambientCG, listed in `landscape/SOURCES.md` and `rockhouse/photo_textures.py`. The weather sounds are synthesised.
 
