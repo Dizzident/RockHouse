@@ -77,7 +77,7 @@ def criteria(h, proj):
     fp = (L_ + 2 * T) * (D + 2 * T)
     sh.ptext(15.6, 7.2, "CODE ITEMS TO RESOLVE", .16, bold=True)
     sh.ptext(15.6, 6.85, "\n".join(["1. Structure is outside Part 9 prescriptive limits, so Part 4 design by a P.Eng. applies.", f"2. Confirm building area and classification with the municipality. Ring-wall footprint is {fp:,.0f} sf ({fp * .0929:,.0f} m2); roof projection is much larger. Four storeys including the finished attic.", "3. Height and zoning variance. Septic, well, gas (propane) and fire access approvals.",
-        f"4. Energy compliance (SB-12) by performance path. Walls U {EV['wall']['U']:.2f} W/m2K meet the prescriptive 0.325; the roof's {EV['roof']['U']:.2f} does not meet 0.20 (A-502). Large glass area and mass walls need modelling.", "5. Bedroom egress windows, smoke and CO alarms, radon rough-in. Exits from the basement theater and from the finished attic.", "6. CSA S16 does not cover stainless design directly. Engineer to select the governing standard, for example AISC 370."]), .13, wrap=100)
+        f"4. Energy compliance (SB-12) by performance path. Walls U {EV['wall']['U']:.3f} W/m2K meet the prescriptive 0.325; the roof's {EV['roof']['U']:.2f} does not meet 0.20. Design-stage trade-off (A-502, calc report 8): {EV['tradeoff']['UA_prop']:.0f} W/K against a reference {EV['tradeoff']['UA_ref']:.0f} W/K, bridges counted. Not a certified model: an energy advisor's SB-12 model is needed.", "5. Bedroom egress windows, smoke and CO alarms, radon rough-in. Exits from the basement theater and from the finished attic.", "6. CSA S16 does not cover stainless design directly. Engineer to select the governing standard, for example AISC 370."]), .13, wrap=100)
     return sh
 
 
@@ -291,7 +291,8 @@ def envelope_sheet(h, proj):
     a section at a wall tie, a section through a climbing pier strut, a plan at a level strut course through a frame pier and the window jambs beside it,
     the window jamb enlarged, a roof section through its struts, the grade line; build-up, thermal and tie tables; notes with the accepted risk."""
     from ..calcs.envelope import envelope, RISK
-    sh = Sheet("A-502", "Insulated stone envelope", proj); E = envelope(h); w, rf, wi, pr, gd, co, ev, tz, sk, rs, st, dr = (E[k] for k in ("wall", "roof", "window", "pier", "grade", "corner", "eave", "ties", "skin", "roof_struts", "struts", "drying"))
+    from ..stone import zstrut_tension, Joint as J_
+    sh = Sheet("A-502", "Insulated stone envelope", proj); E = envelope(h); zq = zstrut_tension(J_(h, "wall"), h.p["materials"]); to = E["tradeoff"]; w, rf, wi, pr, gd, co, ev, tz, sk, rs, st, dr = (E[k] for k in ("wall", "roof", "window", "pier", "grade", "corner", "eave", "ties", "skin", "roof_struts", "struts", "drying"))
     i0, i1 = h.ins; ts, tw, D, L = h.ts, h.tw, h.D, h.L; W_ = h.p["stone_unit"]["wall"]; R_ = h.p["roof"]; P = KD.model(h).P; cs = math.cos(h.pitch)
     ctr = lambda p: [(p.m.bounding_box()[i] + p.m.bounding_box()[i + 3]) / 2 for i in range(3)]
     ins = lambda v, g: v.poly(g, "insul", "edge", lw=.3, z=1)                                                     # the glass under the stones; ties and struts paint over it
@@ -312,7 +313,7 @@ def envelope_sheet(h, proj):
     PZ = min((p for p in P if p.code == "PZ" and p.key[2] == "S" and ctr(p)[0] < h.hall_x[0]), key=lambda p: (ctr(p)[0], ctr(p)[2])); xz = ctr(PZ)[0]; zz = PZ.m.bounding_box()[2]
     s2 = .75; z0 = zz - 1.6; v = View(sh, "Pier: section through a climbing strut (PZ)", (8.9, 12.6), (8.4, 9.9), (-11.4, z0), s2, '3/4" = 1\'-0"'); u1 = -11.4 + 8.4 / s2; z1 = z0 + 9.9 / s2
     ins(v, sg.box(-i1, z0, -i0, z1)); cutv(v, "x", xz, (-11.5, z0, u1, z1))
-    for tip, at, txt in (((ctr(PZ)[1], ctr(PZ)[2]), (-11.2, zz + 7.0), f"Climbing strut PZ, {W_['zstrut_w']:g} in wide, {st['deg_PZ']:.0f} deg: toe\nlet into the pier, stepped head in the\nsandstone's bed rebate {W_['rise']} courses up"),
+    for tip, at, txt in (((ctr(PZ)[1], ctr(PZ)[2]), (-11.2, zz + 7.0), f"Climbing strut PZ, {W_['zstrut_w']:g} in wide, {st['deg_PZ']:.0f} deg, {len(h.p['pier']['struts']['PZ'])} courses:\ntoe let into the pier, its foot hooked under the\npier block; stepped head behind the sandstone's\nnib {W_['rise']} courses up. Bonds the leaves: {zq['T']:.0f} kN tension"),
                          ((-h.pier_back - .3, zz + 3.0), (-11.2, zz + 4.4), f"Pier back {inch(W_['pier_back'])} from the skin face:\n{inch(W_['t'] + W_['cavity'] - W_['pier_back'])} of glass runs on behind it"), ((-1.0, zz + 5.5), (.4, zz + 9.0), "Sandstone wall and rib\nspringers: leaf A"), ((-7.0, zz + 1.0), (-11.2, zz - .9), "Granite pier: leaf B"))[:4]:
         v.note(tip, at, txt, .085)
     # 3. plan at a level strut course (PS) through the same frame pier and the window jambs beside it
@@ -356,19 +357,20 @@ def envelope_sheet(h, proj):
     yb = sh.table(17.6, 11.8, ["", "Build-up, room side out", "U0", "air gaps", "ties, struts", "U W/m2K"], rows, [.6, 3.7, .6, .65, .75, .7], h=.095, title="BUILD-UPS (ISO 6946; the granite beyond the drained gap ignored)", rh=.21)
     T = [["Wall field", "-", f"{w['t_si']:.1f} C", f"{100 * w['rh_max_still']:.0f}%"], ["Window jamb (4)", f"{wi['psi']:.3f}", f"{wi['t_jamb']:.1f} C", f"{100 * wi['rh_max']:.0f}%"], ["Window glass, U 0.8", "-", f"{wi['t_glass']:.1f} C", f"{100 * wi['rh_glass_still']:.0f}%"],
          ["Pier (2, 3), without struts", f"{pr['psi']:.3f}", f"{pr['t_min']:.1f} C", f"{100 * pr['rh_max']:.0f}%"], ["Outside corner", f"{co['psi']:.3f}", f"{co['t_min']:.1f} C", f"{100 * co['rh_max']:.0f}%"],
-         ["Grade line (6)", f"{gd['psi']:.3f}", f"{gd['t_min']:.1f} C", f"{100 * gd['rh_max']:.0f}%"], ["Eave: planks over the wall head", f"{ev['psi']:.2f}", f"{ev['t_min']:.1f} C", f"{100 * ev['rh_max']:.0f}%"], ["Roof planks, still air", "-", f"{rf['t_si_still']:.1f} C", f"{100 * rf['rh_max_still']:.0f}%"]]
+         ["Grade line (6)", f"{gd['psi']:.3f}", f"{gd['t_min']:.1f} C", f"{100 * gd['rh_max']:.0f}%"], [f"Pier struts and bond, a frame pier ({st['total']:.0f} W/K in all)", f"{st['per_pier']:.2f} W/K", "-", "-"], ["Eave: planks over the wall head", f"{ev['psi']:.2f}", f"{ev['t_min']:.1f} C", f"{100 * ev['rh_max']:.0f}%"], ["Roof planks, still air", "-", f"{rf['t_si_still']:.1f} C", f"{100 * rf['rh_max_still']:.0f}%"]]
     yb = sh.table(17.6, yb - .35, [f"At {E['t_out']} C outdoors, 21 C in", "psi W/mK", "Coldest face", "RH limit"], T, [3.0, 1.0, 1.2, 1.8], h=.095, title=f"BRIDGES AND RH LIMITS (set point {100 * E['rh_in']:.0f}%)", rh=.21)
     T = [["Wall tie WT, neck", f"{tz['sigma_t']:.2f} / {tz['sigma_t_one']:.2f} MPa", f"{tz['limit_t']:.2f} MPa"], ["Wall tie, lug on the nib", f"{tz['lug_bearing']:.2f} / {tz['lug_bearing_one']:.2f} MPa", f"{tz['limit_lug']:.1f} MPa"],
-         ["Roof strut RT, bearing", f"{rs['sigma']:.2f} MPa", f"{rs['limit']:.1f} MPa"], ["Skin bar weight from face / land", f"{sk['cg_n_in']:.2f} in", f"{sk['land_in']:g} in"]]
+         ["Roof strut RT, bearing", f"{rs['sigma']:.2f} MPa", f"{rs['limit']:.1f} MPa"], ["Climbing strut PZ, hook tension", f"neck {zq['neck']:.0f}, nib {zq['nib']:.0f} kN", f"foot {zq['T']:.1f} kN"], ["Skin bar weight from face / land", f"{sk['cg_n_in']:.2f} in", f"{sk['land_in']:g} in"]]
     sh.table(17.6, yb - .35, ["Part (two ties / one missing)", "Demand", "Limit"], T, [3.0, 2.0, 2.0], h=.095, title="TIES AND STRUTS", rh=.21)
     sh.ptext(26.0, 9.6, "NOTES", .14, bold=True)
     sh.ptext(26.0, 9.3, "\n".join([
         "1. " + RISK,
         f"2. Owner, 2026-12-18 (concept A, docs/research/insulated_interlock.md): no lining. The sandstone is the warm inner leaf, bare in the hall, entry and rec room on every wall; drywall rooms keep a {inch(h.fin * 12)} service layer.",
-        "3. No stone crosses the glass but the wall ties, the pier struts and the roof struts. The pier struts are stone, not load-bearing glass: the glass's creep under load over centuries is unknown.",
+        f"3. No stone crosses the glass but the wall ties, the pier struts and the roof struts. The pier struts are stone, not load-bearing glass: the glass's creep under load over centuries is unknown. The climbing struts, one pair a course on {len(h.p['pier']['struts']['PZ'])} courses from {min(h.p['pier']['struts']['PZ'])} to {max(h.p['pier']['struts']['PZ'])} (none under a lintel), are hooked at both ends and bond the rib to the pier (S-301); no steel crosses the glass.",
         "4. Windows and doors sit in the plane of the glass; the sandstone inside them is a deep, bare reveal. Granite sills and heads stop in the glass; the sandstone has its own sill course and lintel.",
         f"5. Construction moisture: about {dr['kg_m2']:.0f} kg/m2 in the sandstone dries only to the room. Dehumidify the first winters.",
-        "6. Open items: the planks over the wall heads at eaves and verges (a line bridge), and the 3-D corners. Calculation report, section 8."]), .1, wrap=70)
+        "6. Open items: the planks over the wall heads at eaves and verges (a line bridge), and the 3-D corners. Calculation report, section 8.",
+        f"7. Roof U {rf['U']:.2f} is above the prescriptive {rf['U_nbc']:.2f}: performance path. Whole-house trade-off, every bridge counted: {to['UA_prop']:.0f} W/K against {to['UA_ref']:.0f} W/K for the prescriptive reference ({'pass' if to['UA_prop'] <= to['UA_ref'] else 'FAIL'}, {100 * to['margin'] / to['UA_ref']:+.1f}%; fails above window U {to['U_window_break_even']:.2f}). A DESIGN-STAGE ESTIMATE, not a certified SB-12 model."]), .1, wrap=70)
     return sh
 
 
@@ -610,9 +612,9 @@ def ribs(h, proj):
     sw = [d["gsf"] for d in res if d["case"] == "Self-weight"]; lo = min(d["gsf"] for d in res if d["gsf"])
     sh.ptext(1.1, 6.6, "\n".join(["1. Method: thrust line (limit analysis) with no tension and no steel. If one line fits inside the stone, the arch stands. The safety factor is how much every section could shrink before no line fits.",
         f"2. Under self-weight the factors are {sw[0]:.2f} (wing) and {sw[1]:.2f} (hall), above the usual target of 2 for permanent arches. The lowest factor among the cases that fit is {lo:.2f}. This is the backup state, not the service state.",
-        f"3. Earthquake with no steel: a wing rib standing alone holds up to about {glim:.3f} g and has no thrust line at 0.15 g. Demand is taken as {h.p['climate']['Sa02'] / 1.5:.3f} g. Gables and cross walls add resistance that is not counted. Confirm the site value.",
+        f"3. Earthquake with no steel: a wing rib standing alone holds up to about {glim:.3f} g. Demand is taken as {h.p['climate']['Sa02'] / 1.5:.3f} g. Gables and cross walls add resistance that is not counted. Confirm the site value.",
         f"4. Ribs: two {h.p['rib']['leaf_in']:.0f} in leaves, each a ring of sandstone wedges with joints sawn square to the soffit, on level-bedded springers in the sandstone wall; no mortar needed for stability. The haunches stand in the attic rooms. Stones on ST-105. "
-        f"Two leaves (concept A, 2026-12-18): rib and sandstone wall, and the granite pier outside {ftin(h.pier_back - ts)} of cellular glass (pink). The thrust crosses the glass on granite struts at every frame pier (A-502): level struts PS and climbing struts PZ. The glass carries nothing.",
+        f"Two leaves (concept A, 2026-12-18): rib and sandstone wall, and the granite pier outside {ftin(h.pier_back - ts)} of cellular glass (pink). The thrust crosses the glass on granite struts at every frame pier (A-502): level struts PS and climbing struts PZ, one pair a course on most courses, hooked at both ends so they bond the leaves in tension too. The glass carries nothing; no steel crosses it.",
         f"5. Drawn thrust lines use the frame spacing of the model ({ftin(tw_)} wing, {ftin(th_)} hall). The table is from the calculation report (thrust.run), which still uses 9 ft and 12 ft; the safety factors differ by less than 0.01.",
         "6. Planks settle about 10 mm when load transfers from steel to stone. The granite laps allow this movement, but expect some chipped arrises."]), .125, wrap=215)
     return sh

@@ -8,6 +8,7 @@ import pytest
 import shapely.geometry as sg
 from rockhouse import stone as ST
 from rockhouse.calcs import checks, thrust
+from rockhouse.calcs.envelope import envelope, tradeoff
 from rockhouse.model import House, ROOT
 from rockhouse.scene import Scene, box
 
@@ -287,13 +288,26 @@ def test_two_ties_a_wall_bar(h):
     assert n > 800 and bad == 0, (n, bad)
 
 
-KNOWN = {"Wall lip at upper rate, reduced by sheltering": 1.15}   # documented shortfall (calc report open items, README): the 10 1/2 in bar of concept A
-
-
 def test_every_check_passes(ck):
-    """Every check passes, but for the KNOWN shortfalls, each reported in the calc report and the README with its fix, and each held to its present use."""
-    bad = [(c.item, round(c.ratio, 2)) for c in ck if not c.ok and not c.ratio < KNOWN.get(c.item, 0)]; assert not bad, bad
-    assert {c.item for c in ck if not c.ok} <= set(KNOWN)
+    """Every check passes (the wall lip's shortfall was closed on 2026-12-19 by the 11 1/8 in bar)."""
+    bad = [(c.item, round(c.ratio, 2)) for c in ck if not c.ok]; assert not bad, bad
+
+
+def test_heat_loss_tradeoff_is_honest(h):
+    """The performance path: the proposed house, every bridge counted, loses no more than the prescriptive reference; the roof alone does not
+    comply, the bridges are all on the proposed side, and it is labelled a design-stage estimate."""
+    E = envelope(h); T = E["tradeoff"]; assert T["UA_prop"] <= T["UA_ref"], (T["UA_prop"], T["UA_ref"])
+    assert E["roof"]["U"] > E["roof"]["U_nbc"] and T["roof_excess"] > 0 and T["UA_bridges"] >= E["struts"]["total"] and all(v > 0 for v in T["bridges"].values())
+    assert abs(T["UA_prop"] - sum(T["proposed"].values()) - T["UA_bridges"]) < 1e-6 and T["fdwr"] < .4
+    assert "design-stage estimate" in tradeoff.__doc__.lower()
+
+
+def test_climbing_struts_bond_the_leaves(h):
+    """Hooked climbing struts carry tension, and the wing rib still stands at the demand with every hook lost (compression only)."""
+    from rockhouse.stone import zstrut_tension, Joint
+    zt = zstrut_tension(Joint(h, "wall"), h.p["materials"]); assert 5 < zt["T"] <= min(zt["neck"], zt["nib"], zt["foot"]) + 1e-9
+    a = thrust.Arch(h, h.bay("wing"), h.p["pier"]["depth"], h.p["pier"]["depth"], win=.35, ah=h.p["climate"]["Sa02"] / 1.5, hooked=False); assert a.solve(1.0).status == 0
+    assert all(lo == -2 * zt["T"] for (k, kind), lo in zip(a.struts, thrust.Arch(h, h.bay("wing"), 7.5, 7.5, win=.35).lo) if kind == "PZ")
 
 
 def test_calculated_weight_covers_the_solids(scene, h):
@@ -308,9 +322,9 @@ def test_stone_stands_without_steel_new_and_eroded(h):
 
 
 def test_known_limit_wing_rib_alone_at_015g(h):
-    """Documented weakness: a wing rib standing alone has no line of thrust at 0.15 g. With the cellular glass between the sandstone and the pier
-    (concept A, two leaves joined by struts) it holds to about 0.14 g; bonded (v2) a line just fit at 0.15 g (1.03). If this moves, update S-301,
-    the report and the README."""
+    """Documented weakness: a wing rib standing alone has little reserve at 0.15 g. With the cellular glass between the sandstone and the pier
+    (concept A) and the leaves bonded by hooked climbing struts on 14 courses (2026-12-19) it holds to about 0.152 g (1.02 at 0.15 g); fully
+    composite (v2, no glass) about 0.19 g. If this moves, update S-301, the report and the README."""
     d = next(d for d in thrust.run(h) if d["rib"] == "Wing rib" and "Seismic" in d["case"]); assert d["gsf"] < 1.1
 
 

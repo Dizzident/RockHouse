@@ -46,7 +46,7 @@ The insulation moved out of the rooms into the walls (2026-12-18), which gave ba
 - **Walls:**
   - Smooth granite bars, 36 x 21 in, sawn to one profile.
   - Each bar stands on its own land on the bar below. Two loose granite ties, 1 5/8 in square, hook it to 24 in of sandstone.
-  - Between the skin and the sandstone: a 1/2 in drained gap, then 7 in of cellular glass laid dry (an accepted risk, see Risks).
+  - Between the skin and the sandstone: a 3/8 in drained gap, then 6 1/2 in of cellular glass laid dry (an accepted risk, see Risks). The bar is 11 1/8 in thick, so its lip passes the upper weathering rate.
   - A loose granite strip in a saw slot closes every vertical joint.
   - Windows and outer doors sit in the plane of the cellular glass, with deep sandstone reveals inside, and every opening has a stone flat arch over it.
   - The sandstone is warm (19 C on its room face at -35 C outside) and bare in the hall, entry and rec room. Other rooms get a 2 1/2 in service layer and drywall.
@@ -66,8 +66,9 @@ The insulation moved out of the rooms into the walls (2026-12-18), which gave ba
 1. **Snow, wind and earthquake values are placeholders.** Replace them in `params.yaml` with the official values for the site.
 2. Sandstone strength, rock bearing, friction and joint pressure equalization are assumed. They need tests.
 3. **The loose strips in the wall joints and the roof's sawn side laps are not proven.** Build and spray-test a full-size panel before ordering stone, and check every strip as it is set. The fallback is in `docs/kit_research.md`, section 4.1.
-4. **With no steel, a wing rib standing alone holds to only 0.141 g** against a demand of 0.133 g (ratio 0.95). The pier and the sandstone are now two leaves joined only by the struts;
-   the wing piers were deepened from 6.5 to 7.5 ft to get there. 8 ft gives 0.150 g. Gables and cross walls help but are not counted.
+4. **With no steel, a wing rib standing alone holds to 0.152 g** against a demand of 0.133 g (ratio 0.88). The pier and the sandstone are two leaves with the glass between;
+   granite climbing struts on 14 courses (all but those under a lintel), hooked at both ends, bond them (about 13 kN of tension each, set by the foot; 0.149 g if every hook were lost). Fully
+   composite they would reach about 0.19 g, which stone hooks cannot give. The wing piers stay at 7.5 ft: at 6.5 ft the rib holds only 0.125 g. Gables and cross walls help but are not counted.
 5. Stone-only safety factors of the ribs are 1.75 to 2.02 without earthquake; the usual target is 2.
 6. **Needs design by the engineer:**
    - the springers where the ribs meet the walls, which must take a sliding force of 0.9 times what friction holds
@@ -82,9 +83,11 @@ The insulation moved out of the rooms into the walls (2026-12-18), which gave ba
     run >= 190 mm at 300 mm from the narrow edge, width >= 860 mm, headroom >= 1980 mm). The spirals are not the only way out of the
     basement; the service stair is the second. The fins hang from steel (rods to a crown ring on the newel): an engineer must check it.
 14. The attic has windows only in the gables. Fire exit from the attic needs the designer's review.
-15. **The wall bar's lip is short of the upper-rate weathering check** (125 mm needed with the sheltering, 113 mm there, ratio 1.11). The bar is 10.5 in
-    deep to make room for the glass. At the design rate it passes. Fixes: a thicker bar with thinner glass, or deeper walls. Water past the lip only wets the drained gap.
-16. **The roof's U is 0.33 W/m²K,** above the code's prescriptive 0.20 for a roof. It needs a performance path or about 5 more inches of glass.
+15. **The wall lip passes the upper weathering rate with almost nothing to spare** (125.4 mm of stone in front of the baffle against 125 mm, ratio 0.997).
+    The bar was thickened to 11 1/8 in and the glass thinned to 6 1/2 in for it; the wall U is 0.320, just under the code's 0.325.
+16. **The roof's U is 0.33 W/m²K,** above the code's prescriptive 0.20 for a roof, so the house takes the performance path. A whole-house trade-off
+    (calculation report, section 8) gives 1,033 W/K against 1,053 W/K for a reference house at the prescriptive values, bridges counted: a pass by 1.9%.
+    It is a **design-stage estimate, not a certified SB-12 energy model**, and the margin rests on U 0.8 windows (above U 0.87 it fails). An energy advisor's model is needed.
 17. **The eave, verge and ridge** are cold bridges: the planks run out under the granite there (14 C on the plank soffit at -35 C). Detail open.
 
 ## Risks
@@ -127,8 +130,8 @@ The menu's **House** row shows v2, v1 or both side by side. Places, number keys 
 | F | Top face button | Torch |
 | 1 to 9, 0 | | Jump to a place in the house in use |
 
-**Build mode** moves 20,845 separate pieces in the order they would be set: every footing, steel member, sandstone bar, rib wedge, granite bar, joint strip, wall tie and strut (v1: 7,171).
-Every stone comes from the 182 types on sheet ST-106. The steel has no bolts or plates.
+**Build mode** moves 21,218 separate pieces in the order they would be set: every footing, steel member, sandstone bar, rib wedge, granite bar, joint strip, wall tie and strut (v1: 7,171).
+Every stone comes from the 185 types on sheet ST-106. The steel has no bolts or plates.
 
 Photo textures are CC0 scans from Poly Haven and ambientCG, listed in `landscape/SOURCES.md` and `rockhouse/photo_textures.py`. The weather sounds are synthesised.
 
