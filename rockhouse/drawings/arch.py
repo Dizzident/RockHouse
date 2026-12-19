@@ -484,7 +484,7 @@ def roof_plan(h, proj):
     sh.ptext(1.1, 4.75, "NOTES", .13, bold=True)
     sh.ptext(1.1, 4.45, "\n".join(["1. One ridge, two planes. There are no valleys, dormers, chimneys, skylights, vents or any other roof penetration. Pitch " + f"{math.degrees(h.pitch):.1f} deg (21 in rise in 18 in run).",
         "2. The range hood, bath fans, plumbing vents and combustion flues leave through the north recess walls below the eave.",
-        f"3. Roof build-up, outside in: {r['granite_in']:.0f} in lapped granite bars, {r['cavity_in']:.0f} in drained cavity, {r['plank_in']:.0f} in sandstone planks ({r.get('plank_hall_in', r['plank_in']):.0f} in over the hall) on level seats, steel rafters between the twin leaves of the stone ribs.",
+        f"3. Roof build-up, outside in: {r['granite_in']:.0f} in lapped granite bars, {r['cavity_in']:.0f} in drained cavity, {r.get('cg_in', 0):g} in cellular glass, {r['plank_in']:.0f} in sandstone planks ({r.get('plank_hall_in', r['plank_in']):.0f} in over the hall) on level seats, steel rafters between the twin leaves of the stone ribs.",
         f"4. Roof granite bars {J['width']:.0f} in long, {J['course']:.2f} in courses up the slope ({h.course * 12 * 18 / 21:.0f} in on plan, one wall course of rise), running bond with an {J['width'] / 2:.0f} in half bar at alternate verges. Every bar drawn is placed by the model.",
         "5. No gutters. Water falls from the drip edge to a granite splash apron falling 5% away from the building.",
         "6. The attic is finished: the sandstone planks are its ceiling. Ice dams are the main way water could rise above the laps; keep the attic side of the planks dry and the cavity vented."]), .115, wrap=150)
@@ -703,6 +703,8 @@ def ns_section(h, v, x, look=-1, labels=True):
     v.poly(sg.box(gx0, B - 9, gx1, rk).difference(sg.box(-t - 1.0, B - 4.6, D + t + 1.0, rk + 1)), "rock", "light", z=1)
     for a_, b_ in ((gx0, -t), (D + t, gx1)): v.rect(a_, rk, b_, g, "gravel", "light", z=1); v.line([(a_, g), (b_, g)], "cut", lw=2)
     v.rect(-t - 1.0, B - 4.6, D + t + 1.0, B - 2.0, "rock", "light", z=1)
+    BS = h.p["thermal"].get("base")
+    if BS: zg_ = B - 2 + BS["gravel_in"] / 12; v.rect(0, zg_, D, zg_ + BS["slab_cg_in"] / 12, "insul", "edge", lw=.3, z=1.2)      # the glass under the basement floor, on drained gravel
     # stones from the model: the rib leaf and piers beyond (to the far leaf of the nearest frame), then every stone the plane cuts
     model_section(h, v, "x", x, (x - (frame - 1.6)) if frame is not None else (x - (beyond - 1.6)) if beyond is not None else 0)
     # walls cut (sandstone inner, granite outer) with openings at x
@@ -718,6 +720,10 @@ def ns_section(h, v, x, look=-1, labels=True):
         for oa, ob in ops + [(z(-i1), z(-i1))]:                                                       # the cellular glass, footing to wall head, round the openings
             if min(oa, z(-i1)) > z0_ + .05: v.rect(Y(-i1), z0_, Y(-i0), min(oa, z(-i1)), "insul", "edge", lw=.3)
             z0_ = max(z0_, ob)
+        BS = h.p["thermal"].get("base")
+        if BS:                                                                                         # 2026-12-19: thicker below the rock bench, on the footing's toe and down its face
+            it = i0 + BS["wall_cg_in"] / 12; fo = t + .5; ft = BS["wall_cg_in"] / 12; v.rect(Y(-it), B - h.course, Y(-i1), BS["thick_below"], "insul", "edge", lw=.3)
+            if BS.get("foot_wrap"): v.rect(Y(-fo), B - h.course, Y(-it), B - h.course + ft, "insul", "edge", lw=.3); v.rect(Y(-fo - ft), B - 4.0, Y(-fo), B - h.course + ft, "insul", "edge", lw=.3)
         y0_, y1_ = zone[2] + h.LEG, D / 2; c0, c1 = h.p["roof"]["plank_in"] / 12 / cs, (h.p["roof"]["plank_in"] + h.p["roof"]["cg_in"]) / 12 / cs   # and on the planks, eave to ridge
         if side == "N": y0_ = zone[3] - h.LEG
         a_, b_ = (y0_, D / 2) if side == "S" else (D / 2, y0_)
@@ -862,7 +868,7 @@ def sections(h, proj):
         "7. EXPOSED SANDSTONE (owner, 2026-12-18): the cross walls of the great hall and entry and of the attic rec room, and the basement cross walls beside the spiral stairs, are dressed sandstone left bare, "
         "floor to ceiling, joints raked in lime mortar; services move to the frame chases, floor boxes and ceilings (M-101). Their outer walls are bare too: "
         f"{_xs['wall']['cg_in']:g} in of cellular glass lies outside the sandstone, behind the granite skin (A-502), wall U {_xs['wall']['U']:.2f} W/m2K, the stone's face {_xs['wall']['t_si']:.0f} C at {_xs['t_out']} C. "
-        f"The roof planks carry {h.p['roof']['cg_in']:g} in of it under the granite (U {_xs['roof']['U']:.2f}). Accepted risk: the glass has an 84-year record, not 10,000 years (A-502 note 1)."]), .11, wrap=110)
+        f"The roof planks carry {h.p['roof']['cg_in']:g} in of it under the granite (U {_xs['roof']['U']:.3f}), and the basement floor {h.p['thermal']['base']['slab_cg_in']:g} in. Accepted risk: the glass has an 84-year record, not 10,000 years (A-502 note 1)."]), .11, wrap=110)
     out.append(A)
     gw_ = 27 if 27 in h.frames else h.frames[2]
     B_ = Sheet("A-302", "Sections through wing", proj)

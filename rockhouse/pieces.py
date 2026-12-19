@@ -357,6 +357,7 @@ class Shell:
     def planks(self):
         """One plank per course per bay, seated level on the stepped piers, ribs and walls. The lowest is granite: it is the eave soffit."""
         h = self.h; K = self.kit; R = K.R; g = R.gap; B = self.bays(); zu = lambda y: h.z_plank(0) * 12 + h.tan * y; hall0 = round((h.roof_zones[1][2] - h.roof_zones[0][2]) * 12 / 18)        # the hall eave is this many courses lower on the south
+        jb = round((372 - h.ins[1] * 12) / 18) if h.p["roof"].get("eave_break_in") else None   # the warm row whose outer bed is the glass line: cut back for the eave break
         (c0, c1), (p0, p1) = [(round(v * 12) for v in q) for q in (h.cross_lines, (h.roof_zones[1][0] + .5, h.roof_zones[1][1] - .5))]                    # p: 6 in inside the edge of the lower hall roof, behind its verge leg
         for side in ("HS", "HN"):
             F = self.F[side]
@@ -367,7 +368,7 @@ class Shell:
                     end = "L" if a == B[0][0] else "R" if b == B[-1][1] else ""; first = j == (13 + hall0 if hall and side == "HS" else 13); a, b = (p0 if low and a == c0 else a), (p1 if low and b == c1 else b); n = b - a
                     hand = end or ("L" if low and a == p0 else "R" if low and b == p1 else "")
                     gran = first or (low and bool(hand))                               # granite where a plank is the eave soffit or ends at the side of the lower hall roof
-                    code = f"E{n}{hand}" if gran else f"P{'H' if hall else ''}{n}" + (("p" if j <= 18 else "g") + end if end else hand)
+                    code = f"E{n}{hand}" if gran else f"P{'H' if hall else ''}{n}" + (("p" if j <= 18 else "g") + end if end else hand) + ("c" if j == jb else "")
                     self.put(code, F.at(a + g / 2, y, zu(y)), (j, a, side), (0, 0, 3.0), part="granite_roof_" + side[1] if gran else "sandstone_planks")
         for a, b, hall in B:
             code = f"RP{b - a}"; T = self.F["HS"].at(a + g / 2, h.D * 6 - 6 + g / 2, 21 * 36) @ (turned(b - a - g, 12 - g) if b == B[-1][1] else np.eye(4))       # the east gable's is turned end for end: its cut end is at the verge
@@ -392,7 +393,7 @@ class Shell:
                     x = a; va, vb = a == x0 or j < 0, b == x1 or j < 0                # is that end of the run a verge? Otherwise it laps on to the next run
                     while x < b:
                         n = (off - x) % 36 or 36; n = min(n, b - x); sq = "L" if x == a and va else "R" if x + n == b and vb else ""
-                        leg = "" if not sq else "v" if j >= 0 or j <= -3 else "vS" if j == -2 else ""     # below the wing eave the legs stop where the wing planks begin
+                        leg = "" if not sq else "v" if j >= 0 or j <= -4 else "vS" if j == -2 else "vS3" if j == -3 else ""     # below the wing eave the legs stop where the wing planks begin (the deep roof reaches them two courses down)
                         code = pre[kind] + ("F" if n == 36 else "H") + sq + leg + ("T" if leg and kind == "field" and j == top - 1 else "")
                         if kind == "eave" and x + n == b and not vb and low < 0: code += "j"       # its lip lies on the hall roof, which has courses below this one
                         self.put(code, F.at(x, y, z) @ ROOF, (j, -x, side), (0, 0, 3.0), part="granite_roof_" + side[1])

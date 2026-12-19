@@ -15,7 +15,7 @@ levels: {grade: -1.5, rock: -3.5, basement: -14.0, main: 0.0, second: 14.0, atti
 
 # Kit lattice: every plank seat is a wall course joint, 18 in apart in plan, with one on the sandstone face. plank_z0 421 in lets the 15 in hall planks clear the wall head;
 # course = hypot(18, 21) in, one wall course of rise; verge and hall_past make each roof run a whole number of half blocks.
-roof: {pitch_deg: 49.398705355, plank_z0: 35.0833333, plank_in: 14.0, plank_hall_in: 15.0, cavity_in: 1.0, cg_in: 5.5, strut_in: 1.25, granite_in: 18.0, overhang: 1.5, wing_overhang: 1.5,
+roof: {pitch_deg: 49.398705355, plank_z0: 35.0833333, plank_in: 14.0, plank_hall_in: 15.0, cavity_in: 1.0, cg_in: 13.0, strut_in: 1.25, eave_break_in: 4.0, granite_in: 18.0, overhang: 1.5, wing_overhang: 1.5,
   verge: 1.25, hall_past: 0.25, course: 2.3048861, seat_in: 6.0, seat_rise_in: 7.0}
 steel_tie_z: 35.25                  # 7 ft 3 in clear above the finished attic floor
 rib: {leaf_in: 12.0, slot_in: 12.0, spring_z: 20.0, apex_depth: 12.0, control: [12.0, 54.0]}   # control: bezier point (y, z). Shape from rockhouse.study
@@ -57,13 +57,23 @@ climate:                            # PROVISIONAL: confirm every value against O
   Sa02: 0.20
   Sa10: 0.07
   t_min: -35
+  t_heat: -30                       # ASSUMED heating design temperature (January 2.5%) for Muskoka, for the design heat load; t_min stays the condensation case
   t_max: 35
   rain_24h_mm: 110
   verified: false
 thermal: {k_granite: 2.8, k_sandstone: 2.3, k_ground: 2.0, Rsi: 0.13, Rsi_still: 0.25, Rsi_up: 0.10, Rse: 0.04, R_vent: 0.13, R_finish: 0.18, t_in: 21, rh_winter: 0.40,
   t_deep: 6.0, mu_sandstone: 30, R_cavity: 0.16, moisture_build: 0.02, rho_sandstone: 2350,
-  cg: {k: 0.041, sd_m: 1500, dU_gaps: 0.04, since: 1942, fc_mpa: 0.6}, window: {U: 0.8, depth_m: 0.07}, door_U: 1.6, p_lat_kpa: 2.0,
-  hdd: 4800, ref: {wall_rsi: 3.08, roof_rsi: 5.02, below_rsi: 2.98, fen_U: 1.6, door_U: 1.6, fdwr_max: 0.40}}
+  cg: {k: 0.041, sd_m: 1500, dU_gaps: 0.04, since: 1942, fc_mpa: 0.6, gamma: 1.65, fc_hd_mpa: 1.6, creep_factor: 3.0}, window: {U: 0.8, depth_m: 0.07}, door_U: 1.6, p_lat_kpa: 2.0,
+  hdd: 4800, ref: {wall_rsi: 3.08, roof_rsi: 5.02, below_rsi: 2.98, fen_U: 1.6, door_U: 1.6, fdwr_max: 0.40},
+  base: {slab_cg_in: 12.0, gravel_in: 4.0, wall_cg_in: 13.0, thick_below: -8.0, foot_wrap: true},
+  air: {vent_ls: 150, hrv_eff: 0.75, ach50: 1.5, n_factor: 20}}
+  # Heat-loss package (owner, 2026-12-19, about 30% less UA): roof glass 13 in (roof cg_in, prescriptive U <= 0.20 outright; 14 in would let 45-degree rain past the hall eave onto the big window); base: cellular
+  # glass under the basement floor (slab_cg_in on gravel_in of drained gravel on the rock), the basement wall's glass thickened to wall_cg_in
+  # from thick_below (ft: under the rock bench that carries the skin plinth and the pier footings, 2 1/4 ft below these) down to the footings, and run on down the footings' outer
+  # faces (foot_wrap). Every footing stays stone on rock: no load is put on cellular glass (see the accepted risk); the footings are counted as
+  # bridges. roof eave_break_in: the warm plank row over each long wall is cut back this much at its outer bed and the joint filled with glass.
+  # cg gamma: kN/m3 for the dead load; fc_hd_mpa: a high-load grade's compressive strength, creep_factor: divisor for a long-term design value.
+  # air: for the design heat load only (ASSUMED): ventilation l/s through an HRV of hrv_eff, infiltration ach50 / n_factor air changes an hour.
   # Trade-off (calcs.envelope.tradeoff, 2026-12-19): a DESIGN-STAGE ESTIMATE in the manner of NBC 9.36.5 / SB-12 performance compliance, NOT a
   # certified energy model. hdd: heating degree-days below 18 C, ASSUMED for Muskoka (confirm against SB-1 for the municipality). ref: the
   # prescriptive effective values the reference house gets for the same areas, ASSUMED from NBC 2020 Tables 9.36.2.6.A-9.36.2.8.A and

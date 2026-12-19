@@ -55,7 +55,7 @@ def criteria(h, proj):
     sh = Sheet("G-002", "Design criteria and site", proj); p = h.p; c = p["climate"]; L = checks.loads(h); m = p["materials"]; w = p["weathering"]; from ..calcs.envelope import envelope; EV = envelope(h)
     y = sh.table(1.1, 22.8, ["Item", "Value", "Status / source"], [
         ["Ground snow Ss / Sr", f"{c['Ss']} / {c['Sr']} kPa", "PROVISIONAL, confirm in OBC SB-1"], ["Roof snow, no slope reduction", f"{L['snow']:.1f} kPa", "0.8 Ss + Sr"], ["Wind q 1/50", f"{c['q50']} kPa", "PROVISIONAL, confirm in OBC SB-1"],
-        ["Seismic Sa(0.2)", f"{c['Sa02']} g", "PROVISIONAL, confirm for site"], ["Roof dead load, on plan", f"{L['roof_dead']:.1f} kPa", f"Granite {L['granite']:.1f} + sandstone {L['plank']:.1f}"], ["Roof factored load", f"{L['roof_factored']:.1f} kPa", "1.25 D + 1.5 S"],
+        ["Seismic Sa(0.2)", f"{c['Sa02']} g", "PROVISIONAL, confirm for site"], ["Roof dead load, on plan", f"{L['roof_dead']:.1f} kPa", f"Granite {L['granite'] - L['glass']:.1f} + glass {L['glass']:.2f} + sandstone {L['plank']:.1f}"], ["Roof factored load", f"{L['roof_factored']:.1f} kPa", "1.25 D + 1.5 S"],
         ["Floor live load", f"{p['live']['floor']} kPa living, {p['live']['bedroom']} bedrooms, {p['live']['attic']} attic", "At or above OBC residential"], ["Rock bearing", f"{p['rock_bearing_kpa']} kPa", "ASSUMED, geotechnical report required"],
         ["Erosion, design", f"{w['design']} mm per 1,000 years", "Igneous outcrop mean, Portenga & Bierman 2011"], ["Erosion, upper check", f"{w['upper']} mm per 1,000 years", "Temperate outcrop mean, all rocks, same source"]],
         [3.6, 3.9, 4.9], h=.125, title="DESIGN LOADS AND CRITERIA")
@@ -77,7 +77,7 @@ def criteria(h, proj):
     fp = (L_ + 2 * T) * (D + 2 * T)
     sh.ptext(15.6, 7.2, "CODE ITEMS TO RESOLVE", .16, bold=True)
     sh.ptext(15.6, 6.85, "\n".join(["1. Structure is outside Part 9 prescriptive limits, so Part 4 design by a P.Eng. applies.", f"2. Confirm building area and classification with the municipality. Ring-wall footprint is {fp:,.0f} sf ({fp * .0929:,.0f} m2); roof projection is much larger. Four storeys including the finished attic.", "3. Height and zoning variance. Septic, well, gas (propane) and fire access approvals.",
-        f"4. Energy compliance (SB-12) by performance path. Walls U {EV['wall']['U']:.3f} W/m2K meet the prescriptive 0.325; the roof's {EV['roof']['U']:.2f} does not meet 0.20. Design-stage trade-off (A-502, calc report 8): {EV['tradeoff']['UA_prop']:.0f} W/K against a reference {EV['tradeoff']['UA_ref']:.0f} W/K, bridges counted. Not a certified model: an energy advisor's SB-12 model is needed.", "5. Bedroom egress windows, smoke and CO alarms, radon rough-in. Exits from the basement theater and from the finished attic.", "6. CSA S16 does not cover stainless design directly. Engineer to select the governing standard, for example AISC 370."]), .13, wrap=100)
+        f"4. Energy compliance (SB-12). Walls U {EV['wall']['U']:.3f} W/m2K meet the prescriptive 0.325 and the roof's {EV['roof']['U']:.3f} the 0.20; the basement floor and walls are insulated, the footings stone on rock. Design-stage trade-off (A-502, calc report 8): {EV['tradeoff']['UA_prop']:.0f} W/K against a reference {EV['tradeoff']['UA_ref']:.0f} W/K, bridges counted; design heat load about {EV['tradeoff']['load']['total'] / 1000:.0f} kW at {EV['tradeoff']['load']['t_heat']} C. Not a certified model: an energy advisor's SB-12 model is needed.", "5. Bedroom egress windows, smoke and CO alarms, radon rough-in. Exits from the basement theater and from the finished attic.", "6. CSA S16 does not cover stainless design directly. Engineer to select the governing standard, for example AISC 370."]), .13, wrap=100)
     return sh
 
 
@@ -292,7 +292,7 @@ def envelope_sheet(h, proj):
     the window jamb enlarged, a roof section through its struts, the grade line; build-up, thermal and tie tables; notes with the accepted risk."""
     from ..calcs.envelope import envelope, RISK
     from ..stone import zstrut_tension, Joint as J_
-    sh = Sheet("A-502", "Insulated stone envelope", proj); E = envelope(h); zq = zstrut_tension(J_(h, "wall"), h.p["materials"]); to = E["tradeoff"]; w, rf, wi, pr, gd, co, ev, tz, sk, rs, st, dr = (E[k] for k in ("wall", "roof", "window", "pier", "grade", "corner", "eave", "ties", "skin", "roof_struts", "struts", "drying"))
+    sh = Sheet("A-502", "Insulated stone envelope", proj); E = envelope(h); zq = zstrut_tension(J_(h, "wall"), h.p["materials"]); to = E["tradeoff"]; w, rf, wi, pr, gd, co, ev, tz, sk, rs, st, dr, bs = (E[k] for k in ("wall", "roof", "window", "pier", "grade", "corner", "eave", "ties", "skin", "roof_struts", "struts", "drying", "base"))
     i0, i1 = h.ins; ts, tw, D, L = h.ts, h.tw, h.D, h.L; W_ = h.p["stone_unit"]["wall"]; R_ = h.p["roof"]; P = KD.model(h).P; cs = math.cos(h.pitch)
     ctr = lambda p: [(p.m.bounding_box()[i] + p.m.bounding_box()[i + 3]) / 2 for i in range(3)]
     ins = lambda v, g: v.poly(g, "insul", "edge", lw=.3, z=1)                                                     # the glass under the stones; ties and struts paint over it
@@ -346,8 +346,14 @@ def envelope_sheet(h, proj):
     yg = D / 2 + 2.0; B = h.lv["basement"]; g_ = h.lv["grade"]; rk = h.lv["rock"]
     s6 = .375; v = View(sh, "Grade line and basement wall", (9.7, 1.5), (6.6, 9.9), (-10.0, B - 5.0), s6, '3/8" = 1\'-0"'); u1 = -10.0 + 6.6 / s6; z1 = B - 5.0 + 9.9 / s6
     v.poly(sg.box(-10.0, B - 5.0, u1, rk).difference(sg.box(-tw - .5, B - 4.0, u1, rk + 1)), "rock", "light", z=.5); v.rect(-10.0, rk, -tw, g_, "gravel", "light", z=.5); v.line([(-10.0, g_), (-tw, g_)], "cut", lw=1.6)
-    ins(v, sg.box(-i1, B - h.course, -i0, z1)); cutv(v, "y", yg, (-10.1, B - 5.1, u1, z1))
-    for tip, at, txt in (((-(i0 + i1) / 2, B - .5), (-9.8, B + 3.0), f"Glass on down to the footing: psi {gd['psi']:.3f} W/mK\n(stopped at grade: {gd['psi_stopped']:.2f}, face {gd['t_min_stopped']:.1f} C)"), ((-tw + .2, g_ + .3), (-9.8, g_ + 4.5), "Skin on its plinth course on the rock"),
+    ins(v, sg.box(-i1, B - h.course, -i0, z1)); BS = h.p["thermal"].get("base"); bs = E["base"]
+    if BS:                                                                                      # 2026-12-19: thicker below the rock bench, wrapped on the footing, and under the floor
+        it = i0 + BS["wall_cg_in"] / 12; fo = tw + .5; ft = BS["wall_cg_in"] / 12; zg_ = B - 2 + BS["gravel_in"] / 12
+        ins(v, sg.box(-it, B - h.course, -i1, BS["thick_below"])); ins(v, sg.box(0, zg_, u1, zg_ + BS["slab_cg_in"] / 12))
+        if BS.get("foot_wrap"): ins(v, sg.box(-fo, B - h.course, -it, B - h.course + ft)); ins(v, sg.box(-fo - ft, B - 4.0, -fo, B - h.course + ft))
+    cutv(v, "y", yg, (-10.1, B - 5.1, u1, z1))
+    for tip, at, txt in (((-(i0 + i1) / 2, B - .5), (-9.8, B + 3.0), f"Glass on down to the footing, {bs['wall_cg_in']:g} in below {bs['z_thick']:g} ft,\nwrapped on the footing's toe: footing psi {bs['psi_outer']:.3f} W/mK\n(grade line {gd['psi']:.3f}; stopped at grade: {gd['psi_stopped']:.2f})"), ((-tw + .2, g_ + .3), (-9.8, g_ + 4.5), "Skin on its plinth course on the rock"),
+                         ((4.0, B - 1.4), (3.0, B + 1.6), f"{bs['slab_cg_in']:g} in glass under the floor on drained gravel\nfloor edge {bs['t_floor_edge']:.1f} C; the footing stays stone on rock"),
                          ((.5, B + 2), (1.0, B - 3.0), "Basement wall, sandstone"), ((-6, rk - .8), (-9.8, B - 4.3), "Rock")):
         v.note(tip, at, txt, .085)
     # tables
@@ -357,7 +363,8 @@ def envelope_sheet(h, proj):
     yb = sh.table(17.6, 11.8, ["", "Build-up, room side out", "U0", "air gaps", "ties, struts", "U W/m2K"], rows, [.6, 3.7, .6, .65, .75, .7], h=.095, title="BUILD-UPS (ISO 6946; the granite beyond the drained gap ignored)", rh=.21)
     T = [["Wall field", "-", f"{w['t_si']:.1f} C", f"{100 * w['rh_max_still']:.0f}%"], ["Window jamb (4)", f"{wi['psi']:.3f}", f"{wi['t_jamb']:.1f} C", f"{100 * wi['rh_max']:.0f}%"], ["Window glass, U 0.8", "-", f"{wi['t_glass']:.1f} C", f"{100 * wi['rh_glass_still']:.0f}%"],
          ["Pier (2, 3), without struts", f"{pr['psi']:.3f}", f"{pr['t_min']:.1f} C", f"{100 * pr['rh_max']:.0f}%"], ["Outside corner", f"{co['psi']:.3f}", f"{co['t_min']:.1f} C", f"{100 * co['rh_max']:.0f}%"],
-         ["Grade line (6)", f"{gd['psi']:.3f}", f"{gd['t_min']:.1f} C", f"{100 * gd['rh_max']:.0f}%"], [f"Pier struts and bond, a frame pier ({st['total']:.0f} W/K in all)", f"{st['per_pier']:.2f} W/K", "-", "-"], ["Eave: planks over the wall head", f"{ev['psi']:.2f}", f"{ev['t_min']:.1f} C", f"{100 * ev['rh_max']:.0f}%"], ["Roof planks, still air", "-", f"{rf['t_si_still']:.1f} C", f"{100 * rf['rh_max_still']:.0f}%"]]
+         ["Grade line (6)", f"{gd['psi']:.3f}", f"{gd['t_min']:.1f} C", f"{100 * gd['rh_max']:.0f}%"], [f"Pier struts and bond, a frame pier ({st['total']:.0f} W/K in all)", f"{st['per_pier']:.2f} W/K", "-", "-"], [f"Eave: warm plank row cut back {ev['break_in']:g} in (run on: {ev['psi_run_on']:.2f})", f"{ev['psi']:.3f}", f"{ev['t_min']:.1f} C", f"{100 * ev['rh_max']:.0f}%"],
+         ["Outer wall footing, stone on rock", f"{bs['psi_outer']:.3f}", f"{bs['t_floor_edge']:.1f} C", "-"], ["Cross-wall footing (both sides)", f"{bs['psi_cross']:.3f}", f"{bs['t_floor_cross']:.1f} C", "-"], ["Roof planks, still air", "-", f"{rf['t_si_still']:.1f} C", f"{100 * rf['rh_max_still']:.0f}%"]]
     yb = sh.table(17.6, yb - .35, [f"At {E['t_out']} C outdoors, 21 C in", "psi W/mK", "Coldest face", "RH limit"], T, [3.0, 1.0, 1.2, 1.8], h=.095, title=f"BRIDGES AND RH LIMITS (set point {100 * E['rh_in']:.0f}%)", rh=.21)
     T = [["Wall tie WT, neck", f"{tz['sigma_t']:.2f} / {tz['sigma_t_one']:.2f} MPa", f"{tz['limit_t']:.2f} MPa"], ["Wall tie, lug on the nib", f"{tz['lug_bearing']:.2f} / {tz['lug_bearing_one']:.2f} MPa", f"{tz['limit_lug']:.1f} MPa"],
          ["Roof strut RT, bearing", f"{rs['sigma']:.2f} MPa", f"{rs['limit']:.1f} MPa"], ["Climbing strut PZ, hook tension", f"neck {zq['neck']:.0f}, nib {zq['nib']:.0f} kN", f"foot {zq['T']:.1f} kN"], ["Skin bar weight from face / land", f"{sk['cg_n_in']:.2f} in", f"{sk['land_in']:g} in"]]
@@ -369,8 +376,9 @@ def envelope_sheet(h, proj):
         f"3. No stone crosses the glass but the wall ties, the pier struts and the roof struts. The pier struts are stone, not load-bearing glass: the glass's creep under load over centuries is unknown. The climbing struts, one pair a course on {len(h.p['pier']['struts']['PZ'])} courses from {min(h.p['pier']['struts']['PZ'])} to {max(h.p['pier']['struts']['PZ'])} (none under a lintel), are hooked at both ends and bond the rib to the pier (S-301); no steel crosses the glass.",
         "4. Windows and doors sit in the plane of the glass; the sandstone inside them is a deep, bare reveal. Granite sills and heads stop in the glass; the sandstone has its own sill course and lintel.",
         f"5. Construction moisture: about {dr['kg_m2']:.0f} kg/m2 in the sandstone dries only to the room. Dehumidify the first winters.",
-        "6. Open items: the planks over the wall heads at eaves and verges (a line bridge), and the 3-D corners. Calculation report, section 8.",
-        f"7. Roof U {rf['U']:.2f} is above the prescriptive {rf['U_nbc']:.2f}: performance path. Whole-house trade-off, every bridge counted: {to['UA_prop']:.0f} W/K against {to['UA_ref']:.0f} W/K for the prescriptive reference ({'pass' if to['UA_prop'] <= to['UA_ref'] else 'FAIL'}, {100 * to['margin'] / to['UA_ref']:+.1f}%; fails above window U {to['U_window_break_even']:.2f}). A DESIGN-STAGE ESTIMATE, not a certified SB-12 model."]), .1, wrap=70)
+        f"6. Eave break (2026-12-19): the warm plank row over each long wall is cut back {ev['break_in']:g} in at the line of the wall glass and the joint filled with glass; stone only, the warm row on the sandstone and the ribs, the cold row on the skin and piers. The verges and the 3-D corners stay open items: calculation report, section 8.",
+        f"7. Roof U {rf['U']:.3f} meets the prescriptive {rf['U_nbc']:.2f} outright. Whole-house, every bridge counted (footings stone on rock): {to['UA_prop']:.0f} W/K against {to['UA_ref']:.0f} W/K for the prescriptive reference with a bare floor ({'pass' if to['UA_prop'] <= to['UA_ref'] else 'FAIL'}, {100 * to['margin'] / to['UA_ref']:+.1f}%). "
+        f"Design heat load about {to['load']['total'] / 1000:.0f} kW at {to['load']['t_heat']} C. A DESIGN-STAGE ESTIMATE, not a certified SB-12 model."]), .1, wrap=70)
     return sh
 
 

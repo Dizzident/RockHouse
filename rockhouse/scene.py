@@ -295,10 +295,16 @@ class Scene:
         behind the piers, round every opening to its frame, down the basement walls to the footing), and between the granite roof and the planks
         (roof_insulation). The ties, the pier struts and the roof struts (granite_ties, granite_struts) are the only stone that crosses them.
         All of it lies inside the walls and the roof: in the audit and the drawings, not rendered."""
-        h = self.h; L, D = h.L, h.D; i0, i1 = h.ins; zb = h.lv["rock"]; zt = h.z_plank(-i1) + 1
+        h = self.h; L, D = h.L, h.D; i0, i1 = h.ins; B = h.p["thermal"].get("base", {}); zb = -15.75 if B else h.lv["rock"]; zt = h.z_plank(-i1) + 1   # down to the footings
         T = self.pieces("granite_ties"); RS = self.pieces("granite_struts"); G = self.pieces("granite_piers", "granite_wall", "granite_sills")
         shell = (box(-i1, -i1, zb, L + i1, D + i1, zt + 30) - box(-i0, -i0, zb - 1, L + i0, D + i0, zt + 31)) ^ (self.under + box(-20, -20, zb - 1, L + 20, D + 20, h.lv["grade"]))
+        if B:                                                                            # 2026-12-19: thicker below the rock bench, wrapped over the footings' outer toes and down their faces
+            it = i0 + B["wall_cg_in"] / 12; zk = B["thick_below"]; fo = h.tw + .5; ft = B["wall_cg_in"] / 12      # footing toe 6 in past the skin face
+            ring = lambda a, z0, z1: box(-a, -a, z0, L + a, D + a, z1)
+            shell += (ring(it, zb, zk) - ring(i0, zb - 1, zk + 1))
+            if B.get("foot_wrap"): shell += (ring(fo, -15.75, -15.75 + ft) - ring(it, -16, -14)) + (ring(fo + ft, -18.0, -15.75 + ft) - ring(fo, -19, -14))
         big = union([self.cut(o, .3) for o in h.openings if o.kind == "bigwindow"])        # the glass wall's frames are let into the piers and sit below the sill line
+        if B: G = G + union([p.m for p in self._shell.P if p.kind == "steel" or (p.kind == "footing" and p.m.bounding_box()[2] < h.lv["rock"])]) + self.pieces("sandstone_planks", "granite_ridge")   # the footings, the steel (the rafters' heels reach 2 in into the glass at the wall head), the planks
         cg = settle(shell - self.cuts - big - G - T); self.add("cavity_insulation", "insulation", cg)
         r = h.p["roof"]; c = math.cos(h.pitch); t0, t1 = r["plank_in"] / 12 / c, (r["plank_in"] + r["cg_in"]) / 12 / c; R = []        # roof: on the planks, under the bars' cavity
         for x0, x1, ys, yn in h.roof_zones:                                              # eave to eave over each roof, the verges past the gables
@@ -306,6 +312,16 @@ class Scene:
         R = union(R)
         PL = self.pieces("sandstone_planks"); RB = self.pieces("granite_roof_S", "granite_roof_N", "granite_ridge")
         self.add("roof_insulation", "insulation", settle(R - PL - RB - RS)); self.add("granite_ties", "granite_hidden", T); self.add("granite_struts", "granite_hidden", RS)
+        bk = r.get("eave_break_in", 0) / 12; g = h.p["stone_unit"]["roof"]["gap"] / 12
+        if bk:                                                                           # the eave break: the joint between the warm plank row over each long wall and the cold row outside it
+            y0, y1 = -(30 + g * 12) / 12, -(30 - bk * 12) / 12; x0, x1 = h.roof_zones[0][0], h.roof_zones[-1][1]
+            E = [prism_x([(y0, h.z_plank(y0) - .02), (y1, h.z_plank(y1) - .02), (y1, h.z_plank(y1) + t0), (y0, h.z_plank(y0) + t0)], x0, x1)]
+            E.append(E[0].mirror((0, 1, 0)).translate((0, D, 0)))
+            self.add("eave_break_insulation", "insulation", settle(union(E) - PL - RB - RS - G - self.pieces("sandstone_walls")))
+        if B:                                                                            # under the basement floor: glass on drained gravel on the rock, between the walls' faces
+            z0 = h.lv["basement"] - 2 + B["gravel_in"] / 12; F = box(0, 0, z0, L, D, z0 + B["slab_cg_in"] / 12)
+            S = self._shell; cut = union([p.m for p in S.P if p.kind in ("sandstone_wall", "steel", "footing") and p.m.bounding_box()[2] < z0 + 2 and p.m.bounding_box()[5] > z0 - .1])
+            self.add("floor_insulation", "insulation", settle(F - cut))
 
     def reveals(self, g=0.0):
         """The air of every outer opening's reveal through the sandstone, from the room face out to the frame in the insulation plane, grown g."""

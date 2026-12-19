@@ -358,10 +358,11 @@ def saddle(h, J, w=None, right=True, left=True):
     return m
 
 
-def plank(J, L, t=None, seats=((0, 18), (-18, 0)), groove=True):
+def plank(J, L, t=None, seats=((0, 18), (-18, 0)), groove=True, cut=0.0):
     """Roof plank of length L. seats: (x0, x1) stretches of the soffit cut level and plumb to sit on a stepped support;
-    a negative value counts back from the far end."""
+    a negative value counts back from the far end. cut: the lower bed cut back this far (the warm row of the eave break)."""
     m = bar(plank_section(J, t, groove), 0, L)
+    if cut: m -= cube(-1, -1, -80, L + 1, cut, 120)
     for a, b in seats: m -= cube(a if a >= 0 else L + a, J.seat[0], -40, b if b > 0 else L + b, 40, J.seat[1])
     return m
 
@@ -529,6 +530,10 @@ class Kit:
         P = [("P108", 108, None, ((0, fr), (-fr, 0))), ("P120", 120, None, ((0, cr), (-cr, 0))), ("P159gL", 159, None, (og, (-fr, 0))), ("P159gR", 159, None, ((0, fr), neg(og))), ("P159pL", 159, None, (op, (-fr, 0))), ("P159pR", 159, None, ((0, fr), neg(op))),
              ("PH144", 144, th, ((0, fr), (-fr, 0))), ("PH156", 156, th, ((0, cr), (-cr, 0)))]
         for code, L, t, seats in P: add(code, f"Roof plank, {L} in" + (f", {th:g} in thick" if t else ""), "sandstone_plank", "sandstone", lambda L=L, t=t, seats=seats: plank(R, L - g, t, seats), lie="n")
+        bk = h.p["roof"].get("eave_break_in", 0)
+        if bk:                                                                   # the warm row over a long wall, its outer bed cut back for the glass of the eave break
+            for code, L, t, seats in P: add(code + "c", f"Roof plank, {L} in" + (f", {th:g} in thick" if t else "") + f", over a long wall: outer bed cut back {bk:g} in for the eave break", "sandstone_plank", "sandstone",
+                                            lambda L=L, t=t, seats=seats: plank(R, L - g, t, seats, cut=bk), lie="n")
         for code, L, seats in [("E108", 108, P[0][3]), ("E120", 120, P[1][3]), ("E144", 144, P[6][3]), ("E156", 156, P[7][3]), ("E159L", 159, P[4][3]), ("E159R", 159, P[5][3]), ("E183L", 183, ((0, hp), (-fr, 0))), ("E183R", 183, ((0, fr), (-hp, 0)))]:
             add(code, f"Granite plank, {L} in, for an eave or the side of the hall roof", "granite_plank", "granite_roof", lambda L=L, seats=seats: plank(R, L - g, None, seats), lie="n")
         for L in (108, 120, 144, 156): add(f"RP{L}", f"Ridge plank, {L} in", "sandstone_plank", "sandstone", lambda L=L: ridge_plank(R, L - g))
@@ -544,6 +549,7 @@ class Kit:
                 if leg and kind == "field":
                     add(pre + suf + "T", n + ", leg stopped at the ridge", "granite_verge", "granite_roof", lambda L=L, lf=lf, rt=rt, leg=leg: roof_bar(R, "field", L, bool(lf), bool(rt), leg, top=True), lie="n")
                     add(pre + suf + "S", n + ", leg stopped under the wing eave", "granite_verge", "granite_roof", lambda L=L, lf=lf, rt=rt, leg=leg: roof_bar(R, "field", L, bool(lf), bool(rt), leg, top=48 - g), lie="n")
+                    add(pre + suf + "S3", n + ", leg stopped under the wing eave a course lower down", "granite_verge", "granite_roof", lambda L=L, lf=lf, rt=rt, leg=leg: roof_bar(R, "field", L, bool(lf), bool(rt), leg, top=66 - g), lie="n")
         add("REFj", "Roof eave bar, right lip cut to lie on the lower hall roof", "granite_eave", "granite_roof", lambda: roof_bar(R, "eave", 36, over=True), lie="n")
         add("RT", f"Roof strut: plumb granite, {R.strut:g} in square, plank rebate to the slot under a roof bar", "granite_strut", "granite", lambda: roof_strut(R), "zxy")
         add("RTr", f"Roof strut under a top-course bar: plumb granite, {R.strut:g} in square, ridge-plank channel to the bar's slot", "granite_strut", "granite", lambda: roof_strut(R, "ridge"), "zxy")

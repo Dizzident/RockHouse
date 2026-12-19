@@ -95,10 +95,17 @@ def rest(h):
     top, rock, base = h.lv["grade"], h.lv["rock"], h.lv["basement"] - 2
     soil = out_w * out_d * (top - rock); rock_cut = out_w * out_d * (rock - base)
     i0, i1 = h.ins; m = (i0 + i1) / 2; r = h.p["roof"]; c = math.cos(h.pitch)          # cellular glass (owner, 2026-12-18): walls footing to plank, less the openings; roof eave to eave
-    cg_wall = 2 * (h.L + h.D + 4 * m) * (h.z_plank(-i1) - h.lv["rock"]) * (i1 - i0) - sum(o.w * o.h for o in h.openings if o.wall in "SNWE") * (i1 - i0)
+    B = h.p["thermal"].get("base", {}); zb = -15.75 if B else h.lv["rock"]                    # 2026-12-19: down to the footings, thicker below the rock bench, and under the floor
+    cg_wall = 2 * (h.L + h.D + 4 * m) * (h.z_plank(-i1) - zb) * (i1 - i0) - sum(o.w * o.h for o in h.openings if o.wall in "SNWE") * (i1 - i0)
     cg_roof = sum((x1 - x0) * (yn - ys) / c for x0, x1, ys, yn in h.roof_zones) * r.get("cg_in", 0) / 12
+    out = dict(wall=round(cg_wall, 1), roof=round(cg_roof, 1))
+    if B:
+        t = B["wall_cg_in"] / 12; ex = t - (i1 - i0); per = 2 * (h.L + h.D + 4 * (i0 + t)); fo = h.tw + .5
+        out["basement"] = round(per * (B["thick_below"] - zb) * ex + (per * (fo - i0 - t) * t + 2 * (h.L + h.D + 4 * fo) * (18.0 - 15.75 + t) * t if B.get("foot_wrap") else 0), 1)
+        out["floor"] = round(h.L * h.D * B["slab_cg_in"] / 12, 1)
+    if r.get("eave_break_in"): out["eave_break"] = round(2 * (h.roof_zones[-1][1] - h.roof_zones[0][1] + h.roof_zones[0][1] - h.roof_zones[0][0]) * (r["eave_break_in"] + .375) / 12 * r["plank_in"] / 12 / c, 1)
     return dict(floor_ft2=dict(area), glazing_ft2=glaze, ext_doors=ext_doors, int_doors=int_doors,
-                soil_ft3=soil, rock_ft3=rock_cut, footprint_ft2=out_w * out_d, cg_ft3=dict(wall=round(cg_wall, 1), roof=round(cg_roof, 1)))
+                soil_ft3=soil, rock_ft3=rock_cut, footprint_ft2=out_w * out_d, cg_ft3=out)
 
 
 def build(h=None):

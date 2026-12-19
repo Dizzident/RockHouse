@@ -271,7 +271,9 @@ def test_no_stone_path_through_the_insulation(h, env):
 def test_insulation_in_walls_and_roof(h, env):
     """The cellular glass is there: in the walls round the house (less the openings and the stone that crosses it) and on the roof planks."""
     P = env.parts; i0, i1 = h.ins; r = h.p["roof"]
-    wall = P["cavity_insulation"][1].volume(); ring = 2 * (h.L + h.D + 2 * i0) * (i1 - i0) * (h.z_plank(0) - h.lv["rock"]); assert .6 * ring < wall < 1.1 * ring, (wall, ring)
+    from rockhouse.bill import rest
+    cg = rest(h)["cg_ft3"]; wall = P["cavity_insulation"][1].volume(); ring = cg["wall"] + cg.get("basement", 0); assert .8 * ring < wall < 1.1 * ring, (wall, ring)   # footing to wall head, thicker below the rock bench
+    if "floor" in cg: assert .9 * cg["floor"] < P["floor_insulation"][1].volume() <= cg["floor"] and P["eave_break_insulation"][1].volume() > .5 * cg["eave_break"]
     roof = P["roof_insulation"][1].volume(); want = sum((x1 - x0) * (yn - ys - 2 * h.LEG) for x0, x1, ys, yn in h.roof_zones) / math.cos(h.pitch) * r["cg_in"] / 12; assert .85 * want < roof < 1.05 * want, (roof, want)
     assert P["cavity_insulation"][0] == P["roof_insulation"][0] == "insulation"
 
@@ -294,12 +296,23 @@ def test_every_check_passes(ck):
 
 
 def test_heat_loss_tradeoff_is_honest(h):
-    """The performance path: the proposed house, every bridge counted, loses no more than the prescriptive reference; the roof alone does not
-    comply, the bridges are all on the proposed side, and it is labelled a design-stage estimate."""
+    """The heat-loss package (2026-12-19): the roof meets the prescriptive U outright, the house beats the prescriptive reference (bare floor, no
+    bridges) with every bridge counted, the footings included, and is at least a quarter below the 1,187 W/K before it; labelled a design-stage estimate."""
     E = envelope(h); T = E["tradeoff"]; assert T["UA_prop"] <= T["UA_ref"], (T["UA_prop"], T["UA_ref"])
-    assert E["roof"]["U"] > E["roof"]["U_nbc"] and T["roof_excess"] > 0 and T["UA_bridges"] >= E["struts"]["total"] and all(v > 0 for v in T["bridges"].values())
-    assert abs(T["UA_prop"] - sum(T["proposed"].values()) - T["UA_bridges"]) < 1e-6 and T["fdwr"] < .4
+    assert E["roof"]["U"] <= E["roof"]["U_nbc"] and E["roof_hall"]["U"] <= E["roof"]["U_nbc"] and T["UA_bridges"] >= E["struts"]["total"] and all(v > 0 for v in T["bridges"].values())
+    assert abs(T["UA_prop"] - sum(T["proposed"].values()) - T["UA_bridges"]) < 1e-6 and T["fdwr"] < .4 and T["UA_prop"] < .75 * 1187
+    assert "basement floor" in T["proposed"] and T["U_slab"] < .5 * T["U_slab_bare"] and any("footing" in k for k in T["bridges"])
+    assert 30e3 < T["load"]["total"] < 90e3 and T["load"]["t_heat"] == h.p["climate"]["t_heat"]
     assert "design-stage estimate" in tradeoff.__doc__.lower()
+
+
+def test_eave_break_and_footings(h):
+    """The eave bridge is broken by cutting back the warm plank row at the wall glass (stone only), and the footings, stone on rock through the
+    floor's glass, are modest bridges that keep the floor edge warm."""
+    E = envelope(h); ev, b = E["eave"], E["base"]
+    assert ev["psi"] < .2 * ev["psi_run_on"] and ev["t_min"] > ev["t_min_run_on"] and b["t_floor_edge"] > 18 and 0 < b["psi_outer"] < .15 and 0 < b["psi_cross"] < .2
+    from rockhouse.pieces import Shell
+    P = Shell(h).P; c = [p for p in P if p.kind == "sandstone_plank" and p.code.endswith("c")]; assert c and len({round(p.m.bounding_box()[1], 1) for p in c}) >= 2
 
 
 def test_climbing_struts_bond_the_leaves(h):

@@ -54,7 +54,8 @@ class Arch:
         h, b, r = self.h, self.b, self.h.p["roof"]; c = math.cos(h.pitch); gw = granite_weights(h); sg = 1 if side == "S" else -1
         St, Jn, info = rib_stones(h); pd = self.depth[side]; hall = pd > h.p["pier"]["depth"] + 1e-9; a = h.D / 2; yo = -(h.tw + pd); eave = yo - (r["overhang"] if hall else r.get("wing_overhang", r["overhang"]))
         t_pl = r.get("plank_hall_in", r["plank_in"]) if b > h.bay("wing") * FT + 1e-9 else r["plank_in"]; j0 = math.ceil((eave * 12 + 372) / 18 - 1e-9); y_pl = (18 * j0 - 372) / 12      # first plank: granite, the eave soffit
-        w_gran = (r["granite_in"] / 12 * FT * gw["roof_factor"] - self.er) * self.gg / c; sn = self.snow[0 if side == "S" else 1]; L = []; ys = np.linspace(eave, a, 200)
+        w_gran = (r["granite_in"] / 12 * FT * gw["roof_factor"] - self.er) * self.gg / c + r.get("cg_in", 0) / 12 * FT * h.p["thermal"]["cg"].get("gamma", 0) / c      # the roof's cellular glass rides with the granite
+        sn = self.snow[0 if side == "S" else 1]; L = []; ys = np.linspace(eave, a, 200)
         for y0, y1 in zip(ys[:-1], ys[1:]):
             y = (y0 + y1) / 2; dy = (y1 - y0) * FT; g = 0 if y < y_pl else self.gg if y < y_pl + 1.5 else self.gs; dead = (t_pl / 12 * FT * gw["plank_factor"] * g / c + w_gran) * b * dy
             wd = self.wind * b * dy * h.tan * 0.5                                    # wind: pressure on the windward (north) slope, suction on the south: both push south
@@ -80,7 +81,7 @@ class Arch:
         h, b, r = self.h, self.b, self.h.p["roof"]
         c = math.cos(h.pitch)
         w_plank = r["plank_in"] / 12 * FT * self.gs / c
-        gw = granite_weights(h); w_gran = (r["granite_in"] / 12 * FT * gw["roof_factor"] - self.er) * self.gg / c
+        gw = granite_weights(h); w_gran = (r["granite_in"] / 12 * FT * gw["roof_factor"] - self.er) * self.gg / c + r.get("cg_in", 0) / 12 * FT * h.p["thermal"]["cg"].get("gamma", 0) / c
         sn = self.snow[0 if side == "S" else 1]
         rib_w = 2 * h.p["rib"]["leaf_in"] / 12 * FT
         pd, o = self.depth[side], r["overhang"]

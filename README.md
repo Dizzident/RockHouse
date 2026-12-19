@@ -52,7 +52,8 @@ The insulation moved out of the rooms into the walls (2026-12-18), which gave ba
   - The sandstone is warm (19 C on its room face at -35 C outside) and bare in the hall, entry and rec room. Other rooms get a 2 1/2 in service layer and drywall.
 - **Roof:**
   - 18 in of lapped granite bars, one course per 21 in of rise.
-  - Under them is a 1 in drained cavity, 5.5 in of cellular glass, then 14 in sandstone planks (15 in over the hall).
+  - Under them is a 1 in drained cavity, 13 in of cellular glass (roof U 0.175, under the code's prescriptive 0.20), then 14 in sandstone planks (15 in over the hall).
+  - At each long wall the warm plank row is cut back 4 in at the line of the wall glass and the joint filled with glass: the eave bridge is broken, stone only.
   - The roof bars stand on short granite struts through the glass, so the glass carries no load.
   - The planks sit on level seats cut in the ribs.
 - **Structure:**
@@ -85,10 +86,14 @@ The insulation moved out of the rooms into the walls (2026-12-18), which gave ba
 14. The attic has windows only in the gables. Fire exit from the attic needs the designer's review.
 15. **The wall lip passes the upper weathering rate with almost nothing to spare** (125.4 mm of stone in front of the baffle against 125 mm, ratio 0.997).
     The bar was thickened to 11 1/8 in and the glass thinned to 6 1/2 in for it; the wall U is 0.320, just under the code's 0.325.
-16. **The roof's U is 0.33 W/m²K,** above the code's prescriptive 0.20 for a roof, so the house takes the performance path. A whole-house trade-off
-    (calculation report, section 8) gives 1,033 W/K against 1,053 W/K for a reference house at the prescriptive values, bridges counted: a pass by 1.9%.
-    It is a **design-stage estimate, not a certified SB-12 energy model**, and the margin rests on U 0.8 windows (above U 0.87 it fails). An energy advisor's model is needed.
-17. **The eave, verge and ridge** are cold bridges: the planks run out under the granite there (14 C on the plank soffit at -35 C). Detail open.
+16. **Heat loss (package of 2026-12-19).** Roof glass 13 in (U 0.175), 12 in of glass under the basement floor on drained gravel, the basement wall's glass
+    taken down to the footings and thickened to 13 in below -8 ft, the eave bridge broken. Every footing stays stone on rock (the glass's creep under load over
+    10,000 years is unknown) and is counted as a bridge. Whole-house UA about 885 W/K against 1,187 before (25% less; the 30% aim is missed: walls, U 0.8
+    windows and pier struts are untouched) and 1,207 W/K for a prescriptive reference house with a bare floor. Heating about 102 MWh a year through the
+    envelope plus 34 for air; **design heat load about 58 kW at -30 C (ASSUMED)**, 13 of it air leakage at 1.5 ACH50. A **design-stage estimate, not a
+    certified SB-12 energy model**: an energy advisor's model and a blower-door target are needed. 14 in of roof glass would let 45-degree rain past the hall
+    eave onto the big window.
+17. **The verges and the ridge** are still cold bridges: the planks run out under the granite at the gable heads. The eave break and the footings are 2-D results; the corners need a 3-D model.
 
 ## Risks
 
