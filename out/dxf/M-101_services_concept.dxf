@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.541365741
+2461394.565185185
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.5414930554
+2461394.5653125
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{8EBE961F-4A1C-4175-8A18-B7065635BC7B}
+{B48278C8-7516-470B-A607-1A2E594C0B71}
   9
 $VERSIONGUID
   2
-{5B9CBE78-1CA7-450E-9B70-DE5772E64573}
+{DA291810-DD34-4E44-938B-D4EB3C8BF643}
   9
 $EXTNAMES
 290
@@ -46221,7 +46221,7 @@ tion, because codes normally expect vents\P   above the roof.\P6. The mechanical
   3
 ground-source heat\P   pump. High thermal mass suits slow, steady\P   heating.\P8. Heat recovery ventilator with humidity\P   control. Keep winter indoor humidity at 30 to\P   40%, all winter: with the cellular glass\P   outside the sandstone and on 
   3
-the roof planks\P   (A-502) every stone face stays dry at 40%\P   down to -35 C, even where air is still (wall\P   76%, roof planks 76%, eave 63%); the window\P   glass sets the limit, 52%. No cold-snap step.\P   The first winters: dehumidify while t
+the roof planks\P   (A-502) every stone face stays dry at 40%\P   down to -35 C, even where air is still (wall\P   76%, roof planks 86%, eave 86%); the window\P   glass sets the limit, 52%. No cold-snap step.\P   The first winters: dehumidify while t
   1
 he\P   sandstone dries.\P9. Lightning protection: duplex down conductors\P   at each gable. Stone roofs do get struck.
   7
@@ -47333,7 +47333,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T17:59:34.478029+00:00
+1.4.5 @ 2026-12-19T18:33:52.803257+00:00
   0
 VISUALSTYLE
   5
@@ -53895,7 +53895,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T17:59:45.779836+00:00
+1.4.5 @ 2026-12-19T18:34:03.253123+00:00
   0
 ENDSEC
   0

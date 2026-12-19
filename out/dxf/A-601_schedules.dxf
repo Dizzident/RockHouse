@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.540462963
+2461394.564409722
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.5414699074
+2461394.5652893516
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{38ACD5B4-69B2-4F83-A459-BDD19199196B}
+{1983351F-EFF6-426D-8711-4E23186BE542}
   9
 $VERSIONGUID
   2
-{9D1EF0ED-18C5-404A-867F-47A81CB5E439}
+{D4813423-5520-4CDD-B706-93B3C3F6C559}
   9
 $EXTNAMES
 290
@@ -21167,7 +21167,7 @@ AcDbMText
  71
 4
   1
-Sandstone, exposed; 5.5 in cellular glass above the planks
+Sandstone, exposed; 13 in cellular glass above the planks
   7
 Arial
   0
@@ -27091,7 +27091,7 @@ AcDbMText
  71
 4
   1
-547
+542
   7
 Arial
   0
@@ -27119,7 +27119,7 @@ AcDbMText
  71
 4
   1
-1,081
+1,072
   7
 Arial
   0
@@ -27229,7 +27229,7 @@ AcDbMText
  71
 4
   1
-822
+825
   7
 Arial
   0
@@ -27257,7 +27257,7 @@ AcDbMText
  71
 4
   1
-1,872
+1,878
   7
 Arial
   0
@@ -27367,7 +27367,7 @@ AcDbMText
  71
 4
   1
-2
+4
   7
 Arial
   0
@@ -27395,7 +27395,7 @@ AcDbMText
  71
 4
   1
-5
+9
   7
 Arial
   0
@@ -28715,7 +28715,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T17:58:16.730771+00:00
+1.4.5 @ 2026-12-19T18:32:45.681205+00:00
   0
 VISUALSTYLE
   5
@@ -35277,7 +35277,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T17:59:43.061402+00:00
+1.4.5 @ 2026-12-19T18:34:01.135546+00:00
   0
 ENDSEC
   0

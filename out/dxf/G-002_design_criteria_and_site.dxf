@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.5402430557
+2461394.564178241
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.541400463
+2461394.5652314816
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{4C5879C5-E042-4240-94C0-57E6968FB584}
+{F493EFE4-15FB-43B5-9D4D-05DDA62E2A61}
   9
 $VERSIONGUID
   2
-{41A3D187-03E6-4A9C-A678-4C1117B18454}
+{ABA2F979-D80F-4DA8-890E-060749696332}
   9
 $EXTNAMES
 290
@@ -8595,7 +8595,7 @@ AcDbMText
  71
 4
   1
-30.8 kPa
+31.7 kPa
   7
 Arial
   0
@@ -8623,7 +8623,7 @@ AcDbMText
  71
 4
   1
-Granite 18.8 + sandstone 12.1
+Granite 18.8 + glass 0.84 + sandstone 12.1
   7
 Arial
   0
@@ -8705,7 +8705,7 @@ AcDbMText
  71
 4
   1
-43.4 kPa
+44.4 kPa
   7
 Arial
   0
@@ -10729,11 +10729,13 @@ AcDbMText
   3
 1. Structure is outside Part 9 prescriptive limits, so Part 4 design by a P.Eng. applies.\P2. Confirm building area and classification with the municipality. Ring-wall footprint is 6,783 sf\P   (630 m2); roof projection is much larger. Four storeys i
   3
-ncluding the finished attic.\P3. Height and zoning variance. Septic, well, gas (propane) and fire access approvals.\P4. Energy compliance (SB-12) by performance path. Walls U 0.320 W/m2K meet the prescriptive 0.325;\P   the roof's 0.33 does not meet 
+ncluding the finished attic.\P3. Height and zoning variance. Septic, well, gas (propane) and fire access approvals.\P4. Energy compliance (SB-12). Walls U 0.320 W/m2K meet the prescriptive 0.325 and the roof's 0.175\P   the 0.20; the basement floor a
   3
-0.20. Design-stage trade-off (A-502, calc report 8): 1033 W/K\P   against a reference 1053 W/K, bridges counted. Not a certified model: an energy advisor's SB-12\P   model is needed.\P5. Bedroom egress windows, smoke and CO alarms, radon rough-in. Ex
+nd walls are insulated, the footings stone on rock. Design-stage\P   trade-off (A-502, calc report 8): 899 W/K against a reference 1207 W/K, bridges counted; design\P   heat load about 58 kW at -30 C. Not a certified model: an energy advisor's SB-12 
+  3
+model is needed.\P5. Bedroom egress windows, smoke and CO alarms, radon rough-in. Exits from the basement theater and\P   from the finished attic.\P6. CSA S16 does not cover stainless design directly. Engineer to select the governing standard, for\P 
   1
-its from the basement theater and\P   from the finished attic.\P6. CSA S16 does not cover stainless design directly. Engineer to select the governing standard, for\P   example AISC 370.
+  example AISC 370.
   7
 Arial
   0
@@ -11843,7 +11845,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T17:57:57.886797+00:00
+1.4.5 @ 2026-12-19T18:32:25.285331+00:00
   0
 VISUALSTYLE
   5
@@ -18405,7 +18407,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T17:59:37.711118+00:00
+1.4.5 @ 2026-12-19T18:33:56.802946+00:00
   0
 ENDSEC
   0

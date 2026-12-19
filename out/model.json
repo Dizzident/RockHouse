@@ -87,8 +87,10 @@
    "plank_in": 14.0,
    "plank_hall_in": 15.0,
    "cavity_in": 1.0,
-   "cg_in": 5.5,
+   "cg_in": 13.0,
    "strut_in": 1.25,
+   "eave_break_in": 4.0,
+   "eave_break_hall_in": 2.0,
    "granite_in": 18.0,
    "overhang": 1.5,
    "wing_overhang": 1.5,
@@ -212,6 +214,7 @@
    "Sa02": 0.2,
    "Sa10": 0.07,
    "t_min": -35,
+   "t_heat": -30,
    "t_max": 35,
    "rain_24h_mm": 110,
    "verified": false
@@ -238,7 +241,10 @@
     "sd_m": 1500,
     "dU_gaps": 0.04,
     "since": 1942,
-    "fc_mpa": 0.6
+    "fc_mpa": 0.6,
+    "gamma": 1.65,
+    "fc_hd_mpa": 1.6,
+    "creep_factor": 3.0
    },
    "window": {
     "U": 0.8,
@@ -254,6 +260,19 @@
     "fen_U": 1.6,
     "door_U": 1.6,
     "fdwr_max": 0.4
+   },
+   "base": {
+    "slab_cg_in": 12.0,
+    "gravel_in": 4.0,
+    "wall_cg_in": 13.0,
+    "thick_below": -8.0,
+    "foot_wrap": true
+   },
+   "air": {
+    "vent_ls": 150,
+    "hrv_eff": 0.75,
+    "ach50": 1.5,
+    "n_factor": 20
    }
   },
   "live": {
@@ -4057,8 +4076,8 @@
   38.0,
   74.0
  ],
- "ridge": 69.17989526675194,
- "roof_dz": 4.9298953000806724,
+ "ridge": 70.14026448105336,
+ "roof_dz": 5.8902645143821015,
  "rib": [
   [
    0.0,
