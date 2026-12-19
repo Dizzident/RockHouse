@@ -449,6 +449,17 @@ class Scene:
             for k in range(1, int(D / 1.333) + 1): J.append(box(x0, k * 1.333 - .06, -.95, x1, k * 1.333 + .06, -.18))
         self.add("joists_basement", "lumber", (union(J) - well) ^ bare)
 
+    def liner(self, o, t=.02):
+        """The frame's return: a 1/4 in bronze liner on the jambs and head of an outer opening, from the frame's room face over the cellular glass to
+        LINER past the sandstone's outer face, so the open ends of the sandstone's bed rebates (the ties' slot, sawn the bar's length) and the glass's
+        edge are not seen from the room. The rest of the reveal is bare sandstone."""
+        h = self.h; d = h.win_d - .175; e = h.ts - self.LINER; a, b, z0, z1 = o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1
+        if o.wall in "SN":
+            y0, y1 = (-d, -e) if o.wall == "S" else (h.D + e, h.D + d); return box(a, y0, z0, a + t, y1, z1) + box(b - t, y0, z0, b, y1, z1) + box(a, y0, z1 - t, b, y1, z1)
+        x0, x1 = (-d, -e) if o.wall == "W" else (h.L + e, h.L + d); return box(x0, a, z0, x1, a + t, z1) + box(x0, b - t, z0, x1, b, z1) + box(x0, a, z1 - t, x1, b, z1)
+
+    LINER = .45                                                                     # ft past the sandstone's outer face: its bed rebate is 4 3/8 in deep
+
     def windows(self):
         h = self.h; F, G, MU = [], [], []; w = .2
         for o in h.openings:
@@ -462,7 +473,7 @@ class Scene:
                 for x in (o.c - 3.1, o.c + 3.1): fr += box(x - .1, y0, 0, x + .1, y1, z1)
                 fr += box(a, y0, 8.0, b, y1, 8.2)
             else: fr += box(o.c + 1.5, y0, 0, o.c + 1.7, y1, z1) + box(a, y0, 8.0, b, y1, 8.2) + box(o.c - 1.7, y0, 0, o.c - 1.5, y1, z1)
-            F.append(fr); ym = (y0 + y1) / 2; pane = box(a + .1, ym - .02, z0 + .05, b - .1, ym + .02, z1 - .1)
+            F.append(fr + self.liner(o)); ym = (y0 + y1) / 2; pane = box(a + .1, ym - .02, z0 + .05, b - .1, ym + .02, z1 - .1)
             if o.kind == "door": pane = pane - box(o.c - (3.1 if o.w > 8 else 1.6), ym - 1, -1, o.c + (3.1 if o.w > 8 else 1.6), ym + 1, 8.1)
             for _, m0, m1 in [m for m in h.mullions if m[0] == o.id]:                 # a partition dies into a solid mullion from the room face to the frame
                 yr = (y1 - .02, h.fin) if o.wall == "S" else (h.D - h.fin, y0 + .02); MU.append(box(m0, yr[0] + (.02 if o.wall == "S" else 0), z0 + .01, m1, yr[1] - (.02 if o.wall == "N" else 0), z1 - .01)); pane = pane - box(m0, -1, z0 - 1, m1, h.D + 1, z1 + 1)
@@ -471,7 +482,7 @@ class Scene:
             if o.wall not in "WE": continue
             xw = -h.win_d if o.wall == "W" else h.L + h.win_d; x0, x1 = xw - .175, xw + .175; a, b, z0, z1 = o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1
             fr = box(x0, a, z0, x1, b, z1) - box(x0 - 1, a + w, z0 + w, x1 + 1, b - w, z1 - w); m = (a + b) / 2; fr += box(x0, m - .1, z0, x1, m + .1, z1) + box(x0, a, z0 + 2.4, x1, b, z0 + 2.6)
-            F.append(fr); xm = (x0 + x1) / 2; G.append(box(xm - .02, a + .1, z0 + .05, xm + .02, b - .1, z1 - .1))
+            F.append(fr + self.liner(o)); xm = (x0 + x1) / 2; G.append(box(xm - .02, a + .1, z0 + .05, xm + .02, b - .1, z1 - .1))
         g = h.glass; Z0, Z1, yg = g["z0"], g["z1"], g["y"]; fr, gb, e = [], [], .04             # e: frame let into a rebate in the pier
         SP = {(x0, x1): (z0, z1) for _, x0, x1, z0, z1 in h.spandrels}; sp = []                  # a gallery deck dies into a stainless band, back to the room face
         for a, b in h.glass_bays:

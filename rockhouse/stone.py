@@ -691,6 +691,6 @@ if __name__ == "__main__":
     h = House()
     for k in ("roof", "wall"):
         for e in (0, 87):
-            print(k, e, {a: (b if isinstance(b, (dict, bool)) else round(b, 2)) for a, b in verify(h, k, e).items()})
-    print("edges", {k: round(v, 3) for k, v in verify_edges(h).items()}, "corner", {k: round(v, 3) for k, v in verify_corner(h).items()}, "weights", {k: round(v, 4) for k, v in granite_weights(h).items()})
+            print(k, e, {a: (round(b, 2) if isinstance(b, (int, float)) and not isinstance(b, bool) else b) for a, b in verify(h, k, e).items()})
+    print("edges", {k: (round(v, 3) if isinstance(v, float) else v) for k, v in verify_edges(h).items()}, "corner", {k: (round(v, 3) if isinstance(v, float) else v) for k, v in verify_corner(h).items()}, "weights", {k: round(v, 4) for k, v in granite_weights(h).items()})
     for c_, n, m in export_stl(h): print(c_, n, "watertight", m.is_watertight, "bodies", m.body_count, "ft3", round(m.volume / 1728, 2), "extent in", m.extents.round(1))
