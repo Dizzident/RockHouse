@@ -51,18 +51,18 @@
    "info": 28
   }
  },
- "seconds": 17.709110260009766,
+ "seconds": 17.748445510864258,
  "check_seconds": {
   "a": 3.36,
-  "b": 2.33,
-  "c": 0.9,
+  "b": 2.3,
+  "c": 0.91,
   "d": 0.04,
   "e": 0.03,
   "f": 0.63,
-  "g": 0.58,
+  "g": 0.59,
   "h": 0.05,
   "i": 0.7,
-  "j": 0.46
+  "j": 0.47
  },
  "light_source": "out/viewer/layout.json",
  "rationale": {
@@ -71,7 +71,7 @@
   "c": "Ceiling lights were left floating in a stair well. Every light hangs from a ceiling, clear of walls, wells and head height in halls.",
   "d": "Tables floated mid-room and a shower glass crossed a window. Furniture stays in its room, off doors, stairs, stone and windows, backed to a wall unless it is meant to float.",
   "e": "Rooms were strung one after another. Every room opens off a hall, gallery, corridor or vestibule, or belongs to the room it opens from.",
-  "f": "A stale ceiling blocked a spiral stair. Every tread needs a clear body column and headroom, and the stair must land on the floors it serves.",
+  "f": "A stale ceiling blocked a spiral stair. Every tread needs a clear body column and headroom, and the stair must land on the floors it serves. A chase stood on the service stair's top landing: a straight stair keeps a clear landing its width by 860 mm past each end.",
   "g": "Coplanar faces of two parts flicker (z-fighting) in the game.",
   "h": "The entry's gallery windows ran up past the hall ceiling: glass disappeared into the ceiling. Openings and glass stay clear of ceilings, floors, partitions and stairs.",
   "i": "The heater is 100 t of stone through four floors: it may touch nothing it does not bear on, the bridge must never touch it, and the fire needs its clearances.",
@@ -644,7 +644,7 @@
    "sev": "error",
    "level": "main",
    "room": "Kitchen",
-   "msg": "reached only through Dining (open), Breakfast / family room (open), Pantry (door 1-pan): open it off a hall, corridor, gallery or vestibule",
+   "msg": "reached only through Pantry (door 1-pan), Breakfast / family room (open), Dining (open): open it off a hall, corridor, gallery or vestibule",
    "at": [
     94.0,
     0.21,
@@ -915,14 +915,14 @@
    "room": "Pantry",
    "msg": "chase CP: access panel in the pantry (the east drop: 4 in stack E, DOAS supply (10 in), radiant mains east, conduits to panel E)",
    "at": [
-    109.8,
-    25.6,
+    105.85,
+    47.1,
     0.0,
-    111.6,
-    27.1,
+    107.3,
+    49.6,
     12.0
    ],
-   "key": "j:main:Pantry:chase CP access@111,26",
+   "key": "j:main:Pantry:chase CP access@107,48",
    "allowed": ""
   },
   {

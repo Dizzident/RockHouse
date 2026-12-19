@@ -9,7 +9,7 @@ Run time 17.7 s. Lights: out/viewer/layout.json (299). Allowlist: rockhouse/audi
 | c | 0 | 0 | 0 | Ceiling lights were left floating in a stair well. Every light hangs from a ceiling, clear of walls, wells and head height in halls. |
 | d | 0 | 0 | 0 | Tables floated mid-room and a shower glass crossed a window. Furniture stays in its room, off doors, stairs, stone and windows, backed to a wall unless it is meant to float. |
 | e | 0 | 2 | 0 | Rooms were strung one after another. Every room opens off a hall, gallery, corridor or vestibule, or belongs to the room it opens from. |
-| f | 0 | 0 | 0 | A stale ceiling blocked a spiral stair. Every tread needs a clear body column and headroom, and the stair must land on the floors it serves. |
+| f | 0 | 0 | 0 | A stale ceiling blocked a spiral stair. Every tread needs a clear body column and headroom, and the stair must land on the floors it serves. A chase stood on the service stair's top landing: a straight stair keeps a clear landing its width by 860 mm past each end. |
 | g | 0 | 0 | 0 | Coplanar faces of two parts flicker (z-fighting) in the game. |
 | h | 0 | 0 | 0 | The entry's gallery windows ran up past the hall ceiling: glass disappeared into the ceiling. Openings and glass stay clear of ceilings, floors, partitions and stairs. |
 | i | 0 | 0 | 1 | The heater is 100 t of stone through four floors: it may touch nothing it does not bear on, the bridge must never touch it, and the fire needs its clearances. |
@@ -35,7 +35,7 @@ Run time 17.7 s. Lights: out/viewer/layout.json (299). Allowlist: rockhouse/audi
 - **j** chase CW: access panel in the laundry (4 in stack W, DOAS supply riser (8 in) to the west attic, radiant supply/return to the second floor and attic, conduits)  `at [21.0, 45.5, 0.0, 23.4, 49.6, 12.0]`  `j:main:Laundry:chase CW access@22,48`
 
 ### main / Pantry
-- **j** chase CP: access panel in the pantry (the east drop: 4 in stack E, DOAS supply (10 in), radiant mains east, conduits to panel E)  `at [109.8, 25.6, 0.0, 111.6, 27.1, 12.0]`  `j:main:Pantry:chase CP access@111,26`
+- **j** chase CP: access panel in the pantry (the east drop: 4 in stack E, DOAS supply (10 in), radiant mains east, conduits to panel E)  `at [105.85, 47.1, 0.0, 107.3, 49.6, 12.0]`  `j:main:Pantry:chase CP access@107,48`
 
 ### second / Ensuite
 - **j** chase CW: access panel in the ensuite (4 in stack W, DOAS supply riser (8 in) to the west attic, radiant supply/return to the second floor and attic, conduits)  `at [21.0, 45.5, 14.0, 23.4, 49.6, 26.0]`  `j:second:Ensuite:chase CW access@22,48`
@@ -121,7 +121,7 @@ Run time 17.7 s. Lights: out/viewer/layout.json (299). Allowlist: rockhouse/audi
 - **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Entry:stone in room@63,49`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@61,50`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@63,50`: owner: exposed sandstone in hall (2026-12-18)
-- **e** reached only through Dining (open), Breakfast / family room (open), Pantry (door 1-pan): open it off a hall, corridor, gallery or vestibule `e:main:Kitchen:enfilade@103,13`: owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall
+- **e** reached only through Pantry (door 1-pan), Breakfast / family room (open), Dining (open): open it off a hall, corridor, gallery or vestibule `e:main:Kitchen:enfilade@103,13`: owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall
 - **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Dining:pass-through Kitchen@85,13`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Breakfast / family room (open): rooms of different use in a row `e:main:Dining:pass-through Breakfast / family room@85,13`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Dining (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Dining@90,37`: owner: one open living area, no doors between (2026-12-18)
