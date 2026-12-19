@@ -1,6 +1,6 @@
 # RockHouse pre-delivery audit
 
-Run time 14.9 s. Lights: out/viewer/layout.json (299). Allowlist: rockhouse/audit_allow.yaml.
+Run time 17.7 s. Lights: out/viewer/layout.json (299). Allowlist: rockhouse/audit_allow.yaml.
 
 | check | errors | warnings | info | what it guards |
 |---|---|---|---|---|
@@ -13,6 +13,7 @@ Run time 14.9 s. Lights: out/viewer/layout.json (299). Allowlist: rockhouse/audi
 | g | 0 | 0 | 0 | Coplanar faces of two parts flicker (z-fighting) in the game. |
 | h | 0 | 0 | 0 | The entry's gallery windows ran up past the hall ceiling: glass disappeared into the ceiling. Openings and glass stay clear of ceilings, floors, partitions and stairs. |
 | i | 0 | 0 | 1 | The heater is 100 t of stone through four floors: it may touch nothing it does not bear on, the bridge must never touch it, and the fire needs its clearances. |
+| j | 0 | 0 | 28 | Services last 25-50 years in a 10,000-year house: never in the stone but through designed sleeves, never on bare stone, clear of the heater, reachable from inside, with headroom, working space and the site separations. |
 
 ## Warnings (2)
 
@@ -22,10 +23,26 @@ Run time 14.9 s. Lights: out/viewer/layout.json (299). Allowlist: rockhouse/audi
 ### basement / Wine cellar
 - **e** also opens straight into AV / storage (door 0-av): rooms of different use in a row  `at [21.0, 25.25, -14.0, 35.3, 49.79, -2.0]`  `e:basement:Wine cellar:pass-through AV / storage@28,38`
 
-## Infos (10)
+## Infos (38)
 
 ### main / Great hall
 - **i** 26 heater parts checked; column to deck 1.05 ft at the deck  `at [56.0, 20.0, 0.0]`  `i:main:Great hall:summary@56,20`
+
+### main / Kitchen
+- **j** D-K passes through drywall_shell (sleeved and fire-stopped)  `at [111.79, 12.46, 10.26, 112.0, 13.54, 11.34]`  `j:main:Kitchen:D-K|drywall_shell@112,13`
+
+### main / Laundry
+- **j** chase CW: access panel in the laundry (4 in stack W, DOAS supply riser (8 in) to the west attic, radiant supply/return to the second floor and attic, conduits)  `at [21.0, 45.5, 0.0, 23.4, 49.6, 12.0]`  `j:main:Laundry:chase CW access@22,48`
+
+### main / Pantry
+- **j** chase CP: access panel in the pantry (the east drop: 4 in stack E, DOAS supply (10 in), radiant mains east, conduits to panel E)  `at [109.8, 25.6, 0.0, 111.6, 27.1, 12.0]`  `j:main:Pantry:chase CP access@111,26`
+
+### second / Ensuite
+- **j** chase CW: access panel in the ensuite (4 in stack W, DOAS supply riser (8 in) to the west attic, radiant supply/return to the second floor and attic, conduits)  `at [21.0, 45.5, 14.0, 23.4, 49.6, 26.0]`  `j:second:Ensuite:chase CW access@22,48`
+- **j** chase CE: access panel in the ensuite (4 in stack E from the attic bath, DOAS and radiant risers to the east attic and the rec room)  `at [88.6, 47.0, 14.0, 91.0, 49.6, 26.0]`  `j:second:Ensuite:chase CE access@90,48`
+
+### attic / -
+- **j** no service rises above z 27.99 (eave 35.08): no roof penetration, the heater's stack is the only one  `at [0.0, 0.0, 27.99]`  `j:attic:-:roof@0,0`
 
 ### attic / Attic bath
 - **a** 2 pieces of exposed stone in the room (by design: no flat ceiling)  `at [18.5, 28.5, 28.0, 26.75, 49.79, 59.5]`  `a:attic:Attic bath:exposed@23,39`
@@ -51,6 +68,32 @@ Run time 14.9 s. Lights: out/viewer/layout.json (299). Allowlist: rockhouse/audi
 
 ### attic / Studio
 - **a** 3 pieces of exposed stone in the room (by design: no flat ceiling)  `at [83.5, 0.21, 28.0, 93.75, 21.5, 59.5]`  `a:attic:Studio:exposed@89,11`
+
+### - / -
+- **j** 13 sleeve stones; 25 crossings of frame lines by E-W runs in the floor zones (web openings; 5 of them drawn in the plant room and storage)  `at [0.0, 0.0]`  `j:-:-:summary@0,0`
+
+### - / site
+- **j** septic tank to house: 8.1 m (over the 1.5 m required)  `at [0.0, 0.0]`  `j:-:site:sep septic tank|house@0,0`
+- **j** septic tank to well: 53.4 m (over the 15 m required)  `at [0.0, 0.0]`  `j:-:site:sep septic tank|well@0,0`
+- **j** septic tank to lot line: 57.9 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep septic tank|lot line@0,0`
+- **j** dispersal bed to house: 15.8 m (over the 5 m required)  `at [0.0, 0.0]`  `j:-:site:sep dispersal bed|house@0,0`
+- **j** dispersal bed to well: 70.1 m (over the 15 m required)  `at [0.0, 0.0]`  `j:-:site:sep dispersal bed|well@0,0`
+- **j** dispersal bed to lot line: 29.6 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep dispersal bed|lot line@0,0`
+- **j** well to house: 35.7 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep well|house@0,0`
+- **j** well to lot line: 21.3 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep well|lot line@0,0`
+- **j** propane tank to house: 11.1 m (over the 7.5 m required)  `at [0.0, 0.0]`  `j:-:site:sep propane tank|house@0,0`
+- **j** propane tank to lot line: 40.2 m (over the 7.5 m required)  `at [0.0, 0.0]`  `j:-:site:sep propane tank|lot line@0,0`
+- **j** propane tank to generator: 4.8 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep propane tank|generator@0,0`
+- **j** generator to house: 4.7 m (over the 1.5 m required)  `at [0.0, 0.0]`  `j:-:site:sep generator|house@0,0`
+- **j** battery enclosure to house: 10.5 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep battery enclosure|house@0,0`
+- **j** battery enclosure to lot line: 42.7 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep battery enclosure|lot line@0,0`
+- **j** battery enclosure to generator: 9.0 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep battery enclosure|generator@0,0`
+- **j** battery enclosure to propane tank: 12.2 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep battery enclosure|propane tank@0,0`
+- **j** bore field to well: 84.1 m (over the 15 m required)  `at [0.0, 0.0]`  `j:-:site:sep bore field|well@0,0`
+- **j** bore field to house: 10.8 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep bore field|house@0,0`
+- **j** bore field to dispersal bed: 33.2 m (over the 5 m required)  `at [0.0, 0.0]`  `j:-:site:sep bore field|dispersal bed@0,0`
+- **j** bore field to septic tank: 34.4 m (over the 5 m required)  `at [0.0, 0.0]`  `j:-:site:sep bore field|septic tank@0,0`
+- **j** bore field to lot line: 30.8 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep bore field|lot line@0,0`
 
 ## Allowed (33)
 
@@ -78,9 +121,9 @@ Run time 14.9 s. Lights: out/viewer/layout.json (299). Allowlist: rockhouse/audi
 - **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Entry:stone in room@63,49`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@61,50`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@63,50`: owner: exposed sandstone in hall (2026-12-18)
-- **e** reached only through Breakfast / family room (open), Dining (open), Pantry (door 1-pan): open it off a hall, corridor, gallery or vestibule `e:main:Kitchen:enfilade@103,13`: owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall
-- **e** also opens straight into Breakfast / family room (open): rooms of different use in a row `e:main:Dining:pass-through Breakfast / family room@85,13`: owner: one open living area, no doors between (2026-12-18)
+- **e** reached only through Dining (open), Breakfast / family room (open), Pantry (door 1-pan): open it off a hall, corridor, gallery or vestibule `e:main:Kitchen:enfilade@103,13`: owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall
 - **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Dining:pass-through Kitchen@85,13`: owner: one open living area, no doors between (2026-12-18)
+- **e** also opens straight into Breakfast / family room (open): rooms of different use in a row `e:main:Dining:pass-through Breakfast / family room@85,13`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Dining (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Dining@90,37`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Kitchen@90,37`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Laundry (door 1-lau): rooms of different use in a row `e:main:Mudroom:pass-through Laundry@6,40`: owner chose the mudroom-to-laundry route (2026-12-18)
