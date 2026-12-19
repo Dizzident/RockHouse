@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461393.7530555557
+2461393.8689814815
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461393.753263889
+2461393.8691898147
   9
 $TDUUPDATE
  40
@@ -553,7 +553,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-37A
+3AE
   9
 $SURFTAB1
  70
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{CA3CE561-80C2-46DC-8E7C-8D8896866FC0}
+{C5516535-238B-477A-B361-6732E9153253}
   9
 $VERSIONGUID
   2
-{E31E6A2D-356E-4E0E-A5FA-BE255D9216A6}
+{35F611FD-4029-49F2-9864-2498A6C34C73}
   9
 $EXTNAMES
 290
@@ -3477,7 +3477,7 @@ ACAD
   0
 APPID
   5
-377
+3AB
 330
 3
 100
@@ -3491,7 +3491,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-378
+3AC
 330
 3
 100
@@ -8989,7 +8989,7 @@ AcDbMText
  71
 4
   1
-Sandstone, exposed
+Slip lining / exposed
   7
 Arial
   0
@@ -9183,7 +9183,7 @@ AcDbMText
  71
 4
   1
-Sandstone, exposed
+Slip lining / exposed
   7
 Arial
   0
@@ -15585,7 +15585,7 @@ AcDbMText
  71
 4
   1
-Sandstone, exposed
+Slip lining / exposed
   7
 Arial
   0
@@ -16817,13 +16817,13 @@ AcDbMText
  71
 1
   3
-EXPOSED SANDSTONE (owner, 2026-12-18). Great hall and entry (all four walls, floor to the 24 ft ceiling, gallery walls and\Pframe chases included), attic rec room (all four walls), the theater lobby's west and the lower hall's east cross walls:\Pdres
+EXPOSED SANDSTONE AND SLIP LINING (owner, 2026-12-18). Great hall and entry (floor to the 24 ft ceiling, gallery walls and\Pframe chases included), attic rec room (to the roof), the theater lobby's west and the lower hall's east cross walls: the\Pcro
   3
-sed sandstone left bare, no lining, drywall, paint or trim. Joints follow the stone kit (21 in courses, 36/24/18/12 in\Pstones in running bond), raked back 3/8 in in lime mortar. Openings have stone reveals; windows and the front door are set\Pback i
+ss walls are dressed sandstone left bare, no drywall, paint or trim; the outer walls (S, N) of the hall, entry and rec\Proom carry an insulated lining faced with sandstone slips (A-502), returned 2'-3 1/2" onto the cross walls at every corner.\PStone
   3
-n them. No switch, outlet, box or fixing in these faces: keypads in the frame chases, floor boxes, ceiling and stair\Plighting only; art hangs on bronze pins in the bed joints. Bare outer walls: U 2.3 W/m2K against 0.29 lined; see the\Pcalculation re
+ and slip joints follow the stone kit (21 in courses, 36/24/18/12 in stones in running bond), raked back in lime mortar.\POpenings in the bare walls have stone reveals; in the lined walls slip returns to the frames. No switch, outlet, box or\Pfixing 
   1
-port (Thermal) and M-101 note 8.
+in these faces: keypads in the frame chases, floor boxes, ceiling and stair lighting only; art hangs on bronze pins in\Pthe bed joints. Lined outer walls: U 0.28 W/m2K (bare they were 2.3); see the calculation report (Thermal) and M-101 note 8.
   7
 Arial
   0
@@ -20383,6 +20383,1432 @@ text
 100
 AcDbMText
  10
+9.6
+ 20
+12.259999999999998
+ 30
+0.0
+ 40
+0.1152
+ 71
+1
+  1
+WALL FINISHES (owner, 2026-12-18)
+  7
+Arial
+  0
+MTEXT
+  5
+2AE
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+9.66
+ 20
+11.839999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Room
+  7
+Arial
+  0
+MTEXT
+  5
+2AF
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+11.56
+ 20
+11.839999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Wall
+  7
+Arial
+  0
+MTEXT
+  5
+2B0
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+14.360000000000001
+ 20
+11.839999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Finish
+  7
+Arial
+  0
+MTEXT
+  5
+2B1
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+18.959999999999997
+ 20
+11.839999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Detail
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+2B2
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+9.6
+ 20
+11.959999999999997
+ 10
+19.7
+ 20
+11.959999999999997
+  0
+MTEXT
+  5
+2B3
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+9.66
+ 20
+11.599999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Great hall, entry
+  7
+Arial
+  0
+MTEXT
+  5
+2B4
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+11.56
+ 20
+11.599999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Outer walls, S and N
+  7
+Arial
+  0
+MTEXT
+  5
+2B5
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+14.360000000000001
+ 20
+11.599999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Sandstone slip lining, insulated
+  7
+Arial
+  0
+MTEXT
+  5
+2B6
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+18.959999999999997
+ 20
+11.599999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+A-502
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+2B7
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+9.6
+ 20
+11.719999999999997
+ 10
+19.7
+ 20
+11.719999999999997
+  0
+MTEXT
+  5
+2B8
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+9.66
+ 20
+11.359999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+
+  7
+Arial
+  0
+MTEXT
+  5
+2B9
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+11.56
+ 20
+11.359999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Cross walls, E and W
+  7
+Arial
+  0
+MTEXT
+  5
+2BA
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+14.360000000000001
+ 20
+11.359999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Sandstone, exposed (lining returns 2'-3 1/2" at the corners)
+  7
+Arial
+  0
+MTEXT
+  5
+2BB
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+18.959999999999997
+ 20
+11.359999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+A-502
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+2BC
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+9.6
+ 20
+11.479999999999997
+ 10
+19.7
+ 20
+11.479999999999997
+  0
+MTEXT
+  5
+2BD
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+9.66
+ 20
+11.119999999999997
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Rec room
+  7
+Arial
+  0
+MTEXT
+  5
+2BE
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+11.56
+ 20
+11.119999999999997
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Outer walls, S and N, to the roof
+  7
+Arial
+  0
+MTEXT
+  5
+2BF
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+14.360000000000001
+ 20
+11.119999999999997
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Sandstone slip lining, insulated
+  7
+Arial
+  0
+MTEXT
+  5
+2C0
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+18.959999999999997
+ 20
+11.119999999999997
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+A-502
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+2C1
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+9.6
+ 20
+11.239999999999997
+ 10
+19.7
+ 20
+11.239999999999997
+  0
+MTEXT
+  5
+2C2
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+9.66
+ 20
+10.879999999999997
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+
+  7
+Arial
+  0
+MTEXT
+  5
+2C3
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+11.56
+ 20
+10.879999999999997
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Cross walls, E and W
+  7
+Arial
+  0
+MTEXT
+  5
+2C4
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+14.360000000000001
+ 20
+10.879999999999997
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Sandstone, exposed (lining returns 2'-3 1/2" at the corners)
+  7
+Arial
+  0
+MTEXT
+  5
+2C5
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+18.959999999999997
+ 20
+10.879999999999997
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+A-502
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+2C6
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+9.6
+ 20
+10.999999999999996
+ 10
+19.7
+ 20
+10.999999999999996
+  0
+MTEXT
+  5
+2C7
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+9.66
+ 20
+10.639999999999999
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+
+  7
+Arial
+  0
+MTEXT
+  5
+2C8
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+11.56
+ 20
+10.639999999999999
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Roof planks and ribs overhead
+  7
+Arial
+  0
+MTEXT
+  5
+2C9
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+14.360000000000001
+ 20
+10.639999999999999
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Sandstone, exposed, not insulated (all the attic)
+  7
+Arial
+  0
+MTEXT
+  5
+2CA
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+18.959999999999997
+ 20
+10.639999999999999
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+A-301
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+2CB
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+9.6
+ 20
+10.759999999999998
+ 10
+19.7
+ 20
+10.759999999999998
+  0
+MTEXT
+  5
+2CC
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+9.66
+ 20
+10.399999999999999
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Theater lobby
+  7
+Arial
+  0
+MTEXT
+  5
+2CD
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+11.56
+ 20
+10.399999999999999
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+West cross wall
+  7
+Arial
+  0
+MTEXT
+  5
+2CE
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+14.360000000000001
+ 20
+10.399999999999999
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Sandstone, exposed
+  7
+Arial
+  0
+MTEXT
+  5
+2CF
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+18.959999999999997
+ 20
+10.399999999999999
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+2D0
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+9.6
+ 20
+10.519999999999998
+ 10
+19.7
+ 20
+10.519999999999998
+  0
+MTEXT
+  5
+2D1
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+9.66
+ 20
+10.159999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Lower hall
+  7
+Arial
+  0
+MTEXT
+  5
+2D2
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+11.56
+ 20
+10.159999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+East cross wall
+  7
+Arial
+  0
+MTEXT
+  5
+2D3
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+14.360000000000001
+ 20
+10.159999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Sandstone, exposed
+  7
+Arial
+  0
+MTEXT
+  5
+2D4
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+18.959999999999997
+ 20
+10.159999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+2D5
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+9.6
+ 20
+10.279999999999998
+ 10
+19.7
+ 20
+10.279999999999998
+  0
+MTEXT
+  5
+2D6
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+9.66
+ 20
+9.919999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Other finished rooms
+  7
+Arial
+  0
+MTEXT
+  5
+2D7
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+11.56
+ 20
+9.919999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Outer walls
+  7
+Arial
+  0
+MTEXT
+  5
+2D8
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+14.360000000000001
+ 20
+9.919999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Insulated framing, drywall
+  7
+Arial
+  0
+MTEXT
+  5
+2D9
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+18.959999999999997
+ 20
+9.919999999999998
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+A-302
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+2DA
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+9.6
+ 20
+10.039999999999997
+ 10
+19.7
+ 20
+10.039999999999997
+  0
+LWPOLYLINE
+  5
+2DB
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+9.6
+ 20
+9.799999999999997
+ 10
+19.7
+ 20
+9.799999999999997
+  0
+LWPOLYLINE
+  5
+2DC
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+9.6
+ 20
+11.959999999999997
+ 10
+9.6
+ 20
+9.799999999999997
+  0
+LWPOLYLINE
+  5
+2DD
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+11.5
+ 20
+11.959999999999997
+ 10
+11.5
+ 20
+9.799999999999997
+  0
+LWPOLYLINE
+  5
+2DE
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+14.3
+ 20
+11.959999999999997
+ 10
+14.3
+ 20
+9.799999999999997
+  0
+LWPOLYLINE
+  5
+2DF
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+18.9
+ 20
+11.959999999999997
+ 10
+18.9
+ 20
+9.799999999999997
+  0
+LWPOLYLINE
+  5
+2E0
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+19.7
+ 20
+11.959999999999997
+ 10
+19.7
+ 20
+9.799999999999997
+  0
+MTEXT
+  5
+2E1
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
 20.4
  20
 22.9
@@ -20399,7 +21825,7 @@ Arial
   0
 MTEXT
   5
-2AE
+2E2
 330
 1B
 100
@@ -20427,7 +21853,7 @@ Arial
   0
 MTEXT
   5
-2AF
+2E3
 330
 1B
 100
@@ -20455,7 +21881,7 @@ Arial
   0
 MTEXT
   5
-2B0
+2E4
 330
 1B
 100
@@ -20483,7 +21909,7 @@ Arial
   0
 LWPOLYLINE
   5
-2B1
+2E5
 330
 1B
 100
@@ -20509,7 +21935,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2B2
+2E6
 330
 1B
 100
@@ -20537,1436 +21963,6 @@ Arial
   0
 MTEXT
   5
-2B3
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-21.359999999999996
- 20
-22.224999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-Second floor
-  7
-Arial
-  0
-MTEXT
-  5
-2B4
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-22.959999999999997
- 20
-22.224999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-3'-0" x 7'-0"
-  7
-Arial
-  0
-LWPOLYLINE
-  5
-2B5
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-20.4
- 20
-22.349999999999998
- 10
-24.9
- 20
-22.349999999999998
-  0
-MTEXT
-  5
-2B6
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-20.459999999999997
- 20
-21.974999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2-bedE
-  7
-Arial
-  0
-MTEXT
-  5
-2B7
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-21.359999999999996
- 20
-21.974999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-Second floor
-  7
-Arial
-  0
-MTEXT
-  5
-2B8
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-22.959999999999997
- 20
-21.974999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-3'-0" x 7'-0"
-  7
-Arial
-  0
-LWPOLYLINE
-  5
-2B9
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-20.4
- 20
-22.099999999999998
- 10
-24.9
- 20
-22.099999999999998
-  0
-MTEXT
-  5
-2BA
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-20.459999999999997
- 20
-21.724999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2-bath
-  7
-Arial
-  0
-MTEXT
-  5
-2BB
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-21.359999999999996
- 20
-21.724999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-Second floor
-  7
-Arial
-  0
-MTEXT
-  5
-2BC
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-22.959999999999997
- 20
-21.724999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2'-10" x 7'-0"
-  7
-Arial
-  0
-LWPOLYLINE
-  5
-2BD
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-20.4
- 20
-21.849999999999998
- 10
-24.9
- 20
-21.849999999999998
-  0
-MTEXT
-  5
-2BE
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-20.459999999999997
- 20
-21.474999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2-bathE
-  7
-Arial
-  0
-MTEXT
-  5
-2BF
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-21.359999999999996
- 20
-21.474999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-Second floor
-  7
-Arial
-  0
-MTEXT
-  5
-2C0
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-22.959999999999997
- 20
-21.474999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2'-10" x 7'-0"
-  7
-Arial
-  0
-LWPOLYLINE
-  5
-2C1
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-20.4
- 20
-21.599999999999998
- 10
-24.9
- 20
-21.599999999999998
-  0
-MTEXT
-  5
-2C2
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-20.459999999999997
- 20
-21.224999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2-wic
-  7
-Arial
-  0
-MTEXT
-  5
-2C3
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-21.359999999999996
- 20
-21.224999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-Second floor
-  7
-Arial
-  0
-MTEXT
-  5
-2C4
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-22.959999999999997
- 20
-21.224999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2'-8" x 7'-0"
-  7
-Arial
-  0
-LWPOLYLINE
-  5
-2C5
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-20.4
- 20
-21.349999999999998
- 10
-24.9
- 20
-21.349999999999998
-  0
-MTEXT
-  5
-2C6
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-20.459999999999997
- 20
-20.974999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2-wicE
-  7
-Arial
-  0
-MTEXT
-  5
-2C7
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-21.359999999999996
- 20
-20.974999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-Second floor
-  7
-Arial
-  0
-MTEXT
-  5
-2C8
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-22.959999999999997
- 20
-20.974999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2'-8" x 7'-0"
-  7
-Arial
-  0
-LWPOLYLINE
-  5
-2C9
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-20.4
- 20
-21.099999999999998
- 10
-24.9
- 20
-21.099999999999998
-  0
-MTEXT
-  5
-2CA
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-20.459999999999997
- 20
-20.724999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2-bedN
-  7
-Arial
-  0
-MTEXT
-  5
-2CB
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-21.359999999999996
- 20
-20.724999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-Second floor
-  7
-Arial
-  0
-MTEXT
-  5
-2CC
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-22.959999999999997
- 20
-20.724999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-3'-0" x 7'-0"
-  7
-Arial
-  0
-LWPOLYLINE
-  5
-2CD
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-20.4
- 20
-20.849999999999998
- 10
-24.9
- 20
-20.849999999999998
-  0
-MTEXT
-  5
-2CE
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-20.459999999999997
- 20
-20.474999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2-bedNE
-  7
-Arial
-  0
-MTEXT
-  5
-2CF
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-21.359999999999996
- 20
-20.474999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-Second floor
-  7
-Arial
-  0
-MTEXT
-  5
-2D0
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-22.959999999999997
- 20
-20.474999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-3'-0" x 7'-0"
-  7
-Arial
-  0
-LWPOLYLINE
-  5
-2D1
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-20.4
- 20
-20.599999999999998
- 10
-24.9
- 20
-20.599999999999998
-  0
-MTEXT
-  5
-2D2
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-20.459999999999997
- 20
-20.224999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2-wicN
-  7
-Arial
-  0
-MTEXT
-  5
-2D3
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-21.359999999999996
- 20
-20.224999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-Second floor
-  7
-Arial
-  0
-MTEXT
-  5
-2D4
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-22.959999999999997
- 20
-20.224999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2'-8" x 7'-0"
-  7
-Arial
-  0
-LWPOLYLINE
-  5
-2D5
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-20.4
- 20
-20.349999999999998
- 10
-24.9
- 20
-20.349999999999998
-  0
-MTEXT
-  5
-2D6
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-20.459999999999997
- 20
-19.974999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2-wicNE
-  7
-Arial
-  0
-MTEXT
-  5
-2D7
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-21.359999999999996
- 20
-19.974999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-Second floor
-  7
-Arial
-  0
-MTEXT
-  5
-2D8
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-22.959999999999997
- 20
-19.974999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2'-8" x 7'-0"
-  7
-Arial
-  0
-LWPOLYLINE
-  5
-2D9
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-20.4
- 20
-20.099999999999998
- 10
-24.9
- 20
-20.099999999999998
-  0
-MTEXT
-  5
-2DA
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-20.459999999999997
- 20
-19.724999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2-bathN
-  7
-Arial
-  0
-MTEXT
-  5
-2DB
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-21.359999999999996
- 20
-19.724999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-Second floor
-  7
-Arial
-  0
-MTEXT
-  5
-2DC
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-22.959999999999997
- 20
-19.724999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2'-10" x 7'-0"
-  7
-Arial
-  0
-LWPOLYLINE
-  5
-2DD
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-20.4
- 20
-19.849999999999998
- 10
-24.9
- 20
-19.849999999999998
-  0
-MTEXT
-  5
-2DE
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-20.459999999999997
- 20
-19.474999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2-bathNE
-  7
-Arial
-  0
-MTEXT
-  5
-2DF
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-21.359999999999996
- 20
-19.474999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-Second floor
-  7
-Arial
-  0
-MTEXT
-  5
-2E0
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-22.959999999999997
- 20
-19.474999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2'-10" x 7'-0"
-  7
-Arial
-  0
-LWPOLYLINE
-  5
-2E1
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-20.4
- 20
-19.599999999999998
- 10
-24.9
- 20
-19.599999999999998
-  0
-MTEXT
-  5
-2E2
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-20.459999999999997
- 20
-19.224999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-1-den
-  7
-Arial
-  0
-MTEXT
-  5
-2E3
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-21.359999999999996
- 20
-19.224999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-Main floor
-  7
-Arial
-  0
-MTEXT
-  5
-2E4
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-22.959999999999997
- 20
-19.224999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-2'-10" x 7'-0"
-  7
-Arial
-  0
-LWPOLYLINE
-  5
-2E5
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-20.4
- 20
-19.349999999999998
- 10
-24.9
- 20
-19.349999999999998
-  0
-MTEXT
-  5
-2E6
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-20.459999999999997
- 20
-18.974999999999998
- 30
-0.0
- 40
-0.0828
- 71
-4
-  1
-1-mud
-  7
-Arial
-  0
-MTEXT
-  5
 2E7
 330
 1B
@@ -21981,7 +21977,7 @@ AcDbMText
  10
 21.359999999999996
  20
-18.974999999999998
+22.224999999999998
  30
 0.0
  40
@@ -21989,7 +21985,7 @@ AcDbMText
  71
 4
   1
-Main floor
+Second floor
   7
 Arial
   0
@@ -22009,7 +22005,7 @@ AcDbMText
  10
 22.959999999999997
  20
-18.974999999999998
+22.224999999999998
  30
 0.0
  40
@@ -22041,11 +22037,11 @@ AcDbPolyline
  10
 20.4
  20
-19.099999999999998
+22.349999999999998
  10
 24.9
  20
-19.099999999999998
+22.349999999999998
   0
 MTEXT
   5
@@ -22063,7 +22059,7 @@ AcDbMText
  10
 20.459999999999997
  20
-18.724999999999998
+21.974999999999998
  30
 0.0
  40
@@ -22071,7 +22067,7 @@ AcDbMText
  71
 4
   1
-1-pwd
+2-bedE
   7
 Arial
   0
@@ -22091,7 +22087,7 @@ AcDbMText
  10
 21.359999999999996
  20
-18.724999999999998
+21.974999999999998
  30
 0.0
  40
@@ -22099,7 +22095,7 @@ AcDbMText
  71
 4
   1
-Main floor
+Second floor
   7
 Arial
   0
@@ -22119,7 +22115,7 @@ AcDbMText
  10
 22.959999999999997
  20
-18.724999999999998
+21.974999999999998
  30
 0.0
  40
@@ -22127,7 +22123,7 @@ AcDbMText
  71
 4
   1
-2'-8" x 7'-0"
+3'-0" x 7'-0"
   7
 Arial
   0
@@ -22151,11 +22147,11 @@ AcDbPolyline
  10
 20.4
  20
-18.849999999999998
+22.099999999999998
  10
 24.9
  20
-18.849999999999998
+22.099999999999998
   0
 MTEXT
   5
@@ -22173,7 +22169,7 @@ AcDbMText
  10
 20.459999999999997
  20
-18.474999999999998
+21.724999999999998
  30
 0.0
  40
@@ -22181,7 +22177,7 @@ AcDbMText
  71
 4
   1
-1-lau
+2-bath
   7
 Arial
   0
@@ -22201,7 +22197,7 @@ AcDbMText
  10
 21.359999999999996
  20
-18.474999999999998
+21.724999999999998
  30
 0.0
  40
@@ -22209,7 +22205,7 @@ AcDbMText
  71
 4
   1
-Main floor
+Second floor
   7
 Arial
   0
@@ -22229,7 +22225,7 @@ AcDbMText
  10
 22.959999999999997
  20
-18.474999999999998
+21.724999999999998
  30
 0.0
  40
@@ -22261,13 +22257,13 @@ AcDbPolyline
  10
 20.4
  20
-18.599999999999998
+21.849999999999998
  10
 24.9
  20
-18.599999999999998
+21.849999999999998
   0
-LWPOLYLINE
+MTEXT
   5
 2F2
 330
@@ -22277,23 +22273,25 @@ AcDbEntity
  67
 1
   8
-edge
+text
 100
-AcDbPolyline
- 90
-2
- 70
-0
+AcDbMText
  10
-20.4
+20.459999999999997
  20
-18.349999999999998
- 10
-24.9
- 20
-18.349999999999998
+21.474999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+2-bathE
+  7
+Arial
   0
-LWPOLYLINE
+MTEXT
   5
 2F3
 330
@@ -22303,23 +22301,25 @@ AcDbEntity
  67
 1
   8
-edge
+text
 100
-AcDbPolyline
- 90
-2
- 70
-0
+AcDbMText
  10
-20.4
+21.359999999999996
  20
-22.599999999999998
- 10
-20.4
- 20
-18.349999999999998
+21.474999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+Second floor
+  7
+Arial
   0
-LWPOLYLINE
+MTEXT
   5
 2F4
 330
@@ -22329,21 +22329,23 @@ AcDbEntity
  67
 1
   8
-edge
+text
 100
-AcDbPolyline
- 90
-2
- 70
-0
+AcDbMText
  10
-21.299999999999997
+22.959999999999997
  20
-22.599999999999998
- 10
-21.299999999999997
- 20
-18.349999999999998
+21.474999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+2'-10" x 7'-0"
+  7
+Arial
   0
 LWPOLYLINE
   5
@@ -22363,6 +22365,1430 @@ AcDbPolyline
  70
 0
  10
+20.4
+ 20
+21.599999999999998
+ 10
+24.9
+ 20
+21.599999999999998
+  0
+MTEXT
+  5
+2F6
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+20.459999999999997
+ 20
+21.224999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+2-wic
+  7
+Arial
+  0
+MTEXT
+  5
+2F7
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+21.359999999999996
+ 20
+21.224999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+Second floor
+  7
+Arial
+  0
+MTEXT
+  5
+2F8
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+22.959999999999997
+ 20
+21.224999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+2'-8" x 7'-0"
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+2F9
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+20.4
+ 20
+21.349999999999998
+ 10
+24.9
+ 20
+21.349999999999998
+  0
+MTEXT
+  5
+2FA
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+20.459999999999997
+ 20
+20.974999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+2-wicE
+  7
+Arial
+  0
+MTEXT
+  5
+2FB
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+21.359999999999996
+ 20
+20.974999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+Second floor
+  7
+Arial
+  0
+MTEXT
+  5
+2FC
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+22.959999999999997
+ 20
+20.974999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+2'-8" x 7'-0"
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+2FD
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+20.4
+ 20
+21.099999999999998
+ 10
+24.9
+ 20
+21.099999999999998
+  0
+MTEXT
+  5
+2FE
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+20.459999999999997
+ 20
+20.724999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+2-bedN
+  7
+Arial
+  0
+MTEXT
+  5
+2FF
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+21.359999999999996
+ 20
+20.724999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+Second floor
+  7
+Arial
+  0
+MTEXT
+  5
+300
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+22.959999999999997
+ 20
+20.724999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+3'-0" x 7'-0"
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+301
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+20.4
+ 20
+20.849999999999998
+ 10
+24.9
+ 20
+20.849999999999998
+  0
+MTEXT
+  5
+302
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+20.459999999999997
+ 20
+20.474999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+2-bedNE
+  7
+Arial
+  0
+MTEXT
+  5
+303
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+21.359999999999996
+ 20
+20.474999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+Second floor
+  7
+Arial
+  0
+MTEXT
+  5
+304
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+22.959999999999997
+ 20
+20.474999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+3'-0" x 7'-0"
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+305
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+20.4
+ 20
+20.599999999999998
+ 10
+24.9
+ 20
+20.599999999999998
+  0
+MTEXT
+  5
+306
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+20.459999999999997
+ 20
+20.224999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+2-wicN
+  7
+Arial
+  0
+MTEXT
+  5
+307
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+21.359999999999996
+ 20
+20.224999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+Second floor
+  7
+Arial
+  0
+MTEXT
+  5
+308
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+22.959999999999997
+ 20
+20.224999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+2'-8" x 7'-0"
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+309
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+20.4
+ 20
+20.349999999999998
+ 10
+24.9
+ 20
+20.349999999999998
+  0
+MTEXT
+  5
+30A
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+20.459999999999997
+ 20
+19.974999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+2-wicNE
+  7
+Arial
+  0
+MTEXT
+  5
+30B
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+21.359999999999996
+ 20
+19.974999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+Second floor
+  7
+Arial
+  0
+MTEXT
+  5
+30C
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+22.959999999999997
+ 20
+19.974999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+2'-8" x 7'-0"
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+30D
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+20.4
+ 20
+20.099999999999998
+ 10
+24.9
+ 20
+20.099999999999998
+  0
+MTEXT
+  5
+30E
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+20.459999999999997
+ 20
+19.724999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+2-bathN
+  7
+Arial
+  0
+MTEXT
+  5
+30F
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+21.359999999999996
+ 20
+19.724999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+Second floor
+  7
+Arial
+  0
+MTEXT
+  5
+310
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+22.959999999999997
+ 20
+19.724999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+2'-10" x 7'-0"
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+311
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+20.4
+ 20
+19.849999999999998
+ 10
+24.9
+ 20
+19.849999999999998
+  0
+MTEXT
+  5
+312
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+20.459999999999997
+ 20
+19.474999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+2-bathNE
+  7
+Arial
+  0
+MTEXT
+  5
+313
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+21.359999999999996
+ 20
+19.474999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+Second floor
+  7
+Arial
+  0
+MTEXT
+  5
+314
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+22.959999999999997
+ 20
+19.474999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+2'-10" x 7'-0"
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+315
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+20.4
+ 20
+19.599999999999998
+ 10
+24.9
+ 20
+19.599999999999998
+  0
+MTEXT
+  5
+316
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+20.459999999999997
+ 20
+19.224999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+1-den
+  7
+Arial
+  0
+MTEXT
+  5
+317
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+21.359999999999996
+ 20
+19.224999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+Main floor
+  7
+Arial
+  0
+MTEXT
+  5
+318
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+22.959999999999997
+ 20
+19.224999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+2'-10" x 7'-0"
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+319
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+20.4
+ 20
+19.349999999999998
+ 10
+24.9
+ 20
+19.349999999999998
+  0
+MTEXT
+  5
+31A
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+20.459999999999997
+ 20
+18.974999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+1-mud
+  7
+Arial
+  0
+MTEXT
+  5
+31B
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+21.359999999999996
+ 20
+18.974999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+Main floor
+  7
+Arial
+  0
+MTEXT
+  5
+31C
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+22.959999999999997
+ 20
+18.974999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+3'-0" x 7'-0"
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+31D
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+20.4
+ 20
+19.099999999999998
+ 10
+24.9
+ 20
+19.099999999999998
+  0
+MTEXT
+  5
+31E
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+20.459999999999997
+ 20
+18.724999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+1-pwd
+  7
+Arial
+  0
+MTEXT
+  5
+31F
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+21.359999999999996
+ 20
+18.724999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+Main floor
+  7
+Arial
+  0
+MTEXT
+  5
+320
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+22.959999999999997
+ 20
+18.724999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+2'-8" x 7'-0"
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+321
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+20.4
+ 20
+18.849999999999998
+ 10
+24.9
+ 20
+18.849999999999998
+  0
+MTEXT
+  5
+322
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+20.459999999999997
+ 20
+18.474999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+1-lau
+  7
+Arial
+  0
+MTEXT
+  5
+323
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+21.359999999999996
+ 20
+18.474999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+Main floor
+  7
+Arial
+  0
+MTEXT
+  5
+324
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+22.959999999999997
+ 20
+18.474999999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+2'-10" x 7'-0"
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+325
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+20.4
+ 20
+18.599999999999998
+ 10
+24.9
+ 20
+18.599999999999998
+  0
+LWPOLYLINE
+  5
+326
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+20.4
+ 20
+18.349999999999998
+ 10
+24.9
+ 20
+18.349999999999998
+  0
+LWPOLYLINE
+  5
+327
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+20.4
+ 20
+22.599999999999998
+ 10
+20.4
+ 20
+18.349999999999998
+  0
+LWPOLYLINE
+  5
+328
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+21.299999999999997
+ 20
+22.599999999999998
+ 10
+21.299999999999997
+ 20
+18.349999999999998
+  0
+LWPOLYLINE
+  5
+329
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
 22.9
  20
 22.599999999999998
@@ -22373,7 +23799,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-2F6
+32A
 330
 1B
 100
@@ -22399,7 +23825,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2F7
+32B
 330
 1B
 100
@@ -22427,7 +23853,7 @@ Arial
   0
 MTEXT
   5
-2F8
+32C
 330
 1B
 100
@@ -22455,7 +23881,7 @@ Arial
   0
 MTEXT
   5
-2F9
+32D
 330
 1B
 100
@@ -22483,7 +23909,7 @@ Arial
   0
 MTEXT
   5
-2FA
+32E
 330
 1B
 100
@@ -22511,7 +23937,7 @@ Arial
   0
 LWPOLYLINE
   5
-2FB
+32F
 330
 1B
 100
@@ -22537,7 +23963,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2FC
+330
 330
 1B
 100
@@ -22565,7 +23991,7 @@ Arial
   0
 MTEXT
   5
-2FD
+331
 330
 1B
 100
@@ -22593,7 +24019,7 @@ Arial
   0
 MTEXT
   5
-2FE
+332
 330
 1B
 100
@@ -22621,7 +24047,7 @@ Arial
   0
 LWPOLYLINE
   5
-2FF
+333
 330
 1B
 100
@@ -22647,7 +24073,7 @@ AcDbPolyline
   0
 MTEXT
   5
-300
+334
 330
 1B
 100
@@ -22675,7 +24101,7 @@ Arial
   0
 MTEXT
   5
-301
+335
 330
 1B
 100
@@ -22703,7 +24129,7 @@ Arial
   0
 MTEXT
   5
-302
+336
 330
 1B
 100
@@ -22731,7 +24157,7 @@ Arial
   0
 LWPOLYLINE
   5
-303
+337
 330
 1B
 100
@@ -22757,7 +24183,7 @@ AcDbPolyline
   0
 MTEXT
   5
-304
+338
 330
 1B
 100
@@ -22785,7 +24211,7 @@ Arial
   0
 MTEXT
   5
-305
+339
 330
 1B
 100
@@ -22813,7 +24239,7 @@ Arial
   0
 MTEXT
   5
-306
+33A
 330
 1B
 100
@@ -22841,7 +24267,7 @@ Arial
   0
 LWPOLYLINE
   5
-307
+33B
 330
 1B
 100
@@ -22867,7 +24293,7 @@ AcDbPolyline
   0
 MTEXT
   5
-308
+33C
 330
 1B
 100
@@ -22895,7 +24321,7 @@ Arial
   0
 MTEXT
   5
-309
+33D
 330
 1B
 100
@@ -22923,7 +24349,7 @@ Arial
   0
 MTEXT
   5
-30A
+33E
 330
 1B
 100
@@ -22951,7 +24377,7 @@ Arial
   0
 LWPOLYLINE
   5
-30B
+33F
 330
 1B
 100
@@ -22977,7 +24403,7 @@ AcDbPolyline
   0
 MTEXT
   5
-30C
+340
 330
 1B
 100
@@ -23005,7 +24431,7 @@ Arial
   0
 MTEXT
   5
-30D
+341
 330
 1B
 100
@@ -23033,7 +24459,7 @@ Arial
   0
 MTEXT
   5
-30E
+342
 330
 1B
 100
@@ -23061,7 +24487,7 @@ Arial
   0
 LWPOLYLINE
   5
-30F
+343
 330
 1B
 100
@@ -23087,7 +24513,7 @@ AcDbPolyline
   0
 MTEXT
   5
-310
+344
 330
 1B
 100
@@ -23115,7 +24541,7 @@ Arial
   0
 MTEXT
   5
-311
+345
 330
 1B
 100
@@ -23143,7 +24569,7 @@ Arial
   0
 MTEXT
   5
-312
+346
 330
 1B
 100
@@ -23171,7 +24597,7 @@ Arial
   0
 LWPOLYLINE
   5
-313
+347
 330
 1B
 100
@@ -23197,7 +24623,7 @@ AcDbPolyline
   0
 MTEXT
   5
-314
+348
 330
 1B
 100
@@ -23225,7 +24651,7 @@ Arial
   0
 MTEXT
   5
-315
+349
 330
 1B
 100
@@ -23253,7 +24679,7 @@ Arial
   0
 MTEXT
   5
-316
+34A
 330
 1B
 100
@@ -23281,7 +24707,7 @@ Arial
   0
 LWPOLYLINE
   5
-317
+34B
 330
 1B
 100
@@ -23307,7 +24733,7 @@ AcDbPolyline
   0
 MTEXT
   5
-318
+34C
 330
 1B
 100
@@ -23335,7 +24761,7 @@ Arial
   0
 MTEXT
   5
-319
+34D
 330
 1B
 100
@@ -23363,7 +24789,7 @@ Arial
   0
 MTEXT
   5
-31A
+34E
 330
 1B
 100
@@ -23391,7 +24817,7 @@ Arial
   0
 LWPOLYLINE
   5
-31B
+34F
 330
 1B
 100
@@ -23417,7 +24843,7 @@ AcDbPolyline
   0
 MTEXT
   5
-31C
+350
 330
 1B
 100
@@ -23445,7 +24871,7 @@ Arial
   0
 MTEXT
   5
-31D
+351
 330
 1B
 100
@@ -23473,7 +24899,7 @@ Arial
   0
 MTEXT
   5
-31E
+352
 330
 1B
 100
@@ -23501,7 +24927,7 @@ Arial
   0
 LWPOLYLINE
   5
-31F
+353
 330
 1B
 100
@@ -23527,7 +24953,7 @@ AcDbPolyline
   0
 MTEXT
   5
-320
+354
 330
 1B
 100
@@ -23555,7 +24981,7 @@ Arial
   0
 MTEXT
   5
-321
+355
 330
 1B
 100
@@ -23583,7 +25009,7 @@ Arial
   0
 MTEXT
   5
-322
+356
 330
 1B
 100
@@ -23611,7 +25037,7 @@ Arial
   0
 LWPOLYLINE
   5
-323
+357
 330
 1B
 100
@@ -23637,7 +25063,7 @@ AcDbPolyline
   0
 MTEXT
   5
-324
+358
 330
 1B
 100
@@ -23665,7 +25091,7 @@ Arial
   0
 MTEXT
   5
-325
+359
 330
 1B
 100
@@ -23693,7 +25119,7 @@ Arial
   0
 MTEXT
   5
-326
+35A
 330
 1B
 100
@@ -23721,7 +25147,7 @@ Arial
   0
 LWPOLYLINE
   5
-327
+35B
 330
 1B
 100
@@ -23747,7 +25173,7 @@ AcDbPolyline
   0
 MTEXT
   5
-328
+35C
 330
 1B
 100
@@ -23775,7 +25201,7 @@ Arial
   0
 MTEXT
   5
-329
+35D
 330
 1B
 100
@@ -23803,7 +25229,7 @@ Arial
   0
 MTEXT
   5
-32A
+35E
 330
 1B
 100
@@ -23831,7 +25257,7 @@ Arial
   0
 LWPOLYLINE
   5
-32B
+35F
 330
 1B
 100
@@ -23857,7 +25283,7 @@ AcDbPolyline
   0
 MTEXT
   5
-32C
+360
 330
 1B
 100
@@ -23885,7 +25311,7 @@ Arial
   0
 MTEXT
   5
-32D
+361
 330
 1B
 100
@@ -23913,7 +25339,7 @@ Arial
   0
 MTEXT
   5
-32E
+362
 330
 1B
 100
@@ -23941,7 +25367,7 @@ Arial
   0
 LWPOLYLINE
   5
-32F
+363
 330
 1B
 100
@@ -23967,7 +25393,7 @@ AcDbPolyline
   0
 MTEXT
   5
-330
+364
 330
 1B
 100
@@ -23995,7 +25421,7 @@ Arial
   0
 MTEXT
   5
-331
+365
 330
 1B
 100
@@ -24023,7 +25449,7 @@ Arial
   0
 MTEXT
   5
-332
+366
 330
 1B
 100
@@ -24051,7 +25477,7 @@ Arial
   0
 LWPOLYLINE
   5
-333
+367
 330
 1B
 100
@@ -24077,7 +25503,7 @@ AcDbPolyline
   0
 MTEXT
   5
-334
+368
 330
 1B
 100
@@ -24105,7 +25531,7 @@ Arial
   0
 MTEXT
   5
-335
+369
 330
 1B
 100
@@ -24133,7 +25559,7 @@ Arial
   0
 MTEXT
   5
-336
+36A
 330
 1B
 100
@@ -24161,7 +25587,7 @@ Arial
   0
 LWPOLYLINE
   5
-337
+36B
 330
 1B
 100
@@ -24187,7 +25613,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-338
+36C
 330
 1B
 100
@@ -24213,7 +25639,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-339
+36D
 330
 1B
 100
@@ -24239,7 +25665,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-33A
+36E
 330
 1B
 100
@@ -24265,7 +25691,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-33B
+36F
 330
 1B
 100
@@ -24291,7 +25717,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-33C
+370
 330
 1B
 100
@@ -24317,7 +25743,7 @@ AcDbPolyline
   0
 MTEXT
   5
-33D
+371
 330
 1B
 100
@@ -24345,7 +25771,7 @@ Arial
   0
 MTEXT
   5
-33E
+372
 330
 1B
 100
@@ -24373,7 +25799,7 @@ Arial
   0
 MTEXT
   5
-33F
+373
 330
 1B
 100
@@ -24401,7 +25827,7 @@ Arial
   0
 MTEXT
   5
-340
+374
 330
 1B
 100
@@ -24429,7 +25855,7 @@ Arial
   0
 MTEXT
   5
-341
+375
 330
 1B
 100
@@ -24457,7 +25883,7 @@ Arial
   0
 LWPOLYLINE
   5
-342
+376
 330
 1B
 100
@@ -24483,7 +25909,7 @@ AcDbPolyline
   0
 MTEXT
   5
-343
+377
 330
 1B
 100
@@ -24511,7 +25937,7 @@ Arial
   0
 MTEXT
   5
-344
+378
 330
 1B
 100
@@ -24539,7 +25965,7 @@ Arial
   0
 MTEXT
   5
-345
+379
 330
 1B
 100
@@ -24567,7 +25993,7 @@ Arial
   0
 MTEXT
   5
-346
+37A
 330
 1B
 100
@@ -24595,7 +26021,7 @@ Arial
   0
 LWPOLYLINE
   5
-347
+37B
 330
 1B
 100
@@ -24621,7 +26047,7 @@ AcDbPolyline
   0
 MTEXT
   5
-348
+37C
 330
 1B
 100
@@ -24649,7 +26075,7 @@ Arial
   0
 MTEXT
   5
-349
+37D
 330
 1B
 100
@@ -24677,7 +26103,7 @@ Arial
   0
 MTEXT
   5
-34A
+37E
 330
 1B
 100
@@ -24705,7 +26131,7 @@ Arial
   0
 MTEXT
   5
-34B
+37F
 330
 1B
 100
@@ -24733,7 +26159,7 @@ Arial
   0
 LWPOLYLINE
   5
-34C
+380
 330
 1B
 100
@@ -24759,7 +26185,7 @@ AcDbPolyline
   0
 MTEXT
   5
-34D
+381
 330
 1B
 100
@@ -24787,7 +26213,7 @@ Arial
   0
 MTEXT
   5
-34E
+382
 330
 1B
 100
@@ -24815,7 +26241,7 @@ Arial
   0
 MTEXT
   5
-34F
+383
 330
 1B
 100
@@ -24843,7 +26269,7 @@ Arial
   0
 MTEXT
   5
-350
+384
 330
 1B
 100
@@ -24871,7 +26297,7 @@ Arial
   0
 LWPOLYLINE
   5
-351
+385
 330
 1B
 100
@@ -24897,7 +26323,7 @@ AcDbPolyline
   0
 MTEXT
   5
-352
+386
 330
 1B
 100
@@ -24925,7 +26351,7 @@ Arial
   0
 MTEXT
   5
-353
+387
 330
 1B
 100
@@ -24953,7 +26379,7 @@ Arial
   0
 MTEXT
   5
-354
+388
 330
 1B
 100
@@ -24981,7 +26407,7 @@ Arial
   0
 MTEXT
   5
-355
+389
 330
 1B
 100
@@ -25009,7 +26435,7 @@ Arial
   0
 LWPOLYLINE
   5
-356
+38A
 330
 1B
 100
@@ -25035,7 +26461,7 @@ AcDbPolyline
   0
 MTEXT
   5
-357
+38B
 330
 1B
 100
@@ -25063,7 +26489,7 @@ Arial
   0
 MTEXT
   5
-358
+38C
 330
 1B
 100
@@ -25091,7 +26517,7 @@ Arial
   0
 MTEXT
   5
-359
+38D
 330
 1B
 100
@@ -25119,7 +26545,7 @@ Arial
   0
 MTEXT
   5
-35A
+38E
 330
 1B
 100
@@ -25147,7 +26573,7 @@ Arial
   0
 LWPOLYLINE
   5
-35B
+38F
 330
 1B
 100
@@ -25173,7 +26599,7 @@ AcDbPolyline
   0
 MTEXT
   5
-35C
+390
 330
 1B
 100
@@ -25201,7 +26627,7 @@ Arial
   0
 MTEXT
   5
-35D
+391
 330
 1B
 100
@@ -25229,7 +26655,7 @@ Arial
   0
 MTEXT
   5
-35E
+392
 330
 1B
 100
@@ -25257,7 +26683,7 @@ Arial
   0
 MTEXT
   5
-35F
+393
 330
 1B
 100
@@ -25285,7 +26711,7 @@ Arial
   0
 LWPOLYLINE
   5
-360
+394
 330
 1B
 100
@@ -25311,7 +26737,7 @@ AcDbPolyline
   0
 MTEXT
   5
-361
+395
 330
 1B
 100
@@ -25339,7 +26765,7 @@ Arial
   0
 MTEXT
   5
-362
+396
 330
 1B
 100
@@ -25367,7 +26793,7 @@ Arial
   0
 MTEXT
   5
-363
+397
 330
 1B
 100
@@ -25395,7 +26821,7 @@ Arial
   0
 MTEXT
   5
-364
+398
 330
 1B
 100
@@ -25423,7 +26849,7 @@ Arial
   0
 LWPOLYLINE
   5
-365
+399
 330
 1B
 100
@@ -25449,7 +26875,7 @@ AcDbPolyline
   0
 MTEXT
   5
-366
+39A
 330
 1B
 100
@@ -25477,7 +26903,7 @@ Arial
   0
 MTEXT
   5
-367
+39B
 330
 1B
 100
@@ -25505,7 +26931,7 @@ Arial
   0
 MTEXT
   5
-368
+39C
 330
 1B
 100
@@ -25533,7 +26959,7 @@ Arial
   0
 MTEXT
   5
-369
+39D
 330
 1B
 100
@@ -25561,7 +26987,7 @@ Arial
   0
 LWPOLYLINE
   5
-36A
+39E
 330
 1B
 100
@@ -25587,7 +27013,7 @@ AcDbPolyline
   0
 MTEXT
   5
-36B
+39F
 330
 1B
 100
@@ -25615,7 +27041,7 @@ Arial
   0
 MTEXT
   5
-36C
+3A0
 330
 1B
 100
@@ -25643,7 +27069,7 @@ Arial
   0
 MTEXT
   5
-36D
+3A1
 330
 1B
 100
@@ -25671,7 +27097,7 @@ Arial
   0
 MTEXT
   5
-36E
+3A2
 330
 1B
 100
@@ -25699,7 +27125,7 @@ Arial
   0
 LWPOLYLINE
   5
-36F
+3A3
 330
 1B
 100
@@ -25725,7 +27151,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-370
+3A4
 330
 1B
 100
@@ -25751,7 +27177,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-371
+3A5
 330
 1B
 100
@@ -25777,7 +27203,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-372
+3A6
 330
 1B
 100
@@ -25803,7 +27229,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-373
+3A7
 330
 1B
 100
@@ -25829,7 +27255,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-374
+3A8
 330
 1B
 100
@@ -25855,7 +27281,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-375
+3A9
 330
 1B
 100
@@ -25881,7 +27307,7 @@ AcDbPolyline
   0
 MTEXT
   5
-376
+3AA
 330
 1B
 100
@@ -27001,7 +28427,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-379
+3AD
   0
 DICTIONARYVAR
   5
@@ -27013,7 +28439,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T23:04:24.346727+00:00
+1.4.5 @ 2026-12-19T01:51:20.140254+00:00
   0
 VISUALSTYLE
   5
@@ -33567,7 +34993,7 @@ strokes_ogs.tif
   0
 DICTIONARYVAR
   5
-379
+3AD
 330
 2D
 100
@@ -33575,7 +35001,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T23:04:42.943734+00:00
+1.4.5 @ 2026-12-19T01:51:38.223269+00:00
   0
 ENDSEC
   0

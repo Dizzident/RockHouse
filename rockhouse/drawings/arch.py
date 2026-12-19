@@ -102,6 +102,9 @@ def draw_walls(h, v, level, zc):
     unf = next((r.rects[0] for r in h.rooms if r.level == level and r.finish != "finished" and a <= r.rects[0][0] < b), None)
     for r in ((0, 0, W, h.D), (a, 0, b, h.D), (b2, 0, h.L, h.D)):
         if level == "basement" and r[0] >= b: continue
+        if r[0] == a and level != "basement":                               # hall, entry, rec room: slip lining on the outer walls, returned onto the bare cross walls (A-502)
+            Lr = h.p["thermal"]["lining"]["return_ft"]; ring = unary_union([box((a, 0, b, f)), box((a, h.D - f, b, h.D))] + [box((x0, y0, x0 + f, y0 + Lr)) for x0 in (a, b - f) for y0 in (f, h.D - f - Lr)])
+            v.poly(ring.difference(unary_union([wall_opening_rect(h, o, pad=1) for o in h.openings if o.z0 < zc < o.z1] or [sg.Polygon()])), "insul", "light"); continue
         ring = box(r).difference(box((r[0] + f, r[1] + f, r[2] - f, r[3] - f)))
         ring = ring.difference(unary_union([wall_opening_rect(h, o, pad=1) for o in h.openings if o.z0 < zc < o.z1] or [sg.Polygon()]))
         if level == "basement" and r[0] == a and unf: ring = ring.difference(box((unf[0], -1, b + 1, h.D + 1)))
@@ -411,8 +414,8 @@ def legend(sh, x, y):
     from matplotlib.patches import Rectangle
     from .engine import MATS
     sh.ptext(x, y, "LEGEND", .13, bold=True)
-    for k, (m, t) in enumerate([("granite", "Granite: cladding and piers"), ("sandstone", "Sandstone: main structural wall"), ("wood", "Interior framing, insulation, drywall"), ("steel", "Duplex 2205 stainless steel")]):
-        yy = y - .42 - k * .3; f, hp, *_ = MATS[m]
+    for k, (m, t) in enumerate([("granite", "Granite: cladding and piers"), ("sandstone", "Sandstone: main structural wall"), ("wood", "Interior framing, insulation, drywall"), ("insul", "Insulated sandstone slip lining (A-502)"), ("steel", "Duplex 2205 stainless steel")]):
+        yy = y - .42 - k * .26; f, hp, *_ = MATS[m]
         sh.ax.add_patch(Rectangle((x, yy - .16), .4, .2, fc=f, ec="#777", hatch=hp, lw=.5)); sh.ptext(x + .55, yy + .02, t, .1)
 
 
@@ -706,7 +709,14 @@ def ns_section(h, v, x, look=-1, labels=True):
             if o.wall == side and o.c - o.w / 2 <= x <= o.c + o.w / 2:
                 yg = Y(h.glass["y"]) if o.kind == "bigwindow" else Y(.2)
                 v.rect(yg - .1, o.z0, yg + .1, o.z1, "glass", "glass")
-        v.rect(Y(0), B, Y(h.fin), h.lv["main"] if h.hall_x[0] < x < h.hall_x[1] else z(h.fin) - .05, "wood", "light")      # the hall and rec room stone is bare (owner, 2026-12-18)
+        if h.hall_x[0] < x < h.hall_x[1]:                                                           # the hall and rec room: insulated slip lining (owner, 2026-12-18), A-502
+            v.rect(Y(0), B, Y(h.fin), h.lv["main"], "wood", "light")
+            ops = sorted((o.z0, o.z1) for o in h.openings if o.wall == side and o.c - o.w / 2 <= x <= o.c + o.w / 2)            # the lining stops at the openings the cut passes through
+            for z0_, z1_ in ((h.lv["main"], h.lv["hall_ceiling"]), (h.lv["attic"], z(h.fin) - .05)):
+                for oa, ob in ops + [(z1_, z1_)]:
+                    if min(oa, z1_) > z0_ + .05: v.rect(Y(0), z0_, Y(h.fin), min(oa, z1_), "insul", "light")
+                    z0_ = max(z0_, ob)
+        else: v.rect(Y(0), B, Y(h.fin), z(h.fin) - .05, "wood", "light")
         if frame is not None:
             y0, y1 = sorted((Y(-1.29 - .39), Y(-1.29 + .39))); v.rect(y0, -16, y1, z(-1.29) - 1.4, "steel", "steel", lw=.4)
     # basement slab
@@ -844,9 +854,10 @@ def sections(h, proj):
         f"4. The bridge of the H gallery ({ftin(by1 - by0)} wide) crosses the hall at mid-depth on two G1 girders. The two spiral stairs pass the gallery tips over the entry, basement to attic.",
         "5. Rain falling at 45 degrees past the porch drip edge reaches the floor before it reaches the glass. Stronger wind-driven rain can wet the bottom of the glass. See the calculation report.",
         "6. Steel floor beams would be lost with the steel. The roof and walls do not rely on them.",
-        "7. EXPOSED SANDSTONE (owner, 2026-12-18): the great hall and entry, the attic rec room and the basement cross walls beside the spiral stairs are dressed sandstone left bare, "
-        "floor to ceiling, with stone reveals and joints raked in lime mortar. No lining: services are rerouted to the frame chases, floor boxes and ceilings (M-101). "
-        f"Their outer walls lose the insulated lining: U {_xs['U']:.1f} against {_xs['U_lined']:.2f} W/m2K, face {_xs['t_si']:.0f} C at {_xs['t_out']} C. Keep indoor RH to the schedule on M-101."]), .11, wrap=110)
+        "7. EXPOSED SANDSTONE (owner, 2026-12-18): the cross walls of the great hall and entry and of the attic rec room, and the basement cross walls beside the spiral stairs, are dressed sandstone left bare, "
+        "floor to ceiling, joints raked in lime mortar; services move to the frame chases, floor boxes and ceilings (M-101). The outer walls of the hall, entry and rec room carry an insulated lining "
+        f"faced with sandstone slips on the same courses (A-502): {_xs['wall']['thick_in']:.1f} in, U {_xs['U']:.2f} W/m2K (bare stone {_xs['wall']['U_bare']:.1f}), slip face {_xs['wall']['t_si']:.0f} C at {_xs['t_out']} C. "
+        f"It returns {ftin(_xs['corner']['ret_ft'])} onto the cross walls at every corner. The attic roof planks stay bare and are not insulated, as everywhere in the attic: they set the winter RH limit (M-101 note 8)."]), .11, wrap=110)
     out.append(A)
     gw_ = 27 if 27 in h.frames else h.frames[2]
     B_ = Sheet("A-302", "Sections through wing", proj)
