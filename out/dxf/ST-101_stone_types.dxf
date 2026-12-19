@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.249039352
+2461394.5408680555
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.249548611
+2461394.5414814814
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{53D850D0-A2EA-4B33-A2AB-7B1AEC112CA4}
+{A931FE46-78CF-4839-853D-D885DC22CF29}
   9
 $VERSIONGUID
   2
-{2A57A4F1-32F5-4F2B-8DDB-7D169BA85158}
+{BDF7CCF0-48D1-4ACD-8D43-19CC1CA3109B}
   9
 $EXTNAMES
 290
@@ -17941,7 +17941,7 @@ AcDbMText
  71
 2
   1
-Plumb granite, 1 1/4" square, two under each roof bar: foot in the plank rebate,\Phead in a slot under the bar, through 5.5 in of cellular glass. 4,090 set.\PVolume 0.01 cu ft, 2 lb
+Plumb granite, 1 1/4" square, two under each roof bar: foot in the plank rebate,\Phead in a slot under the bar, through 5.5 in of cellular glass. 4,084 set.\PVolume 0.01 cu ft, 2 lb
   7
 Arial
   0
@@ -19115,7 +19115,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T10:58:37.818461+00:00
+1.4.5 @ 2026-12-19T17:58:51.031749+00:00
   0
 VISUALSTYLE
   5
@@ -25677,7 +25677,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T10:59:21.550934+00:00
+1.4.5 @ 2026-12-19T17:59:44.305270+00:00
   0
 ENDSEC
   0

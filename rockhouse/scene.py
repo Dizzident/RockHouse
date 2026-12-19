@@ -4,8 +4,9 @@ catalogue stones in place, so what is drawn is what is built. Interior, glass an
 import math
 import shutil
 import numpy as np
-from manifold3d import Manifold, CrossSection
+from manifold3d import Manifold, CrossSection, Mesh
 from .model import House, ROOT
+from . import heater as HT
 from .stone import Joint, _ccw, block, backing, _xf
 
 OUT = ROOT / "out" / "scene"
@@ -75,6 +76,7 @@ class Scene:
         self.add("granite_gable_W", "granite", P("granite_wall", faces="W")); self.add("granite_gable_E", "granite", P("granite_wall", faces="E"))
         self.add("granite_piers", "granite", P("granite_piers")); self.add("granite_roof_S", "granite_roof", P("granite_roof_S")); self.add("granite_roof_N", "granite_roof", P("granite_roof_N"))
         self.add("granite_ridge", "granite_roof", P("granite_ridge")); self.add("sandstone_planks", "sandstone", P("sandstone_planks")); self.add("sandstone_ribs", "sandstone", P("sandstone_ribs"))
+        self.add("granite_stack", "granite", P("granite_stack"))                    # the heater's stack astride the ridge (pieces.Shell.stack)
 
     # ---------------------------------------------------------------- interior
     FLAGS = ("Great hall", "Entry", "Kitchen", "Mudroom", "Pantry", "Laundry", "Powder", "Corridor", "Ensuite", "Attic bath", "Wine cellar",
@@ -311,16 +313,18 @@ class Scene:
             Y = [ys + h.LEG, D / 2, yn - h.LEG]; prof = lambda dz: [(y, h.z_plank(y) + dz) for y in Y]; R.append(prism_x(prof(t0) + prof(t1)[::-1], x0, x1))
         R = union(R)
         PL = self.pieces("sandstone_planks"); RB = self.pieces("granite_roof_S", "granite_roof_N", "granite_ridge")
-        self.add("roof_insulation", "insulation", settle(R - PL - RB - RS)); self.add("granite_ties", "granite_hidden", T); self.add("granite_struts", "granite_hidden", RS)
-        bk = r.get("eave_break_in", 0) / 12; g = h.p["stone_unit"]["roof"]["gap"] / 12
+        S_ = HT.STACK; self.add("roof_insulation", "insulation", settle(R - PL - RB - RS - self.pieces("granite_stack") - box(S_["x"][0] - .02, S_["y"][0] - .02, S_["z0"], S_["x"][1] + .02, S_["y"][1] + .02, 99))); self.add("granite_ties", "granite_hidden", T); self.add("granite_struts", "granite_hidden", RS)   # less the stack and its flue
+        bk = r.get("eave_break_in", 0) / 12; g = h.p["stone_unit"]["roof"]["gap"] / 12; E = []
         if bk:                                                                           # the eave break: the joint between the warm plank row over each long wall and the cold row outside it
-            y0, y1 = -(30 + g * 12) / 12, -(30 - bk * 12) / 12; x0, x1 = h.roof_zones[0][0], h.roof_zones[-1][1]
-            E = [prism_x([(y0, h.z_plank(y0) - .02), (y1, h.z_plank(y1) - .02), (y1, h.z_plank(y1) + t0), (y0, h.z_plank(y0) + t0)], x0, x1)]
-            E.append(E[0].mirror((0, 1, 0)).translate((0, D, 0)))
+            for k, (x0, x1, ys, yn) in enumerate(h.roof_zones):
+                b_ = r.get("eave_break_hall_in", r["eave_break_in"]) / 12 if k == 1 else bk; y0, y1 = -(30 + g * 12) / 12, -(30 - b_ * 12) / 12
+                E.append(prism_x([(y0, h.z_plank(y0) - .02), (y1, h.z_plank(y1) - .02), (y1, h.z_plank(y1) + t0), (y0, h.z_plank(y0) + t0)], x0, x1))
+            E += [e.mirror((0, 1, 0)).translate((0, D, 0)) for e in E]
             self.add("eave_break_insulation", "insulation", settle(union(E) - PL - RB - RS - G - self.pieces("sandstone_walls")))
         if B:                                                                            # under the basement floor: glass on drained gravel on the rock, between the walls' faces
             z0 = h.lv["basement"] - 2 + B["gravel_in"] / 12; F = box(0, 0, z0, L, D, z0 + B["slab_cg_in"] / 12)
             S = self._shell; cut = union([p.m for p in S.P if p.kind in ("sandstone_wall", "steel", "footing") and p.m.bounding_box()[2] < z0 + 2 and p.m.bounding_box()[5] > z0 - .1])
+            HS = HT.solids(D / 2 - 3); cut = cut + HS["heater_piers"][1] + HS["heater_hearth_pier"][1]          # the heater's piers stand on the rock through it
             self.add("floor_insulation", "insulation", settle(F - cut))
 
     def reveals(self, g=0.0):
@@ -464,6 +468,28 @@ class Scene:
         for x0, x1 in ((56.25, b), (b + 2, L)):
             for k in range(1, int(D / 1.333) + 1): J.append(box(x0, k * 1.333 - .06, -.95, x1, k * 1.333 + .06, -.18))
         self.add("joists_basement", "lumber", (union(J) - well) ^ bare)
+        self.heater()
+
+    def heater(self):
+        """The masonry heater (rockhouse.heater.solids) and what it changes round it: the pit out of the hall floor, the lobby ceiling and the
+        storage joists; the piers and ring beam out of the basement partitions; the oculus out of the bridge; the openings in the hall ceiling
+        (a shadow gap round the collar) and the attic floor. The stack is shell stone (pieces.Shell.stack). Every heater part is named heater_*:
+        the audit checks them on their own (i)."""
+        c = HT.C; cx, cy = c; P = self.parts; L = HT.LANDING; B = HT.BASIN; PT = HT.PIT
+        cyl = lambda r, z0, z1, q=192: Manifold.cylinder(z1 - z0, r, quality=q).translate((cx, cy, z0))
+        def cut(name, M):
+            if name in P: mat, m = P[name]; P[name] = (mat, settle(m - M))
+        for n in ("floor_flags", "floor_oak", "thresholds", "ceilings"): cut(n, cyl(PT["r_rim"] + .01, B["ring_z"][0] - .5, .5))
+        for n in ("joists_basement", "steel_beams_basement"): cut(n, cyl(B["ledge"][1] + .05, B["ring_z"][0] - .5, .5))
+        S = HT.solids(self.h.D / 2 - 3)
+        cut("partitions_basement", S["heater_piers"][1] + S["heater_hearth_pier"][1] + cyl(B["ledge"][1] + .05, B["ring_z"][0] - .05, 0))
+        for n in ("floor_flags", "floor_oak"): cut(n, S["heater_piers"][1] + S["heater_hearth_pier"][1])       # the piers stand on the rock through the basement floor (2026-12-19)
+        cut("ceilings", cyl(HT.CEIL_HOLE, HT.CEIL - .1, HT.CEIL + .2)); sq = HT.ATTIC_HOLE
+        for n in ("floor_oak", "floor_flags"): cut(n, box(cx - sq, cy - sq, 27.5, cx + sq, cy + sq, 28.2))
+        h0 = self.h.D / 2 - 3; wr = L["well"]
+        for n in ("floor_oak", "gallery_deck_under", "gallery_fascia"): cut(n, cyl(wr + (L["ring"] if n == "floor_oak" else .03), 11.0, 14.5))
+        cut("gallery_fascia", cyl(L["r"] + .05, 11.0, 14.5) ^ box(cx - 9, h0 - .5, 11, cx + 9, h0 + .01, 15))
+        for n, (mat, m) in S.items(): self.add(n, mat, settle(m))
 
     def liner(self, o, t=.02):
         """The frame's return: a 1/4 in bronze liner on the jambs and head of an outer opening, from the frame's room face over the cellular glass to

@@ -64,12 +64,15 @@ def same(a, b, mirror=False):
     return False
 
 
+TRIM = [31]                                                                 # roof stones trimmed round the heater's stack (Shell.trimmed), set by pieces()
+
+
 def pieces(h):
     from .pieces import Shell
-    S = Shell(h); K = S.kit; n = defaultdict(int); types = defaultdict(lambda: dict(n=0, hands=set())); steel_ft3 = 0; out = []
+    S = Shell(h); TRIM[0] = S.trimmed; K = S.kit; n = defaultdict(int); types = defaultdict(lambda: dict(n=0, hands=set())); steel_ft3 = 0; out = []
     for p in S.P:
         if p.code: n[p.code] += 1; continue
-        v, a, f, I, s, dims = shape(p.m); steel_ft3 += v; k = (p.kind, p.mat, round(v, 2), round(a, 1), tuple(np.round(I / max(I.max(), 1e-9), 3)))
+        v, a, f, I, s, dims = shape(p.m); steel_ft3 += v if p.kind != "granite_stack" else 0; k = (p.kind, p.mat, round(v, 2), round(a, 1), tuple(np.round(I / max(I.max(), 1e-9), 3)))
         t = types[k]; t.update(kind=p.kind, mat=p.mat, ft3=v, ft2=a, faces=f, dims=dims); t["n"] += 1
         if s: t["hands"].add(s)
     for code in sorted(n, key=lambda c: (K.types[c]["kind"], -n[c], c)):
@@ -80,8 +83,10 @@ def pieces(h):
         for r in out[:i]:
             if q["mat"] == r["mat"] and "mirror" not in r and same(K.solid(q["code"]), K.solid(r["code"]), True) and not same(K.solid(q["code"]), K.solid(q["code"]), True): q["mirror"], r["mirror"] = r["code"], q["code"]
             elif "shape_of" not in q and same(K.solid(q["code"]), K.solid(r["code"])): q["shape_of"] = r.get("shape_of", r["code"])
+    hs = 0
     for i, (k, t) in enumerate(sorted(types.items(), key=lambda kv: -kv[1]["n"])):
-        out.append(dict(id=f"S{i:03d}", kind=t["kind"], mat=t["mat"], count=t["n"], ft3=round(t["ft3"], 3), ft2=round(t["ft2"], 2), faces=t["faces"], dims=[round(d, 2) for d in t["dims"]], chiral=len(t["hands"]) > 1))
+        if t["kind"] == "granite_stack": hs += 1                                     # the heater's stack: bespoke granite, named for the catalogue
+        out.append(dict(id=f"S{i:03d}", kind=t["kind"], **({"code": f"HS{hs}", "name": f"Heater stack piece, {' x '.join(f'{d:.1f}' for d in t['dims'])} ft"} if t["kind"] == "granite_stack" else {}), mat=t["mat"], count=t["n"], ft3=round(t["ft3"], 3), ft2=round(t["ft2"], 2), faces=t["faces"], dims=[round(d, 2) for d in t["dims"]], chiral=len(t["hands"]) > 1))
     return out, steel_ft3
 
 
@@ -102,15 +107,29 @@ def rest(h):
     if B:
         t = B["wall_cg_in"] / 12; ex = t - (i1 - i0); per = 2 * (h.L + h.D + 4 * (i0 + t)); fo = h.tw + .5
         out["basement"] = round(per * (B["thick_below"] - zb) * ex + (per * (fo - i0 - t) * t + 2 * (h.L + h.D + 4 * fo) * (18.0 - 15.75 + t) * t if B.get("foot_wrap") else 0), 1)
-        out["floor"] = round(h.L * h.D * B["slab_cg_in"] / 12, 1)
+        from . import heater as HT_
+        hp = sum((q[2] - q[0]) * (q[3] - q[1]) for q in HT_.piers()) + (HT_.HEARTH_PIER[2] - HT_.HEARTH_PIER[0]) * (HT_.HEARTH_PIER[3] - HT_.HEARTH_PIER[1])
+        out["floor"] = round((h.L * h.D - hp) * B["slab_cg_in"] / 12, 1)
     if r.get("eave_break_in"): out["eave_break"] = round(2 * (h.roof_zones[-1][1] - h.roof_zones[0][1] + h.roof_zones[0][1] - h.roof_zones[0][0]) * (r["eave_break_in"] + .375) / 12 * r["plank_in"] / 12 / c, 1)
     return dict(floor_ft2=dict(area), glazing_ft2=glaze, ext_doors=ext_doors, int_doors=int_doors,
                 soil_ft3=soil, rock_ft3=rock_cut, footprint_ft2=out_w * out_d, cg_ft3=out)
 
 
+def heater(h):
+    """The masonry heater's own stone and fittings (rockhouse.heater; its stack is shell stone, in the pieces as granite_stack), ft3 by material."""
+    from .calcs.heater import volumes, run
+    from . import heater as HT
+    V = volumes(); ft3 = defaultdict(float)
+    for n, (mat, v) in V.items(): ft3[mat] += v
+    R = run(h); col = R["soapstone_ft3"]; L = HT.LANDING
+    return dict(soapstone_ft3=round(col, 1), sandstone_ft3=round(ft3["sandstone"] + ft3["ashlar"], 1), black_granite_ft3=round(ft3["granite_tread"] + ft3["counter"], 1),
+                sandstone_pit_ft3=round(ft3["flags"], 1), firebrick_ft3=round(ft3["firebrick"], 1), soapstone_blocks=4 * len(HT.JOINTS) + 4, sofa_quadrants=4,
+                glass_guard_ft=round(2 * math.pi * L["guard"] + 2 * math.pi * L["r"] * .5, 1), roof_trims=TRIM[0], mass_t=R["mass_t"])
+
+
 def build(h=None):
     h = h or House(); P, steel = pieces(h)
-    return dict(version=h.p["project"].get("version", "v1"), pieces=P, steel_ft3=steel, **rest(h))
+    return dict(version=h.p["project"].get("version", "v1"), pieces=P, steel_ft3=steel, heater=heater(h), **rest(h))
 
 
 if __name__ == "__main__":

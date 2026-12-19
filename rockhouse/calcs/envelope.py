@@ -34,7 +34,7 @@ class P:
         s.ts = h.ts * FT; s.tg = W["t"] * IN; s.gap = W["drain"] * IN; s.cg = (W["cavity"] - W["drain"]) * IN; s.pb = (W["t"] + W["cavity"] - W["pier_back"]) * IN   # CG behind a pier
         s.tie = W["tie"] * IN; s.bar = W["width"] * IN * W["course"] * IN; s.course = W["course"] * IN
         b = c.get("base", {}); s.cg_bg = b.get("wall_cg_in", W["cavity"] - W["drain"]) * IN; s.slab_cg = b.get("slab_cg_in", 0.0) * IN; s.gravel = b.get("gravel_in", 0.0) * IN
-        s.z_thick = b.get("thick_below", h.lv["rock"]) * FT; s.wrap = b.get("foot_wrap", False); s.brk = r.get("eave_break_in", 0.0) * IN; s.rgap = h.p["stone_unit"]["roof"]["gap"] * IN
+        s.z_thick = b.get("thick_below", h.lv["rock"]) * FT; s.wrap = b.get("foot_wrap", False); s.brk = r.get("eave_break_in", 0.0) * IN; s.brk_h = r.get("eave_break_hall_in", r.get("eave_break_in", 0.0)) * IN; s.rgap = h.p["stone_unit"]["roof"]["gap"] * IN
         s.cg_r = r["cg_in"] * IN; s.plank = r["plank_in"] * IN; s.plank_hall = r.get("plank_hall_in", r["plank_in"]) * IN; s.strut = r["strut_in"] * IN; s.rbar = W["width"] * IN * r["course"] * FT
 
 
@@ -250,17 +250,23 @@ def compute(h):
     Rr0 = p.c["Rsi_up"] + p.plank / p.ks + c["R_cavity"] + h.p["roof"]["granite_in"] * IN / p.kg + c["Rse"]; out["roof"]["U_before"] = 1 / Rr0
     # ---- linear bridges
     rv = reveal(p); pr = pier(p, h.p["pier"]["depth"] * FT + p.tg + p.gap + p.cg - p.pb, h.p["pier"]["width"] * FT); co = corner(p); gr = grade(p); gs = grade(p, stop=True)
-    qe, te = eave(p); qe0, _ = eave(p, collar=True); qr, tr_ = eave(p, brk=0.0)
+    qe, te = eave(p); qe0, _ = eave(p, collar=True); qr, tr_ = eave(p, brk=0.0); qh, th_ = eave(p, brk=p.brk_h)
     out["window"] = dict(rv, U=c["window"]["U"], t_glass=tsi(p, c["window"]["U"], c["Rsi"]), rh_max=rh(p, rv["t_jamb"]), rh_glass=rh(p, tsi(p, c["window"]["U"], c["Rsi"])), rh_glass_still=rh(p, tsi(p, c["window"]["U"], c["Rsi_still"])))
     out["pier"] = dict(pr, rh_max=rh(p, pr["t_min"])); out["corner"] = dict(co, rh_max=rh(p, co["t_min"])); out["grade"] = dict(gr, rh_max=rh(p, gr["t_min"]), psi_stopped=gs["psi"], t_min_stopped=gs["t_min"])
-    out["eave"] = dict(psi=qe - qe0, t_min=te, rh_max=rh(p, te), psi_run_on=qr - qe0, t_min_run_on=tr_, break_in=p.brk / IN)
+    out["eave"] = dict(psi=qe - qe0, t_min=te, rh_max=rh(p, te), psi_run_on=qr - qe0, t_min_run_on=tr_, break_in=p.brk / IN, psi_hall=qh - qe0, t_min_hall=th_, break_hall_in=p.brk_h / IN)
     # ---- basement (2026-12-19): glass under the floor, the wall's glass thickened below the rock bench and wrapped on the footing; footings stay stone on rock
+    pad = lambda A, k: 1 / (p.slab_cg / (k * A) + 1 / (4 * k * math.sqrt(A / math.pi)) + 1 / (4 * c["k_ground"] * math.sqrt(A / math.pi)))   # a pier through the floor's glass to the rock, spreading both ends
     bo, to_o = base(p); bo0, _ = base(p, cont=True); bc_, to_c = base(p, cross=True); bc0, _ = base(p, cross=True, cont=True)
     Rf = p.slab_cg / p.kc + (2.0 * FT - p.gravel - p.slab_cg) / p.ks; R_thin = c["Rsi"] + p.ts / p.ks + p.cg / p.kc + c["Rse"]; R_thick = c["Rsi"] + p.ts / p.ks + p.cg_bg / p.kc + c["Rse"]
     gaps = lambda Ri, RT: c["cg"]["dU_gaps"] * (Ri / RT) ** 2
     out["base"] = dict(psi_outer=(bo - bo0) / p.dT, psi_cross=2 * (bc_ - bc0) / p.dT, t_floor_edge=to_o, t_floor_cross=to_c, R_floor=Rf, slab_cg_in=p.slab_cg / IN, wall_cg_in=p.cg_bg / IN,
                        U_bg_thin=1 / R_thin + gaps(p.cg / p.kc, R_thin), U_bg_thick=1 / R_thick + gaps(p.cg_bg / p.kc, R_thick), z_thick=p.z_thick / FT,
-                       chi_post=1 / (p.slab_cg / (p.kg * .457 ** 2) + 1 / (4 * p.ks * .258) + 1 / (4 * c["k_ground"] * .258)))
+                       chi_post=pad(.457 ** 2, p.kg))
+    from .. import heater as HT                                                      # the masonry heater's piers stand on the rock through the floor's glass
+    sq = HT.piers() + [HT.HEARTH_PIER]; out["base"]["chi_heater"] = sum(pad((q[2] - q[0]) * (q[3] - q[1]) * FT * FT, p.ks) for q in sq); out["base"]["n_heater"] = len(sq)
+    S = HT.STACK; A = ((S["x"][1] - S["x"][0]) * (S["y"][1] - S["y"][0]) * FT * FT - S["flue"][0] * S["flue"][1] * IN * IN); R_ = h.p["roof"]
+    Ls = (R_["plank_in"] + R_["cavity_in"] + R_["cg_in"] + R_["granite_in"]) * IN / math.cos(h.pitch)                       # the stack's granite through the roof, plank soffit to the bars' top
+    out["stack"] = dict(chi=1 / (c["Rsi"] / A + Ls / (p.kg * A) + c["Rse"] / A) - A / (c["Rsi"] + Ls / p.kc + c["Rse"]), A=A, L=Ls)   # less the roof it replaces
     # ---- pier struts (point bridges): closed form, conservative (no spreading in the leaves beyond the contact)
     W = h.p["stone_unit"]["wall"]; S = h.p["pier"]["struts"]; Ls = p.pb
     def chi_bar(A, L, b): return 1 / (L / (p.kg * A) + 1 / (4 * p.ks * b) + 1 / (4 * p.kg * b))
@@ -314,8 +320,9 @@ def tradeoff(h, E):
     P_ = 2 * (L + D); zt = min(g, b_["z_thick"]); thin = P_ * (g - zt) * A2; thick = P_ * (zt - h.lv["basement"]) * A2; below = thin + thick; slab = L * D * A2
     U0s = slab_U(h); Us = slab_U(h, b_["R_floor"]); w, r, rh = E["wall"]["U"], E["roof"]["U"], E["roof_hall"]["U"]; n_p = len(h.piers); n_post = len(h.frames) + 2
     br = {"window and door reveals": E["window"]["psi"] * per, "outside corners": E["corner"]["psi"] * 4 * hw * FT, "piers": E["pier"]["psi"] * n_p * hw * FT,
-          "grade line": E["grade"]["psi"] * P_ * FT, "eave (planks over the wall head)": E["eave"]["psi"] * 2 * L * FT, "pier struts and bond (PS, PZ)": E["struts"]["total"],
-          "outer wall footings, stone on rock": b_["psi_outer"] * P_ * FT, "cross-wall footings": b_["psi_cross"] * 2 * D * FT, "post pads and stair newels": b_["chi_post"] * n_post}
+          "grade line": E["grade"]["psi"] * P_ * FT, "eave (planks over the wall head)": (E["eave"]["psi"] * (L - (xr[1] - xr[0])) + E["eave"]["psi_hall"] * (xr[1] - xr[0])) * 2 * FT, "pier struts and bond (PS, PZ)": E["struts"]["total"],
+          "outer wall footings, stone on rock": b_["psi_outer"] * P_ * FT, "cross-wall footings": b_["psi_cross"] * 2 * D * FT, "post pads and stair newels": b_["chi_post"] * n_post,
+          "heater piers through the floor's glass": b_["chi_heater"], "heater stack through the roof": E["stack"]["chi"]}
     prop = {"walls above grade": w * wall, "roof, wings": r * roof, "roof, hall": rh * roof_hall, "windows": c["window"]["U"] * win, "doors": c["door_U"] * door,
             "basement walls": b_["U_bg_thin"] * thin + b_["U_bg_thick"] * thick, "basement floor": Us * slab}
     fen = win + door; cap = R["fdwr_max"] * gross; sc = min(1.0, cap / fen); rw, rd = win * sc, door * sc
@@ -325,7 +332,7 @@ def tradeoff(h, E):
     roof_ref = roof / R["roof_rsi"] + roof_hall / R["roof_rsi"]; roof_p = r * roof + rh * roof_hall; Uw_be = c["window"]["U"] - (UAp - UAr) / win if win else None
     # design heat load
     a = c["air"]; td = h.p["climate"]["t_heat"]; dTa = c["t_in"] - td; dTg = c["t_in"] - c["t_deep"]
-    ground = prop["basement floor"] + br["outer wall footings, stone on rock"] + br["cross-wall footings"] + br["post pads and stair newels"]
+    ground = prop["basement floor"] + br["outer wall footings, stone on rock"] + br["cross-wall footings"] + br["post pads and stair newels"] + br["heater piers through the floor's glass"]
     V = (L * D * (ze - h.lv["basement"]) + L * D * hg / 2) * FT ** 3; UA_vent = 1.2 * a["vent_ls"] * (1 - a["hrv_eff"]); UA_inf = 1200 * a["ach50"] / a["n_factor"] * V / 3600
     load = dict(t_heat=td, dT_air=dTa, dT_ground=dTg, transmission_air=(UAp - ground) * dTa, transmission_ground=ground * dTg, ventilation=UA_vent * dTa, infiltration=UA_inf * dTa, volume_m3=V,
                 UA_vent=UA_vent, UA_inf=UA_inf)

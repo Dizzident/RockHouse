@@ -6,6 +6,7 @@ import pytest
 from rockhouse.model import House
 from rockhouse.pieces import PHASE, Shell, hits, lay, schedule
 from rockhouse.stone import Kit
+from rockhouse import heater as HT
 
 
 @pytest.fixture(scope="module")
@@ -36,9 +37,11 @@ def test_backing_is_set_before_the_granite_it_carries(shell):
 def test_every_piece_comes_from_the_catalogue(shell):
     """Each stone of the build is a catalogue type turned and moved into place: never mirrored, stretched or cut to fit.
     The solids are made again from a fresh catalogue, so a piece trimmed after it was set would show."""
-    K = Kit(House()); used = set()
+    K = Kit(House()); used = set(); site = {id(p) for p in shell.cut_on_site}
+    assert len(site) <= 40 and all(p.part in ("sandstone_planks", "granite_roof_S", "granite_roof_N", "granite_ridge", "granite_struts") for p in shell.cut_on_site)
     for p in shell.P:
-        if p.kind == "steel": assert p.code is None; continue
+        if p.kind in ("steel", "granite_stack"): assert p.code is None; continue        # the heater's stack is bespoke granite (A-503), not a kit type
+        if id(p) in site: continue                                                    # roof stones trimmed round the heater's stack on site: the kit's only field cuts (README)
         assert p.code in K.types, p.kind; t = K.types[p.code]; used.add(p.code); assert (t["kind"], t["mat"]) == (p.kind, p.mat)
         R = np.asarray(p.T)[:, :3] * 12; assert np.allclose(R @ R.T, np.eye(3), atol=1e-9) and np.linalg.det(R) > 0, p.code
         m = K.solid(p.code).transform(p.T); v = m.volume(); assert abs(p.m.volume() - v) < 1e-6 * v and (m ^ p.m).volume() > v * (1 - 1e-6), p.code
@@ -55,4 +58,5 @@ def test_every_stone_rests_on_something(shell):
         for a, b in itertools.combinations(L, 2):
             if all(B[a][i] - .02 < B[b][i + 3] and B[b][i] - .02 < B[a][i + 3] for i in range(3)): near[a].add(b); near[b].add(a)
     def held(i, d): m = P[i].m.translate((0, 0, -d / 12)); return sum((m ^ P[j].m).volume() for j in near[i] if B[j][2] < B[i][5]) * 1728 > .02
-    assert [(p.code, p.key) for i, p in enumerate(P) if p.kind not in ("footing", "steel") and not held(i, .25 if p.kind == "granite_baffle" else .05)] == []
+    z0 = HT.STACK["z0"]                                                              # the stack's first course bears on the heater's flue shell, a part of the scene
+    assert [(p.code, p.key) for i, p in enumerate(P) if p.kind not in ("footing", "steel") and not (p.kind == "granite_stack" and abs(B[i][2] - z0) < 1e-6) and not held(i, .25 if p.kind == "granite_baffle" else .05)] == []

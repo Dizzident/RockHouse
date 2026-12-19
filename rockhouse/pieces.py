@@ -17,6 +17,7 @@ from manifold3d import Manifold
 from .model import House, ROOT
 from .scene import box, union
 from .stone import Kit, roof_axes, short_springers, strut_rows, pocketed, ZX
+from . import heater as HT
 
 OUT = ROOT / "out" / "pieces"; COLS = 128
 # Laydown areas: flat ground either side of the house, the front approach left clear (x0, y0, x1, y1)
@@ -84,7 +85,7 @@ class Shell:
         W = self.kit.W; f = math.radians(W.fall_deg); cf, sf = math.cos(f), math.sin(f); self.BF = M4([[1, 0, 0], [0, cf, sf], [0, -sf, cf]], (0, W.cover + W.groove_w / 2 + .1 * sf, .1 * cf))     # a baffle leans with its kerfs
         self.nb, self.ns, self.t = W.pier_back, W.sand, t                     # pier back and sandstone face, from the skin face; skin face from the inner face
         self.cover = defaultdict(list); self.pending = []                     # sandstone laid, by (wall, course): (u0, u1); wall ties waiting for the course above
-        self.footings(); self.steel(); self.walls(); self.cross_walls(); self.ribs(); self.planks(); self.roof()
+        self.footings(); self.steel(); self.walls(); self.cross_walls(); self.ribs(); self.planks(); self.roof(); self.stack()
 
     def add(self, m, *a, **k): self.P.append(Piece(m, *a, **k))
 
@@ -131,8 +132,10 @@ class Shell:
             for j, (z_, sec) in enumerate(((-1.15, "B2"), (h.lv["attic"] - .9, "T1"))):
                 d_ = S[sec]["d"] / 304.8; m = Manifold.cylinder(d_, rw(s_), quality=96) - Manifold.cylinder(d_ + 1, s_["well"], quality=96).translate((0, 0, -.5))
                 self.add(m.translate((*s_["c"], z_ - d_ / 2)), "steel", "stainless", (1, 93, 2 * k + j), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "s", (0, 0, 4), yard="N")
-        def runs(g):                                                              # a hall beam on grid g stops at the ring curbs it meets
-            cut = sorted((s_["c"][1] - math.sqrt(rw(s_) ** 2 - (g - s_["c"][0]) ** 2), s_["c"][1] + math.sqrt(rw(s_) ** 2 - (g - s_["c"][0]) ** 2)) for s_ in wells if abs(g - s_["c"][0]) < rw(s_))
+        rp = HT.BASIN["ring"][1] + .05                                           # main floor: the heater's pit; its stone ring beam carries the beam ends on its outer ledge
+        def runs(g, pit=False):                                                   # a hall beam on grid g stops at the ring curbs it meets
+            cut = sorted([(s_["c"][1] - math.sqrt(rw(s_) ** 2 - (g - s_["c"][0]) ** 2), s_["c"][1] + math.sqrt(rw(s_) ** 2 - (g - s_["c"][0]) ** 2)) for s_ in wells if abs(g - s_["c"][0]) < rw(s_)]
+                         + ([(HT.C[1] - math.sqrt(rp ** 2 - (g - HT.C[0]) ** 2), HT.C[1] + math.sqrt(rp ** 2 - (g - HT.C[0]) ** 2))] if pit and abs(g - HT.C[0]) < rp else []))
             out, y = [], -.9
             for a_, b_ in cut: out.append((y, a_ + .05)); y = b_ - .05
             return out + [(y, h.D + .9)]
@@ -146,11 +149,21 @@ class Shell:
             else:                                                                 # wings: second and attic floors on B1, posts at mid-depth in the suite party wall
                 self.beam((g, -.9, 12.75), (g, D + .9, 12.75), "B1", (1, i, 1)); self.beam((g, -.9, h.lv["attic"] - 1.25), (g, D + .9, h.lv["attic"] - 1.25), "B1", (1, i, 3))
                 for z0_, z1_ in ((0, 12.3), (14, h.lv["attic"] - 1.7)): self.beam((g, D / 2, z0_), (g, D / 2, z1_), "C1", (1, i, 4), up=(0, 1, 0), slide=(0, 0, 6))
-            [self.beam((g, y0_, -1.15), (g, y1_, -1.15), "B2", (1, i, 10 * q)) for q, (y0_, y1_) in enumerate(runs(g))]; self.beam((g, D / 2, B), (g, D / 2, -1.6), "C1", (1, i, 5), up=(0, 1, 0), slide=(0, 0, 6))
+            [self.beam((g, y0_, -1.15), (g, y1_, -1.15), "B2", (1, i, 10 * q)) for q, (y0_, y1_) in enumerate(runs(g, True))]; self.beam((g, D / 2, B), (g, D / 2, -1.6), "C1", (1, i, 5), up=(0, 1, 0), slide=(0, 0, 6))
             for dx in (-.2, .2):                                                  # ties run rafter to rafter, below the planks
                 self.add(Manifold.cylinder(h.D - 1.2, S["TR"]["bar_d"] / 609.6, quality=12).transform(np.array([[1, 0, 0, g + dx], [0, 0, 1, .6], [0, 1, 0, h.p["steel_tie_z"]]], float)), "steel", "stainless", (3, i, 0), ((0, 1, 0), (0, 0, 1), (1, 0, 0)), "s", (0, 0, 4), yard="N")
         a, b = h.hall_x; f = h.fin; D = h.D; by = (D / 2 - 2.75, D / 2 + 2.75); gx = (a + f + 6, b - f - 6); ye = h.gallery_girder_end
-        for j, y in enumerate(by): self.beam((a - .6, y, 12.75), (b + .6, y, 12.75), "G1", (1, 90, j))                  # bridge girders, wall to wall across the hall: pockets in the cross walls
+        L_ = HT.LANDING; cx, cy = HT.C; ro = L_["well"] + .6; g1 = S["G1"]["d"] / 304.8
+        for j, y in enumerate(by):                                                # bridge girders, wall to wall across the hall: pockets in the cross walls; the south one framed round the oculus
+            if abs(y - cy) < ro: e = math.sqrt(ro ** 2 - (y - cy) ** 2) - .05; [self.beam((x0_, y, 12.75), (x1_, y, 12.75), "G1", (1, 90, j + 4 * q)) for q, (x0_, x1_) in enumerate(((a - .6, cx - e), (cx + e, b + .6)))]
+            else: self.beam((a - .6, y, 12.75), (b + .6, y, 12.75), "G1", (1, 90, j))
+        ring = lambda r0, r1, cut=None: (Manifold.cylinder(g1, r1, quality=96) - Manifold.cylinder(g1 + 1, r0, quality=96).translate((0, 0, -.5))).translate((cx, cy, 12.75 - g1 / 2)) ^ (cut or box(-1e3, -1e3, -1e3, 1e3, 1e3, 1e3))
+        self.add(ring(L_["well"], ro), "steel", "stainless", (1, 94, 0), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "s", (0, 0, 4), yard="N")          # the oculus's ring curb: the girder stubs frame into it
+        self.add(ring(L_["r"] - .45, L_["r"] - .08, box(cx - 9, cy - 9, 0, cx + 9, by[0] - .3, 20)), "steel", "stainless", (1, 94, 1), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "s", (0, 0, 4), yard="N")   # the landing's curved edge girder
+        for k in range(3):                                                        # radial beams from the ring curb to the edge girder
+            t = math.radians(225 + 45 * k); self.beam((cx + (ro - .05) * math.cos(t), cy + (ro - .05) * math.sin(t), 12.75), (cx + (L_["r"] - .4) * math.cos(t), cy + (L_["r"] - .4) * math.sin(t), 12.75), "G1", (1, 95, k))
+        hw = HT.ATTIC_HOLE + S["T1"]["b"] / 304.8 / 2 + .02                       # attic floor: two trimmers between the hall beams round the chimney's square opening
+        for k, y in enumerate((cy - hw, cy + hw)): self.beam((h.frames[3] + .1, y, h.lv["attic"] - .9), (h.frames[4] - .1, y, h.lv["attic"] - .9), "T1", (1, 96, k))
         for j, x in enumerate(gx): self.beam((x, -.9, 12.75), (x, ye, 12.75), "G1", (1, 91, j))                          # gallery edge girders, south wall past the bridge, stopping short of the spiral wells
         for j, (x0_, x1_) in enumerate(((a + .01, gx[0]), (gx[1], b - .01))): self.beam((x0_, ye, 12.75), (x1_, ye, 12.75), "G1", (1, 92, j))   # tip trimmers: on a seat angle bolted to the cross wall, to the girder end; the deck tip cantilevers round the well
         # steel is fabricated to fit: where two members meet, the one set later is coped round the other
@@ -405,13 +418,42 @@ class Shell:
         while x < x1: self.put("SDa" if x == x0 else "SD" if x1 - x > 18 else "SD18", self.F["HS"].at(x, h.D * 6, h.ridge * 12) @ SAD, (-x, 0, "R"), (0, 0, 3.5), part="granite_ridge"); x += 36
 
 
+    def stack(self):
+        """The heater's stack astride the ridge (rockhouse.heater): granite courses on the flue shell, a skirt course sawn to the roof's slope that
+        laps over the cut roof bars like a verge leg, four posts and a cap. Stone only: no steel holds it. The roof stones it displaces are trimmed
+        round it on site (they keep their codes; `trimmed` counts them) and their cut ends bear on the stack's corbel course."""
+        h = self.h; S = HT.STACK; x0, x1 = S["x"]; y0, y1 = S["y"]; rt = max(p.m.bounding_box()[5] for p in self.P if p.part == "granite_ridge"); top = HT.stack_top(rt); O = box(x0 - .02, y0 - .02, S["z0"] - .01, x1 + .02, y1 + .02, top + 5)
+        roof = ("sandstone_planks", "granite_roof_S", "granite_roof_N", "granite_ridge", "granite_struts"); keep = []; self.trimmed = 0; self.cut_on_site = []
+        for p in self.P:
+            b = p.m.bounding_box()
+            if p.part in roof and hits(b, O.bounding_box()) and (p.m ^ O).volume() > 1e-4:
+                p.m = p.m - O; self.trimmed += 1
+                if p.m.is_empty() or p.m.volume() < .05: continue
+                self.cut_on_site.append(p)
+            keep.append(p)
+        self.P = keep; fw, fd = S["flue"][0] / 12 / 2, S["flue"][1] / 12 / 2; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; flue = box(cx - fw, cy - fd, S["z0"] - 1, cx + fw, cy + fd, top + 5); c = 1.75
+        z = S["z0"]; k = 0
+        while z < top - 1e-6:                                                     # 21 in courses, the last one cut to the top
+            zz = min(z + c, top); self.add(box(x0, y0, z, x1, y1, zz) - flue, "granite_stack", "granite", (100 + k, 0, "R"), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "n", (0, 0, 3.5), yard="N", part="granite_stack"); z = zz; k += 1
+        D = h.D; Y = [y0 - .45, D / 2, y1 + .45]; sk = lambda dz: [(y, h.z_top(y) + dz) for y in Y]
+        from .scene import prism_x
+        skirt = (prism_x(sk(-.15) + sk(.55)[::-1], x0 - .4, x1 + .4) - box(x0, y0, 0, x1, y1, 99)); sb = skirt.bounding_box()
+        for p in self.P:                                                          # its underside sawn to the laps of the bars it covers, so it sits on them
+            if p.part in roof and hits(p.m.bounding_box(), sb): skirt = skirt - p.m
+        self.add(skirt, "granite_stack", "granite", (100 + k, 1, "R"), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "n", (0, 0, 3.5), yard="N", part="granite_stack")
+        for px in (x0 + .1, x1 - .6):
+            for py in (y0 + .1, y1 - .6): self.add(box(px, py, top, px + .5, py + .5, top + S["posts"]), "granite_stack", "granite", (101 + k, 0, "R"), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "n", (0, 0, 3.5), yard="N", part="granite_stack")
+        o = S["cap_over"]; self.add(box(x0 - o, y0 - o, top + S["posts"], x1 + o, y1 + o, top + S["posts"] + S["cap"]), "granite_stack", "granite", (102 + k, 0, "R"), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "n", (0, 0, 3.5), yard="N", part="granite_stack")
+        self.stack_top = top
+
+
 # ---------------------------------------------------------------- order, yards, export
-PHASE = {"footing": (.0, .05, .030), "steel": (.045, .185, .045), "wall": (.18, .60, .034), "sandstone_rib": (.585, .69, .036), "roof": (.675, .92, .034), "granite_ridge": (.915, .95, .035), "granite_sill": (.945, .985, .030)}   # start, end, flight time of one piece
+PHASE = {"footing": (.0, .05, .030), "steel": (.045, .185, .045), "wall": (.18, .60, .034), "sandstone_rib": (.585, .69, .036), "roof": (.675, .92, .034), "granite_ridge": (.915, .95, .035), "granite_stack": (.95, .965, .04), "granite_sill": (.945, .985, .030)}   # start, end, flight time of one piece
 GROUP = dict.fromkeys(("sandstone_wall", "granite_wall", "granite_pier", "granite_head", "granite_baffle", "granite_tie"), "wall") | dict.fromkeys(("sandstone_plank", "granite_plank", "granite_strut", "granite_roof", "granite_eave", "granite_verge"), "roof")
 # within one course: sandstone, pier blocks, granite bars and flat arches, baffles, then the ties (and the boards) before the next course of sandstone traps them.
 # A roof bar follows the plank that holds its struts, 14 courses up; its struts just before it
 STEP = {"granite_pier": .2, "granite_wall": .5, "granite_head": .5, "granite_baffle": .7, "granite_tie": .8, "granite_strut": 14.4, "granite_roof": 14.5, "granite_eave": 14.5, "granite_verge": 14.5}
-KINDS = ("steel", "granite_ridge", "granite_sill", "granite_head", "granite_baffle", "granite_tie", "granite_strut", "granite_eave", "granite_verge", "granite_roof", "granite_plank", "sandstone_plank", "granite_wall", "granite_pier", "sandstone_wall", "sandstone_rib", "footing")
+KINDS = ("steel", "granite_stack", "granite_ridge", "granite_sill", "granite_head", "granite_baffle", "granite_tie", "granite_strut", "granite_eave", "granite_verge", "granite_roof", "granite_plank", "sandstone_plank", "granite_wall", "granite_pier", "sandstone_wall", "sandstone_rib", "footing")
 
 
 def schedule(P):
@@ -439,7 +481,7 @@ def lay(P, t0, c, ground):
     pos = np.zeros((len(P), 3)); Rs = np.zeros((len(P), 3, 3)); ext = np.zeros((len(P), 3)); mid = np.zeros((len(P), 3)); V = [np.asarray(p.m.to_mesh().vert_properties)[:, :3] for p in P]
     for i, p in enumerate(P):
         A = dict(zip("usn", (np.array(a, float) for a in p.axes))); sg = -1 if p.lie[0] == "-" else 1; up = p.lie[-1]; z = A[up] * sg; x = A["u"]; y = np.cross(z, x); R = np.array([x, y, z]); Rs[i] = R; q = (V[i] - c[i]) @ R.T; ext[i] = np.ptp(q, 0); mid[i] = (q.min(0) + q.max(0)) / 2
-    tall = {"granite_tie": 2.5, "granite_strut": 2.5, "sandstone_wall": 12.4, "granite_wall": 11, "granite_pier": 12.4, "granite_roof": 11.5, "granite_eave": 9, "granite_verge": 9, "sandstone_plank": 11, "granite_plank": 9, "sandstone_rib": 7, "steel": 5, "footing": 8.2, "granite_ridge": 6, "granite_sill": 5, "granite_head": 9, "granite_baffle": 2.5}
+    tall = {"granite_stack": 6, "granite_tie": 2.5, "granite_strut": 2.5, "sandstone_wall": 12.4, "granite_wall": 11, "granite_pier": 12.4, "granite_roof": 11.5, "granite_eave": 9, "granite_verge": 9, "sandstone_plank": 11, "granite_plank": 9, "sandstone_rib": 7, "steel": 5, "footing": 8.2, "granite_ridge": 6, "granite_sill": 5, "granite_head": 9, "granite_baffle": 2.5}
     Y = {k: [[r, r[0], r[1], 0] for r in v] for k, v in YARDS.items()}; full = 0
     def cell(yard, w, d):
         for s in Y[yard]:

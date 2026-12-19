@@ -9,7 +9,7 @@ from the research; the built design differs a little. Revised 2026-12-19 (owner-
 and the pier are bonded by granite climbing struts on 14 courses, hooked at both ends (stone only, no steel): wing rib 0.152 g against
 0.133 g, piers kept at 7.5 ft; the extra struts add about 15 W/K of bridging (38 W/K in all). Heat-loss package (2026-12-19): roof glass
 13 in (U 0.175, prescriptive), 12 in under the basement floor, the basement wall's glass down to the footings and 13 in below -8 ft, the eave
-bridge broken by cutting back the warm plank row; footings stay stone on rock. Whole-house UA about 885 W/K against 1,187 before and 1,207
+bridge broken by cutting back the warm plank row; footings stay stone on rock. With the heater's piers and stack, whole-house UA about 899 W/K against 1,190 before and 1,207
 for the prescriptive reference: a design-stage estimate, not a certified SB-12 model.
 
 **The question.** Can the granite skin stay keyed to the sandstone wall, stone on stone with no sealant and standing with all steel

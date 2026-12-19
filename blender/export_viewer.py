@@ -9,9 +9,9 @@ import bmesh
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "out"; V = OUT / "viewer"; V.mkdir(parents=True, exist_ok=True); TEX = OUT / "textures"; F = .3048
-TILE = {"granite": (1, 1), "granite_roof": (1, 1), "sandstone": (2.2, 1.2), "ashlar": (1, 1), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "flags": (1.82, 1.22), "counter": (.8, .8), "ground": (9, 9), "weave": (.25, .25)}
-ROUGH = {"granite": .5, "granite_roof": .55, "granite_smooth": .35, "sandstone": .85, "ashlar": .85, "mortar": .95, "oak_floor": .35, "oak": .42, "wood": .38, "oak_door": .42, "lumber": .7, "flags": .32, "flags_out": .6, "counter": .14, "ground": .95}
-FABRIC = {"fabric", "fabric_blue", "linen", "linen_green", "rug", "rug_grey", "carpet"}
+TILE = {"soapstone": (1, 1), "granite": (1, 1), "granite_roof": (1, 1), "sandstone": (2.2, 1.2), "ashlar": (1, 1), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "flags": (1.82, 1.22), "counter": (.8, .8), "ground": (9, 9), "weave": (.25, .25)}
+ROUGH = {"soapstone": .4, "granite": .5, "granite_roof": .55, "granite_smooth": .35, "sandstone": .85, "ashlar": .85, "mortar": .95, "oak_floor": .35, "oak": .42, "wood": .38, "oak_door": .42, "lumber": .7, "flags": .32, "flags_out": .6, "counter": .14, "ground": .95}
+FABRIC = {"fabric", "fabric_dk", "fabric_blue", "linen", "linen_green", "rug", "rug_grey", "carpet"}
 new = {}
 # name: [x, y, floor z, yaw] in feet, yaw anticlockwise from east; the same places as RHVisitor::Places()
 SPAWNS = {"Front door": [56, 64, -1.5, 270], "Entry": [56, 44, 0, 270], "Great hall": [56, 25, 0, 270], "Gallery": [56, 25, 14, 270], "Bedroom suite": [97, 8, 14, 65],
@@ -49,7 +49,7 @@ def convert(old):
     if n == "needles": return [material(n, None, (.022, .055, .02), .85)], (1, 1), None
     c = tuple(b.inputs["Base Color"].default_value)[:3]; r, me = b.inputs["Roughness"].default_value, b.inputs["Metallic"].default_value; es = b.inputs["Emission Strength"].default_value; ec = tuple(b.inputs["Emission Color"].default_value)[:3]
     if n in FABRIC: return [material(n, "weave", c, .95)], TILE["weave"], None
-    if n in ("lamp", "downlight", "flame"): return [material(n, None, (0, 0, 0), 1, emit=ec, es=6)], (1, 1), None
+    if n in ("lamp", "downlight", "flame", "fire"): return [material(n, None, (0, 0, 0), 1, emit=ec, es=6)], (1, 1), None
     return [material(n, None, c, r, me)], (1, 1), None
 
 

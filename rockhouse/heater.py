@@ -1,0 +1,344 @@
+"""The masonry heater in the great hall: the owner's choice of 2026-12-19 (round 5, S1 "twisting flutes", concepts/heater5), built into the
+house. Pure numpy and math, so Blender (blender/build_scene.py), the drawings and the calcs read the same numbers as rockhouse.scene.
+Feet; x east, y north, z up; main floor z = 0.
+
+What it is, from the rock up:
+  * a solid sandstone pier (5 x 3.5 ft) under the hearth, and eight 2 ft sandstone piers on a ring, from the basement floor (on rock) to a
+    stone ring beam; the ring beam carries a sandstone basin, the pit floor; the main-floor beams at x 50 and 62 stop on its outer ledge;
+  * the sunken pit, 18.2 ft across and 21 in deep: a sandstone curb 12 in above the hall floor, sandstone flags, a black flamed granite
+    hearth ring 8 ft across round the heater, four quadrant sofas on black honed toe plinths, 3 ft aisles on the axes, a tread half way down;
+  * the heater and column in coursed, oiled soapstone: a soft 5.0 x 3.4 ft rectangle round a see-through firebox (glass doors N and S),
+    flaring into a 3.0 ft rounded square that twists 7 degrees a foot, with 24 shallow flutes (0.6 in) from 4.25 ft up; 1 ft courses of four
+    blocks, the head joints alternating faces and corners; at 23.25 ft a shallow, flat collar (9 in deep, 4.5 ft across) meets the 24 ft
+    ceiling (owner 2026-12-19: the round-5 trumpet read as a bottle neck from the entry);
+  * the bridge's round landing, 11.5 ft across, with a 5.5 ft oculus round the column (black honed edge ring, glass guards); the column
+    never touches the deck;
+  * above the ceiling a plain sandstone core to the attic floor, then the flue's shell in the rec room: a 3 ft rounded-square sandstone
+    shell, plumb to z 45, raked 30 degrees north for 5 ft to the ridge line, plumb again to the roof, held by a stone yoke (two stone beams
+    between the twin rib leaves at z 55-57);
+  * a granite stack astride the ridge, stone only (no steel holds it), 3 ft above the ridge, with a granite cap on four posts.
+"""
+import math
+import numpy as np
+
+TAU = 2 * math.pi
+C = (56.0, 20.0)                                                            # the heater's axis
+FL = -1.75                                                                  # pit floor (top of the flags)
+FORM = dict(a0=2.5, b0=1.7, n0=7.0, zr=3.0, zc=10.0, ac=1.5, nc=3.0, h1=.22, h2=.70)     # base half-sizes, flare from zr to zc, column half-size
+COURSE = 1.0; ZT = 23.25; JOINTS = FL + COURSE * np.arange(1, int(round((ZT - FL) / COURSE)) + 1)    # bed joints -0.75 .. 23.25
+COLLAR = dict(rise=.45, out=.30, R=1.95, nose=.30)                         # cove up and out from the column, a short flat soffit, a quarter-round nose to the ceiling
+CEIL = 24.0; Z_SOF = ZT + COLLAR["rise"]; Z_SHAFT = 10.25
+TWIST = 7.0                                                                 # degrees a foot, easing in over the flare
+FLUTES = dict(n=24, depth=.05, stop=4.25)                                   # 0.6 in deep, stopped round below 4.25 ft (hands, the sofa backs)
+FB = dict(w=1.75, d=2.4, h=2.4, zf=0.0, door=(1.4, 1.5), dz=.2)             # firebox: inner E-W, N-S, height; floor z; glass door w x h; sill above the floor
+PIT = dict(r_front=5.6, r_back=8.6, r_rim=9.1, gap=3.0, seat=-.33, back_top=.9, rim_top=1.0, hearth_r=4.0, tread=-.875)
+BASIN = dict(slab=(-2.75, -2.0), ring=(7.6, 9.1), ring_z=(-4.25, -2.75), ledge=(9.1, 10.0), ledge_top=-2.07)   # under the flags: slab, ring beam, the beams' seat
+PIERS = dict(r=8.35, size=2.0, angles=(0, 50, 100, 145, 195, 240, 300, 335))   # clear of the lobby-storage door (D 0-sto at x 56, y 12) and the partitions
+HEARTH_PIER = (53.5, 18.25, 58.5, 21.75)                                    # solid under the heater, basement floor to the basin
+PIER_FOOT = -16.0                                                           # the piers stand on the rock, through the basement floor's cellular glass (2026-12-19): no load on the glass
+LANDING = dict(r=5.75, well=2.75, ring=.5, guard=3.37, deck=(12.1, 13.83, 14.0))   # landing radius, oculus radius, honed edge ring width, guard radius, deck z
+CEIL_HOLE = COLLAR["R"] + COLLAR["nose"] + .02                              # the hall ceiling's opening: a 1/4 in shadow gap round the collar's nose
+CORE = dict(a=1.5, n=3.0, z=(CEIL, 27.83))                                  # plain sandstone core, ceiling to the attic floor slab
+REC = dict(a=1.5, n=4.0, wall=.7, z0=27.83, bend0=45.0, rake=30.0, ridge_y=25.0)    # rec-room shell; plumb to bend0, raked north to the ridge line
+YOKE = dict(z=(55.0, 57.0), x=(51.5, 60.5), y=((20.5, 23.5), (26.5, 29.5)))   # two stone beams between the rib leaves' inner faces, either side of the shell
+STACK = dict(x=(54.0, 58.0), y=(23.0, 27.0), z0=60.0, above=3.0, posts=.83, cap=.67, cap_over=.25, flue=(12, 16))
+ATTIC_HOLE = REC["a"] + .2                                                  # square opening in the attic floor (steel trimmers round it)
+RHO = dict(soapstone=2950.0, sandstone=2350.0, granite=2700.0, black_granite=2950.0, firebrick=2000.0)   # kg/m3
+FT, FT3 = .3048, .0283168
+
+
+def rake_top(): return REC["bend0"] + (REC["ridge_y"] - C[1]) / math.tan(math.radians(REC["rake"]))
+
+
+# ---------------------------------------------------------------- the loft (round 3's form, the column not tapered)
+def bez(t, p0, p1, p2, p3): s = 1 - t; return s * s * s * p0 + 3 * s * s * t * p1 + 3 * s * t * t * p2 + t * t * t * p3
+
+
+def smooth(t): return t * t * (3 - 2 * t)
+
+
+def sstep(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
+
+
+def flare_t(z):
+    f = FORM; dz = f["zc"] - f["zr"]; Z = (f["zr"], f["zr"] + f["h1"] * dz, f["zc"] - f["h2"] * dz, f["zc"]); lo, hi = 0.0, 1.0
+    for _ in range(50):
+        m = (lo + hi) / 2
+        if bez(m, *Z) < z: lo = m
+        else: hi = m
+    return (lo + hi) / 2
+
+
+def section(z):
+    """(a, b, n) of the horizontal section at height z, below the collar: |x/a|^n + |y/b|^n = 1."""
+    f = FORM
+    if z <= f["zr"]: return f["a0"], f["b0"], f["n0"]
+    if z <= f["zc"]:
+        t = flare_t(z); s = smooth(t); return bez(t, f["a0"], f["a0"], f["ac"], f["ac"]), bez(t, f["b0"], f["b0"], f["ac"], f["ac"]), f["n0"] + (f["nc"] - f["n0"]) * s
+    return f["ac"], f["ac"], f["nc"]
+
+
+def polar(a, b, n, th, phi=0.0):
+    t = np.asarray(th) - phi; return (np.abs(np.cos(t) / a) ** n + np.abs(np.sin(t) / b) ** n) ** (-1.0 / n)
+
+
+def area_se(a, b, n): return 4 * a * b * math.gamma(1 + 1 / n) ** 2 / math.gamma(1 + 2 / n)
+
+
+def twist(z):
+    """Section rotation (deg): none below the flare, easing in over it (the integral of a smoothstep rate), then TWIST a foot."""
+    z0, L = FORM["zr"], FORM["zc"] - FORM["zr"]; z = np.asarray(z, float); x = np.clip((z - z0) / L, 0, 1)
+    return TWIST * np.where(z < FORM["zc"], L * (x ** 3 - x ** 4 / 2), L / 2 + (z - FORM["zc"]))
+
+
+def outline(z, n=192):
+    """Plan outline of the heater at height z (no flutes): [(x, y)]."""
+    th = np.arange(n) * TAU / n
+    if z <= ZT: a, b, nn = section(z); r = polar(a, b, nn, th, math.radians(float(twist(min(z, ZT)))))
+    else: r = np.full(n, collar_r(z))
+    return list(zip(C[0] + r * np.cos(th), C[1] + r * np.sin(th)))
+
+
+def collar_r(z):
+    """Mean radius of the collar at height z (ZT .. CEIL)."""
+    c = COLLAR; ac = FORM["ac"]
+    if z <= Z_SOF: t = math.asin(min(1, max(0, (z - ZT) / c["rise"]))) / (math.pi / 2); return ac * 1.03 + c["out"] * (1 - math.cos(math.pi * t / 2))
+    t = math.acos(min(1, max(-1, 1 - (z - Z_SOF) / c["nose"]))) / (math.pi / 2); return c["R"] + c["nose"] * math.sin(math.pi * t / 2)
+
+
+# ---------------------------------------------------------------- the skin: rows of polar radii, a height field on top
+class Skin:
+    def __init__(s, rows, nth):
+        s.nth = nth; s.dth = TAU / nth; s.th = np.arange(nth) * s.dth
+        s.z = np.array([r[0] for r in rows]); s.kind = np.array([r[2] for r in rows]); s.rho = np.stack([r[1](s.th) for r in rows])
+        s.R = s.rho.mean(1); s.m = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(s.z), np.diff(s.R)))])
+        s.h = np.zeros_like(s.rho); s.extra = np.zeros_like(s.rho)
+
+    def P(s): return np.stack([C[0] + s.rho * np.cos(s.th), C[1] + s.rho * np.sin(s.th), np.broadcast_to(s.z[:, None], s.rho.shape)], -1)
+
+    def normals(s):
+        P = s.P(); dt = np.roll(P, -1, 1) - np.roll(P, 1, 1); dm = np.empty_like(P); dm[1:-1] = P[2:] - P[:-2]; dm[0] = P[1] - P[0]; dm[-1] = P[-1] - P[-2]
+        n = np.cross(dt, dm); return P, n / (np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12)
+
+
+def rows(dz=.03):
+    """(z, rho(theta), kind) rows: kind 1 the heater and column, 2 the collar's cove, 3 its soffit, 4 its nose. meta: (a, b, n, phi, on a bed joint)."""
+    zs = np.arange(FL + .004, ZT - .01, dz); zs = zs[np.min(np.abs(zs[:, None] - JOINTS[None, :]), 1) > .02]
+    zs = np.sort(np.concatenate([zs, JOINTS[:-1] - .008, JOINTS[:-1], JOINTS[:-1] + .008, [ZT - .008, ZT]]))
+    out, meta = [], []
+    for z in zs:
+        a, b, n = section(float(z)); ph = math.radians(float(twist(z)))
+        out.append((float(z), (lambda th, a=a, b=b, n=n, ph=ph: polar(a, b, n, th, ph)), 1)); meta.append((a, b, n, ph, bool(np.isclose(JOINTS, z).any())))
+    c = COLLAR; ac, nc = FORM["ac"], FORM["nc"]; ph = math.radians(float(twist(ZT)))
+    for t in np.linspace(0, 1, 24)[1:]:                                     # the cove: the rounded square opens into a circle, up and out
+        nt = nc + (2.0 - nc) * float(sstep(t)); ra = c["out"] * (1 - math.cos(math.pi * t / 2)); z = ZT + c["rise"] * math.sin(math.pi * t / 2)
+        out.append((z, (lambda th, nt=nt, ra=ra: polar(ac, ac, nt, th, ph) + ra), 2)); meta.append((ac, ac, nt, ph, False))
+    r0 = ac + c["out"]
+    for q in np.linspace(0, 1, 8)[1:]: out.append((Z_SOF, (lambda th, q=q: np.full_like(th, r0 + (c["R"] - r0) * q)), 3)); meta.append((0, 0, 2, ph, False))
+    for t in np.linspace(0, 1, 10)[1:]:
+        out.append((Z_SOF + c["nose"] * (1 - math.cos(math.pi * t / 2)), (lambda th, t=t: np.full_like(th, c["R"] + c["nose"] * math.sin(math.pi * t / 2))), 4)); meta.append((0, 0, 2, ph, False))
+    return out, meta
+
+
+def fd(x): return (np.asarray(x) + .5) % 1.0 - .5                          # signed fraction difference
+
+
+class Column:
+    """The fluted soapstone skin: joints (fine V grooves), the door openings with a soft raised frame, the flutes."""
+    def __init__(s, nth=240, dz=.06):
+        R, s.meta = rows(dz); s.sk = Skin(R, nth); sk = s.sk; s.kind = sk.kind; s.Z = sk.z; s.col = s.kind == 1
+        rho = sk.rho; d = np.hypot(rho * sk.dth, np.roll(rho, -1, 1) - rho); S = np.concatenate([np.zeros((len(rho), 1)), np.cumsum(d, 1)[:, :-1]], 1); s.P = d.sum(1)
+        ph = np.array([m[3] for m in s.meta]) % TAU; s0 = np.array([np.interp(p, sk.th, S[i]) for i, p in enumerate(ph)]); s.S = ((S - s0[:, None]) / s.P[:, None]) % 1.0   # fraction round, twisting with the section
+        s.jt = np.zeros_like(rho); s.cav = np.zeros_like(rho); s.cut = np.zeros(rho.shape, bool)
+        s.joints(); s.doors(); s.flutes()
+
+    def splits(s, i):
+        """Head joints of row i (fractions round): four a course, alternately on the faces and the corners (corners below 2.25 ft: the doors); eight in the collar."""
+        if s.kind[i] >= 2: return np.arange(8) / 8
+        k = int(np.searchsorted(JOINTS, s.Z[i] + 1e-6)); face = (k % 2 == 0) and s.Z[i] > 2.25
+        return np.arange(4) / 4 + (0.0 if face else .125)
+
+    def joints(s, dep=.012):
+        sk = s.sk
+        for i in range(len(sk.z)):
+            if s.meta[i][4] or (s.kind[i] == 1 and abs(s.Z[i] - ZT) < 1e-6): sk.extra[i] -= dep; s.jt[i] = 1
+            for sp in s.splits(i): j = int(np.argmin(np.abs(fd(s.S[i] - sp)))); sk.extra[i, j] -= dep; s.jt[i, j] = 1
+
+    def doors(s):
+        sk = s.sk; P = sk.P(); X, Y, Z = P[..., 0] - C[0], P[..., 1] - C[1], P[..., 2]; zb, zt = FB["zf"] + FB["dz"], FB["zf"] + FB["dz"] + FB["door"][1]; hw = FB["door"][0] / 2
+        face = (np.abs(Y) > FORM["b0"] - .3) & s.col[:, None]; s.cut = face & (np.abs(X) < hw) & (Z > zb) & (Z < zt)
+        e = np.maximum(np.abs(X) - hw, np.maximum(zb - Z, Z - zt)); fr = np.where(face & (e >= 0) & (e < .22), np.cos(np.pi / 2 * np.clip(np.abs(e - .11) / .11, 0, 1)) ** 1.5, 0)
+        sk.extra += .035 * fr
+
+    def flutes(s):
+        sk = s.sk; N, D = FLUTES["n"], FLUTES["depth"]; u = fd(s.S * N - .5) / N; ds = np.abs(u) * s.P[:, None]; w = .78 * s.P[:, None] / N / 2
+        z0 = FLUTES["stop"] + .3; dzs = np.maximum(0, z0 - s.Z)[:, None]; d = np.hypot(ds, dzs)
+        mc = sk.m[s.kind == 2]; fade = np.where(s.kind == 1, 1.0, np.where(s.kind == 2, 1 - sstep((sk.m - mc[0]) / (mc[-1] - mc[0]) * 1.25), 0.0))
+        Rc = (w * w + D * D) / (2 * D); x = np.minimum(d, w); h = -(np.sqrt(Rc * Rc - x * x) - (Rc - D)) * fade[:, None] * (s.Z >= FLUTES["stop"])[:, None]
+        sk.h += h; s.cav = np.clip(-h / D, 0, 1) ** 2
+
+    def mesh(s):
+        """(V, tris, jt, cav): world feet; the door openings left open (their frames close them)."""
+        sk = s.sk; P, n = sk.normals(); V = (P + n * (sk.h + sk.extra)[..., None]).reshape(-1, 3); nr, nt = sk.rho.shape
+        i, j = np.meshgrid(np.arange(nr - 1), np.arange(nt), indexing="ij"); j2 = (j + 1) % nt
+        Q = np.stack([i * nt + j, i * nt + j2, (i + 1) * nt + j2, (i + 1) * nt + j], -1)
+        keep = ~(s.cut[:-1] | np.roll(s.cut[:-1], -1, 1) | s.cut[1:] | np.roll(s.cut[1:], -1, 1)); Q = Q[keep]
+        T = np.concatenate([Q[:, [0, 1, 2]], Q[:, [0, 2, 3]]]); return V, T, s.jt.reshape(-1), s.cav.reshape(-1)
+
+    def tool_angle(s):
+        """Worst angle between the surface normal and its block's horizontal machining axis (shaft, flare) or 45 degrees down and out (collar)."""
+        sk = s.sk; P, n0 = sk.normals(); Vd = P + n0 * (sk.h + sk.extra)[..., None]
+        dt = np.roll(Vd, -1, 1) - np.roll(Vd, 1, 1); dm = np.empty_like(Vd); dm[1:-1] = Vd[2:] - Vd[:-2]; dm[0] = Vd[1] - Vd[0]; dm[-1] = Vd[-1] - Vd[-2]
+        n = np.cross(dt, dm); n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12; out = {}
+        ok = (s.jt == 0) & (np.roll(s.jt, 1, 1) == 0) & (np.roll(s.jt, -1, 1) == 0) & ~s.cut; ok[1:] &= s.jt[:-1] == 0; ok[:-1] &= s.jt[1:] == 0
+        for zone, sel in (("base_flare", s.col & (s.Z < Z_SHAFT)), ("shaft", s.col & (s.Z >= Z_SHAFT)), ("collar", s.kind >= 2)):
+            worst = 0.0
+            for i in np.flatnonzero(sel):
+                sp = s.splits(i); c = (sp + (sp[1] - sp[0]) / 2) % 1; jc = np.argmin(np.abs(fd(s.S[i][None, :] - c[:, None])), 1)
+                blk = np.argmin(np.abs(fd(s.S[i][:, None] - c[None, :])), 1); th = sk.th[jc][blk]; ax = np.stack([np.cos(th), np.sin(th), np.zeros_like(th)], -1)
+                if s.kind[i] >= 2: ax = (ax - np.array([0, 0, 1.0])) / math.sqrt(2)
+                ang = np.degrees(np.arccos(np.clip((n[i] * ax).sum(-1), -1, 1)))[ok[i]]; worst = max(worst, float(ang.max()) if len(ang) else 0.0)
+            out[zone] = round(worst, 1)
+        return out
+
+
+def proxy(nth=96, dz=.25):
+    """A closed, plain (unfluted) mesh of the heater from the pit floor to the ceiling, for the solids: (V, tris)."""
+    zs = list(np.arange(FL, ZT, dz)) + [ZT]; th = np.arange(nth) * TAU / nth; R = []
+    for z in zs: a, b, n = section(float(z)); R.append((z, polar(a, b, n, th, math.radians(float(twist(z))))))
+    for z in np.linspace(ZT, CEIL, 8)[1:]: R.append((float(z), np.full(nth, collar_r(float(z)))))
+    V = [np.stack([C[0] + r * np.cos(th), C[1] + r * np.sin(th), np.full(nth, z)], -1) for z, r in R]; V = np.concatenate(V + [np.array([[C[0], C[1], R[0][0]], [C[0], C[1], R[-1][0]]])])
+    nr = len(R); b, t = nr * nth, nr * nth + 1; T = []
+    for i in range(nr - 1):
+        for j in range(nth): a0, a1, c0, c1 = i * nth + j, i * nth + (j + 1) % nth, (i + 1) * nth + j, (i + 1) * nth + (j + 1) % nth; T += [(a0, a1, c1), (a0, c1, c0)]
+    for j in range(nth): T += [(b, (j + 1) % nth, j), (t, (nr - 1) * nth + j, (nr - 1) * nth + (j + 1) % nth)]
+    return V, np.array(T)
+
+
+# ---------------------------------------------------------------- the pit (plan pieces) and the sofas
+def arc(r, a0, a1, n=24, c=C): return [(c[0] + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), c[1] + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+
+
+def circle(r, n=96, c=C): return arc(r, 0, 360, n, c)[:-1]
+
+
+def ring_piece(r0, r1, ai0, ai1, ao0, ao1, n=16): return arc(r1, ao0, ao1, n) + arc(r0, ai1, ai0, n)
+
+
+GAPS = (0, 90, 180, 270)                                                    # aisles on the axes: the fire doors face the N and S aisles
+
+
+def quadrant(r0, r1, k, parts=1, gap=PIT["gap"]):
+    """The k-th quadrant ring between r0 and r1 in `parts` pieces, its ends cut square to the 3 ft aisles (constant-width aisles)."""
+    a0 = GAPS[k]; a1 = GAPS[(k + 1) % 4] + (360 if k == 3 else 0); g = gap / 2; ei, eo = math.degrees(math.asin(g / r0)), math.degrees(math.asin(g / r1)); out = []
+    for i in range(parts):
+        f0, f1 = i / parts, (i + 1) / parts; ai = (a0 + ei, a1 - ei); ao = (a0 + eo, a1 - eo)
+        I0, I1 = ai[0] + (ai[1] - ai[0]) * f0, ai[0] + (ai[1] - ai[0]) * f1; O0, O1 = ao[0] + (ao[1] - ao[0]) * f0, ao[0] + (ao[1] - ao[0]) * f1
+        if 0 < i: I0 = O0 = (I0 + O0) / 2
+        if i < parts - 1: I1 = O1 = (I1 + O1) / 2
+        out.append(ring_piece(r0, r1, I0, I1, O0, O1, max(8, int(64 / parts))))
+    return out
+
+
+def aisle(k, r0, r1, gap=PIT["gap"]):
+    """Plan of the k-th aisle (on axis GAPS[k]) from radius r0 to r1."""
+    d = math.radians(GAPS[k]); g = gap / 2; rx, ry = math.cos(d), math.sin(d); tx, ty = -ry, rx; e1 = math.sqrt(max(r1 * r1 - g * g, 0))
+    return [(C[0] + rx * r0 + tx * w, C[1] + ry * r0 + ty * w) for w in (-g, g)] + [(C[0] + rx * e1 + tx * g, C[1] + ry * e1 + ty * g), (C[0] + rx * e1 - tx * g, C[1] + ry * e1 - ty * g)]
+
+
+def sofa_parts():
+    """The upholstery of the four quadrant sofas: [(material, plan, z0, z1, bevel)]. A stone toe plinth (in the solids), an upholstered base,
+    three seat cushions, a high back and three back cushions, low rounded arms at the aisles."""
+    rf, rb = PIT["r_front"], PIT["r_back"]; seat, bt = PIT["seat"], PIT["back_top"]; out = []
+    for k in range(4):
+        out += [("fabric_dk", q, FL + .3, seat - .45, .02) for q in quadrant(rf, rb, k, 1, PIT["gap"] + .2)]
+        out += [("fabric", q, seat - .45, seat, .05) for q in quadrant(rf, rb - .8, k, 3, PIT["gap"] + .2)]
+        out += [("fabric_dk", q, seat - .45, bt, .03) for q in quadrant(rb - .8, rb, k, 1, PIT["gap"] + .2)]
+        out += [("fabric", q, seat, bt - .12, .05) for q in quadrant(rb - 1.25, rb - .8, k, 3, PIT["gap"] + .2)]
+        for side in (0, 1):
+            ga = GAPS[k] if side == 0 else GAPS[(k + 1) % 4]; s = 1 if side == 0 else -1; g = PIT["gap"] / 2 + .1; d = math.radians(ga)
+            tx, ty = -math.sin(d) * s, math.cos(d) * s; rx, ry = math.cos(d), math.sin(d)
+            Q = [(C[0] + rx * r + tx * (g + w), C[1] + ry * r + ty * (g + w)) for r, w in ((rf, 0), (rb - .8, 0), (rb - .8, .6), (rf, .6))]; out.append(("fabric", Q, seat - .45, seat + .45, .05))
+    return out
+
+
+def pit_stone():
+    """[(name, material, plan, z0, z1)]: the pit's stone and the toe plinths, as prisms."""
+    rf, rb, rr = PIT["r_front"], PIT["r_back"], PIT["r_rim"]; rt = PIT["rim_top"]; out = [("heater_hearth_ring", "granite_tread", circle(PIT["hearth_r"]), FL - .25, FL)]
+    out.append(("heater_pit_flags", "flags", circle(rb), FL - .25, FL))
+    for k in range(4):
+        out += [("heater_pit_wall", "ashlar", q, BASIN["slab"][1], rt - .3) for q in quadrant(rb, rr, k, 4)]
+        out += [("heater_pit_curb", "ashlar", q, rt - .3, rt) for q in quadrant(rb - .06, rr + .06, k, 3)]
+        out += [("heater_toe_plinths", "counter", q, FL, FL + .3) for q in quadrant(rf + .35, rb, k, 1, PIT["gap"] + .3)]
+    for k in range(4):                                                      # one tread half way down each aisle: flamed granite on a sandstone block
+        Q = aisle(k, rb - 1.3, rr + .02); out += [("heater_pit_treads", "ashlar", Q, FL, PIT["tread"] - .17), ("heater_pit_treads_top", "granite_tread", Q, PIT["tread"] - .17, PIT["tread"])]
+    return out
+
+
+def piers():
+    """Plan squares of the eight ring piers."""
+    s = PIERS["size"] / 2; return [(C[0] + PIERS["r"] * math.cos(math.radians(a)) - s, C[1] + PIERS["r"] * math.sin(math.radians(a)) - s,
+                                    C[0] + PIERS["r"] * math.cos(math.radians(a)) + s, C[1] + PIERS["r"] * math.sin(math.radians(a)) + s) for a in PIERS["angles"]]
+
+
+def rec_section(n=64):
+    """The rec-room shell's outer section about its own axis: [(dx, dy)]."""
+    th = np.arange(n) * TAU / n; r = polar(REC["a"], REC["a"], REC["n"], th); return list(zip(r * np.cos(th), r * np.sin(th)))
+
+
+def landing_xc(y=22.0): return math.sqrt(LANDING["r"] ** 2 - (y - C[1]) ** 2)   # half-width where the landing's arc meets the bridge's south edge
+
+
+def stack_top(ridge_top): return ridge_top + STACK["above"]                 # the shaft; the cap posts and slab above it
+
+
+def solids(by0=22.0):
+    """The heater's own parts as manifold3d solids, {name: (material, solid)}; by0: the bridge's south edge (the landing lies south of it).
+    (manifold3d is imported here, not at the top: Blender's Python reads this module without it.)"""
+    from manifold3d import Manifold, CrossSection, Mesh, OpType
+    def _ccw(p): p = np.array(p, float); a = .5 * np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1]); return p if a > 0 else p[::-1]
+    def union(L): L = [m for m in L if not m.is_empty()]; return Manifold.batch_boolean(L, OpType.Add) if L else Manifold()
+    box = lambda x0, y0, z0, x1, y1, z1: Manifold.cube((x1 - x0, y1 - y0, z1 - z0)).translate((x0, y0, z0))
+    Z = lambda poly, z0, z1: Manifold.extrude(CrossSection([_ccw(poly)]), z1 - z0).translate((0, 0, z0))
+    cx, cy = C; cyl = lambda r, z0, z1, q=192: Manifold.cylinder(z1 - z0, r, quality=q).translate((cx, cy, z0)); L = LANDING; B = BASIN; out = {}
+    G = {}
+    for n, mat, poly, z0, z1 in pit_stone(): G.setdefault((n, mat), []).append(Z(poly, z0, z1))
+    for (n, mat), M in G.items(): out[n] = (mat, union(M) - (cyl(PIT["hearth_r"], -5, 0) if n == "heater_pit_flags" else Manifold()))
+    out["heater_basin"] = ("sandstone", cyl(PIT["r_rim"], *B["slab"]))
+    out["heater_ring_beam"] = ("sandstone", (cyl(B["ring"][1], *B["ring_z"]) - cyl(B["ring"][0], B["ring_z"][0] - 1, 0)) + (cyl(B["ledge"][1], B["ring_z"][0], B["ledge_top"]) - cyl(B["ledge"][0], B["ring_z"][0] - 1, 0)))
+    out["heater_piers"] = ("sandstone", union([box(*q[:2], PIER_FOOT, *q[2:], B["ring_z"][0]) for q in piers()])); out["heater_hearth_pier"] = ("sandstone", box(*HEARTH_PIER[:2], PIER_FOOT, *HEARTH_PIER[2:], B["slab"][0]))
+    hx = HEARTH_PIER; out["heater_air_grille"] = ("bronze", box(hx[0] - .04, cy - .5, -13.4, hx[0] + .01, cy + .5, -12.9))      # combustion air: a stone duct up the pier to the ash pit
+    # the firebox, see-through, glass doors N and S, in the column (Blender draws the fluted skin, Column)
+    w, d, hh, zf = FB["w"] / 2, FB["d"] / 2, FB["h"], FB["zf"]; t = .21; dw, dh = FB["door"][0] / 2, FB["door"][1]; dz = zf + FB["dz"]; b0 = FORM["b0"]
+    inner = box(cx - w, cy - d, zf, cx + w, cy + d, zf + hh); outer = box(cx - w - t, cy - d - t, zf - t, cx + w + t, cy + d + t, zf + hh + t)
+    tun = union([box(cx - dw, min(s_ * (d - .1), s_ * (b0 + .2)) + cy, dz, cx + dw, max(s_ * (d - .1), s_ * (b0 + .2)) + cy, dz + dh) for s_ in (-1, 1)])    # the door openings
+    env = union([box(cx - dw - .06, min(s_ * (d + t), s_ * (b0 + .2)) + cy, dz - .06, cx + dw + .06, max(s_ * (d + t), s_ * (b0 + .2)) + cy, dz + dh + .06) for s_ in (-1, 1)])
+    V, T = proxy(); out["heater_column"] = ("soapstone", Manifold(Mesh(vert_properties=V.astype("f4"), tri_verts=T.astype("u4"))) - outer - env)
+    out["heater_firebox"] = ("firebrick", outer - inner - tun)
+    out["heater_door_frame"] = ("black_steel", (env ^ box(cx - 9, cy - b0 + .02, -9, cx + 9, cy + b0 - .02, 9)) - tun)          # a bronze-black liner through the wall, 1/4 in behind the stone's face
+    out["heater_door_glass"] = ("glass", union([box(cx - dw, cy + s_ * (b0 - .14) - .01, dz, cx + dw, cy + s_ * (b0 - .14) + .01, dz + dh) for s_ in (-1, 1)]))
+    out["heater_logs"] = ("bark", union([Manifold.cylinder(1.3, .17, quality=16).rotate((0, 90, a)).translate((cx - .65 * math.cos(math.radians(a)), cy - .65 * math.sin(math.radians(a)), zf + .2 + .3 * k)) for k, a in enumerate((20, -25, 5))]))
+    out["heater_fire"] = ("fire", Manifold.cylinder(1.1, .45, .05, quality=24).translate((cx, cy, zf + .3)))
+    # above the collar: a plain core to the attic floor, then the rec-room shell, its cleanout, its yoke
+    th = np.arange(96) * TAU / 96; r = polar(CORE["a"], CORE["a"], CORE["n"], th, math.radians(float(twist(CEIL))))
+    out["heater_core"] = ("sandstone", Z(list(zip(cx + r * np.cos(th), cy + r * np.sin(th))), *CORE["z"]))
+    sec = rec_section(); fw, fdp = STACK["flue"][0] / 24, STACK["flue"][1] / 24
+    def shell(x, y, z0, z1, rake=0.0): return (Z(sec, 0, z1 - z0) - box(-fw, -fdp, -1, fw, fdp, z1 - z0 + 1)).transform(np.array([[1, 0, 0, x], [0, 1, rake, y], [0, 0, 1, z0]], float))
+    zb0, zb1, yr = REC["bend0"], rake_top(), REC["ridge_y"]; tn = math.tan(math.radians(REC["rake"]))
+    SH = union([shell(cx, cy, REC["z0"], zb0), shell(cx, cy, zb0, zb1, tn), shell(cx, yr, zb1, STACK["z0"])])
+    plug = box(cx - .45, cy - REC["a"] - .06, zb0 - 1.1, cx + .45, cy - REC["a"] + .5, zb0 - .2)                        # cleanout at the lower bend: a dry-set soapstone plug
+    out["heater_rec_shell"] = ("ashlar", SH - plug); out["heater_cleanout"] = ("soapstone", plug - box(cx - fw, cy - fdp - .3, 0, cx + fw, cy + fdp, 99))
+    out["heater_yoke"] = ("ashlar", union([box(YOKE["x"][0], y0, YOKE["z"][0], YOKE["x"][1], y1, YOKE["z"][1]) for y0, y1 in YOKE["y"]]))
+    # the bridge's round landing about the column, the oculus with its honed edge ring; the deck never touches the column
+    south = box(cx - 9, cy - 9, 11, cx + 9, by0, 15); wr = L["well"]
+    out["heater_landing_deck"] = ("drywall", (cyl(L["r"], L["deck"][0], L["deck"][1]) ^ south) - cyl(wr + .03, 11, 15))
+    out["heater_landing_floor"] = ("oak_floor", (cyl(L["r"], L["deck"][1], L["deck"][2]) ^ south) - cyl(wr + L["ring"], 11, 15))
+    out["heater_landing_fascia"] = ("oak", (cyl(L["r"] + .04, 11.9, L["deck"][2] + .02) - cyl(L["r"], 11, 15)) ^ box(cx - 9, cy - 9, 11, cx + 9, by0 - .2, 15))
+    out["heater_oculus_ring"] = ("counter", (cyl(wr + L["ring"], L["deck"][1], L["deck"][2] + .03) + cyl(wr + .03, 11.95, L["deck"][1])) - cyl(wr - .02, 11, 15))
+    return out
+
+
+def info():
+    """Key numbers for model.json, the drawings and the report."""
+    return dict(c=C, fl=FL, zt=ZT, ceil=CEIL, form=FORM, collar=COLLAR, twist=TWIST, flutes=FLUTES, firebox=FB, pit=PIT, basin=BASIN, piers=piers(), hearth_pier=HEARTH_PIER,
+                landing=LANDING, ceil_hole=CEIL_HOLE, core=CORE, rec=dict(REC, bend1=rake_top()), yoke=YOKE, stack=STACK, attic_hole=ATTIC_HOLE)

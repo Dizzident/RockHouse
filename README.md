@@ -29,7 +29,7 @@ This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at 
 16,540 sq ft finished: basement 2,476, main floor 5,107, second floor 3,852, attic 5,105. The basement also has 2,737 sq ft unfinished.
 The insulation moved out of the rooms into the walls (2026-12-18), which gave back 512 sq ft.
 
-- **Roof:** one 49.4 degree gable with a single straight ridge. No valleys, dormers, chimneys or roof penetrations.
+- **Roof:** one 49.4 degree gable with a single straight ridge. No valleys, dormers or skylights. One penetration: the masonry heater's granite stack astride the ridge (see "The masonry heater").
 - **Entry:** you come in from the north. Two spiral stairs stand free either side of the entry and run the full height, basement to attic: dark flamed-granite fins on a brushed-stainless newel, their tips hung from 13 stainless rods, inside a frameless glass helix. All their metal, and the hardware of every glass guard, is brushed stainless.
 - **Gallery:** shaped like an H. A gallery runs along each side of the great hall, joined by a bridge across the middle. The spiral stairs step off onto the north tips of the H, cut round their wells.
 - **Great hall:** 24 ft ceiling. The two-storey south window sits behind a 14 ft deep stone porch: three panels, 9 ft x 22 ft 9 in, each set between stone piers.
@@ -40,6 +40,53 @@ The insulation moved out of the rooms into the walls (2026-12-18), which gave ba
   - The spiral stairs come down into the theater lobby (west) and the lower hall (east), which open into each other.
   - A 344 sq ft wine cellar with racks on three walls opens off the lobby and to a 15-seat theater.
   - There is a storage room, a mechanical room and unfinished space. The west wing's main floor has a music room where the cellar stair was.
+
+## The masonry heater
+
+The owner's choice of 2026-12-19 (round 5's S1, "twisting flutes"). It stands in the middle of the great hall at (56, 20), under the
+bridge. The model is `rockhouse/heater.py`, the checks `rockhouse/calcs/heater.py`, and the detail sheet A-503.
+
+- **The column:** one oiled soapstone column, 15.3 t in about 100 blocks on 1 ft courses, set dry.
+  - At the base it is a soft 5.0 x 3.4 ft rectangle round a see-through firebox, with glass doors N and S.
+  - It flares into a 3.0 ft rounded square that twists 7 degrees a foot.
+  - 24 flutes, 0.6 in deep, run from 4 ft 3 in up. Below that, and round the doors, the stone is smooth.
+  - At 23 ft 3 in a shallow, flat collar (9 in deep, 4.5 ft across) meets the 24 ft ceiling with a 1/4 in shadow gap. It replaces
+    round 5's trumpet, which read as a bottle neck from the entry.
+- **The pit:** a sunken ring 18.2 ft across and 21 in deep.
+  - Four quadrant sofas sit on black honed toe plinths, round a flamed black granite hearth ring.
+  - 3 ft aisles run on the axes, with a tread half way down.
+  - The doors keep 4 ft clear of upholstery.
+- **Below the pit:** a sandstone basin on a stone ring beam, carried by eight 2 ft stone piers to the basement floor on rock. Under the
+  heater is a solid 5 x 3.5 ft hearth pier.
+  - The main-floor beams at x 50 and 62 stop on the ring beam's ledge.
+  - Combustion air comes in a stone duct up the hearth pier to the ash pit.
+- **The bridge:** widens into a round landing 11.5 ft across, with a 5.5 ft oculus round the column.
+  - A black honed ring edges the oculus, with 42 in glass guards on it and on the landing's arc.
+  - The deck stays 1 ft clear of the stone all round.
+- **Above the ceiling:** a sandstone core runs to the attic floor. In the rec room the flue rises in a 3 ft rounded-square sandstone
+  shell: plumb to z 45, raked 30 degrees north for 5 ft, then plumb on the ridge line.
+  - A stone yoke between the twin rib leaves at z 55-57 holds the rake's lean.
+  - A granite stack astride the ridge rises 3 ft above it, to a cap on four posts at z 75 ft 1 in.
+  - No steel holds stone. The attic floor's frame round the core gives lateral bearing only.
+- **Output:** 24 kg of wood a firing gives 78 kWh: 6.5 kW over 12 h, from one firing a day (two in the coldest weeks). The gas path is
+  11 m, against a 6.4 m minimum.
+- **Surfaces at peak:** about 51 C on the body, 66 C at the door surround, 26 C on the column. Nothing combustible comes within 4 in
+  (audit check i).
+- **Stone-only checks:**
+  - The column and flue, with no steel, rock at 0.68 g against 0.13 g.
+  - The yoke works at 0.61 MPa (limit 1.2). The stack rocks at 0.48 g against 0.24 g.
+  - The hearth pier bears 473 kPa and the ring piers 305 kPa, against 1000 kPa.
+- **What moved:** the great hall's sofas, rug, coffee table and ring chandelier are gone.
+  - The rec room's pool table moved south to x 52-60, y 9-13.5, keeping 4.5 ft of cue room clear of the flue.
+  - The rec sofa now stands against the north wall, facing the flue.
+  - The basement lights over the basin moved out past the ring beam. The piers miss the storage door and the partitions.
+- **Cost:** about +$1.0M on the mid estimate (+$0.5M low, +$1.7M high), markups included. The bill's `heater` section and the
+  `heater` lines in `kit/costs.yaml` carry it.
+- **Risks (accepted):**
+  - The stack is a stone thermal bridge through the roof's cellular glass, about 2.8 W/K.
+  - The 31 roof stones round the stack are trimmed on site, the only field cuts in the kit.
+  - The surface temperatures come from a simple release model. A certified heater mason must size and sign the core.
+  - The soapstone moves 35-40 K a firing, so it is set dry, free of the firebrick.
 
 ## How the shell works
 
@@ -53,7 +100,7 @@ The insulation moved out of the rooms into the walls (2026-12-18), which gave ba
 - **Roof:**
   - 18 in of lapped granite bars, one course per 21 in of rise.
   - Under them is a 1 in drained cavity, 13 in of cellular glass (roof U 0.175, under the code's prescriptive 0.20), then 14 in sandstone planks (15 in over the hall).
-  - At each long wall the warm plank row is cut back 4 in at the line of the wall glass and the joint filled with glass: the eave bridge is broken, stone only.
+  - At each long wall the warm plank row is cut back 4 in (2 in over the hall) at the line of the wall glass and the joint filled with glass: the eave bridge is broken, stone only.
   - The roof bars stand on short granite struts through the glass, so the glass carries no load.
   - The planks sit on level seats cut in the ribs.
 - **Structure:**
@@ -88,8 +135,8 @@ The insulation moved out of the rooms into the walls (2026-12-18), which gave ba
     The bar was thickened to 11 1/8 in and the glass thinned to 6 1/2 in for it; the wall U is 0.320, just under the code's 0.325.
 16. **Heat loss (package of 2026-12-19).** Roof glass 13 in (U 0.175), 12 in of glass under the basement floor on drained gravel, the basement wall's glass
     taken down to the footings and thickened to 13 in below -8 ft, the eave bridge broken. Every footing stays stone on rock (the glass's creep under load over
-    10,000 years is unknown) and is counted as a bridge. Whole-house UA about 885 W/K against 1,187 before (25% less; the 30% aim is missed: walls, U 0.8
-    windows and pier struts are untouched) and 1,207 W/K for a prescriptive reference house with a bare floor. Heating about 102 MWh a year through the
+    10,000 years is unknown) and is counted as a bridge. The heater's piers stand on the rock through the floor's glass (10 W/K) and its stack crosses the roof (2 W/K).
+    Whole-house UA about 899 W/K against 1,190 before (24% less; the 30% aim is missed: walls, U 0.8 windows and pier struts are untouched) and 1,207 W/K for a prescriptive reference house with a bare floor. Heating about 104 MWh a year through the
     envelope plus 34 for air; **design heat load about 58 kW at -30 C (ASSUMED)**, 13 of it air leakage at 1.5 ACH50. A **design-stage estimate, not a
     certified SB-12 energy model**: an energy advisor's model and a blower-door target are needed. 14 in of roof glass would let 45-degree rain past the hall
     eave onto the big window.

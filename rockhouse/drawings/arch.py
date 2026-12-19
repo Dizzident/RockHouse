@@ -5,6 +5,7 @@ import shapely.affinity as sa
 from shapely.ops import unary_union
 from .engine import Sheet, View, ftin, LAYERS
 from . import kitdraw as KD
+from . import heater as HD
 
 S18, S316, S14, S38, S12 = 1 / 8, 3 / 16, 1 / 4, 3 / 8, 1 / 2
 LEVELS = ("basement", "main", "second", "attic")
@@ -50,7 +51,8 @@ def wells(h, level):
 
 def open_to_below(h):
     hx0, hx1, g, by0, by1, tip = gallery(h); f = h.fin
-    return sg.box(hx0, f, hx1, h.D - f).difference(unary_union([sg.box(hx0, f, hx0 + g, tip), sg.box(hx1 - g, f, hx1, tip), sg.box(hx0 + g, by0, hx1 - g, by1)] + wells(h, "second")))
+    L = HD.HT.LANDING; disc = lambda r: sg.Point(HD.HT.C).buffer(r, 96); land = disc(L["r"]).intersection(sg.box(0, 0, h.L, by0))       # the heater's round landing; its oculus is open
+    return sg.box(hx0, f, hx1, h.D - f).difference(unary_union([sg.box(hx0, f, hx0 + g, tip), sg.box(hx1 - g, f, hx1, tip), sg.box(hx0 + g, by0, hx1 - g, by1), land] + wells(h, "second"))).union(disc(L["well"]))
 
 
 def wall_opening_rect(h, o, pad=0.02):
@@ -326,6 +328,7 @@ def obstacles(h, level):
     O += stair_polys(h, level) + [sg.Point(s["c"]).buffer(s["r"]) for s in h.stairs if s["kind"] == "spiral" and level in s["levels"]]
     for d in h.doors:
         if d.level == level: O.append(sg.Point(d.x, d.y).buffer(d.w))
+    if level in ("main", "basement"): O.append(sg.Point(HD.HT.C).buffer(HD.HT.BASIN["ledge"][1] + .5))                 # the heater's pit, and its piers below
     return unary_union(O) if O else sg.Polygon()
 
 
@@ -384,6 +387,7 @@ def plan(h, sh, level, furniture=True, tags=True):
     if level == "second":
         v.poly(open_to_below(h), "open", "light", hatch=True)
     if furniture: draw_items(h, v, level)
+    HD.plan(h, v, level, labels=tags)
     draw_openings(h, v, zc); draw_doors(h, v, level)
     hx0, hx1, g, by0, by1, tip = gallery(h); D = h.D
     if level == "second":
@@ -394,7 +398,7 @@ def plan(h, sh, level, furniture=True, tags=True):
         v.text(*p_, "OPEN TO\nENTRY BELOW", .1, bold=True, bg=True)
         v.note((hx0 + g, 12), (hx0 + g + 3.0, 15.5), "Glass guard 3'-6\" high", .085)
     if level == "main":
-        draw_guards(h, v, guard_edges(h, "second"), "hidden", .6); draw_guards(h, v, guard_edges(h, "main")); v.text((hx0 + hx1) / 2, by0 - 1.0, "LINE OF BRIDGE ABOVE", .075, bg=True)
+        draw_guards(h, v, guard_edges(h, "second"), "hidden", .6); draw_guards(h, v, guard_edges(h, "main")); v.text(hx0 + g + 3.0, by1 + .6, "LINE OF BRIDGE ABOVE", .075, bg=True)      # clear of the heater's pit
         v.text(hx0 + g + .4, 8, "LINE OF GALLERY ABOVE", .075, rot=90, bg=True); v.text(hx1 - g - .4, 8, "LINE OF GALLERY ABOVE", .075, rot=90, bg=True)
     if level == "attic":
         draw_guards(h, v, guard_edges(h, "attic"))
@@ -435,12 +439,14 @@ def plans(h, proj):
                      "3. Theater, lobby, lower hall and wine cellar are finished. AV / storage, the storage room and the mechanical room are sandstone with granite flags.",
                      f"4. Theater seats 15 on three tiers, screen on the west wall. The wine cellar (glass front, kept at 13 C) opens to the theater and to the lobby.",
                      f"5. Three ways up: the two spiral stairs ({ftin(2 * sw['r'])} diameter), which land in the theater lobby and in the lower hall open beside it, and the straight service stair in the east wing ({ser['n']} risers). A spiral may not be the only exit from a theater.",
-                     f"6. C1 posts at mid-depth (y = {ftin(h.D / 2)}) under every floor beam, on granite pads.", "7. Radon is common on Shield granite: vent the drain layer to a north recess."],
+                     f"6. C1 posts at mid-depth (y = {ftin(h.D / 2)}) under every floor beam, on granite pads.", "7. Radon is common on Shield granite: vent the drain layer to a north recess.",
+                     "8. Under the great hall's heater pit: a stone ring beam on eight 2 ft sandstone piers and a solid hearth pier, all on rock, standing in the lobby and the storage room (A-503)."],
         "main": ["1. Enter from the north between the two spiral stairs. Facing the big window, the kitchen, dining and family rooms are to the left (east) and open to the great hall through arch A01.",
                  f"2. Great hall and entry: {ftin(h.lv['hall_ceiling'])} ceiling. The spiral stairs ({ftin(2 * sw['r'])} diameter, {sw['per_storey']} risers a storey) stand free in the hall and run from the basement to the attic; glass guards ring the floor openings. See A-402.",
                  "3. West wing: den, library, mudroom, powder, laundry, storage and the music room. East wing: kitchen, dining, breakfast / family room, pantry and the service stair down to the mechanical room.",
                  "4. All windows and outer doors sit in the plane of the cellular glass, with deep sandstone reveals inside. Jambs are on the half-block grid, sills and heads on course joints. See A-501, A-502 and ST-104.",
-                 "5. Interior framing, finishes and glazing are replaceable from inside without disturbing stone.", "6. " + NORTH],
+                 "5. Interior framing, finishes and glazing are replaceable from inside without disturbing stone.",
+                 "6. The masonry heater stands in a sunken pit in the middle of the great hall: a fluted soapstone column, four quadrant sofas, 3 ft aisles on the axes (A-503).", "7. " + NORTH],
         "second": [f"1. Four corner suites, each a bedroom of {bed.area:.0f} sf, ensuite {en.area:.0f} sf, walk-in closet {wic.area:.0f} sf and a vestibule. {ftin(bed.ceiling)} ceilings.",
                    "2. North suites: the vestibule sits next to the middle wall and the ensuite opens off the bedroom.",
                    f"3. The H gallery: two {ftin(g)} side galleries along the cross walls and a {ftin(by1 - by0)} bridge across the middle. All other hall area is open to below.",
@@ -449,7 +455,7 @@ def plans(h, proj):
         "attic": ["1. Finished attic under the sandstone roof planks. Clear height at the side walls is " + ftin(h.lv["attic_knee"]) + " and rises with the roof.",
                   "2. West: gym, attic bath and storage. Middle: rec room over the great hall. East: studio and office.",
                   "3. Attic floor over the hall: T1 beams spanning the full depth. Wings: B1 beams on mid-depth posts.",
-                  "4. Gable windows in each wing. No roof windows: the roof has no penetrations.",
+                  "4. Gable windows in each wing. No roof windows. The roof's one penetration is the heater's flue: a stone shell rises through the rec room to a granite stack on the ridge (A-503).",
                   f"5. Steel rafter ties (TR) cross the rooms at {ftin(h.p['steel_tie_z'])}, {ftin(h.p['steel_tie_z'] - h.lv['attic'])} above the floor.",
                   f"6. The spiral stairs arrive in the rec room inside 42 in glass guards, open at the step-off; their rods rise to a crown ring at {ftin(sw['ring_z'])}.", "7. " + NORTH]}
     for no, lv in (("A-101", "basement"), ("A-102", "main"), ("A-103", "second"), ("A-104", "attic")):
@@ -476,13 +482,13 @@ def roof_plan(h, proj):
         for y, d in ((D / 2 - 6, -1), (D / 2 + 6, 1)):
             v.line([(x, y), (x, y + d * 7)], "water", lw=1.6); v.line([(x - .9, y + d * 5.8), (x, y + d * 7), (x + .9, y + d * 5.8)], "water", lw=1.6); v.text(x + 3.2, y + d * 3.5, f"{math.degrees(h.pitch):.1f} deg", .1, bg=True, color="#1668c7")
     v.note((22, D / 2), (26, D / 2 + 3.2), "Granite ridge saddles SD, 36 in"); v.note((h.hall_x[0] - 1, -15), (8, -18.5), "Great hall eave runs lower on the same plane (no valley)")
-    grid_lines(h, v, -22.5, D + 13.5, D + 15.5)
+    HD.roof(h, v); grid_lines(h, v, -22.5, D + 13.5, D + 15.5)
     zs = h.roof_zones; v.dim((x0r, HE(h)), (x1r, HE(h)), -21.0); v.dim((x0r, zs[0][2]), (x0r, zs[0][3]), x0r - 3.5, "y"); v.dim((x1r, HE(h)), (x1r, zs[1][3]), x1r + 4, "y")
     v.chain([zs[0][2], 0, D / 2, D, zs[0][3]], x0r - 1.5, x0r, "y", metric=False, h=.08)
     from ..calcs.checks import quantities
     q = quantities(h); J = h.p["stone_unit"]["roof"]; r = h.p["roof"]
     sh.ptext(1.1, 4.75, "NOTES", .13, bold=True)
-    sh.ptext(1.1, 4.45, "\n".join(["1. One ridge, two planes. There are no valleys, dormers, chimneys, skylights, vents or any other roof penetration. Pitch " + f"{math.degrees(h.pitch):.1f} deg (21 in rise in 18 in run).",
+    sh.ptext(1.1, 4.45, "\n".join(["1. One ridge, two planes. No valleys, dormers, skylights or vents. One penetration: the heater's granite stack astride the ridge (A-503), no flashing, a skirt course lapping the roof bars. Pitch " + f"{math.degrees(h.pitch):.1f} deg (21 in rise in 18 in run).",
         "2. The range hood, bath fans, plumbing vents and combustion flues leave through the north recess walls below the eave.",
         f"3. Roof build-up, outside in: {r['granite_in']:.0f} in lapped granite bars, {r['cavity_in']:.0f} in drained cavity, {r.get('cg_in', 0):g} in cellular glass, {r['plank_in']:.0f} in sandstone planks ({r.get('plank_hall_in', r['plank_in']):.0f} in over the hall) on level seats, steel rafters between the twin leaves of the stone ribs.",
         f"4. Roof granite bars {J['width']:.0f} in long, {J['course']:.2f} in courses up the slope ({h.course * 12 * 18 / 21:.0f} in on plan, one wall course of rise), running bond with an {J['width'] / 2:.0f} in half bar at alternate verges. Every bar drawn is placed by the model.",
@@ -781,6 +787,7 @@ def ns_section(h, v, x, look=-1, labels=True):
                 if w < 3: continue
                 ztx = zf + (min(r.ceiling, 12) / 2 if lv != "second" or not hall else 3.5) + (0 if lv != "attic" else -.5)
                 v.text((q[1] + q[3]) / 2, ztx, r.name.upper() if w > 9 else r.name.upper().replace(" ", "\n"), .085 if w > 7 else .07, bold=True, bg=True)
+    HD.section(h, v, "x", x)
     return v
 
 
@@ -830,6 +837,7 @@ def ew_section(h, v, yc, look=1):
             if w < 4: continue
             zt = zf + (min(r.ceiling, 12) / 2 if not (lv == "main" and a < q[0] < b) else 8)
             v.text((q[0] + q[2]) / 2, zt if lv != "second" or not a < q[0] < b else zf + 6, r.name.upper() if w > 10 else r.name.upper().replace(" ", "\n"), .08 if w > 8 else .07, bold=True, bg=True)
+    HD.section(h, v, "y", yc)
     return v
 
 

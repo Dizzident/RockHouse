@@ -192,7 +192,7 @@ def run(h=None):
     for nm, t, sp in (("wings", R.plank_t, spans[0]), ("hall", R.plank_hall, spans[1])):
         P, w = plank_w(t); add("Stone", f"Roof plank at its rebate, {nm}: bending over {sp:g} ft", bend(P, w * (sp * FT) ** 2 / 8), lim, "MPa",
                                f"{t:g} in bar less the rebate for the bar heels, {w:.1f} kN/m, simple span between bearing centres; tension limited to 20% of MOR for long-term crack growth")
-    bk = p["roof"].get("eave_break_in", 0)
+    bk = p["roof"].get("eave_break_hall_in", p["roof"].get("eave_break_in", 0))
     if bk:                                                                       # the warm row over a long wall, its lower bed cut back for the eave break: the hall's span is the longest
         import shapely.geometry as sg_
         Pc = [tuple(q) for q in sg_.Polygon(plank_section(R, R.plank_hall)).intersection(sg_.box(bk, -100, 100, 100)).exterior.coords[:-1]]; wc = props(Pc)[0] * IN ** 2 * ss["gamma"] + (L["granite"] + L["snow"]) * strip
@@ -378,6 +378,7 @@ def run(h=None):
     # ---- rain reach on the big window
     r = p["roof"]; drip_y = h.tw + p["pier"]["hall_depth"] + r["overhang"]; zd = h.z_plank(-drip_y)
     g = h.lv["grade"]; add("Water", "Big window: rain at 45 degrees, highest wet point vs sill (above grade)", h.wet_height(1, 6.5) - g, h.glass["z0"] - g, "ft", "Straight-line rain past the drip edge")
+    from .heater import checks as heater_checks; heater_checks(h, add)                     # the masonry heater (rockhouse.calcs.heater)
     return C
 
 

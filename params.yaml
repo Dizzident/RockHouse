@@ -15,7 +15,7 @@ levels: {grade: -1.5, rock: -3.5, basement: -14.0, main: 0.0, second: 14.0, atti
 
 # Kit lattice: every plank seat is a wall course joint, 18 in apart in plan, with one on the sandstone face. plank_z0 421 in lets the 15 in hall planks clear the wall head;
 # course = hypot(18, 21) in, one wall course of rise; verge and hall_past make each roof run a whole number of half blocks.
-roof: {pitch_deg: 49.398705355, plank_z0: 35.0833333, plank_in: 14.0, plank_hall_in: 15.0, cavity_in: 1.0, cg_in: 13.0, strut_in: 1.25, eave_break_in: 4.0, granite_in: 18.0, overhang: 1.5, wing_overhang: 1.5,
+roof: {pitch_deg: 49.398705355, plank_z0: 35.0833333, plank_in: 14.0, plank_hall_in: 15.0, cavity_in: 1.0, cg_in: 13.0, strut_in: 1.25, eave_break_in: 4.0, eave_break_hall_in: 2.0, granite_in: 18.0, overhang: 1.5, wing_overhang: 1.5,
   verge: 1.25, hall_past: 0.25, course: 2.3048861, seat_in: 6.0, seat_rise_in: 7.0}
 steel_tie_z: 35.25                  # 7 ft 3 in clear above the finished attic floor
 rib: {leaf_in: 12.0, slot_in: 12.0, spring_z: 20.0, apex_depth: 12.0, control: [12.0, 54.0]}   # control: bezier point (y, z). Shape from rockhouse.study
@@ -71,7 +71,7 @@ thermal: {k_granite: 2.8, k_sandstone: 2.3, k_ground: 2.0, Rsi: 0.13, Rsi_still:
   # glass under the basement floor (slab_cg_in on gravel_in of drained gravel on the rock), the basement wall's glass thickened to wall_cg_in
   # from thick_below (ft: under the rock bench that carries the skin plinth and the pier footings, 2 1/4 ft below these) down to the footings, and run on down the footings' outer
   # faces (foot_wrap). Every footing stays stone on rock: no load is put on cellular glass (see the accepted risk); the footings are counted as
-  # bridges. roof eave_break_in: the warm plank row over each long wall is cut back this much at its outer bed and the joint filled with glass.
+  # bridges. roof eave_break_in (eave_break_hall_in over the hall, whose longer 15 in planks would be overstressed at 4 in): the warm plank row over each long wall is cut back this much at its outer bed and the joint filled with glass.
   # cg gamma: kN/m3 for the dead load; fc_hd_mpa: a high-load grade's compressive strength, creep_factor: divisor for a long-term design value.
   # air: for the design heat load only (ASSUMED): ventilation l/s through an HRV of hrv_eff, infiltration ach50 / n_factor air changes an hour.
   # Trade-off (calcs.envelope.tradeoff, 2026-12-19): a DESIGN-STAGE ESTIMATE in the manner of NBC 9.36.5 / SB-12 performance compliance, NOT a

@@ -532,8 +532,9 @@ class Kit:
         for code, L, t, seats in P: add(code, f"Roof plank, {L} in" + (f", {th:g} in thick" if t else ""), "sandstone_plank", "sandstone", lambda L=L, t=t, seats=seats: plank(R, L - g, t, seats), lie="n")
         bk = h.p["roof"].get("eave_break_in", 0)
         if bk:                                                                   # the warm row over a long wall, its outer bed cut back for the glass of the eave break
-            for code, L, t, seats in P: add(code + "c", f"Roof plank, {L} in" + (f", {th:g} in thick" if t else "") + f", over a long wall: outer bed cut back {bk:g} in for the eave break", "sandstone_plank", "sandstone",
-                                            lambda L=L, t=t, seats=seats: plank(R, L - g, t, seats, cut=bk), lie="n")
+            bh = h.p["roof"].get("eave_break_hall_in", bk)
+            for code, L, t, seats in P: b_ = bh if code.startswith("PH") else bk; add(code + "c", f"Roof plank, {L} in" + (f", {th:g} in thick" if t else "") + f", over a long wall: outer bed cut back {b_:g} in for the eave break", "sandstone_plank", "sandstone",
+                                            lambda L=L, t=t, seats=seats, b_=b_: plank(R, L - g, t, seats, cut=b_), lie="n")
         for code, L, seats in [("E108", 108, P[0][3]), ("E120", 120, P[1][3]), ("E144", 144, P[6][3]), ("E156", 156, P[7][3]), ("E159L", 159, P[4][3]), ("E159R", 159, P[5][3]), ("E183L", 183, ((0, hp), (-fr, 0))), ("E183R", 183, ((0, fr), (-hp, 0)))]:
             add(code, f"Granite plank, {L} in, for an eave or the side of the hall roof", "granite_plank", "granite_roof", lambda L=L, seats=seats: plank(R, L - g, None, seats), lie="n")
         for L in (108, 120, 144, 156): add(f"RP{L}", f"Ridge plank, {L} in", "sandstone_plank", "sandstone", lambda L=L: ridge_plank(R, L - g))

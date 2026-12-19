@@ -43,6 +43,15 @@ glazing_ft2:     {v: [140, 325], unit: "$/ft2 triple-glazed custom units in stai
 ext_door:        {v: [15000, 60000], unit: "$ each", src: ASSUMED}
 int_door:        {v: [1500, 5000], unit: "$ each", src: ASSUMED}
 site:            {v: [400000, 1500000], unit: "$: driveway, septic, well, power, landscape", src: ASSUMED}
+heater:                          # the masonry heater in the great hall (owner, 2026-12-19: S1 twisting flutes); rockhouse.bill.heater
+  soapstone_m3:   {v: [15000, 40000], unit: "$/m3 net: soapstone block, 5-axis CNC flutes and twist, oiled, set dry by a heater mason (about 100 blocks)",
+                   src: "ASSUMED; block soapstone about $3,000-6,000/m3 delivered, 4-8 CNC hours a block at $150-250/h"}
+  core:           {v: [40000, 90000], unit: "$: firebrick firebox and channels, see-through glass doors, cleanout plugs, the heater mason's sizing", src: ASSUMED}
+  sandstone_m3:   {v: [1500, 4000], unit: "$/m3: piers, ring beam, basin, pit curb and wall, core, flue shell, yoke; sawn and set", src: ASSUMED}
+  black_granite_m3: {v: [4000, 10000], unit: "$/m3: flamed hearth ring, honed toe plinths, the oculus ring", src: ASSUMED}
+  sofas:          {v: [12000, 35000], unit: "$ each of four curved quadrant sofas, custom upholstery", src: ASSUMED}
+  glass_guard_ft: {v: [500, 1100], unit: "$/ft of 42 in laminated glass guard, curved", src: ASSUMED}
+  roof_trim:      {v: [500, 2000], unit: "$ per roof stone trimmed round the stack on site", src: ASSUMED}
 markups:                         # applied in this order on everything above
   general_conditions: {v: [0.10, 0.18], src: ASSUMED}
   design_permits:     {v: [0.06, 0.12], src: ASSUMED}
