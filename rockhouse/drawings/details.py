@@ -52,14 +52,14 @@ def cover(h, proj, index, render=None):
 
 
 def criteria(h, proj):
-    sh = Sheet("G-002", "Design criteria and site", proj); p = h.p; c = p["climate"]; L = checks.loads(h); m = p["materials"]; w = p["weathering"]
+    sh = Sheet("G-002", "Design criteria and site", proj); p = h.p; c = p["climate"]; L = checks.loads(h); m = p["materials"]; w = p["weathering"]; from ..calcs.envelope import envelope; EV = envelope(h)
     y = sh.table(1.1, 22.8, ["Item", "Value", "Status / source"], [
         ["Ground snow Ss / Sr", f"{c['Ss']} / {c['Sr']} kPa", "PROVISIONAL, confirm in OBC SB-1"], ["Roof snow, no slope reduction", f"{L['snow']:.1f} kPa", "0.8 Ss + Sr"], ["Wind q 1/50", f"{c['q50']} kPa", "PROVISIONAL, confirm in OBC SB-1"],
         ["Seismic Sa(0.2)", f"{c['Sa02']} g", "PROVISIONAL, confirm for site"], ["Roof dead load, on plan", f"{L['roof_dead']:.1f} kPa", f"Granite {L['granite']:.1f} + sandstone {L['plank']:.1f}"], ["Roof factored load", f"{L['roof_factored']:.1f} kPa", "1.25 D + 1.5 S"],
         ["Floor live load", f"{p['live']['floor']} kPa living, {p['live']['bedroom']} bedrooms, {p['live']['attic']} attic", "At or above OBC residential"], ["Rock bearing", f"{p['rock_bearing_kpa']} kPa", "ASSUMED, geotechnical report required"],
         ["Erosion, design", f"{w['design']} mm per 1,000 years", "Igneous outcrop mean, Portenga & Bierman 2011"], ["Erosion, upper check", f"{w['upper']} mm per 1,000 years", "Temperate outcrop mean, all rocks, same source"]],
         [3.6, 3.9, 4.9], h=.125, title="DESIGN LOADS AND CRITERIA")
-    y2 = sh.table(1.1, y - .6, ["Material", "Unit weight", "Strength used", "Basis"], [["Granite", f"{m['granite']['gamma']} kN/m3", f"f'c {m['granite']['fc']} MPa, MOR {m['granite']['mor']} MPa", "ASTM C615 minimum"], ["Sandstone", f"{m['sandstone']['gamma']} kN/m3", f"f'c {m['sandstone']['fc']} MPa, MOR {m['sandstone']['mor']} MPa", "ASSUMED, test quarry stone"], ["Duplex 2205", f"{m['steel']['gamma']:.0f} kN/m3", f"Fy {m['steel']['Fy']} MPa, Fu {m['steel']['Fu']} MPa", "Plate minimums"], ["Stone tension limit", "", f"{m['long_term_stress_ratio'] * 100:.0f}% of MOR", "Long-term crack growth"]], [2.4, 2.4, 4.4, 3.2], h=.125, title="MATERIALS")
+    y2 = sh.table(1.1, y - .6, ["Material", "Unit weight", "Strength used", "Basis"], [["Granite", f"{m['granite']['gamma']} kN/m3", f"f'c {m['granite']['fc']} MPa, MOR {m['granite']['mor']} MPa", "ASTM C615 minimum"], ["Sandstone", f"{m['sandstone']['gamma']} kN/m3", f"f'c {m['sandstone']['fc']} MPa, MOR {m['sandstone']['mor']} MPa", "ASSUMED, test quarry stone"], ["Duplex 2205", f"{m['steel']['gamma']:.0f} kN/m3", f"Fy {m['steel']['Fy']} MPa, Fu {m['steel']['Fu']} MPa", "Plate minimums"], ["Stone tension limit", "", f"{m['long_term_stress_ratio'] * 100:.0f}% of MOR", "Long-term crack growth"], ["Cellular glass", "", f"k {h.p['thermal']['cg']['k']} W/mK; carries no load", "ACCEPTED RISK, A-502 note 1"]], [2.4, 2.4, 4.4, 3.2], h=.125, title="MATERIALS")
     s = 1 / 16; T = h.tw; hd, dp = p["pier"]["hall_depth"], p["pier"]["depth"]; L_, D = h.L, h.D
     v = View(sh, "Site concept (no survey available)", (15.6, 8.6), (15.8, 13.6), (-70, -110), s, '1/16" = 1\'-0"')
     v.poly(sg.box(-50, -95, L_ + 50, D + 55), "none", "hidden"); v.poly(sg.box(-T, -T - hd, L_ + T, D + T + dp).buffer(9), "gravel", "light"); v.poly(roof_outline(h), "roof", "cut"); v.line([(-5, D / 2), (L_ + 5, D / 2)], "edge")
@@ -77,7 +77,7 @@ def criteria(h, proj):
     fp = (L_ + 2 * T) * (D + 2 * T)
     sh.ptext(15.6, 7.2, "CODE ITEMS TO RESOLVE", .16, bold=True)
     sh.ptext(15.6, 6.85, "\n".join(["1. Structure is outside Part 9 prescriptive limits, so Part 4 design by a P.Eng. applies.", f"2. Confirm building area and classification with the municipality. Ring-wall footprint is {fp:,.0f} sf ({fp * .0929:,.0f} m2); roof projection is much larger. Four storeys including the finished attic.", "3. Height and zoning variance. Septic, well, gas (propane) and fire access approvals.",
-        "4. Energy compliance (SB-12) by performance path. Large glass area and mass walls need modelling.", "5. Bedroom egress windows, smoke and CO alarms, radon rough-in. Exits from the basement theater and from the finished attic.", "6. CSA S16 does not cover stainless design directly. Engineer to select the governing standard, for example AISC 370."]), .13, wrap=100)
+        f"4. Energy compliance (SB-12) by performance path. Walls U {EV['wall']['U']:.2f} W/m2K meet the prescriptive 0.325; the roof's {EV['roof']['U']:.2f} does not meet 0.20 (A-502). Large glass area and mass walls need modelling.", "5. Bedroom egress windows, smoke and CO alarms, radon rough-in. Exits from the basement theater and from the finished attic.", "6. CSA S16 does not cover stainless design directly. Engineer to select the governing standard, for example AISC 370."]), .13, wrap=100)
     return sh
 
 
@@ -249,127 +249,131 @@ def windows(h, proj):
         p, q = X(x1), X(x0); v.rect(p, g["z0"], q, g["z1"], "glass", "cut")
         for k in (1, 2): x = p + (q - p) * k / 3; v.line([(x, g["z0"]), (x, g["z1"])], "cut", lw=1.8)
         for z in (8, 15.25): v.line([(p, z), (q, z)], "edge", lw=1.1)
-    for x in h.hall_lines: v.rect(X(x) - 1.5, 0, X(x) + 1.5, h.lv["hall_ceiling"], "sandstone", "cut"); v.text(X(x), 12, "SANDSTONE PIER, SLIP LINING (A-502)", .09, rot=90, bg=True)
+    for x in h.hall_lines: v.rect(X(x) - 1.5, 0, X(x) + 1.5, h.lv["hall_ceiling"], "sandstone", "cut"); v.text(X(x), 12, "SANDSTONE PIER, BARE (A-502)", .09, rot=90, bg=True)
     for x0, x1 in h.glass_bays: v.dim((X(x1), 0), (X(x0), 0), -.95, h=.1, metric=False)
     v.dim((X(g["x0"]), g["z0"]), (X(g["x0"]), g["z1"]), X(g["x0"]) + 1.0, "y", h=.1)
-    o = next(o for o in h.openings if o.id == "W01"); Z, H = o.z0, o.z1; f = math.tan(math.radians(10)); top = H + 2.2; bot = Z - 2.0
-    s2 = .75; w = View(sh, f"Sill and head of a wing window ({o.id}), section", (15.4, 12.2), (9.0, 9.6), (-t - 2.6, bot), s2, '3/4" = 1\'-0"')
-    w.rect(-ts, bot, 0, Z - .6, "sandstone", "cut"); w.rect(-t, bot, -ts, Z - .75, "granite", "cut")
-    w.poly([(-t - .3, Z - .75), (-ts, Z - .75), (-ts, Z - .6), (0, Z - .6), (0, Z + .25), (-.4, Z + .25), (-.4, Z), (-t - .3, Z - (t - .1) * f)], "granite", "cut"); w.rect(-t - .22, Z - .78, -t - .12, Z - .68, "white", "edge")
-    w.rect(.02, Z, .42, Z + .22, "steel", "steel"); w.rect(.17, Z + .22, .27, H - .22, "glass", "glass"); w.rect(.02, H - .22, .42, H, "steel", "steel")
-    w.rect(-ts, H, 0, top, "sandstone", "cut"); w.poly([(-t, H - .25), (-ts, H - .25), (-ts, top), (-t, top)], "granite", "cut"); w.rect(-t + .15, H - .27, -t + .25, H - .17, "white", "edge")
-    w.rect(.17, bot, .7, Z, "wood", "edge"); w.rect(.17, H + .05, .7, top, "wood", "edge"); w.line([(-t + .2, Z - (t - .3) * f + .12), (-t - 1.5, Z - (t - .2) * f - .5)], "water")
+    o = next(o for o in h.openings if o.id == "W02"); Z, H = o.z0, o.z1; top = H + 2.2; bot = Z - 2.0; i0, i1 = h.ins; wd = h.win_d; sx = o.c - o.w / 2 + .75     # a cut clear of the mullions
+    s2 = .75; w = View(sh, f"Sill and head of a wing window ({o.id}), section", (15.4, 12.2), (9.0, 9.6), (-t - 2.6, bot), s2, '3/4" = 1\'-0"'); U1 = -t - 2.6 + 9.0 / s2
+    M = KD.view(h, "x", sx); WN = (-t - 2.7, bot, U1, bot + 9.6 / s2)
+    for z0_, z1_ in ((bot, Z), (H, bot + 9.6 / s2)): w.rect(-i1, z0_, -i0, z1_, "insul", "edge", lw=.3, z=1)
+    KD.draw(w, KD.cut(h, M, win=WN), None, "edge", lw=.5)
+    w.rect(-wd - .175, Z, -wd + .175, Z + .2, "steel", "steel"); w.rect(-wd - .05, Z + .2, -wd + .05, H - .2, "glass", "glass"); w.rect(-wd - .175, H - .2, -wd + .175, H, "steel", "steel")
+    w.rect(.0, bot, .21, Z, "wood", "edge"); w.rect(0, H + .05, .21, top, "wood", "edge")
     for zz, lab in ((Z, f"Sill on a course joint, {ftin(Z)}"), (H, f"Head on a course joint, {ftin(H)}")): w.line([(-t - 2.5, zz), (-t - .4, zz)], "dim", lw=.5); w.text(-t - 2.5, zz + .25, lab, .085, ha="left")
-    w.note((.22, (Z + H) / 2), (1.3, (Z + H) / 2), "Glazing unit, removable\nfrom inside", .1); w.note((-.2, Z + .25), (1.3, Z + 1.0), "3 in rear upstand in sill", .1); w.note((-ts / 2, Z - .3), (1.3, Z - 1.2), "One-piece granite sill W3,\n10 deg fall, end dams", .1)
-    w.note((-ts / 2, H + .8), (1.3, H + .9), "Sandstone lintel course", .1); w.note((-t + .5, H - .1), (1.3, H - 1.4), "Granite head, drip groove", .1); w.note((.4, H + 1.6), (1.3, H + 1.8), "Air gap, insulated framing", .1); w.dim((-t, top - .4), (0, top - .4), top - .1, h=.1)
-    p = View(sh, "Panel edge at pier, plan section", (25.2, 13.2), (6.4, 8.0), (-4.6, -5.2), s2, '3/4" = 1\'-0"')
-    p.rect(-4.6, -ts, -1.2, 0, "sandstone", "cut"); p.rect(-4.6, -5.2, -1.2, -ts, "granite", "cut")
-    p.rect(-1.24, -.38, -1.06, -.04, "steel", "steel"); p.rect(-1.06, -.27, 3.9, -.17, "glass", "glass"); p.note((-1.15, -.2), (-.6, 1.8), "Frame sits in a 1/2 in rebate cut\nin the pier. Inner angle unbolts\nso glass comes out from inside", .1); p.rect(-1.06, -.16, -.94, -.04, "steel", "steel"); p.note((-2.5, -3.6), (-.7, -4.2), "Granite pier", .1); p.note((-2.5, -1.0), (-.7, -1.4), "Sandstone jamb", .1)
+    w.note((-wd, (Z + H) / 2), (.6, (Z + H) / 2), "Frame and glazing in the plane of the\ncellular glass; unit removable from inside", .1); w.note((-1.0, Z - .9), (.6, Z - 1.3), "Sandstone sill course: the deep reveal", .1)
+    w.note((-t + .5, Z - .4), (.6, Z - 2.0 + .3), "Granite sill, to the frame, 10 deg fall", .1); w.note((-1.0, H + .9), (.6, H + 1.4), "Sandstone lintel (LR)", .1); w.note((-t + .5, H + .5), (.6, H + 2.0), "Granite flat-arch head, drip", .1)
+    w.note((-(i0 + i1) / 2, Z - 1.4), (-t - 2.5, Z - 1.6), "Cellular glass, stops at the frame", .1); w.dim((-t, top - .4), (0, top - .4), top - .1, h=.1)
+    p = View(sh, "Panel edge at a pier, plan section", (25.2, 13.2), (6.4, 8.0), (h.glass_bays[0][1] - 3.8, -5.2), s2, '3/4" = 1\'-0"'); xg = h.glass_bays[0][1]; zg = (g["z0"] + g["z1"]) / 2
+    p.rect(xg - 3.8, -i1, xg + 4.8, -i0, "insul", "edge", lw=.3, z=1); p.rect(xg - 3.8, -i1 - .05, xg + .02, -i0 + .05, "white", "light", lw=0, z=1.2)
+    KD.draw(p, KD.cut(h, KD.view(h, "z", zg), win=(xg - 3.9, -5.3, xg + 4.8, 5.4)), None, "edge", lw=.5)
+    p.rect(xg - .12, -wd - .17, xg + .02, -wd + .17, "steel", "steel"); p.rect(xg - 3.8, -wd - .05, xg - .12, -wd + .05, "glass", "glass")
+    p.note((xg - .05, -wd), (xg - 3.6, 1.6), "Frame in the plane of the cellular glass, behind\nthe pier's back. Inner angle unbolts so the\nglass comes out from inside", .1); p.note((xg + 1.5, -4.0), (xg + 1.0, -4.8), "Granite pier", .1); p.note((xg + 1.5, -1.0), (xg + 1.0, 1.6), "Sandstone: the deep reveal", .1)
     s3 = S316; r = View(sh, "Rain shelter at the big window", (.9, 1.5), (44 * s3 * 1.3, 33 * s3 * 1.3 * .98), (-31, -3.5), s3 * 1.3, None)
     he = h.roof_zones[1][2]; zt = h.z_top(he); c5, s5 = math.cos(h.pitch), math.sin(h.pitch); WW = lambda n, q: (he + q * c5 + n * s5, zt + q * s5 - n * c5); gd = h.lv["grade"]
     r.poly([WW(0, 0), WW(0, 30), WW(1.5, 30), WW(1.5, .53), WW(33.5 / 12, .53), WW(33.5 / 12, 0)], "granite", "cut"); r.poly([WW(19 / 12, .6), WW(19 / 12, 30), WW(33 / 12, 30), WW(33 / 12, .6)], "sandstone", "cut")
-    r.rect(he + 2, gd, -t, gd + .1, "granite", "edge"); r.rect(-ts, g["z1"], 0, 35, "sandstone", "cut"); r.rect(-t, g["z1"], -ts, h.z_plank(-t), "granite", "cut"); r.rect(0, g["z0"], .4, g["z1"], "glass", "glass"); r.line([(-30, gd), (-t, gd)], "cut"); r.rect(-t, -3, 0, g["z0"], "sandstone", "cut")
+    r.rect(he + 2, gd, -t, gd + .1, "granite", "edge"); r.rect(-ts, g["z1"], 0, 35, "sandstone", "cut"); r.rect(-t, g["z1"], -h.ins[1], h.z_plank(-t), "granite", "cut"); r.rect(-h.ins[1], g["z1"], -ts, h.z_plank(-h.ins[1]), "insul", "edge", lw=.3); yg = g["y"]; r.rect(yg - .06, g["z0"], yg + .06, g["z1"], "glass", "glass"); r.line([(-30, gd), (-t, gd)], "cut"); r.rect(-t, -3, 0, g["z0"], "sandstone", "cut")
     for vv, col in ((4, "#9ecae1"), (6, "#6baed6"), (8, "#3182bd"), (10, "#08519c"), (12, "#08306b")):
-        zn = min(((zt + he / (vv / 6.5)), he, zt), (WW(33.5 / 12, 0)[1] + WW(33.5 / 12, 0)[0] / (vv / 6.5), *WW(33.5 / 12, 0))); z1, y1 = zn[0], 0
+        zn = min(((zt + (he - yg) / (vv / 6.5)), he, zt), (WW(33.5 / 12, 0)[1] + (WW(33.5 / 12, 0)[0] - yg) / (vv / 6.5), *WW(33.5 / 12, 0))); z1, y1 = zn[0], yg
         if z1 < gd: y1 = zn[1] + (zn[2] - gd) * vv / 6.5; z1 = gd
-        r.line([(zn[1], zn[2]), (y1, z1)], "water", color=col, lw=1.2); r.text(y1 + .6 if y1 >= 0 else y1, z1 if y1 >= 0 else gd - 1.0, f"{vv} m/s", .085, ha="left" if y1 >= 0 else "center")
+        r.line([(zn[1], zn[2]), (y1, z1)], "water", color=col, lw=1.2); r.text(y1 + .6 if y1 >= yg else y1, z1 if y1 >= yg else gd - 1.0, f"{vv} m/s", .085, ha="left" if y1 >= yg else "center")
     m1 = next(o for o in h.openings if o.wall == "S" and o.level == "main" and o.kind == "window"); m2 = next(o for o in h.openings if o.wall == "S" and o.level == "second" and o.kind == "window")
     wet = lambda zz, o: "dry" if zz <= o.z0 else ("fully wet" if zz >= o.z1 else f"{ftin(zz - o.z0)} above sill")
     sh.table(12.6, 10.4, ["Wind at wall", "Big window wet up to", f"Wing windows, main floor (sill {ftin(m1.z0)})", f"Wing windows, second floor (sill {ftin(m2.z0)})"],
              [[f"{a_} m/s ({a_ * 3.6:.0f} km/h)", "dry" if b_ <= g["z0"] else f"{ftin(b_ - g['z0'])} above sill", wet(c_, m1), wet(c_, m2)] for a_, b_, c_ in checks.rain_reach(h)], [2.8, 3.2, 3.9, 4.1], h=.12, title="HOW FAR WIND-DRIVEN RAIN REACHES")
     sh.ptext(12.6, 7.2, "\n".join(["1. Table assumes 2 mm drops falling at 6.5 m/s and wind blowing straight at the wall. Side fins shelter the glass from angled wind.", "2. The big window stays dry in ordinary rain and gets wet at the bottom in storms. Wing windows get wet in almost any wind, so their granite sills, end dams and frames are detailed to drain.",
-        f"3. Each panel meets the stone piers at both sides, at the inner face of the sandstone, {ftin(t)} behind the granite face and up to {ftin(t + h.p['pier']['hall_depth'])} behind the pier noses.", "4. Frames are duplex steel with triple glazing. Expect to replace sealed units every 25 to 40 years. All are removed from inside.", f"5. Mullions M1 span floor to head ({ftin(g['z1'] - g['z0'])}). Transoms at 8'-0\" and 15'-3\". Lower panes must be safety glass.",
+        f"3. Every window and door sits in the plane of the cellular glass, {ftin(h.win_d)} out from the room face, so the glass wraps its frame (psi about 0.01 W/mK); the sandstone inside it is a deep, bare reveal (A-502). The big window's panels are let into the piers' backs, up to {ftin(h.tw + h.p['pier']['hall_depth'] - h.win_d)} behind the pier noses.", "4. Frames are duplex steel with triple glazing. Expect to replace sealed units every 25 to 40 years. All are removed from inside.", f"5. Mullions M1 span floor to head ({ftin(g['z1'] - g['z0'])}). Transoms at 8'-0\" and 15'-3\". Lower panes must be safety glass.",
         f"6. Kit rule: every window fills the skin panel between two granite piers on the 18 in lattice; the sill and the flat-arch head are each one course ({h.course * 12:.0f} in). See ST-104 and ST-105.", "7. One casement per bedroom meets egress size. Big window is fixed; ventilation is mechanical plus casements in the wings."]), .125, wrap=165)
     return sh
 
 
-def lining(h, proj):
-    """A-502: the insulated lining with a sandstone slip face on the outer walls of the great hall, entry and rec room (owner, 2026-12-18): wall section
-    at the 14 ft support angle, plan at a window reveal, plan and elevation of a corner return onto a bare cross wall, build-up and thermal table."""
-    sh = Sheet("A-502", "Insulated slip lining", proj); c = h.p["thermal"]; L = c["lining"]; t = checks.exposed_stone(h); w, j, rf = t["wall"], t["corner"], t["roof"]
-    I = lambda q: q[0] / 12; r_, cg, co, sl = I(L["render"]), I(L["cg"]), I(L["collar"]), I(L["slip"]); f, ts, tw = h.fin, h.ts, h.tw; Lr = L["return_ft"]; e = .0125; J = .03
-    x1, x2, x3 = r_, r_ + cg, r_ + cg + co                                       # render | cellular glass | collar | slip, from the stone face (0) to the room face (f)
-    # 1: vertical section through the lined wall at the 14 ft course (support angle)
-    s1 = 3.0; v = View(sh, "Lined outer wall, section at the 14 ft course", (.9, 11.6), (10.8, 10.2), (-1.3, 12.4), s1, '3" = 1\'-0"')
-    Z0, Z1 = 12.4, 12.4 + 10.2 / s1; v.rect(-1.3, Z0, 0, Z1, "sandstone", "cut"); v.line([(-1.22, Z0), (-1.22, 14.0), (-1.3, 14.1), (-1.14, 14.2), (-1.22, 14.3), (-1.22, Z1)], "edge", lw=.6)   # broken off: 24 in in all
-    v.rect(0, Z0, x1, Z1, "white", "edge", lw=.5); v.rect(x1, Z0, x2, Z1, "insul", "edge", lw=.5); v.rect(x2, Z0, x3, Z1, "white", "edge", lw=.5)
-    for zk in (10.5, 12.25, 14.0, 15.75):                                       # slips on the true 21 in courses; the one above the angle stands on it
-        a_, b_ = max(zk + J / 2 + (.04 if zk == 14.0 else 0), Z0), min(zk + 1.75 - J / 2 - (.03 if zk + 1.75 == 14.0 else 0), Z1)
-        if b_ > a_: v.rect(x3, a_, f, b_, "sandstone", "cut", lw=.8)
-    for zk in (12.25, 15.75): v.rect(x3, zk - J / 2, f - .04, zk + J / 2, "white", "edge", lw=.3)   # bed joints raked 1/2 in
-    v.poly([(x2 - .02, 14.0), (f - .03, 14.0), (f - .03, 14.02), (x2, 14.02), (x2, 14.0 + .2), (x2 - .02, 14.0 + .2)], "steel", "steel", lw=.4)   # duplex angle, toe in the joint
-    v.rect(-.33, 14.08, x2 - .02, 14.14, "steel", "steel", lw=.3); v.rect(0, 14.04, .03, 14.18, "white", "edge", lw=.6)                          # bracket bolted into the stone, thermal break pad
-    v.rect(x3 - .01, 13.94, f - .03, 13.985, "white", "hidden", lw=.4)                                                                          # soft joint under the angle
-    for za in (12.9, 13.5, 15.2): v.line([(-.33, za), (x2 + .01, za)], "steel", lw=1.1); v.rect(x2 - .005, za - .05, x2 + .012, za + .05, "steel", "steel", lw=.3)   # dowel anchors, tie discs
-    v.dim((0, Z1 - .25), (f, Z1 - .25), Z1 - .15, h=.09)
-    v.line([(-.6, 14.0), (1.1, 14.0)], "dim", lw=.4); v.text(1.12, 14.0, "+14'-0\" course joint", .085, ha="left")
-    for tip, at, txt in (((-.7, 15.2), (-1.15, 15.6), "Sandstone wall, 24 in; granite skin outside it"),
-                         ((x1 / 2, 15.4), (.95, 15.9), f"Lime levelling render, {inch(r_ * 12)}"), ((x1 + cg / 2, 15.0), (.95, 15.5), f"Cellular glass boards, {inch(cg * 12)},\nvapour tight, joints sealed"),
-                         ((x2 + co / 2, 13.2), (.95, 13.45), f"Lime collar joint, {inch(co * 12)}, full"), (((x3 + f) / 2, 12.7), (.95, 12.95), f"Sandstone slip, {inch(sl * 12)}, true 21 in courses,\njoints raked 1/2 in in lime"),
-                         ((x2 + .005, 15.2), (.95, 14.95), f"Duplex dowel anchor, {L['anchor']['d_mm']} mm, {L['anchor']['per_m2']} per m2,\n4 in into the stone, tie disc in the collar"),
-                         ((x2 + .05, 14.12), (.95, 14.45), "Duplex support angle on thermally broken\nbrackets at 2 ft (14 ft course only)"), ((f - .1, 13.96), (.95, 13.62), "Soft joint under the angle, 3/8 in")):
+def envelope_sheet(h, proj):
+    """A-502: concept A (owner, 2026-12-18), the cellular glass between the granite skin and the sandstone. Every stone from the model (rockhouse.pieces):
+    a section at a wall tie, a section through a climbing pier strut, a plan at a level strut course through a frame pier and the window jambs beside it,
+    the window jamb enlarged, a roof section through its struts, the grade line; build-up, thermal and tie tables; notes with the accepted risk."""
+    from ..calcs.envelope import envelope, RISK
+    sh = Sheet("A-502", "Insulated stone envelope", proj); E = envelope(h); w, rf, wi, pr, gd, co, ev, tz, sk, rs, st, dr = (E[k] for k in ("wall", "roof", "window", "pier", "grade", "corner", "eave", "ties", "skin", "roof_struts", "struts", "drying"))
+    i0, i1 = h.ins; ts, tw, D, L = h.ts, h.tw, h.D, h.L; W_ = h.p["stone_unit"]["wall"]; R_ = h.p["roof"]; P = KD.model(h).P; cs = math.cos(h.pitch)
+    ctr = lambda p: [(p.m.bounding_box()[i] + p.m.bounding_box()[i + 3]) / 2 for i in range(3)]
+    ins = lambda v, g: v.poly(g, "insul", "edge", lw=.3, z=1)                                                     # the glass under the stones; ties and struts paint over it
+    def cutv(v, kind, at, win, depth=0.0):
+        M = KD.view(h, kind, at + 1e-3)
+        if depth: KD.draw(v, KD.seen(h, M, lambda p: p.kind in ("granite_pier", "sandstone_rib"), win=win, near=0.0, far=-depth), "beyond", "light", lw=.3, z=1.5)
+        KD.draw(v, KD.cut(h, M, win=win), None, "edge", lw=.5)
+    # 1. section at a wall tie, west gable, looking north: u = x
+    WT = sorted((p for p in P if p.code == "WT" and ctr(p)[0] < -1.5 and 8 < ctr(p)[1] < D - 8 and 3 < ctr(p)[2] < 9), key=lambda p: abs(ctr(p)[1] - D / 3))[0]; yt, zt = ctr(WT)[1], ctr(WT)[2]
+    s1 = 1.0; z0 = zt - 4.6; v = View(sh, "Wall section at a tie (west gable)", (.9, 12.6), (7.4, 9.9), (-3.9, z0), s1, '1" = 1\'-0"'); u1 = -3.9 + 7.4 / s1; z1 = z0 + 9.9 / s1
+    ins(v, sg.box(-i1, z0, -i0, z1)); cutv(v, "y", yt, (-4.0, z0, u1, z1))
+    for tip, at, txt in (((ctr(WT)[0], zt), (.4, zt + 2.6), f"Granite tie WT, {inch(W_['tie'])} square, two a bar:\nnose in the bar's dovetail kerf, lug behind\nthe nib of the sandstone's bed rebate,\nplay {inch(W_['play'])}"),
+                         ((-(i0 + i1) / 2, zt - 1.0), (.4, zt - 1.2), f"Cellular glass {W_['cavity'] - W_['drain']:g} in,\ntwo dry-laid boards"), ((-i1 - W_["drain"] / 24, zt - 2.0), (.4, zt - 2.4), f"Drained gap {inch(W_['drain'])}"),
+                         ((-tw + .3, zt + 1.4), (.4, zt + 4.2), f"Granite skin bar {W_['t']:g} in, stands on\nits own land; no tail"), ((-.6, zt - 3.4), (.4, zt - 3.4), "Sandstone 24 in, bare inside")):
         v.note(tip, at, txt, .085)
-    # 2: plan at a window jamb: the slip returns into the reveal to the frame, the boards run on to it
-    s2 = 3.0; v = View(sh, "Plan at a window jamb (north wall)", (13.0, 15.4), (9.0, 6.6), (-1.9, -.75), s2, '3" = 1\'-0"'); U0, U1 = -1.9, 1.1; Y0, Y1 = -.75, 1.45
-    v.rect(U0, Y0, 0, 0, "sandstone", "cut")
-    for d0, d1, m in ((0, x1, "white"), (x1, x2, "insul"), (x2, x3, "white")): v.rect(U0, d0, 0, d1, m, "edge", lw=.5)
-    dF = f - .4; v.rect(U0, x3, -sl, f, "sandstone", "cut", lw=.8); v.rect(-sl, f - dF, 0, f, "sandstone", "cut", lw=.8); v.rect(-sl - J / 2, x3, -sl, f - dF, "white", "edge", lw=.3)   # L slip: face and reveal leg
-    v.rect(0, .05, .2, .4, "steel", "steel", lw=.4); v.rect(.2, .17, U1, .27, "glass", "glass"); v.rect(0, Y0, U1, 0, "none", "light", lw=.3)
-    v.dim((-sl, Y1 - .15), (0, Y1 - .15), Y1 - .08, text=inch(sl * 12), h=.085); v.dim((U0 + .2, 0), (U0 + .2, f), U0 + .12, "y", h=.085)
-    for tip, at, txt in (((-.8, -.4), (-1.85, -.6), "Sandstone wall: its own reveal outside the frame"), ((-.5, x1 + cg / 2), (-1.85, 1.3), "Boards run on to the frame"),
-                         ((-sl / 2, .55), (.35, 1.15), f"L-shaped corner slip: face and reveal\nleg back {inch(dF * 12)} to the frame"), ((.1, .2), (.35, .7), "Window frame in the plane of the boards,\nsealed to them and to the render")):
+    v.dim((-tw, z1 - .3), (-i1, z1 - .3), z1 - .2, h=.08); v.dim((-i1, z1 - .3), (-i0, z1 - .3), z1 - .2, h=.08)
+    # 2. section through a climbing strut (PZ) at a wing frame pier, looking west: u = y
+    PZ = min((p for p in P if p.code == "PZ" and p.key[2] == "S" and ctr(p)[0] < h.hall_x[0]), key=lambda p: (ctr(p)[0], ctr(p)[2])); xz = ctr(PZ)[0]; zz = PZ.m.bounding_box()[2]
+    s2 = .75; z0 = zz - 1.6; v = View(sh, "Pier: section through a climbing strut (PZ)", (8.9, 12.6), (8.4, 9.9), (-11.4, z0), s2, '3/4" = 1\'-0"'); u1 = -11.4 + 8.4 / s2; z1 = z0 + 9.9 / s2
+    ins(v, sg.box(-i1, z0, -i0, z1)); cutv(v, "x", xz, (-11.5, z0, u1, z1))
+    for tip, at, txt in (((ctr(PZ)[1], ctr(PZ)[2]), (-11.2, zz + 7.0), f"Climbing strut PZ, {W_['zstrut_w']:g} in wide, {st['deg_PZ']:.0f} deg: toe\nlet into the pier, stepped head in the\nsandstone's bed rebate {W_['rise']} courses up"),
+                         ((-h.pier_back - .3, zz + 3.0), (-11.2, zz + 4.4), f"Pier back {inch(W_['pier_back'])} from the skin face:\n{inch(W_['t'] + W_['cavity'] - W_['pier_back'])} of glass runs on behind it"), ((-1.0, zz + 5.5), (.4, zz + 9.0), "Sandstone wall and rib\nspringers: leaf A"), ((-7.0, zz + 1.0), (-11.2, zz - .9), "Granite pier: leaf B"))[:4]:
         v.note(tip, at, txt, .085)
-    # 3: plan at a corner return onto a bare cross wall
-    s3 = 1.5; cw = h.p["plan"]["cross_wall"]; v = View(sh, f"Plan at a corner: the lining returns {ftin(Lr)} onto the bare cross wall", (13.0, 3.6), (10.5, 11.0), (-cw - 1.0, -tw - .3), s3, '1 1/2" = 1\'-0"')
-    UA, UB, YA, YB = -cw - 1.0, -cw - 1.0 + 10.5 / s3, -tw - .3, -tw - .3 + 11.0 / s3
-    v.rect(UA, -tw, UB, -ts, "granite", "cut"); v.rect(UA, -ts, UB, 0, "sandstone", "cut"); v.rect(-cw, 0, 0, YB, "sandstone", "cut"); v.rect(UA, -ts - .5 / 12, UB, -ts, "white", "edge", lw=.3)
-    v.rect(UA, 0, -cw, f, "wood", "light"); v.rect(-cw - .1, f, -cw, YB, "wood", "light")                                                       # wing: framed lining, drywall on the cross wall
-    for d0, d1, m in ((0, x1, "white"), (x1, x2, "insul"), (x2, x3, "white")):
-        g = sg.box(0, 0, UB, f).intersection(sg.box(-1, -1, UB + 1, d1)).union(sg.box(0, 0, d1, f + Lr - (f - d1))).difference(sg.box(-1, -1, UB + 1, d0).union(sg.box(-1, -1, d0, f + Lr - (f - d0)))) if d0 else sg.box(0, 0, UB, d1).union(sg.box(0, 0, d1, f + Lr - (f - d1)))
-        v.poly(g, m, "edge", lw=.5)
-    v.poly(sg.box(f - sl, x3, UB, f), "sandstone", "cut", lw=.8); v.poly(sg.box(x3, f + J / 2, f, f + Lr).union(sg.box(J / 2, f + Lr - sl, f, f + Lr)), "sandstone", "cut", lw=.8)   # outer slip; the return's L slip
-    v.rect(-.04, f + Lr - .07, 0, YB, "sandstone", "edge", lw=.3); v.text(-cw / 2, f + Lr + .5, "BARE CROSS WALL\nDRESSED FACE", .085, bg=True)
-    v.dim((f, f), (f, f + Lr), 1.4, "y", h=.085); v.dim((0, f + Lr + .5), (f, f + Lr + .5), f + Lr + .65, h=.085)
-    v.circle((.0, f + Lr + .25), .05, "dim")
-    for tip, at, txt in (((f - sl / 2, f + Lr * .7), (2.2, 3.2), "Return: same build-up and slips,\ncourses run on from the outer wall"), ((f / 2, f + Lr - sl / 2), (2.2, 2.6), "L-shaped stop-end slip, every course"),
-                         ((.02, f + Lr + .25), (2.2, 3.75), f"Coldest face, past the return: {j['t_si_still']:.1f} C in still air\nat {t['t_out']} C (with no return {j['bare']['t_si_still']:.1f} C, in the corner)"),
-                         ((f * .6, f * .4), (2.2, 1.65), "Boards wrap the corner"), ((-cw - .6, f / 2), (-cw - .9, -1.4), "Wing: framed lining")):
+    # 3. plan at a level strut course (PS) through the same frame pier and the window jambs beside it
+    PS = min((p for p in P if p.code == "PS" and p.key[2] == "S" and abs(ctr(p)[0] - xz) < 3), key=lambda p: ctr(p)[2]); zp = ctr(PS)[2]; g9 = min(h.frames, key=lambda g: abs(g - xz))
+    s3 = .5; v = View(sh, f"Plan at a level strut course (PS), frame pier at grid {h.grid.index(g9) + 1}", (17.6, 12.6), (8.0, 9.9), (g9 - 8.0, -15.8), s3, '1/2" = 1\'-0"'); u1 = g9 - 8.0 + 8.0 / s3; y1 = -15.8 + 9.9 / s3
+    ops = unary_union([wall_opening_rect_(h, o) for o in h.openings if o.wall == "S" and o.z0 < zp < o.z1] or [sg.Polygon()])
+    ins(v, sg.box(g9 - 8.0, -i1, u1, -i0).difference(ops)); cutv(v, "z", zp, (g9 - 8.1, -15.9, u1, y1))
+    for o in h.openings:
+        if o.wall == "S" and o.z0 < zp < o.z1 and g9 - 9 < o.c < g9 + 9: v.rect(o.c - o.w / 2, -h.win_d - .175, o.c + o.w / 2, -h.win_d + .175, "steel", "steel", lw=.3); v.line([(o.c - o.w / 2, -h.win_d), (o.c + o.w / 2, -h.win_d)], "glass", lw=1.2)
+    v.note((ctr(PS)[0], ctr(PS)[1]), (g9 + 2.2, 1.0), f"Level struts PS, {W_['strut_w']:g} x {W_['tie']:g} in, two a course\n(courses {', '.join(map(str, h.p['pier']['struts']['PS']))})", .085)
+    v.note((g9, -8), (g9 + 2.2, -12.5), f"Pier, {h.p['pier']['depth']:g} ft from the skin face", .085); v.note((g9 - 4.5, -h.win_d), (g9 - 7.8, -5.0), "Frame in the glass plane", .085)
+    # 4. the window jamb enlarged
+    o = min((o for o in h.openings if o.wall == "S" and o.kind == "window" and o.c < g9 and o.level == "second"), key=lambda o: g9 - o.c); xj = o.c + o.w / 2; zp = (o.z0 + o.z1) / 2
+    ops = unary_union([wall_opening_rect_(h, q) for q in h.openings if q.wall == "S" and q.z0 < zp < q.z1] or [sg.Polygon()])
+    s4 = 1.5; v = View(sh, "Window jamb, plan", (26.0, 16.3), (5.9, 6.2), (xj - 2.0, -3.2), s4, '1 1/2" = 1\'-0"'); u1 = xj - 2.0 + 5.9 / s4; y1 = -3.2 + 6.2 / s4
+    ins(v, sg.box(xj - 2.1, -i1, u1, -i0).difference(ops)); cutv(v, "z", zp, (xj - 2.1, -3.3, u1, y1))
+    v.rect(xj - 2.0, -h.win_d - .175, xj, -h.win_d + .175, "steel", "steel", lw=.3); v.line([(xj - 2.0, -h.win_d), (xj - .1, -h.win_d)], "glass", lw=1.4)
+    for tip, at, txt in (((xj - .05, -h.win_d), (xj - 1.9, .9), f"Frame in the plane of the glass, sealed to it:\npsi {wi['psi']:.3f} W/mK, jamb {wi['t_jamb']:.1f} C at {E['t_out']} C"), ((xj + .5, -.9), (xj + .4, .9), "Deep sandstone reveal, bare"),
+                         ((xj + .4, -(i0 + i1) / 2), (xj + 1.0, -3.0), "Glass stops at the jamb line")):
         v.note(tip, at, txt, .085)
-    # 4: interior elevation of a return: the courses run through
-    s4 = .75; v = View(sh, "Corner return, interior elevation", (25.0, 15.4), (5.6, 6.6), (-1.0, -.6), s4, '3/4" = 1\'-0"'); E1 = -1.0 + 5.6 / s4
-    v.rect(-1.0, -.6, 0, 8.2, "beyond", "light", lw=.3); v.text(-.5, 4.5, "OUTER WALL", .08, rot=90)
-    for k in range(5):
-        z0, z1 = k * 1.75 + J / 2, k * 1.75 + 1.75 - J / 2
-        for a_, b_ in ([(0, Lr)] if k % 2 == 0 else [(0, Lr / 2), (Lr / 2, Lr)]): v.rect(a_ + J / 2, z0, b_ - J / 2, z1, "sandstone", "edge", lw=.6)
-        q = Lr; st = (3.0, 2.0, 1.5) if k % 2 else (1.5, 3.0, 2.0)
-        for l in st:
-            if q >= E1: break
-            v.rect(q + J / 2, z0, min(q + l, E1) - J / 2, z1, "beyond", "light", lw=.5); q += l
-    v.line([(Lr, -.3), (Lr, 8.2)], "dim", lw=.4); v.text(Lr + .1, -.35, "end of return", .08, ha="left"); v.text(Lr / 2, -.35, ftin(Lr), .08)
-    v.text(Lr + 1.6, 8.0, "BARE CROSS WALL", .08, bg=True); v.text(Lr / 2, 8.0, "SLIPS", .08, bg=True)
-    # table and notes
-    U = lambda q: f"{q:.2f}"; rh = lambda q: f"{100 * q:.0f}%"
-    rows = [[n, inch(d_ / .0254), f"{k:g}", f"{d_ / k:.2f}"] for n, d_, k, _ in w["layers"]] + [["U, lined wall (anchors, angle)", "", "", U(w["U"]) + " W/m2K"], ["U, bare 24 in sandstone", "", "", U(w["U_bare"]) + " W/m2K"]]
-    yb = sh.table(24.3, 8.7, ["Layer, room side out", "Thick", "k W/mK", "R m2K/W"], rows, [3.4, .9, 1.0, 1.9], h=.1, title="BUILD-UP", rh=.22)
-    T = [["Slip face, lined wall", f"{w['t_si']:.1f} C", rh(w["rh_max"]), rh(w["rh_max_still"])],
-         ["Corner, no return (before)", f"{j['bare']['t_si']:.1f} C", rh(j["bare"]["rh_max"]), rh(j["bare"]["rh_max_still"])],
-         [f"Past the {ftin(Lr)} return", f"{j['t_si']:.1f} C", rh(j["rh_max"]), rh(j["rh_max_still"])],
-         [f"East arch pier ({ftin(j['jamb']['ft'])})", f"{j['jamb']['t_si']:.1f} C", rh(j["jamb"]["rh_max"]), rh(j["jamb"]["rh_max_still"])],
-         ["Attic roof planks, bare", f"{rf['t_si']:.1f} C", rh(rf["rh_max"]), rh(rf["rh_max_still"])]]
-    yb = sh.table(24.3, yb - .45, ["Coldest face at " + f"{t['t_out']} C", "Face", "Max RH", "Still air"], T, [3.4, .9, 1.0, 1.9], h=.1, title="CONDENSATION LIMITS (indoor 21 C)", rh=.22)
-    sh.ptext(.9, 10.3, "NOTES", .14, bold=True)
-    sh.ptext(.9, 9.95, "\n".join([
-        "1. Owner, 2026-12-18: the outer walls of the great hall, entry and attic rec room carry an insulated lining faced with sandstone slips, so they read as the bare stone of the cross walls. The cross walls stay bare dressed sandstone (A-601).",
-        f"2. Build-up, stone outward: lime levelling render {inch(r_ * 12)}, cellular glass boards {inch(cg * 12)} (vapour tight, sd {w['sd_cg']:g} m, joints sealed, no vapour retarder needed), lime collar joint {inch(co * 12)}, sandstone slips {inch(sl * 12)}: {w['thick_in']:.1f} in, the {inch(f * 12)} finish zone.",
-        "3. Slips are sawn from the house sandstone on the true 21 in courses, 36 / 24 / 18 / 12 in long in running bond, bed and perpend joints raked 1/2 in in lime mortar to match the bare walls. Arrises eased; one stone face per slip.",
-        f"4. Duplex dowel anchors through the boards into the stone, {L['anchor']['per_m2']} per m2, with tie discs in the collar. A duplex support angle at the 14 ft course on thermally broken brackets at 2 ft takes the slips above; a 3/8 in soft joint under it.",
-        "5. At every window and door the lining stops at the stone jamb: an L-shaped slip returns from the room face back to the frame, which sits in the plane of the boards; the boards run on to the frame. Heads have a soffit slip on the same detail.",
-        f"6. Corner returns: where a bare cross wall meets a lined outer wall, the stone carries cold past the boards. The lining returns {ftin(Lr)} along the cross wall, full build-up, an L-shaped slip on its end, at every corner of the hall, entry and rec room "
-        f"(at the hall's south-east corner it meets the east arch jamb flush). Corner without it: {j['bare']['t_si_still']:.1f} C in still air at {t['t_out']} C (indoor RH limit {rh(j['bare']['rh_max_still'])}); past it {j['t_si_still']:.1f} C ({rh(j['rh_max_still'])}). "
-        f"{ftin(j['ret_min_ft'])} would hold {rh(t['rh_in'])}; the longer return also covers the 3-D corners at floor and ceiling.",
-        f"7. The attic roof is bare sandstone planks over a drained cavity and granite, not insulated, as everywhere in the attic since v2. It limits indoor RH to {rh(rf['rh_max_still'])} where air is still at {t['t_out']} C, so {rh(t['rh_in'])} holds down to {rf['t_out_rh']:.0f} C outdoors: see M-101 note 8.",
-        "8. Steady-state checks (EN ISO 13788 / ISO 6946, 2-D finite volumes at the corners) are in the calculation report, Thermal. Mock up a corner with a return and a window jamb before ordering slips."]), .11, wrap=118)
+    # 5. roof section through its struts, mid-slope in a wing
+    RT = min((p for p in P if p.code == "RT" and p.key[2] == "HS" and 12 < ctr(p)[0] < 30 and 6 < ctr(p)[1] < 12), key=lambda p: (abs(ctr(p)[1] - 9), ctr(p)[0])); xr, yr, zr = ctr(RT)
+    s5 = .75; v = View(sh, "Roof section through the struts", (.9, 1.5), (8.4, 9.9), (yr - 5.0, zr - 6.0), s5, '3/4" = 1\'-0"'); u1 = yr - 5.0 + 8.4 / s5; z1 = zr - 6.0 + 9.9 / s5
+    c0, c1 = R_["plank_in"] / 12 / cs, (R_["plank_in"] + R_["cg_in"]) / 12 / cs; zp_ = h.z_plank
+    ins(v, sg.Polygon([(yr - 6, zp_(yr - 6) + c0), (u1 + 1, zp_(u1 + 1) + c0), (u1 + 1, zp_(u1 + 1) + c1), (yr - 6, zp_(yr - 6) + c1)])); cutv(v, "x", xr, (yr - 5.1, zr - 6.1, u1, z1))
+    for tip, at, txt in (((yr, zr), (yr - 4.8, zr + 6.0), f"Granite strut RT, {inch(R_['strut_in'])} square, two a bar:\nfrom the plank's rebate into the bar's slot"), ((yr + 1.2, zp_(yr + 1.2) + (c0 + c1) / 2), (yr + 1.8, zr - 4.0), f"Cellular glass {R_['cg_in']:g} in on the planks"),
+                         ((yr - 1.0, zp_(yr - 1.0) + c0 / 2), (yr - 4.8, zr - 4.6), f"Sandstone plank {R_['plank_in']:g} in, bare below"), ((yr + .5, zp_(yr + .5) + c1 + .9), (yr - 4.8, zr + 4.6), f"Granite roof bar {R_['granite_in']:g} in over a {R_['cavity_in']:g} in drained cavity")):
+        v.note(tip, at, txt, .085)
+    # 6. grade line: the glass runs down to the footing (west gable, looking north)
+    yg = D / 2 + 2.0; B = h.lv["basement"]; g_ = h.lv["grade"]; rk = h.lv["rock"]
+    s6 = .375; v = View(sh, "Grade line and basement wall", (9.7, 1.5), (6.6, 9.9), (-10.0, B - 5.0), s6, '3/8" = 1\'-0"'); u1 = -10.0 + 6.6 / s6; z1 = B - 5.0 + 9.9 / s6
+    v.poly(sg.box(-10.0, B - 5.0, u1, rk).difference(sg.box(-tw - .5, B - 4.0, u1, rk + 1)), "rock", "light", z=.5); v.rect(-10.0, rk, -tw, g_, "gravel", "light", z=.5); v.line([(-10.0, g_), (-tw, g_)], "cut", lw=1.6)
+    ins(v, sg.box(-i1, B - h.course, -i0, z1)); cutv(v, "y", yg, (-10.1, B - 5.1, u1, z1))
+    for tip, at, txt in (((-(i0 + i1) / 2, B - .5), (-9.8, B + 3.0), f"Glass on down to the footing: psi {gd['psi']:.3f} W/mK\n(stopped at grade: {gd['psi_stopped']:.2f}, face {gd['t_min_stopped']:.1f} C)"), ((-tw + .2, g_ + .3), (-9.8, g_ + 4.5), "Skin on its plinth course on the rock"),
+                         ((.5, B + 2), (1.0, B - 3.0), "Basement wall, sandstone"), ((-6, rk - .8), (-9.8, B - 4.3), "Rock")):
+        v.note(tip, at, txt, .085)
+    # tables
+    U = lambda q: f"{q:.3f}"
+    rows = [["Wall", f"sandstone {ts * 12:.0f} in | glass {W_['cavity'] - W_['drain']:g} in | gap {inch(W_['drain'])} | granite {W_['t']:g} in", U(w["U0"]), U(w["dU_gaps"]), U(w["dU_ties"]), U(w["U"])],
+            ["Roof", f"plank {R_['plank_in']:g} in | glass {R_['cg_in']:g} in | cavity {R_['cavity_in']:g} in | granite {R_['granite_in']:g} in", U(rf["U0"]), U(rf["dU_gaps"]), U(rf["dU_struts"]), U(rf["U"])]]
+    yb = sh.table(17.6, 11.8, ["", "Build-up, room side out", "U0", "air gaps", "ties, struts", "U W/m2K"], rows, [.6, 3.7, .6, .65, .75, .7], h=.095, title="BUILD-UPS (ISO 6946; the granite beyond the drained gap ignored)", rh=.21)
+    T = [["Wall field", "-", f"{w['t_si']:.1f} C", f"{100 * w['rh_max_still']:.0f}%"], ["Window jamb (4)", f"{wi['psi']:.3f}", f"{wi['t_jamb']:.1f} C", f"{100 * wi['rh_max']:.0f}%"], ["Window glass, U 0.8", "-", f"{wi['t_glass']:.1f} C", f"{100 * wi['rh_glass_still']:.0f}%"],
+         ["Pier (2, 3), without struts", f"{pr['psi']:.3f}", f"{pr['t_min']:.1f} C", f"{100 * pr['rh_max']:.0f}%"], ["Outside corner", f"{co['psi']:.3f}", f"{co['t_min']:.1f} C", f"{100 * co['rh_max']:.0f}%"],
+         ["Grade line (6)", f"{gd['psi']:.3f}", f"{gd['t_min']:.1f} C", f"{100 * gd['rh_max']:.0f}%"], ["Eave: planks over the wall head", f"{ev['psi']:.2f}", f"{ev['t_min']:.1f} C", f"{100 * ev['rh_max']:.0f}%"], ["Roof planks, still air", "-", f"{rf['t_si_still']:.1f} C", f"{100 * rf['rh_max_still']:.0f}%"]]
+    yb = sh.table(17.6, yb - .35, [f"At {E['t_out']} C outdoors, 21 C in", "psi W/mK", "Coldest face", "RH limit"], T, [3.0, 1.0, 1.2, 1.8], h=.095, title=f"BRIDGES AND RH LIMITS (set point {100 * E['rh_in']:.0f}%)", rh=.21)
+    T = [["Wall tie WT, neck", f"{tz['sigma_t']:.2f} / {tz['sigma_t_one']:.2f} MPa", f"{tz['limit_t']:.2f} MPa"], ["Wall tie, lug on the nib", f"{tz['lug_bearing']:.2f} / {tz['lug_bearing_one']:.2f} MPa", f"{tz['limit_lug']:.1f} MPa"],
+         ["Roof strut RT, bearing", f"{rs['sigma']:.2f} MPa", f"{rs['limit']:.1f} MPa"], ["Skin bar weight from face / land", f"{sk['cg_n_in']:.2f} in", f"{sk['land_in']:g} in"]]
+    sh.table(17.6, yb - .35, ["Part (two ties / one missing)", "Demand", "Limit"], T, [3.0, 2.0, 2.0], h=.095, title="TIES AND STRUTS", rh=.21)
+    sh.ptext(26.0, 9.6, "NOTES", .14, bold=True)
+    sh.ptext(26.0, 9.3, "\n".join([
+        "1. " + RISK,
+        f"2. Owner, 2026-12-18 (concept A, docs/research/insulated_interlock.md): no lining. The sandstone is the warm inner leaf, bare in the hall, entry and rec room on every wall; drywall rooms keep a {inch(h.fin * 12)} service layer.",
+        "3. No stone crosses the glass but the wall ties, the pier struts and the roof struts. The pier struts are stone, not load-bearing glass: the glass's creep under load over centuries is unknown.",
+        "4. Windows and doors sit in the plane of the glass; the sandstone inside them is a deep, bare reveal. Granite sills and heads stop in the glass; the sandstone has its own sill course and lintel.",
+        f"5. Construction moisture: about {dr['kg_m2']:.0f} kg/m2 in the sandstone dries only to the room. Dehumidify the first winters.",
+        "6. Open items: the planks over the wall heads at eaves and verges (a line bridge), and the 3-D corners. Calculation report, section 8."]), .1, wrap=70)
     return sh
+
+
+def wall_opening_rect_(h, o):
+    from .arch import wall_opening_rect; return wall_opening_rect(h, o)
 
 
 def iso(sh, mesh, at, size, title, az=-35, el=25):
@@ -589,7 +593,8 @@ def ribs(h, proj):
         for side, d in (("S", sd), ("N", h.p["pier"]["depth"])):
             Y = (lambda q: q) if side == "S" else (lambda q: D - q)
             v.poly([(Y(0), h.lv["rock"]), (Y(0), h.z_plank(0)), (Y(-ts), h.z_plank(-ts)), (Y(-ts), h.lv["rock"])], "sandstone", "edge", hatch=False)
-            v.poly([(Y(-ts), h.lv["rock"]), (Y(-ts), h.z_plank(-ts)), (Y(-t - d), h.z_plank(-t - d)), (Y(-t - d), h.lv["rock"])], "roof", "edge", hatch=False)
+            pb = h.pier_back; v.poly([(Y(-pb), h.lv["rock"]), (Y(-pb), h.z_plank(-pb)), (Y(-t - d), h.z_plank(-t - d)), (Y(-t - d), h.lv["rock"])], "roof", "edge", hatch=False)
+            v.poly([(Y(-ts), h.lv["rock"]), (Y(-ts), h.z_plank(-ts)), (Y(-pb), h.z_plank(-pb)), (Y(-pb), h.lv["rock"])], "insul", "edge", lw=.3)          # the cellular glass between the two leaves
         eS, eN = -t - sd - o, D + t + h.p["pier"]["depth"] + o
         v.poly([h.edge(eS, 0, 0), h.edge(eS, h.LEG, 0), (D / 2, h.z_plank(D / 2)), h.edge(eN, h.LEG, 0, False), h.edge(eN, 0, 0, False), (D / 2, h.ridge)], "grey", "edge", hatch=False)
         for k, (kw, col, lab) in enumerate(((dict(), "#1b7837", "self-weight"), (dict(snow=(L["snow"], 0)), "#2166ac", "snow on south slope only"), (dict(ah=.12), "#c0392b", "0.12 g push to the south"))):
@@ -606,7 +611,8 @@ def ribs(h, proj):
     sh.ptext(1.1, 6.6, "\n".join(["1. Method: thrust line (limit analysis) with no tension and no steel. If one line fits inside the stone, the arch stands. The safety factor is how much every section could shrink before no line fits.",
         f"2. Under self-weight the factors are {sw[0]:.2f} (wing) and {sw[1]:.2f} (hall), above the usual target of 2 for permanent arches. The lowest factor among the cases that fit is {lo:.2f}. This is the backup state, not the service state.",
         f"3. Earthquake with no steel: a wing rib standing alone holds up to about {glim:.3f} g and has no thrust line at 0.15 g. Demand is taken as {h.p['climate']['Sa02'] / 1.5:.3f} g. Gables and cross walls add resistance that is not counted. Confirm the site value.",
-        f"4. Ribs: two {h.p['rib']['leaf_in']:.0f} in leaves, each a ring of sandstone wedges with joints sawn square to the soffit, on level-bedded springers bonded into wall and pier; no mortar needed for stability. The haunches stand in the attic rooms. Stones on ST-105.",
+        f"4. Ribs: two {h.p['rib']['leaf_in']:.0f} in leaves, each a ring of sandstone wedges with joints sawn square to the soffit, on level-bedded springers in the sandstone wall; no mortar needed for stability. The haunches stand in the attic rooms. Stones on ST-105. "
+        f"Two leaves (concept A, 2026-12-18): rib and sandstone wall, and the granite pier outside {ftin(h.pier_back - ts)} of cellular glass (pink). The thrust crosses the glass on granite struts at every frame pier (A-502): level struts PS and climbing struts PZ. The glass carries nothing.",
         f"5. Drawn thrust lines use the frame spacing of the model ({ftin(tw_)} wing, {ftin(th_)} hall). The table is from the calculation report (thrust.run), which still uses 9 ft and 12 ft; the safety factors differ by less than 0.01.",
         "6. Planks settle about 10 mm when load transfers from steel to stone. The granite laps allow this movement, but expect some chipped arrises."]), .125, wrap=215)
     return sh
@@ -617,32 +623,31 @@ def schedules(h, proj):
     sh = Sheet("A-601", "Schedules", proj)
     order = {"basement": 0, "main": 1, "second": 2, "attic": 3}; R = sorted(h.rooms, key=lambda r: (order[r.level], r.id))
     fl = {"Great hall": "Granite flags", "Kitchen": "Granite flags", "Entry": "Granite flags", "Dining": "Oak", "Movie theater": "Carpet", "Ensuite": "Granite tile", "Powder": "Granite tile", "Mudroom": "Granite flags", "Laundry": "Granite tile", "Breakfast / family room": "Oak", "Pantry": "Granite flags", "Attic bath": "Granite tile", "Wine cellar": "Granite flags", "Gym": "Rubber on oak"}
-    wl = lambda r: "Sandstone" if r.finish != "finished" else ("Acoustic panel" if r.name == "Movie theater" else ("Slip lining / exposed" if r.name in ("Great hall", "Entry", "Rec room") else
+    wl = lambda r: "Sandstone" if r.finish != "finished" else ("Acoustic panel" if r.name == "Movie theater" else ("Sandstone, exposed" if r.name in ("Great hall", "Entry", "Rec room") else
         "W stone, drywall" if r.name == "Theater lobby" else "E stone, drywall" if r.name == "Lower hall" else "Drywall"))
     yr = sh.table(.9, 22.9, ["No.", "Room", "Area sf", "Ceiling", "Floor", "Walls"], [[r.id, r.name, f"{r.area:.0f}", ftin(r.ceiling), "Granite flags" if r.finish != "finished" else fl.get(r.name, "Oak"), wl(r)] for r in R], [.7, 2.7, .85, .95, 1.5, 1.6], h=.115, title="ROOMS", rh=.235)
-    xs = checks.exposed_stone(h); Lr = h.p["thermal"]["lining"]["return_ft"]
-    sh.ptext(.9, yr - .25, "EXPOSED SANDSTONE AND SLIP LINING (owner, 2026-12-18). Great hall and entry (floor to the 24 ft ceiling, gallery walls and frame chases included), "
-             "attic rec room (to the roof), the theater lobby's west and the lower hall's east cross walls: the cross walls are dressed sandstone left bare, no drywall, paint or trim; "
-             f"the outer walls (S, N) of the hall, entry and rec room carry an insulated lining faced with sandstone slips (A-502), returned {ftin(Lr)} onto the cross walls at every corner. "
-             "Stone and slip joints follow the stone kit (21 in courses, 36/24/18/12 in stones in running bond), raked back in lime mortar. Openings in the bare walls have stone reveals; "
-             "in the lined walls slip returns to the frames. No switch, outlet, box or fixing in these faces: keypads in the frame chases, floor boxes, ceiling and stair lighting only; "
-             f"art hangs on bronze pins in the bed joints. Lined outer walls: U {xs['U']:.2f} W/m2K (bare they were {xs['wall']['U_bare']:.1f}); see the calculation report (Thermal) and M-101 note 8.", .1, wrap=125)
+    from ..calcs.envelope import envelope; xs = envelope(h)
+    sh.ptext(.9, yr - .25, "EXPOSED SANDSTONE (owner, 2026-12-18). Great hall and entry (floor to the 24 ft ceiling, gallery walls and frame chases included), attic rec room (to the roof), "
+             "the theater lobby's west and the lower hall's east cross walls: dressed sandstone left bare, no drywall, paint or trim, on every wall, the outer walls included: the cellular glass "
+             "is outside the sandstone, behind the granite skin (A-502). Joints follow the stone kit (21 in courses, 36/24/18/12 in stones in running bond), raked back in lime mortar. Every outer "
+             "opening has a deep sandstone reveal to its frame. No switch, outlet, box or fixing in these faces: keypads in the frame chases, floor boxes, ceiling and stair lighting only; "
+             f"art hangs on bronze pins in the bed joints. Outer walls: U {xs['wall']['U']:.2f} W/m2K, stone face {xs['wall']['t_si']:.0f} C at {xs['t_out']} C; see the calculation report (section 8) and M-101 note 8.", .1, wrap=125)
     O = [o for o in h.openings if o.kind in ("window", "bigwindow")]; grp = {}
     for o in O: grp.setdefault((o.w, o.h, o.kind, round(o.z0 - h.lv[o.level], 2)), []).append(o.id)
     y = sh.table(9.6, 22.9, ["Marks", "Size w x h", "Sill above floor", "Type"], [["\n".join([", ".join(v[i:i + 6]) for i in range(0, len(v), 6)]), f"{ftin(k[0])} x {ftin(k[1])}", ftin(k[3]), "Fixed, between stone piers" if k[2] == "bigwindow" else "Fixed + casement"] for k, v in grp.items()], [4.1, 2.2, 1.3, 2.5], h=.12, title="WINDOWS (stone opening sizes, on the kit grid)", rh=.72)
     D = [o for o in h.openings if o.kind in ("door", "xdoor", "arch")]; kd = {"door": "Exterior, insulated duplex", "xdoor": "Solid oak in stone", "arch": "Stone arch, no door"}
     y = sh.table(9.6, y - .5, ["Mark", "Size w x h", "Type", "Note"], [[o.id, f"{ftin(o.w)} x {ftin(o.h)}", kd[o.kind], o.note] for o in D], [.7, 2.1, 3.1, 4.2], h=.115, title="DOORS AND OPENINGS IN STONE", rh=.25)
-    WF = [["Great hall, entry", "Outer walls, S and N", "Sandstone slip lining, insulated", "A-502"], ["", "Cross walls, E and W", f"Sandstone, exposed (lining returns {ftin(Lr)} at the corners)", "A-502"],
-          ["Rec room", "Outer walls, S and N, to the roof", "Sandstone slip lining, insulated", "A-502"], ["", "Cross walls, E and W", f"Sandstone, exposed (lining returns {ftin(Lr)} at the corners)", "A-502"],
-          ["", "Roof planks and ribs overhead", "Sandstone, exposed, not insulated (all the attic)", "A-301"], ["Theater lobby", "West cross wall", "Sandstone, exposed", ""], ["Lower hall", "East cross wall", "Sandstone, exposed", ""],
-          ["Other finished rooms", "Outer walls", "Insulated framing, drywall", "A-302"]]
+    WF = [["Great hall, entry", "Outer walls, S and N", "Sandstone, exposed; deep reveals", "A-502"], ["", "Cross walls, E and W", "Sandstone, exposed", ""],
+          ["Rec room", "Outer walls, S and N, to the roof", "Sandstone, exposed; deep reveals", "A-502"], ["", "Cross walls, E and W", "Sandstone, exposed", ""],
+          ["", "Roof planks and ribs overhead", f"Sandstone, exposed; {h.p['roof']['cg_in']:g} in cellular glass above the planks", "A-502"], ["Theater lobby", "West cross wall", "Sandstone, exposed", ""], ["Lower hall", "East cross wall", "Sandstone, exposed", ""],
+          ["Other finished rooms", "Outer walls", f"{inch(h.fin * 12)} service layer, drywall", "A-302"]]
     sh.table(9.6, y - .5, ["Room", "Wall", "Finish", "Detail"], WF, [1.9, 2.8, 4.6, .8], h=.11, title="WALL FINISHES (owner, 2026-12-18)", rh=.24)
     rows = [[d.id, LV[d.level], f"{ftin(d.w)} x {ftin(d.h)}"] for d in h.doors]; n = (len(rows) + 1) // 2
     sh.table(20.4, 22.9, ["Mark", "Level", "Size w x h"], rows[:n], [.9, 1.6, 2.0], h=.115, title="INTERIOR DOORS (solid oak)", rh=.25); sh.table(25.4, 22.9, ["Mark", "Level", "Size w x h"], rows[n:], [.9, 1.6, 2.0], h=.115, title=" ", rh=.25)
     G = {}                                                               # stones set by the model, by group: count, cu ft
     grp = {"granite_roof": "Roof granite bars", "granite_eave": "Roof granite bars", "granite_verge": "Roof granite bars", "granite_ridge": "Roof granite bars", "granite_plank": "Granite eave planks",
            "granite_wall": "Wall granite skin bars, heads, sills", "granite_head": "Wall granite skin bars, heads, sills", "granite_sill": "Wall granite skin bars, heads, sills", "granite_baffle": "Granite baffle strips",
-           "granite_pier": "Granite pier and plinth blocks", "footing": "Granite footing blocks", "sandstone_wall": "Sandstone walls", "sandstone_rib": "Sandstone ribs", "sandstone_plank": "Sandstone roof planks"}
+           "granite_pier": "Granite pier and plinth blocks", "footing": "Granite footing blocks", "granite_tie": "Granite wall ties and pier struts", "granite_strut": "Granite roof struts", "sandstone_wall": "Sandstone walls", "sandstone_rib": "Sandstone ribs", "sandstone_plank": "Sandstone roof planks"}
     for p in KD.model(h).P:
         if p.kind in grp: c_, v_ = G.get(grp[p.kind], (0, 0.0)); G[grp[p.kind]] = (c_ + 1, v_ + p.m.volume())
     yq = 22.9 - .3 - (n + 1) * .25 - .8
@@ -653,7 +658,7 @@ def schedules(h, proj):
 
 
 def services(h, proj):
-    sh = Sheet("M-101", "Services concept", proj); v = plan_view(h, sh, "Main floor services, schematic"); draw_walls(h, v, "main", 4.0); draw_items(h, v, "main"); D = h.D; L = h.L; xs = checks.exposed_stone(h)
+    sh = Sheet("M-101", "Services concept", proj); v = plan_view(h, sh, "Main floor services, schematic"); draw_walls(h, v, "main", 4.0); draw_items(h, v, "main"); D = h.D; L = h.L; from ..calcs.envelope import envelope; xs = envelope(h)
     plan_dims(h, v, "none"); Y = "#b8860b"
     hd = item(h, "range hood"); hx = (hd.x0 + hd.x1) / 2; hy = (hd.y0 + hd.y1) / 2; pr = next(r for r in h.rooms if r.name == "Pantry").rects[0]; dx = (pr[0] + pr[2]) / 2
     v.line([(hx, hy), (dx, hy), (dx, D + h.tw)], "red", lw=2.2); v.note((dx, 40), (dx - 22, 40), "Range hood duct in ceiling, out through a north recess", .1)
@@ -674,9 +679,9 @@ def services(h, proj):
     sh.side_notes(["1. Schematic only. Mechanical, plumbing, gas and electrical design by licensed trades and engineers.", "2. Red: exhaust. Blue: water and drains. Dashed gold: gas.", "3. All routes stay inside the framing zone, so no pipe or wire is ever cast or cut into stone. They can be replaced. The bare stone of the hall, entry, rec room and the two basement cross walls has no framing zone: their switches, outlets and lights move to keypads in the frame chases, floor boxes and the ceilings.",
         "4. Every wall penetration is in a north recess, at least 5 ft below the soffit, sleeved in duplex steel with an outward fall.", "5. Plumbing vents use a north recess outlet. This needs approval as an alternative solution, because codes normally expect vents above the roof.",
         "6. The mechanical room is the unfinished east half of the basement, reached by the service stair. Combustion appliances: sealed, direct-vent only.", "7. Suggested heat source: ground-source heat pump. High thermal mass suits slow, steady heating.",
-        f"8. Heat recovery ventilator with humidity control. Keep winter indoor humidity at 30 to {100 * xs['rh_in']:.0f}%. The lined outer walls of the hall, entry and rec room and their corner returns stay dry at {100 * xs['rh_in']:.0f}% down to {xs['t_out']} C, even where air is still "
-        f"(limits {100 * xs['wall']['rh_max_still']:.0f}% on the slips, {100 * xs['corner']['rh_max_still']:.0f}% on the bare stone past a return). The attic's bare roof planks, not insulated, set the limit: {100 * xs['roof']['rh_max_still']:.0f}% where air is still at {xs['t_out']} C. "
-        f"{100 * xs['rh_in']:.0f}% holds down to {xs['roof']['t_out_rh']:.0f} C outdoors; at {xs['t_snap']} C and below step down to {100 * xs['rh_snap']:.0f}%.", "9. Lightning protection: duplex down conductors at each gable. Stone roofs do get struck."], legend=None); return sh
+        f"8. Heat recovery ventilator with humidity control. Keep winter indoor humidity at 30 to {100 * xs['rh_in']:.0f}%, all winter: with the cellular glass outside the sandstone and on the roof planks (A-502) "
+        f"every stone face stays dry at {100 * xs['rh_in']:.0f}% down to {xs['t_out']} C, even where air is still (wall {100 * xs['wall']['rh_max_still']:.0f}%, roof planks {100 * xs['roof']['rh_max_still']:.0f}%, eave {100 * xs['eave']['rh_max']:.0f}%); "
+        f"the window glass sets the limit, {100 * xs['window']['rh_glass_still']:.0f}%. No cold-snap step. The first winters: dehumidify while the sandstone dries.", "9. Lightning protection: duplex down conductors at each gable. Stone roofs do get struck."], legend=None); return sh
 
 
 def all_details(h, proj):
