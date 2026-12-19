@@ -37,6 +37,8 @@ interior:
                    src: "Toronto single-family $210-290/ft2 (REMAX citing Altus 2025) raised for luxury finish; ASSUMED"}
   unfinished_ft2: {v: [40, 80], src: ASSUMED}
   mep_ft2:        {v: [90, 200], unit: "$/ft2 finished: heating, cooling, plumbing, electrical, AV", src: ASSUMED}
+cellular_glass_m3: {v: [700, 1600], unit: "$/m3 cellular glass board, supplied and laid dry behind the skin and on the planks (owner, 2026-12-18; an accepted risk, see README)",
+                   src: "ASSUMED; a premium board, priced well above foam plastics"}
 glazing_ft2:     {v: [140, 325], unit: "$/ft2 triple-glazed custom units in stainless frames", src: ASSUMED}
 ext_door:        {v: [15000, 60000], unit: "$ each", src: ASSUMED}
 int_door:        {v: [1500, 5000], unit: "$ each", src: ASSUMED}

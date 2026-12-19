@@ -12,6 +12,7 @@ Steel is grouped by shape as before. Bills written before the kit have no codes:
 their volume, area and principal moments agree, and `chiral` says the type has a left and a right hand."""
 import itertools
 import json
+import math
 import sys
 from collections import defaultdict
 import numpy as np
@@ -93,8 +94,11 @@ def rest(h):
     out_w, out_d = h.L + 2 * h.tw + 2, h.D + 2 * h.tw + 2                     # dig 1 ft past the granite all round
     top, rock, base = h.lv["grade"], h.lv["rock"], h.lv["basement"] - 2
     soil = out_w * out_d * (top - rock); rock_cut = out_w * out_d * (rock - base)
+    i0, i1 = h.ins; m = (i0 + i1) / 2; r = h.p["roof"]; c = math.cos(h.pitch)          # cellular glass (owner, 2026-12-18): walls footing to plank, less the openings; roof eave to eave
+    cg_wall = 2 * (h.L + h.D + 4 * m) * (h.z_plank(-i1) - h.lv["rock"]) * (i1 - i0) - sum(o.w * o.h for o in h.openings if o.wall in "SNWE") * (i1 - i0)
+    cg_roof = sum((x1 - x0) * (yn - ys) / c for x0, x1, ys, yn in h.roof_zones) * r.get("cg_in", 0) / 12
     return dict(floor_ft2=dict(area), glazing_ft2=glaze, ext_doors=ext_doors, int_doors=int_doors,
-                soil_ft3=soil, rock_ft3=rock_cut, footprint_ft2=out_w * out_d)
+                soil_ft3=soil, rock_ft3=rock_cut, footprint_ft2=out_w * out_d, cg_ft3=dict(wall=round(cg_wall, 1), roof=round(cg_roof, 1)))
 
 
 def build(h=None):

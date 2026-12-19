@@ -7,7 +7,7 @@
    "name": "Footing block",
    "kind": "footing",
    "mat": "granite_smooth",
-   "count": 502,
+   "count": 548,
    "ft3": 16.875,
    "ft2": 39.75,
    "faces": 6,
@@ -21,12 +21,50 @@
    "chiral": false
   },
   {
+   "id": "GP36",
+   "code": "GP36",
+   "name": "Skin plinth block on the levelled rock, 36 in, 11 in deep",
+   "kind": "footing",
+   "mat": "granite",
+   "count": 84,
+   "ft3": 4.812,
+   "ft2": 19.21,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    0.92,
+    1.75,
+    3.0
+   ],
+   "chiral": false
+  },
+  {
+   "id": "GP24",
+   "code": "GP24",
+   "name": "Skin plinth block on the levelled rock, 24 in, 11 in deep",
+   "kind": "footing",
+   "mat": "granite",
+   "count": 4,
+   "ft3": 3.208,
+   "ft2": 13.88,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    0.92,
+    1.75,
+    2.0
+   ],
+   "chiral": false
+  },
+  {
    "id": "BF",
    "code": "BF",
    "name": "Baffle strip for a vertical skin joint",
    "kind": "granite_baffle",
    "mat": "granite",
-   "count": 1340,
+   "count": 1352,
    "ft3": 0.017,
    "ft2": 1.24,
    "faces": 6,
@@ -46,13 +84,13 @@
    "kind": "granite_eave",
    "mat": "granite_roof",
    "count": 75,
-   "ft3": 16.571,
-   "ft2": 56.62,
+   "ft3": 14.666,
+   "ft2": 51.96,
    "faces": 38,
    "passes": 17,
    "positioned": 21,
    "dims": [
-    2.07,
+    1.5,
     3.67,
     4.57
    ],
@@ -65,13 +103,13 @@
    "kind": "granite_eave",
    "mat": "granite_roof",
    "count": 1,
-   "ft3": 16.16,
-   "ft2": 56.15,
+   "ft3": 14.255,
+   "ft2": 51.48,
    "faces": 39,
    "passes": 17,
    "positioned": 22,
    "dims": [
-    2.07,
+    1.5,
     3.67,
     4.57
    ],
@@ -84,13 +122,13 @@
    "kind": "granite_eave",
    "mat": "granite_roof",
    "count": 1,
-   "ft3": 8.134,
-   "ft2": 36.73,
+   "ft3": 7.192,
+   "ft2": 33.77,
    "faces": 30,
    "passes": 7,
    "positioned": 23,
    "dims": [
-    2.07,
+    1.5,
     2.17,
     4.57
    ],
@@ -103,15 +141,15 @@
    "kind": "granite_head",
    "mat": "granite",
    "count": 51,
-   "ft3": 9.103,
-   "ft2": 29.77,
-   "faces": 14,
+   "ft3": 3.429,
+   "ft2": 16.01,
+   "faces": 13,
    "passes": 6,
-   "positioned": 8,
+   "positioned": 7,
    "dims": [
+    1.0,
     2.08,
-    2.83,
-    3.0
+    2.83
    ],
    "chiral": false,
    "mirror": "HVRe"
@@ -123,15 +161,15 @@
    "kind": "granite_head",
    "mat": "granite",
    "count": 51,
-   "ft3": 9.103,
-   "ft2": 29.77,
-   "faces": 14,
+   "ft3": 3.429,
+   "ft2": 16.01,
+   "faces": 13,
    "passes": 6,
-   "positioned": 8,
+   "positioned": 7,
    "dims": [
+    1.0,
     2.08,
-    2.83,
-    3.0
+    2.83
    ],
    "chiral": false,
    "mirror": "HVLe"
@@ -143,14 +181,14 @@
    "kind": "granite_head",
    "mat": "granite",
    "count": 42,
-   "ft3": 14.893,
-   "ft2": 41.59,
+   "ft3": 5.291,
+   "ft2": 23.04,
    "faces": 13,
    "passes": 10,
    "positioned": 3,
    "dims": [
+    1.0,
     2.33,
-    3.0,
     3.5
    ],
    "chiral": false
@@ -162,15 +200,15 @@
    "kind": "granite_head",
    "mat": "granite",
    "count": 9,
-   "ft3": 9.513,
-   "ft2": 31.0,
+   "ft3": 3.404,
+   "ft2": 16.44,
    "faces": 13,
    "passes": 10,
    "positioned": 3,
    "dims": [
+    1.0,
     2.33,
-    2.5,
-    3.0
+    2.5
    ],
    "chiral": false
   },
@@ -181,14 +219,14 @@
    "kind": "granite_head",
    "mat": "granite",
    "count": 9,
-   "ft3": 10.76,
-   "ft2": 32.85,
+   "ft3": 3.773,
+   "ft2": 17.28,
    "faces": 13,
    "passes": 5,
    "positioned": 8,
    "dims": [
+    1.0,
     2.08,
-    3.0,
     3.06
    ],
    "chiral": false,
@@ -201,37 +239,18 @@
    "kind": "granite_head",
    "mat": "granite",
    "count": 9,
-   "ft3": 10.76,
-   "ft2": 32.85,
+   "ft3": 3.773,
+   "ft2": 17.28,
    "faces": 13,
    "passes": 5,
    "positioned": 8,
    "dims": [
+    1.0,
     2.08,
-    3.0,
     3.06
    ],
    "chiral": false,
    "mirror": "HVL"
-  },
-  {
-   "id": "G36x36",
-   "code": "G36x36",
-   "name": "Granite block 36 x 36",
-   "kind": "granite_pier",
-   "mat": "granite",
-   "count": 964,
-   "ft3": 15.75,
-   "ft2": 39.0,
-   "faces": 6,
-   "passes": 6,
-   "positioned": 0,
-   "dims": [
-    1.75,
-    3.0,
-    3.0
-   ],
-   "chiral": false
   },
   {
    "id": "G36x24",
@@ -239,7 +258,7 @@
    "name": "Granite block 36 x 24",
    "kind": "granite_pier",
    "mat": "granite",
-   "count": 423,
+   "count": 993,
    "ft3": 10.5,
    "ft2": 29.5,
    "faces": 6,
@@ -253,12 +272,50 @@
    "chiral": false
   },
   {
+   "id": "G36x36",
+   "code": "G36x36",
+   "name": "Granite block 36 x 36",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 444,
+   "ft3": 15.75,
+   "ft2": 39.0,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    1.75,
+    3.0,
+    3.0
+   ],
+   "chiral": false
+  },
+  {
+   "id": "G24x24",
+   "code": "G24x24",
+   "name": "Granite block 24 x 24",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 273,
+   "ft3": 7.0,
+   "ft2": 22.0,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    1.75,
+    2.0,
+    2.0
+   ],
+   "chiral": false
+  },
+  {
    "id": "G36x18",
    "code": "G36x18",
    "name": "Granite block 36 x 18",
    "kind": "granite_pier",
    "mat": "granite",
-   "count": 216,
+   "count": 263,
    "ft3": 7.875,
    "ft2": 24.75,
    "faces": 6,
@@ -277,7 +334,7 @@
    "name": "Granite block 24 x 18",
    "kind": "granite_pier",
    "mat": "granite",
-   "count": 76,
+   "count": 78,
    "ft3": 5.25,
    "ft2": 18.25,
    "faces": 6,
@@ -291,12 +348,31 @@
    "chiral": false
   },
   {
+   "id": "G36x12ab",
+   "code": "G36x12ab",
+   "name": "Pier block 36 x 12: baffle kerfs left, baffle kerfs right",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 32,
+   "ft3": 5.225,
+   "ft2": 21.18,
+   "faces": 22,
+   "passes": 10,
+   "positioned": 12,
+   "dims": [
+    1.0,
+    1.75,
+    3.0
+   ],
+   "chiral": false
+  },
+  {
    "id": "G36x36ab",
    "code": "G36x36ab",
    "name": "Pier block 36 x 36: baffle kerfs left, baffle kerfs right",
    "kind": "granite_pier",
    "mat": "granite",
-   "count": 48,
+   "count": 30,
    "ft3": 15.725,
    "ft2": 40.18,
    "faces": 22,
@@ -310,17 +386,17 @@
    "chiral": false
   },
   {
-   "id": "G36x18ab",
-   "code": "G36x18ab",
-   "name": "Pier block 36 x 18: baffle kerfs left, baffle kerfs right",
+   "id": "G36x18nanbz",
+   "code": "G36x18nanbz",
+   "name": "Pier block 36 x 18, na, nb, pocketed for two climbing struts",
    "kind": "granite_pier",
    "mat": "granite",
-   "count": 32,
-   "ft3": 7.85,
-   "ft2": 25.93,
-   "faces": 22,
-   "passes": 10,
-   "positioned": 12,
+   "count": 26,
+   "ft3": 6.736,
+   "ft2": 24.16,
+   "faces": 18,
+   "passes": 8,
+   "positioned": 10,
    "dims": [
     1.5,
     1.75,
@@ -329,50 +405,50 @@
    "chiral": false
   },
   {
-   "id": "G36x24ab",
-   "code": "G36x24ab",
-   "name": "Pier block 36 x 24: baffle kerfs left, baffle kerfs right",
+   "id": "G36x18abz",
+   "code": "G36x18abz",
+   "name": "Pier block 36 x 18, a, b, pocketed for two climbing struts",
    "kind": "granite_pier",
    "mat": "granite",
-   "count": 25,
-   "ft3": 10.475,
-   "ft2": 30.68,
-   "faces": 22,
+   "count": 18,
+   "ft3": 7.634,
+   "ft2": 26.48,
+   "faces": 28,
    "passes": 10,
-   "positioned": 12,
+   "positioned": 18,
    "dims": [
+    1.5,
     1.75,
-    2.0,
     3.0
    ],
    "chiral": false
   },
   {
-   "id": "G24x24",
-   "code": "G24x24",
-   "name": "Granite block 24 x 24",
+   "id": "G24x18cb",
+   "code": "G24x18cb",
+   "name": "Pier block 24 x 18: kerfs for the gable skin, right",
    "kind": "granite_pier",
    "mat": "granite",
-   "count": 24,
-   "ft3": 7.0,
-   "ft2": 22.0,
-   "faces": 6,
-   "passes": 6,
-   "positioned": 0,
+   "count": 16,
+   "ft3": 5.238,
+   "ft2": 18.84,
+   "faces": 14,
+   "passes": 8,
+   "positioned": 6,
    "dims": [
+    1.5,
     1.75,
-    2.0,
     2.0
    ],
    "chiral": false
   },
   {
-   "id": "G36x18b",
-   "code": "G36x18b",
-   "name": "Pier block 36 x 18: baffle kerfs right",
+   "id": "G36x18ca",
+   "code": "G36x18ca",
+   "name": "Pier block 36 x 18: kerfs for the gable skin, left",
    "kind": "granite_pier",
    "mat": "granite",
-   "count": 15,
+   "count": 16,
    "ft3": 7.863,
    "ft2": 25.34,
    "faces": 14,
@@ -386,17 +462,36 @@
    "chiral": false
   },
   {
-   "id": "G36x24nanb",
-   "code": "G36x24nanb",
-   "name": "Pier block 36 x 24: skewback left, skewback right",
+   "id": "G36x18z",
+   "code": "G36x18z",
+   "name": "Pier block 36 x 18, pocketed for two climbing struts",
    "kind": "granite_pier",
    "mat": "granite",
-   "count": 14,
-   "ft3": 9.577,
-   "ft2": 28.36,
-   "faces": 10,
+   "count": 16,
+   "ft3": 7.659,
+   "ft2": 25.3,
+   "faces": 12,
    "passes": 6,
-   "positioned": 4,
+   "positioned": 6,
+   "dims": [
+    1.5,
+    1.75,
+    3.0
+   ],
+   "chiral": false
+  },
+  {
+   "id": "G36x24ab",
+   "code": "G36x24ab",
+   "name": "Pier block 36 x 24: baffle kerfs left, baffle kerfs right",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 16,
+   "ft3": 10.475,
+   "ft2": 30.68,
+   "faces": 22,
+   "passes": 10,
+   "positioned": 12,
    "dims": [
     1.75,
     2.0,
@@ -405,32 +500,12 @@
    "chiral": false
   },
   {
-   "id": "G36x36a",
-   "code": "G36x36a",
-   "name": "Pier block 36 x 36: baffle kerfs left",
-   "kind": "granite_pier",
-   "mat": "granite",
-   "count": 14,
-   "ft3": 15.738,
-   "ft2": 39.59,
-   "faces": 14,
-   "passes": 8,
-   "positioned": 6,
-   "dims": [
-    1.75,
-    3.0,
-    3.0
-   ],
-   "chiral": false,
-   "mirror": "G36x36b"
-  },
-  {
    "id": "G36x36b",
    "code": "G36x36b",
    "name": "Pier block 36 x 36: baffle kerfs right",
    "kind": "granite_pier",
    "mat": "granite",
-   "count": 14,
+   "count": 15,
    "ft3": 15.738,
    "ft2": 39.59,
    "faces": 14,
@@ -445,89 +520,12 @@
    "mirror": "G36x36a"
   },
   {
-   "id": "G36x36nanb",
-   "code": "G36x36nanb",
-   "name": "Pier block 36 x 36: skewback left, skewback right",
+   "id": "G24x36ca",
+   "code": "G24x36ca",
+   "name": "Pier block 24 x 36: kerfs for the gable skin, left",
    "kind": "granite_pier",
    "mat": "granite",
    "count": 14,
-   "ft3": 14.827,
-   "ft2": 37.86,
-   "faces": 10,
-   "passes": 6,
-   "positioned": 4,
-   "dims": [
-    1.75,
-    3.0,
-    3.0
-   ],
-   "chiral": false
-  },
-  {
-   "id": "G18x18",
-   "code": "G18x18",
-   "name": "Granite block 18 x 18",
-   "kind": "granite_pier",
-   "mat": "granite",
-   "count": 12,
-   "ft3": 3.938,
-   "ft2": 15.0,
-   "faces": 6,
-   "passes": 6,
-   "positioned": 0,
-   "dims": [
-    1.5,
-    1.5,
-    1.75
-   ],
-   "chiral": false
-  },
-  {
-   "id": "G18x24cb",
-   "code": "G18x24cb",
-   "name": "Pier block 18 x 24: kerfs for the gable skin, right",
-   "kind": "granite_pier",
-   "mat": "granite",
-   "count": 12,
-   "ft3": 5.238,
-   "ft2": 18.84,
-   "faces": 14,
-   "passes": 8,
-   "positioned": 6,
-   "dims": [
-    1.5,
-    1.75,
-    2.0
-   ],
-   "chiral": false
-  },
-  {
-   "id": "G18x36ca",
-   "code": "G18x36ca",
-   "name": "Pier block 18 x 36: kerfs for the gable skin, left",
-   "kind": "granite_pier",
-   "mat": "granite",
-   "count": 12,
-   "ft3": 7.863,
-   "ft2": 25.34,
-   "faces": 14,
-   "passes": 8,
-   "positioned": 6,
-   "dims": [
-    1.5,
-    1.75,
-    3.0
-   ],
-   "chiral": false,
-   "mirror": "G18x36cb"
-  },
-  {
-   "id": "G36x24ca",
-   "code": "G36x24ca",
-   "name": "Pier block 36 x 24: kerfs for the gable skin, left",
-   "kind": "granite_pier",
-   "mat": "granite",
-   "count": 12,
    "ft3": 10.488,
    "ft2": 30.09,
    "faces": 14,
@@ -546,7 +544,7 @@
    "name": "Pier block 36 x 36: kerfs for the gable skin, right",
    "kind": "granite_pier",
    "mat": "granite",
-   "count": 12,
+   "count": 14,
    "ft3": 15.738,
    "ft2": 39.59,
    "faces": 14,
@@ -557,16 +555,92 @@
     3.0,
     3.0
    ],
-   "chiral": false,
-   "mirror": "G36x36ca"
+   "chiral": false
   },
   {
-   "id": "G24x18a",
-   "code": "G24x18a",
-   "name": "Pier block 24 x 18: baffle kerfs left",
+   "id": "G36x36z",
+   "code": "G36x36z",
+   "name": "Pier block 36 x 36, pocketed for two climbing struts",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 14,
+   "ft3": 15.534,
+   "ft2": 39.55,
+   "faces": 12,
+   "passes": 6,
+   "positioned": 6,
+   "dims": [
+    1.75,
+    3.0,
+    3.0
+   ],
+   "chiral": false
+  },
+  {
+   "id": "G36x18a",
+   "code": "G36x18a",
+   "name": "Pier block 36 x 18: baffle kerfs left",
    "kind": "granite_pier",
    "mat": "granite",
    "count": 11,
+   "ft3": 7.863,
+   "ft2": 25.34,
+   "faces": 14,
+   "passes": 8,
+   "positioned": 6,
+   "dims": [
+    1.5,
+    1.75,
+    3.0
+   ],
+   "chiral": false,
+   "mirror": "G36x18b"
+  },
+  {
+   "id": "G36x18ab",
+   "code": "G36x18ab",
+   "name": "Pier block 36 x 18: baffle kerfs left, baffle kerfs right",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 11,
+   "ft3": 7.85,
+   "ft2": 25.93,
+   "faces": 22,
+   "passes": 10,
+   "positioned": 12,
+   "dims": [
+    1.5,
+    1.75,
+    3.0
+   ],
+   "chiral": false
+  },
+  {
+   "id": "G18x18",
+   "code": "G18x18",
+   "name": "Granite block 18 x 18",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 10,
+   "ft3": 3.938,
+   "ft2": 15.0,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    1.5,
+    1.5,
+    1.75
+   ],
+   "chiral": false
+  },
+  {
+   "id": "G24x18b",
+   "code": "G24x18b",
+   "name": "Pier block 24 x 18: baffle kerfs right",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 10,
    "ft3": 5.238,
    "ft2": 18.84,
    "faces": 14,
@@ -577,144 +651,8 @@
     1.75,
     2.0
    ],
-   "chiral": false
-  },
-  {
-   "id": "G36x24a",
-   "code": "G36x24a",
-   "name": "Pier block 36 x 24: baffle kerfs left",
-   "kind": "granite_pier",
-   "mat": "granite",
-   "count": 9,
-   "ft3": 10.488,
-   "ft2": 30.09,
-   "faces": 14,
-   "passes": 8,
-   "positioned": 6,
-   "dims": [
-    1.75,
-    2.0,
-    3.0
-   ],
    "chiral": false,
-   "mirror": "G36x24b"
-  },
-  {
-   "id": "G18x18ca",
-   "code": "G18x18ca",
-   "name": "Pier block 18 x 18: kerfs for the gable skin, left",
-   "kind": "granite_pier",
-   "mat": "granite",
-   "count": 8,
-   "ft3": 3.925,
-   "ft2": 15.59,
-   "faces": 14,
-   "passes": 8,
-   "positioned": 6,
-   "dims": [
-    1.5,
-    1.5,
-    1.75
-   ],
-   "chiral": false
-  },
-  {
-   "id": "G36x18cb",
-   "code": "G36x18cb",
-   "name": "Pier block 36 x 18: kerfs for the gable skin, right",
-   "kind": "granite_pier",
-   "mat": "granite",
-   "count": 8,
-   "ft3": 7.863,
-   "ft2": 25.34,
-   "faces": 14,
-   "passes": 8,
-   "positioned": 6,
-   "dims": [
-    1.5,
-    1.75,
-    3.0
-   ],
-   "chiral": false
-  },
-  {
-   "id": "G24x36b",
-   "code": "G24x36b",
-   "name": "Pier block 24 x 36: baffle kerfs right",
-   "kind": "granite_pier",
-   "mat": "granite",
-   "count": 7,
-   "ft3": 10.488,
-   "ft2": 30.09,
-   "faces": 14,
-   "passes": 8,
-   "positioned": 6,
-   "dims": [
-    1.75,
-    2.0,
-    3.0
-   ],
-   "chiral": false,
-   "mirror": "G24x36a"
-  },
-  {
-   "id": "G18x36cb",
-   "code": "G18x36cb",
-   "name": "Pier block 18 x 36: kerfs for the gable skin, right",
-   "kind": "granite_pier",
-   "mat": "granite",
-   "count": 6,
-   "ft3": 7.863,
-   "ft2": 25.34,
-   "faces": 14,
-   "passes": 8,
-   "positioned": 6,
-   "dims": [
-    1.5,
-    1.75,
-    3.0
-   ],
-   "chiral": false,
-   "mirror": "G18x36ca"
-  },
-  {
-   "id": "G36x36ca",
-   "code": "G36x36ca",
-   "name": "Pier block 36 x 36: kerfs for the gable skin, left",
-   "kind": "granite_pier",
-   "mat": "granite",
-   "count": 6,
-   "ft3": 15.738,
-   "ft2": 39.59,
-   "faces": 14,
-   "passes": 8,
-   "positioned": 6,
-   "dims": [
-    1.75,
-    3.0,
-    3.0
-   ],
-   "chiral": false,
-   "mirror": "G36x36cb"
-  },
-  {
-   "id": "G36x36na",
-   "code": "G36x36na",
-   "name": "Pier block 36 x 36: skewback left",
-   "kind": "granite_pier",
-   "mat": "granite",
-   "count": 6,
-   "ft3": 15.289,
-   "ft2": 38.43,
-   "faces": 8,
-   "passes": 6,
-   "positioned": 2,
-   "dims": [
-    1.75,
-    3.0,
-    3.0
-   ],
-   "chiral": false
+   "mirror": "G24x18a"
   },
   {
    "id": "G24x36a",
@@ -722,7 +660,164 @@
    "name": "Pier block 24 x 36: baffle kerfs left",
    "kind": "granite_pier",
    "mat": "granite",
-   "count": 5,
+   "count": 10,
+   "ft3": 10.488,
+   "ft2": 30.09,
+   "faces": 14,
+   "passes": 8,
+   "positioned": 6,
+   "dims": [
+    1.75,
+    2.0,
+    3.0
+   ],
+   "chiral": false
+  },
+  {
+   "id": "G24x18nb",
+   "code": "G24x18nb",
+   "name": "Pier block 24 x 18: skewback right",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 8,
+   "ft3": 4.789,
+   "ft2": 17.68,
+   "faces": 8,
+   "passes": 6,
+   "positioned": 2,
+   "dims": [
+    1.5,
+    1.75,
+    2.0
+   ],
+   "chiral": false
+  },
+  {
+   "id": "G36x18na",
+   "code": "G36x18na",
+   "name": "Pier block 36 x 18: skewback left",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 8,
+   "ft3": 7.414,
+   "ft2": 24.18,
+   "faces": 8,
+   "passes": 6,
+   "positioned": 2,
+   "dims": [
+    1.5,
+    1.75,
+    3.0
+   ],
+   "chiral": false
+  },
+  {
+   "id": "G24x12a",
+   "code": "G24x12a",
+   "name": "Pier block 24 x 12: baffle kerfs left",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 6,
+   "ft3": 3.488,
+   "ft2": 15.09,
+   "faces": 14,
+   "passes": 8,
+   "positioned": 6,
+   "dims": [
+    1.0,
+    1.75,
+    2.0
+   ],
+   "chiral": false,
+   "mirror": "G24x12b"
+  },
+  {
+   "id": "G24x12b",
+   "code": "G24x12b",
+   "name": "Pier block 24 x 12: baffle kerfs right",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 6,
+   "ft3": 3.488,
+   "ft2": 15.09,
+   "faces": 14,
+   "passes": 8,
+   "positioned": 6,
+   "dims": [
+    1.0,
+    1.75,
+    2.0
+   ],
+   "chiral": false,
+   "mirror": "G24x12a"
+  },
+  {
+   "id": "G24x24a",
+   "code": "G24x24a",
+   "name": "Pier block 24 x 24: baffle kerfs left",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 6,
+   "ft3": 6.988,
+   "ft2": 22.59,
+   "faces": 14,
+   "passes": 8,
+   "positioned": 6,
+   "dims": [
+    1.75,
+    2.0,
+    2.0
+   ],
+   "chiral": false,
+   "mirror": "G24x24b"
+  },
+  {
+   "id": "G36x12a",
+   "code": "G36x12a",
+   "name": "Pier block 36 x 12: baffle kerfs left",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 6,
+   "ft3": 5.238,
+   "ft2": 20.59,
+   "faces": 14,
+   "passes": 8,
+   "positioned": 6,
+   "dims": [
+    1.0,
+    1.75,
+    3.0
+   ],
+   "chiral": false,
+   "mirror": "G36x12b"
+  },
+  {
+   "id": "G36x12b",
+   "code": "G36x12b",
+   "name": "Pier block 36 x 12: baffle kerfs right",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 6,
+   "ft3": 5.238,
+   "ft2": 20.59,
+   "faces": 14,
+   "passes": 8,
+   "positioned": 6,
+   "dims": [
+    1.0,
+    1.75,
+    3.0
+   ],
+   "chiral": false,
+   "mirror": "G36x12a"
+  },
+  {
+   "id": "G36x24b",
+   "code": "G36x24b",
+   "name": "Pier block 36 x 24: baffle kerfs right",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 6,
    "ft3": 10.488,
    "ft2": 30.09,
    "faces": 14,
@@ -734,70 +829,51 @@
     3.0
    ],
    "chiral": false,
-   "mirror": "G24x36b"
+   "mirror": "G36x24a"
   },
   {
-   "id": "G18x18a",
-   "code": "G18x18a",
-   "name": "Pier block 18 x 18: baffle kerfs left",
+   "id": "G36x24z",
+   "code": "G36x24z",
+   "name": "Pier block 36 x 24, pocketed for two climbing struts",
    "kind": "granite_pier",
    "mat": "granite",
-   "count": 4,
-   "ft3": 3.925,
-   "ft2": 15.59,
-   "faces": 14,
-   "passes": 8,
+   "count": 6,
+   "ft3": 10.284,
+   "ft2": 30.05,
+   "faces": 12,
+   "passes": 6,
    "positioned": 6,
    "dims": [
-    1.5,
-    1.5,
-    1.75
+    1.75,
+    2.0,
+    3.0
    ],
    "chiral": false
   },
   {
-   "id": "G18x24b",
-   "code": "G18x24b",
-   "name": "Pier block 18 x 24: baffle kerfs right",
+   "id": "G36x36a",
+   "code": "G36x36a",
+   "name": "Pier block 36 x 36: baffle kerfs left",
    "kind": "granite_pier",
    "mat": "granite",
-   "count": 4,
-   "ft3": 5.238,
-   "ft2": 18.84,
+   "count": 5,
+   "ft3": 15.738,
+   "ft2": 39.59,
    "faces": 14,
    "passes": 8,
    "positioned": 6,
    "dims": [
-    1.5,
     1.75,
-    2.0
-   ],
-   "chiral": false
-  },
-  {
-   "id": "G18x36a",
-   "code": "G18x36a",
-   "name": "Pier block 18 x 36: baffle kerfs left",
-   "kind": "granite_pier",
-   "mat": "granite",
-   "count": 4,
-   "ft3": 7.863,
-   "ft2": 25.34,
-   "faces": 14,
-   "passes": 8,
-   "positioned": 6,
-   "dims": [
-    1.5,
-    1.75,
+    3.0,
     3.0
    ],
    "chiral": false,
-   "mirror": "G18x36b"
+   "mirror": "G36x36b"
   },
   {
-   "id": "G24x24b",
-   "code": "G24x24b",
-   "name": "Pier block 24 x 24: baffle kerfs right",
+   "id": "G24x24ca",
+   "code": "G24x24ca",
+   "name": "Pier block 24 x 24: kerfs for the gable skin, left",
    "kind": "granite_pier",
    "mat": "granite",
    "count": 4,
@@ -814,17 +890,17 @@
    "chiral": false
   },
   {
-   "id": "G24x36nb",
-   "code": "G24x36nb",
-   "name": "Pier block 24 x 36: skewback right",
+   "id": "G36x24cb",
+   "code": "G36x24cb",
+   "name": "Pier block 36 x 24: kerfs for the gable skin, right",
    "kind": "granite_pier",
    "mat": "granite",
    "count": 4,
-   "ft3": 10.039,
-   "ft2": 28.93,
-   "faces": 8,
-   "passes": 6,
-   "positioned": 2,
+   "ft3": 10.488,
+   "ft2": 30.09,
+   "faces": 14,
+   "passes": 8,
+   "positioned": 6,
    "dims": [
     1.75,
     2.0,
@@ -833,17 +909,17 @@
    "chiral": false
   },
   {
-   "id": "G36x24na",
-   "code": "G36x24na",
-   "name": "Pier block 36 x 24: skewback left",
+   "id": "G36x24nanb",
+   "code": "G36x24nanb",
+   "name": "Pier block 36 x 24: skewback left, skewback right",
    "kind": "granite_pier",
    "mat": "granite",
    "count": 4,
-   "ft3": 10.039,
-   "ft2": 28.93,
-   "faces": 8,
+   "ft3": 9.577,
+   "ft2": 28.36,
+   "faces": 10,
    "passes": 6,
-   "positioned": 2,
+   "positioned": 4,
    "dims": [
     1.75,
     2.0,
@@ -852,31 +928,12 @@
    "chiral": false
   },
   {
-   "id": "G18x24nb",
-   "code": "G18x24nb",
-   "name": "Pier block 18 x 24: skewback right",
+   "id": "G36x18b",
+   "code": "G36x18b",
+   "name": "Pier block 36 x 18: baffle kerfs right",
    "kind": "granite_pier",
    "mat": "granite",
-   "count": 2,
-   "ft3": 4.789,
-   "ft2": 17.68,
-   "faces": 8,
-   "passes": 6,
-   "positioned": 2,
-   "dims": [
-    1.5,
-    1.75,
-    2.0
-   ],
-   "chiral": false
-  },
-  {
-   "id": "G18x36b",
-   "code": "G18x36b",
-   "name": "Pier block 18 x 36: baffle kerfs right",
-   "kind": "granite_pier",
-   "mat": "granite",
-   "count": 2,
+   "count": 3,
    "ft3": 7.863,
    "ft2": 25.34,
    "faces": 14,
@@ -888,31 +945,92 @@
     3.0
    ],
    "chiral": false,
-   "mirror": "G18x36a"
+   "mirror": "G36x18a"
   },
   {
-   "id": "G18x36nb",
-   "code": "G18x36nb",
-   "name": "Pier block 18 x 36: skewback right",
+   "id": "G24x12ca",
+   "code": "G24x12ca",
+   "name": "Pier block 24 x 12: kerfs for the gable skin, left",
    "kind": "granite_pier",
    "mat": "granite",
    "count": 2,
-   "ft3": 7.414,
-   "ft2": 24.18,
-   "faces": 8,
-   "passes": 6,
-   "positioned": 2,
+   "ft3": 3.488,
+   "ft2": 15.09,
+   "faces": 14,
+   "passes": 8,
+   "positioned": 6,
+   "dims": [
+    1.0,
+    1.75,
+    2.0
+   ],
+   "chiral": false,
+   "mirror": "G24x12cb"
+  },
+  {
+   "id": "G24x12cb",
+   "code": "G24x12cb",
+   "name": "Pier block 24 x 12: kerfs for the gable skin, right",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 2,
+   "ft3": 3.488,
+   "ft2": 15.09,
+   "faces": 14,
+   "passes": 8,
+   "positioned": 6,
+   "dims": [
+    1.0,
+    1.75,
+    2.0
+   ],
+   "chiral": false,
+   "mirror": "G24x12ca"
+  },
+  {
+   "id": "G24x18a",
+   "code": "G24x18a",
+   "name": "Pier block 24 x 18: baffle kerfs left",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 2,
+   "ft3": 5.238,
+   "ft2": 18.84,
+   "faces": 14,
+   "passes": 8,
+   "positioned": 6,
    "dims": [
     1.5,
     1.75,
-    3.0
+    2.0
    ],
-   "chiral": false
+   "chiral": false,
+   "mirror": "G24x18b"
   },
   {
-   "id": "G24x24nb",
-   "code": "G24x24nb",
-   "name": "Pier block 24 x 24: skewback right",
+   "id": "G24x24b",
+   "code": "G24x24b",
+   "name": "Pier block 24 x 24: baffle kerfs right",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 2,
+   "ft3": 6.988,
+   "ft2": 22.59,
+   "faces": 14,
+   "passes": 8,
+   "positioned": 6,
+   "dims": [
+    1.75,
+    2.0,
+    2.0
+   ],
+   "chiral": false,
+   "mirror": "G24x24a"
+  },
+  {
+   "id": "G24x24na",
+   "code": "G24x24na",
+   "name": "Pier block 24 x 24: skewback left",
    "kind": "granite_pier",
    "mat": "granite",
    "count": 2,
@@ -926,72 +1044,56 @@
     2.0,
     2.0
    ],
-   "chiral": false
+   "chiral": false,
+   "mirror": "G24x24nb"
   },
   {
-   "id": "G36x18nanb",
-   "code": "G36x18nanb",
-   "name": "Pier block 36 x 18: skewback left, skewback right",
+   "id": "G36x12ca",
+   "code": "G36x12ca",
+   "name": "Pier block 36 x 12: kerfs for the gable skin, left",
    "kind": "granite_pier",
    "mat": "granite",
    "count": 2,
-   "ft3": 6.952,
-   "ft2": 23.61,
-   "faces": 10,
-   "passes": 6,
-   "positioned": 4,
+   "ft3": 5.238,
+   "ft2": 20.59,
+   "faces": 14,
+   "passes": 8,
+   "positioned": 6,
    "dims": [
-    1.5,
+    1.0,
     1.75,
     3.0
    ],
-   "chiral": false
+   "chiral": false,
+   "mirror": "G36x12cb"
   },
   {
-   "id": "G24x18na",
-   "code": "G24x18na",
-   "name": "Pier block 24 x 18: skewback left",
+   "id": "G36x12cb",
+   "code": "G36x12cb",
+   "name": "Pier block 36 x 12: kerfs for the gable skin, right",
    "kind": "granite_pier",
    "mat": "granite",
-   "count": 1,
-   "ft3": 4.789,
-   "ft2": 17.68,
-   "faces": 8,
-   "passes": 6,
-   "positioned": 2,
+   "count": 2,
+   "ft3": 5.238,
+   "ft2": 20.59,
+   "faces": 14,
+   "passes": 8,
+   "positioned": 6,
    "dims": [
-    1.5,
-    1.75,
-    2.0
-   ],
-   "chiral": false
-  },
-  {
-   "id": "G36x18nb",
-   "code": "G36x18nb",
-   "name": "Pier block 36 x 18: skewback right",
-   "kind": "granite_pier",
-   "mat": "granite",
-   "count": 1,
-   "ft3": 7.414,
-   "ft2": 24.18,
-   "faces": 8,
-   "passes": 6,
-   "positioned": 2,
-   "dims": [
-    1.5,
+    1.0,
     1.75,
     3.0
    ],
-   "chiral": false
+   "chiral": false,
+   "mirror": "G36x12ca"
   },
   {
-   "id": "G36x24b",
-   "code": "G36x24b",
-   "name": "Pier block 36 x 24: baffle kerfs right",
+   "id": "G36x24a",
+   "code": "G36x24a",
+   "name": "Pier block 36 x 24: baffle kerfs left",
    "kind": "granite_pier",
    "mat": "granite",
-   "count": 1,
+   "count": 2,
    "ft3": 10.488,
    "ft2": 30.09,
    "faces": 14,
@@ -1003,7 +1105,67 @@
     3.0
    ],
    "chiral": false,
-   "mirror": "G36x24a"
+   "mirror": "G36x24b"
+  },
+  {
+   "id": "G36x24nb",
+   "code": "G36x24nb",
+   "name": "Pier block 36 x 24: skewback right",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 2,
+   "ft3": 10.039,
+   "ft2": 28.93,
+   "faces": 8,
+   "passes": 6,
+   "positioned": 2,
+   "dims": [
+    1.75,
+    2.0,
+    3.0
+   ],
+   "chiral": false,
+   "mirror": "G36x24na"
+  },
+  {
+   "id": "G24x24nb",
+   "code": "G24x24nb",
+   "name": "Pier block 24 x 24: skewback right",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 1,
+   "ft3": 6.539,
+   "ft2": 21.43,
+   "faces": 8,
+   "passes": 6,
+   "positioned": 2,
+   "dims": [
+    1.75,
+    2.0,
+    2.0
+   ],
+   "chiral": false,
+   "mirror": "G24x24na"
+  },
+  {
+   "id": "G36x24na",
+   "code": "G36x24na",
+   "name": "Pier block 36 x 24: skewback left",
+   "kind": "granite_pier",
+   "mat": "granite",
+   "count": 1,
+   "ft3": 10.039,
+   "ft2": 28.93,
+   "faces": 8,
+   "passes": 6,
+   "positioned": 2,
+   "dims": [
+    1.75,
+    2.0,
+    3.0
+   ],
+   "chiral": false,
+   "mirror": "G36x24nb"
   },
   {
    "id": "E108",
@@ -1012,8 +1174,8 @@
    "kind": "granite_plank",
    "mat": "granite_roof",
    "count": 8,
-   "ft3": 21.091,
-   "ft2": 84.17,
+   "ft3": 22.825,
+   "ft2": 82.67,
    "faces": 16,
    "passes": 10,
    "positioned": 6,
@@ -1025,33 +1187,14 @@
    "chiral": false
   },
   {
-   "id": "E120",
-   "code": "E120",
-   "name": "Granite plank, 120 in, for an eave or the side of the hall roof",
-   "kind": "granite_plank",
-   "mat": "granite_roof",
-   "count": 4,
-   "ft3": 23.265,
-   "ft2": 93.47,
-   "faces": 16,
-   "passes": 10,
-   "positioned": 6,
-   "dims": [
-    1.17,
-    3.62,
-    9.97
-   ],
-   "chiral": false
-  },
-  {
    "id": "E183L",
    "code": "E183L",
    "name": "Granite plank, 183 in, for an eave or the side of the hall roof",
    "kind": "granite_plank",
    "mat": "granite_roof",
-   "count": 4,
-   "ft3": 35.668,
-   "ft2": 139.8,
+   "count": 5,
+   "ft3": 38.609,
+   "ft2": 136.99,
    "faces": 16,
    "passes": 10,
    "positioned": 6,
@@ -1069,9 +1212,9 @@
    "name": "Granite plank, 183 in, for an eave or the side of the hall roof",
    "kind": "granite_plank",
    "mat": "granite_roof",
-   "count": 4,
-   "ft3": 35.668,
-   "ft2": 139.8,
+   "count": 5,
+   "ft3": 38.609,
+   "ft2": 136.99,
    "faces": 16,
    "passes": 10,
    "positioned": 6,
@@ -1084,14 +1227,33 @@
    "mirror": "E183L"
   },
   {
+   "id": "E120",
+   "code": "E120",
+   "name": "Granite plank, 120 in, for an eave or the side of the hall roof",
+   "kind": "granite_plank",
+   "mat": "granite_roof",
+   "count": 4,
+   "ft3": 25.192,
+   "ft2": 91.76,
+   "faces": 16,
+   "passes": 10,
+   "positioned": 6,
+   "dims": [
+    1.17,
+    3.62,
+    9.97
+   ],
+   "chiral": false
+  },
+  {
    "id": "E144",
    "code": "E144",
    "name": "Granite plank, 144 in, for an eave or the side of the hall roof",
    "kind": "granite_plank",
    "mat": "granite_roof",
    "count": 2,
-   "ft3": 28.255,
-   "ft2": 110.45,
+   "ft3": 30.568,
+   "ft2": 108.32,
    "faces": 16,
    "passes": 10,
    "positioned": 6,
@@ -1109,8 +1271,8 @@
    "kind": "granite_plank",
    "mat": "granite_roof",
    "count": 2,
-   "ft3": 30.429,
-   "ft2": 119.75,
+   "ft3": 32.935,
+   "ft2": 117.41,
    "faces": 16,
    "passes": 10,
    "positioned": 6,
@@ -1128,8 +1290,8 @@
    "kind": "granite_plank",
    "mat": "granite_roof",
    "count": 2,
-   "ft3": 30.916,
-   "ft2": 122.43,
+   "ft3": 33.418,
+   "ft2": 120.18,
    "faces": 17,
    "passes": 10,
    "positioned": 7,
@@ -1148,8 +1310,8 @@
    "kind": "granite_plank",
    "mat": "granite_roof",
    "count": 2,
-   "ft3": 30.916,
-   "ft2": 122.43,
+   "ft3": 33.418,
+   "ft2": 120.18,
    "faces": 17,
    "passes": 10,
    "positioned": 7,
@@ -1168,11 +1330,11 @@
    "kind": "granite_plank",
    "mat": "granite_roof",
    "count": 2,
-   "ft3": 29.449,
-   "ft2": 98.55,
+   "ft3": 30.105,
+   "ft2": 99.91,
    "faces": 12,
-   "passes": 9,
-   "positioned": 3,
+   "passes": 10,
+   "positioned": 2,
    "dims": [
     0.97,
     2.54,
@@ -1243,16 +1405,16 @@
    "name": "Roof bar",
    "kind": "granite_roof",
    "mat": "granite_roof",
-   "count": 1769,
-   "ft3": 11.414,
-   "ft2": 47.12,
+   "count": 1782,
+   "ft3": 10.461,
+   "ft2": 44.78,
    "faces": 38,
    "passes": 14,
    "positioned": 24,
    "dims": [
-    1.54,
+    1.39,
     3.67,
-    4.98
+    5.02
    ],
    "chiral": false
   },
@@ -1263,15 +1425,15 @@
    "kind": "granite_roof",
    "mat": "granite_roof",
    "count": 78,
-   "ft3": 11.773,
-   "ft2": 45.44,
-   "faces": 21,
-   "passes": 10,
+   "ft3": 11.349,
+   "ft2": 43.33,
+   "faces": 23,
+   "passes": 12,
    "positioned": 11,
    "dims": [
-    2.01,
+    1.67,
     3.67,
-    4.61
+    4.6
    ],
    "chiral": false
   },
@@ -1282,13 +1444,13 @@
    "kind": "granite_roof",
    "mat": "granite_roof",
    "count": 2,
-   "ft3": 10.221,
-   "ft2": 40.11,
-   "faces": 22,
-   "passes": 9,
+   "ft3": 9.613,
+   "ft2": 37.68,
+   "faces": 24,
+   "passes": 11,
    "positioned": 13,
    "dims": [
-    2.08,
+    1.58,
     3.0,
     4.67
    ],
@@ -1301,13 +1463,13 @@
    "kind": "granite_roof",
    "mat": "granite_roof",
    "count": 2,
-   "ft3": 8.859,
-   "ft2": 33.57,
-   "faces": 16,
+   "ft3": 8.5,
+   "ft2": 31.95,
+   "faces": 18,
    "passes": 6,
-   "positioned": 10,
+   "positioned": 12,
    "dims": [
-    2.16,
+    1.58,
     2.17,
     4.74
    ],
@@ -1320,15 +1482,15 @@
    "kind": "granite_roof",
    "mat": "granite_roof",
    "count": 1,
-   "ft3": 9.882,
-   "ft2": 41.88,
+   "ft3": 8.919,
+   "ft2": 39.53,
    "faces": 36,
    "passes": 13,
    "positioned": 23,
    "dims": [
-    1.54,
+    1.39,
     3.0,
-    4.98
+    5.02
    ],
    "chiral": false
   },
@@ -1339,15 +1501,15 @@
    "kind": "granite_roof",
    "mat": "granite_roof",
    "count": 1,
-   "ft3": 5.606,
-   "ft2": 29.07,
+   "ft3": 5.135,
+   "ft2": 27.59,
    "faces": 30,
    "passes": 2,
    "positioned": 28,
    "dims": [
-    1.54,
+    1.39,
     2.17,
-    4.98
+    5.02
    ],
    "chiral": false
   },
@@ -1358,33 +1520,33 @@
    "kind": "granite_roof",
    "mat": "granite_roof",
    "count": 1,
-   "ft3": 7.34,
-   "ft2": 31.02,
+   "ft3": 6.869,
+   "ft2": 29.54,
    "faces": 20,
    "passes": 5,
    "positioned": 15,
    "dims": [
-    1.54,
+    1.39,
     2.17,
-    4.98
+    5.02
    ],
    "chiral": false
   },
   {
    "id": "SL72",
    "code": "SL72",
-   "name": "Window sill, 72 in, one piece through the wall",
+   "name": "Window sill, 72 in, in the skin: to the frame in the plane of the cellular glass",
    "kind": "granite_sill",
    "mat": "granite_smooth",
    "count": 41,
-   "ft3": 25.593,
-   "ft2": 73.17,
-   "faces": 13,
-   "passes": 13,
+   "ft3": 9.442,
+   "ft2": 38.34,
+   "faces": 11,
+   "passes": 11,
    "positioned": 0,
    "dims": [
+    1.25,
     1.75,
-    3.25,
     6.0
    ],
    "chiral": false
@@ -1392,18 +1554,18 @@
   {
    "id": "SL108",
    "code": "SL108",
-   "name": "Window sill, 108 in, one piece through the wall",
+   "name": "Window sill, 108 in, in the skin: to the frame in the plane of the cellular glass",
    "kind": "granite_sill",
    "mat": "granite_smooth",
    "count": 8,
-   "ft3": 38.39,
-   "ft2": 105.49,
-   "faces": 13,
-   "passes": 13,
+   "ft3": 14.162,
+   "ft2": 55.94,
+   "faces": 11,
+   "passes": 11,
    "positioned": 0,
    "dims": [
+    1.25,
     1.75,
-    3.25,
     9.0
    ],
    "chiral": false
@@ -1411,18 +1573,18 @@
   {
    "id": "TH108",
    "code": "TH108",
-   "name": "Door threshold, 108 in, one piece through the wall",
+   "name": "Door threshold, 108 in, in the skin",
    "kind": "granite_sill",
    "mat": "granite_smooth",
    "count": 1,
-   "ft3": 43.636,
-   "ft2": 110.76,
-   "faces": 12,
-   "passes": 12,
+   "ft3": 14.383,
+   "ft2": 57.2,
+   "faces": 10,
+   "passes": 10,
    "positioned": 0,
    "dims": [
+    1.25,
     1.75,
-    3.25,
     9.0
    ],
    "chiral": false
@@ -1430,19 +1592,114 @@
   {
    "id": "TH72",
    "code": "TH72",
-   "name": "Door threshold, 72 in, one piece through the wall",
+   "name": "Door threshold, 72 in, in the skin",
    "kind": "granite_sill",
    "mat": "granite_smooth",
    "count": 1,
-   "ft3": 29.09,
-   "ft2": 77.07,
-   "faces": 12,
-   "passes": 12,
+   "ft3": 9.589,
+   "ft2": 39.2,
+   "faces": 10,
+   "passes": 10,
    "positioned": 0,
    "dims": [
+    1.25,
     1.75,
-    3.25,
     6.0
+   ],
+   "chiral": false
+  },
+  {
+   "id": "RT",
+   "code": "RT",
+   "name": "Roof strut: plumb granite, 1.25 in square, plank rebate to the slot under a roof bar",
+   "kind": "granite_strut",
+   "mat": "granite",
+   "count": 4090,
+   "ft3": 0.014,
+   "ft2": 0.57,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    0.1,
+    0.1,
+    1.31
+   ],
+   "chiral": false
+  },
+  {
+   "id": "RTr",
+   "code": "RTr",
+   "name": "Roof strut under a top-course bar: plumb granite, 1.25 in square, ridge-plank channel to the bar's slot",
+   "kind": "granite_strut",
+   "mat": "granite",
+   "count": 164,
+   "ft3": 0.015,
+   "ft2": 0.61,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    0.1,
+    0.1,
+    1.42
+   ],
+   "chiral": false
+  },
+  {
+   "id": "WT",
+   "code": "WT",
+   "name": "Wall tie: loose granite, dovetail nose in the bar's back kerf, tail and lug in the sandstone bed rebate",
+   "kind": "granite_tie",
+   "mat": "granite",
+   "count": 2407,
+   "ft3": 0.021,
+   "ft2": 0.67,
+   "faces": 14,
+   "passes": 14,
+   "positioned": 0,
+   "dims": [
+    0.14,
+    0.26,
+    1.03
+   ],
+   "chiral": false
+  },
+  {
+   "id": "PS",
+   "code": "PS",
+   "name": "Level pier strut: granite, 5 x 1.625 in, across the cellular glass from the pier's back into the sandstone bed rebate",
+   "kind": "granite_tie",
+   "mat": "granite",
+   "count": 224,
+   "ft3": 0.049,
+   "ft2": 1.07,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    0.14,
+    0.42,
+    0.86
+   ],
+   "chiral": false
+  },
+  {
+   "id": "PZ",
+   "code": "PZ",
+   "name": "Climbing pier strut: granite slab 6 in wide, 4 in thick, from a toe on the pier two courses up into the sandstone bed rebate",
+   "kind": "granite_tie",
+   "mat": "granite",
+   "count": 160,
+   "ft3": 0.625,
+   "ft2": 6.76,
+   "faces": 10,
+   "passes": 10,
+   "positioned": 0,
+   "dims": [
+    0.36,
+    0.5,
+    3.98
    ],
    "chiral": false
   },
@@ -1453,15 +1710,15 @@
    "kind": "granite_verge",
    "mat": "granite_roof",
    "count": 23,
-   "ft3": 11.193,
-   "ft2": 47.97,
-   "faces": 39,
+   "ft3": 10.894,
+   "ft2": 49.39,
+   "faces": 40,
    "passes": 13,
-   "positioned": 26,
+   "positioned": 27,
    "dims": [
-    2.78,
     3.0,
-    4.93
+    3.24,
+    4.96
    ],
    "chiral": false
   },
@@ -1472,15 +1729,15 @@
    "kind": "granite_verge",
    "mat": "granite_roof",
    "count": 23,
-   "ft3": 8.651,
-   "ft2": 37.1,
-   "faces": 23,
+   "ft3": 8.844,
+   "ft2": 39.4,
+   "faces": 24,
    "passes": 5,
-   "positioned": 18,
+   "positioned": 19,
    "dims": [
     2.17,
-    2.78,
-    4.93
+    3.24,
+    4.96
    ],
    "chiral": false
   },
@@ -1490,16 +1747,16 @@
    "name": "Roof bar, left end square, with verge leg",
    "kind": "granite_verge",
    "mat": "granite_roof",
-   "count": 20,
-   "ft3": 14.459,
-   "ft2": 55.15,
-   "faces": 31,
-   "passes": 11,
-   "positioned": 20,
+   "count": 21,
+   "ft3": 14.171,
+   "ft2": 56.59,
+   "faces": 32,
+   "passes": 14,
+   "positioned": 18,
    "dims": [
-    2.78,
+    3.24,
     3.67,
-    4.93
+    4.96
    ],
    "chiral": false
   },
@@ -1509,16 +1766,16 @@
    "name": "Roof bar, half, right end square, with verge leg",
    "kind": "granite_verge",
    "mat": "granite_roof",
-   "count": 20,
-   "ft3": 5.385,
-   "ft2": 29.92,
-   "faces": 31,
-   "passes": 7,
-   "positioned": 24,
+   "count": 21,
+   "ft3": 5.568,
+   "ft2": 32.2,
+   "faces": 32,
+   "passes": 10,
+   "positioned": 22,
    "dims": [
     1.5,
-    2.78,
-    4.93
+    3.24,
+    4.96
    ],
    "chiral": false
   },
@@ -1528,14 +1785,14 @@
    "name": "Roof eave bar, left end square, with verge leg",
    "kind": "granite_verge",
    "mat": "granite_roof",
-   "count": 3,
-   "ft3": 21.289,
-   "ft2": 67.39,
-   "faces": 32,
-   "passes": 8,
-   "positioned": 24,
+   "count": 2,
+   "ft3": 20.725,
+   "ft2": 69.87,
+   "faces": 34,
+   "passes": 14,
+   "positioned": 20,
    "dims": [
-    2.79,
+    3.25,
     3.67,
     4.57
    ],
@@ -1547,15 +1804,15 @@
    "name": "Roof eave bar, half, right end square, with verge leg",
    "kind": "granite_verge",
    "mat": "granite_roof",
-   "count": 3,
-   "ft3": 9.037,
-   "ft2": 42.41,
-   "faces": 30,
-   "passes": 9,
-   "positioned": 21,
+   "count": 2,
+   "ft3": 9.416,
+   "ft2": 46.56,
+   "faces": 32,
+   "passes": 12,
+   "positioned": 20,
    "dims": [
     1.5,
-    2.79,
+    3.25,
     4.57
    ],
    "chiral": false
@@ -1567,15 +1824,15 @@
    "kind": "granite_verge",
    "mat": "granite_roof",
    "count": 2,
-   "ft3": 14.024,
-   "ft2": 53.04,
-   "faces": 32,
-   "passes": 11,
-   "positioned": 21,
+   "ft3": 13.331,
+   "ft2": 52.72,
+   "faces": 33,
+   "passes": 14,
+   "positioned": 19,
    "dims": [
-    2.79,
+    3.07,
     3.67,
-    4.38
+    4.39
    ],
    "chiral": false
   },
@@ -1586,15 +1843,53 @@
    "kind": "granite_verge",
    "mat": "granite_roof",
    "count": 2,
-   "ft3": 4.95,
-   "ft2": 27.82,
-   "faces": 32,
-   "passes": 7,
-   "positioned": 25,
+   "ft3": 4.728,
+   "ft2": 28.33,
+   "faces": 33,
+   "passes": 10,
+   "positioned": 23,
    "dims": [
     1.5,
-    2.79,
-    4.38
+    3.07,
+    4.39
+   ],
+   "chiral": false
+  },
+  {
+   "id": "REFRv",
+   "code": "REFRv",
+   "name": "Roof eave bar, right end square, with verge leg",
+   "kind": "granite_verge",
+   "mat": "granite_roof",
+   "count": 1,
+   "ft3": 16.89,
+   "ft2": 64.75,
+   "faces": 40,
+   "passes": 15,
+   "positioned": 25,
+   "dims": [
+    3.0,
+    3.25,
+    4.57
+   ],
+   "chiral": false
+  },
+  {
+   "id": "REHLv",
+   "code": "REHLv",
+   "name": "Roof eave bar, half, left end square, with verge leg",
+   "kind": "granite_verge",
+   "mat": "granite_roof",
+   "count": 1,
+   "ft3": 13.251,
+   "ft2": 51.69,
+   "faces": 26,
+   "passes": 6,
+   "positioned": 20,
+   "dims": [
+    2.17,
+    3.25,
+    4.57
    ],
    "chiral": false
   },
@@ -1605,15 +1900,15 @@
    "kind": "granite_verge",
    "mat": "granite_roof",
    "count": 1,
-   "ft3": 13.829,
-   "ft2": 52.22,
+   "ft3": 13.082,
+   "ft2": 51.68,
    "faces": 32,
-   "passes": 12,
-   "positioned": 20,
+   "passes": 15,
+   "positioned": 17,
    "dims": [
-    2.77,
+    3.04,
     3.67,
-    4.33
+    4.22
    ],
    "chiral": false
   },
@@ -1624,15 +1919,15 @@
    "kind": "granite_verge",
    "mat": "granite_roof",
    "count": 1,
-   "ft3": 4.755,
-   "ft2": 26.99,
+   "ft3": 4.479,
+   "ft2": 27.29,
    "faces": 32,
-   "passes": 8,
-   "positioned": 24,
+   "passes": 11,
+   "positioned": 21,
    "dims": [
     1.5,
-    2.77,
-    4.33
+    3.04,
+    4.22
    ],
    "chiral": false
   },
@@ -1642,14 +1937,14 @@
    "name": "Wall bar, 36 in",
    "kind": "granite_wall",
    "mat": "granite",
-   "count": 948,
-   "ft3": 5.421,
-   "ft2": 28.05,
-   "faces": 25,
-   "passes": 19,
+   "count": 893,
+   "ft3": 4.383,
+   "ft2": 24.01,
+   "faces": 23,
+   "passes": 17,
    "positioned": 6,
    "dims": [
-    1.46,
+    0.88,
     2.33,
     3.0
    ],
@@ -1661,16 +1956,73 @@
    "name": "Wall bar, 18 in",
    "kind": "granite_wall",
    "mat": "granite",
-   "count": 248,
-   "ft3": 2.698,
-   "ft2": 16.42,
-   "faces": 25,
-   "passes": 19,
+   "count": 164,
+   "ft3": 2.179,
+   "ft2": 14.06,
+   "faces": 23,
+   "passes": 17,
    "positioned": 6,
    "dims": [
-    1.46,
+    0.88,
     1.5,
     2.33
+   ],
+   "chiral": false
+  },
+  {
+   "id": "WB18c",
+   "code": "WB18c",
+   "name": "Wall bar, 18 in, top course of a long wall: top cut parallel to the planks over it",
+   "kind": "granite_wall",
+   "mat": "granite",
+   "count": 44,
+   "ft3": 1.768,
+   "ft2": 11.91,
+   "faces": 23,
+   "passes": 17,
+   "positioned": 6,
+   "dims": [
+    0.88,
+    1.5,
+    2.1
+   ],
+   "chiral": false
+  },
+  {
+   "id": "WB24",
+   "code": "WB24",
+   "name": "Wall bar, 24 in, at the end of a gable course: runs on behind the corner pier's back",
+   "kind": "granite_wall",
+   "mat": "granite",
+   "count": 40,
+   "ft3": 2.914,
+   "ft2": 17.38,
+   "faces": 23,
+   "passes": 17,
+   "positioned": 6,
+   "dims": [
+    0.88,
+    2.0,
+    2.33
+   ],
+   "chiral": false
+  },
+  {
+   "id": "WB42",
+   "code": "WB42",
+   "name": "Wall bar, 42 in, at the end of a gable course: runs on behind the corner pier's back",
+   "kind": "granite_wall",
+   "mat": "granite",
+   "count": 36,
+   "ft3": 5.117,
+   "ft2": 27.33,
+   "faces": 23,
+   "passes": 17,
+   "positioned": 6,
+   "dims": [
+    0.88,
+    2.33,
+    3.5
    ],
    "chiral": false
   },
@@ -1681,13 +2033,13 @@
    "kind": "granite_wall",
    "mat": "granite",
    "count": 34,
-   "ft3": 5.552,
-   "ft2": 27.64,
-   "faces": 22,
+   "ft3": 4.602,
+   "ft2": 24.14,
+   "faces": 20,
    "passes": 8,
-   "positioned": 14,
+   "positioned": 12,
    "dims": [
-    1.46,
+    0.88,
     2.33,
     4.0
    ],
@@ -1701,18 +2053,37 @@
    "kind": "granite_wall",
    "mat": "granite",
    "count": 34,
-   "ft3": 5.552,
-   "ft2": 27.64,
-   "faces": 22,
+   "ft3": 4.602,
+   "ft2": 24.14,
+   "faces": 20,
    "passes": 8,
-   "positioned": 14,
+   "positioned": 12,
    "dims": [
-    1.46,
+    0.88,
     2.33,
     4.0
    ],
    "chiral": false,
    "mirror": "WRL"
+  },
+  {
+   "id": "WB36c",
+   "code": "WB36c",
+   "name": "Wall bar, 36 in, top course of a long wall: top cut parallel to the planks over it",
+   "kind": "granite_wall",
+   "mat": "granite",
+   "count": 28,
+   "ft3": 3.556,
+   "ft2": 20.48,
+   "faces": 23,
+   "passes": 17,
+   "positioned": 6,
+   "dims": [
+    0.88,
+    2.1,
+    3.0
+   ],
+   "chiral": false
   },
   {
    "id": "WB18sL",
@@ -1721,13 +2092,13 @@
    "kind": "granite_wall",
    "mat": "granite",
    "count": 6,
-   "ft3": 2.319,
-   "ft2": 14.95,
-   "faces": 24,
-   "passes": 17,
-   "positioned": 7,
+   "ft3": 1.833,
+   "ft2": 12.44,
+   "faces": 22,
+   "passes": 14,
+   "positioned": 8,
    "dims": [
-    1.46,
+    0.88,
     1.5,
     2.33
    ],
@@ -1741,13 +2112,13 @@
    "kind": "granite_wall",
    "mat": "granite",
    "count": 6,
-   "ft3": 2.319,
-   "ft2": 14.95,
-   "faces": 24,
-   "passes": 17,
-   "positioned": 7,
+   "ft3": 1.833,
+   "ft2": 12.44,
+   "faces": 22,
+   "passes": 14,
+   "positioned": 8,
    "dims": [
-    1.46,
+    0.88,
     1.5,
     2.33
    ],
@@ -1761,13 +2132,13 @@
    "kind": "granite_wall",
    "mat": "granite",
    "count": 4,
-   "ft3": 5.042,
-   "ft2": 26.58,
-   "faces": 24,
-   "passes": 17,
-   "positioned": 7,
+   "ft3": 4.036,
+   "ft2": 22.39,
+   "faces": 22,
+   "passes": 14,
+   "positioned": 8,
    "dims": [
-    1.46,
+    0.88,
     2.33,
     3.0
    ],
@@ -1781,13 +2152,13 @@
    "kind": "granite_wall",
    "mat": "granite",
    "count": 4,
-   "ft3": 5.042,
-   "ft2": 26.58,
-   "faces": 24,
-   "passes": 17,
-   "positioned": 7,
+   "ft3": 4.036,
+   "ft2": 22.39,
+   "faces": 22,
+   "passes": 14,
+   "positioned": 8,
    "dims": [
-    1.46,
+    0.88,
     2.33,
     3.0
    ],
@@ -1801,13 +2172,13 @@
    "kind": "granite_wall",
    "mat": "granite",
    "count": 2,
-   "ft3": 5.682,
-   "ft2": 27.22,
-   "faces": 19,
+   "ft3": 4.821,
+   "ft2": 24.27,
+   "faces": 17,
    "passes": 7,
-   "positioned": 12,
+   "positioned": 10,
    "dims": [
-    1.46,
+    0.88,
     2.33,
     5.0
    ],
@@ -1820,8 +2191,8 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 184,
-   "ft3": 21.091,
-   "ft2": 84.17,
+   "ft3": 22.825,
+   "ft2": 82.67,
    "faces": 16,
    "passes": 10,
    "positioned": 6,
@@ -1840,8 +2211,8 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 94,
-   "ft3": 32.556,
-   "ft2": 123.8,
+   "ft3": 35.062,
+   "ft2": 121.46,
    "faces": 16,
    "passes": 10,
    "positioned": 6,
@@ -1859,8 +2230,8 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 92,
-   "ft3": 23.265,
-   "ft2": 93.47,
+   "ft3": 25.192,
+   "ft2": 91.76,
    "faces": 16,
    "passes": 10,
    "positioned": 6,
@@ -1878,9 +2249,9 @@
    "name": "Roof plank, 144 in, 15 in thick",
    "kind": "sandstone_plank",
    "mat": "sandstone",
-   "count": 50,
-   "ft3": 30.318,
-   "ft2": 114.1,
+   "count": 51,
+   "ft3": 32.631,
+   "ft2": 111.98,
    "faces": 16,
    "passes": 10,
    "positioned": 6,
@@ -1898,8 +2269,8 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 36,
-   "ft3": 31.184,
-   "ft2": 121.76,
+   "ft3": 33.739,
+   "ft2": 119.37,
    "faces": 17,
    "passes": 10,
    "positioned": 7,
@@ -1918,8 +2289,8 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 36,
-   "ft3": 31.184,
-   "ft2": 121.76,
+   "ft3": 33.739,
+   "ft2": 119.37,
    "faces": 17,
    "passes": 10,
    "positioned": 7,
@@ -1938,8 +2309,8 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 10,
-   "ft3": 30.916,
-   "ft2": 122.43,
+   "ft3": 33.418,
+   "ft2": 120.18,
    "faces": 17,
    "passes": 10,
    "positioned": 7,
@@ -1959,8 +2330,8 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 10,
-   "ft3": 30.916,
-   "ft2": 122.43,
+   "ft3": 33.418,
+   "ft2": 120.18,
    "faces": 17,
    "passes": 10,
    "positioned": 7,
@@ -2151,34 +2522,15 @@
    "kind": "sandstone_rib",
    "mat": "sandstone",
    "count": 32,
-   "ft3": 3.678,
-   "ft2": 15.27,
-   "faces": 7,
-   "passes": 7,
+   "ft3": 3.588,
+   "ft2": 15.41,
+   "faces": 11,
+   "passes": 11,
    "positioned": 0,
    "dims": [
     1.0,
     1.75,
     2.36
-   ],
-   "chiral": false
-  },
-  {
-   "id": "RS12",
-   "code": "RS12",
-   "name": "Rib springer, course 12",
-   "kind": "sandstone_rib",
-   "mat": "sandstone",
-   "count": 32,
-   "ft3": 4.681,
-   "ft2": 18.32,
-   "faces": 6,
-   "passes": 6,
-   "positioned": 0,
-   "dims": [
-    1.0,
-    1.75,
-    2.99
    ],
    "chiral": false
   },
@@ -2189,15 +2541,15 @@
    "kind": "sandstone_rib",
    "mat": "sandstone",
    "count": 32,
-   "ft3": 5.815,
-   "ft2": 21.9,
+   "ft3": 2.315,
+   "ft2": 10.9,
    "faces": 6,
    "passes": 6,
    "positioned": 0,
    "dims": [
     1.0,
-    1.75,
-    3.65
+    1.65,
+    1.75
    ],
    "chiral": false
   },
@@ -2208,34 +2560,15 @@
    "kind": "sandstone_rib",
    "mat": "sandstone",
    "count": 32,
-   "ft3": 6.988,
-   "ft2": 25.59,
+   "ft3": 3.488,
+   "ft2": 14.59,
    "faces": 6,
    "passes": 6,
    "positioned": 0,
    "dims": [
     1.0,
     1.75,
-    4.33
-   ],
-   "chiral": false
-  },
-  {
-   "id": "RS15",
-   "code": "RS15",
-   "name": "Rib springer, course 15",
-   "kind": "sandstone_rib",
-   "mat": "sandstone",
-   "count": 32,
-   "ft3": 8.202,
-   "ft2": 29.41,
-   "faces": 6,
-   "passes": 6,
-   "positioned": 0,
-   "dims": [
-    1.0,
-    1.75,
-    5.04
+    2.33
    ],
    "chiral": false
   },
@@ -2246,10 +2579,10 @@
    "kind": "sandstone_rib",
    "mat": "sandstone",
    "count": 32,
-   "ft3": 9.462,
-   "ft2": 33.38,
-   "faces": 6,
-   "passes": 6,
+   "ft3": 9.371,
+   "ft2": 33.52,
+   "faces": 10,
+   "passes": 10,
    "positioned": 0,
    "dims": [
     1.0,
@@ -2265,10 +2598,10 @@
    "kind": "sandstone_rib",
    "mat": "sandstone",
    "count": 32,
-   "ft3": 10.773,
-   "ft2": 37.52,
-   "faces": 6,
-   "passes": 6,
+   "ft3": 10.683,
+   "ft2": 37.65,
+   "faces": 10,
+   "passes": 10,
    "positioned": 0,
    "dims": [
     1.0,
@@ -2284,10 +2617,10 @@
    "kind": "sandstone_rib",
    "mat": "sandstone",
    "count": 32,
-   "ft3": 12.142,
-   "ft2": 41.83,
-   "faces": 6,
-   "passes": 6,
+   "ft3": 12.052,
+   "ft2": 41.97,
+   "faces": 10,
+   "passes": 10,
    "positioned": 0,
    "dims": [
     1.0,
@@ -2506,12 +2839,92 @@
    "chiral": false
   },
   {
+   "id": "RS12",
+   "code": "RS12",
+   "name": "Rib springer, course 12, pocketed for a climbing pier strut, left leaf",
+   "kind": "sandstone_rib",
+   "mat": "sandstone",
+   "count": 16,
+   "ft3": 4.467,
+   "ft2": 18.78,
+   "faces": 15,
+   "passes": 11,
+   "positioned": 4,
+   "dims": [
+    1.0,
+    1.75,
+    2.99
+   ],
+   "chiral": false,
+   "mirror": "RS12b"
+  },
+  {
+   "id": "RS12b",
+   "code": "RS12b",
+   "name": "Rib springer, course 12, pocketed for a climbing pier strut, right leaf",
+   "kind": "sandstone_rib",
+   "mat": "sandstone",
+   "count": 16,
+   "ft3": 4.467,
+   "ft2": 18.78,
+   "faces": 15,
+   "passes": 11,
+   "positioned": 4,
+   "dims": [
+    1.0,
+    1.75,
+    2.99
+   ],
+   "chiral": false,
+   "mirror": "RS12"
+  },
+  {
+   "id": "RS15",
+   "code": "RS15",
+   "name": "Rib springer, course 15, pocketed for a climbing pier strut, left leaf",
+   "kind": "sandstone_rib",
+   "mat": "sandstone",
+   "count": 16,
+   "ft3": 7.988,
+   "ft2": 29.87,
+   "faces": 15,
+   "passes": 11,
+   "positioned": 4,
+   "dims": [
+    1.0,
+    1.75,
+    5.04
+   ],
+   "chiral": false,
+   "mirror": "RS15b"
+  },
+  {
+   "id": "RS15b",
+   "code": "RS15b",
+   "name": "Rib springer, course 15, pocketed for a climbing pier strut, right leaf",
+   "kind": "sandstone_rib",
+   "mat": "sandstone",
+   "count": 16,
+   "ft3": 7.988,
+   "ft2": 29.87,
+   "faces": 15,
+   "passes": 11,
+   "positioned": 4,
+   "dims": [
+    1.0,
+    1.75,
+    5.04
+   ],
+   "chiral": false,
+   "mirror": "RS15"
+  },
+  {
    "id": "SC36",
    "code": "SC36",
    "name": "Sandstone block, 36 in",
    "kind": "sandstone_wall",
    "mat": "sandstone",
-   "count": 1639,
+   "count": 1739,
    "ft3": 10.5,
    "ft2": 29.5,
    "faces": 6,
@@ -2531,9 +2944,9 @@
    "name": "Sandstone bar behind the skin, 36 in",
    "kind": "sandstone_wall",
    "mat": "sandstone",
-   "count": 1056,
-   "ft3": 9.833,
-   "ft2": 29.81,
+   "count": 1157,
+   "ft3": 10.23,
+   "ft2": 30.26,
    "faces": 10,
    "passes": 10,
    "positioned": 0,
@@ -2550,9 +2963,9 @@
    "name": "Sandstone bar behind the skin, 12 in",
    "kind": "sandstone_wall",
    "mat": "sandstone",
-   "count": 337,
-   "ft3": 3.278,
-   "ft2": 14.31,
+   "count": 234,
+   "ft3": 3.41,
+   "ft2": 14.63,
    "faces": 10,
    "passes": 10,
    "positioned": 0,
@@ -2564,31 +2977,12 @@
    "chiral": false
   },
   {
-   "id": "SR18",
-   "code": "SR18",
-   "name": "Sandstone bar behind the skin, 18 in",
-   "kind": "sandstone_wall",
-   "mat": "sandstone",
-   "count": 218,
-   "ft3": 4.916,
-   "ft2": 18.18,
-   "faces": 10,
-   "passes": 10,
-   "positioned": 0,
-   "dims": [
-    1.5,
-    1.75,
-    2.0
-   ],
-   "chiral": false
-  },
-  {
    "id": "SC24",
    "code": "SC24",
    "name": "Sandstone block, 24 in",
    "kind": "sandstone_wall",
    "mat": "sandstone",
-   "count": 195,
+   "count": 212,
    "ft3": 7.0,
    "ft2": 22.0,
    "faces": 6,
@@ -2603,12 +2997,31 @@
    "shape_of": "G24x24"
   },
   {
+   "id": "SR18",
+   "code": "SR18",
+   "name": "Sandstone bar behind the skin, 18 in",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 178,
+   "ft3": 5.115,
+   "ft2": 18.54,
+   "faces": 10,
+   "passes": 10,
+   "positioned": 0,
+   "dims": [
+    1.5,
+    1.75,
+    2.0
+   ],
+   "chiral": false
+  },
+  {
    "id": "SC18",
    "code": "SC18",
    "name": "Sandstone block, 18 in",
    "kind": "sandstone_wall",
    "mat": "sandstone",
-   "count": 167,
+   "count": 166,
    "ft3": 5.25,
    "ft2": 18.25,
    "faces": 6,
@@ -2623,12 +3036,31 @@
    "shape_of": "G24x18"
   },
   {
+   "id": "SR24",
+   "code": "SR24",
+   "name": "Sandstone bar behind the skin, 24 in",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 131,
+   "ft3": 6.82,
+   "ft2": 22.44,
+   "faces": 10,
+   "passes": 10,
+   "positioned": 0,
+   "dims": [
+    1.75,
+    2.0,
+    2.0
+   ],
+   "chiral": false
+  },
+  {
    "id": "SC12",
    "code": "SC12",
    "name": "Sandstone block, 12 in",
    "kind": "sandstone_wall",
    "mat": "sandstone",
-   "count": 119,
+   "count": 84,
    "ft3": 3.5,
    "ft2": 14.5,
    "faces": 6,
@@ -2642,31 +3074,12 @@
    "chiral": false
   },
   {
-   "id": "SR24",
-   "code": "SR24",
-   "name": "Sandstone bar behind the skin, 24 in",
-   "kind": "sandstone_wall",
-   "mat": "sandstone",
-   "count": 111,
-   "ft3": 6.555,
-   "ft2": 22.06,
-   "faces": 10,
-   "passes": 10,
-   "positioned": 0,
-   "dims": [
-    1.75,
-    2.0,
-    2.0
-   ],
-   "chiral": false
-  },
-  {
    "id": "SC30",
    "code": "SC30",
    "name": "Sandstone block, 30 in",
    "kind": "sandstone_wall",
    "mat": "sandstone",
-   "count": 61,
+   "count": 62,
    "ft3": 8.75,
    "ft2": 25.75,
    "faces": 6,
@@ -2680,14 +3093,54 @@
    "chiral": false
   },
   {
+   "id": "SB12",
+   "code": "SB12",
+   "name": "Sandstone bar on the left rib leaf behind a frame pier, 12 in, pocketed for a climbing pier strut",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 48,
+   "ft3": 3.286,
+   "ft2": 14.96,
+   "faces": 15,
+   "passes": 11,
+   "positioned": 4,
+   "dims": [
+    1.0,
+    1.75,
+    2.0
+   ],
+   "chiral": false,
+   "mirror": "SB12b"
+  },
+  {
+   "id": "SB12b",
+   "code": "SB12b",
+   "name": "Sandstone bar on the right rib leaf behind a frame pier, 12 in, pocketed for a climbing pier strut",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 48,
+   "ft3": 3.286,
+   "ft2": 14.96,
+   "faces": 15,
+   "passes": 11,
+   "positioned": 4,
+   "dims": [
+    1.0,
+    1.75,
+    2.0
+   ],
+   "chiral": false,
+   "mirror": "SB12"
+  },
+  {
    "id": "ST36",
    "code": "ST36",
    "name": "Sandstone wall-head bar, 36 in",
    "kind": "sandstone_wall",
    "mat": "sandstone",
-   "count": 45,
-   "ft3": 9.261,
-   "ft2": 28.34,
+   "count": 42,
+   "ft3": 9.658,
+   "ft2": 28.8,
    "faces": 11,
    "passes": 11,
    "positioned": 0,
@@ -2699,14 +3152,33 @@
    "chiral": false
   },
   {
+   "id": "LR96",
+   "code": "LR96",
+   "name": "Sandstone lintel over an outer opening, 96 in (12 in bearing each side, 18 in at a corner), rebated like the bars for the ties",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 34,
+   "ft3": 27.28,
+   "ft2": 69.32,
+   "faces": 10,
+   "passes": 10,
+   "positioned": 0,
+   "dims": [
+    1.75,
+    2.0,
+    8.0
+   ],
+   "chiral": false
+  },
+  {
    "id": "ST18",
    "code": "ST18",
    "name": "Sandstone wall-head bar, 18 in",
    "kind": "sandstone_wall",
    "mat": "sandstone",
-   "count": 22,
-   "ft3": 4.631,
-   "ft2": 17.26,
+   "count": 24,
+   "ft3": 4.829,
+   "ft2": 17.62,
    "faces": 11,
    "passes": 11,
    "positioned": 0,
@@ -2714,6 +3186,25 @@
     1.5,
     1.75,
     2.0
+   ],
+   "chiral": false
+  },
+  {
+   "id": "LR132",
+   "code": "LR132",
+   "name": "Sandstone lintel over an outer opening, 132 in (12 in bearing each side, 18 in at a corner), rebated like the bars for the ties",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 9,
+   "ft3": 37.509,
+   "ft2": 92.76,
+   "faces": 10,
+   "passes": 10,
+   "positioned": 0,
+   "dims": [
+    1.75,
+    2.0,
+    11.0
    ],
    "chiral": false
   },
@@ -2733,6 +3224,25 @@
     2.0,
     2.49,
     3.12
+   ],
+   "chiral": false
+  },
+  {
+   "id": "LR102",
+   "code": "LR102",
+   "name": "Sandstone lintel over an outer opening, 102 in (12 in bearing each side, 18 in at a corner), rebated like the bars for the ties",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 8,
+   "ft3": 28.984,
+   "ft2": 73.23,
+   "faces": 10,
+   "passes": 10,
+   "positioned": 0,
+   "dims": [
+    1.75,
+    2.0,
+    8.5
    ],
    "chiral": false
   },
@@ -2781,8 +3291,8 @@
    "kind": "sandstone_wall",
    "mat": "sandstone",
    "count": 6,
-   "ft3": 10.055,
-   "ft2": 29.56,
+   "ft3": 10.32,
+   "ft2": 29.94,
    "faces": 10,
    "passes": 10,
    "positioned": 0,
@@ -2790,6 +3300,25 @@
     1.75,
     2.0,
     3.0
+   ],
+   "chiral": false
+  },
+  {
+   "id": "ST24",
+   "code": "ST24",
+   "name": "Sandstone wall-head bar, 24 in",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 6,
+   "ft3": 6.439,
+   "ft2": 21.34,
+   "faces": 11,
+   "passes": 11,
+   "positioned": 0,
+   "dims": [
+    1.75,
+    2.0,
+    2.0
    ],
    "chiral": false
   },
@@ -2809,25 +3338,6 @@
     1.75,
     2.0,
     4.5
-   ],
-   "chiral": false
-  },
-  {
-   "id": "ST24",
-   "code": "ST24",
-   "name": "Sandstone wall-head bar, 24 in",
-   "kind": "sandstone_wall",
-   "mat": "sandstone",
-   "count": 4,
-   "ft3": 6.174,
-   "ft2": 20.95,
-   "faces": 11,
-   "passes": 11,
-   "positioned": 0,
-   "dims": [
-    1.75,
-    2.0,
-    2.0
    ],
    "chiral": false
   },
@@ -2904,6 +3414,25 @@
     2.0,
     2.24,
     4.0
+   ],
+   "chiral": false
+  },
+  {
+   "id": "ST12",
+   "code": "ST12",
+   "name": "Sandstone wall-head bar, 12 in",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 2,
+   "ft3": 3.219,
+   "ft2": 13.89,
+   "faces": 11,
+   "passes": 11,
+   "positioned": 0,
+   "dims": [
+    1.0,
+    1.75,
+    2.0
    ],
    "chiral": false
   },
@@ -3048,21 +3577,6 @@
    "kind": "steel",
    "mat": "stainless",
    "count": 8,
-   "ft3": 10.972,
-   "ft2": 339.6,
-   "faces": 30,
-   "dims": [
-    0.75,
-    1.8,
-    51.8
-   ],
-   "chiral": false
-  },
-  {
-   "id": "S005",
-   "kind": "steel",
-   "mat": "stainless",
-   "count": 8,
    "ft3": 1.389,
    "ft2": 51.03,
    "faces": 14,
@@ -3074,7 +3588,7 @@
    "chiral": false
   },
   {
-   "id": "S006",
+   "id": "S005",
    "kind": "steel",
    "mat": "stainless",
    "count": 6,
@@ -3089,7 +3603,7 @@
    "chiral": false
   },
   {
-   "id": "S007",
+   "id": "S006",
    "kind": "steel",
    "mat": "stainless",
    "count": 6,
@@ -3100,6 +3614,21 @@
     0.82,
     1.97,
     40.58
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S007",
+   "kind": "steel",
+   "mat": "stainless",
+   "count": 6,
+   "ft3": 10.972,
+   "ft2": 339.6,
+   "faces": 30,
+   "dims": [
+    0.75,
+    1.8,
+    51.8
    ],
    "chiral": false
   },
@@ -3138,6 +3667,36 @@
    "kind": "steel",
    "mat": "stainless",
    "count": 2,
+   "ft3": 38.476,
+   "ft2": 170.97,
+   "faces": 194,
+   "dims": [
+    1.8,
+    11.91,
+    11.91
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S011",
+   "kind": "steel",
+   "mat": "stainless",
+   "count": 2,
+   "ft3": 55.964,
+   "ft2": 229.29,
+   "faces": 194,
+   "dims": [
+    2.62,
+    11.91,
+    11.91
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S012",
+   "kind": "steel",
+   "mat": "stainless",
+   "count": 2,
    "ft3": 9.257,
    "ft2": 308.81,
    "faces": 14,
@@ -3149,7 +3708,7 @@
    "chiral": false
   },
   {
-   "id": "S011",
+   "id": "S013",
    "kind": "steel",
    "mat": "stainless",
    "count": 2,
@@ -3164,22 +3723,67 @@
    "chiral": false
   },
   {
-   "id": "S012",
+   "id": "S014",
    "kind": "steel",
    "mat": "stainless",
    "count": 2,
-   "ft3": 15.811,
-   "ft2": 471.65,
-   "faces": 30,
+   "ft3": 10.028,
+   "ft2": 299.81,
+   "faces": 29,
    "dims": [
     0.98,
     2.62,
-    51.8
+    33.03
    ],
    "chiral": false
   },
   {
-   "id": "S013",
+   "id": "S015",
+   "kind": "steel",
+   "mat": "stainless",
+   "count": 2,
+   "ft3": 4.167,
+   "ft2": 125.2,
+   "faces": 29,
+   "dims": [
+    0.98,
+    2.62,
+    13.83
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S016",
+   "kind": "steel",
+   "mat": "stainless",
+   "count": 2,
+   "ft3": 6.963,
+   "ft2": 215.97,
+   "faces": 27,
+   "dims": [
+    0.75,
+    1.8,
+    33.03
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S017",
+   "kind": "steel",
+   "mat": "stainless",
+   "count": 2,
+   "ft3": 2.895,
+   "ft2": 90.24,
+   "faces": 27,
+   "dims": [
+    0.75,
+    1.8,
+    13.83
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S018",
    "kind": "steel",
    "mat": "stainless",
    "count": 2,
@@ -3194,7 +3798,7 @@
    "chiral": false
   },
   {
-   "id": "S014",
+   "id": "S019",
    "kind": "steel",
    "mat": "stainless",
    "count": 2,
@@ -3207,20 +3811,39 @@
     23.13
    ],
    "chiral": false
+  },
+  {
+   "id": "S020",
+   "kind": "steel",
+   "mat": "stainless",
+   "count": 2,
+   "ft3": 1.027,
+   "ft2": 36.45,
+   "faces": 14,
+   "dims": [
+    0.66,
+    1.64,
+    6.2
+   ],
+   "chiral": false
   }
  ],
- "steel_ft3": 510.56765731625393,
+ "steel_ft3": 696.0425423028676,
  "floor_ft2": {
-  "second:finished": 3695.2199999999993,
-  "main:finished": 4943.9299999999985,
-  "attic:finished": 4984.879999999998,
-  "basement:finished": 2004.6749999999997,
-  "basement:unfinished": 3163.69
+  "second:finished": 3851.948618995555,
+  "main:finished": 5107.331952295554,
+  "attic:finished": 5104.948618995555,
+  "basement:finished": 2475.9850736138887,
+  "basement:unfinished": 2737.3038209388887
  },
- "glazing_ft2": 2982.0,
+ "glazing_ft2": 2934.75,
  "ext_doors": 2,
- "int_doors": 27,
- "soil_ft3": 13920.0,
- "rock_ft3": 87000.0,
- "footprint_ft2": 6960.0
+ "int_doors": 31,
+ "soil_ft3": 14278.0,
+ "rock_ft3": 89237.5,
+ "footprint_ft2": 7139.0,
+ "cg_ft3": {
+  "wall": 5299.2,
+  "roof": 6647.4
+ }
 }
