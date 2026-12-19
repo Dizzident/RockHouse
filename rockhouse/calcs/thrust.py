@@ -209,7 +209,8 @@ class Arch:
     def width(self, cut):
         """Stone the thrust bears on across a cut, metres: the two rib leaves, or the pier from the springing down."""
         if cut[0] == "p": return self.pw
-        if cut[0] == "h" and self.struts and cut[1] <= self.k0: return self.pw - self.h.p["rib"]["slot_in"] / 12 * FT       # the sandstone beside the steel chase
+        if cut[0] == "h" and self.struts and cut[1] <= self.k0:                         # the sandstone beside the steel chase, the load spreading at 60 degrees
+            w0 = self.pw - self.h.p["rib"]["slot_in"] / 12 * FT; return min(w0 + 2 * math.tan(math.radians(30)) * 21 * (self.k0 - cut[1]) * .0254, w0 + (self.b - self.pw) * (1 - self.win))   # below the springing (EN 1996-1-1 6.1.3), at most the wall it carries
         return 2 * self.h.p["rib"]["leaf_in"] / 12 * FT if cut[0] == "v" or (self.kit and cut[1] > self.k0) else self.pw
 
     def line(self, x):

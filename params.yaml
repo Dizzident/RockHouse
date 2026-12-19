@@ -6,16 +6,16 @@ project: {name: RockHouse, version: v2, address: "Muskoka / Canadian Shield, Ont
 plan: {length: 112.0, depth: 50.0, wing: 36.0, hall: 36.0, cross_wall: 2.0}
 wall: {sandstone: 2.0, granite: 1.5, finish: 0.2083333, finish_cross: 0.7}   # granite = the skin zone (owner, 2026-12-18, concept A): 10 1/2 in granite bar, 1/2 in drained gap, 7 in cellular glass
 # finish: service layer and drywall on an outer wall of a drywall room (2 1/2 in: the wall is warm, nothing to insulate); finish_cross: the finish zone on a cross wall
-pier: {width: 3.0, end_width: 5.0, cross_width: 5.0, depth: 6.5, hall_depth: 15.0, struts: {PS: [8, 9, 10, 11, 12, 13, 14], PZ: [4, 6, 8, 11, 14]}}   # depth: out from the granite face. struts: bed courses of the struts behind a frame pier (calcs.thrust). cross_width: piers on the cross-wall lines (skin panels beside them are whole blocks).
+pier: {width: 3.0, end_width: 5.0, cross_width: 5.0, depth: 7.5, hall_depth: 15.0, struts: {PS: [8, 9, 10, 11, 12, 13, 14], PZ: [4, 6, 8, 11, 14]}}   # depth: out from the granite face. struts: bed courses of the struts behind a frame pier (calcs.thrust). cross_width: piers on the cross-wall lines (skin panels beside them are whole blocks).
 # hall_depth: 1.5 ft deeper than v2, so the hall eave is one course lower and the big window, now in the plane of the insulation, stays dry at 45 degrees
 grid_x: [0, 9, 18, 27, 37, 50, 62, 75, 85, 94, 103, 112]
 
 levels: {grade: -1.5, rock: -3.5, basement: -14.0, main: 0.0, second: 14.0, attic: 28.0, floor_depth: 2.0,
-  ceiling: 12.0, hall_ceiling: 24.0, attic_knee: 7.5}
+  ceiling: 12.0, hall_ceiling: 24.0, attic_knee: 7.25}
 
 # Kit lattice: every plank seat is a wall course joint, 18 in apart in plan, with one on the sandstone face. plank_z0 421 in lets the 15 in hall planks clear the wall head;
 # course = hypot(18, 21) in, one wall course of rise; verge and hall_past make each roof run a whole number of half blocks.
-roof: {pitch_deg: 49.398705355, plank_z0: 35.0833333, plank_in: 14.0, plank_hall_in: 15.0, cavity_in: 1.0, cg_in: 5.5, strut_in: 1.25, granite_in: 18.0, overhang: 1.5, wing_overhang: 2.5,
+roof: {pitch_deg: 49.398705355, plank_z0: 35.0833333, plank_in: 14.0, plank_hall_in: 15.0, cavity_in: 1.0, cg_in: 5.5, strut_in: 1.25, granite_in: 18.0, overhang: 1.5, wing_overhang: 1.5,
   verge: 1.25, hall_past: 0.25, course: 2.3048861, seat_in: 6.0, seat_rise_in: 7.0}
 steel_tie_z: 35.25                  # 7 ft 3 in clear above the finished attic floor
 rib: {leaf_in: 12.0, slot_in: 12.0, spring_z: 20.0, apex_depth: 12.0, control: [12.0, 54.0]}   # control: bezier point (y, z). Shape from rockhouse.study
@@ -57,21 +57,18 @@ climate:                            # PROVISIONAL: confirm every value against O
   t_max: 35
   rain_24h_mm: 110
   verified: false
-thermal: {k_granite: 2.8, k_sandstone: 2.3, Rsi: 0.13, Rsi_still: 0.25, Rsi_up: 0.10, Rse: 0.04, R_lining: 3.0, R_finish: 0.18, t_in: 21, rh_winter: 0.35, rh_coldsnap: 0.25, t_coldsnap: -28,
-  mu_sandstone: 30, k_lime: 0.8, R_cavity: 0.16,     # W/mK, m2K/W, C. ASSUMED handbook values; test the quarry stone
-  lining: {render: [0.5, 0.8, 10], cg: [5.5, 0.041, null], collar: [0.5, 0.8, 10], slip: [1.875, 2.3, 30], sd_cg: 1500,
-           anchor: {d_mm: 6, per_m2: 5, k: 15}, angle: {chi: 0.02, at_m: 0.6}, return_ft: 2.3}}
-  # R_lining: effective RSI of the insulated framing of the wing walls. R_finish: the uninsulated finish zone on a wing face of a cross wall.
-  # rh_winter / rh_coldsnap: humidistat set points, the second at t_coldsnap and below. With the corner returns the walls take 35% at -35 C even in
-  # still air (corner 62%, the arch pier 52%); what limits it is the attic roof: bare sandstone planks, never insulated (the attic's design since v2),
-  # 31% where air is still at -35 C, so 35% holds to about -29 C. R_cavity: the roof's 1 in drained cavity, unventilated.
-  # lining (owner, 2026-12-18): the insulated lining of the outer walls of the great hall, entry and rec room, stone face inward. Each layer
-  # [inches, k W/mK, vapour mu]: lime levelling render, cellular glass boards (vapour tight: sd_cg m, DIN 4108-3), lime collar joint, sandstone
-  # slip. Together they fill the 0.7 ft finish zone. anchor: duplex dowel anchors through the boards (ISO 6946 Annex F); angle: duplex support
-  # angle at the 14 ft course on thermally broken brackets, chi W/K each, at_m apart.
-  # return_ft: the lining returns this far along each bare cross wall from the outer wall's slip face, full build-up, slip-faced end (2-D plan
-  # check: calcs junction(): 0.5 ft would hold 35%); 2.3 ft is the stone pier between the hall's south-east corner and the east arch, so that return
-  # ends flush with its jamb, and covers the 3-D corners at floor and ceiling the plan section leaves out.
+thermal: {k_granite: 2.8, k_sandstone: 2.3, k_ground: 2.0, Rsi: 0.13, Rsi_still: 0.25, Rsi_up: 0.10, Rse: 0.04, R_vent: 0.13, R_finish: 0.18, t_in: 21, rh_winter: 0.40,
+  t_deep: 6.0, mu_sandstone: 30, R_cavity: 0.16, moisture_build: 0.02, rho_sandstone: 2350,
+  cg: {k: 0.041, sd_m: 1500, dU_gaps: 0.04, since: 1942, fc_mpa: 0.6}, window: {U: 0.8, depth_m: 0.07}, p_lat_kpa: 2.0}
+  # W/mK, m2K/W, C. ASSUMED handbook values; test the quarry stone. Concept A (owner, 2026-12-18, docs/research/insulated_interlock.md):
+  # cellular glass between the granite skin and the sandstone, and between the granite roof and the planks; the sandstone is the warm, bare
+  # inner leaf. R_vent: ISO 6946 6.9.4, a well-ventilated layer (the drained gap behind the skin, the roof's cavity): the layers outside it
+  # are ignored and Rse = Rsi. cg: cellular glass boards, k design value, vapour tight (sd, DIN 4108-3), dU_gaps: ISO 6946 Annex F level 2
+  # for dry-laid boards with unsealed joints, since: first made (the ACCEPTED RISK: an 84-year record, not 10,000), fc_mpa: a common grade's
+  # compressive strength, NOT relied on for any load. R_finish: the 2 1/2 in service and finish layer of the drywall rooms (not counted in U).
+  # rh_winter: humidistat set point; with the stone warm (inner face 18 C at the design low) there is no cold snap step any more.
+  # t_deep: ground temperature at the footing (annual mean, Muskoka), for the grade-line section. moisture_build: quarry moisture by mass in
+  # the sandstone when laid. p_lat_kpa: lateral design load on the skin for its ties (the larger of corner-zone wind suction and NBC 4.1.8.18).
 live: {floor: 2.4, bedroom: 1.9, attic: 1.0}             # kPa
 dead: {floor: 2.5, main_floor: 4.5, attic: 1.2, partitions: 1.0}
 rock_bearing_kpa: 1000                                    # presumptive sound rock; geotechnical confirmation required
