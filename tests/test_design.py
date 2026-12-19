@@ -283,8 +283,9 @@ def test_known_limit_wing_rib_alone_at_015g(h):
 @pytest.mark.parametrize("erode", [0, 87])
 def test_joint(h, kind, erode):
     v = ST.verify(h, kind, erode); assert sum(v["overlap_in3"].values()) < .01 and v["backing_overlap_in3"] < .01 and v["assembly_collision_in3"] < .01
-    assert v["pullout_bind_in3"] > 1 and v["shoulder_fall_deg"] > 5 and v["gutter_clear_in"] > 0 and v["watertight"] and v["side_lip_left_mm"] > 25
-    assert v["upstand_mm"] > checks.loads(h)["gust"] / 9.81 * 1000
+    assert (v["pullout_travel_in"] < .5 if kind == "wall" else v["pullout_bind_in3"] > .5) and v["shoulder_fall_deg"] > 5 and v["gutter_clear_in"] > 0 and v["watertight"] and v["side_lip_left_mm"] > 25
+    assert v["upstand_mm"] > checks.loads(h)["gust"] / 9.81 * 1000 and v["tie_overlap_in3"] < .01
+    if kind == "wall": assert v["stands_on_land"]                                        # concept A: no tail, the bar stands on its own land
 
 
 def test_edge_and_corner_stones_fit(h): assert max(list(ST.verify_edges(h).values()) + list(ST.verify_corner(h).values())) < .01

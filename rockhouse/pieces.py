@@ -16,13 +16,13 @@ import numpy as np
 from manifold3d import Manifold
 from .model import House, ROOT
 from .scene import box, union
-from .stone import Kit, roof_axes
+from .stone import Kit, roof_axes, short_springers, strut_rows, pocketed, ZX
 
 OUT = ROOT / "out" / "pieces"; COLS = 128
 # Laydown areas: flat ground either side of the house, the front approach left clear (x0, y0, x1, y1)
 YARDS = {"W": [(-130, -100, -22, 160)], "E": [(134, -100, 242, 160)], "N": [(68, 76, 150, 144)]}
 WALL = {36: 1.0, 18: 1.7, 24: 3.0, 12: 5.0}; CROSS = {36: 1.0, 18: 1.7, 24: 3.0, 30: 4.0, 12: 5.0}     # sandstone stock lengths and how much the filler dislikes each
-BLOCK = {36: 1.0, 18: 1.3, 24: 1.6}                                                                    # pier blocks, along the pier
+BLOCK = {36: 1.0, 18: 1.3, 24: 1.6, 12: 6.0}                                                                  # pier blocks, along the pier
 
 
 class Piece:
@@ -70,7 +70,7 @@ def pier_footings(h):
     """(x0, y0, x1, y1) in inches of the footing under each pier: 30 x 36 in blocks, 12 in past the pier sides and nose."""
     out = []
     for g, side, x0, x1, yi, yo in h.piers:
-        x0, x1, d = x0 * 12, x1 * 12, abs(yo - yi) * 12; n = math.ceil((x1 - x0 + 24) / 30); e = (30 * n - (x1 - x0)) / 2; m = math.ceil((d + 24) / 36) * 36; t = h.ts * 12
+        x0, x1, d = x0 * 12, x1 * 12, abs(yo - yi) * 12; n = math.ceil((x1 - x0 + 24) / 30); e = (30 * n - (x1 - x0)) / 2; m = math.ceil((d + 24) / 36) * 36; t = h.pier_back * 12     # back: the pier's, clear of the cellular glass
         out.append((x0 - e, -t - m, x1 + e, -t) if side == "S" else (x0 - e, h.D * 12 + t, x1 + e, h.D * 12 + t + m))
     return out
 
@@ -82,6 +82,8 @@ class Shell:
                       CW=Frame("CW", (c0 + cw, 0), (0, 1)), CE=Frame("CE", (c1, D), (0, -1)), HS=Frame("HS", (0, 0), (1, 0)), HN=Frame("HN", (L, D), (-1, 0)))
         self.u = dict(S=lambda x: x, N=lambda x: L - x, W=lambda y: D - y, E=lambda y: y, CW=lambda y: y, CE=lambda y: D - y)
         W = self.kit.W; f = math.radians(W.fall_deg); cf, sf = math.cos(f), math.sin(f); self.BF = M4([[1, 0, 0], [0, cf, sf], [0, -sf, cf]], (0, W.cover + W.groove_w / 2 + .1 * sf, .1 * cf))     # a baffle leans with its kerfs
+        self.nb, self.ns, self.t = W.pier_back, W.sand, t                     # pier back and sandstone face, from the skin face; skin face from the inner face
+        self.cover = defaultdict(list); self.pending = []                     # sandstone laid, by (wall, course): (u0, u1); wall ties waiting for the course above
         self.footings(); self.steel(); self.walls(); self.cross_walls(); self.ribs(); self.planks(); self.roof()
 
     def add(self, m, *a, **k): self.P.append(Piece(m, *a, **k))
@@ -104,7 +106,8 @@ class Shell:
     # ---- footings
     def footings(self):
         h = self.h; F = self.F; z = -216; L, D = round(h.L * 12), round(h.D * 12); key = lambda a: (a, 0, "F")
-        for f, u0, u1, rows in [("S", -48, L + 48, (-12, 18)), ("N", -48, L + 48, (-12, 18)), ("W", 12, D - 12, (-12, 18)), ("E", 12, D - 12, (-12, 18)), ("CW", 12, D - 12, (-18, 12)), ("CE", 12, D - 12, (-18, 12))]:
+        o = round(h.tw * 12) - 36; ow = (o - 12, o + 18)                       # outer walls: the same footing as v2 under the sandstone, the cellular glass on its outer row
+        for f, u0, u1, rows in [("S", -48, L + 48, ow), ("N", -48, L + 48, ow), ("W", 12, D - 12, ow), ("E", 12, D - 12, ow), ("CW", 12, D - 12, (-18, 12)), ("CE", 12, D - 12, (-18, 12))]:
             for n in rows:
                 for u in range(u0, u1, 36): self.put("FT", F[f].at(u, n, z), key(0), (0, 0, 2.5))
         for g in h.frames:                                                    # pads under the mid-depth posts
@@ -172,22 +175,44 @@ class Shell:
             Z = [[round(v * 12) for v in z] for z in h.roof_zones]; low = range(12 + round((Z[1][2] - Z[0][2]) / 18), 12)        # courses whose step seats the planks of the lower hall roof
             for i, (u0, u1, nose) in enumerate(P):
                 rc = None if f != "S" or not low else ("a", low) if u0 <= Z[1][0] + 6 < u1 else ("b", low) if u0 < Z[1][1] - 6 <= u1 else None
-                self.pier(F, u0, u1, nose, S[i - 1] if i else None, S[i] if i < len(S) else None, "a" if i == 0 else "b" if i == len(P) - 1 else None, rc)
+                self.pier(F, u0, u1, nose, S[i - 1] if i else None, S[i] if i < len(S) else None, "a" if i == 0 else "b" if i == len(P) - 1 else None, rc, strut=(u0 + u1) / 2 in fr or None)
             for (a, b), s in zip(panels, S): self.panel(F, a, b, s)
-            # sandstone leaf. The long wall has the corner block on even courses where its skin runs past it; the gable has it otherwise
-            own = {(e, k): k % 2 == 0 and k not in (-2, 18) and (k < 0 or S[-e](k) == "bar") for e in (0, 1) for k in range(-9, 19)}; self.own[f] = own
+            # sandstone leaf. The long wall has the corner block on even courses where its skin runs past it; the gable has it otherwise. Over each opening a
+            # rebated lintel bears 12 in each side: below the springing on the leaf beside the steel chase, at a short springer course (stone.short_springers) in
+            # the springer's place. The course under the sill stays whole: the stool of a deep sandstone reveal
+            own = {(e, k): k % 2 == 0 and k not in (-2, 18) and (k < 0 or S[-e](k) == "bar") for e in (0, 1) for k in range(-9, 19)}; self.own[f] = own; short = short_springers(h)
+            sb = {k + 1 for k in h.p["pier"]["struts"]["PZ"]} - {int(c[2:]) for c in pocketed(h)}             # courses a climbing strut passes with no springer: SB12s on the leaves
             for k in range(-9, 19):
-                a, b = [(0 if not own[e, k] else 12 if k >= 0 else -24) for e in (0, 1)]; w = 6 if k <= 10 else 18
-                holes = [(g - w, g + w) for g in fr] + [o[:2] for o in ops if o[2] <= k <= o[3]] + (panels if k == -2 else [])
-                self.leaf(F, k, a, L - b, holes, 12, WALL, "SC" if k < 0 else "ST" if k == 18 else "SR")
+                a, b = [(0 if not own[e, k] else 12 if k >= 0 else -24) for e in (0, 1)]; w = 18 if k in sb else 6 if k <= 10 or k in short else 18
+                for g in fr if k in sb else (): [self.put("SB12" + sfx, F.at(g + x, self.ns, 21 * k), (k, 0, f), part="sandstone_walls") for x, sfx in ((-18, ""), (6, "b"))]
+                holes = [(g - w, g + w) for g in fr] + self.lintels(F, ops, k, a, L - b)
+                self.leaf(F, k, a, L - b, holes, self.ns, WALL, "SC" if k < 0 else "ST" if k == 18 else "SR")
         for f, ends in (("W", (("N", 1), ("S", 0))), ("E", (("S", 1), ("N", 0)))):          # the long-wall corner at each end of a gable
             F = self.F[f]; ops = self.openings(f); self.gable_skin(F, ops)
             for k in range(-9, 36):
-                if k == -2: continue                                              # plinth blocks go through the wall
                 long = [k < 19 and self.own[w][e, k] for w, e in ends]; a, b = (18 * k - 348, 948 - 18 * k) if k >= 19 else (0 if long[0] else -24, D if long[1] else D + 24)
                 for u, q in zip((-24, D), long):
-                    if q and k >= 0: self.put("SQ24", F.at(u, 12, 21 * k), (k, 0, f), part="sandstone_walls")
-                self.leaf(F, k, a, b, [o[:2] for o in ops if o[2] <= k <= o[3]], 12, WALL, "SC" if k < 0 else "SR")
+                    if q and k >= 0: self.put("SQ24", F.at(u, self.ns, 21 * k), (k, 0, f), part="sandstone_walls"); self.cover[f, k].append((u, u + 24))
+                self.leaf(F, k, a, b, self.lintels(F, ops, k, a, b), self.ns, WALL, "SC" if k < 0 else "SR")
+        self.tie_up()
+
+    def lintels(self, F, ops, k, lo, hi):
+        """Holes of course k of an outer leaf (lo..hi) at its openings, setting a lintel at each head: 12 in bearing each side, or on to the end of
+        the leaf where less than a stone would be left."""
+        out = []
+        for a, b, ks, kh, kind in ops:
+            if ks < k < kh: out.append((a, b))
+            elif k == kh:
+                x0, x1 = a - 12, b + 12; x0, x1 = (lo if 0 < x0 - lo < 12 else x0), (hi if 0 < hi - x1 < 12 else x1)
+                out.append((x0, x1)); self.put(f"LR{x1 - x0}", F.at(x0, self.ns, 21 * k), (k, 0, F.name), part="sandstone_walls"); self.cover[F.name, k].append((x0, x1))
+        return out
+
+    def tie_up(self):
+        """Set each waiting wall tie whose tail finds the sandstone of the course above (a gable's rake courses and openings leave some out)."""
+        a = self.kit.W.tie
+        for F, u, k in self.pending:
+            if any(u0 + 1 <= u and u + a <= u1 - 1 for u0, u1 in self.cover[F.name, k + 1]): self.put("WT", F.at(u, 0, 21 * (k + 1)), (k, 3, F.name), (0, 0, 1.6), part="granite_ties")
+        self.pending = []
 
     def leaf(self, F, k, a, b, holes, n0, stock, pre, part="sandstone_walls"):
         """Fill course k of a sandstone leaf from a to b, leaving the holes open, with stock lengths in bond with the course below."""
@@ -199,44 +224,51 @@ class Shell:
                 if r is None: raise ValueError(f"wall {f} course {k}: {x}..{h0} cannot be filled from stock")
                 u = x
                 for l in r:
-                    self.put(f"{pre}{l}", F.at(u, n0, 21 * k), (k, 0, f), part=part); u += l
+                    self.put(f"{pre}{l}", F.at(u, n0, 21 * k), (k, 0, f), part=part); self.cover[f, k].append((u, u + l)); u += l
                     if u < h0: self.J[f, k].append(u); self.stacked += any(abs(u - j) < 9 for j in self.J[f, k - 1])
             x = max(x, h1)
 
-    def pier(self, F, u0, u1, nose, left, right, corner, recess=None):
+    def pier(self, F, u0, u1, nose, left, right, corner, recess=None, strut=None):
         """Plain blocks from the nose back to the sandstone face. left, right: what the skin beside it is at each course
         (None at a corner, where `corner` says on which side the gable skin meets the back of the pier). The top courses
         step back with the roof to seat the planks; a pier shallower than the eave is corbelled out to it in two courses.
         recess ('a' or 'b', courses): the step of these courses stops 6 in short of that side, where the verge legs of the
-        lower hall roof hang beside the plank ends."""
-        w = u1 - u0; rows0 = [w] if w <= 36 else [36, w - 36]; ke = (nose + 312) // 18; prev = []; f = F.name
+        lower hall roof hang beside the plank ends. strut: a frame pier, which takes the rib's thrust across the cellular glass on struts."""
+        w = u1 - u0; rows0 = [w] if w <= 36 else [36, w - 36]; o = 348 - self.t; nb = self.nb; ke = (nose + o) // 18; prev = []; f = F.name
         def flag(s, k, a):
             if s is None: return [f"c{a}"] if corner == a and k >= -1 else []
             return [f"n{a}"] if s(k) == "head" else [a] if "bar" in (s(k), s(k - 1)) else []
         for k in range(-2, 18):
-            lat = 18 * k - 312; e = lat if k >= ke else (nose + 18 * ke - 312) / 2 if k == ke - 1 else nose; rec = bool(recess) and k in recess[1]
-            cols = fill(0, 12 - e - (18 if rec else 0), prev, BLOCK, lap=6); rows = rows0 if k % 2 == 0 else rows0[::-1]; ua = u0
+            lat = 18 * k - o; e = lat if k >= ke else (nose + 18 * ke - o) / 2 if k == ke - 1 else nose; rec = bool(recess) and k in recess[1]
+            cols = fill(0, nb - e - (18 if rec else 0), prev, BLOCK, lap=6); rows = rows0 if k % 2 == 0 else rows0[::-1]; ua = u0
             for i, wx in enumerate(rows):
                 d = 0
                 for ly in cols:
-                    fl = (flag(left, k, "a") if i == 0 else []) + (flag(right, k, "b") if i == len(rows) - 1 else []) if d == 0 else []; T = F.at(ua, 12 - d - ly, 21 * k)
-                    if fl: self.put(f"G{wx}x{ly}" + "".join(fl), T, (k, 0, f), part="granite_piers")
+                    fl = (flag(left, k, "a") if i == 0 else []) + (flag(right, k, "b") if i == len(rows) - 1 else []) if d == 0 else []; T = F.at(ua, nb - d - ly, 21 * k)
+                    z = "z" if strut is not None and d == 0 and k in self.h.p["pier"]["struts"]["PZ"] else ""      # the back block over a climbing strut's toe
+                    if fl or z: self.put(f"G{wx}x{ly}" + "".join(fl) + z, T, (k, 0, f), part="granite_piers")
                     else: self.put(f"G{max(wx, ly)}x{min(wx, ly)}", T @ quarter(wx) if wx < ly else T, (k, 0, f), part="granite_piers")
                     d += ly
                 ua += wx
             if rec:                                                                    # the step itself: 36 + 18 in place of the full width
                 ua = u0 + (6 if recess[0] == "a" else 0); d = sum(cols); cols = cols + [18]
-                for wx in ((36, 18) if k % 2 == 0 else (18, 36)): self.put("G36x18" if wx == 36 else "G18x18", F.at(ua, 12 - d - 18, 21 * k), (k, 0, f), part="granite_piers"); ua += wx
+                for wx in ((36, 18) if k % 2 == 0 else (18, 36)): self.put("G36x18" if wx == 36 else "G18x18", F.at(ua, nb - d - 18, 21 * k), (k, 0, f), part="granite_piers"); ua += wx
             prev = list(np.cumsum(cols)[:-1])
+        if strut is not None:                                                          # granite struts across the cellular glass behind a frame pier, two of each kind a course,
+            c = (u0 + u1) / 2; S = self.h.p["pier"]["struts"]                         # on the rib leaves either side of the steel chase: level ones in the sandstone's bed
+            for l, (xz, xs) in zip((c - 18, c + 6), ZX):                               # rebate, and climbing ones from a toe on the pier to the rebate two courses up
+                for k in S["PS"]: self.put("PS", F.at(l + xs, 0, 21 * k), (k - 1, 3, f), (0, 0, 1.6), part="granite_ties")
+                for k in S["PZ"]: self.put("PZ", F.at(l + xz, 0, 21 * k), (k - 1, 3, f), (0, 0, 1.6), part="granite_ties")
 
     def baffle(self, F, u, k): self.put("BF", F.at(u, 0, 21 * k) @ self.BF, (k, 2, F.name), (0, 0, 2.4), part="granite_wall")
 
     def bars(self, F, a, b, k, lens=None, skew=(False, False), ends=(True, True)):
         """One run of wall bars on course k, in running bond unless the lengths are given, with a baffle in every joint
-        (and at each end that meets a pier or another bar)."""
-        n = round((b - a) / 36); lens = lens or ([36] * n if k % 2 == 0 else [18] + [36] * (n - 1) + [18]); u = a
+        (and at each end that meets a pier or another bar), and two ties to each bar. The top course of a long wall is cut to the planks."""
+        n = round((b - a) / 36); lens = lens or ([36] * n if k % 2 == 0 else [18] + [36] * (n - 1) + [18]); u = a; top = "c" if k == 17 and F.name in "SN" else ""
         for i, l in enumerate(lens):
-            self.put(f"WB{l}" + ("sL" if i == 0 and skew[0] else "sR" if i == len(lens) - 1 and skew[1] else ""), F.at(u, 0, 21 * k), (k, 1, F.name), part="granite_wall")
+            self.put(f"WB{l}" + ("sL" if i == 0 and skew[0] else "sR" if i == len(lens) - 1 and skew[1] else top), F.at(u, 0, 21 * k), (k, 1, F.name), part="granite_wall")
+            self.pending += [(F, u + l * q - self.kit.W.tie / 2, k) for q in (.25, .75)]
             if i or ends[0]: self.baffle(F, u, k)
             if i: self.J[F.name + "g", k].append(u)
             u += l
@@ -249,8 +281,8 @@ class Shell:
     def sill(self, F, a, b, k, door): self.put(("TH" if door else "SL") + str(b - a), F.at(a, 0, 21 * k), (k, 0, F.name), (0, 0, 1.2), part="granite_sills")
 
     def panel(self, F, a, b, st):
-        """Skin between two piers: a plinth block through the wall, then bars, with a sill stone under and a flat arch over each opening."""
-        for u in range(a, b, 36): self.put("G36x36", F.at(u, 0, -42), (-2, 1, F.name), part="granite_wall")
+        """Skin between two piers: a plinth block on the rock outside the cellular glass, then bars, with a sill stone under and a flat arch over each opening."""
+        for u in range(a, b, 36): self.put("GP36", F.at(u, 0, -42), (-2, 1, F.name), (0, 0, 2.5), part="granite_wall")
         for k in range(-1, 18):
             s = st(k)
             if s == "bar": self.bars(F, a, b, k)
@@ -258,19 +290,23 @@ class Shell:
             elif s in ("sill", "door"): self.sill(F, a, b, k, s == "door")
 
     def gable_skin(self, F, ops):
-        """Full courses to the eaves, then courses that end in a rake bar under the planks, up to the apex stone."""
-        f = F.name; D = round(self.h.D * 12)
-        for u in range(-24, D + 24, 36): self.put("G36x36", F.at(u, 0, -42), (-2, 1, f), part="granite_wall")
+        """Full courses to the eaves, then courses that end in a rake bar under the planks, up to the apex stone. The full courses run on 6 in past
+        the v2 lattice at each end, to the corner piers' backs: closers of 42 and 24 in."""
+        f = F.name; D = round(self.h.D * 12); x0 = round(self.nb - self.t); W = self.kit.W
+        for u, l in zip(itertools.accumulate([x0, 24] + [36] * 17), [24] + [36] * 17 + [24]): self.put(f"GP{l}", F.at(u, 0, -42), (-2, 1, f), (0, 0, 2.5), part="granite_wall")
+        rake = lambda code, u, k: self.pending.extend((F, u + x - W.tie / 2, k) for x in {"WRL": (36,), "WRR": (12,), "WA60": (24, 36)}[code])     # ties where the rake leaves the back of the bar standing
         for k in range(-1, 36):
-            us = 18 * k - 360; lo, hi = (-24, D + 24) if k <= 17 else (us + 48, D - us - 48); key = (k, 1, f)
-            if k > 17 and us + 60 >= D - us: self.put("WA60", F.at(us, 0, 21 * k), key, part="granite_wall"); continue
-            if k > 17: self.put("WRL", F.at(us, 0, 21 * k), key, part="granite_wall"); self.put("WRR", F.at(hi, 0, 21 * k), key, part="granite_wall")
+            us = 18 * k - 360; lo, hi = (x0, D - x0) if k <= 17 else (us + 48, D - us - 48); key = (k, 1, f)
+            if k > 17 and us + 60 >= D - us: self.put("WA60", F.at(us, 0, 21 * k), key, part="granite_wall"); rake("WA60", us, k); continue
+            if k > 17: self.put("WRL", F.at(us, 0, 21 * k), key, part="granite_wall"); self.put("WRR", F.at(hi, 0, 21 * k), key, part="granite_wall"); rake("WRL", us, k); rake("WRR", hi, k)
             if hi <= lo: self.baffle(F, lo, k); continue
             x = lo; after_head = False
             for a, b, ks, kh, kind in [o for o in ops if o[2] <= k <= o[3]] + [(hi, hi, k, k, None)]:
                 what = None if kind is None else "sill" if k == ks else "head" if k == kh else "open"
                 if a > x:
-                    lens = None if k <= 17 else fill(x, a, self.J[f + "g", k - 1], {36: 1.0, 18: 1.7})
+                    e0, e1 = ((x == lo) * (-24 - x0), (a == hi) * (-24 - x0)) if k <= 17 else (0, 0); n = round((a - x - e0 - e1) / 36)       # closers at the corners
+                    lens = ([36] * n if k % 2 == 0 else [18] + [36] * (n - 1) + [18]) if k <= 17 else fill(x, a, self.J[f + "g", k - 1], {36: 1.0, 18: 1.7})
+                    if k <= 17: lens[0] += e0; lens[-1] += e1
                     self.bars(F, x, a, k, lens, (after_head, what == "head"), (x == lo, a == hi))
                 if what == "sill": self.sill(F, a, b, k, False)
                 elif what == "head": self.flat_arch(F, a, b, k)
@@ -307,7 +343,7 @@ class Shell:
             F = self.F[side]
             for j, g in enumerate(h.frames):
                 for i, x0 in enumerate((g * 12 - 6 - lf, g * 12 + 6)):
-                    for d in K.rib: lo = np.array(d["poly"]).min(0); self.put(d["code"], F.at(x0, lo[0], lo[1]), (d["order"], j, i), part="sandstone_ribs")
+                    for d in K.rib: lo = np.array(d["poly"]).min(0); self.put(d["code"] + ("b" if i and d["code"] + "b" in K.types else ""), F.at(x0, lo[0], lo[1]), (d["order"], j, i), part="sandstone_ribs")
                     if side == "HS":
                         for k in range(K.rib_info["crown"], 36):
                             for y in range(18 * k - 348, 948 - 18 * k, 36): self.put("RL36", F.at(x0, y, c * k), (n + k, j, i), part="sandstone_ribs")
@@ -342,7 +378,7 @@ class Shell:
         lip covers the bar to its right, so a course is laid from the right; the wing eave course laps on to the hall course
         beside it in the same way. Verge bars carry a leg over the plank ends: at the gables, and at the sides of the lower
         hall roof up to the wing eave. The top course has no leg; at a gable it runs on to the ridge line."""
-        h = self.h; K = self.kit; ROOF = M4(roof_axes(K.R)[:, :3]); Z = [[round(v * 12) for v in z] for z in h.roof_zones]; x0, x1 = Z[0][0], Z[-1][1]; e = Z[0][2]; top = round((h.D * 6 - e) / 18) - 2
+        h = self.h; K = self.kit; R = K.R; ROOF = M4(roof_axes(K.R)[:, :3]); Z = [[round(v * 12) for v in z] for z in h.roof_zones]; x0, x1 = Z[0][0], Z[-1][1]; e = Z[0][2]; top = round((h.D * 6 - e) / 18) - 2
         pre = dict(field="R", eave="RE", ridge="RR")
         for side in ("HS", "HN"):
             F = self.F[side]; low = round((Z[1][2] - e) / 18) if side == "HS" else 0
@@ -359,17 +395,22 @@ class Shell:
                         leg = "" if not sq else "v" if j >= 0 or j <= -3 else "vS" if j == -2 else ""     # below the wing eave the legs stop where the wing planks begin
                         code = pre[kind] + ("F" if n == 36 else "H") + sq + leg + ("T" if leg and kind == "field" and j == top - 1 else "")
                         if kind == "eave" and x + n == b and not vb and low < 0: code += "j"       # its lip lies on the hall roof, which has courses below this one
-                        self.put(code, F.at(x, y, z) @ ROOF, (j, -x, side), (0, 0, 3.0), part="granite_roof_" + side[1]); x += n
+                        self.put(code, F.at(x, y, z) @ ROOF, (j, -x, side), (0, 0, 3.0), part="granite_roof_" + side[1])
+                        lo_, hi_ = (7.0 if sq == "L" and leg else 1.0), n - (7.0 if sq == "R" and leg else 1.0) - R.strut          # clear of a verge leg
+                        for y0, fl in strut_rows(R, kind):                                     # two plumb struts under each bar, a row more under an eave bar
+                            for q in (.25, .75): self.put("RTr" if kind == "ridge" else "RT", F.at(x + min(max(n * q - R.strut / 2, lo_), hi_), y + y0, z + fl), (j, -x, side), (0, 0, 2.0), part="granite_struts")
+                        x += n
         SAD = M4([[0, 0, 1], [1, 0, 0], [0, 1, 0]]); x = x0
         while x < x1: self.put("SDa" if x == x0 else "SD" if x1 - x > 18 else "SD18", self.F["HS"].at(x, h.D * 6, h.ridge * 12) @ SAD, (-x, 0, "R"), (0, 0, 3.5), part="granite_ridge"); x += 36
 
 
 # ---------------------------------------------------------------- order, yards, export
 PHASE = {"footing": (.0, .05, .030), "steel": (.045, .185, .045), "wall": (.18, .60, .034), "sandstone_rib": (.585, .69, .036), "roof": (.675, .92, .034), "granite_ridge": (.915, .95, .035), "granite_sill": (.945, .985, .030)}   # start, end, flight time of one piece
-GROUP = dict.fromkeys(("sandstone_wall", "granite_wall", "granite_pier", "granite_head", "granite_baffle"), "wall") | dict.fromkeys(("sandstone_plank", "granite_plank", "granite_roof", "granite_eave", "granite_verge"), "roof")
-# within one course: sandstone, pier blocks, granite bars and flat arches, baffles. A roof bar follows the plank that holds its heel, 14 courses up
-STEP = {"granite_pier": .2, "granite_wall": .5, "granite_head": .5, "granite_baffle": .7, "granite_roof": 14.5, "granite_eave": 14.5, "granite_verge": 14.5}
-KINDS = ("steel", "granite_ridge", "granite_sill", "granite_head", "granite_baffle", "granite_eave", "granite_verge", "granite_roof", "granite_plank", "sandstone_plank", "granite_wall", "granite_pier", "sandstone_wall", "sandstone_rib", "footing")
+GROUP = dict.fromkeys(("sandstone_wall", "granite_wall", "granite_pier", "granite_head", "granite_baffle", "granite_tie"), "wall") | dict.fromkeys(("sandstone_plank", "granite_plank", "granite_strut", "granite_roof", "granite_eave", "granite_verge"), "roof")
+# within one course: sandstone, pier blocks, granite bars and flat arches, baffles, then the ties (and the boards) before the next course of sandstone traps them.
+# A roof bar follows the plank that holds its struts, 14 courses up; its struts just before it
+STEP = {"granite_pier": .2, "granite_wall": .5, "granite_head": .5, "granite_baffle": .7, "granite_tie": .8, "granite_strut": 14.4, "granite_roof": 14.5, "granite_eave": 14.5, "granite_verge": 14.5}
+KINDS = ("steel", "granite_ridge", "granite_sill", "granite_head", "granite_baffle", "granite_tie", "granite_strut", "granite_eave", "granite_verge", "granite_roof", "granite_plank", "sandstone_plank", "granite_wall", "granite_pier", "sandstone_wall", "sandstone_rib", "footing")
 
 
 def schedule(P):
@@ -397,7 +438,7 @@ def lay(P, t0, c, ground):
     pos = np.zeros((len(P), 3)); Rs = np.zeros((len(P), 3, 3)); ext = np.zeros((len(P), 3)); mid = np.zeros((len(P), 3)); V = [np.asarray(p.m.to_mesh().vert_properties)[:, :3] for p in P]
     for i, p in enumerate(P):
         A = dict(zip("usn", (np.array(a, float) for a in p.axes))); sg = -1 if p.lie[0] == "-" else 1; up = p.lie[-1]; z = A[up] * sg; x = A["u"]; y = np.cross(z, x); R = np.array([x, y, z]); Rs[i] = R; q = (V[i] - c[i]) @ R.T; ext[i] = np.ptp(q, 0); mid[i] = (q.min(0) + q.max(0)) / 2
-    tall = {"sandstone_wall": 12.4, "granite_wall": 11, "granite_pier": 12.4, "granite_roof": 11.5, "granite_eave": 9, "granite_verge": 9, "sandstone_plank": 11, "granite_plank": 9, "sandstone_rib": 7, "steel": 5, "footing": 8.2, "granite_ridge": 6, "granite_sill": 5, "granite_head": 9, "granite_baffle": 2.5}
+    tall = {"granite_tie": 2.5, "granite_strut": 2.5, "sandstone_wall": 12.4, "granite_wall": 11, "granite_pier": 12.4, "granite_roof": 11.5, "granite_eave": 9, "granite_verge": 9, "sandstone_plank": 11, "granite_plank": 9, "sandstone_rib": 7, "steel": 5, "footing": 8.2, "granite_ridge": 6, "granite_sill": 5, "granite_head": 9, "granite_baffle": 2.5}
     Y = {k: [[r, r[0], r[1], 0] for r in v] for k, v in YARDS.items()}; full = 0
     def cell(yard, w, d):
         for s in Y[yard]:

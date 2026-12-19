@@ -3,9 +3,14 @@ A thrust line inside the stone proves stability (safe theorem). The geometric sa
 largest factor by which every section can be shrunk about its centre while a thrust line still fits.
 
 The house as designed is checked on its real joints (stone.rib_stones): the plumb crown joint, the ring joints square to
-the soffit, the level beds of the springers together with the pier course behind each, and every course bed down to the
-rock. The thrust line has to stay inside the one ring: the level courses over the crown only weigh on it.
-A house that is not on the kit lattice (design studies) keeps a continuous rib with vertical cuts."""
+the soffit, and every course bed down to the rock. Concept A (owner, 2026-12-18) puts 6 in of cellular glass between the
+sandstone and the granite pier, so there are two leaves: the rib with the sandstone wall (A), and the pier (B). They meet
+only at the pier struts (params pier.struts: bed courses, two granite struts each), which carry a compression N_s >= 0 of
+at most their long-term bearing capacity; nothing else crosses. The thrust line of A has to stay inside the sandstone at
+every bed (less the bed rebate) and that of B inside the pier; the strut forces are unknowns of the same linear programme.
+The planks seated on the pier steps load B, the rest A. The granite skin stands on its own plinth: only its horizontal
+inertia and the wind on it reach A, through the ties. A house that is not on the kit lattice (design studies) keeps a
+continuous rib with vertical cuts and one composite wall."""
 import math
 import numpy as np
 from scipy.optimize import linprog
@@ -16,14 +21,25 @@ N = 40
 
 
 class Arch:
-    def __init__(self, h: House, trib_ft, s_depth, n_depth, erode_mm=0.0, snow=(0.0, 0.0), wind=0.0, ah=0.0, gamma_d=1.0, win=0.4, stones=None):
+    def __init__(self, h: House, trib_ft, s_depth, n_depth, erode_mm=0.0, snow=(0.0, 0.0), wind=0.0, ah=0.0, gamma_d=1.0, win=0.4, stones=None, struts=None, strut_mpa=None):
         """snow: (south, north) kPa on plan. wind: net horizontal kPa on north->south faces. ah: horizontal accel (g).
-        stones: cut the rib on its real joints (default: if the house is on the kit lattice)."""
+        stones: cut the rib on its real joints (default: if the house is on the kit lattice). struts: {kind: bed courses} or [(course, kind[, kN])]
+        (default params pier.struts); PS lies level in the bed joint, PZ climbs one course from a toe under the pier's next block to a head in the
+        sandstone's bed rebate. strut_mpa: their bearing stress limit (default the sandstone's long-term limit, 0.2 fc)."""
         self.h, self.b = h, trib_ft * FT; self.kit = on_lattice(h) if stones is None else stones
         self.er = erode_mm / 1000
         m = h.p["materials"]; self.gs, self.gg = m["sandstone"]["gamma"], m["granite"]["gamma"]
         self.snow, self.wind, self.ah, self.gd, self.win = snow, wind, ah, gamma_d, win
         self.depth = {"S": s_depth, "N": n_depth}
+        W = h.p["stone_unit"]["wall"]; sig = (strut_mpa if strut_mpa is not None else m["sandstone"]["fc"] * m["long_term_stress_ratio"]) * 1000      # kPa
+        S = h.p["pier"].get("struts", {}) if struts is None else struts; S = [(k, kind) for kind, ks in S.items() for k in ks] if isinstance(S, dict) else list(S)
+        self.struts = S if self.kit else []; I = .0254; self.th, self.toe, self.head, self.cap = [], [], [], []
+        for q in self.struts:                                                            # (course, kind[, kN]): toe on the pier, head in the sandstone, metres
+            k, kind = q[:2]
+            if kind == "PS": t, hd, area = (-h.pier_back * FT, (21 * k + W["tie"] / 2) * I), (-(h.ts * 12 - W["tie_in"]) * I, (21 * k + W["tie"] / 2) * I), W["tie"]
+            else: rw = W["tie_in"] + W["play"]; t, hd, area = ((-h.pier_back * 12 - W["toe"] / 2) * I, (21 * k + .5) * I), ((-h.ts * 12 + rw / 2) * I, (21 * (k + W["rise"]) + W["tie"] + W["lug_h"] / 2) * I), rw     # the stepped head bears on the whole rebate ceiling
+            self.toe.append(t); self.head.append(hd); self.th.append(math.atan2(hd[1] - t[1], hd[0] - t[0])); self.cap.append(q[2] if len(q) > 2 else 2 * W["strut_w" if kind == "PS" else "zstrut_w"] * area * I * I * sig)
+        self.y_back = -h.pier_back; self.y_a = -(h.ts - (W["tie_in"] + W["play"]) / 12); self.n_max = max(self.cap, default=0)     # ft: pier back; sandstone bed outside the rebate
         self.loads = {}; self.cuts = {}
         for side in "SN": (self._build_kit if self.kit else self._build)(side)
 
@@ -51,6 +67,9 @@ class Arch:
         for i in range(n - 1, n - 1 - sum(1 for d in St if d["code"][:2] in ("RK", "RW", "RC")), -1): cuts.append(("v", i, tuple(np.array(Jn[i][0]) / 12), tuple(np.array(Jn[i][1]) / 12)))
         for k in range(k0 + len([d for d in St if d["code"][:2] == "RS"]), round(h.lv["rock"] * 12 / 21) - 1, -1):
             yi = Jn[k - 1 - k0][0][0] if k > k0 else 0.0; cuts.append(("h", k, (yi / 12, 21 * k / 12), (max(nose, 18 * k - 348) / 12, 21 * k / 12)))
+        if self.struts:                                                                # the sandstone stops at the bed rebate; the pier is its own leaf
+            cuts = [c if c[0] == "v" else ("h", c[1], c[2], (self.y_a, c[3][1])) for c in cuts]
+            cuts += [("p", k, (self.y_back, 21 * k / 12), (max(nose, 18 * k - 348) / 12, 21 * k / 12)) for k in range(17, round(h.lv["rock"] * 12 / 21) - 1, -1) if 18 * k - 348 < self.y_back * 12]
         self.cuts[side] = cuts; self.pw = h.p["pier"]["width"] * FT; self.yo = getattr(self, "yo", {}); self.yo[side] = yo; self.k0 = k0; self.n = n
 
     def _build(self, side):
@@ -90,21 +109,25 @@ class Arch:
         self.cuts[side] = cuts
         self.pw = pw; self.yo = getattr(self, "yo", {}); self.yo[side] = yo
 
-    def _courses_above(self, side, k):
+    def _courses_above(self, side, k, leaf=None):
         """Wall and pier above the bed under course k, course by course (metres, kN). Between frames: the sandstone leaf and
         the granite bars in front of it, less the windows. At the frame: the pier out to its stepped edge; behind it the
-        sandstone with the 12 in steel chase, and from the springing up the rib springers, which are already in the loads."""
+        sandstone with the 12 in steel chase, and from the springing up the rib springers, which are already in the loads.
+        leaf 'A' (sandstone) or 'B' (pier) when the cellular glass parts them: the skin's weight then goes to its own plinth and only
+        its inertia and the wind on it reach the sandstone, through the ties; the pier takes the wind on its own face."""
         h, b = self.h, self.b; out = []; W = h.p["stone_unit"]["wall"]; gw = granite_weights(h); sg = 1 if side == "S" else -1; yo = self.yo[side]; nose = (yo + self.er / FT) * 12; ts = h.ts * 12; c = W["course"] / 12 * FT
         skin = W["t"] / 12 * FT * gw["wall_factor"]; bay = (b - self.pw) * (1 - self.win); slot = h.p["rib"]["slot_in"] / 12 * FT
         def add(y0, y1, z0, w, g):
             if y1 > y0: Wt = (y1 - y0) / 12 * FT * c * w * g; out.append(((y0 + y1) / 24 * FT, (z0 + 10.5) / 12 * FT, self.ah * Wt * sg, self.gd * Wt))
+        A, B = leaf != "B", leaf != "A"; pb = -h.pier_back * 12 if leaf else -ts
         for m in range(max(k, round(h.lv["rock"] * 12 / 21)), 19):
             z0 = 21 * m; top = m == 18                                              # the wall head is coped under the planks: half a course
-            add(-ts, 0, z0, bay * (.5 if top else 1), self.gs)
-            if not top: Wt = skin * c * bay * self.gg; out.append((-(ts + W["cavity"] + W["t"] / 2) / 12 * FT, (z0 + 10.5) / 12 * FT, self.ah * Wt * sg, self.gd * Wt)); add(max(nose, pier_edge(yo * 12, m)), -ts, z0, self.pw, self.gg)
-            if m < self.k0: add(-ts, 0, z0, self.pw - slot, self.gs)
+            if A: add(-ts, 0, z0, bay * (.5 if top else 1), self.gs)
+            if not top and A: Wt = skin * c * bay * self.gg; out.append((-(ts + W["cavity"] + W["t"] / 2) / 12 * FT, (z0 + 10.5) / 12 * FT, self.ah * Wt * sg, 0.0 if leaf else self.gd * Wt))
+            if not top and B: add(max(nose, pier_edge(yo * 12, m)), pb, z0, self.pw, self.gg)
+            if m < self.k0 and A: add(-ts, 0, z0, self.pw - slot, self.gs)
         if self.wind:
-            hgt = max(h.z_plank(yo) - 21 * k / 12, 0); F = self.wind * 0.6 * b * hgt * FT; out.append((yo * FT, (21 * k / 12 + hgt / 2) * FT, F * sg, 0.0))
+            hgt = max(h.z_plank(yo) - 21 * k / 12, 0); F = self.wind * 0.6 * b * hgt * FT * (1 if not leaf else self.pw / b if leaf == "B" else 1 - self.pw / b); out.append((yo * FT, (21 * k / 12 + hgt / 2) * FT, F * sg, 0.0))
         return out
 
     def _wall_above(self, side, z):
@@ -133,34 +156,46 @@ class Arch:
         kind, v, I, O = cut
         if self.kit:
             if kind == "v": return [l[:4] for l in self.loads[side] if (l[0] >= O[0] * FT - 1e-9 if l[4] == "roof" else l[5] > v)]
-            return [l[:4] for l in self.loads[side] if (l[0] >= (18 * v - 354) / 12 * FT if l[4] == "roof" else l[5] >= v - self.k0)] + self._courses_above(side, v)
+            yb = self.y_back * FT if self.struts else -1e9; y0 = (18 * v - 354) / 12 * FT
+            # the planks on the pier steps load the pier with their weight; their sideways pull (wind, earthquake) stays in the interlocked deck, which is held by the rib and the sandstone
+            if kind == "p": return [(l[0], l[1], 0.0, l[3]) for l in self.loads[side] if l[4] == "roof" and y0 <= l[0] < yb] + self._courses_above(side, v, "B")
+            return [l[:4] for l in self.loads[side] if (l[0] >= max(y0, yb) if l[4] == "roof" else l[5] >= v - self.k0)] + [(l[0], l[1], l[2], 0.0) for l in self.loads[side] if l[4] == "roof" and y0 <= l[0] < yb] + self._courses_above(side, v, "A" if self.struts else None)
         if kind == "v": return [l[:4] for l in self.loads[side] if l[0] >= v * FT]
         z = v
         ymin = (z - self.h.p["roof"]["plank_z0"]) / self.h.tan
         return [l[:4] for l in self.loads[side] if l[0] >= ymin * FT] + self._wall_above(side, z)
 
+    def _coef(self, side, cut, P):
+        """Moment about P (outward positive) per unit of each unknown: crown H, V, M, then the strut forces of the south and north halves.
+        A strut at or above the bed pushes the pier out and the sandstone in; the pier leaf has no crown."""
+        s = 1 if side == "S" else -1; za = self.h.z_plank(self.h.D / 2) * FT; ya = self.h.D / 2 * FT; n = len(self.struts)
+        c = [0.0, 0.0, 0.0] if cut[0] == "p" else [za - P[1], -(ya - P[0]) * s, 1.0]; st = [0.0] * (2 * n)
+        if cut[0] != "v":                                                              # each strut pushes the pier out (and down) along its axis, the sandstone back
+            for i, (t, th) in enumerate(zip(self.toe, self.th)):
+                if self._above(i, cut): st[i + (0 if side == "S" else n)] = (math.cos(th) * (t[1] - P[1]) - math.sin(th) * (t[0] - P[0])) * (1 if cut[0] == "p" else -1)
+        return c + st
+
+    def _above(self, i, cut):
+        """Does strut i act on the free body above this bed? On the pier where its toe is, on the sandstone where its head is."""
+        return (self.toe if cut[0] == "p" else self.head)[i][1] > cut[2][1] * FT + 1e-6
+
     def _rows(self, shrink):
-        """Constraints on apex unknowns (H, V, M): moment about each end of every cut must have opposite sign."""
+        """Constraints on the unknowns (crown H, V, M and the strut forces): moment about each end of every cut must have opposite sign."""
         A, B = [], []
-        za = self.h.z_plank(self.h.D / 2) * FT; ya = self.h.D / 2 * FT
         for side in "SN":
-            s = 1 if side == "S" else -1
             for cut in self.cuts[side]:
                 F = self._forces(side, cut)
                 I, O = np.array(cut[2]) * FT, np.array(cut[3]) * FT
                 mid = (I + O) / 2; I, O = mid + (I - mid) * shrink, mid + (O - mid) * shrink
                 for P, sign in ((I, 1), (O, -1)):
-                    # moment, positive = tends to rotate the half-arch outward over P ... outward = -y
-                    # apex force on this half: H outward at (ya, za), V*s down, couple M
-                    mh = (za - P[1]); mv = -(ya - P[0]) * s; mm = 1.0   # crown couple is symmetric in outward-positive terms
+                    # moment, positive = tends to rotate the free body outward over P (outward = -y); inner end >= 0, outer end <= 0
                     m0 = sum(fy * (z - P[1]) - fz * (y - P[0]) for y, z, fy, fz in F)
-                    # inner end: resultant must fall outside I (moment outward >= 0); outer end: <= 0
-                    A.append([-sign * mh, -sign * mv, -sign * mm]); B.append(sign * m0)
+                    A.append([-sign * q for q in self._coef(side, cut, P)]); B.append(sign * m0)
         return np.array(A, float), np.array(B, float)
 
-    def solve(self, shrink, obj=(1, 0, 0)):
-        A, B = self._rows(shrink)
-        return linprog(obj, A_ub=A, b_ub=B, bounds=[(0, None), (None, None), (None, None)], method="highs")
+    def solve(self, shrink, obj=None):
+        A, B = self._rows(shrink); n = 2 * len(self.struts); obj = list(obj or (1, 0, 0)) + [0] * (A.shape[1] - len(obj or (1, 0, 0)))
+        cap = [(0, c) for c in self.cap]; return linprog(obj, A_ub=A, b_ub=B, bounds=[(0, None), (None, None), (None, None)] + cap * 2, method="highs")
 
     def gsf(self):
         if self.solve(1.0).status != 0: return 0.0, None
@@ -173,21 +208,28 @@ class Arch:
 
     def width(self, cut):
         """Stone the thrust bears on across a cut, metres: the two rib leaves, or the pier from the springing down."""
+        if cut[0] == "p": return self.pw
+        if cut[0] == "h" and self.struts and cut[1] <= self.k0: return self.pw - self.h.p["rib"]["slot_in"] / 12 * FT       # the sandstone beside the steel chase
         return 2 * self.h.p["rib"]["leaf_in"] / 12 * FT if cut[0] == "v" or (self.kit and cut[1] > self.k0) else self.pw
 
     def line(self, x):
         """Thrust line points (feet) and resultant at base for solution x."""
-        H, V, M = x; za = self.h.z_plank(self.h.D / 2) * FT; ya = self.h.D / 2 * FT; res = {}
+        H, V, M = x[:3]; x = np.asarray(x); res = {}; n = len(self.struts)
         for side in "SN":
-            s = 1 if side == "S" else -1; pts = []
+            s = 1 if side == "S" else -1; pts = []; Ns = x[3:3 + n] if side == "S" else x[3 + n:3 + 2 * n]
             for cut in self.cuts[side]:
                 F = self._forces(side, cut); I, O = np.array(cut[2]) * FT, np.array(cut[3]) * FT
-                mom = lambda P: H * (za - P[1]) - V * s * (ya - P[0]) + M + sum(fy * (z - P[1]) - fz * (y - P[0]) for y, z, fy, fz in F)
+                mom = lambda P: float(np.dot(self._coef(side, cut, P), x)) + sum(fy * (z - P[1]) - fz * (y - P[0]) for y, z, fy, fz in F)
                 mi, mo = mom(I), mom(O); t = mi / (mi - mo) if abs(mi - mo) > 1e-9 else .5
-                X = I + t * (O - I)
-                pts.append((X[0] / FT, X[1] / FT, H + sum(f[2] for f in F), sum(f[3] for f in F) + V * s, t))
+                X = I + t * (O - I); on = [i for i in range(n) if cut[0] != "v" and self._above(i, cut)]; nh = sum(Ns[i] * math.cos(self.th[i]) for i in on); nv = sum(Ns[i] * math.sin(self.th[i]) for i in on)
+                hz = (nh if cut[0] == "p" else H - nh) + sum(f[2] for f in F); vz = sum(f[3] for f in F) + (nv if cut[0] == "p" else V * s - nv)
+                pts.append((X[0] / FT, X[1] / FT, hz, vz, t))
             res[side] = pts
         return res
+
+    def strut_forces(self, x):
+        """kN per strut course (two struts), south half: {kind course: N}."""
+        return {f"{q[1]}{q[0]}": v for q, v in zip(self.struts, np.asarray(x)[3:3 + len(self.struts)])}
 
 
 def run(h=None):
@@ -195,18 +237,19 @@ def run(h=None):
     w = c["q50"] * 2.0
     ero, up = [h.p["weathering"][k] * h.p["weathering"]["years"] / 1000 for k in ("design", "upper")]
     out = []
+    nd = h.p["pier"]["depth"]                                                          # the north piers (v2 ran them at 7.0 ft, the wing depth then)
     for name, trib, sd, win in (("Wing rib", h.bay("wing"), h.p["pier"]["depth"], .35), ("Hall rib", h.bay("hall"), h.p["pier"]["hall_depth"], .6)):
         for case, kw in (("Self-weight", {}), ("+ full snow", dict(snow=(S, S))), ("+ snow one side", dict(snow=(S, 0))),
                          ("+ 1/50 wind x1.4", dict(wind=1.4 * w, gamma_d=.9)), ("Seismic 0.15 g", dict(ah=.15)),
                          ("Self-weight, eroded 87 mm", dict(erode_mm=ero)), ("Snow one side, eroded 87 mm", dict(erode_mm=ero, snow=(S, 0))),
                          ("Wind x1.4, eroded 87 mm", dict(erode_mm=ero, wind=1.4 * w, gamma_d=.9)), ("Self-weight, eroded 250 mm", dict(erode_mm=up))):
-            a = Arch(h, trib, sd, 7.0, win=win, **kw); g, sol = a.gsf()
+            a = Arch(h, trib, sd, nd, win=win, **kw); g, sol = a.gsf()
             d = dict(rib=name, case=case, gsf=g)
             if sol is not None:
-                ln = a.line(sol.x); b = ln["S"][-1]; d.update(H=sol.x[0], Hb=b[2], Vb=b[3], yb=b[0], tb=b[4], line=ln)
+                ln = a.line(sol.x); b = ln["S"][-1]; d.update(H=sol.x[0], Hb=b[2], Vb=b[3], yb=b[0], tb=b[4], line=ln, struts=a.strut_forces(sol.x), n_max=a.n_max)
             out.append(d)
     return out
 
 
 if __name__ == "__main__":
-    for d in run(): print(f'{d["rib"]:9s} {d["case"]:30s} GSF={d["gsf"]:.2f}', "" if "H" not in d else f'H={d["H"]:.0f} kN base V={d["Vb"]:.0f} kN at y={d["yb"]:.2f} ft')
+    for d in run(): print(f'{d["rib"]:9s} {d["case"]:30s} GSF={d["gsf"]:.2f}', "" if "H" not in d else f'H={d["H"]:.0f} kN pier base H={d["Hb"]:.0f} V={d["Vb"]:.0f} kN at y={d["yb"]:.2f} ft struts', {k: round(v) for k, v in d.get("struts", {}).items()})

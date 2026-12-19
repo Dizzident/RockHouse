@@ -4,8 +4,10 @@ project: {name: RockHouse, version: v2, address: "Muskoka / Canadian Shield, Ont
   status: "ISSUED FOR ENGINEERING REVIEW - NOT FOR CONSTRUCTION"}
 
 plan: {length: 112.0, depth: 50.0, wing: 36.0, hall: 36.0, cross_wall: 2.0}
-wall: {sandstone: 2.0, granite: 1.0, finish: 0.7}      # finish = air gap + framing + drywall
-pier: {width: 3.0, end_width: 4.5, cross_width: 5.0, depth: 7.0, hall_depth: 14.0}   # cross_width: piers on the cross-wall lines (skin panels beside them are whole blocks)
+wall: {sandstone: 2.0, granite: 1.5, finish: 0.2083333, finish_cross: 0.7}   # granite = the skin zone (owner, 2026-12-18, concept A): 10 1/2 in granite bar, 1/2 in drained gap, 7 in cellular glass
+# finish: service layer and drywall on an outer wall of a drywall room (2 1/2 in: the wall is warm, nothing to insulate); finish_cross: the finish zone on a cross wall
+pier: {width: 3.0, end_width: 5.0, cross_width: 5.0, depth: 6.5, hall_depth: 15.0, struts: {PS: [8, 9, 10, 11, 12, 13, 14], PZ: [4, 6, 8, 11, 14]}}   # depth: out from the granite face. struts: bed courses of the struts behind a frame pier (calcs.thrust). cross_width: piers on the cross-wall lines (skin panels beside them are whole blocks).
+# hall_depth: 1.5 ft deeper than v2, so the hall eave is one course lower and the big window, now in the plane of the insulation, stays dry at 45 degrees
 grid_x: [0, 9, 18, 27, 37, 50, 62, 75, 85, 94, 103, 112]
 
 levels: {grade: -1.5, rock: -3.5, basement: -14.0, main: 0.0, second: 14.0, attic: 28.0, floor_depth: 2.0,
@@ -13,24 +15,30 @@ levels: {grade: -1.5, rock: -3.5, basement: -14.0, main: 0.0, second: 14.0, atti
 
 # Kit lattice: every plank seat is a wall course joint, 18 in apart in plan, with one on the sandstone face. plank_z0 421 in lets the 15 in hall planks clear the wall head;
 # course = hypot(18, 21) in, one wall course of rise; verge and hall_past make each roof run a whole number of half blocks.
-roof: {pitch_deg: 49.398705355, plank_z0: 35.0833333, plank_in: 14.0, plank_hall_in: 15.0, cavity_in: 1.0, granite_in: 18.0, overhang: 1.5, wing_overhang: 2.5,
-  verge: 1.75, hall_past: 0.25, course: 2.3048861, seat_in: 6.0, seat_rise_in: 7.0}
+roof: {pitch_deg: 49.398705355, plank_z0: 35.0833333, plank_in: 14.0, plank_hall_in: 15.0, cavity_in: 1.0, cg_in: 5.5, strut_in: 1.25, granite_in: 18.0, overhang: 1.5, wing_overhang: 2.5,
+  verge: 1.25, hall_past: 0.25, course: 2.3048861, seat_in: 6.0, seat_rise_in: 7.0}
 steel_tie_z: 35.25                  # 7 ft 3 in clear above the finished attic floor
 rib: {leaf_in: 12.0, slot_in: 12.0, spring_z: 20.0, apex_depth: 12.0, control: [12.0, 54.0]}   # control: bezier point (y, z). Shape from rockhouse.study
 
 footing: {wall_width: 5.0, pier_width: 5.0, thickness: 2.25}
 
 stone_unit:                         # sawn bar profiles (inches). Kit: 36 in blocks, 21 in wall courses (8 to a 14 ft storey); pitch atan(21/18)
-  # roof bar: v2 Z section on the 27.66 in course; land = bearing strip on the bar below; heel = level-bedded nib that sits in the plank rebate.
-  # side lap as v2 but sawn only: no raised rib, the gutter is one saw slot (groove_w x groove_d)
+  # roof bar: v2 Z section on the 27.66 in course; land = bearing strip on the bar below. The bar stands on two plumb granite struts (roof strut_in square) through the
+  # cellular glass (roof cg_in) and the drained cavity: each strut's foot in the level rebate of a plank (heel wide, heel_stop deep), its head in a level slot sawn along
+  # the bar's underside. Side lap as v2 but sawn only: no raised rib, the gutter is one saw slot (groove_w x groove_d)
   roof: {t: 18.0, course: 27.658633, width: 36.0, lip: 13.75, tongue: 3.875, gap: 0.375, lap: 10.0, side_lip: 11.5, rib: 0.0, side_lap: 8.0,
-         groove_d: 2.0, groove_w: 1.0, nose: 2.0, fall_deg: 10.0, land: 2.25, heel: 6.0, heel_stop: 2.0, ridge_gap: 1.4,
+         groove_d: 2.0, groove_w: 1.0, nose: 2.0, fall_deg: 10.0, land: 2.25, heel: 2.0, heel_stop: 2.0, ridge_gap: 1.4,
          key_d: 4.0, key_w: 8.0, key_flare: 1.0, key_h: 10.0}
-  # wall bar: 11.5 in body + 0.5 in cavity in front of the 24 in sandstone. land = level bearing strip behind the wash (from `land` to lip + gap);
-  # tail = hooked tongue in the sandstone bed joint; side joint = butt with a loose baffle in a saw kerf (groove_w x groove_d each end);
-  # side_lip = stone in front of the baffle + gap, so side_lip - rib - gap is the cover, as for v2
-  wall: {t: 11.5, course: 21.0, width: 36.0, lip: 8.0, tongue: 3.125, gap: 0.375, lap: 7.0, side_lip: 5.6, rib: 0.0, side_lap: 3.0,
-         groove_d: 1.5, groove_w: 0.5, nose: 0.0, fall_deg: 10.0, land: 6.0, tail: 6.0, tail_t: 4.0, lug: 2.0, lug_h: 1.5, nib: 3.125, cavity: 0.5, rake_gap: 0.5,
+  # wall bar (concept A, owner 2026-12-18): 10 1/2 in body, then `cavity` (1/2 in drained gap + 7 in cellular glass) to the 24 in sandstone: 18 in, so the lattice
+  # moves out one 6 in step. land = level bearing strip behind the wash (from `land` to lip + gap); the bar stands on it with no tail, its centre of gravity
+  # 5.2 in from the face, over the land (5.0 to 7.0 in), and the baffle kerf in front of the land (side_lip 4.825: 26 mm of cover left after 10,000 years at
+  # the design rate). Side joint = butt with a loose baffle in a
+  # saw kerf (groove_w x groove_d each end). tie: loose granite tie, tie x tie in square, two to a bar at the sandstone bed joint: its nose in a dovetail kerf
+  # sawn along the back of the bar (kerf_d deep), its tail tie_in into the rebate of the sandstone course above, where a lug (lug x lug_h) rises behind the
+  # sandstone's nib; play all round. pier_back: the back of a pier block from the skin face (the cellular glass runs on behind the piers, 6 in).
+  wall: {t: 10.5, course: 21.0, width: 36.0, lip: 7.0, tongue: 3.125, gap: 0.375, lap: 7.0, side_lip: 4.825, rib: 0.0, side_lap: 3.0,
+         groove_d: 1.5, groove_w: 0.5, nose: 0.0, fall_deg: 10.0, land: 5.0, cavity: 7.5, drain: 0.5, rake_gap: 0.5, pier_back: 12.0,
+         tie: 1.625, play: 0.375, toe: 3.5, web: 4.0, rise: 2, kerf_d: 1.125, tie_in: 4.0, lug: 1.5, lug_h: 1.5, strut_w: 5.0, zstrut_w: 6.0,
          key_d: 4.0, key_w: 8.0, key_flare: 1.0, key_h: 10.0}
 
 materials:
