@@ -2,6 +2,10 @@
 
 Research note, 2026-12-18. Not for construction. Everything here needs checking by the engineer of record.
 
+**Decision (owner, 2026-12-18): concept A, cellular glass, is built into the model.** Accepted risk: cellular glass insulation. Cellular glass has been made since 1942: about an 84-year record, not 10,000 years. It can fail by frost on wet cut-cell faces, by slow alkaline dissolution of the glass if it stays wet, and by crushing and creep under load. If it fails the house gets colder; the structure is unaffected, because no load passes through the glass: the skin stands on its own land, and the ties, the pier struts and the roof struts are stone. Remedy: the skin comes down course by course and the boards are replaced. Fallback: pumice gravel or perlite fill behind a stone screen (concept B), or the interior lining. The owner accepted this risk on 2026-12-18. What was built and the
+calculations are in the calculation report (section 8), on sheet A-502 and in `rockhouse/calcs/envelope.py`. The figures below are
+from the research; the built design differs a little (bar 10.5 in, 1/2 in gap, 7 in glass: wall U 0.30, roof U 0.33).
+
 **The question.** Can the granite skin stay keyed to the sandstone wall, stone on stone with no sealant and standing with all steel
 gone, while insulation between the two leaves keeps the whole 24 in sandstone wall warm and bare inside? The owner asked about a
 vacuum gap and wanted ideas from outside the usual list.

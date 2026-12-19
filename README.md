@@ -26,7 +26,8 @@ This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at 
 
 ## The house
 
-16,029 sq ft finished: basement 2,415, main floor 4,945, second floor 3,728, attic 4,941. The basement also has 2,716 sq ft unfinished.
+16,540 sq ft finished: basement 2,476, main floor 5,107, second floor 3,852, attic 5,105. The basement also has 2,737 sq ft unfinished.
+The insulation moved out of the rooms into the walls (2026-12-18), which gave back 512 sq ft.
 
 - **Roof:** one 49.4 degree gable with a single straight ridge. No valleys, dormers, chimneys or roof penetrations.
 - **Entry:** you come in from the north. Two spiral stairs stand free either side of the entry and run the full height, basement to attic: dark flamed-granite fins on a brushed-stainless newel, their tips hung from 13 stainless rods, inside a frameless glass helix. All their metal, and the hardware of every glass guard, is brushed stainless.
@@ -34,7 +35,7 @@ This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at 
 - **Great hall:** 24 ft ceiling. The two-storey south window sits behind a 14 ft deep stone porch: three panels, 9 ft x 22 ft 9 in, each set between stone piers.
 - **Kitchen:** on the left as you come in, open to the hall. It has an island with a sink, a 5 ft gas range, a large refrigerator, granite sinks cut into the counters, and a pantry with a service stair down to the basement.
 - **Second floor:** a suite in each corner. Each has a 421 sq ft bedroom with a 12 ft ceiling, a 226 sq ft ensuite (three times v1's) and a 99 sq ft walk-in closet.
-- **Attic:** a finished floor with a 1,682 sq ft rec room under the stone ribs, a gym, a bath, a studio, an office and storage.
+- **Attic:** a finished floor with a 1,730 sq ft rec room under the stone ribs, a gym, a bath, a studio, an office and storage.
 - **Basement:**
   - The spiral stairs come down into the theater lobby (west) and the lower hall (east), which open into each other.
   - A 344 sq ft wine cellar with racks on three walls opens off the lobby and to a 15-seat theater.
@@ -44,16 +45,19 @@ This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at 
 
 - **Walls:**
   - Smooth granite bars, 36 x 21 in, sawn to one profile.
-  - They stand on the bar below and hook into 24 in of sandstone with a continuous tail.
+  - Each bar stands on its own land on the bar below. Two loose granite ties, 1 5/8 in square, hook it to 24 in of sandstone.
+  - Between the skin and the sandstone: a 1/2 in drained gap, then 7 in of cellular glass laid dry (an accepted risk, see Risks).
   - A loose granite strip in a saw slot closes every vertical joint.
-  - Windows sit at the inner sandstone face, and every opening has a stone flat arch over it.
+  - Windows and outer doors sit in the plane of the cellular glass, with deep sandstone reveals inside, and every opening has a stone flat arch over it.
+  - The sandstone is warm (19 C on its room face at -35 C outside) and bare in the hall, entry and rec room. Other rooms get a 2 1/2 in service layer and drywall.
 - **Roof:**
   - 18 in of lapped granite bars, one course per 21 in of rise.
-  - Under them is a 1 in drained cavity, then 14 in sandstone planks (15 in over the hall).
+  - Under them is a 1 in drained cavity, 5.5 in of cellular glass, then 14 in sandstone planks (15 in over the hall).
+  - The roof bars stand on short granite struts through the glass, so the glass carries no load.
   - The planks sit on level seats cut in the ribs.
 - **Structure:**
   - Duplex stainless frames carry the house in service.
-  - If the steel is ever lost, the planks settle about 10 mm onto sandstone ribs. Each rib is one ring of wedges, standing as an arch braced by granite piers bonded into the walls.
+  - If the steel is ever lost, the planks settle about 10 mm onto sandstone ribs. Each rib is one ring of wedges, standing as an arch braced by granite piers. The piers stand outside the cellular glass; the rib's thrust crosses the glass on granite struts at the frame piers.
 - **Water:** every joint falls outward 10 degrees and has an upstand taller than a design gust can push water. Anything that gets past drains out through the cavity.
 - **Wear:** granite outcrops lose about 87 mm in 10,000 years on average. The roof bars still keep their cover with 250 mm gone.
 
@@ -62,8 +66,9 @@ This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at 
 1. **Snow, wind and earthquake values are placeholders.** Replace them in `params.yaml` with the official values for the site.
 2. Sandstone strength, rock bearing, friction and joint pressure equalization are assumed. They need tests.
 3. **The loose strips in the wall joints and the roof's sawn side laps are not proven.** Build and spray-test a full-size panel before ordering stone, and check every strip as it is set. The fallback is in `docs/kit_research.md`, section 4.1.
-4. **With no steel, a wing rib standing alone holds to only 0.158 g** against a demand of 0.133 g. Gables and cross walls help but are not counted.
-5. Stone-only safety factors of the ribs are 1.76 to 2.11 without earthquake; the usual target is 2.
+4. **With no steel, a wing rib standing alone holds to only 0.141 g** against a demand of 0.133 g (ratio 0.95). The pier and the sandstone are now two leaves joined only by the struts;
+   the wing piers were deepened from 6.5 to 7.5 ft to get there. 8 ft gives 0.150 g. Gables and cross walls help but are not counted.
+5. Stone-only safety factors of the ribs are 1.75 to 2.02 without earthquake; the usual target is 2.
 6. **Needs design by the engineer:**
    - the springers where the ribs meet the walls, which must take a sliding force of 0.9 times what friction holds
    - the straight joint between the piers and the sandstone
@@ -77,6 +82,16 @@ This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at 
     run >= 190 mm at 300 mm from the narrow edge, width >= 860 mm, headroom >= 1980 mm). The spirals are not the only way out of the
     basement; the service stair is the second. The fins hang from steel (rods to a crown ring on the newel): an engineer must check it.
 14. The attic has windows only in the gables. Fire exit from the attic needs the designer's review.
+15. **The wall bar's lip is short of the upper-rate weathering check** (125 mm needed with the sheltering, 113 mm there, ratio 1.11). The bar is 10.5 in
+    deep to make room for the glass. At the design rate it passes. Fixes: a thicker bar with thinner glass, or deeper walls. Water past the lip only wets the drained gap.
+16. **The roof's U is 0.33 W/m²K,** above the code's prescriptive 0.20 for a roof. It needs a performance path or about 5 more inches of glass.
+17. **The eave, verge and ridge** are cold bridges: the planks run out under the granite there (14 C on the plank soffit at -35 C). Detail open.
+
+## Risks
+
+**Accepted risk: cellular glass insulation.** Cellular glass has been made since 1942: about an 84-year record, not 10,000 years. It can fail by frost on wet cut-cell faces, by slow alkaline dissolution of the glass if it stays wet, and by crushing and creep under load. If it fails the house gets colder; the structure is unaffected, because no load passes through the glass: the skin stands on its own land, and the ties, the pier struts and the roof struts are stone. Remedy: the skin comes down course by course and the boards are replaced. Fallback: pumice gravel or perlite fill behind a stone screen (concept B), or the interior lining. The owner accepted this risk on 2026-12-18.
+The walls and roof calcs, the tie and strut checks and the risk are in the calculation report, section 8, and on sheet A-502. The research and the
+other options are in `docs/research/insulated_interlock.md`.
 
 ## Rebuild
 
