@@ -64,7 +64,8 @@ def price(bill, scenario="low", choice=None, C=COST):
     out["excavation"]["soil"] = bill["soil_ft3"] * M3 * v(C["excavation"]["soil_m3"]); out["excavation"]["rock"] = bill["rock_ft3"] * M3 * v(C["excavation"]["rock_m3"])
     fin = sum(a for k, a in bill["floor_ft2"].items() if k.endswith(":finished")); unf = sum(a for k, a in bill["floor_ft2"].items() if k.endswith(":unfinished"))
     out["interior"]["finished rooms"] = fin * v(C["interior"]["finished_ft2"]); out["interior"]["unfinished rooms"] = unf * v(C["interior"]["unfinished_ft2"])
-    out["interior"]["mechanical, electrical"] = fin * v(C["interior"]["mep_ft2"])
+    if "services" in bill and "services" in C: services(out, bill["services"], C["services"], v, fin)
+    else: out["interior"]["mechanical, electrical"] = fin * v(C["interior"]["mep_ft2"])
     out["openings"]["glazing"] = bill["glazing_ft2"] * v(C["glazing_ft2"]); out["openings"]["exterior doors"] = bill["ext_doors"] * v(C["ext_door"])
     out["openings"]["interior doors"] = bill["int_doors"] * v(C["int_door"]); out["site"]["site works"] = v(C["site"])
     if "heater" in bill and "heater" in C:                                                     # the masonry heater (its stack is priced with the skin stone, its steel with the steel)
@@ -79,6 +80,30 @@ def price(bill, scenario="low", choice=None, C=COST):
     return dict(scenario=scenario, choice=choice, groups={k: dict(g) for k, g in out.items()}, direct=direct, total=tot, finished_ft2=fin,
                 per_ft2=tot / fin, stone_ft3=dict(stone_ft3), stone_per_ft2=sum(stone_ft3.values()) / fin, types=types, programs=progs,
                 pieces=sum(t["count"] for t in bill["pieces"] if t["kind"] != "steel"))
+
+
+def battery(c, kwh, pcs_kw, v):
+    """A listed ESS built on CATL-priced LFP cells: cells (USD, FX, duty), the listed system round them, the PCS, pad and install. $ by line."""
+    cells = kwh * v(c["cells_usd_kwh"]) * v(c["usd_cad"]) * (1 + v(c["duty"]))
+    return {"cells (CATL LFP, imported)": cells, "listed ESS: racks, BMS, thermal, enclosure": kwh * v(c["listed_kwh"]), "inverter / PCS": pcs_kw * v(c["pcs_kw"]),
+            "pad, fire separation": v(c["pad_fire"]), "install, ESA permit": v(c["install"])}
+
+
+def services(out, q, c, v, fin):
+    """Itemized building services (rockhouse.bill.services x kit/costs.yaml services). Fit-out allowances are named as such."""
+    m = out["services: heating, cooling, air"]; m["ground-source heat pumps"] = q["gshp_kw"] * v(c["gshp_kw"]); m[f"bore field ({q['bores']} bores, {q['bore_m']} m)"] = q["bore_m"] * v(c["bore_m"])
+    m["loop field header and trenches"] = v(c["loop_field"]); m["hydronic plant"] = v(c["hydronic_plant"]); m["radiant floors (heat and cool)"] = q["radiant_m2"] * v(c["radiant_m2"])
+    m["DOAS unit"] = v(c["doas"]); m["ducts, risers, branches"] = q["duct_m"] * v(c["duct_m"]); m["bronze floor slots"] = q["slot_m"] * v(c["slot_m"])
+    m[f"concealed fan-coils ({q['fancoils']})"] = q["fancoils"] * v(c["fancoil"]); m["controls"] = v(c["controls"])
+    p_ = out["services: plumbing, water, septic"]; p_["hot water"] = v(c["dhw"]); p_[f"rough-in ({q['fixtures']} fixtures)"] = q["fixtures"] * v(c["plumbing_fixture"])
+    p_["fixtures (fit-out allowance)"] = q["fixtures"] * v(c["fixture_fitout"]); p_["trunk pipe, gas, conduit"] = q["trunk_m"] * v(c["trunk_m"])
+    p_["well"] = q["well_m"] * v(c["well_m"]) + v(c["well_kit"]); p_["water treatment"] = v(c["treatment"]); p_["septic tanks and treatment unit"] = v(c["septic_unit"])
+    p_["raised dispersal bed on rock"] = q["bed_fill_m2"] * v(c["bed_fill_m2"]); p_["site trenches in rock"] = v(c["site_trench"])
+    p_[f"sleeve stones ({q['sleeves']}) and chases ({q['chases']})"] = q["sleeves"] * v(c["sleeve"]) + q["chases"] * v(c["chase"])
+    e = out["services: electrical, power"]; e[f"service {q['service_a']} A, transfer, panels"] = v(c["elec_service"]); e["branch wiring"] = fin * v(c["wiring_ft2"])
+    e["lighting (fit-out allowance)"] = fin * v(c["lighting_ft2"]); e["network, AV, security (fit-out allowance)"] = fin * v(c["low_voltage_ft2"])
+    e[f"generator {q['gen_kw']} kW"] = v(c["generator"]); e[f"propane {q['propane_usg']} USWG"] = v(c["propane"])
+    for k, x in battery(c["battery"], q["ess_kwh"], q["pcs_kw"], v).items(): e[f"battery {q['ess_kwh']} kWh: {k}"] = x
 
 
 def check_stone(choice, h=None):

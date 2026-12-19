@@ -26,7 +26,7 @@ import shapely.geometry as sg
 import yaml
 from manifold3d import Manifold, CrossSection, OpType
 from .model import House, ROOT
-from . import heater as HT
+from . import heater as HT, services as SV
 
 OUT = ROOT / "out"; ALLOW = ROOT / "rockhouse" / "audit_allow.yaml"
 LEVELS = ("basement", "main", "second", "attic")
@@ -51,6 +51,7 @@ RATIONALE = {
     "g": "Coplanar faces of two parts flicker (z-fighting) in the game.",
     "h": "The entry's gallery windows ran up past the hall ceiling: glass disappeared into the ceiling. Openings and glass stay clear of ceilings, floors, partitions and stairs.",
     "i": "The heater is 100 t of stone through four floors: it may touch nothing it does not bear on, the bridge must never touch it, and the fire needs its clearances.",
+    "j": "Services last 25-50 years in a 10,000-year house: never in the stone but through designed sleeves, never on bare stone, clear of the heater, reachable from inside, with headroom, working space and the site separations.",
 }
 GUARD_SUFFIX = re.compile(r"_(glass|bronze|metal|rail)$")
 SLABS = FLOORS | {"ceiling", "dark_panel"}                               # floors and ceilings by material; plus the gallery deck and its fascia by name
@@ -103,7 +104,7 @@ class F:
 @lru_cache(maxsize=1)
 def scene():
     from .scene import Scene
-    h = House(); s = Scene(h); s.stone(); s.envelope(); s.interior(); s.windows(); s.expose(); return h, s
+    h = House(); s = Scene(h); s.stone(); s.envelope(); s.interior(); s.windows(); s.expose(); s.services(); return h, s
 
 
 class Audit:
@@ -625,6 +626,78 @@ class Audit:
             if d < 4.0: self.add("i", "error", "main", "Great hall", f"{s_['name']}: its well is {d:.2f} ft from the pit's rim (keep 4 ft)", [*s_["c"], 0], f"spiral {s_['name']}")
         self.add("i", "info", "main", "Great hall", f"{len(H)} heater parts checked; column to deck {min(poly2d(col.slice(z)).distance(shapely.union_all([poly2d(m.slice(z)) for m in deck])) for z in (12.75, 13.9)):.2f} ft at the deck", [cx, cy, 0], "summary")
 
+    def j_services(self):
+        """Services (rockhouse.services): in stone only inside the sleeve stones; 1 ft clear of the heater; nothing in the bare-stone rooms but the floor
+        slots; no clash between runs (junctions apart), with the plant, its working space or the furniture; E-W runs through the frame beams only by
+        web openings up to half the beam's depth; plant-room headroom; every chase in a finished room off a hall; the site separations; no roof penetration."""
+        from . import services as SV
+        from .calcs.mep import run
+        h = self.h; R = run(h); fit = {z["zone"] for z in R["fancoils"]}; SLU = union([box(*q["box"]) for q in SV.SLEEVES]); I = []
+        for r in SV.RUNS: I += [(r["id"], r["kind"], b[:6], b[6], r) for b in SV.segments(r)]
+        for q in SV.PLANT: x0, y0, x1, y1 = SV.plan(q); I.append((q["id"], "plant", (x0, y0, SV.zr(q)[0], x1, y1, SV.zr(q)[1]), None, q))
+        I += [("panel " + q["id"], "panel", q["box"], None, q) for q in SV.PANELS] + [("chase " + k, "chase", (c["box"][0], c["box"][1], z0, c["box"][2], c["box"][3], z1), None, c) for k, c in SV.CHASES.items() for z0, z1 in c["z"]]
+        I += [("fan-coil " + z, "fancoil", f["box"], None, f) for z, f in SV.FANCOIL_SPOTS.items() if z in fit] + [("grille " + z, "grille", f["grille"], None, f) for z, f in SV.FANCOIL_SPOTS.items() if z in fit and f["grille"]]
+        I += [(f"slot {k}", "slot", (q[0], q[1], q[4] - .25, q[2], q[3], q[4] - .01), None, None) for k, q in enumerate(SV.SLOTS)] + [("hood chimney", "chase", (110.2, 12.2, 8.5, h.L - h.fin, 13.8, 12.0), None, None)]
+        RUN = {"duct", "pipe", "drain", "vent", "water", "conduit", "gas"}; ins = [(n, m, pb) for n, mat, m, pb in self.parts if mat == "insulation"]
+        H = [(n, m, pb) for n, mat, m, pb in self.parts if n.startswith("heater_")]; bare = union([m for M in self.s.bare_air(0.0).values() for m in M]); bb_ = bare.bounding_box()
+        other = [(n, mat, m, pb) for n, mat, m, pb in self.parts if not n.startswith(("services_", "site_", "hood_chimney", "heater_")) and mat not in STONE]
+        lv = lambda b: self.level_at((b[2] + b[5]) / 2); web = 0
+        for n, k, b, ax, src in I:
+            M = box(*b); g = list(b); q = box(g[0] - 1, g[1] - 1, g[2] - 1, g[3] + 1, g[4] + 1, g[5] + 1); l_ = lv(b); rm = self.room_of_box((b[0], b[1], b[3], b[4]), l_); rn = rm.name if rm else None
+            X = union([M ^ m for m in self.stones(b)] + [M ^ m for _, m, pb in ins if bhit(b, pb)]) - SLU
+            if vol(X) > 1e-3: self.add("j", "error", l_, rn, f"{n} ({k}) runs into stone or its insulation outside a sleeve stone ({vol(X):.3f} cu ft)", bb(X), f"{n} stone")
+            for hn, m, pb in H:
+                if bhit(q.bounding_box(), pb) and vol(q ^ m) > 1e-4: self.add("j", "error", l_, rn, f"{n} ({k}) comes within 1 ft of {hn}", bb(q ^ m), f"{n}|{hn}")
+            if k != "slot" and bhit(b, bb_) and vol(M ^ bare) > 1e-4: self.add("j", "error", l_, rn, f"{n} ({k}) stands in a bare-stone room or on its stone", bb(M ^ bare), f"{n} bare")
+            for o, omat, om, ob in other:
+                if not bhit(b, ob): continue
+                X = M ^ om
+                if vol(X) < 1e-4: continue
+                if o.startswith("steel_beams") and k in RUN and ax in (0, 1):
+                    hh = SV.half(src)[1] * 2 - .08 if k == "duct" else SV.half(src)[1] * 2 - .04; d = h.p["steel_sections"]["B2"]["d"] / 304.8; web += 1
+                    if hh > .5 * d: self.add("j", "error", l_, rn, f"{n}: a web opening {hh * 12:.1f} in high in a {d * 12:.1f} in beam (over half its depth)", bb(X), f"{n} web")
+                elif o.startswith(("partitions_", "drywall_shell")) and k in RUN: self.add("j", "info", l_, rn, f"{n} passes through {o} (sleeved and fire-stopped)", bb(X), f"{n}|{o}")
+                else: self.add("j", "error", l_, rn, f"{n} ({k}) runs into {o} ({vol(X):.3f} cu ft)", bb(X), f"{n}|{o}")
+            if k in ("chase", "panel", "grille", "plant"):
+                for it in h.items:
+                    ib = (it.x0, it.y0, it.z0, it.x1, it.y1, it.z1)
+                    if bhit(b, ib, -.01): self.add("j", "error", l_, rn, f"{n} stands in the {it.name}", list(b), f"{n}|{it.name}")
+            if b[5] < -2.0 and k != "plant":                                         # plant-room headroom: runs over the floor, but where they drop into their equipment
+                over = any(bhit((b[0], b[1], -14, b[3], b[4], -7), (SV.plan(p)[0] - .7, SV.plan(p)[1] - .7, -14, SV.plan(p)[2] + .7, SV.plan(p)[3] + .7, -7)) for p in SV.PLANT)
+                if b[2] < -14 + HEADROOM and not (ax == 2 and over): self.add("j", "error", l_, rn, f"{n} ({k}) leaves {b[2] + 14:.2f} ft headroom in the plant room", list(b), f"{n} headroom")
+        runs = [(n, k, b, src) for n, k, b, ax, src in I if k in RUN]; plant = [(n, b, src) for n, k, b, ax, src in I if k == "plant"]
+        touch = lambda p, b, g=.05: all(b[i] - g <= p[i] <= b[i + 3] + g for i in range(3)); segs = {r["id"]: [b[:6] for b in SV.segments(r)] for r in SV.RUNS}
+        meets = lambda a, c: any(touch(p, b) for p in (a["pts"][0], a["pts"][-1]) for b in segs[c["id"]])
+        for i, (n, k, b, src) in enumerate(runs):
+            for n2, k2, b2, src2 in runs[i + 1:]:
+                if n == n2 or not bhit(b, b2, -1e-3): continue
+                join = ({k, k2} <= {"drain", "vent"} or k == k2) and (meets(src, src2) or meets(src2, src))
+                if not join: self.add("j", "error", lv(b), None, f"{n} ({k}) clashes with {n2} ({k2})", [max(b[j], b2[j]) for j in range(3)] + [min(b[j + 3], b2[j + 3]) for j in range(3)], f"{n}|{n2}")
+            for pn, pb, p in plant:
+                if bhit(b, pb, -1e-3) and not any(touch(q_, pb, .1) for q_ in (src["pts"][0], src["pts"][-1])): self.add("j", "error", lv(b), "Mechanical / unfinished", f"{n} ({k}) runs through {pn}", list(b), f"{n}|{pn}")
+                sv = SV.svc_box(p)
+                if b[2] < -7.5 and bhit((b[0], b[1], -14, b[3], b[4], -7.5), (sv[0], sv[1], -14, sv[2], sv[3], -7.5), -1e-3) and not any(touch(q_, pb, .1) for q_ in (src["pts"][0], src["pts"][-1])):
+                    self.add("j", "error", lv(b), "Mechanical / unfinished", f"{n} ({k}) runs through the working space of {pn}", list(b), f"{n}|{pn} space")
+        for i, (n, pb, p) in enumerate(plant):
+            for n2, pb2, p2 in plant:
+                if n2 == n: continue
+                sv = SV.svc_box(p2)
+                if bhit(pb, pb2, -1e-3) and n < n2: self.add("j", "error", "basement", "Mechanical / unfinished", f"{n} and {n2} overlap", list(pb), f"{n}|{n2}")
+                if bhit((pb[0], pb[1], -14, pb[3], pb[4], -7.5), (sv[0], sv[1], -14, sv[2], sv[3], -7.5), -1e-3): self.add("j", "error", "basement", "Mechanical / unfinished", f"{n} stands in the working space of {n2}", list(sv), f"{n}|{n2} space")
+            S = self.stones((pb[0] - 1, pb[1] - 1, pb[2], pb[3] + 1, pb[4] + 1, pb[5]))
+            if any(vol(box(pb[0] - 1, pb[1] - 1, pb[2] + .1, pb[3] + 1, pb[4] + 1, pb[5]) ^ m) > 1e-3 for m in S): self.add("j", "error", "basement", "Mechanical / unfinished", f"{n} stands within 1 ft of the stone (free-standing, off the walls)", list(pb), f"{n} off stone")
+        for k, c in SV.CHASES.items():
+            for z0, z1 in c["z"]:
+                l_ = self.level_at(z0 + 1); r_ = self.room_of_box(c["box"], l_)
+                if r_ is None or r_.finish != "finished" or r_.name in ("Great hall", "Entry", "Rec room", "Theater lobby", "Lower hall"): self.add("j", "error", l_, r_.name if r_ else None, f"chase {k} is not in a finished drywall room", [*c["box"][:2], z0, *c["box"][2:], z1], f"chase {k} room")
+                else: self.add("j", "info", l_, r_.name, f"chase {k}: access panel in the {r_.name.lower()} ({c['holds']})", [*c["box"][:2], z0, *c["box"][2:], z1], f"chase {k} access")
+        for a, b_, d, req in SV.separations(h):
+            self.add("j", "error" if d < req else "info", "-", "site", f"{a} to {b_}: {d:.1f} m ({'under' if d < req else 'over'} the {req:g} m required)", [0, 0], f"sep {a}|{b_}")
+        top = max(b[5] for n, k, b, ax, src in I); eave = h.z_plank(0)
+        self.add("j", "error" if top > eave - .5 else "info", "attic", None, f"no service rises above z {top:.2f} (eave {eave:.2f}): no roof penetration, the heater's stack is the only one", [0, 0, top], "roof")
+        fr = [x for x in h.frames]; ew = sum(1 for n, k, b, ax, src in I if k in RUN and ax == 0 and b[5] > -2.0 and b[2] < 28.0 for x in fr if b[0] < x < b[3])
+        self.add("j", "info", "-", None, f"{len(SV.SLEEVES)} sleeve stones; {ew} crossings of frame lines by E-W runs in the floor zones (web openings; {web} of them drawn in the plant room and storage)", [0, 0], "summary")
+
     def solid_at(self, p):
         return any(bhit((*p, *p), pb) and m.winding_number([p])[0] != 0 for n, mat, m, pb in self.parts if mat not in STONE) or any(m.winding_number([p])[0] != 0 for m in self.stones((*p, *p)))
 
@@ -634,7 +707,7 @@ class Audit:
 
     # ------------------------------------------------------------ run
     def run(self):
-        for k, fn in (("a", self.a_clash), ("b", self.b_void), ("c", self.c_lights), ("d", self.d_items), ("e", self.e_plan), ("f", self.f_stairs), ("g", self.g_zfight), ("h", self.h_openings), ("i", self.i_heater)):
+        for k, fn in (("a", self.a_clash), ("b", self.b_void), ("c", self.c_lights), ("d", self.d_items), ("e", self.e_plan), ("f", self.f_stairs), ("g", self.g_zfight), ("h", self.h_openings), ("i", self.i_heater), ("j", self.j_services)):
             t = time.time(); fn(); self.t[k] = round(time.time() - t, 2)
         return self.apply_allow()
 
@@ -665,7 +738,7 @@ def predicted_lights(h):
             elif "rect" in s and up - 4.6 <= z <= up + .1:
                 q0, r0, q1, r1 = s["rect"]
                 if q0 - 1 < x < q1 + 1 and r0 - 1 < y < r1 + 1: x = q0 - 1.5 if x - q0 < q1 - x else q1 + 1.5
-        return x, y
+        return SV.off_chase(x, y, z)                                         # and out of the service chases (rockhouse.services)
     def grid(x0, y0, x1, y1, z, step=8.5, dots=True, hang=None):
         nx, ny = max(1, round((x1 - x0) / step)), max(1, round((y1 - y0) / step))
         for i in range(nx):

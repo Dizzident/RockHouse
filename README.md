@@ -12,9 +12,9 @@ This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at 
 
 | File | Contents |
 |---|---|
-| `out/RockHouse_drawings.pdf` | 32 sheets, 24 x 36 in: four floor plans, roof plan, elevations, sections, kitchen, stairs, windows, schedules, foundation, framing, steel, the stone kit (ST-101 to ST-106) and a services concept |
+| `out/RockHouse_drawings.pdf` | 38 sheets, 24 x 36 in: four floor plans, roof plan, elevations, sections, kitchen, stairs, windows, schedules, foundation, framing, steel, the stone kit (ST-101 to ST-106) and the services (M-101, M-102, M-201, P-101, E-101, E-102, C-101) |
 | `out/dxf/` | The same sheets for CAD |
-| `out/RockHouse_calculations.pdf` | Loads and 71 checks. Also stone stability without steel, the sawn joints, rain, a v1 / v2 comparison, assumptions and sources |
+| `out/RockHouse_calculations.pdf` | Loads and 163 checks. Also stone stability without steel, the sawn joints, rain, a v1 / v2 comparison, assumptions and sources |
 | `docs/kit_research.md` | How the stone kit was reduced and what it costs, with what is measured and what is assumed |
 | `out/v1/bill.json`, `out/v2/bill.json` | Every stone type and steel member, with counts, volumes and faces. Price them with `python -m rockhouse.cost out/v2/bill.json` |
 | `out/stills/` | Rendered views |
@@ -88,6 +88,40 @@ bridge. The model is `rockhouse/heater.py`, the checks `rockhouse/calcs/heater.p
   - The surface temperatures come from a simple release model. A certified heater mason must size and sign the core.
   - The soapstone moves 35-40 K a firing, so it is set dry, free of the firebrick.
 
+## Building services
+
+The owner's brief of 2026-12-19: full climate control (22-24 C, humidity held all year) blended into the building, a drilled well and an
+engineered septic system, and grid power backed by a propane generator and a three-day battery. The sizing is `rockhouse/calcs/mep.py`
+(every assumed input is marked in `params.yaml`, `mep:`), the layout `rockhouse/services.py`, the drawings M-101 to C-101, the report section 12.
+A design-stage sizing for the engineers, not a stamped design.
+
+- **Loads:** design heat load 60.6 kW at -30 C with the ventilation flow below (58.4 kW in the envelope calc at 150 L/s); 56.4 kW at the
+  1.0 ACH50 airtightness **target** (a test target, not counted). Cooling 25 kW sensible and 3.2 kW latent in the rooms; 35 kW at the plant.
+- **Heat and cool:** a ground-source heat pump, 2 x 33 kW water-to-water modules, on **14 bores of 150 m** in the granite (ground conductivity
+  3.0 W/mK ASSUMED: a thermal response test fixes the field). Radiant floors heat and cool every finished room, kept 6 K over the 13 C dew point.
+  Concealed fan-coils where the floor cannot hold the room: the kitchen, the theater and its lobby, the hall (into its south floor slot),
+  the laundry and bedroom 4; a unit heater in the plant room. The heater is a supplementary source.
+- **Air:** a dedicated outdoor-air unit (ERV, chilled-water coil, DX dehumidifying stage, reheat), 248 L/s (ASHRAE 62.2; OBC 155 L/s), 347 L/s in summer.
+- **Water:** a 120 m drilled well, two 2000 L cisterns, treatment; two 400 L hot water tanks on an 8 kW heat pump.
+- **Septic:** 9,800 L/day design flow, 98% of the Part 8 limit (one more bedroom needs an MECP approval); a Level IV treatment unit and a raised
+  Type A bed on imported fill on the bare rock.
+- **Power:** a 320 A service (CEC 8-200: 192 A, x 1.25 for growth), a 38 kW propane generator with a 1000 USWG tank (7 days),
+  and a battery of **1,946 kWh** (121 x 16 kWh LFP modules, PCS 40 kW) for three days of the whole house at a -25 C cold snap.
+  An essentials-only battery (well, septic, fridges, lights, network, fans, circulators) would be **161 kWh**.
+- **Battery cost:** at CATL's recent cell prices (LFP cells US$59-65/kWh, CATL Mall; a TENER-class container US$80-105/kWh), 1.38 CAD/USD and
+  0-10% duty, inside a listed system (UL 9540 / CSA C22.2 No. 340) with its PCS, pad, fire separation and install: about $0.39-0.79M whole-house,
+  $0.09-0.24M essentials only.
+- **Hidden where:** the plant in the unfinished east half of the basement on free-standing frames; trunks in the floor zones (11 in clear under
+  the joists) through designed web openings in the frame beams; risers in drywall chases with access panels (laundry, two ensuites, the pantry);
+  the panels on partitions. The bare-stone rooms get bronze floor slots only. 13 sleeve stones, set in their courses, are the only services in stone.
+- **No roof penetration** but the heater's stack: the DOAS breathes through two granite snorkels at the east gable, the stacks end in air
+  admittance valves and the one open vent runs below grade to a granite vent pillar (an alternative solution, OBC 7.5).
+- **Cost:** services are now itemized (`services` in `kit/costs.yaml`) in place of the flat $90-200/ft2, and the site allowance drops to
+  $250k-1.0M (the septic, well and power moved into services): +$0.96M on the mid estimate (+$0.38M low, +$1.65M high), markups included;
+  mid about $62.2M. Fixtures, lighting and AV are fit-out allowances, named as such.
+- **Open items:** the thermal response test, a pump test of the well, the septic designer, the venting's alternative-solution approval,
+  the beam web openings (steel designer), the battery's ESA and utility review, and a CSA F280 room-by-room calculation.
+
 ## How the shell works
 
 - **Walls:**
@@ -122,7 +156,7 @@ bridge. The model is `rockhouse/heater.py`, the checks `rockhouse/calcs/heater.p
    - the springers where the ribs meet the walls, which must take a sliding force of 0.9 times what friction holds
    - the straight joint between the piers and the sandstone
 7. The floors depend on the steel. Nobody has evidence for stainless steel beyond about a century.
-8. Glass, framing, drywall, wiring and appliances have ordinary lives. They are replaceable from inside.
+8. Glass, framing, drywall, wiring, appliances and the building services have ordinary lives (25-50 years). They are replaceable from inside: see Building services.
 9. The big window stays dry in rain at 45 degrees. Stronger wind can wet the bottom of the glass.
 10. The basement drains by gravity, so the lot needs a point lower than about 16.5 ft below the main floor.
 11. **The ridge is about 71 ft above grade.** A zoning variance is likely.

@@ -156,6 +156,61 @@ def envelope_section(h, n):
     return out
 
 
+def services_section(h, n):
+    """Building services (rockhouse.calcs.mep, rockhouse.services): loads, the plant, water and septic, power and backup, and what is hidden where."""
+    from .calcs.mep import run
+    from . import services as SV
+    R = run(h); P = lambda t, s=B: Paragraph(t, s); hd, c, g, d, el, b, gn, sp = R["heat"], R["cool"], R["gshp"], R["doas"], R["elec"], R["battery"], R["generator"], R["septic"]; M = h.p["mep"]
+    out = [CondPageBreak(3 * inch), P(f"{n}. Building services", H1),
+           P("The owner's brief of 2026-12-19: full climate control at 22-24 C with the humidity held all year, blended into the building; a ground-source heat pump on vertical bores in the rock; "
+             "radiant floors that heat and cool, kept above the dew point; a dedicated outdoor-air unit (an ERV with a dehumidifying coil) bringing dried fresh air through small ducts; concealed fan-coils only where the floor "
+             "cannot hold a room; a drilled well and an engineered septic system; grid power with a propane standby generator and a battery for three days. Services never cut into the stone nor cover the bare stone, "
+             "and are replaceable from inside: their life is 25-50 years in a 10,000-year house. Drawings M-101 to M-201, P-101, E-101, E-102 and C-101. A design-stage sizing for the engineers."),
+           P("Loads", H2),
+           P(f"Room heating loads split the envelope calculation's UA (section 8, bridges included) by each room's exposed areas; the room loads with its own 150 L/s ventilation add back to its {hd['tradeoff'] / 1000:.1f} kW. "
+             f"With the DOAS flow of {d['Q']:.0f} L/s at {100 * M['doas']['eff_design']:.0f}% recovery the design load is <b>{hd['design'] / 1000:.1f} kW at {hd['t_heat']} C</b>, "
+             f"{hd['inf_assumed'] / 1000:.1f} of it air leakage at {hd['ach50']:g} ACH50. The airtightness <b>target</b> of {hd['ach50_target']:g} ACH50 would take it to {hd['target'] / 1000:.1f} kW: a target for the blower-door test, not counted in the plant. "
+             f"Cooling at 30 C / 22 C wet bulb with 24 C and 50% inside: {c['sens'] / 1000:.1f} kW sensible in the rooms ({M['gains']['occupants']} people at once, equipment diversity {M['gains']['equip_diversity']:g}), {c['lat'] / 1000:.1f} kW latent; "
+             f"the stone's mass carries the walls' and roof's daily swing (equivalent temperature differences {M['solar']['dT_wall']:g} and {M['solar']['dT_roof']:g} K). The masonry heater (6.5 kW over 12 h) is a supplementary source, not counted."),
+           tbl(["Zone", "m2", "Heat kW", "Floor kW", "Cool kW", "Floor + air kW", "Fan-coil"], [[z["name"] + f" ({z['level']})", f"{z['A']:.0f}", f"{z['heat'] / 1000:.2f}", f"{z['cap_h'] / 1000:.2f}", f"{z['cool_s'] / 1000:.2f}", f"{z['cap_c'] / 1000:.2f}",
+                f"{z['fancoil_n']} x {z['fancoil_size']:g} kW" if z["fancoil_kw"] else "-"] for z in R["zones"] if z["heat"] > 200 or z["fancoil_kw"]], [.36, .07, .1, .1, .1, .13, .14], [i for i, z in enumerate([z for z in R["zones"] if z["heat"] > 200 or z["fancoil_kw"]]) if z["fancoil_kw"]]),
+           P(f"Radiant floors: EN 1264, q = 8.92 (t<sub>f</sub> - t<sub>i</sub>)<super>1.1</super> at {M['radiant']['tf_max']['default']:g} C ({M['radiant']['tf_max']['bath']:g} C in baths) with a 1 m perimeter strip at {M['radiant']['tf_perim']:g} C, "
+             f"on the floor left free by furniture (ASSUMED active shares); cooling {M['radiant']['c_cool']:g} W/m2K down to {c['tf_min']:.0f} C, {c['tf_min'] - c['dp_in']:.1f} K over the room's {c['dp_in']:.1f} C dew point. "
+             f"Shortfalls over {M['radiant']['fc_min_w']} W get a concealed fan-coil (shaded): the kitchen, the theater and its lobby, the hall (into its south floor slot), the laundry, bedroom 4, and a unit heater in the plant room."),
+           P("Plant", H2),
+           tbl(["Item", "Size", "Basis"], [
+               ["Ground-source heat pump", f"{g['modules']} x {g['module_kw']} kW water-to-water modules; {g['cap_design']:.1f} kW at the design fluid", f"design {hd['design'] / 1000:.1f} kW; one module and the heater keep the house above freezing"],
+               ["Bore field", f"<b>{g['n']} bores x {g['depth']:.0f} m</b>, 6 m apart, 4 columns", f"ASHRAE three-pulse: {g['L']:.0f} m needed; ground k {M['ground']['k']} W/mK, {M['ground']['t_g']} C (ASSUMED: thermal response test); fluid {M['ground']['t_f_min']} C; interference {g['tp']:.1f} K at 10 years"],
+               ["Annual energy", f"heat {g['Q_heat'] / 1000:.0f} MWh, cool {g['Q_cool'] / 1000:.0f} MWh", f"heat pump electricity about {g['elec_kwh'] / 1000:.0f} MWh (SCOP {M['gshp']['scop']}, EER {M['gshp']['eer_cool']})"],
+               ["Cooling plant", f"{c['plant'] / 1000:.1f} kW", f"rooms less the DOAS's share, plus its coil ({(c['coil_lat'] + c['coil_sens']) / 1000:.1f} kW)"],
+               ["DOAS", f"{d['Q']:.0f} L/s, {d['boost']:.0f} L/s in summer", f"OBC 9.32.3.3 {d['Q_obc']:.0f} L/s; ASHRAE 62.2 {d['Q_622']:.0f} L/s (the larger); supply dew point {c['sup_dp']:.1f} C needs the DX stage (coil alone about 9 C)"],
+               ["Hot water", f"{R['dhw']['tanks']} x {R['dhw']['tank_l']} L at 60 C, 8 kW heat pump", f"peak hour {R['dhw']['peak40']:.0f} L at 40 C (tubs and showers ASSUMED)"]], [.2, .35, .45]),
+           P("Water, drainage, septic", H2),
+           P(f"Drilled well {R['well']['depth']:.0f} m (yield {M['well']['yield_ls']} L/s ASSUMED; pump test it) for {R['well']['day']:.0f} L/day, two 2000 L cisterns, pressure tank and booster, sediment filter, softener and UV. "
+             f"{len(R['fixtures']['list'])} fixtures, {R['dfu_total']:g} drainage fixture units: two 4 in stacks in drywall chases, a 4 in building drain at 2% (OBC 7.4, ASSUMED table values). Basement fixtures are pumped: nothing lies under the basement floor's glass. "
+             f"Septic design flow <b>{sp['Q']:,.0f} L/day</b> ({R['doas']['beds']} bedrooms {sp['Q_beds']:,} L plus the larger of floor area, {sp['Q_area']:,} L for {sp['area_m2']:.0f} m2, and fixture units, {sp['Q_fu']:,} L): "
+             f"{100 * sp['Q'] / sp['limit']:.0f}% of the 10,000 L/day limit for a Part 8 system. Tanks {sp['tank']:,.0f} L, a Level IV treatment unit and a raised Type A bed on imported fill on the bare rock "
+             f"(stone {sp['stone']:.0f} m2, sand {sp['sand']:.0f} m2, a {M['septic']['mantle_m']:g} m mantle)."),
+           P("Power and backup", H2),
+           tbl(["Item", "Size", "Basis"], [
+               ["Service", f"<b>{el['service']} A</b>, 120/240 V, underground", f"CEC 8-200: {el['calc'] / 1000:.1f} kW = {el['amps']:.0f} A, x {M['elec']['growth']} for growth"],
+               ["Generator", f"<b>{gn['kw']} kW</b> propane, auto-start; {gn['tank_usg']} USWG tank", f"design-day peak {el['peak_kw']:.1f} kW plus {M['generator']['charge_kw']:g} kW of charging, x {M['generator']['margin']}; {gn['lpd']:.0f} L/day, {gn['days']:g} days a tank"],
+               ["Battery, whole house", f"<b>{b['whole_nominal']:.0f} kWh</b> ({b['whole_modules']} x {M['battery']['module_kwh']:g} kWh), PCS {b['pcs_kw']} kW", f"3 days at a {b['t_snap']:g} C cold snap: {b['day_whole']:.0f} kWh/day ({b['snap_heat']:.1f} kW of heat at COP {M['gshp']['cop_snap']}); usable at end of life {b['whole_usable']:.0f} kWh"],
+               ["Battery, essentials only", f"<b>{b['ess_nominal']:.0f} kWh</b> ({b['ess_modules']} modules)", f"well, septic, fridges, lights, network, ERV fans, circulators: {b['day_ess']:.0f} kWh/day; the heater and propane carry the heat"]], [.2, .32, .48]),
+           P("Battery prices are CATL's recent cell prices, not residential retail: LFP cells at US$59-65/kWh (CATL Mall, 314 Ah and 587 Ah; carnewschina.com, 2026), or a containerized TENER-class block at US$80-105/kWh (a third-party estimate), "
+             "at 1.38 CAD/USD and 0-10% duty (ASSUMED). Round them goes a listed system (UL 9540 / CSA C22.2 No. 340) so ESA can permit it: racks, BMS, thermal and enclosure at $80-200/kWh (ASSUMED), the PCS, the pad and fire separation, and the install. "
+             f"The whole-house battery is about $0.39-0.79M; the essentials-only one about $0.09-0.24M. At {b['whole_nominal']:.0f} kWh it is utility-scale for a house: it needs the ESA's and the utility's review."),
+           P("What is hidden where", H2),
+           P("The plant stands in the unfinished east half of the basement on free-standing frames, 1 ft off the stone. Trunks run in the floor zones (11 in clear under the joists, over the ceiling board), crossing the "
+             f"frame beams by designed web openings ({sum(1 for r in SV.RUNS if r['kind'] in ('duct', 'pipe', 'drain'))} trunks). Risers rise in drywall chases with access panels: CW in the laundry and the ensuite above, CE in the north-east ensuite, CP in the pantry. "
+             "The bare-stone rooms (hall, entry, rec room, lobby, lower hall) get only bronze floor slots fed from below; the attic floor's ribs at the frames split the rec room's slots into bays. "
+             f"{len(SV.SLEEVES)} sleeve stones, set in their courses when they are laid, are the only services in stone: the ground loop, the service and feeder conduits, the water line, the sewer, the main vent, the DOAS intake and exhaust (granite snorkels at the east gable), the range hood and the propane. "
+             "<b>No roof penetration</b> but the heater's stack: the stacks end in air admittance valves and the one open vent leaves below grade to a granite vent pillar (an alternative solution, OBC 7.5)."),
+           P("Open items: the bore field needs a thermal response test; the well's yield, a pump test; the septic flow sits just under the Part 8 limit; the sidewall/pillar venting and the AAVs need approval as an alternative solution; "
+             "the web openings in the frame beams need the steel designer's check; a mechanical engineer's room-by-room CSA F280 calculation must replace this estimate.")]
+    return out
+
+
 def build():
     h = House(); p = h.p; L = checks.loads(h); CK = checks.run(h); q = checks.quantities(h); T = thrust_run(h); P = lambda t, s=B: Paragraph(t, s); E = []; gw = ST.granite_weights(h)
     n_bad = sum(not c.ok for c in CK); tight = sorted((c for c in CK if c.ratio <= 1), key=lambda c: -c.ratio)[:8]; wing = next(c for c in CK if "wing rib alone" in c.item)
@@ -226,9 +281,12 @@ def build():
             "The stack bears on the flue shell and laps the roof with a skirt course, no flashing and no sealant. The 31 roof stones it displaces are trimmed on site. "
             "<b>Risks:</b> (1) the stack is a stone thermal bridge through the roof's cellular glass, about 2.8 W/K; (2) a firing heats the soapstone 35-40 K, so its joints are dry and its courses free to move "
             "(no mortar in the soapstone); (3) the surface temperatures use a simple release curve and a 9 W/m2K coefficient: a heater mason's own sizing must confirm them; (4) the pit's live load and the rock under the piers need the geotechnical report.")]
+    n += 1; E += services_section(h, n)
     E += [P(f"{n + 1}. Open items for the professionals", H1)] + [P(f"{i}. {t}") for i, t in enumerate(["Replace the placeholder snow, wind and earthquake values with the official ones for the site.", "Geotechnical report: rock quality, the bench between pier footings and the basement cut, groundwater, and a gravity outlet for the drain.", "Quarry tests: strength, absorption, freeze-thaw and thermal expansion for both stones.", "Full-size wall and roof mock-up with a wind-driven rain spray test before ordering stone: above all the loose baffle in the wall perpends, and the roof side lap. Check every baffle at setting.", "Connection design, erection bracing and centering under the ribs.", RISK, "Two leaves: check the granite struts across the glass behind the frame piers (PS level, PZ climbing), their seating in the pier and the sandstone's bed rebate, and the wing ribs' earthquake reserve with the leaves apart.",
                   "Skin: the bar's weight lies only " + f"{ST.verify(h, 'wall')['cg_n_in'] - ST.Joint(h, 'wall').land:.2f}" + " in inside the front edge of its land; any push leans it on its ties. Confirm the 2 kPa tie load (cladding Sp, corner wind) and test the ties' necks and lugs.",
                   "Energy: the whole-house trade-off and the design heat load in section 8 are design-stage estimates. An energy advisor's certified SB-12 model is needed, and a blower-door target agreed with the heat-pump designer.",
+                  f"Services (section {n}): a mechanical engineer's CSA F280 room loads and the radiant and DOAS design; a thermal response test before the bore field is fixed; a pump test of the well; the septic designer's work (the flow is within 2% of the Part 8 limit); "
+                  "approval of the AAVs and the below-grade vent to the pillar as an alternative solution; the steel designer's check of the beam web openings; the ESA's and the utility's review of the battery.",
                   "Eave and footings: the eave break (the warm plank row cut back at the wall line) and the footings through the floor's glass are 2-D results (section 8). A 3-D model at the corners and the verges, where the planks still run out over the gable heads.",
                   "Construction moisture: the sandstone dries only to the room. Dehumidify the first winters or season the bars; monitor.", "Zoning: the ridge is about " + f"{h.ridge_top - h.lv['grade']:.0f} ft above grade, so a variance is likely."], 1)]
     out = ROOT / "out" / "RockHouse_calculations.pdf"; foot = lambda cv, d: (cv.setFont("Helvetica", 7.5), cv.drawString(.7 * inch, .45 * inch, f"RockHouse calculations, version {ver}, revision {rev}. Unsealed, for engineering review."), cv.drawRightString(7.8 * inch, .45 * inch, f"Page {d.page}"))

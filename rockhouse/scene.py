@@ -491,6 +491,35 @@ class Scene:
         cut("gallery_fascia", cyl(L["r"] + .05, 11.0, 14.5) ^ box(cx - 9, h0 - .5, 11, cx + 9, h0 + .01, 15))
         for n, (mat, m) in S.items(): self.add(n, mat, settle(m))
 
+    def services(self):
+        """Building services (rockhouse.services, sized by rockhouse.calcs.mep): the plant, chases, trunk runs, terminals and the site equipment.
+        Simple boxes; what the floors and the stone hide is kept (the audit checks it, j). The risers, slots and toe-kick grilles are cut out of the
+        floors and joists they pass; the sleeve stones out of the cellular glass they cross (each sleeve carries its own insulated liner)."""
+        from . import services as SV
+        from .calcs.mep import run
+        P = self.parts; fit = {z["zone"] for z in run(self.h)["fancoils"]}
+        def cut(name, M):
+            if name in P and not M.is_empty(): mat, m = P[name]; P[name] = (mat, settle(m - M))
+        cyl = lambda cx, cy, r, z0, z1: Manifold.cylinder(z1 - z0, r, quality=24).translate((cx, cy, z0))
+        plant = [box(*q["box"]) if "box" in q else cyl(*q["cyl"], *q["z"]) for q in SV.PLANT]
+        hidden = [box(*f["box"]) for z, f in SV.FANCOIL_SPOTS.items() if z in fit]; grilles = [box(*f["grille"]) for z, f in SV.FANCOIL_SPOTS.items() if z in fit and f["grille"]]
+        self.add("services_plant", "painted_steel", union(plant + [box(*q["box"]) for q in SV.PANELS])); self.add("services_fancoils", "painted_steel", union(hidden))
+        seg = {k: [box(*b[:6]) for r in SV.RUNS if (r["kind"] == "duct") == (k == "duct") for b in SV.segments(r)] for k in ("duct", "pipe")}
+        self.add("services_ducts", "duct", union(seg["duct"])); self.add("services_pipes", "painted_steel", union(seg["pipe"]))
+        self.add("services_chases", "drywall", union([box(c["box"][0], c["box"][1], z0, c["box"][2], c["box"][3], z1) for c in SV.CHASES.values() for z0, z1 in c["z"]]))
+        self.add("hood_chimney", "drywall", box(110.2, 12.2, 8.5, self.h.L - self.h.fin, 13.8, 12.0))
+        slots = [box(x0, y0, z - .25, x1, y1, z - .01) for x0, y0, x1, y1, z in SV.SLOTS]; self.add("services_slots", "bronze", union(slots)); self.add("services_grilles", "black_steel", union(grilles))
+        up = union([box(b[0] - .02, b[1] - .02, b[2], b[3] + .02, b[4] + .02, b[5]) for r in SV.RUNS for b in SV.segments(r) if b[6] == 2])
+        holes = up + union([box(x0 - .01, y0 - .01, z - .3, x1 + .01, y1 + .01, z + .05) for x0, y0, x1, y1, z in SV.SLOTS] + [box(g[0] - .01, g[1] - .01, g[2] - .2, g[3] + .01, g[4] + .01, .05) for g in [f["grille"] for z, f in SV.FANCOIL_SPOTS.items() if z in fit and f["grille"]] if g[5] <= 0 <= g[5] + .1])
+        for n in ("floor_flags", "floor_oak", "floor_theater", "thresholds", "joists_basement", "ceilings"): cut(n, holes)
+        cut("cavity_insulation", union([box(*q["box"]) for q in SV.SLEEVES]))
+        S = SV.SITE; g = self.h.lv["grade"]; st = S["snorkels"]
+        eq = [box(*S[k]["box"][:2], g - .5 if k != "pedestal" else g, *S[k]["box"][2:], g + S[k]["h"]) for k in ("generator", "ess", "pedestal")]
+        t = S["propane"]["box"]; rr = (t[3] - t[1]) / 2; eq.append(Manifold.cylinder(t[2] - t[0], rr, quality=24).rotate((0, 90, 0)).translate((t[0], (t[1] + t[3]) / 2, g + .6 + rr)))
+        eq.append(cyl(*S["well"]["c"], S["well"]["r"], g, g + 1.0)); self.add("site_equipment", "painted_steel", union(eq))
+        self.add("site_pads", "flags_out", union([box(*S[k]["pad"][:2], g - .5, *S[k]["pad"][2:], g) for k in ("generator", "ess")] + [box(t[0] + 1, t[1] - .2, g - .5, t[0] + 3, t[3] + .2, g + .6), box(t[2] - 3, t[1] - .2, g - .5, t[2] - 1, t[3] + .2, g + .6)]))
+        self.add("site_granite", "granite_smooth", union([box(*q["box"][:2], g, *q["box"][2:], q["top"]) - box(q["box"][0] + .4, q["box"][1] + .4, g - 1, q["box"][2] - .4, q["box"][3] - .4, q["top"] - .8) for q in st] + [box(*S["vent"]["box"][:2], g, *S["vent"]["box"][2:], g + S["vent"]["h"])]))
+
     def liner(self, o, t=.02):
         """The frame's return: a 1/4 in bronze liner on the jambs and head of an outer opening, from the frame's room face over the cellular glass to
         LINER past the sandstone's outer face, so the open ends of the sandstone's bed rebates (the ties' slot, sawn the bar's length) and the glass's
@@ -564,7 +593,7 @@ class Scene:
 
 
 def build():
-    h = House(); s = Scene(h); s.stone(); s.envelope(); s.interior(); s.windows(); s.expose(); s.ground(); s.detail(); s.save(); return s
+    h = House(); s = Scene(h); s.stone(); s.envelope(); s.interior(); s.windows(); s.expose(); s.services(); s.ground(); s.detail(); s.save(); return s
 
 
 if __name__ == "__main__":

@@ -109,3 +109,122 @@ steel_sections:                     # welded duplex I sections: depth, flange wi
   TR: {use: "Rafter tie at z = 34.5 ft, two round bars", bar_d: 45, n: 2}
   M1: {use: "Big-window mullion (T on tube)", d: 200, b: 75, tf: 12, tw: 10}
   C1: {use: "Frame column", d: 240, b: 210, tf: 20, tw: 12}
+
+# ---------------------------------------------------------------- building services (rockhouse.calcs.mep, rockhouse.services), 2026-12-19
+# Owner: ground-source heat pump on vertical bores in the rock; radiant floors heat and cool (above the dew point); a dedicated outdoor-air
+# unit (ERV with a dehumidifying coil) brings dried fresh air through small ducts; concealed fan-coils only where the floors fall short;
+# the masonry heater is a supplementary source, never the design source. Drilled well, engineered septic (OBC Part 8) on imported fill;
+# grid + propane standby generator + a battery for three days. Every value marked ASSUMED is a planning value to confirm (site, survey,
+# supplier data, the authority having jurisdiction). Services never cut into the stone or cover bare stone, and are replaceable from inside.
+mep:
+  design: {t_cool_in: 24.0, rh_cool_in: 0.50, t_out_summer: 30.0, twb_out_summer: 22.0, daily_range: 10.0, t_snap: -25.0, p_atm: 98.0}
+  # summer design db / wb (C, 1%) and daily range: ASSUMED for Muskoka (confirm against SB-1 / ASHRAE). t_snap: the mean outdoor temperature
+  # over a three-day cold snap for the battery (ASSUMED). p_atm kPa at about 300 m.
+  airtight: {target_ach50: 1.0}     # proposed blower-door TARGET for the services design (the envelope calc keeps thermal.air.ach50 1.5, ASSUMED)
+  solar:                            # ASSUMED peak solar heat gain (W/m2 of glass, July, about 45 N, clear day), glazing SHGC, outside shading
+    shgf: {S: 340, N: 120, E: 630, W: 630}
+    shgc: 0.30                      # triple low-e, cooling-tuned (ASSUMED)
+    shade: {S: 0.70, N: 1.0, E: 0.85, W: 0.85, bigwindow: 0.45}   # reveals of the 1 ft skin; the big window under the hall piers and eave (ASSUMED)
+    storage: 0.60                   # heavy stone: share of the solar peak that reaches the room air as load at once (ASSUMED)
+    dT_wall: 2.0                    # K: equivalent temperature difference on the massive walls at the peak hour (ASSUMED)
+    dT_roof: 6.0                    # K: on the roof planks under 13 in of glass and a ventilated granite roof (ASSUMED)
+  gains:                            # internal gains, ASSUMED: people sensible / latent (W each), lights W/m2, internal storage factor
+    person: [75, 55]
+    light_w_m2: 4.0
+    storage: 0.80
+    occupants: 14
+    equip_diversity: 0.5
+    people: {bed: 2, bath: 1, kitchen: 4, dining: 6, family: 5, hall: 10, theater: 12, rec: 8, office: 1, gym: 2, lobby: 4, default: 1, none: 0}
+    equip: {kitchen: [1500, 600], theater: [1800, 0], office: [300, 0], gym: [300, 200], laundry: [500, 150], rec: [500, 0], bath: [100, 300], default: [100, 0]}   # W sensible, latent
+  radiant:                          # EN 1264: q = 8.92 (tf - ti)^1.1 heating; cooling q = c_cool (ti - tf); tf limits; active share of the floor (furniture, rugs, cabinets)
+    tf_max: {default: 29.0, bath: 33.0, hall: 29.0}
+    tf_min_cool: 19.0
+    dew_margin: 2.0
+    c_cool: 7.0
+    active: {default: 0.70, bath: 0.55, kitchen: 0.45, theater: 0.40, closet: 0.50, hall: 0.80, rec: 0.70, mech: 0.0, stair: 0.50}
+    perim_m: 1.0                    # EN 1264 perimeter zone along the outer walls, m wide, at tf_perim (not in baths)
+    tf_perim: 35.0
+    fc_min_w: 250                   # a shortfall below this is left to the DOAS and a small drift (under 1 K); above it a concealed fan-coil
+  doas:                             # ERV with a dehumidifying coil and reheat (ASSUMED performance)
+    eff_sens: 0.75                  # seasonal sensible effectiveness
+    eff_design: 0.70                # at the heating design point, with frost control
+    eff_lat: 0.55
+    t_supply_cool: 18.0             # supply air in summer, C (dried, partly reheated)
+    coil_min_dp: 5.0                # lowest supply dew point the DOAS can deliver: chilled-water coil, then its integral DX dehumidifying stage with hot-gas reheat (ASSUMED, as listed units), C
+    boost: 1.4                      # summer boost on the continuous flow
+    obc: {primary: 10, bed: 5, room: 5, basement: 10}   # L/s, OBC 9.32.3.3 total ventilation capacity (ASSUMED reading; verify against the code edition)
+  gshp:                             # water-to-water modules; capacity at B0/W35 (EN 14511), derated to the design fluid temperature
+    modules: 2
+    sizes_kw: [17, 22, 26, 33, 40, 45]
+    derate_design: 0.95             # capacity at the design entering fluid vs B0/W35 (ASSUMED)
+    cop_design: 3.7                 # at the design point, radiant supply 35 C (ASSUMED)
+    scop: 4.0                       # seasonal heating (ASSUMED)
+    eer_cool: 5.5                   # cooling COP on 16-18 C radiant water (ASSUMED)
+    cop_snap: 3.8                   # during the three-day snap, ground still near undisturbed (ASSUMED)
+    cool_eflh: 400                  # cooling full-load hours a year (ASSUMED)
+    jan_hdd_share: 0.19             # January share of the heating degree-days (ASSUMED)
+  ground:                           # Canadian Shield granite / gneiss (ASSUMED until a thermal response test)
+    k: 3.0                          # W/mK
+    rho_c: 2200000.0                    # J/m3K
+    t_g: 7.0                        # undisturbed ground, C
+    t_f_min: -1.5                   # mean fluid temperature, heating design (25% propylene glycol)
+    r_bore: 0.075                   # m (150 mm bore)
+    R_b: 0.10                       # mK/W, single U in thermally enhanced grout
+    depth: 150.0                    # m, active length of one bore
+    spacing: 6.0                    # m, square grid
+    field_origin: [140.0, -88.0]    # ft, south-west bore of the field (site services plan)
+    cols: 4
+  dhw: {persons: 10, t_store: 60.0, t_use: 40.0, t_cold: 8.0, usable: 0.75, hp_kw: 8.0, cop: 2.8, tank_l: 400,
+        peak_hour: {tub: [2, 250], shower: [3, 95], kitchen: [1, 30]}}   # peak hour at 40 C: count, litres each (ASSUMED)
+  well: {lpd_person: 300, yield_ls: 0.15, depth_m: 120.0, cistern_days: 1.0, pressure_kpa: 345}   # yield ASSUMED (Shield wells 0.05-0.3 L/s): pump test required
+  fixtures:                         # per fixture: drainage FU (OBC 7.4.9.3, ASSUMED values), supply FU (private), litres a use for counting
+    wc: [4, 2.2]
+    lav: [1.0, 0.7]
+    shower: [1.5, 1.4]
+    tub: [1.5, 1.4]
+    sink: [1.5, 1.4]
+    dishwasher: [1.0, 1.4]
+    washer: [1.5, 1.4]
+    laundry_tub: [1.5, 1.0]
+    bar: [1.0, 1.0]
+    floor_drain: [2.0, 0.0]
+    hose: [0.0, 2.5]
+  drain:                            # max hydraulic load (FU) by size, ASSUMED from the OBC 7.4.10 tables (verify): stacks, horizontal at 2% and 1%
+    stack: {3: 48, 4: 240, 5: 540, 6: 960}
+    h2: {3: 27, 4: 180, 5: 390, 6: 700}
+    h1: {4: 150, 5: 330, 6: 590}
+    zone_in: 11.4                   # free depth under the joists in a floor zone, in
+  septic:                           # OBC Part 8 (2012): Table 8.2.1.3.A residential daily design flow; Type A dispersal bed on imported fill
+    beds: [[1, 750], [2, 1100], [3, 1600], [4, 2000], [5, 2500]]
+    per_bed_over5: 500
+    area_steps: [[200, 400, 100], [400, 600, 75], [600, 1000000000, 50]]   # m2 from, to, litres per 10 m2
+    fu_over: 20
+    per_fu: 50
+    limit_lpd: 10000               # above this, an MECP Environmental Compliance Approval, not a building permit
+    stone_loading: 75               # Type A: stone layer area = Q / 75 (L/m2/day)
+    sand_T: 15                      # min/cm of the imported sand (ASSUMED)
+    mantle_m: 15.0                  # imported fill mantle past the bed on the downslope side (ASSUMED reading)
+    tank_days: 2.0
+  sep:                              # separations, m (ASSUMED readings of OBC Table 8.2.1.6.A/B, CSA B149.1, CSA C448, NFPA 855; confirm)
+    tank: {building: 1.5, well: 15.0, lot: 3.0}
+    bed: {building: 5.0, well: 15.0, lot: 3.0}
+    bore: {well: 15.0, building: 3.0, bed: 5.0, tank: 5.0, lot: 3.0}
+    well: {building: 3.0, lot: 3.0}
+    propane: {building: 7.5, lot: 7.5, generator: 3.0}   # 1000 USWG class (CSA B149.1 / NFPA 58: 25 ft)
+    generator: {building: 1.5}
+    ess: {building: 3.0, lot: 3.0, generator: 3.0, propane: 3.0}
+  lot: [-140.0, -230.0, 300.0, 300.0]   # ft (x0, y0, x1, y1), ASSUMED until the survey
+  elec:                             # CEC (Ontario ESC) Rule 8-200; services 120/240 V single phase
+    volts: 240
+    sizes_a: [100, 125, 200, 320, 400, 600]
+    growth: 1.25                    # service sized at 1.25 x the 8-200 calculated load (later loads: EV charging, a sauna), ASSUMED
+    base_w: [5000, 1000, 90]        # W for the first 90 m2, W for each further 90 m2 or part
+    space_first_w: 10000
+    space_rest: 0.75
+    other_first_w: 6000             # loads over 1500 W with no electric range: 100% of the first 6 kW, 25% of the rest
+    other_rest: 0.25
+    base_load_kwh_day: 30.0         # lighting, plug loads, kitchen, laundry, AV on a winter day (ASSUMED)
+    base_peak_kw: 6.0
+  battery: {days: 3, dod: 0.90, eta: 0.95, eol: 0.80, pcs_margin: 1.25, module_kwh: 16.08}   # usable share, discharge efficiency, capacity left at end of life; a 51.2 V 314 Ah LFP rack module (ASSUMED)
+  essentials_kw: {well_pump: [1.1, 2.0], booster: [0.75, 1.5], septic_unit: [0.25, 24.0], fridges: [0.3, 9.0], lights: [0.5, 6.0], network: [0.15, 24.0], erv_fans: [0.35, 24.0], circulators: [0.3, 24.0]}   # kW running, hours a day (ASSUMED)
+  generator: {sizes_kw: [22, 26, 30, 38, 48, 60, 80, 100], margin: 1.25, charge_kw: 10.0, eff: 0.25, days: 7.0, tanks_usg: [500, 1000, 2000], fill: 0.80}

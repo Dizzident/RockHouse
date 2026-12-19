@@ -379,6 +379,7 @@ def run(h=None):
     r = p["roof"]; drip_y = h.tw + p["pier"]["hall_depth"] + r["overhang"]; zd = h.z_plank(-drip_y)
     g = h.lv["grade"]; add("Water", "Big window: rain at 45 degrees, highest wet point vs sill (above grade)", h.wet_height(1, 6.5) - g, h.glass["z0"] - g, "ft", "Straight-line rain past the drip edge")
     from .heater import checks as heater_checks; heater_checks(h, add)                     # the masonry heater (rockhouse.calcs.heater)
+    from .mep import checks as mep_checks; mep_checks(h, add)                              # building services (rockhouse.calcs.mep)
     return C
 
 

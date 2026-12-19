@@ -667,33 +667,6 @@ def schedules(h, proj):
     return sh
 
 
-def services(h, proj):
-    sh = Sheet("M-101", "Services concept", proj); v = plan_view(h, sh, "Main floor services, schematic"); draw_walls(h, v, "main", 4.0); draw_items(h, v, "main"); D = h.D; L = h.L; from ..calcs.envelope import envelope; xs = envelope(h)
-    plan_dims(h, v, "none"); Y = "#b8860b"
-    hd = item(h, "range hood"); hx = (hd.x0 + hd.x1) / 2; hy = (hd.y0 + hd.y1) / 2; pr = next(r for r in h.rooms if r.name == "Pantry").rects[0]; dx = (pr[0] + pr[2]) / 2
-    v.line([(hx, hy), (dx, hy), (dx, D + h.tw)], "red", lw=2.2); v.note((dx, 40), (dx - 22, 40), "Range hood duct in ceiling, out through a north recess", .1)
-    wd = item(h, "washer dryer"); pw = item(h, "powder vanity")
-    for x, y0, lab in (((wd.x0 + wd.x1) / 2, (wd.y0 + wd.y1) / 2, "Dryer exhaust"), ((pw.x0 + pw.x1) / 2 + 1.5, (pw.y0 + pw.y1) / 2, None), (22.5, 40, None), (89.5, 40, None)):
-        v.line([(x, y0), (x, D + h.tw)], "red", lw=1.4)
-    v.note((22.5, 44), (28, D - 3.5), "Exhaust from ensuites above, north recess", .09)
-    sm, si = item(h, "integral granite sink (main)"), item(h, "integral granite sink (island)")
-    mech = next(r for r in h.rooms if r.level == "basement" and r.name.startswith("Mechanical")).rects[0]; mx, my = (mech[0] + mech[2]) / 2 + 4, D * .7
-    v.poly(sg.box(*mech), "none", "hidden"); v.text(mx, my + 1.2, "MECHANICAL ROOM BELOW", .1, bg=True)
-    for p in ([((sm.x0 + sm.x1) / 2, (sm.y0 + sm.y1) / 2), ((sm.x0 + sm.x1) / 2, 4), (mx - 6, 4), (mx - 6, my)], [((si.x0 + si.x1) / 2, (si.y0 + si.y1) / 2), (mx - 6, (si.y0 + si.y1) / 2)],
-              [((wd.x0 + wd.x1) / 2, 44), (14, 27.2), (mx - 6, 27.2)], [((pw.x0 + pw.x1) / 2, 32), (16, 27.2)]):
-        v.line(p, "water", lw=1.5)
-    v.text(56, 26.4, "DRAINS IN BASEMENT CEILING TO MECHANICAL ROOM", .085, color="#1668c7", bg=True)
-    rg = item(h, "double-wide gas range"); v.line([(mx + 6, D + h.tw), (mx + 6, my - 3), ((rg.x0 + rg.x1) / 2, my - 3), ((rg.x0 + rg.x1) / 2, (rg.y0 + rg.y1) / 2)], "center", color=Y, lw=1.8)
-    v.note((mx + 6, D - 4), (mx - 24, D + 9.2), "Propane enters below grade, sleeved, up to the range", .1)
-    v.rect(mx - 1.5, my - 1.0, mx + 1.5, my, "none", "cut"); v.text(mx, my - 1.8, "PANEL (BELOW)", .08)
-    sh.side_notes(["1. Schematic only. Mechanical, plumbing, gas and electrical design by licensed trades and engineers.", "2. Red: exhaust. Blue: water and drains. Dashed gold: gas.", "3. All routes stay inside the framing zone, so no pipe or wire is ever cast or cut into stone. They can be replaced. The bare stone of the hall, entry, rec room and the two basement cross walls has no framing zone: their switches, outlets and lights move to keypads in the frame chases, floor boxes and the ceilings.",
-        "4. Every wall penetration is in a north recess, at least 5 ft below the soffit, sleeved in duplex steel with an outward fall.", "5. Plumbing vents use a north recess outlet. This needs approval as an alternative solution, because codes normally expect vents above the roof.",
-        "6. The mechanical room is the unfinished east half of the basement, reached by the service stair. Combustion appliances: sealed, direct-vent only.", "7. Suggested heat source: ground-source heat pump. High thermal mass suits slow, steady heating.",
-        f"8. Heat recovery ventilator with humidity control. Keep winter indoor humidity at 30 to {100 * xs['rh_in']:.0f}%, all winter: with the cellular glass outside the sandstone and on the roof planks (A-502) "
-        f"every stone face stays dry at {100 * xs['rh_in']:.0f}% down to {xs['t_out']} C, even where air is still (wall {100 * xs['wall']['rh_max_still']:.0f}%, roof planks {100 * xs['roof']['rh_max_still']:.0f}%, eave {100 * xs['eave']['rh_max']:.0f}%); "
-        f"the window glass sets the limit, {100 * xs['window']['rh_glass_still']:.0f}%. No cold-snap step. The first winters: dehumidify while the sandstone dries.", "9. Lightning protection: duplex down conductors at each gable. Stone roofs do get struck."], legend=None); return sh
-
-
 def all_details(h, proj):
     return {"kitchen": kitchen(h, proj), "stair": stairs_sheet(h, proj), "windows": windows(h, proj), 
-            "steel": steel(h, proj), "ribs": ribs(h, proj), "schedules": schedules(h, proj), "services": services(h, proj), "criteria": criteria(h, proj), "framing": framing(h, proj)}
+            "steel": steel(h, proj), "ribs": ribs(h, proj), "schedules": schedules(h, proj), "criteria": criteria(h, proj), "framing": framing(h, proj)}

@@ -36,13 +36,52 @@ interior:
   finished_ft2:   {v: [250, 600], unit: "$/ft2: framing, insulation, drywall, floors, millwork, kitchen, baths, paint",
                    src: "Toronto single-family $210-290/ft2 (REMAX citing Altus 2025) raised for luxury finish; ASSUMED"}
   unfinished_ft2: {v: [40, 80], src: ASSUMED}
-  mep_ft2:        {v: [90, 200], unit: "$/ft2 finished: heating, cooling, plumbing, electrical, AV", src: ASSUMED}
+  mep_ft2:        {v: [90, 200], unit: "$/ft2 finished: heating, cooling, plumbing, electrical, AV (used only by a bill without a services section)", src: ASSUMED}
 cellular_glass_m3: {v: [700, 1600], unit: "$/m3 cellular glass board, supplied and laid dry behind the skin and on the planks (owner, 2026-12-18; an accepted risk, see README)",
                    src: "ASSUMED; a premium board, priced well above foam plastics"}
 glazing_ft2:     {v: [140, 325], unit: "$/ft2 triple-glazed custom units in stainless frames", src: ASSUMED}
 ext_door:        {v: [15000, 60000], unit: "$ each", src: ASSUMED}
 int_door:        {v: [1500, 5000], unit: "$ each", src: ASSUMED}
-site:            {v: [400000, 1500000], unit: "$: driveway, septic, well, power, landscape", src: ASSUMED}
+site:            {v: [250000, 1000000], unit: "$: driveway, grading, landscape, the utility's line to the lot (the septic, well, bores and site power are in services)", src: ASSUMED}
+services:                         # building services, itemized from rockhouse.calcs.mep (owner, 2026-12-19); CAD unless a line says USD
+  gshp_kw:        {v: [900, 1800], unit: "$/kW of water-to-water heat pump modules, set, piped, commissioned", src: ASSUMED}
+  bore_m:         {v: [90, 160], unit: "$/m of bore in Shield granite: drilled, looped, grouted; and the thermal response test", src: "ASSUMED; Ontario vertical-loop drilling quotes run about $25-45/ft"}
+  loop_field:     {v: [20000, 50000], unit: "$: header vault, trenches in rock to the house, purge and fill", src: ASSUMED}
+  hydronic_plant: {v: [40000, 100000], unit: "$: buffer tank, pumps, mixing, the plant room's piping and frames", src: ASSUMED}
+  radiant_m2:     {v: [110, 215], unit: "$/m2 of active radiant floor: tubing, manifolds, zone valves (heating and cooling)", src: ASSUMED}
+  doas:           {v: [25000, 60000], unit: "$: the dedicated outdoor-air unit: ERV core, chilled-water coil, DX dehumidifying stage, reheat", src: ASSUMED}
+  duct_m:         {v: [250, 600], unit: "$/m of trunk duct, risers and the room branches it feeds (insulated, sealed)", src: ASSUMED}
+  slot_m:         {v: [800, 2000], unit: "$/m of bronze floor slot diffuser with its plenum", src: ASSUMED}
+  fancoil:        {v: [5000, 12000], unit: "$ each, concealed, with its ducting, grille and drain", src: ASSUMED}
+  controls:       {v: [25000, 80000], unit: "$: controls for every zone, dew-point sensors, the plant's sequences", src: ASSUMED}
+  dhw:            {v: [20000, 45000], unit: "$: hot water heat pump, two tanks, recirculation", src: ASSUMED}
+  plumbing_fixture: {v: [2500, 5000], unit: "$ per fixture: rough-in, drains, vents, supply (the fixtures themselves are fit-out)", src: ASSUMED}
+  fixture_fitout: {v: [1500, 8000], unit: "$ per fixture: the fixture and its fittings, an allowance: the owner chooses", src: ASSUMED}
+  trunk_m:        {v: [150, 350], unit: "$/m of trunk pipe: drains, mains, gas, conduit", src: ASSUMED}
+  well_m:         {v: [95, 150], unit: "$/m drilled well, cased and grouted", src: "ASSUMED; Ontario drilled wells about $30-45/ft"}
+  well_kit:       {v: [12000, 25000], unit: "$: pump, cisterns, pressure tank, booster", src: ASSUMED}
+  treatment:      {v: [12000, 35000], unit: "$: sediment, softener, UV, sampling", src: ASSUMED}
+  septic_unit:    {v: [40000, 90000], unit: "$: tanks, treatment unit, effluent pump, alarms, the design and permit", src: ASSUMED}
+  bed_fill_m2:    {v: [150, 350], unit: "$/m2 of raised bed on bare rock: imported sand and stone, mantle, cover", src: ASSUMED}
+  sleeve:         {v: [1500, 4000], unit: "$ per sleeve stone: cored, lined, set in its course", src: ASSUMED}
+  chase:          {v: [1500, 4000], unit: "$ per chase storey: framing, access panel, fire stopping", src: ASSUMED}
+  site_trench:    {v: [30000, 90000], unit: "$: trenches blasted in the rock for the sewer, the well line, conduits and gas", src: ASSUMED}
+  elec_service:   {v: [40000, 90000], unit: "$: underground service, meter, main, transfer switches, main and sub panels, surge", src: ASSUMED}
+  wiring_ft2:     {v: [12, 25], unit: "$/ft2 finished: branch wiring, devices", src: ASSUMED}
+  lighting_ft2:   {v: [8, 30], unit: "$/ft2 finished: fixtures and controls, an allowance (fit-out)", src: ASSUMED}
+  low_voltage_ft2: {v: [10, 40], unit: "$/ft2 finished: network, AV, security, an allowance (fit-out)", src: ASSUMED}
+  generator:      {v: [35000, 70000], unit: "$: propane standby generator with its pad and auto-start", src: ASSUMED}
+  propane:        {v: [6000, 15000], unit: "$: the tank, its regulator and buried lines", src: ASSUMED}
+  battery:                        # three days, whole house; essentials-only priced alongside in the report (rockhouse.cost.battery)
+    cells_usd_kwh:   {v: [59, 65], unit: "USD/kWh LFP cells (CATL Mall: 314 Ah at US$59/kWh, 587 Ah at US$65/kWh)",
+                      src: "carnewschina.com 2026-12-08, 2026-08-23, 2026-09-15"}
+    container_usd_kwh: {v: [80, 105], unit: "USD/kWh: a containerized DC block (CATL TENER class), for comparison", src: "coloprice.com/bess, a third-party estimate"}
+    usd_cad:         {v: [1.38, 1.38], unit: "CAD per USD", src: ASSUMED}
+    duty:            {v: [0.0, 0.10], unit: "import duty and brokerage on the cells", src: ASSUMED}
+    listed_kwh:      {v: [80, 200], unit: "$/kWh: a certified ESS (racks, BMS, thermal, outdoor enclosure) so ESA can permit it (UL 9540 / CSA C22.2 No. 340)", src: ASSUMED}
+    pcs_kw:          {v: [300, 700], unit: "$/kW of inverter / PCS, grid-forming", src: ASSUMED}
+    pad_fire:        {v: [20000, 60000], unit: "$: pad, fire separation, clearances", src: ASSUMED}
+    install:         {v: [40000, 120000], unit: "$: installation, commissioning, the ESA permit and inspection", src: ASSUMED}
 heater:                          # the masonry heater in the great hall (owner, 2026-12-19: S1 twisting flutes); rockhouse.bill.heater
   soapstone_m3:   {v: [15000, 40000], unit: "$/m3 net: soapstone block, 5-axis CNC flutes and twist, oiled, set dry by a heater mason (about 100 blocks)",
                    src: "ASSUMED; block soapstone about $3,000-6,000/m3 delivered, 4-8 CNC hours a block at $150-250/h"}

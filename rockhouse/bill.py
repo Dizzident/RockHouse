@@ -127,9 +127,22 @@ def heater(h):
                 glass_guard_ft=round(2 * math.pi * L["guard"] + 2 * math.pi * L["r"] * .5, 1), roof_trims=TRIM[0], mass_t=R["mass_t"])
 
 
+def services(h):
+    """Building services quantities (rockhouse.calcs.mep, rockhouse.services) for the itemized price in rockhouse.cost."""
+    from .calcs.mep import run
+    from . import services as SV
+    R = run(h); g, b, e = R["gshp"], R["battery"], R["elec"]; FTM = .3048
+    duct = sum(SV.length(r) for r in SV.RUNS if r["kind"] == "duct") * FTM; pipe = sum(SV.length(r) for r in SV.RUNS if r["kind"] != "duct") * FTM
+    return dict(gshp_kw=g["modules"] * g["module_kw"], bore_m=round(g["n"] * g["depth"]), bores=g["n"], radiant_m2=round(sum(z["A"] * z["active"] for z in R["zones"]), 1),
+                doas_ls=round(R["doas"]["boost"]), fancoils=sum(z.get("fancoil_n", 0) for z in R["fancoils"]), duct_m=round(duct, 1), trunk_m=round(pipe, 1),
+                slot_m=round(sum((q[2] - q[0]) for q in SV.SLOTS) * FTM, 1), fixtures=len(R["fixtures"]["list"]), dhw_tanks=R["dhw"]["tanks"], well_m=R["well"]["depth"],
+                septic_lpd=R["septic"]["Q"], bed_fill_m2=round(R["septic"]["fill"], 1), service_a=e["service"], gen_kw=R["generator"]["kw"], propane_usg=R["generator"]["tank_usg"],
+                ess_kwh=round(b["whole_nominal"]), ess_kwh_essentials=round(b["ess_nominal"]), pcs_kw=b["pcs_kw"], sleeves=len(SV.SLEEVES), chases=sum(len(c["z"]) for c in SV.CHASES.values()))
+
+
 def build(h=None):
     h = h or House(); P, steel = pieces(h)
-    return dict(version=h.p["project"].get("version", "v1"), pieces=P, steel_ft3=steel, heater=heater(h), **rest(h))
+    return dict(version=h.p["project"].get("version", "v1"), pieces=P, steel_ft3=steel, heater=heater(h), services=services(h), **rest(h))
 
 
 if __name__ == "__main__":

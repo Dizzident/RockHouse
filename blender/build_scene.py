@@ -104,7 +104,7 @@ def mats():
     g = N("brushed_steel"); nz = g.n("ShaderNodeTexNoise", i_Scale=6.0, i_Detail=12.0); g.l(g.coord((900, 900, 2.5)), nz.inputs["Vector"]); g.bump(nz.outputs["Fac"], .06, .002)      # brushed stainless: stairs, rods, guard shoes, caps, rails
     g.set((.70, .71, .72), .3, 1.0, Anisotropic=.55)
     granite("granite_tread", [(0, (.16, .16, .17)), (.5, (.22, .22, .23)), (.8, (.27, .25, .25)), (1, (.19, .19, .21))], .62, spk=260); N("carborundum").set((.05, .05, .055), .95)     # dark flamed granite fins; grit line
-    N("stainless").set((.62, .63, .65), .27, 1.0); N("black_steel").set((.025, .025, .028), .38, .7); N("bronze").set((.06, .05, .045), .4, .8); N("brass").set((.75, .52, .22), .25, 1.0); N("black").set((.01, .01, .01), .35); N("white_ceramic").set((.84, .84, .83), .12); N("chrome").set((.80, .81, .83), .07, 1.0); N("mirror").set((.88, .89, .89), .02, 1.0); N("display").set((.03, .10, .12), .15); N("wine").set((.012, .035, .018), .05)
+    N("stainless").set((.62, .63, .65), .27, 1.0); N("painted_steel").set((.34, .36, .37), .5); N("duct").set((.56, .57, .58), .38, 1.0); N("black_steel").set((.025, .025, .028), .38, .7); N("bronze").set((.06, .05, .045), .4, .8); N("brass").set((.75, .52, .22), .25, 1.0); N("black").set((.01, .01, .01), .35); N("white_ceramic").set((.84, .84, .83), .12); N("chrome").set((.80, .81, .83), .07, 1.0); N("mirror").set((.88, .89, .89), .02, 1.0); N("display").set((.03, .10, .12), .15); N("wine").set((.012, .035, .018), .05)
     for n, c in (("fabric", (.46, .42, .36)), ("fabric_blue", (.10, .16, .24)), ("linen", (.80, .77, .71)), ("linen_green", (.20, .27, .22)), ("leather", (.16, .05, .03)), ("rug", (.24, .17, .12)), ("rug_grey", (.50, .49, .47)), ("bark", (.10, .07, .05)), ("book1", (.35, .08, .06)), ("book2", (.08, .15, .25)), ("book3", (.45, .36, .2)), ("food", (.6, .45, .2))): g = N(n); nz = g.n("ShaderNodeTexNoise", i_Scale=120.0); g.bump(nz.outputs["Fac"], .15, .003); g.set(c, .9 if n != "leather" else .4)
     g = N("needles"); geo = g.n("ShaderNodeObjectInfo"); g.set(g.ramp(geo.outputs["Random"], [(0, (.012, .035, .014)), (1, (.035, .07, .022))]), .8)
     g = N("ground"); nz = g.n("ShaderNodeTexNoise", i_Scale=.12, i_Detail=10.0); g.l(g.coord(), nz.inputs["Vector"]); n2 = g.n("ShaderNodeTexNoise", i_Scale=6.0, i_Detail=8.0); g.l(g.coord(), n2.inputs["Vector"]); gr = g.ramp(n2.outputs["Fac"], [(.3, (.035, .06, .015)), (.7, (.10, .13, .04))]); rk = g.ramp(n2.outputs["Fac"], [(.3, (.16, .15, .145)), (.7, (.32, .29, .28))]); g.bump(n2.outputs["Fac"], .5, .06); g.set(g.mix(gr, rk, g.ramp(nz.outputs["Fac"], [(.55, (0, 0, 0)), (.60, (1, 1, 1))])), .95)
@@ -751,17 +751,8 @@ def storage():
 
 
 def mechanical():
-    r = room("Mechanical / unfinished", "basement")
-    if not r: return
-    q = r["rects"][0]; z = LV["basement"]; x1, y0 = q[2], q[1]
-    bx("boiler", "cabinet_light", x1 - 4, y0 + 4, z, x1 - 1, y0 + 7, z + 6.5, .04); cyl("tank", "stainless", x1 - 2.5, y0 + 10, z, z + 6, 1.1); cyl("tank", "stainless", x1 - 2.5, y0 + 13.5, z, z + 6, 1.1)
-    for y in (y0 + 10, y0 + 13.5): tube([(x1 - 2.5, y, z + 6), (x1 - 2.5, y, z + 10), (x1 - 14, y, z + 10), (x1 - 22, (q[1] + q[3]) / 2 + 5, z + 10)], .06, "brass")
-    taken = []
-    for k in range(3):
-        s = spot("basement", q, "N", 5, 2, 0, taken, margin=2)
-        if not s: break
-        a0, a1, fp = s; taken.append(fp); x = a0; Y = q[3]
-        bx("rack", "black_steel", x, Y - 2, z, x + 5, Y, z + .1, 0); [bx("rackshelf", "lumber", x, Y - 2, z + zz, x + 5, Y, z + zz + .1, 0) for zz in (1.5, 3.5, 5.5)]; [bx("crate", random.choice(["lumber", "fabric", "cabinet_light"]), x + .3 + 1.6 * i, Y - 1.7, z + zz + .1, x + 1.6 + 1.6 * i, Y - .3, z + zz + random.uniform(.9, 1.5), .02) for i in range(3) for zz in (1.5, 3.5)]
+    """The plant room is dressed by the scene: rockhouse.services (equipment, frames, ducts, pipes), built with the house (2026-12-19)."""
+    return
 
 
 # ------------------------------------------------------------ art and doors
@@ -871,7 +862,8 @@ def lighting():
             elif "rect" in s and up - 4.6 <= z <= up + .1:
                 q0, r0, q1, r1 = s["rect"]
                 if q0 - 1 < x < q1 + 1 and r0 - 1 < y < r1 + 1: x = q0 - 1.5 if x - q0 < q1 - x else q1 + 1.5
-        return x, y
+        sys.path.insert(0, str(ROOT)); from rockhouse import services as SV
+        return SV.off_chase(x, y, z)                                         # and out of the service chases
 
     def cage(x, y, zb, top):
         """A caged bulb on a cord from a canopy on the subfloor (top), the cage bottom at zb: unfinished basement rooms."""
