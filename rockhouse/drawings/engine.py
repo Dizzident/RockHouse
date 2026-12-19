@@ -234,4 +234,4 @@ class Sheet:
 
     def save(self, pdf, dxf_dir):
         pdf.savefig(self.fig); plt.close(self.fig)
-        self.doc.saveas(dxf_dir / f"{self.no}_{self.title.replace(' ', '_').replace('/', '-').replace(',', '').lower()}.dxf")
+        self.doc.saveas(dxf_dir / f"{self.no}_{self.title.replace(' ', '_').replace('/', '-').replace(',', '').replace(':', '').lower()}.dxf")

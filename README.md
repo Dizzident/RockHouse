@@ -12,7 +12,7 @@ This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at 
 
 | File | Contents |
 |---|---|
-| `out/RockHouse_drawings.pdf` | 38 sheets, 24 x 36 in: four floor plans, roof plan, elevations, sections, kitchen, stairs, windows, schedules, foundation, framing, steel, the stone kit (ST-101 to ST-106) and the services (M-101, M-102, M-201, P-101, E-101, E-102, C-101) |
+| `out/RockHouse_drawings.pdf` | 40 sheets, 24 x 36 in: four floor plans, roof plan, elevations, sections, kitchen, stairs, windows, schedules, foundation, framing, steel, the stone kit (ST-101 to ST-106) and the services (M-101, M-102, M-201, P-101, E-101, E-102, C-101) |
 | `out/dxf/` | The same sheets for CAD |
 | `out/RockHouse_calculations.pdf` | Loads and 163 checks. Also stone stability without steel, the sawn joints, rain, a v1 / v2 comparison, assumptions and sources |
 | `docs/kit_research.md` | How the stone kit was reduced and what it costs, with what is measured and what is assumed |
