@@ -20,6 +20,11 @@ def union(L):
     return Manifold.batch_boolean(L, __import__("manifold3d").OpType.Add) if L else Manifold()
 
 
+def settle(m):
+    """Evaluate a lazy CSG result now, so later operations start from a plain mesh instead of carrying (and re-running) its whole operand tree."""
+    m.num_vert(); return m
+
+
 def prism_x(poly_yz, x0, x1):
     """Extrude a (y, z) polygon along x."""
     m = Manifold.extrude(CrossSection([_ccw(poly_yz)]), x1 - x0)                 # (y, z, x)
@@ -308,15 +313,19 @@ class Scene:
             Y = lambda d0, d1: sorted((yr - s * d1, yr - s * d0))                       # depths d from the room face back to the stone
             bx = lambda u0, u1, v0, v1, d0, d1: box(u0, Y(d0, d1)[0], v0, u1, Y(d0, d1)[1], v1)
             O = [(o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1, f - .4 if o.kind in ("window", "door") else f) for o in h.openings if o.wall == w and x0 < o.c < x1 and z0 <= o.z0 < z1]   # frame's room face depth
+            WB = box(x0 - 1, y0 - 1, z0 - 1, x1 + 1, y1 + 1, z1 + 1); RBw, PLw = settle(RB ^ WB), settle(PL ^ WB); UW = settle(self.under ^ WB) if room == "Rec room" else None   # this wall's share only
+            HO = settle(union([bx(a, b, za, zb, -1, f + 2) for a, b, za, zb, dF in O]))
             def C(d):                                                                    # all of the lining deeper than d: a d-thick layer stays on the face and round the openings
-                m = bx(x0, x1, z0, z1, d, f + 1) - union([bx(a - d, b + d, za - d, zb + d, -1, dF) + bx(a, b, za, zb, -1, f + 2) for a, b, za, zb, dF in O])
+                m = bx(x0, x1, z0, z1, d, f + 1) - union([bx(a - d, b + d, za - d, zb + d, -1, dF) for a, b, za, zb, dF in O] + [HO])
                 m = m ^ box(x0, y0, z0, x1, y1, z1)
-                return (m ^ self.under if room == "Rec room" else m) - RB - PL
-            R, Csk, C1, C2 = C(0), C(self.SKIN), C(SL), C(SL + CO); skin = R - C1; ALL.append(R); CORE.append(C2)
+                return settle((m ^ UW if UW is not None else m) - RBw - PLw)
+            R, Csk, C1, C2 = C(0), C(self.SKIN), C(SL), C(SL + CO); skin = settle(R - C1); ALL.append(R); CORE.append(C2)
             Fr = h.L * 12 if w == "N" else 0; u = (lambda x: Fr - x * 12) if w == "N" else (lambda x: x * 12); x_ = lambda v: (Fr - v) / 12 if w == "N" else v / 12
             below, S_ = [], []
             for k in range(math.floor(z0 / 1.75 + 1e-6), math.ceil(z1 / 1.75 - 1e-6)):
-                zk = k * 1.75; cut = sorted((a, b) for a, b, za, zb, _ in O if za <= zk + 1e-6 and zk + 1.75 <= zb + 1e-6); runs, x = [], x0
+                zk = k * 1.75; band = settle(skin ^ box(x0 - 1, y0 - 1, zk, x1 + 1, y1 + 1, zk + 1.75))           # this course's share of the facing: slips are cut from it, not from the whole wall
+                if band.is_empty(): below = []; continue
+                cut = sorted((a, b) for a, b, za, zb, _ in O if za <= zk + 1e-6 and zk + 1.75 <= zb + 1e-6); runs, x = [], x0
                 for a, b in cut + [(x1, x1)]:
                     if a > x + 1e-6: runs.append((x, a))
                     x = max(x, b)
@@ -326,9 +335,9 @@ class Scene:
                     for l in L_: e.append(e[-1] + l)
                     joints += e[1:-1]
                     for p, q in zip(e, e[1:]):
-                        c0, c1 = sorted((x_(p), x_(q))); S_.append(skin ^ box(c0 + J / 2, y0 - 1, zk + J / 2, c1 - J / 2, y1 + 1, zk + 1.75 - J / 2))
+                        c0, c1 = sorted((x_(p), x_(q))); S_.append(settle(band ^ box(c0 + J / 2, y0 - 1, zk + J / 2, c1 - J / 2, y1 + 1, zk + 1.75 - J / 2)))
                 below = joints
-            S_ = union([m for m in S_ if not m.is_empty()]); SLIPS.append(S_); MO.append(Csk - C2 - S_)
+            S_ = settle(union(S_)); SLIPS.append(S_); MO.append(settle(Csk - C2 - S_)); del skin, R, Csk, C1, RBw, PLw, UW, HO   # per wall, then drop the big operands
         LN = union(ALL); self.add("sandstone_slips", "ashlar", union(SLIPS)); self.add("slip_joints", "mortar", union(MO)); self.add("lining_insulation", "insulation", union(CORE))
         for n in ("gallery_deck_under", "gallery_fascia", "floor_oak"):                  # the gallery deck and floor meet the lining at the south end piers
             if n in P: P[n] = (P[n][0], P[n][1] - LN)

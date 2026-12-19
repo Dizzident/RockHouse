@@ -86,7 +86,7 @@ class Audit:
         if h is None: h, s = scene()
         self.h, self.s = h, s; self.Z = {k: h.lv[k] for k in LEVELS}; self.f = []; self.t = {}
         self.parts = [(n, mat, m, m.bounding_box()) for n, (mat, m) in s.parts.items()]
-        self.S = union([m for n, mat, m, _ in self.parts if mat in STONE]); self.S.volume()
+        self.S = union([m for n, mat, m, _ in self.parts if mat in STONE and n not in LINING]); self.S.volume()     # the lining stays out: it lies outside every room (checked on its own in a_clash), and in the union it upsets decompose()
         sh = getattr(s, "_shell", None); self.SP = [(p.m, p.m.bounding_box(), p.part) for p in sh.P if p.part and p.mat in STONE] if sh else [(self.S, self.S.bounding_box(), "stone")]
         self.cell = defaultdict(list)                                                # the loose stones on a 6 ft grid, for quick local probes
         for i, (m, b, _) in enumerate(self.SP):
@@ -227,7 +227,7 @@ class Audit:
                     else: self.add("a", "error", lv, rn, f"a face of {n} stands inside stone: the wall runs through the stone", bb(C), n)
         LN = union([m for n, mat, m, _ in self.parts if n in LINING])              # nothing but stone passes through the wall lining: frames, glass, doors, decks, floors
         for n, mat, m, pb in [] if LN.is_empty() else self.parts:
-            if n in LINING or not bhit(pb, LN.bounding_box()): continue
+            if n in LINING or mat in STONE or not bhit(pb, LN.bounding_box()): continue      # stone (ribs, planks, the wall itself) may pass through it
             for C in (m ^ LN).decompose():
                 if vol(C) > 1e-3: b = C.bounding_box(); lv, rn = self.locb(b); self.add("a", "error", lv, rn, f"{n} ({mat}) runs into the insulated wall lining ({vol(C):.3f} cu ft)", bb(C), f"{n} lining")
         for d in self.h.doors:                                                       # door openings blocked by stone
