@@ -26,8 +26,8 @@ from .model import House, ROOT
 
 OUT = ROOT / "out"; ALLOW = ROOT / "rockhouse" / "audit_allow.yaml"
 LEVELS = ("basement", "main", "second", "attic")
-STONE = {"sandstone", "granite", "granite_roof", "ashlar", "mortar", "insulation"}  # ashlar, mortar: dressed faces and joints of the bare sandstone and the slips; insulation: the lining's boards
-LINING = ("sandstone_slips", "slip_joints", "lining_insulation")          # the insulated lining of the hall and rec room outer walls (Scene.line)
+STONE = {"sandstone", "granite", "granite_roof", "granite_hidden", "ashlar", "mortar", "insulation"}  # ashlar, mortar: dressed faces and joints of the bare sandstone; insulation: the cellular glass
+LINING = ("cavity_insulation", "roof_insulation", "granite_ties", "granite_struts")   # the envelope (Scene.envelope): cellular glass, and the stone that crosses it
 INTERIOR = {"drywall", "ceiling", "oak", "oak_floor", "flags", "theater_wall", "dark_panel", "carpet", "black_steel", "glass", "stainless", "lumber", "brushed_steel", "granite_tread", "carborundum"}
 FLOORS = {"flags", "oak_floor", "carpet"}
 CIRC = ("Great hall", "Entry", "Corridor", "Gallery", "Bridge", "Vestibule", "Theater lobby", "Lower hall", "Rec room")      # halls every room should open onto
@@ -98,7 +98,7 @@ class F:
 @lru_cache(maxsize=1)
 def scene():
     from .scene import Scene
-    h = House(); s = Scene(h); s.stone(); s.interior(); s.windows(); s.expose(); return h, s
+    h = House(); s = Scene(h); s.stone(); s.envelope(); s.interior(); s.windows(); s.expose(); return h, s
 
 
 class Audit:
@@ -106,7 +106,7 @@ class Audit:
         if h is None: h, s = scene()
         self.h, self.s = h, s; self.Z = {k: h.lv[k] for k in LEVELS}; self.f = []; self.t = {}
         self.parts = [(n, mat, m, m.bounding_box()) for n, (mat, m) in s.parts.items()]
-        self.S = union([m for n, mat, m, _ in self.parts if mat in STONE and n not in LINING]); self.S.volume()     # the lining stays out: it lies outside every room (checked on its own in a_clash), and in the union it upsets decompose()
+        self.S = union([m for n, mat, m, _ in self.parts if mat in STONE and n not in LINING]); self.S.volume()     # the envelope stays out: it lies outside every room (checked on its own in a_clash)
         sh = getattr(s, "_shell", None); self.SP = [(p.m, p.m.bounding_box(), p.part) for p in sh.P if p.part and p.mat in STONE] if sh else [(self.S, self.S.bounding_box(), "stone")]
         self.cell = defaultdict(list)                                                # the loose stones on a 6 ft grid, for quick local probes
         for i, (m, b, _) in enumerate(self.SP):
@@ -245,11 +245,11 @@ class Audit:
                     rn = seen[0]["r"].name if seen else rn
                     if thru: self.add("a", "warning", lv, rn, f"stone passes through {n}: case or notch the wall round it", bb(C), n)
                     else: self.add("a", "error", lv, rn, f"a face of {n} stands inside stone: the wall runs through the stone", bb(C), n)
-        LN = union([m for n, mat, m, _ in self.parts if n in LINING])              # nothing but stone passes through the wall lining: frames, glass, doors, decks, floors
+        LN = union([m for n, mat, m, _ in self.parts if n in LINING[:2]])          # nothing but stone passes through the cellular glass: frames, glass, doors, decks, floors
         for n, mat, m, pb in [] if LN.is_empty() else self.parts:
             if n in LINING or mat in STONE or not bhit(pb, LN.bounding_box()): continue      # stone (ribs, planks, the wall itself) may pass through it
             for C in split(m ^ LN, 1e-3):
-                if vol(C) > 1e-3: b = C.bounding_box(); lv, rn = self.locb(b); self.add("a", "error", lv, rn, f"{n} ({mat}) runs into the insulated wall lining ({vol(C):.3f} cu ft)", bb(C), f"{n} lining")
+                if vol(C) > 1e-3: b = C.bounding_box(); lv, rn = self.locb(b); self.add("a", "error", lv, rn, f"{n} ({mat}) runs into the cellular glass ({vol(C):.3f} cu ft)", bb(C), f"{n} insulation")
         for d in self.h.doors:                                                       # door openings blocked by stone
             z = self.Z[d.level]; O = box(d.x - d.w / 2, d.y - .3, z, d.x + d.w / 2, d.y + .3, z + d.h) if d.axis == "x" else box(d.x - .3, d.y - d.w / 2, z, d.x + .3, d.y + d.w / 2, z + d.h)
             X = union([O ^ m for m in self.stones(O.bounding_box())])
