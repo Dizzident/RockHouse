@@ -220,7 +220,7 @@ def test_hall_stone_bare_bedrooms_lined(h):
              "rec CW": box(a, 0, 28, a + f, D, 36), "lobby CW": box(a, f, -14, a + f, D - f, -2), "lower hall CE": box(b - f, 25.3, -14, b, D - f, -2)}
     for k, F in faces.items(): assert all((m ^ F).volume() < 1e-3 for m in dw), k
     A = s.bare_areas(); assert all(A["Great hall"][k] > 150 for k in ("N", "S", "CW", "CE")) and A["Rec room"]["CW"] > 500 and A["Theater lobby"]["CW"] > 300 and A["Lower hall"]["CE"] > 200
-    assert len(P["sandstone_ashlar"][1].decompose()) > 1000 and P["sandstone_joints"][0] == "mortar" and P["sandstone_ashlar"][0] == "ashlar"
+    assert len(__import__("rockhouse.audit", fromlist=["split"]).split(P["sandstone_ashlar"][1])) > 1000 and P["sandstone_joints"][0] == "mortar" and P["sandstone_ashlar"][0] == "ashlar"
     lined = {"Primary bedroom W": box(0, 1, 14.5, f, 24, 23), "Bedroom 2 N": box(1, D - f, 14.5, 20, D, 23), "Den W": box(0, 1, .5, f, 24, 11)}
     for k, F in lined.items(): assert (P["drywall_shell"][1] ^ F).volume() > .5, k
 

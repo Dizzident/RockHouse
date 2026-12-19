@@ -60,6 +60,26 @@ def prism(poly, z0, z1):
     return Manifold.extrude(CrossSection([np.asarray(r.coords)[:-1] for p in P for r in (p.exterior, *p.interiors)]), z1 - z0).translate((0, 0, z0))
 def union(L): L = [m for m in L if not m.is_empty()]; return Manifold.batch_boolean(L, OpType.Add) if L else Manifold()
 def vol(m): return 0.0 if m.is_empty() else m.volume()
+
+
+def split(m, min_vol=0.0):
+    """The connected pieces of m, like Manifold.decompose(), but in numpy: decompose() here can take many GB on a mesh of a few thousand vertices
+    with hundreds of sliver pieces (the air between lapped stair fins). Pieces under min_vol cu ft are dropped before any Manifold is made."""
+    if m.is_empty(): return []
+    g = m.to_mesh(); V = np.asarray(g.vert_properties)[:, :3]; T = np.asarray(g.tri_verts).reshape(-1, 3)
+    par = np.arange(len(V)); mf, mt = np.asarray(g.merge_from_vert, dtype=np.int64), np.asarray(g.merge_to_vert, dtype=np.int64)
+    if len(mf): T = np.where(np.isin(T, mf), np.vectorize(dict(zip(mf.tolist(), mt.tolist())).get, otypes=[np.int64])(T, T), T)   # seam copies of a vertex are one vertex
+    def root(i):
+        while par[i] != i: par[i] = par[par[i]]; i = par[i]
+        return i
+    for a, b, c in T:
+        ra, rb, rc = root(a), root(b), root(c); par[rb] = ra; par[rc] = ra
+    lab = np.array([root(i) for i in range(len(V))]); tl = lab[T[:, 0]]; out = []
+    for r in np.unique(tl):
+        t = T[tl == r]; p0, p1, p2 = V[t[:, 0]], V[t[:, 1]], V[t[:, 2]]
+        if abs(np.einsum("ij,ij->i", p0, np.cross(p1, p2)).sum() / 6) < max(min_vol, 1e-9): continue
+        u, inv = np.unique(t, return_inverse=True); out.append(Manifold(__import__("manifold3d").Mesh(vert_properties=np.ascontiguousarray(V[u], dtype=np.float32), tri_verts=np.ascontiguousarray(inv.reshape(-1, 3), dtype=np.uint32))))
+    return out
 def bb(m): return [round(float(v), 2) for v in m.bounding_box()]
 def bhit(a, b, g=0.0): return all(a[i] < b[i + 3] + g and b[i] < a[i + 3] + g for i in range(3))
 def poly2d(cs):
@@ -194,7 +214,7 @@ class Audit:
         for rv in self.rooms:
             X = rv["V"] ^ self.S
             if X.is_empty(): continue
-            C = [c for c in X.decompose() if vol(c) > .05]
+            C = [c for c in split(X, .05) if vol(c) > .05]
             if rv["exposed"]:
                 if C: self.add("a", "info", rv["r"].level, rv["r"].name, f"{len(C)} pieces of exposed stone in the room (by design: no flat ceiling)", [f(round(float(c.bounding_box()[i]), 2) for c in C) for f, i in ((min, 0), (min, 1), (min, 2), (max, 3), (max, 4), (max, 5))], "exposed")   # box of the boxes: the bare rec room's union is slow
                 continue
@@ -206,7 +226,7 @@ class Audit:
             if mat in STONE or not (mat in INTERIOR or stair): continue
             X = m ^ self.S
             if X.is_empty(): continue
-            for C in X.decompose():
+            for C in split(X, .005):
                 if vol(C) < .005: continue
                 b = C.bounding_box(); lv, rn = self.locb(b); q = sg.box(b[0], b[1], b[3], b[4])
                 seen = [rv for rv in self.rooms if rv["z0"] - .05 < b[5] and b[2] < rv["z1"] + .05 and rv["P"].intersects(q)
@@ -248,8 +268,8 @@ class Audit:
             if fp.is_empty: continue
             z0, z1 = st["z0"], st["z1"]; x0, y0, x1, y1 = fp.bounds; G = 3.0; Lb = box(x0 - G, y0 - G, z0 - .1, x1 + G, y1 + G, z1 + 8)
             solid = union([m ^ Lb for n, mat, m, pb in self.parts if bhit(Lb.bounding_box(), pb)] + [self.S ^ Lb, RV ^ Lb])
-            free = Lb - solid; col = prism(fp.buffer(.3), z0, z1 + 8); wide = prism(fp.buffer(.9), z0 - 1, z1 + 9); voids = []
-            for C in free.decompose():                                               # air outside every room that the well opens into
+            free = Lb - solid - prism(fp, z0 - .2, z1 + 8.1); col = prism(fp.buffer(.3), z0, z1 + 8); wide = prism(fp.buffer(.9), z0 - 1, z1 + 9); voids = []     # the stair's own footprint filled: the slivers between its lapped fins are no part of a hollow
+            for C in split(free, .1):                                               # air outside every room that the well opens into
                 if vol(C) < .1 or vol(C ^ col) < .02: continue
                 out = C - wide
                 if vol(out) > .3:
@@ -258,7 +278,7 @@ class Audit:
             ring = prism(fp.buffer(2.0).difference(fp), z0, z1 + 1); rails = [m for n, mat, m, pb in self.parts if n.startswith(S["nm"] + "_") or n.startswith("bannister")]
             for n, mat, m, pb in self.parts:                                         # a ceiling top you could step onto from a tread
                 if mat not in ("ceiling", "dark_panel", "drywall") or not bhit(ring.bounding_box(), pb): continue
-                for C in (m ^ ring).decompose():
+                for C in split(m ^ ring, .01):
                     if vol(C) < .01: continue
                     b = C.bounding_box(); top = b[5]; q = poly2d(C.slice((b[2] + b[5]) / 2))
                     near = sorted((t for t in S["T"] if abs(t["zt"] - top) < 2.0 and t["P"].distance(q) < 1.5), key=lambda t: t["P"].distance(q))
