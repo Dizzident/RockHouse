@@ -206,7 +206,7 @@ void ARHGameMode::Tick(float Dt)
 		}
 	}
 	Wait -= Dt; if (Wait > 0) return;
-	if (Shots.IsValidIndex(Shot) && Frames >= 0) { UE_LOG(LogTemp, Display, TEXT("RHSHOT %s frame %.2f ms gpu %.2f ms"), *Shots[Shot].Name, FrameSum / FMath::Max(Frames, 1), GpuSum / FMath::Max(Frames, 1)); FScreenshotRequest::RequestScreenshot(OutDir / Shots[Shot].Name + TEXT(".png"), Shots[Shot].Menu > 0, false); Frames = -1; Wait = .4f; return; }
+	if (Shots.IsValidIndex(Shot) && Frames >= 0) { UE_LOG(LogTemp, Display, TEXT("RHSHOT %s frame %.2f ms gpu %.2f ms"), *Shots[Shot].Name, FrameSum / FMath::Max(Frames, 1), GpuSum / FMath::Max(Frames, 1)); GEngine->Exec(GetWorld(), TEXT("DumpTextureStreamingStats")); FScreenshotRequest::RequestScreenshot(OutDir / Shots[Shot].Name + TEXT(".png"), Shots[Shot].Menu > 0, false); Frames = -1; Wait = .4f; return; }
 	if (++Shot >= Shots.Num()) { UE_LOG(LogTemp, Display, TEXT("RHSHOT done")); FPlatformMisc::RequestExit(false); Shots.Empty(); return; }
 	if (E) { const FShot& S = Shots[Shot]; E->SetSeason((ERHSeason)S.Season); E->SetWeather((ERHWeather)S.Weather); E->SetHour(S.Hour); E->SetLamps(S.Lamps != 0); E->Settle(); ARHBuilder::Show(this, S.House); ARHBuilder* B = nullptr; float Near = MAX_flt; for (ARHBuilder* C : ARHBuilder::All(this)) { const float D = FVector::Dist2D(Ft(S.Eye), Ft(C->Origin + C->Size / 2)); if (C->IsShown() && D < Near) { Near = D; B = C; } } if (B) { B->Jump(S.Build); if (S.Toggle) { B->Seconds = S.Toggle; B->Toggle(); } } if (ARHVisitor* Who = Cast<ARHVisitor>(UGameplayStatics::GetPlayerPawn(this, 0))) if (Who->bMenu != (S.Menu > 0)) Who->ShowMenu(S.Menu > 0); }
 	Frames = 0; FrameSum = GpuSum = 0; bTaken = false; Wait = 2.5f; WalkI = -1;

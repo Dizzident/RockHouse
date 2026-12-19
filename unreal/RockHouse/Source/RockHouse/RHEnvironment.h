@@ -4,7 +4,7 @@
 #include "RHEnvironment.generated.h"
 
 class UAudioComponent; class UDirectionalLightComponent; class UExponentialHeightFogComponent; class UMaterialInstanceDynamic; class UMaterialInterface;
-class UMaterialParameterCollection; class UPostProcessComponent; class UProceduralMeshComponent; class URectLightComponent; class USkyAtmosphereComponent; class USkyLightComponent; class USoundBase; class UStaticMeshComponent;
+class UMaterialParameterCollection; class UPostProcessComponent; class UProceduralMeshComponent; class URectLightComponent; class USkyAtmosphereComponent; class USkyLightComponent; class USoundBase; class UStaticMeshComponent; class UTexture;
 
 UENUM(BlueprintType) enum class ERHSeason : uint8 { Spring, Summer, Autumn, Winter };
 UENUM(BlueprintType) enum class ERHWeather : uint8 { Clear, Cloudy, Rain, Storm, Fog, Snow };
@@ -48,6 +48,11 @@ public:
 	UPROPERTY(EditAnywhere, Category = "RockHouse") TObjectPtr<UMaterialInterface> RainMaterial;
 	UPROPERTY(EditAnywhere, Category = "RockHouse") TObjectPtr<UMaterialInterface> SnowMaterial;
 	UPROPERTY(EditAnywhere, Category = "RockHouse") TObjectPtr<UMaterialInterface> BoltMaterial;
+	/** Windows and glass guards carry GlassFast (unlit, for the headset); with ray tracing BeginPlay swaps in GlassLit (thin translucent, Lumen reflections). */
+	UPROPERTY(EditAnywhere, Category = "RockHouse") TObjectPtr<UMaterialInterface> GlassFast;
+	UPROPERTY(EditAnywhere, Category = "RockHouse") TObjectPtr<UMaterialInterface> GlassLit;
+	/** Blender's AgX view with the Medium High Contrast look, as a grading LUT on top of Unreal's tone curve (Scripts/look_lut.py). -RHNoLook leaves Unreal's own look. */
+	UPROPERTY(EditAnywhere, Category = "RockHouse") TObjectPtr<UTexture> LookLUT;
 	UPROPERTY(EditAnywhere, Category = "RockHouse") TObjectPtr<USoundBase> RainSound;
 	UPROPERTY(EditAnywhere, Category = "RockHouse") TObjectPtr<USoundBase> WindSound;
 	UPROPERTY(EditAnywhere, Category = "RockHouse") TObjectPtr<USoundBase> BirdSound;
