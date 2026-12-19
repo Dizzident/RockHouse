@@ -41,18 +41,18 @@
    "info": 0
   }
  },
- "seconds": 11.770966529846191,
+ "seconds": 11.844401597976685,
  "check_seconds": {
-  "a": 2.73,
-  "b": 2.12,
-  "c": 0.79,
+  "a": 2.81,
+  "b": 2.14,
+  "c": 0.8,
   "d": 0.04,
   "e": 0.03,
-  "f": 0.56,
+  "f": 0.57,
   "g": 0.51,
   "h": 0.04
  },
- "light_source": "predicted from blender/build_scene.py lighting()",
+ "light_source": "out/viewer/layout.json",
  "rationale": {
   "a": "Stone ribs poked through bathroom drywall and ceilings, and a partition ran through a rib. Interior solids must not share space with stone where it shows.",
   "b": "Stair wells exposed the hollow between a ceiling and the floor above: you could see and walk between floors. Well sides must be lined, ceiling tops out of reach.",
@@ -630,7 +630,7 @@
    "sev": "error",
    "level": "main",
    "room": "Kitchen",
-   "msg": "reached only through Dining (open), Pantry (door 1-pan), Breakfast / family room (open): open it off a hall, corridor, gallery or vestibule",
+   "msg": "reached only through Dining (open), Breakfast / family room (open), Pantry (door 1-pan): open it off a hall, corridor, gallery or vestibule",
    "at": [
     94.0,
     0.21,
@@ -766,23 +766,6 @@
    "sev": "warning",
    "level": "basement",
    "room": "Wine cellar",
-   "msg": "also opens straight into Movie theater (door 0-th): rooms of different use in a row",
-   "at": [
-    21.0,
-    25.25,
-    -14.0,
-    35.3,
-    49.79,
-    -2.0
-   ],
-   "key": "e:basement:Wine cellar:pass-through Movie theater@28,38",
-   "allowed": "Owner asked for the basement route to pass through a large wine fridge into the theater"
-  },
-  {
-   "check": "e",
-   "sev": "warning",
-   "level": "basement",
-   "room": "Wine cellar",
    "msg": "also opens straight into AV / storage (door 0-av): rooms of different use in a row",
    "at": [
     21.0,
@@ -794,6 +777,23 @@
    ],
    "key": "e:basement:Wine cellar:pass-through AV / storage@28,38",
    "allowed": ""
+  },
+  {
+   "check": "e",
+   "sev": "warning",
+   "level": "basement",
+   "room": "Wine cellar",
+   "msg": "also opens straight into Movie theater (door 0-th): rooms of different use in a row",
+   "at": [
+    21.0,
+    25.25,
+    -14.0,
+    35.3,
+    49.79,
+    -2.0
+   ],
+   "key": "e:basement:Wine cellar:pass-through Movie theater@28,38",
+   "allowed": "Owner asked for the basement route to pass through a large wine fridge into the theater"
   },
   {
    "check": "e",
