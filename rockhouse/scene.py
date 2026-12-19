@@ -272,20 +272,66 @@ class Scene:
     JOINT, SKIN, BED = .03, .04, .03                  # ft: joint between dressed faces (3/8 in), raked this deep (1/2 in) to a lime mortar bed this thick
 
     def bare_air(self, g=0.0):
-        """Room air the sandstone is left bare to, grown g: {room: [solids]}. The great hall and entry (all four walls, floor to the 24 ft ceiling, the
-        galleries' back walls and the open frame chases between the twin ribs included), the attic rec room the spiral stairs rise into (all four
-        walls, to the roof), and in the basement the cross walls the two stairs come down beside (the theater lobby's west wall, the lower hall's east wall); with
-        every opening through those faces, so its reveals are stone too. Outer basement walls, below grade, keep their insulated lining."""
+        """Room air the sandstone is left bare to, grown g: {room: [solids]}. The cross walls of the great hall and entry (floor to the 24 ft ceiling, the
+        galleries' back walls included) and of the attic rec room the spiral stairs rise into (to the roof), with the hall ribs; in the basement the cross
+        walls the two stairs come down beside (the theater lobby's west wall, the lower hall's east wall); with every doorway through those faces, so
+        its reveals are stone too. The outer walls of the hall and rec room carry the insulated lining (line()): their air stops at its face."""
         h = self.h; a, b = h.hall_x; D, f, lv = h.D, h.fin, h.lv; B = lv["basement"]
-        R = {"Great hall": [box(a - g, -g, lv["main"] - g, b + g, D + g, lv["hall_ceiling"] + g)] + [box(x - .5 - g, y0, lv["main"] - g, x + .5 + g, y1, lv["hall_ceiling"] + g) for x in h.hall_lines
-              for y0, y1 in ((-h.ts - .01, 0), (D, D + h.ts + .01))], "Rec room": [box(a - g, -g, lv["attic"] - g, b + g, D + g, lv["attic"] + 40)],
+        R = {"Great hall": [box(a - g, f - g, lv["main"] - g, b + g, D - f + g, lv["hall_ceiling"] + g)], "Rec room": [box(a - g, f - g, lv["attic"] - g, b + g, D - f + g, lv["attic"] + 40)],
              "Theater lobby": [box(a - g, f - g, B - g, a + f, D - f + g, B + h.p["levels"]["ceiling"] + g)], "Lower hall": [box(b - f, 25.25 - g, B - g, b + g, D - f + g, B + h.p["levels"]["ceiling"] + g)]}
-        for o, r in [(o, r) for o in h.openings for r, M in R.items() if not (self.cut(o, .05) ^ M[0]).is_empty()]: R[r].append(self.cut(o, g))
+        for o, r in [(o, r) for o in h.openings if o.wall in ("CW", "CE") for r, M in R.items() if not (self.cut(o, .05) ^ M[0]).is_empty()]: R[r].append(self.cut(o, g))
         return R
 
-    def bare(self, o):
-        """True for an outer-wall opening through the bare hall walls: its frame is set in the stone reveal, not in the finish zone."""
-        return o.wall in ("S", "N") and o.level in ("main", "second") and self.h.hall_x[0] < o.c < self.h.hall_x[1]
+    # ---------------------------------------------------------------- insulated lining of the bare rooms' outer walls (owner, 2026-12-18)
+    def lined(self):
+        """The outer faces that carry the insulated lining: (room, wall, finish-zone box (x0, y0, z0, x1, y1, z1)). The great hall and entry, floor to
+        the 24 ft ceiling (the south piers and the head over the glass, the north wall round its windows and the front door), and the rec room's
+        south and north walls, floor to the roof planks. The cross walls stay bare."""
+        h = self.h; a, b = h.hall_x; D, f, lv = h.D, h.fin, h.lv
+        return [(r, w, (a, 0 if w == "S" else D - f, z0, b, f if w == "S" else D, z1)) for r, z0, z1 in (("Great hall", lv["main"], lv["hall_ceiling"]), ("Rec room", lv["attic"], lv["attic"] + 40)) for w in "SN"]
+
+    def lining_layers(self):
+        """(slip, collar) thickness in ft; render and cellular glass fill the rest of the finish zone (params thermal.lining)."""
+        L = self.h.p["thermal"]["lining"]; return L["slip"][0] / 12, L["collar"][0] / 12
+
+    def line(self):
+        """The insulated lining of lined(): lime levelling render and cellular glass boards (lining_insulation: hidden, for the audit), a lime collar
+        joint, and a sandstone slip facing (sandstone_slips, material ashlar: one solid per slip) on the true 21 in courses in running bond, its joints
+        raked like the bare stone's to a lime mortar bed (slip_joints). It returns into every opening: slip returns (L-shaped corner slips, the stool
+        and the soffit) from the room face back to the frame, which sits back in the finish zone, in the plane of the boards; behind them the boards
+        run on to the frame. Ribs and planks pass through it; the gallery deck is cut back to its face. Call before expose()."""
+        from .pieces import fill, WALL
+        h = self.h; f, D, J = h.fin, h.D, self.JOINT; SL, CO = self.lining_layers(); P = self.parts; RB, PL = P["sandstone_ribs"][1], P["sandstone_planks"][1]
+        SLIPS, MO, CORE, ALL = [], [], [], []
+        for room, w, (x0, y0, z0, x1, y1, z1) in self.lined():
+            yr = y1 if w == "S" else y0; s = 1 if w == "S" else -1                       # room face, and the way into the room
+            Y = lambda d0, d1: sorted((yr - s * d1, yr - s * d0))                       # depths d from the room face back to the stone
+            bx = lambda u0, u1, v0, v1, d0, d1: box(u0, Y(d0, d1)[0], v0, u1, Y(d0, d1)[1], v1)
+            O = [(o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1, f - .4 if o.kind in ("window", "door") else f) for o in h.openings if o.wall == w and x0 < o.c < x1 and z0 <= o.z0 < z1]   # frame's room face depth
+            def C(d):                                                                    # all of the lining deeper than d: a d-thick layer stays on the face and round the openings
+                m = bx(x0, x1, z0, z1, d, f + 1) - union([bx(a - d, b + d, za - d, zb + d, -1, dF) + bx(a, b, za, zb, -1, f + 2) for a, b, za, zb, dF in O])
+                m = m ^ box(x0, y0, z0, x1, y1, z1)
+                return (m ^ self.under if room == "Rec room" else m) - RB - PL
+            R, Csk, C1, C2 = C(0), C(self.SKIN), C(SL), C(SL + CO); skin = R - C1; ALL.append(R); CORE.append(C2)
+            Fr = h.L * 12 if w == "N" else 0; u = (lambda x: Fr - x * 12) if w == "N" else (lambda x: x * 12); x_ = lambda v: (Fr - v) / 12 if w == "N" else v / 12
+            below, S_ = [], []
+            for k in range(math.floor(z0 / 1.75 + 1e-6), math.ceil(z1 / 1.75 - 1e-6)):
+                zk = k * 1.75; cut = sorted((a, b) for a, b, za, zb, _ in O if za <= zk + 1e-6 and zk + 1.75 <= zb + 1e-6); runs, x = [], x0
+                for a, b in cut + [(x1, x1)]:
+                    if a > x + 1e-6: runs.append((x, a))
+                    x = max(x, b)
+                joints = []
+                for a, b in runs:
+                    q0, q1 = sorted((round(u(a)), round(u(b)))); L_ = [18, 18] if q1 - q0 == 36 and k % 2 else fill(q0, q1, below, WALL, pref=0 if k % 2 == 0 else 18) or [q1 - q0]; e = [q0]     # a 3 ft pier: 36, then 18 + 18
+                    for l in L_: e.append(e[-1] + l)
+                    joints += e[1:-1]
+                    for p, q in zip(e, e[1:]):
+                        c0, c1 = sorted((x_(p), x_(q))); S_.append(skin ^ box(c0 + J / 2, y0 - 1, zk + J / 2, c1 - J / 2, y1 + 1, zk + 1.75 - J / 2))
+                below = joints
+            S_ = union([m for m in S_ if not m.is_empty()]); SLIPS.append(S_); MO.append(Csk - C2 - S_)
+        LN = union(ALL); self.add("sandstone_slips", "ashlar", union(SLIPS)); self.add("slip_joints", "mortar", union(MO)); self.add("lining_insulation", "insulation", union(CORE))
+        for n in ("gallery_deck_under", "gallery_fascia", "floor_oak"):                  # the gallery deck and floor meet the lining at the south end piers
+            if n in P: P[n] = (P[n][0], P[n][1] - LN)
 
     def bare_faces(self):
         """Exposed sandstone as dressed ashlar: (faces, mortar, the stone behind). Every sandstone stone (wall or rib) within SKIN of bare air keeps
@@ -306,8 +352,8 @@ class Scene:
         return union(FC), union([SW ^ X, RB ^ X]), (SW - A2, RB - A2)
 
     def expose(self):
-        """Replace the bare sandstone faces by dressed stones (call after everything that is cut round the stone)."""
-        FC, MO, (SW, RB) = self.bare_faces(); self.add("sandstone_ashlar", "ashlar", FC); self.add("sandstone_joints", "mortar", MO)
+        """Line the bare rooms' outer walls, then replace the bare sandstone faces by dressed stones (call after everything that is cut round the stone)."""
+        self.line(); FC, MO, (SW, RB) = self.bare_faces(); self.add("sandstone_ashlar", "ashlar", FC); self.add("sandstone_joints", "mortar", MO)
         self.parts["sandstone_walls"] = ("sandstone", SW); self.parts["sandstone_ribs"] = ("sandstone", RB)
 
     def bare_areas(self):
@@ -421,7 +467,7 @@ class Scene:
         h = self.h; F, G, MU = [], [], []; w = .2
         for o in h.openings:
             if o.wall not in "SN" or o.kind == "bigwindow": continue
-            y0, y1 = (.05, .4) if o.wall == "S" else (h.D + .05, h.D + .4) if self.bare(o) else (h.D - .4, h.D - .05); a, b, z0, z1 = o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1   # set in the stone reveal where the wall is bare
+            y0, y1 = (.05, .4) if o.wall == "S" else (h.D - .4, h.D - .05); a, b, z0, z1 = o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1   # in the finish zone: the plane of the insulation
             fr = box(a, y0, z0, b, y1, z1) - box(a + w, y0 - 1, z0 + (w if o.kind == "window" else 0), b - w, y1 + 1, z1 - w)
             if o.kind == "window":
                 for k in range(1, 3 if o.w > 8 else 2): x = a + k * o.w / (3 if o.w > 8 else 2); fr += box(x - .1, y0, z0, x + .1, y1, z1)
@@ -449,8 +495,7 @@ class Scene:
         self.add("window_frames", "bronze", union(F + fr)); self.add("glass", "glass", union(G)); self.add("glass_big", "glass", union(gb)); self.add("spandrels", "stainless", union(sp)); self.add("window_mullions", "stainless", union(MU))
         self.add("granite_sills", "granite_smooth", self.pieces("granite_sills"))            # one-piece sills and thresholds through the wall
         D_ = h.D; fd = next(o for o in h.openings if o.id == "D01"); md = next(o for o in h.openings if o.id == "D02")
-        y = D_ + .45 if self.bare(fd) else D_                                                  # front door leaves stand in their frame
-        self.add("door_front_L", "oak_door", box(fd.c - 3.0, y - .35, .05, fd.c - .03, y - .15, 8.0)); self.add("door_front_R", "oak_door", box(fd.c + .03, y - .35, .05, fd.c + 3.0, y - .15, 8.0))
+        self.add("door_front_L", "oak_door", box(fd.c - 3.0, D_ - .35, .05, fd.c - .03, D_ - .15, 8.0)); self.add("door_front_R", "oak_door", box(fd.c + .03, D_ - .35, .05, fd.c + 3.0, D_ - .15, 8.0))
         self.add("door_mud", "oak_door", box(md.c - 1.5, D_ - .35, .05, md.c + 1.5, D_ - .15, 8.0))
 
     def ground(self):
@@ -472,6 +517,7 @@ class Scene:
     def save(self):
         shutil.rmtree(OUT, ignore_errors=True); OUT.mkdir(parents=True)
         for n, (mat, m) in self.parts.items():
+            if mat == "insulation": continue                                         # hidden behind the slips: in the audit and the drawings, not rendered
             q = m.to_mesh(); np.savez_compressed(OUT / f"{n}.npz", v=np.asarray(q.vert_properties)[:, :3].astype("f4"), f=np.asarray(q.tri_verts).astype("i4"), mat=mat)
         d = self.h.export(ROOT / "out" / "model.json"); d["bare"] = [dict(room=r, air=[[round(float(v), 3) for v in m.bounding_box()] for m in M]) for r, M in self.bare_air().items()]
         (ROOT / "out" / "model.json").write_text(__import__("json").dumps(d, indent=1))

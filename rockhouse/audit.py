@@ -26,7 +26,8 @@ from .model import House, ROOT
 
 OUT = ROOT / "out"; ALLOW = ROOT / "rockhouse" / "audit_allow.yaml"
 LEVELS = ("basement", "main", "second", "attic")
-STONE = {"sandstone", "granite", "granite_roof", "ashlar", "mortar"}                # ashlar, mortar: the dressed faces and joints of the bare sandstone (Scene.expose)
+STONE = {"sandstone", "granite", "granite_roof", "ashlar", "mortar", "insulation"}  # ashlar, mortar: dressed faces and joints of the bare sandstone and the slips; insulation: the lining's boards
+LINING = ("sandstone_slips", "slip_joints", "lining_insulation")          # the insulated lining of the hall and rec room outer walls (Scene.line)
 INTERIOR = {"drywall", "ceiling", "oak", "oak_floor", "flags", "theater_wall", "dark_panel", "carpet", "black_steel", "glass", "stainless", "lumber", "brushed_steel", "granite_tread", "carborundum"}
 FLOORS = {"flags", "oak_floor", "carpet"}
 CIRC = ("Great hall", "Entry", "Corridor", "Gallery", "Bridge", "Vestibule", "Theater lobby", "Lower hall", "Rec room")      # halls every room should open onto
@@ -224,6 +225,11 @@ class Audit:
                     rn = seen[0]["r"].name if seen else rn
                     if thru: self.add("a", "warning", lv, rn, f"stone passes through {n}: case or notch the wall round it", bb(C), n)
                     else: self.add("a", "error", lv, rn, f"a face of {n} stands inside stone: the wall runs through the stone", bb(C), n)
+        LN = union([m for n, mat, m, _ in self.parts if n in LINING])              # nothing but stone passes through the wall lining: frames, glass, doors, decks, floors
+        for n, mat, m, pb in [] if LN.is_empty() else self.parts:
+            if n in LINING or not bhit(pb, LN.bounding_box()): continue
+            for C in (m ^ LN).decompose():
+                if vol(C) > 1e-3: b = C.bounding_box(); lv, rn = self.locb(b); self.add("a", "error", lv, rn, f"{n} ({mat}) runs into the insulated wall lining ({vol(C):.3f} cu ft)", bb(C), f"{n} lining")
         for d in self.h.doors:                                                       # door openings blocked by stone
             z = self.Z[d.level]; O = box(d.x - d.w / 2, d.y - .3, z, d.x + d.w / 2, d.y + .3, z + d.h) if d.axis == "x" else box(d.x - .3, d.y - d.w / 2, z, d.x + .3, d.y + d.w / 2, z + d.h)
             X = union([O ^ m for m in self.stones(O.bounding_box())])
