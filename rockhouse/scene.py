@@ -280,10 +280,13 @@ class Scene:
         """Room air the sandstone is left bare to, grown g: {room: [solids]}. The cross walls of the great hall and entry (floor to the 24 ft ceiling, the
         galleries' back walls included) and of the attic rec room the spiral stairs rise into (to the roof), with the hall ribs; in the basement the cross
         walls the two stairs come down beside (the theater lobby's west wall, the lower hall's east wall); with every doorway through those faces, so
-        its reveals are stone too. The outer walls of the hall and rec room carry the insulated lining (line()): their air stops at its face."""
+        its reveals are stone too. The outer walls of the hall and rec room carry the insulated lining (line()): their air stops at its face, and at
+        its corner returns (returns())."""
         h = self.h; a, b = h.hall_x; D, f, lv = h.D, h.fin, h.lv; B = lv["basement"]
         R = {"Great hall": [box(a - g, f - g, lv["main"] - g, b + g, D - f + g, lv["hall_ceiling"] + g)], "Rec room": [box(a - g, f - g, lv["attic"] - g, b + g, D - f + g, lv["attic"] + 40)],
              "Theater lobby": [box(a - g, f - g, B - g, a + f, D - f + g, B + h.p["levels"]["ceiling"] + g)], "Lower hall": [box(b - f, 25.25 - g, B - g, b + g, D - f + g, B + h.p["levels"]["ceiling"] + g)]}
+        for r, w, e, (x0, y0, z0, x1, y1, z1) in self.returns():                           # the lining's corner returns cover the cross walls' first 2.3 ft
+            R[r][0] = R[r][0] - box(x0 - 1 if e == "W" else x0 + g, y0 - 1 if w == "S" else y0 + g, z0 - 1, x1 - g if e == "W" else x1 + 1, y1 - g if w == "S" else y1 + 1, z1 + 1)
         for o, r in [(o, r) for o in h.openings if o.wall in ("CW", "CE") for r, M in R.items() if not (self.cut(o, .05) ^ M[0]).is_empty()]: R[r].append(self.cut(o, g))
         return R
 
@@ -291,9 +294,16 @@ class Scene:
     def lined(self):
         """The outer faces that carry the insulated lining: (room, wall, finish-zone box (x0, y0, z0, x1, y1, z1)). The great hall and entry, floor to
         the 24 ft ceiling (the south piers and the head over the glass, the north wall round its windows and the front door), and the rec room's
-        south and north walls, floor to the roof planks. The cross walls stay bare."""
+        south and north walls, floor to the roof planks. The cross walls stay bare but for the lining's corner returns (returns())."""
         h = self.h; a, b = h.hall_x; D, f, lv = h.D, h.fin, h.lv
         return [(r, w, (a, 0 if w == "S" else D - f, z0, b, f if w == "S" else D, z1)) for r, z0, z1 in (("Great hall", lv["main"], lv["hall_ceiling"]), ("Rec room", lv["attic"], lv["attic"] + 40)) for w in "SN"]
+
+    def returns(self):
+        """The lining's corner returns: (room, outer wall, cross wall end "W"/"E", box). Where a bare cross wall meets a lined outer wall the stone
+        carries the cold past the boards (calcs junction()): the lining, full build-up, returns return_ft (params thermal.lining) along the cross
+        wall from the outer wall's slip face, its end faced with an L-shaped slip; at the south-east of the hall it ends flush with the arch jamb."""
+        h = self.h; a, b = h.hall_x; D, f = h.D, h.fin; Lr = h.p["thermal"]["lining"]["return_ft"]
+        return [(r, w, e, (a if e == "W" else b - f, f if w == "S" else D - f - Lr, z0, a + f if e == "W" else b, f + Lr if w == "S" else D - f, z1)) for r, w, (_, _, z0, _, _, z1) in self.lined() for e in "WE"]
 
     def lining_layers(self):
         """(slip, collar) thickness in ft; render and cellular glass fill the rest of the finish zone (params thermal.lining)."""
@@ -304,26 +314,31 @@ class Scene:
         joint, and a sandstone slip facing (sandstone_slips, material ashlar: one solid per slip) on the true 21 in courses in running bond, its joints
         raked like the bare stone's to a lime mortar bed (slip_joints). It returns into every opening: slip returns (L-shaped corner slips, the stool
         and the soffit) from the room face back to the frame, which sits back in the finish zone, in the plane of the boards; behind them the boards
-        run on to the frame. Ribs and planks pass through it; the gallery deck is cut back to its face. Call before expose()."""
+        run on to the frame. At each end it returns along the bare cross wall (returns()): the boards wrap the corner, the return's face and end are
+        slipped on the same courses (alternately one L-shaped slip, and two with the joint halfway), its face slips butting the outer wall's at the
+        inside corner. Ribs and planks pass through it; the gallery deck and floor are cut back to its face. Call before expose()."""
         from .pieces import fill, WALL
         h = self.h; f, D, J = h.fin, h.D, self.JOINT; SL, CO = self.lining_layers(); P = self.parts; RB, PL = P["sandstone_ribs"][1], P["sandstone_planks"][1]
-        SLIPS, MO, CORE, ALL = [], [], [], []
+        SLIPS, MO, CORE, ALL = [], [], [], []; RT = self.returns(); Lr = h.p["thermal"]["lining"]["return_ft"]
         for room, w, (x0, y0, z0, x1, y1, z1) in self.lined():
             yr = y1 if w == "S" else y0; s = 1 if w == "S" else -1                       # room face, and the way into the room
             Y = lambda d0, d1: sorted((yr - s * d1, yr - s * d0))                       # depths d from the room face back to the stone
             bx = lambda u0, u1, v0, v1, d0, d1: box(u0, Y(d0, d1)[0], v0, u1, Y(d0, d1)[1], v1)
             O = [(o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1, f - .4 if o.kind in ("window", "door") else f) for o in h.openings if o.wall == w and x0 < o.c < x1 and z0 <= o.z0 < z1]   # frame's room face depth
-            WB = box(x0 - 1, y0 - 1, z0 - 1, x1 + 1, y1 + 1, z1 + 1); RBw, PLw = settle(RB ^ WB), settle(PL ^ WB); UW = settle(self.under ^ WB) if room == "Rec room" else None   # this wall's share only
+            E = [(e, rb) for r_, w_, e, rb in RT if (r_, w_) == (room, w)]               # this wall's corner returns
+            WB = box(x0 - 1, y0 - 1 - Lr, z0 - 1, x1 + 1, y1 + 1 + Lr, z1 + 1); RBw, PLw = settle(RB ^ WB), settle(PL ^ WB); UW = settle(self.under ^ WB) if room == "Rec room" else None   # this wall's share only
             HO = settle(union([bx(a, b, za, zb, -1, f + 2) for a, b, za, zb, dF in O]))
             def C(d):                                                                    # all of the lining deeper than d: a d-thick layer stays on the face and round the openings
                 m = bx(x0, x1, z0, z1, d, f + 1) - union([bx(a - d, b + d, za - d, zb + d, -1, dF) for a, b, za, zb, dF in O] + [HO])
                 m = m ^ box(x0, y0, z0, x1, y1, z1)
+                for e, (u0, _, _, u1, _, _) in E:                                        # deeper than d from a return's face or its end: the boards wrap the corner
+                    m = m + ((box(x0, y0, z0, x1, y1, z1) + bx(u0, u1, z0, z1, -Lr, 0)) ^ (bx(u0 - 1, u1 - d, z0, z1, d - Lr, f + 1) if e == "W" else bx(u0 + d, u1 + 1, z0, z1, d - Lr, f + 1)))
                 return settle((m ^ UW if UW is not None else m) - RBw - PLw)
             R, Csk, C1, C2 = C(0), C(self.SKIN), C(SL), C(SL + CO); skin = settle(R - C1); ALL.append(R); CORE.append(C2)
             Fr = h.L * 12 if w == "N" else 0; u = (lambda x: Fr - x * 12) if w == "N" else (lambda x: x * 12); x_ = lambda v: (Fr - v) / 12 if w == "N" else v / 12
             below, S_ = [], []
             for k in range(math.floor(z0 / 1.75 + 1e-6), math.ceil(z1 / 1.75 - 1e-6)):
-                zk = k * 1.75; band = settle(skin ^ box(x0 - 1, y0 - 1, zk, x1 + 1, y1 + 1, zk + 1.75))           # this course's share of the facing: slips are cut from it, not from the whole wall
+                zk = k * 1.75; band = settle(skin ^ box(x0 - 1, y0 - 1 - Lr, zk, x1 + 1, y1 + 1 + Lr, zk + 1.75))           # this course's share of the facing: slips are cut from it, not from the whole wall
                 if band.is_empty(): below = []; continue
                 cut = sorted((a, b) for a, b, za, zb, _ in O if za <= zk + 1e-6 and zk + 1.75 <= zb + 1e-6); runs, x = [], x0
                 for a, b in cut + [(x1, x1)]:
@@ -332,10 +347,17 @@ class Scene:
                 joints = []
                 for a, b in runs:
                     q0, q1 = sorted((round(u(a)), round(u(b)))); L_ = [18, 18] if q1 - q0 == 36 and k % 2 else fill(q0, q1, below, WALL, pref=0 if k % 2 == 0 else 18) or [q1 - q0]; e = [q0]     # a 3 ft pier: 36, then 18 + 18
+                    rt = [abs(x_(q) - x) < 1e-6 for q in (q0, q1) for x in (x0, x1)]; rt = (rt[0] or rt[1], rt[2] or rt[3])   # its ends run into a return: 8.4 in of the end slip is hidden behind it,
+                    l0, l1 = (24, 36) if k % 2 else (36, 24)                               # so those slips are long ones, 24 and 36 in turn (15.6 and 27.6 in seen)
+                    M_ = fill(q0 + l0 * rt[0], q1 - l1 * rt[1], below, WALL, pref=0 if k % 2 == 0 else 18) if any(rt) and q1 - q0 >= 96 else None
+                    if M_: L_ = [l0] * rt[0] + M_ + [l1] * rt[1]
                     for l in L_: e.append(e[-1] + l)
                     joints += e[1:-1]
                     for p, q in zip(e, e[1:]):
-                        c0, c1 = sorted((x_(p), x_(q))); S_.append(settle(band ^ box(c0 + J / 2, y0 - 1, zk + J / 2, c1 - J / 2, y1 + 1, zk + 1.75 - J / 2)))
+                        c0, c1 = sorted((x_(p), x_(q))); S_.append(settle(band ^ bx(c0 + J / 2, c1 - J / 2, zk + J / 2, zk + 1.75 - J / 2, 0, f + 1)))
+                for e, (u0, _, _, u1, _, _) in E:                                          # the return: face and end, from the inside corner out
+                    xs = (u0 + J / 2, u1 + 1) if e == "W" else (u0 - 1, u1 - J / 2)
+                    for p, q in ([(0, Lr)] if k % 2 == 0 else [(0, Lr / 2), (Lr / 2, Lr)]): S_.append(settle(band ^ bx(*xs, zk + J / 2, zk + 1.75 - J / 2, -Lr - 1 if q == Lr else J / 2 - q, -p - J / 2)))
                 below = joints
             S_ = settle(union(S_)); SLIPS.append(S_); MO.append(settle(Csk - C2 - S_)); del skin, R, Csk, C1, RBw, PLw, UW, HO   # per wall, then drop the big operands
         LN = union(ALL); self.add("sandstone_slips", "ashlar", union(SLIPS)); self.add("slip_joints", "mortar", union(MO)); self.add("lining_insulation", "insulation", union(CORE))

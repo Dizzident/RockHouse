@@ -114,7 +114,7 @@ class Audit:
         self.ceil_parts = union([m for n, mat, m, _ in self.parts if mat in ("ceiling", "dark_panel")])
         self.floors = union([m for n, mat, m, _ in self.parts if mat in FLOORS or n.startswith("thresholds")])
         rc = s.parts.get("rib_casings", (None, Manifold()))[1]                      # each casing with the hollow it encloses filled: hidden, not room air
-        self.casing_fill = union([c.hull() for c in rc.decompose()]) if not rc.is_empty() else Manifold()
+        self.casing_fill = union([c.hull() for c in split(rc)]) if not rc.is_empty() else Manifold()
         self.stairs = [self._stair(st) for st in h.stairs]; self.rooms = self._room_vols()
 
     # ------------------------------------------------------------ helpers
@@ -248,7 +248,7 @@ class Audit:
         LN = union([m for n, mat, m, _ in self.parts if n in LINING])              # nothing but stone passes through the wall lining: frames, glass, doors, decks, floors
         for n, mat, m, pb in [] if LN.is_empty() else self.parts:
             if n in LINING or mat in STONE or not bhit(pb, LN.bounding_box()): continue      # stone (ribs, planks, the wall itself) may pass through it
-            for C in (m ^ LN).decompose():
+            for C in split(m ^ LN, 1e-3):
                 if vol(C) > 1e-3: b = C.bounding_box(); lv, rn = self.locb(b); self.add("a", "error", lv, rn, f"{n} ({mat}) runs into the insulated wall lining ({vol(C):.3f} cu ft)", bb(C), f"{n} lining")
         for d in self.h.doors:                                                       # door openings blocked by stone
             z = self.Z[d.level]; O = box(d.x - d.w / 2, d.y - .3, z, d.x + d.w / 2, d.y + .3, z + d.h) if d.axis == "x" else box(d.x - .3, d.y - d.w / 2, z, d.x + .3, d.y + d.w / 2, z + d.h)
@@ -284,7 +284,7 @@ class Audit:
                     near = sorted((t for t in S["T"] if abs(t["zt"] - top) < 2.0 and t["P"].distance(q) < 1.5), key=lambda t: t["P"].distance(q))
                     if not near or any(abs(top - lz) < .05 for lz in self.Z.values()): continue
                     over = box(b[0] + .05, b[1] + .05, top + .05, b[3] - .05, b[4] - .05, top + 2.5); ob = over.bounding_box()
-                    if over.is_empty() or vol(over ^ union([RV] + self.stones(ob) + [mm for nn, mt, mm, bq in self.parts if bhit(ob, bq)])) > .1 * vol(over): continue   # no room to stand on it
+                    if over.is_empty() or vol(union([over ^ m_ for m_ in [RV] + self.stones(ob) + [mm for nn, mt, mm, bq in self.parts if bhit(ob, bq)]])) > .1 * vol(over): continue   # no room to stand on it (each cropped first: the whole parts are big)
                     t = near[0]; path = prism(shapely.shortest_line(sg.Point(*t["w"]), q).buffer(.15), t["zt"] + .3, t["zt"] + 3); pb_ = path.bounding_box()
                     if vol(union([path ^ mm for nn, mt, mm, bq in self.parts if nn != n and mt in ("drywall", "theater_wall") and bhit(pb_, bq)] + [path ^ x for x in self.stones(pb_)])) > 1e-3: continue   # walled off
                     guarded = vol(union([path ^ x for x in rails])) > 1e-3; lv, rn = self.locate(*t["w"], t["zt"] + 1, 4); inside = any(bhit(b, v, .1) for v in voids)
@@ -549,7 +549,7 @@ class Audit:
             if mat != "glass" or n in ("glass", "glass_big"): continue
             own = self.assembly(n)
             for k, kind, X in clash(m, own):
-                for C in X.decompose():
+                for C in split(X, .005):
                     if vol(C) < .005: continue
                     b = C.bounding_box(); lv, rn = self.locb(b, 2.0)
                     self.add("h", "error", lv, rn, f"{n} runs into {k} ({kind}) at z {b[2]:.2f} to {b[5]:.2f} ({vol(C):.3f} cu ft)", bb(C), f"{n} {k}")

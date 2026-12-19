@@ -211,10 +211,15 @@ def test_ribs_cased_not_clipping(scene, h):
     cs = P["rib_casings"][1]; assert len(cs.decompose()) == 12 and all((cs ^ P[n][1]).is_empty() for n in ("glass", "glass_big", "window_frames"))
 
 
-def test_hall_stone_bare_bedrooms_lined(h):
+@pytest.fixture(scope="module")
+def bare(h):
+    s = Scene(h); s.stone(); s.interior(); s.windows(); s.expose(); return s
+
+
+def test_hall_stone_bare_bedrooms_lined(h, bare):
     """Owner, 2026-12-18: the great hall and entry, the rec room and the lobby's cross wall are bare dressed sandstone, floor to ceiling, with a
     stone face per block and recessed joints; the bedrooms keep their drywall."""
-    s = Scene(h); s.stone(); s.interior(); s.windows(); s.expose(); P = s.parts; a, b = h.hall_x; D, f = h.D, h.fin
+    s = bare; P = s.parts; a, b = h.hall_x; D, f = h.D, h.fin; Lr = h.p["thermal"]["lining"]["return_ft"]
     dw = [m for n, (mat, m) in P.items() if mat in ("drywall", "oak") and not n.startswith("gallery_")]                # the gallery deck and fascia butt the stone
     faces = {"N": box(a, D - f, 0, b, D, 24), "S": box(a, 0, 0, b, f, 24), "CW": box(a, 0, 0, a + f, D, 24), "CE": box(b - f, 0, 0, b, D, 24),
              "rec CW": box(a, 0, 28, a + f, D, 36), "lobby CW": box(a, f, -14, a + f, D - f, -2), "lower hall CE": box(b - f, 25.3, -14, b, D - f, -2)}
@@ -223,9 +228,32 @@ def test_hall_stone_bare_bedrooms_lined(h):
     assert len(__import__("rockhouse.audit", fromlist=["split"]).split(P["sandstone_ashlar"][1])) > 1000 and P["sandstone_joints"][0] == "mortar" and P["sandstone_ashlar"][0] == "ashlar"
     for w, F in (("N", faces["N"]), ("S", faces["S"]), ("rec N", box(a, D - f, 28, b, D, 36)), ("rec S", box(a, 0, 28, b, f, 36))):      # owner, 2026-12-18: the outer walls carry the
         assert (P["sandstone_slips"][1] ^ F).volume() > 1 and (P["lining_insulation"][1] ^ F).volume() > 1, w                      # insulated lining with a sandstone slip face
-    for w in ("CW", "CE"): F = faces[w] ^ box(a - 1, f + .05, -20, b + 1, D - f - .05, 80); assert (P["sandstone_slips"][1] ^ F).volume() < 1e-3 and (P["lining_insulation"][1] ^ F).volume() < 1e-3, w   # the cross walls stay bare (the lining returns only at the corners)
+    for w in ("CW", "CE"): F = faces[w] ^ box(a - 1, f + Lr + .05, -20, b + 1, D - f - Lr - .05, 80); assert (P["sandstone_slips"][1] ^ F).volume() < 1e-3 and (P["lining_insulation"][1] ^ F).volume() < 1e-3, w   # the cross walls stay bare (the lining returns only at the corners)
     lined = {"Primary bedroom W": box(0, 1, 14.5, f, 24, 23), "Bedroom 2 N": box(1, D - f, 14.5, 20, D, 23), "Den W": box(0, 1, .5, f, 24, 11)}
     for k, F in lined.items(): assert (P["drywall_shell"][1] ^ F).volume() > .5, k
+
+
+def test_lining_corner_returns(h, bare):
+    """Owner, 2026-12-18: where a bare cross wall meets a lined outer wall, the lining returns along the cross wall (return_ft), insulated and
+    slip-faced on the same 21 in courses as the outer wall and the bare stone, so the corner stays above the dew point at 35% RH in still air."""
+    s = bare; P = s.parts; a, b = h.hall_x; D, f = h.D, h.fin; Lr = h.p["thermal"]["lining"]["return_ft"]; SL = s.lining_layers()[0]; J = s.JOINT
+    from rockhouse.audit import split
+    R = s.returns(); assert len(R) == 8 and {(r, w, e) for r, w, e, _ in R} == {(r, w, e) for r in ("Great hall", "Rec room") for w in "SN" for e in "WE"}
+    arch = next(o for o in h.openings if o.kind == "arch" and o.wall == "CE"); assert abs(f + Lr - (arch.c - arch.w / 2)) < 1e-6      # the SE return ends flush with the arch jamb
+    air = {r: M[0] for r, M in s.bare_air().items()}
+    for r, w, e, (x0, y0, z0, x1, y1, z1) in R:
+        zt = min(z1, h.z_plank(y0 if w == "S" else D - y1)); xf = x1 if e == "W" else x0; sg_ = 1 if e == "W" else -1        # the return's face, toward the room
+        assert y1 - y0 == pytest.approx(Lr) and x1 - x0 == pytest.approx(f)
+        assert (air[r] ^ box(x0 + .01, y0 + .01, z0 + .1, x1 - .01, y1 - .01, zt - .1)).is_empty(), (r, w, e)                        # no bare air in it
+        face = box(min(xf, xf - sg_ * SL), y0 + .05, z0, max(xf, xf - sg_ * SL), y1 - .05, zt); sl = P["sandstone_slips"][1] ^ face
+        assert sl.volume() / SL > .85 * (y1 - y0 - .1) * (zt - z0), (r, w, e, sl.volume() / SL)                                        # slips face it, floor to ceiling or roof
+        assert (P["lining_insulation"][1] ^ box(x0, y0, z0, x1, y1, zt)).volume() > .5 * f * Lr * (zt - z0), (r, w, e)               # the boards behind
+        behind = box(a - .1 if e == "W" else b, y0 + .1, z0, a if e == "W" else b + .1, y1 - .1, zt); assert (P["sandstone_ashlar"][1] ^ behind).volume() < 1e-3, (r, w, e)   # no dressed face hidden behind it
+        ash = [] if (r, w, e) == ("Great hall", "S", "E") else split(P["sandstone_ashlar"][1] ^ box(a - .1 if e == "W" else b, y1 + .1 if w == "S" else y0 - 3, z0, a if e == "W" else b + .1, y1 + 3 if w == "S" else y0 - .1, zt), 1e-5)
+        zs = [(c.bounding_box()[2] - J / 2) / 1.75 for c in split(sl, 1e-5) + ash if c.bounding_box()[2] > z0 + .1]              # bed joints of the return's slips and of the bare stone past
+        assert len(zs) > 3 and all(abs(v - round(v)) < 1e-3 for v in zs), (r, w, e, zs)                                             # its end on the same true 21 in courses
+    t = checks.exposed_stone(h); j = t["corner"]                                                                                        # the calc behind the length
+    assert j["ret_ft"] == Lr and j["rh_max_still"] >= max(.35, t["rh_in"]) and j["jamb"]["rh_max_still"] >= max(.35, t["rh_in"]) and j["bare"]["rh_max_still"] < .35 and j["ret_min_ft"] <= Lr
 
 
 # ---- structure

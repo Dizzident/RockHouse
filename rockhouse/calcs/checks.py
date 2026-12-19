@@ -301,9 +301,11 @@ def run(h=None):
     t = exposed_stone(h); w = t["wall"]; j = t["corner"]; r = t["roof"]
     add("Thermal", f"Lined outer wall (hall, rec room) at {t['t_out']} C, U {w['U']:.2f} W/m2K: winter indoor RH vs condensation on the slip face", 100 * t["rh_in"], 100 * w["rh_max"], "%", f"Steady state, Rsi {t['Rsi']}; face {w['t_si']:.1f} C ({w['t_si_still']:.1f} C where air is still: {100 * w['rh_max_still']:.0f}%). Bare it was U {w['U_bare']:.2f}, face {w['t_si_bare']:.1f} C")
     add("Thermal", f"Lined outer wall: winter indoor RH vs interstitial condensation (Glaser) at {t['t_out']} C", 100 * t["rh_in"], 100 * w["rh_glaser"], "%", f"Highest indoor RH with no condensation anywhere in the build-up; cellular glass sd {w['sd_cg']:g} m (vapour tight), outdoor 90% RH; above it {w['g_60']:.1f} g/m2 a month at 60%")
-    add("Thermal", f"Bare cross wall where it meets a lined outer wall (2-D plan) at {t['t_out']} C: winter indoor RH vs condensation", 100 * t["rh_in"], 100 * j["rh_max"], "%", f"Finite-volume plan section, Rsi {t['Rsi']}: corner {j['t_si']:.1f} C, 1D wall {j['t_far']:.1f} C; granite left out")
-    add("Thermal", f"Same corner where air is still, at {t['t_out']} C: cold-snap indoor RH (at {t['t_snap']} C and below) vs condensation", 100 * t["rh_snap"], 100 * j["rh_max_still"], "%", f"Rsi {t['Rsi_still']}: corner {j['t_si_still']:.1f} C. Bare walls needed 15% here; the humidistat steps to {100 * t['rh_snap']:.0f}%")
-    add("Thermal", f"Attic roof planks, bare and not insulated (not part of the lining), still air at {t['t_out']} C: cold-snap indoor RH vs condensation", 100 * t["rh_snap"], 100 * r["rh_max_still"], "%", f"U {r['U']:.2f}; plank face {r['t_si']:.1f} C (Rsi {t['Rsi_up']}, limit {100 * r['rh_max']:.0f}%), {r['t_si_still']:.1f} C where air is still; cavity taken as unventilated")
+    add("Thermal", f"Bare cross wall past the lining's {j['ret_ft']:g} ft corner return (2-D plan) at {t['t_out']} C: winter indoor RH vs condensation", 100 * t["rh_in"], 100 * j["rh_max"], "%", f"Finite-volume plan section, Rsi {t['Rsi']}: coldest face {j['t_si']:.1f} C ({j['at']}), 1D wall {j['t_far']:.1f} C; granite left out. With no return {j['bare']['t_si']:.1f} C ({100 * j['bare']['rh_max']:.0f}%)")
+    add("Thermal", f"Same, where air is still (corners, behind furniture) at {t['t_out']} C: winter indoor RH vs condensation", 100 * t["rh_in"], 100 * j["rh_max_still"], "%", f"Rsi {t['Rsi_still']}: coldest face {j['t_si_still']:.1f} C ({j['at_still']}). With no return {j['bare']['t_si_still']:.1f} C ({100 * j['bare']['rh_max_still']:.0f}%); {j['ret_min_ft']:g} ft would do")
+    add("Thermal", f"Return on the {j['jamb']['ft']:.1f} ft pier by the hall's east arch, still air at {t['t_out']} C: winter indoor RH vs condensation", 100 * t["rh_in"], 100 * j["jamb"]["rh_max_still"], "%", f"Return to the arch jamb, the jamb face bare: coldest {j['jamb']['t_si_still']:.1f} C ({j['jamb']['t_si']:.1f} C at Rsi {t['Rsi']})")
+    add("Thermal", f"Attic roof planks (bare, not insulated: the attic's design everywhere) at {t['t_out']} C: winter indoor RH vs condensation", 100 * t["rh_in"], 100 * r["rh_max"], "%", f"U {r['U']:.2f}; plank face {r['t_si']:.1f} C (Rsi {t['Rsi_up']}); cavity taken as unventilated")
+    add("Thermal", f"Attic roof planks where air is still, at {t['t_out']} C: cold-snap indoor RH (at {t['t_snap']} C and below) vs condensation", 100 * t["rh_snap"], 100 * r["rh_max_still"], "%", f"Plank face {r['t_si_still']:.1f} C (Rsi {t['Rsi_still']}); {100 * t['rh_in']:.0f}% holds down to {r['t_out_rh']:.0f} C outdoors, then the humidistat steps to {100 * t['rh_snap']:.0f}%")
     # ---- rain reach on the big window
     r = p["roof"]; drip_y = h.tw + p["pier"]["hall_depth"] + r["overhang"]; zd = h.z_plank(-drip_y)
     g = h.lv["grade"]; add("Water", "Big window: rain at 45 degrees, highest wet point vs sill (above grade)", h.wet_height(1, 6.5) - g, h.glass["z0"] - g, "ft", "Straight-line rain past the drip edge")
@@ -339,36 +341,44 @@ def glaser(h, rh_in, t_out=None, rh_out=.9):
 _JC = {}
 
 
-def junction(h, rsi, step=.004):
+def junction(h, rsi, ret=0.0, d_r=None, jamb=None, step=.004):
     """Coldest room surface where a bare 2 ft sandstone cross wall meets a lined outer wall: steady 2-D finite volumes on a plan section (granite left
     out, as for the 1-D wall). Hall side lined (lining_layers), wing side with the framed lining (R_lining) and an uninsulated finish zone on the
-    cross wall's wing face (R_finish). Returns (corner face C, face of the plain lined wall far from it C)."""
+    cross wall's wing face (R_finish). ret: the lining returns this far (m) along the cross wall from the outer wall's slip face, d_r (m, default the
+    finish zone) thick, its layers wrapping the corner as L's (render on the stone, cellular glass, collar, slip). jamb: the cross wall stops this far
+    (m) from the slip face (an arch in it: its jamb face bare, to the room on both sides). Returns (coldest hall-side face C, face of the plain lined
+    wall far from it C, where the coldest face is: "corner", "return", "stone")."""
     import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sl
-    c = h.p["thermal"]; key = (rsi, step, repr(c), h.ts, h.fin, h.p["climate"]["t_min"])
+    c = h.p["thermal"]; d_r = h.fin * FT if d_r is None else d_r; key = (rsi, ret, d_r, jamb, step, repr(c), h.ts, h.fin, h.p["climate"]["t_min"])
     if key in _JC: return _JC[key]
-    ti, to = c["t_in"], h.p["climate"]["t_min"]; cw, ts, fin = h.p["plan"]["cross_wall"] * FT, h.ts * FT, h.fin * FT; L = lining_layers(h)[:-1]
-    xs = np.arange(-cw - 1.0, 1.6, step) + step / 2; ys = np.arange(-fin - 1.6, ts, step) + step / 2; X, Y = np.meshgrid(xs, ys, indexing="ij"); K = np.zeros(X.shape)
-    K[Y > 0] = c["k_sandstone"]; K[(X > -cw) & (X < 0)] = c["k_sandstone"]; K[(X < -cw) & (Y < 0) & (Y >= -fin)] = fin / c["R_lining"]; y = -fin
-    for _, d, k, _ in L: K[(X > 0) & (Y >= y) & (Y < y + d)] = k; y += d
-    K[(X > 0) & (Y >= y) & (Y < 0)] = L[-1][2]                                   # what is left of the finish zone: render
+    ti, to = c["t_in"], h.p["climate"]["t_min"]; cw, ts, fin = h.p["plan"]["cross_wall"] * FT, h.ts * FT, h.fin * FT; L = lining_layers(h)[:-1]; dr = d_r if ret > 0 else 0.0
+    xs = np.arange(-cw - 1.0, 1.6, step) + step / 2; ys = np.arange(-fin - ret - 1.6, ts, step) + step / 2; X, Y = np.meshgrid(xs, ys, indexing="ij"); K = np.zeros(X.shape)
+    K[Y > 0] = c["k_sandstone"]; K[(X > -cw) & (X < 0) & (Y > (-1e9 if jamb is None else -fin - jamb))] = c["k_sandstone"]; K[(X < -cw) & (Y < 0) & (Y >= -fin)] = fin / c["R_lining"]
+    LN = (X > 0) & (Y < 0) & ((Y >= -fin) | ((X < dr) & (Y >= -fin - ret))); dep = np.minimum(np.maximum(dr - X, Y + fin), Y + fin + ret); ds = np.where(X < dr, np.minimum(X, -Y), -Y)    # depth from the slip faces (return end slipped too), from the stone
+    K[LN] = L[2][2]; K[LN & (dep < L[0][1] + L[1][1])] = L[1][2]; K[LN & (dep < L[0][1])] = L[0][2]; K[LN & (ds < L[3][1])] = L[3][2]   # slip, collar, cellular glass, render
     s = K > 0; idx = np.full(X.shape, -1); idx[s] = np.arange(s.sum()); n = int(s.sum()); dg = np.zeros(n); b = np.zeros(n); R_, C_, V_ = [], [], []; F = []
     for di, dj in ((1, 0), (0, 1)):
         I, J_ = np.nonzero(s[:X.shape[0] - di, :X.shape[1] - dj] & s[di:, dj:]); g = 1 / (step / 2 / K[I, J_] + step / 2 / K[I + di, J_ + dj]); a, e = idx[I, J_], idx[I + di, J_ + dj]
         R_ += [a, e]; C_ += [e, a]; V_ += [-g, -g]; np.add.at(dg, a, g); np.add.at(dg, e, g)
     for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         I, J_ = np.nonzero(s); II, JJ = I + di, J_ + dj; out = (II < 0) | (II >= X.shape[0]) | (JJ < 0) | (JJ >= X.shape[1]); air = ~out; air[air] = ~s[II[air], JJ[air]]
-        Ra = np.where((X[I, J_] < -cw / 2) & (Y[I, J_] < -fin), rsi + c["R_finish"], rsi)[air]; g = 1 / (step / 2 / K[I, J_][air] + Ra); a = idx[I, J_][air]; np.add.at(dg, a, g); np.add.at(b, a, g * ti); F.append((I[air], J_[air], Ra))
+        wing = (X[I, J_] < -cw / 2) & (di == -1); Ra = np.where(wing, rsi + c["R_finish"], rsi)[air]; g = 1 / (step / 2 / K[I, J_][air] + Ra); a = idx[I, J_][air]; np.add.at(dg, a, g); np.add.at(b, a, g * ti)
+        F.append((I[air], J_[air], Ra, ~wing[air] & (X[I, J_][air] > -cw + step)))
         ex = out & (JJ >= X.shape[1]); g = 1 / (step / 2 / K[I, J_][ex] + c["Rse"]); a = idx[I, J_][ex]; np.add.at(dg, a, g); np.add.at(b, a, g * to)
     T = np.zeros(X.shape); T[s] = sl.spsolve((sp.csr_matrix((np.concatenate(V_), (np.concatenate(R_), np.concatenate(C_))), shape=(n, n)) + sp.diags(dg)).tocsc(), b)
-    S = np.concatenate([np.c_[X[I, J_], T[I, J_] - (T[I, J_] - ti) * (step / 2 / K[I, J_]) / (step / 2 / K[I, J_] + Ra)] for I, J_, Ra in F])
-    hall = S[S[:, 0] > -cw / 2]; _JC[key] = (float(hall[:, 1].min()), float(hall[hall[:, 0] > 1.4, 1].min())); return _JC[key]
+    S = np.concatenate([np.c_[X[I, J_], Y[I, J_], T[I, J_] - (T[I, J_] - ti) * (step / 2 / K[I, J_]) / (step / 2 / K[I, J_] + Ra)][hl] for I, J_, Ra, hl in F]); k = int(S[:, 2].argmin())
+    x, y = S[k, :2]; at = "corner" if y > -fin - step and x < dr + step else "return" if x > step / 2 and y > -fin - ret - step else "stone"
+    _JC[key] = (float(S[k, 2]), float(S[S[:, 0] > 1.4, 2].min()), at); return _JC[key]
 
 
 def exposed_stone(h, area_ft2=0.0):
     """Thermal state of the hall and rec room (owner, 2026-12-18) at the design low. wall: the lined outer wall (U with the anchors through the boards,
     ISO 6946 Annex F, and the support angle brackets; slip face temperature and the indoor RH that just condenses on it, plain and where air is still;
-    the bare wall it replaced; Glaser). corner: the bare cross walls where they meet it (junction()). roof: the attic's bare roof planks, which are
-    not insulated (granite and the unventilated drained cavity counted). extra_W: design heat loss over area_ft2 against the framed wing lining."""
+    the bare wall it replaced; Glaser). corner: the bare cross walls where they meet it (junction()), past the lining's corner returns (return_ft),
+    with bare: the same with no return, jamb: the return on the pier between the hall's south-east corner and the east arch, ret_min_ft: the shortest
+    return (0.25 ft steps) that keeps rh_in in still air. roof: the attic's bare roof planks, not insulated, the attic's design everywhere (granite and
+    the unventilated drained cavity counted); t_out_rh: the outdoor temperature below which still air on them condenses at rh_in. extra_W: design heat
+    loss over area_ft2 against the framed wing lining."""
     c = h.p["thermal"]; L = c["lining"]; to, ti = h.p["climate"]["t_min"], c["t_in"]; Rw = h.ts * FT / c["k_sandstone"]; Ly = lining_layers(h)
     tsi = lambda U, rsi: ti - (ti - to) * rsi / (1 / U - c["Rsi"] + rsi); rh = lambda t: es(t) / es(ti)     # U is taken with Rsi; rsi replaces it
     R0 = c["Rsi"] + sum(d / k for _, d, k, _ in Ly) + c["Rse"]; an = L["anchor"]; d_cg = L["cg"][0] * IN
@@ -379,11 +389,17 @@ def exposed_stone(h, area_ft2=0.0):
     wall = dict(U=U, U0=1 / R0, dU_anchor=dUf, dU_angle=dUa, U_bare=Ub, U_framed=Ul, t_si=tsi(U, c["Rsi"]), t_si_still=tsi(U, c["Rsi_still"]), t_si_bare=tsi(Ub, c["Rsi"]), t_si_bare_still=tsi(Ub, c["Rsi_still"]),
                 rh_max=rh(tsi(U, c["Rsi"])), rh_max_still=rh(tsi(U, c["Rsi_still"])), rh_max_bare=rh(tsi(Ub, c["Rsi"])), rh_glaser=lo, g_60=glaser(h, .6)[1], sd_cg=L["sd_cg"], layers=Ly, profile=glaser(h, c["rh_winter"])[0],
                 thick_in=sum(d for _, d, _, _ in Ly[:-1]) / IN)
-    (a, far), (b, _) = junction(h, c["Rsi"]), junction(h, c["Rsi_still"])
-    corner = dict(t_si=a, t_far=far, t_si_still=b, rh_max=rh(a), rh_max_still=rh(b))
+    Lr = L["return_ft"] * FT; o = next(o for o in h.openings if o.kind == "arch" and o.wall == "CE"); jb = (o.c - o.w / 2 - h.fin) * FT     # pier: slip face to arch jamb
+    (a0, far, _), (b0, _, _) = junction(h, c["Rsi"]), junction(h, c["Rsi_still"]); (a, _, at), (b, _, bt) = junction(h, c["Rsi"], Lr), junction(h, c["Rsi_still"], Lr)
+    (aj, _, _), (bj, _, _) = junction(h, c["Rsi"], Lr, None, jb), junction(h, c["Rsi_still"], Lr, None, jb)
+    rmin = next((k / 4 for k in range(0, 13) if rh(junction(h, c["Rsi_still"], k / 4 * FT)[0]) >= c["rh_winter"]), None)
+    corner = dict(ret_ft=L["return_ft"], t_si=a, t_far=far, t_si_still=b, at=at, at_still=bt, rh_max=rh(a), rh_max_still=rh(b), ret_min_ft=rmin,
+                  bare=dict(t_si=a0, t_si_still=b0, rh_max=rh(a0), rh_max_still=rh(b0)), jamb=dict(ft=jb / FT, t_si=aj, t_si_still=bj, rh_max=rh(aj), rh_max_still=rh(bj)))
     r = h.p["roof"]; Rr = r.get("plank_hall_in", r["plank_in"]) * IN / c["k_sandstone"] + c["R_cavity"] + r["granite_in"] * IN / c["k_granite"] + c["Rse"]; Ur = 1 / (c["Rsi_up"] + Rr)
     tr, trs = ti - (ti - to) * c["Rsi_up"] / (c["Rsi_up"] + Rr), ti - (ti - to) * c["Rsi_still"] / (c["Rsi_still"] + Rr)
-    roof = dict(U=Ur, t_si=tr, t_si_still=trs, rh_max=rh(tr), rh_max_still=rh(trs))
+    lo, hi = to, ti                                                              # outdoor temperature at which still air on the planks just condenses at rh_in
+    for _ in range(40): m = (lo + hi) / 2; lo, hi = (lo, m) if rh(ti - (ti - m) * c["Rsi_still"] / (c["Rsi_still"] + Rr)) >= c["rh_winter"] else (m, hi)
+    roof = dict(U=Ur, t_si=tr, t_si_still=trs, rh_max=rh(tr), rh_max_still=rh(trs), t_out_rh=hi)
     return dict(t_out=to, Rsi=c["Rsi"], Rsi_still=c["Rsi_still"], Rsi_up=c["Rsi_up"], rh_in=c["rh_winter"], rh_snap=c["rh_coldsnap"], t_snap=c["t_coldsnap"], wall=wall, corner=corner, roof=roof,
                 U=U, U_lined=Ul, extra_W=(U - Ul) * area_ft2 * FT * FT * (ti - to))
 

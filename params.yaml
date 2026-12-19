@@ -49,16 +49,21 @@ climate:                            # PROVISIONAL: confirm every value against O
   t_max: 35
   rain_24h_mm: 110
   verified: false
-thermal: {k_granite: 2.8, k_sandstone: 2.3, Rsi: 0.13, Rsi_still: 0.25, Rsi_up: 0.10, Rse: 0.04, R_lining: 3.0, R_finish: 0.18, t_in: 21, rh_winter: 0.30, rh_coldsnap: 0.25, t_coldsnap: -30,
+thermal: {k_granite: 2.8, k_sandstone: 2.3, Rsi: 0.13, Rsi_still: 0.25, Rsi_up: 0.10, Rse: 0.04, R_lining: 3.0, R_finish: 0.18, t_in: 21, rh_winter: 0.35, rh_coldsnap: 0.25, t_coldsnap: -28,
   mu_sandstone: 30, k_lime: 0.8, R_cavity: 0.16,     # W/mK, m2K/W, C. ASSUMED handbook values; test the quarry stone
   lining: {render: [0.5, 0.8, 10], cg: [5.5, 0.041, null], collar: [0.5, 0.8, 10], slip: [1.875, 2.3, 30], sd_cg: 1500,
-           anchor: {d_mm: 6, per_m2: 5, k: 15}, angle: {chi: 0.02, at_m: 0.6}}}
+           anchor: {d_mm: 6, per_m2: 5, k: 15}, angle: {chi: 0.02, at_m: 0.6}, return_ft: 2.3}}
   # R_lining: effective RSI of the insulated framing of the wing walls. R_finish: the uninsulated finish zone on a wing face of a cross wall.
-  # rh_winter / rh_coldsnap: humidistat set points, the second at t_coldsnap and below. R_cavity: the roof's 1 in drained cavity, unventilated.
+  # rh_winter / rh_coldsnap: humidistat set points, the second at t_coldsnap and below. With the corner returns the walls take 35% at -35 C even in
+  # still air (corner 62%, the arch pier 52%); what limits it is the attic roof: bare sandstone planks, never insulated (the attic's design since v2),
+  # 31% where air is still at -35 C, so 35% holds to about -29 C. R_cavity: the roof's 1 in drained cavity, unventilated.
   # lining (owner, 2026-12-18): the insulated lining of the outer walls of the great hall, entry and rec room, stone face inward. Each layer
   # [inches, k W/mK, vapour mu]: lime levelling render, cellular glass boards (vapour tight: sd_cg m, DIN 4108-3), lime collar joint, sandstone
   # slip. Together they fill the 0.7 ft finish zone. anchor: duplex dowel anchors through the boards (ISO 6946 Annex F); angle: duplex support
   # angle at the 14 ft course on thermally broken brackets, chi W/K each, at_m apart.
+  # return_ft: the lining returns this far along each bare cross wall from the outer wall's slip face, full build-up, slip-faced end (2-D plan
+  # check: calcs junction(): 0.5 ft would hold 35%); 2.3 ft is the stone pier between the hall's south-east corner and the east arch, so that return
+  # ends flush with its jamb, and covers the 3-D corners at floor and ceiling the plan section leaves out.
 live: {floor: 2.4, bedroom: 1.9, attic: 1.0}             # kPa
 dead: {floor: 2.5, main_floor: 4.5, attic: 1.2, partitions: 1.0}
 rock_bearing_kpa: 1000                                    # presumptive sound rock; geotechnical confirmation required
