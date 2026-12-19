@@ -243,7 +243,36 @@ def compute(h):
     # ---- construction moisture: vapour-only receding front to the room (an upper bound: liquid flow in the stone is faster)
     w = c["moisture_build"] * c["rho_sandstone"]; dp = es(18.0) - c["rh_winter"] * es(p.ti); t_y = c["mu_sandstone"] * w * p.ts ** 2 / (2 * 2e-10 * dp) / 3.156e7
     out["drying"] = dict(kg_m2=w * p.ts, w=w, dp=dp, years_vapour=t_y, first_year_kg_m2=w * math.sqrt(2 * 2e-10 * dp * 3.156e7 / (c["mu_sandstone"] * w)))
+    out["tradeoff"] = tradeoff(h, out)
     return out
+
+
+def tradeoff(h, E):
+    """Whole-house heat loss, proposed against a reference house (NBC 9.36.5 / SB-12 performance path in outline): the same areas, inner faces,
+    with the prescriptive effective values (params thermal.ref) and no thermal bridges, against the proposed U-values plus every bridge the calcs
+    found (window reveals, corners, piers, grade line, eave, the pier struts and their bond). Glazing above the FDWR cap goes to wall in the
+    reference. Slab and air change are the same in both, so they are shown but do not move the answer. A DESIGN-STAGE ESTIMATE, not an energy model:
+    no solar or internal gains, no ventilation, steady state. Returns areas (m2), UA (W/K), annual heating (kWh, UA x HDD x 24) and the balance."""
+    c = h.p["thermal"]; R = c["ref"]; A2 = FT * FT; L, D = h.L, h.D; g = h.lv["grade"]; ze = h.z_plank(0); hw = ze - g; hg = D / 2 * h.tan
+    O = [o for o in h.openings if o.wall in "SNWE" and o.kind in ("window", "bigwindow", "door")]
+    win = sum(o.w * o.h for o in O if o.kind != "door") * A2; door = sum(o.w * o.h for o in O if o.kind == "door") * A2; per = sum(2 * (o.w + o.h) for o in O) * FT
+    gross = (2 * L * hw + 2 * (D * hw + D * hg / 2)) * A2; wall = gross - win - door
+    rz = h.roof_zones; hz = rz[1][:2]; xr = (max(0, hz[0]), min(L, hz[1])); roof_hall = (xr[1] - xr[0]) * D / math.cos(h.pitch) * A2; roof = L * D / math.cos(h.pitch) * A2 - roof_hall
+    below = 2 * (L + D) * (g - h.lv["basement"]) * A2; slab = L * D * A2
+    B = slab / (.5 * 2 * (L + D) * FT); z = (g - h.lv["basement"]) * FT; dt = .3 + c["k_ground"] * (c["Rsi"] + c["Rse"]); Ub = 2 * c["k_ground"] / (math.pi * B + dt + .5 * z) * math.log(math.pi * B / (dt + .5 * z) + 1)   # ISO 13370 basement floor
+    w, r, rh = E["wall"]["U"], E["roof"]["U"], E["roof_hall"]["U"]; n_p = len(h.piers)
+    br = {"window and door reveals": E["window"]["psi"] * per, "outside corners": E["corner"]["psi"] * 4 * hw * FT, "piers": E["pier"]["psi"] * n_p * hw * FT,
+          "grade line": E["grade"]["psi"] * 2 * (L + D) * FT, "eave (planks over the wall head)": E["eave"]["psi"] * 2 * L * FT, "pier struts and bond (PS, PZ)": E["struts"]["total"]}
+    prop = {"walls above grade": w * wall, "roof, wings": r * roof, "roof, hall": rh * roof_hall, "windows": c["window"]["U"] * win, "doors": c["door_U"] * door, "basement walls": w * below}
+    fen = win + door; cap = R["fdwr_max"] * gross; sc = min(1.0, cap / fen); rw, rd = win * sc, door * sc
+    ref = {"walls above grade": (wall + fen - rw - rd) / R["wall_rsi"], "roof, wings": roof / R["roof_rsi"], "roof, hall": roof_hall / R["roof_rsi"], "windows": R["fen_U"] * rw, "doors": R["door_U"] * rd,
+           "basement walls": below / R["below_rsi"]}
+    UAp = sum(prop.values()) + sum(br.values()); UAr = sum(ref.values()); slab_ua = Ub * slab; kwh = lambda ua: ua * c["hdd"] * 24 / 1000
+    roof_ref = roof / R["roof_rsi"] + roof_hall / R["roof_rsi"]; roof_p = r * roof + rh * roof_hall; Uw_be = c["window"]["U"] - (UAp - UAr) / win if win else None
+    return dict(areas=dict(walls=wall, gross_wall=gross, windows=win, doors=door, roof=roof, roof_hall=roof_hall, basement_walls=below, slab=slab), fdwr=fen / gross, ref_fen_scale=sc,
+                proposed=prop, bridges=br, reference=ref, UA_prop=UAp, UA_ref=UAr, UA_bridges=sum(br.values()), slab_UA=slab_ua, U_slab=Ub, hdd=c["hdd"],
+                kWh_prop=kwh(UAp + slab_ua), kWh_ref=kwh(UAr + slab_ua), margin=UAr - UAp, roof_excess=roof_p - roof_ref, window_credit=R["fen_U"] * rw - c["window"]["U"] * win,
+                U_window_break_even=Uw_be, roof_U_to_close=(roof_p - (UAp - UAr)) / (roof + roof_hall) if UAp > UAr else None)
 
 
 def envelope(h=None): return compute(h or House())

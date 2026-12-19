@@ -6,7 +6,8 @@ The house as designed is checked on its real joints (stone.rib_stones): the plum
 the soffit, and every course bed down to the rock. Concept A (owner, 2026-12-18) puts 6 in of cellular glass between the
 sandstone and the granite pier, so there are two leaves: the rib with the sandstone wall (A), and the pier (B). They meet
 only at the pier struts (params pier.struts: bed courses, two granite struts each), which carry a compression N_s >= 0 of
-at most their long-term bearing capacity; nothing else crosses. The thrust line of A has to stay inside the sandstone at
+at most their long-term bearing capacity, and the climbing struts, hooked at both ends (2026-12-19), a tension down to their hook capacity:
+they bond the two leaves. Nothing else crosses. The thrust line of A has to stay inside the sandstone at
 every bed (less the bed rebate) and that of B inside the pier; the strut forces are unknowns of the same linear programme.
 The planks seated on the pier steps load B, the rest A. The granite skin stands on its own plinth: only its horizontal
 inertia and the wind on it reach A, through the ties. A house that is not on the kit lattice (design studies) keeps a
@@ -15,17 +16,19 @@ import math
 import numpy as np
 from scipy.optimize import linprog
 from ..model import House, FT
-from ..stone import granite_weights, rib_stones, on_lattice, pier_edge
+from ..stone import granite_weights, rib_stones, on_lattice, pier_edge, zstrut_tension, Joint
 
 N = 40
 
 
 class Arch:
-    def __init__(self, h: House, trib_ft, s_depth, n_depth, erode_mm=0.0, snow=(0.0, 0.0), wind=0.0, ah=0.0, gamma_d=1.0, win=0.4, stones=None, struts=None, strut_mpa=None):
+    def __init__(self, h: House, trib_ft, s_depth, n_depth, erode_mm=0.0, snow=(0.0, 0.0), wind=0.0, ah=0.0, gamma_d=1.0, win=0.4, stones=None, struts=None, strut_mpa=None, hooked=True):
         """snow: (south, north) kPa on plan. wind: net horizontal kPa on north->south faces. ah: horizontal accel (g).
         stones: cut the rib on its real joints (default: if the house is on the kit lattice). struts: {kind: bed courses} or [(course, kind[, kN])]
         (default params pier.struts); PS lies level in the bed joint, PZ climbs one course from a toe under the pier's next block to a head in the
-        sandstone's bed rebate. strut_mpa: their bearing stress limit (default the sandstone's long-term limit, 0.2 fc)."""
+        sandstone's bed rebate. strut_mpa: their bearing stress limit (default the sandstone's long-term limit, 0.2 fc). hooked: the climbing struts'
+        foot and head also carry tension (stone.zstrut_tension), so they bond the two leaves (2026-12-19); False: compression only; a number: that
+        tension, kN, a strut."""
         self.h, self.b = h, trib_ft * FT; self.kit = on_lattice(h) if stones is None else stones
         self.er = erode_mm / 1000
         m = h.p["materials"]; self.gs, self.gg = m["sandstone"]["gamma"], m["granite"]["gamma"]
@@ -33,12 +36,13 @@ class Arch:
         self.depth = {"S": s_depth, "N": n_depth}
         W = h.p["stone_unit"]["wall"]; sig = (strut_mpa if strut_mpa is not None else m["sandstone"]["fc"] * m["long_term_stress_ratio"]) * 1000      # kPa
         S = h.p["pier"].get("struts", {}) if struts is None else struts; S = [(k, kind) for kind, ks in S.items() for k in ks] if isinstance(S, dict) else list(S)
-        self.struts = S if self.kit else []; I = .0254; self.th, self.toe, self.head, self.cap = [], [], [], []
+        self.struts = S if self.kit else []; I = .0254; self.th, self.toe, self.head, self.cap, self.lo = [], [], [], [], []
+        tz = 2 * (zstrut_tension(Joint(h, "wall"), m)["T"] if hooked is True else float(hooked or 0)) if W.get("foot") else 0.0      # two hooked climbing struts a course: they also pull
         for q in self.struts:                                                            # (course, kind[, kN]): toe on the pier, head in the sandstone, metres
             k, kind = q[:2]
             if kind == "PS": t, hd, area = (-h.pier_back * FT, (21 * k + W["tie"] / 2) * I), (-(h.ts * 12 - W["tie_in"]) * I, (21 * k + W["tie"] / 2) * I), W["tie"]
             else: rw = W["tie_in"] + W["play"]; t, hd, area = ((-h.pier_back * 12 - W["toe"] / 2) * I, (21 * k + .5) * I), ((-h.ts * 12 + rw / 2) * I, (21 * (k + W["rise"]) + W["tie"] + W["lug_h"] / 2) * I), rw     # the stepped head bears on the whole rebate ceiling
-            self.toe.append(t); self.head.append(hd); self.th.append(math.atan2(hd[1] - t[1], hd[0] - t[0])); self.cap.append(q[2] if len(q) > 2 else 2 * W["strut_w" if kind == "PS" else "zstrut_w"] * area * I * I * sig)
+            self.lo.append(-tz if kind == "PZ" else 0.0); self.toe.append(t); self.head.append(hd); self.th.append(math.atan2(hd[1] - t[1], hd[0] - t[0])); self.cap.append(q[2] if len(q) > 2 else 2 * W["strut_w" if kind == "PS" else "zstrut_w"] * area * I * I * sig)
         self.y_back = -h.pier_back; self.y_a = -(h.ts - (W["tie_in"] + W["play"]) / 12); self.n_max = max(self.cap, default=0)     # ft: pier back; sandstone bed outside the rebate
         self.loads = {}; self.cuts = {}
         for side in "SN": (self._build_kit if self.kit else self._build)(side)
@@ -195,7 +199,7 @@ class Arch:
 
     def solve(self, shrink, obj=None):
         A, B = self._rows(shrink); n = 2 * len(self.struts); obj = list(obj or (1, 0, 0)) + [0] * (A.shape[1] - len(obj or (1, 0, 0)))
-        cap = [(0, c) for c in self.cap]; return linprog(obj, A_ub=A, b_ub=B, bounds=[(0, None), (None, None), (None, None)] + cap * 2, method="highs")
+        cap = list(zip(self.lo, self.cap)); return linprog(obj, A_ub=A, b_ub=B, bounds=[(0, None), (None, None), (None, None)] + cap * 2, method="highs")
 
     def gsf(self):
         if self.solve(1.0).status != 0: return 0.0, None

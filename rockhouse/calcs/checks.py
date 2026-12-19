@@ -2,7 +2,7 @@
 import math
 from dataclasses import dataclass
 from ..model import House, FT
-from ..stone import granite_weights, Joint, plank_section, wall_section, pier_edge, SKEW
+from ..stone import granite_weights, Joint, plank_section, wall_section, pier_edge, SKEW, zstrut_tension
 from .envelope import envelope, es
 
 IN = 0.0254
@@ -286,7 +286,16 @@ def run(h=None):
             m = (lo + hi) / 2
             if Arch(h, trib, sd, nd, win=wn_, ah=m).solve(1.0).status == 0: lo = m
             else: hi = m
-        add("Seismic", f"N-S, {nm} rib alone, no steel (acceleration)", p["climate"]["Sa02"] / 1.5, lo, "g", "Static push at which the thrust line leaves the stone; gables and cross walls ignored; demand Sa/1.5")
+        add("Seismic", f"N-S, {nm} rib alone, no steel (acceleration)", p["climate"]["Sa02"] / 1.5, lo, "g", "Static push at which the thrust line leaves the stone; gables and cross walls ignored; demand Sa/1.5. "
+            f"The two leaves (rib and pier) are bonded by the climbing struts, hooked at both ends, one pair a course on {len(p['pier']['struts']['PZ'])} courses from {min(p['pier']['struts']['PZ'])} to {max(p['pier']['struts']['PZ'])}, not where a lintel sits over the course above (granite, no steel)")
+        c0, c1 = 0.0, 0.6
+        for _ in range(9):
+            m = (c0 + c1) / 2
+            if Arch(h, trib, sd, nd, win=wn_, ah=m, hooked=False).solve(1.0).status == 0: c0 = m
+            else: c1 = m
+        zt = zstrut_tension(Joint(h, "wall"), p["materials"])
+        add("Seismic", f"N-S, {nm} rib alone, climbing struts in compression only (hooks ignored)", p["climate"]["Sa02"] / 1.5, c0, "g", f"As above with no tension across the glass. Each hook holds {zt['T']:.1f} kN "
+            f"(the least of the granite neck {zt['neck']:.0f}, the foot under the pier block {zt['foot']:.1f} and the sandstone nib {zt['nib']:.0f} kN at 0.2 MOR); the LP holds each strut within it")
     # ---- envelope
     for nm, k, sn in (("Roof", "roof", math.sin(h.pitch)), ("Wall", "wall", 1.0)):
         u = p["stone_unit"][k]
@@ -307,7 +316,7 @@ def run(h=None):
     E = envelope(h); t = E; w, rf, wi, pr, gd, co, ev, tz, sk, rs, st_, dr = (E[k] for k in ("wall", "roof", "window", "pier", "grade", "corner", "eave", "ties", "skin", "roof_struts", "struts", "drying"))
     c_ = p["thermal"]; cgk = c_["cg"]["k"]; to_ = t["t_out"]; rhp = 100 * t["rh_in"]
     add("Thermal", f"Outer wall U: {w['cg_in']:g} in cellular glass, two granite ties a bar, air gaps between the boards", w["U"], w["U_nbc"], "W/m2K", f"ISO 6946: U0 {w['U0']:.3f} (granite skin beyond the drained gap ignored, R {c_['R_vent']}) + boards dry-laid, Annex F level 2, {w['dU_gaps']:.3f} + ties {w['ties_m2']:.1f}/m2 x chi {w['chi_tie']:.4f} W/K (axisymmetric finite volumes; closed form {w['chi_tie_closed']:.4f}) = {w['dU_ties']:.3f}. Limit: NBC 9.36.2.6 zone 7A, RSI 3.08; cellular glass k {cgk} W/mK")
-    add("Thermal", f"Roof U: {p['roof']['cg_in']:g} in cellular glass on the planks, two granite struts a bar", rf["U"], 2 * rf["U_nbc"], "W/m2K", f"U0 {rf['U0']:.3f} + air gaps {rf['dU_gaps']:.3f} + struts {rf['struts_m2']:.1f}/m2 x {rf['chi_strut']:.4f} W/K = {rf['dU_struts']:.3f}; it was {rf['U_before']:.2f} with bare planks. Limit set at twice NBC's cathedral roof (RSI 5.02): the roof does NOT meet the prescriptive {rf['U_nbc']:.2f}; see the open items")
+    add("Thermal", f"Roof U: {p['roof']['cg_in']:g} in cellular glass on the planks, two granite struts a bar (performance path: see the whole-house trade-off)", rf["U"], 2 * rf["U_nbc"], "W/m2K", f"U0 {rf['U0']:.3f} + air gaps {rf['dU_gaps']:.3f} + struts {rf['struts_m2']:.1f}/m2 x {rf['chi_strut']:.4f} W/K = {rf['dU_struts']:.3f}; it was {rf['U_before']:.2f} with bare planks. Limit set at twice NBC's cathedral roof (RSI 5.02): the roof does NOT meet the prescriptive {rf['U_nbc']:.2f}, so the house takes the performance path: see the whole-house trade-off")
     add("Thermal", f"Wall face at {to_} C where air is still (Rsi {t['Rsi_still']}): indoor RH vs condensation", rhp, 100 * w["rh_max_still"], "%", f"Face {w['t_si_still']:.1f} C ({w['t_si']:.1f} C at Rsi {t['Rsi']}); the sandstone's outer face stays at {w['t_sand_out']:.1f} C. The bare sandstone of the hall, entry and rec room is the warm inner leaf")
     add("Thermal", f"Wall: indoor RH vs interstitial condensation (Glaser) at {to_} C", rhp, 100 * w["rh_glaser"], "%", f"Highest indoor RH with none anywhere in the build-up, outdoor 90% RH; cellular glass sd {c_['cg']['sd_m']} m is the vapour control, on the cold side of the sandstone")
     add("Thermal", f"Window jamb: frame in the cellular glass plane, deep sandstone reveal (2-D plan) at {to_} C: indoor RH vs condensation", rhp, 100 * wi["rh_max"], "%", f"psi {wi['psi']:.3f} W/mK; coldest jamb face {wi['t_jamb']:.1f} C. At the inner sandstone face (v2's rule) psi was 1.85 and the jamb -5.7 C")
@@ -317,6 +326,13 @@ def run(h=None):
     add("Thermal", f"Grade line: cellular glass down to the footing (2-D section) at {to_} C: indoor RH vs condensation", rhp, 100 * gd["rh_max"], "%", f"psi {gd['psi']:.3f} W/mK; coldest basement face near grade {gd['t_min']:.1f} C. Stopped at grade it would be psi {gd['psi_stopped']:.2f} and {gd['t_min_stopped']:.1f} C; ground k {c_['k_ground']}, {c_['t_deep']} C at depth")
     add("Thermal", f"Eave: the planks run out over the wall head (2-D section) at {to_} C: indoor RH vs condensation", rhp, 100 * ev["rh_max"], "%", f"psi {ev['psi']:.2f} W/mK against glass wrapped round the plank; plank soffit at the wall {ev['t_min']:.1f} C. A known bridge: see the open items")
     add("Thermal", f"Roof planks where air is still, at {to_} C: indoor RH vs condensation", rhp, 100 * rf["rh_max_still"], "%", f"Plank face {rf['t_si_still']:.1f} C (Rsi {t['Rsi_still']}). With the glass on the roof the rec room and attic keep {rhp:.0f}% to the design low: no cold-snap step")
+    to = E["tradeoff"]; br_ = sorted(to["bridges"].items(), key=lambda q: -q[1])
+    add("Thermal", "Whole-house heat loss vs a prescriptive reference house (performance trade-off, design-stage estimate)", to["UA_prop"], to["UA_ref"], "W/K",
+        f"DESIGN-STAGE ESTIMATE, NOT a certified SB-12 / NBC 9.36.5 energy model: steady UA, same inner-face areas, reference at the prescriptive values "
+        f"(params thermal.ref, ASSUMED zone 6), no bridges in the reference. Proposed walls {to['proposed']['walls above grade']:.0f}, roof {to['proposed']['roof, wings'] + to['proposed']['roof, hall']:.0f} "
+        f"(reference {to['reference']['roof, wings'] + to['reference']['roof, hall']:.0f}), windows U {c_['window']['U']:g} {to['proposed']['windows']:.0f} (reference {to['reference']['windows']:.0f}), "
+        f"bridges {to['UA_bridges']:.0f} (largest {br_[0][0]} {br_[0][1]:.0f}, {br_[1][0]} {br_[1][1]:.0f}). Heating about {to['kWh_prop'] / 1000:.0f} MWh a year against {to['kWh_ref'] / 1000:.0f} "
+        f"({to['hdd']} HDD, slab in both). The roof's excess is paid for by the windows: above U {to['U_window_break_even']:.2f} the house fails")
     lim_ = lambda q: q
     add("Envelope", "Skin tie: tension in the neck (design lateral load)", tz["sigma_t"], tz["limit_t"], "MPa", f"{tz['p_design']:.2f} kPa on a bar (the larger of corner wind {tz['p_wind']:.2f} and NBC 4.1.8.18 {tz['p_seismic']:.2f}), two {p['stone_unit']['wall']['tie']:g} in ties, {tz['F']:.2f} kN each; limit 20% of granite MOR")
     add("Envelope", "Skin tie: tension with one tie of the bar missing", tz["sigma_t_one"], tz["limit_t"], "MPa", "The other tie takes the whole bar; limit 20% of granite MOR")

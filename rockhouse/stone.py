@@ -147,12 +147,26 @@ def zstrut_section(J):
     """(n, z) section of the climbing pier strut, z from the bed it stands on: a granite slab that leans inward across the cellular glass and
     climbs two courses, from a toe on the pier course below (let into the back of the pier block above it) to a stepped head under both
     ceilings of the sandstone's bed rebate two courses up (let into the sandstone course between). It carries the rib's weight and thrust
-    down and out onto the pier along its own axis, about 78 degrees from level."""
+    down and out onto the pier along its own axis, about 78 degrees from level. A foot at the toe reaches out under the pier block above, and the head
+    stands behind the sandstone's nib on the course below it, so the strut is hooked at both ends: it also carries tension (stone.zstrut_tension),
+    which bonds the two leaves (2026-12-19)."""
     r1, rg, nib, rw = sand_rebate(J); p = J.play / 2; n0 = J.pier_back - J.toe; b = J.web; zr = 21.0 * J.rise; s = (J.sand + rw / 2 - (n0 + b / 2)) / (zr + r1)
-    return [(n0, 0), (n0 + b, 0), (n0 + b + s * zr, zr), (J.sand + rw - p, zr), (J.sand + rw - p, zr + rg), (J.sand + nib + p, zr + rg), (J.sand + nib + p, zr + r1), (n0 + s * (zr + r1), zr + r1)]
+    f, fh = J.u.get("foot", 0.0), J.u.get("foot_h", 0.0); ft = [(n0 - f, 0), (n0 + b, 0)] if f else [(n0, 0), (n0 + b, 0)]     # the foot reaches out under the pier block above: hooked
+    return ft + [(n0 + b + s * zr, zr), (J.sand + rw - p, zr), (J.sand + rw - p, zr + rg), (J.sand + nib + p, zr + rg), (J.sand + nib + p, zr + r1), (n0 + s * (zr + r1), zr + r1)] + ([(n0 + s * fh, fh), (n0 - f, fh)] if f else [])
 
 
 def zstrut(J): return bar(zstrut_section(J), 0, J.zstrut_w)
+
+
+def zstrut_tension(J, m):
+    """Tension one climbing strut carries, kN, and what limits it (long-term stress 0.2 MOR in tension, 0.2 f'c in bearing): the granite neck; the foot,
+    a granite cantilever under the pier block above that holds the vertical part; the sandstone nib, which holds the horizontal part at the head,
+    spread at 45 degrees over its height."""
+    r1, rg, nib, rw = sand_rebate(J); lt = m["long_term_stress_ratio"]; I = .0254; th = math.atan2(21 * J.rise + J.tie, J.sand + rw / 2 - (J.pier_back - J.toe + J.web / 2))
+    neck = J.zstrut_w * J.web * I * I * m["granite"]["mor"] * lt * 1000
+    foot = (J.zstrut_w * J.u["foot_h"] ** 2 / 6 * I ** 3 * m["granite"]["mor"] * lt * 1000) / (J.u["foot"] / 2 * I) / math.sin(th) if J.u.get("foot") else 0.0
+    hn = rg - r1; wn = J.zstrut_w + 2 * hn; nib_ = (wn * nib ** 2 / 6 * I ** 3 * m["sandstone"]["mor"] * lt * 1000) / (hn / 2 * I) / math.cos(th)
+    return dict(T=min(neck, foot, nib_), neck=neck, foot=foot, nib=nib_, deg=math.degrees(th))
 
 
 def zstrut_pocket(J, x0):
@@ -262,7 +276,7 @@ def wall_bar(J, L=None, kerfs=(True, True), skew=None, rake=None, cope=False):
 
 def baffle(J):
     """Loose granite strip that closes a vertical skin joint: stands in the two kerfs, leaning with them."""
-    return cube(-J.groove_d + .125, -.1875, 0, J.groove_d - .125, .1875, (J.course + J.lap) / math.cos(math.radians(J.fall_deg)) - .25)
+    t = (J.groove_w - .125) / 2; return cube(-J.groove_d + .125, -t, 0, J.groove_d - .125, t, (J.course + J.lap) / math.cos(math.radians(J.fall_deg)) - .25)     # 1/16 in play each side in the kerf
 
 
 def sand_bar(J, L, depth=24.0, cope=False):
@@ -472,7 +486,7 @@ class Kit:
         for L in (42, 24): add(f"WB{L}", f"Wall bar, {L} in, at the end of a gable course: runs on behind the corner pier's back", *G, lambda L=L: wall_bar(W, L))
         add("WT", "Wall tie: loose granite, dovetail nose in the bar's back kerf, tail and lug in the sandstone bed rebate", "granite_tie", "granite", lambda: tie(W), "yzx")
         add("PS", f"Level pier strut: granite, {W.strut_w:g} x {W.tie:g} in, across the cellular glass from the pier's back into the sandstone bed rebate", "granite_tie", "granite", lambda: pier_strut(W), "yzx")
-        add("PZ", f"Climbing pier strut: granite slab {W.zstrut_w:g} in wide, {W.web:g} in thick, from a toe on the pier two courses up into the sandstone bed rebate", "granite_tie", "granite", lambda: zstrut(W), "yzx")
+        add("PZ", f"Climbing pier strut: granite slab {W.zstrut_w:g} in wide, {W.web:g} in thick, from a toe on the pier, its foot hooked under the pier block, two courses up into the sandstone bed rebate", "granite_tie", "granite", lambda: zstrut(W), "yzx")
         for L in (36, 24): add(f"GP{L}", f"Skin plinth block on the levelled rock, {L} in, {W.t + W.drain:g} in deep", "footing", "granite", lambda L=L: cuboid(L, W.t + W.drain, c))
         add("WRL", "Gable rake bar, rising to the right", *G, lambda: wall_bar(W, 48, (False, True), rake="L")); add("WRR", "Gable rake bar, rising to the left", *G, lambda: wall_bar(W, 48, (True, False), rake="R"))
         add("WA60", "Gable apex stone", *G, lambda: wall_bar(W, 60, (False, False), rake="A")); add("BF", "Baffle strip for a vertical skin joint", "granite_baffle", "granite", lambda: baffle(W), "zyx")
