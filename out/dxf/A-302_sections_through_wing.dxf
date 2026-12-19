@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.034641204
+2461394.0367939817
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.0352314813
+2461394.0373958335
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{E17C1C40-5842-4F15-8833-32B9E30F6FE0}
+{AD152613-5176-4F6D-8B57-410299DE304C}
   9
 $VERSIONGUID
   2
-{E49FD752-A12E-4527-919F-56432C82B572}
+{DF92E0B0-D3CA-413D-B2AE-FA41C2E77975}
   9
 $EXTNAMES
 290
@@ -155959,13 +155959,15 @@ AcDbMText
  71
 1
   3
-1. Section B is cut on a frame line, through the rib, the steel frame and the piers. Section B2 is cut between\P   frames, through the windows.\P2. Outside wall, outside in: 18 in granite, drained joint, 24 in sandstone, vented air gap, insulated fra
+1. Section B is cut on a frame line, through the rib, the steel frame and the piers. Section B2 is cut between\P   frames, through the windows.\P2. Outside wall, outside in: 10.5 in granite skin, 0.5 in drained gap, 7 in cellular glass, 24 in sandsto
   3
-ming,\P   drywall (2.5 in in all).\P3. Floors in the wings: B2 (main), B1 (second and attic) span to C1 posts at mid-depth, 25'-0" from each wall.\P   The posts stand inside the party wall between the north and south suites and on granite pads in the
+ne,\P   then a service layer and drywall (2.5 in) in the finished rooms; bare sandstone in the hall, entry and rec\P   room (A-502).\P3. Floors in the wings: B2 (main), B1 (second and attic) span to C1 posts at mid-depth, 25'-0" from each wall.\P   T
   3
-\P   basement.\P4. The rib haunches stand in the attic rooms between the floor and the roof planks, finished as exposed\P   sandstone.\P5. Keep vapour-open insulation (mineral wool) and the air gap so stone can dry. Energy model and dew-point\P   stu
+he posts stand inside the party wall between the north and south suites and on granite pads in the\P   basement.\P4. The rib haunches stand in the attic rooms between the floor and the roof planks, finished as exposed\P   sandstone.\P5. The insulatio
+  3
+n is the cellular glass outside the sandstone, so the stone stays warm and dries to the room;\P   the service layer needs no insulation or vapour barrier. Accepted risk: see A-502 note 1. Energy model by\P   others.\P6. The ledge between pier footing
   1
-dy by others.\P6. The ledge between pier footing and basement cut must be sound, unfractured rock. Geotechnical engineer to\P   confirm.
+ and basement cut must be sound, unfractured rock. Geotechnical engineer to\P   confirm.
   7
 Arial
   0
@@ -157075,7 +157077,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T05:49:53.412116+00:00
+1.4.5 @ 2026-12-19T05:52:59.875028+00:00
   0
 VISUALSTYLE
   5
@@ -163637,7 +163639,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T05:50:44.727169+00:00
+1.4.5 @ 2026-12-19T05:53:51.286895+00:00
   0
 ENDSEC
   0

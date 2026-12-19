@@ -878,10 +878,10 @@ def sections(h, proj):
     B_.ptext(19.3, 22.6, "SECTION NOTES", .14, bold=True)
     B_.ptext(19.3, 22.25, "\n".join([
         "1. Section B is cut on a frame line, through the rib, the steel frame and the piers. Section B2 is cut between frames, through the windows.",
-        f"2. Outside wall, outside in: {h.tg * 12:.0f} in granite, drained joint, {h.ts * 12:.0f} in sandstone, vented air gap, insulated framing, drywall ({h.fin * 12:.1f} in in all).",
+        f"2. Outside wall, outside in: {h.p['stone_unit']['wall']['t']:g} in granite skin, {h.p['stone_unit']['wall']['drain']:g} in drained gap, {h.p['stone_unit']['wall']['cavity'] - h.p['stone_unit']['wall']['drain']:g} in cellular glass, {h.ts * 12:.0f} in sandstone, then a service layer and drywall ({h.fin * 12:.1f} in) in the finished rooms; bare sandstone in the hall, entry and rec room (A-502).",
         f"3. Floors in the wings: B2 (main), B1 (second and attic) span to C1 posts at mid-depth, {ftin(D / 2)} from each wall. The posts stand inside the party wall between the north and south suites and on granite pads in the basement.",
         "4. The rib haunches stand in the attic rooms between the floor and the roof planks, finished as exposed sandstone.",
-        "5. Keep vapour-open insulation (mineral wool) and the air gap so stone can dry. Energy model and dew-point study by others.",
+        "5. The insulation is the cellular glass outside the sandstone, so the stone stays warm and dries to the room; the service layer needs no insulation or vapour barrier. Accepted risk: see A-502 note 1. Energy model by others.",
         "6. The ledge between pier footing and basement cut must be sound, unfractured rock. Geotechnical engineer to confirm."]), .11, wrap=110)
     out.append(B_)
     C = Sheet("A-303", "Longitudinal section", proj); yc = 20.0 if 20.0 < by0 else by0 - 2
