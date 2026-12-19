@@ -9,7 +9,7 @@ from rh import *
 
 STAGES = set((os.environ.get("RH_STAGES") or "house,sounds,land,apron,pieces,plants,level").split(",")); L, V, LM = OUT + "/landscape", OUT + "/viewer", OUT + "/lightmaps"
 FT = 30.48; loc = lambda x, y, z: U.Vector(x * FT, -y * FT, z * FT); SMS = U.get_editor_subsystem(U.StaticMeshEditorSubsystem); has = os.path.exists
-TILE = {"soapstone": (1, 1), "sandstone": (2.2, 1.2), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "flags": (1.82, 1.22), "counter": (.8, .8), "weave": (.25, .25)}; ROUGH = {"granite": .5, "granite_roof": .55}; PH = OUT + "/textures_photo"; SHINE = dict(soapstone=.45, flags=.55, counter=.35, oak=.8, oak_door=.8, wood=.75, oak_floor=.62, granite=1, granite_roof=1)
+TILE = {"soapstone": (2, 2), "sandstone": (2.2, 1.2), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "flags": (1.82, 1.22), "counter": (.8, .8), "weave": (.25, .25)}; ROUGH = {"granite": .5, "granite_roof": .55}; PH = OUT + "/textures_photo"; SHINE = dict(soapstone=.45, flags=.55, counter=.35, oak=.8, oak_door=.8, wood=.75, oak_floor=.62, granite=1, granite_roof=1)
 
 
 def noise_tex():

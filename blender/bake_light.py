@@ -35,7 +35,8 @@ EXTERIOR = ("H_granite_", "H_entry_steps", "H_sandstone_planks", "H_sandstone_ri
 ENVELOPE = ("H_cavity_insulation", "H_roof_insulation", "H_granite_ties", "H_granite_struts")   # concept A (2026-12-18): all outside the warm sandstone, so exterior; the scene does not export them (inside the walls and roof), this only places them if it ever does. The deep window reveals are sandstone_ashlar: interior stone
 def glassy(n): return n in GLASS or n.startswith("H_") and n.endswith("_glass")      # windows, and the glass guards (bannister_glass, <stair>_glass): see-through, no atlas
 # relative texel size inside an atlas (1 = the atlas texel)
-SOFT = ("H_spiral_stair_", "H_service_stair_", "H_bannister_metal")                 # stairs and guard hardware: round rods, rings and bevelled fins unwrap like furniture (one island per side), not one per face
+SOFT = ("H_spiral_stair_", "H_service_stair_", "H_bannister_metal", "H_heater_")    # stairs and guard hardware: round rods, rings and bevelled fins unwrap like furniture (one island per side), not one per face; the heater's rings and arcs too
+GRIDDED = ("H_heater_column",)                                              # one island from its UV0 (export_viewer.grid_uv), not 120,000 faces of a fluted, twisted surface each an island
 CURVED = ("white_ceramic",)                                                 # smooth curved parts whose light is refitted in 3D across island borders (post)
 REL = {"H_joists_basement": 2, "H_steel_beams_basement": 2, "H_sandstone_walls": 1.5, "H_granite_sills": .6, "H_entry_steps": .6, "H_floor_basement_unfinished": 1.5}
 
@@ -269,6 +270,19 @@ def charts(a, vis, soft, gap):
     return C
 
 
+def grid_chart(o, a, vis):
+    """The heater column as one island: angle x radius round the axis by its height along the stone, from UV0 (export_viewer.grid_uv). Per-loop
+    coordinates in metres stand in for the u, v axes (u None). The seam is stitched like any smooth seam (post)."""
+    sys.path.insert(0, str(ROOT)); from rockhouse import heater as HT
+    G = viewer_module()["GRID"]; q = np.empty(len(o.data.loops) * 2, "f4"); o.data.uv_layers["UVMap"].data.foreach_get("uv", q); q = q.reshape(-1, 2).astype("f8")
+    P = a["v"][a["lv"]]; r = np.hypot(P[:, 0] - HT.C[0] * F, P[:, 1] - HT.C[1] * F); row, k = np.unique(q[:, 1], return_inverse=True); rm = np.bincount(k, r) / np.bincount(k)
+    Q = np.stack([(q[:, 0] / G["k"] - .5) * 2 * math.pi * rm[k], q[:, 1] * G["tv"]], 1)       # each row at its mean radius: u always grows along a row (a vertex's own radius folds the flutes and corners), centred
+    fs = [int(f) for f in np.flatnonzero(vis)]; li = np.concatenate([np.arange(a["s"][f], a["s"][f] + a["t"][f]) for f in fs]); b = np.r_[Q[li].min(0), Q[li].max(0)]
+    s0 = a["s"][fs]; e1, e2 = Q[s0 + 1] - Q[s0], Q[s0 + 2] - Q[s0]; cr = e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]
+    if (cr <= 0).any() and (cr >= 0).any(): log("  ", o.name, "has no grid UV0 (rebuild rockhouse.blend with build_scene.py): one island per side instead"); return charts(a, vis, True, .012)
+    return [(fs, None, Q, b)]
+
+
 def pack(sizes, W):
     """Skyline packing of (w, h) boxes in a square of side W. Returns positions or None."""
     H = np.zeros(W, int); pos = np.zeros((len(sizes), 2), int)
@@ -290,7 +304,7 @@ def unwrap(objs, arr, vis):
     for at, (res, fine) in ATLAS.items():
         L = []
         for o in objs:
-            if atlas_of(o.name) == at: L += [(o.name, REL.get(o.name, 1), *c) for c in charts(arr[o.name], vis[o.name], at == "furniture" or o.name.startswith(SOFT), .03 if at.startswith("exterior") else .012)]
+            if atlas_of(o.name) == at: L += [(o.name, REL.get(o.name, 1), *c) for c in (grid_chart(o, arr[o.name], vis[o.name]) if o.name in GRIDDED else charts(arr[o.name], vis[o.name], at == "furniture" or o.name.startswith(SOFT), .03 if at.startswith("exterior") else .012))]
         for attempt in range(5):
             dim = np.array([c[5][2:] - c[5][:2] for c in L]); rel = np.array([c[1] for c in L])[:, None]
             def layout(ts): n = np.maximum(1, np.ceil(dim / (ts * rel) - 1e-6)).astype(int); rot = n[:, 1] > n[:, 0]; w = np.where(rot[:, None], n[:, ::-1], n); p = pack([(patch, patch)] + [tuple(q) for q in (w + 1 + 2 * PAD).tolist()], res); return n, rot, p
@@ -302,7 +316,7 @@ def unwrap(objs, arr, vis):
                 else: hi = mid; r = q
             n, rot, pos = r; area = 0; placed = {o.name: np.zeros(len(arr[o.name]["s"]), bool) for o in objs}
             for (nm, _, fs, u, v, b), k, ro, p in zip(L, n, rot, pos[1:]):
-                a = arr[nm]; li = np.concatenate([np.arange(a["s"][f], a["s"][f] + a["t"][f]) for f in fs]); P = a["v"][a["lv"][li]]; d = np.maximum(b[2:] - b[:2], 1e-9); q = np.stack([P @ u - b[0], P @ v - b[1]], 1) / d * (k + .04) + .48       # island edges fall on texel centres (+ 2 % of a texel)
+                a = arr[nm]; li = np.concatenate([np.arange(a["s"][f], a["s"][f] + a["t"][f]) for f in fs]); P = a["v"][a["lv"][li]]; d = np.maximum(b[2:] - b[:2], 1e-9); q = ((v[li] if u is None else np.stack([P @ u, P @ v], 1)) - b[:2]) / d * (k + .04) + .48       # island edges fall on texel centres (+ 2 % of a texel)
                 uv1[nm][li] = (q[:, ::-1] if ro else q) / res + (p + PAD) / res; area += np.prod(k + 1); placed[nm][fs] = True
             nl = np.cumsum([0] + [len(arr[o.name]["lv"]) for o in objs]); sel = [placed[o.name] for o in objs]; twice = coverage(res, np.concatenate([uv1[o.name] for o in objs]).astype("f4").astype("f8"), np.concatenate([arr[o.name]["s"][m] + q for o, m, q in zip(objs, sel, nl)]), np.concatenate([arr[o.name]["t"][m] for o, m in zip(objs, sel)])) > 1
             if not twice.any(): break
