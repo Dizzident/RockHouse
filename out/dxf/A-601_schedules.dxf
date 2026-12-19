@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.0414467594
+2461394.248726852
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.042025463
+2461394.249537037
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{8A94FCD1-4AD7-4FFD-BD84-8A89BD6C322D}
+{3F9E2A52-6B35-414A-8767-C3C872439052}
   9
 $VERSIONGUID
   2
-{C3451A61-B2BF-4B60-A0A3-395BDB163354}
+{211AF723-8732-40F3-B3BE-601C9A2C9E20}
   9
 $EXTNAMES
 290
@@ -16823,7 +16823,7 @@ bare, no drywall, paint or trim, on every wall, the outer walls included: the ce
   3
 n lime mortar. Every outer opening has a deep sandstone reveal to its frame. No switch, outlet, box or fixing in these\Pfaces: keypads in the frame chases, floor boxes, ceiling and stair lighting only; art hangs on bronze pins in the bed joints.\POut
   1
-er walls: U 0.30 W/m2K, stone face 19 C at -35 C; see the calculation report (section 8) and M-101 note 8.
+er walls: U 0.32 W/m2K, stone face 19 C at -35 C; see the calculation report (section 8) and M-101 note 8.
   7
 Arial
   0
@@ -25987,7 +25987,7 @@ AcDbMText
  71
 4
   1
-358
+359
   7
 Arial
   0
@@ -26015,7 +26015,7 @@ AcDbMText
  71
 4
   1
-815
+817
   7
 Arial
   0
@@ -26125,7 +26125,7 @@ AcDbMText
  71
 4
   1
-932
+930
   7
 Arial
   0
@@ -26153,7 +26153,7 @@ AcDbMText
  71
 4
   1
-2,122
+2,118
   7
 Arial
   0
@@ -26235,7 +26235,7 @@ AcDbMText
  71
 4
   1
-2,791
+3,105
   7
 Arial
   0
@@ -26263,7 +26263,7 @@ AcDbMText
  71
 4
   1
-6
+13
   7
 Arial
   0
@@ -26291,7 +26291,7 @@ AcDbMText
  71
 4
   1
-14
+30
   7
 Arial
   0
@@ -26401,7 +26401,7 @@ AcDbMText
  71
 4
   1
-234
+246
   7
 Arial
   0
@@ -26429,7 +26429,7 @@ AcDbMText
  71
 4
   1
-533
+560
   7
 Arial
   0
@@ -26567,7 +26567,7 @@ AcDbMText
  71
 4
   1
-2
+1
   7
 Arial
   0
@@ -26649,7 +26649,7 @@ AcDbMText
  71
 4
   1
-4,228
+4,287
   7
 Arial
   0
@@ -26677,7 +26677,7 @@ AcDbMText
  71
 4
   1
-1,435
+1,434
   7
 Arial
   0
@@ -26705,7 +26705,7 @@ AcDbMText
  71
 4
   1
-2,836
+2,834
   7
 Arial
   0
@@ -27605,7 +27605,7 @@ AcDbMText
  71
 1
   1
-Counts and volumes of the stones the model sets (20,741 in all); the catalogue is on ST-106.\PAdd spares and paving. Wall finish behind cabinets and in wet rooms: cement board.
+Counts and volumes of the stones the model sets (21,114 in all); the catalogue is on ST-106.\PAdd spares and paving. Wall finish behind cabinets and in wet rooms: cement board.
   7
 Arial
   0
@@ -28715,7 +28715,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T05:59:41.348717+00:00
+1.4.5 @ 2026-12-19T10:58:10.633082+00:00
   0
 VISUALSTYLE
   5
@@ -35277,7 +35277,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T06:00:31.353973+00:00
+1.4.5 @ 2026-12-19T10:59:20.577363+00:00
   0
 ENDSEC
   0

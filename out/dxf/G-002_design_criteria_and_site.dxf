@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.0412615743
+2461394.2485532407
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.0419791667
+2461394.2494907407
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{A9BF7057-E05C-427E-9158-2166B2782F1A}
+{53224401-A2B2-47F9-A00B-EDD85A7B3923}
   9
 $VERSIONGUID
   2
-{17B86CC1-CCCD-42EE-907D-15818114C638}
+{ACD80C4F-49E2-499D-B9A9-A40CBC254B2C}
   9
 $EXTNAMES
 290
@@ -10729,11 +10729,11 @@ AcDbMText
   3
 1. Structure is outside Part 9 prescriptive limits, so Part 4 design by a P.Eng. applies.\P2. Confirm building area and classification with the municipality. Ring-wall footprint is 6,783 sf\P   (630 m2); roof projection is much larger. Four storeys i
   3
-ncluding the finished attic.\P3. Height and zoning variance. Septic, well, gas (propane) and fire access approvals.\P4. Energy compliance (SB-12) by performance path. Walls U 0.30 W/m2K meet the prescriptive 0.325;\P   the roof's 0.33 does not meet 0
+ncluding the finished attic.\P3. Height and zoning variance. Septic, well, gas (propane) and fire access approvals.\P4. Energy compliance (SB-12) by performance path. Walls U 0.320 W/m2K meet the prescriptive 0.325;\P   the roof's 0.33 does not meet 
   3
-.20 (A-502). Large glass area and mass walls need modelling.\P5. Bedroom egress windows, smoke and CO alarms, radon rough-in. Exits from the basement theater and\P   from the finished attic.\P6. CSA S16 does not cover stainless design directly. Engin
+0.20. Design-stage trade-off (A-502, calc report 8): 1033 W/K\P   against a reference 1053 W/K, bridges counted. Not a certified model: an energy advisor's SB-12\P   model is needed.\P5. Bedroom egress windows, smoke and CO alarms, radon rough-in. Ex
   1
-eer to select the governing standard, for\P   example AISC 370.
+its from the basement theater and\P   from the finished attic.\P6. CSA S16 does not cover stainless design directly. Engineer to select the governing standard, for\P   example AISC 370.
   7
 Arial
   0
@@ -11843,7 +11843,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T05:59:25.869460+00:00
+1.4.5 @ 2026-12-19T10:57:55.115863+00:00
   0
 VISUALSTYLE
   5
@@ -18405,7 +18405,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T06:00:27.340523+00:00
+1.4.5 @ 2026-12-19T10:59:16.513858+00:00
   0
 ENDSEC
   0
