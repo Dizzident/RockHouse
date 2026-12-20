@@ -1,6 +1,6 @@
 # RockHouse pre-delivery audit
 
-Run time 26.4 s. Lights: out/viewer/layout.json (304). Allowlist: rockhouse/audit_allow.yaml.
+Run time 26.6 s. Lights: out/viewer/layout.json (304). Allowlist: rockhouse/audit_allow.yaml.
 
 | check | errors | warnings | info | what it guards |
 |---|---|---|---|---|
