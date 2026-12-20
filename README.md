@@ -44,8 +44,11 @@ The insulation moved out of the rooms into the walls (2026-12-18), which gave ba
     Stud piers fill under the rib haunches, and the lining stands 1/4 in clear of the stone. The shower has a linear drain, a niche and one glass panel.
     South of it are a granite bench by the shower's open side, a double vanity and the wc.
 - **Basement:**
-  - The spiral stairs come down into the theater lobby (west) and the lower hall (east), which open into each other.
-  - A 344 sq ft wine cellar with racks on three walls opens off the lobby and to a 15-seat theater.
+  - The spiral stairs come down into the middle of a wine room (west) and a bar (east) (owner, 2026-12-20). The theater lobby, wine room and bar are one open floor.
+    - Wine room: glass-fronted wine vaults at 13 C in dressed sandstone frames, about 1,800 bottles, and a sandstone tasting plinth. The old wine cellar is kept as the 13 C reserve.
+    - Bar: fluted soapstone under a honed black granite top with waterfall ends, a backlit onyx back bar with an integral soapstone sink, and a lounge between the stairs.
+    - Lobby: a popcorn cart by the theater door and four arcade cabinets. A 4 ft path along the east cross wall stays clear to the plant room. Sheet A-403.
+  - The 351 sq ft reserve wine cellar, with racks on three walls, opens off the wine room by a glass door and to a 15-seat theater.
   - There is a storage room, a mechanical room and unfinished space. The west wing's main floor has a music room where the cellar stair was.
 
 ## The masonry heater

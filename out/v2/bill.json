@@ -1655,15 +1655,15 @@
    "kind": "granite_strut",
    "mat": "granite",
    "count": 4084,
-   "ft3": 0.014,
-   "ft2": 0.57,
+   "ft3": 0.025,
+   "ft2": 0.97,
    "faces": 6,
    "passes": 6,
    "positioned": 0,
    "dims": [
     0.1,
     0.1,
-    1.31
+    2.27
    ],
    "chiral": false
   },
@@ -1674,15 +1674,15 @@
    "kind": "granite_strut",
    "mat": "granite",
    "count": 158,
-   "ft3": 0.015,
-   "ft2": 0.61,
+   "ft3": 0.026,
+   "ft2": 1.01,
    "faces": 6,
    "passes": 6,
    "positioned": 0,
    "dims": [
     0.1,
     0.1,
-    1.42
+    2.38
    ],
    "chiral": false
   },
@@ -1749,16 +1749,16 @@
    "name": "Roof bar, right end square, with verge leg",
    "kind": "granite_verge",
    "mat": "granite_roof",
-   "count": 23,
-   "ft3": 10.894,
-   "ft2": 49.39,
+   "count": 22,
+   "ft3": 11.6,
+   "ft2": 52.84,
    "faces": 40,
    "passes": 13,
    "positioned": 27,
    "dims": [
     3.0,
-    3.24,
-    4.96
+    4.04,
+    4.74
    ],
    "chiral": false
   },
@@ -1768,16 +1768,16 @@
    "name": "Roof bar, half, left end square, with verge leg",
    "kind": "granite_verge",
    "mat": "granite_roof",
-   "count": 23,
-   "ft3": 8.844,
-   "ft2": 39.4,
+   "count": 22,
+   "ft3": 9.549,
+   "ft2": 42.84,
    "faces": 24,
    "passes": 5,
    "positioned": 19,
    "dims": [
     2.17,
-    3.24,
-    4.96
+    4.04,
+    4.74
    ],
    "chiral": false
   },
@@ -1788,15 +1788,15 @@
    "kind": "granite_verge",
    "mat": "granite_roof",
    "count": 21,
-   "ft3": 14.171,
-   "ft2": 56.59,
+   "ft3": 14.876,
+   "ft2": 60.04,
    "faces": 32,
    "passes": 14,
    "positioned": 18,
    "dims": [
-    3.24,
     3.67,
-    4.96
+    4.04,
+    4.74
    ],
    "chiral": false
   },
@@ -1807,15 +1807,15 @@
    "kind": "granite_verge",
    "mat": "granite_roof",
    "count": 21,
-   "ft3": 5.568,
-   "ft2": 32.2,
+   "ft3": 6.273,
+   "ft2": 35.64,
    "faces": 32,
    "passes": 10,
    "positioned": 22,
    "dims": [
     1.5,
-    3.24,
-    4.96
+    4.04,
+    4.74
    ],
    "chiral": false
   },
@@ -1826,14 +1826,14 @@
    "kind": "granite_verge",
    "mat": "granite_roof",
    "count": 2,
-   "ft3": 20.725,
-   "ft2": 69.87,
+   "ft3": 22.154,
+   "ft2": 76.21,
    "faces": 34,
    "passes": 14,
    "positioned": 20,
    "dims": [
-    3.25,
     3.67,
+    3.88,
     4.57
    ],
    "chiral": false
@@ -1845,14 +1845,14 @@
    "kind": "granite_verge",
    "mat": "granite_roof",
    "count": 2,
-   "ft3": 9.416,
-   "ft2": 46.56,
+   "ft3": 10.844,
+   "ft2": 52.9,
    "faces": 32,
    "passes": 12,
    "positioned": 20,
    "dims": [
     1.5,
-    3.25,
+    3.88,
     4.57
    ],
    "chiral": false
@@ -1864,15 +1864,15 @@
    "kind": "granite_verge",
    "mat": "granite_roof",
    "count": 2,
-   "ft3": 13.331,
-   "ft2": 52.72,
-   "faces": 33,
+   "ft3": 13.341,
+   "ft2": 52.89,
+   "faces": 32,
    "passes": 14,
-   "positioned": 19,
+   "positioned": 18,
    "dims": [
-    3.07,
+    3.16,
     3.67,
-    4.39
+    4.42
    ],
    "chiral": false
   },
@@ -1883,15 +1883,15 @@
    "kind": "granite_verge",
    "mat": "granite_roof",
    "count": 2,
-   "ft3": 4.728,
-   "ft2": 28.33,
-   "faces": 33,
+   "ft3": 4.738,
+   "ft2": 28.5,
+   "faces": 32,
    "passes": 10,
-   "positioned": 23,
+   "positioned": 22,
    "dims": [
     1.5,
-    3.07,
-    4.39
+    3.16,
+    4.42
    ],
    "chiral": false
   },
@@ -1902,14 +1902,14 @@
    "kind": "granite_verge",
    "mat": "granite_roof",
    "count": 1,
-   "ft3": 16.89,
-   "ft2": 64.75,
+   "ft3": 18.318,
+   "ft2": 71.09,
    "faces": 40,
    "passes": 15,
    "positioned": 25,
    "dims": [
     3.0,
-    3.25,
+    3.88,
     4.57
    ],
    "chiral": false
@@ -1921,14 +1921,14 @@
    "kind": "granite_verge",
    "mat": "granite_roof",
    "count": 1,
-   "ft3": 13.251,
-   "ft2": 51.69,
+   "ft3": 14.679,
+   "ft2": 58.02,
    "faces": 26,
    "passes": 6,
    "positioned": 20,
    "dims": [
     2.17,
-    3.25,
+    3.88,
     4.57
    ],
    "chiral": false
@@ -1949,6 +1949,44 @@
     3.04,
     3.67,
     4.22
+   ],
+   "chiral": false
+  },
+  {
+   "id": "RFRvS3",
+   "code": "RFRvS3",
+   "name": "Roof bar, right end square, with verge leg, leg stopped under the wing eave a course lower down",
+   "kind": "granite_verge",
+   "mat": "granite_roof",
+   "count": 1,
+   "ft3": 11.498,
+   "ft2": 52.24,
+   "faces": 41,
+   "passes": 13,
+   "positioned": 28,
+   "dims": [
+    3.0,
+    3.34,
+    5.57
+   ],
+   "chiral": false
+  },
+  {
+   "id": "RHLvS3",
+   "code": "RHLvS3",
+   "name": "Roof bar, half, left end square, with verge leg, leg stopped under the wing eave a course lower down",
+   "kind": "granite_verge",
+   "mat": "granite_roof",
+   "count": 1,
+   "ft3": 9.448,
+   "ft2": 42.25,
+   "faces": 25,
+   "passes": 5,
+   "positioned": 20,
+   "dims": [
+    2.17,
+    3.34,
+    5.57
    ],
    "chiral": false
   },
@@ -2230,7 +2268,7 @@
    "name": "Roof plank, 108 in",
    "kind": "sandstone_plank",
    "mat": "sandstone",
-   "count": 184,
+   "count": 176,
    "ft3": 22.825,
    "ft2": 82.67,
    "faces": 16,
@@ -2250,7 +2288,7 @@
    "name": "Roof plank, 156 in, 15 in thick",
    "kind": "sandstone_plank",
    "mat": "sandstone",
-   "count": 94,
+   "count": 90,
    "ft3": 35.062,
    "ft2": 121.46,
    "faces": 16,
@@ -2269,7 +2307,7 @@
    "name": "Roof plank, 120 in",
    "kind": "sandstone_plank",
    "mat": "sandstone",
-   "count": 92,
+   "count": 88,
    "ft3": 25.192,
    "ft2": 91.76,
    "faces": 16,
@@ -2289,7 +2327,7 @@
    "name": "Roof plank, 144 in, 15 in thick",
    "kind": "sandstone_plank",
    "mat": "sandstone",
-   "count": 51,
+   "count": 49,
    "ft3": 32.631,
    "ft2": 111.98,
    "faces": 16,
@@ -2308,7 +2346,7 @@
    "name": "Roof plank, 159 in",
    "kind": "sandstone_plank",
    "mat": "sandstone",
-   "count": 36,
+   "count": 34,
    "ft3": 33.739,
    "ft2": 119.37,
    "faces": 17,
@@ -2328,7 +2366,7 @@
    "name": "Roof plank, 159 in",
    "kind": "sandstone_plank",
    "mat": "sandstone",
-   "count": 36,
+   "count": 34,
    "ft3": 33.739,
    "ft2": 119.37,
    "faces": 17,
@@ -2385,6 +2423,63 @@
    "mirror": "P159pL"
   },
   {
+   "id": "P108c",
+   "code": "P108c",
+   "name": "Roof plank, 108 in, over a long wall: outer bed cut back 4 in for the eave break",
+   "kind": "sandstone_plank",
+   "mat": "sandstone",
+   "count": 8,
+   "ft3": 17.465,
+   "ft2": 72.29,
+   "faces": 16,
+   "passes": 10,
+   "positioned": 6,
+   "dims": [
+    1.14,
+    3.12,
+    8.97
+   ],
+   "chiral": false
+  },
+  {
+   "id": "P120c",
+   "code": "P120c",
+   "name": "Roof plank, 120 in, over a long wall: outer bed cut back 4 in for the eave break",
+   "kind": "sandstone_plank",
+   "mat": "sandstone",
+   "count": 4,
+   "ft3": 19.235,
+   "ft2": 80.36,
+   "faces": 16,
+   "passes": 10,
+   "positioned": 6,
+   "dims": [
+    1.14,
+    3.12,
+    9.97
+   ],
+   "chiral": false
+  },
+  {
+   "id": "PH156c",
+   "code": "PH156c",
+   "name": "Roof plank, 156 in, 15 in thick, over a long wall: outer bed cut back 2 in for the eave break",
+   "kind": "sandstone_plank",
+   "mat": "sandstone",
+   "count": 4,
+   "ft3": 30.911,
+   "ft2": 114.18,
+   "faces": 16,
+   "passes": 10,
+   "positioned": 6,
+   "dims": [
+    1.25,
+    3.46,
+    12.97
+   ],
+   "chiral": false
+  },
+  {
    "id": "RP108",
    "code": "RP108",
    "name": "Ridge plank, 108 in",
@@ -2400,6 +2495,65 @@
     0.97,
     2.54,
     8.97
+   ],
+   "chiral": false
+  },
+  {
+   "id": "P159gLc",
+   "code": "P159gLc",
+   "name": "Roof plank, 159 in, over a long wall: outer bed cut back 4 in for the eave break",
+   "kind": "sandstone_plank",
+   "mat": "sandstone",
+   "count": 2,
+   "ft3": 25.84,
+   "ft2": 104.63,
+   "faces": 17,
+   "passes": 10,
+   "positioned": 7,
+   "dims": [
+    1.14,
+    3.12,
+    13.22
+   ],
+   "chiral": false,
+   "mirror": "P159gRc"
+  },
+  {
+   "id": "P159gRc",
+   "code": "P159gRc",
+   "name": "Roof plank, 159 in, over a long wall: outer bed cut back 4 in for the eave break",
+   "kind": "sandstone_plank",
+   "mat": "sandstone",
+   "count": 2,
+   "ft3": 25.84,
+   "ft2": 104.63,
+   "faces": 17,
+   "passes": 10,
+   "positioned": 7,
+   "dims": [
+    1.14,
+    3.12,
+    13.22
+   ],
+   "chiral": false,
+   "mirror": "P159gLc"
+  },
+  {
+   "id": "PH144c",
+   "code": "PH144c",
+   "name": "Roof plank, 144 in, 15 in thick, over a long wall: outer bed cut back 2 in for the eave break",
+   "kind": "sandstone_plank",
+   "mat": "sandstone",
+   "count": 2,
+   "ft3": 28.8,
+   "ft2": 105.2,
+   "faces": 16,
+   "passes": 10,
+   "positioned": 6,
+   "dims": [
+    1.25,
+    3.46,
+    11.97
    ],
    "chiral": false
   },
@@ -3460,25 +3614,6 @@
    "chiral": false
   },
   {
-   "id": "AF8d",
-   "code": "AF8d",
-   "name": "Stone over the crown of the kitchen arch",
-   "kind": "sandstone_wall",
-   "mat": "sandstone",
-   "count": 2,
-   "ft3": 15.489,
-   "ft2": 39.56,
-   "faces": 7,
-   "passes": 7,
-   "positioned": 0,
-   "dims": [
-    2.0,
-    2.24,
-    4.0
-   ],
-   "chiral": false
-  },
-  {
    "id": "ST12",
    "code": "ST12",
    "name": "Sandstone wall-head bar, 12 in",
@@ -3574,6 +3709,44 @@
    "chiral": false
   },
   {
+   "id": "AF8d",
+   "code": "AF8d",
+   "name": "Stone over the crown of the kitchen arch",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 1,
+   "ft3": 15.489,
+   "ft2": 39.56,
+   "faces": 7,
+   "passes": 7,
+   "positioned": 0,
+   "dims": [
+    2.0,
+    2.24,
+    4.0
+   ],
+   "chiral": false
+  },
+  {
+   "id": "AF8dj",
+   "code": "AF8dj",
+   "name": "Stone over the crown of the kitchen arch, stopped at the door above",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 1,
+   "ft3": 7.337,
+   "ft2": 22.69,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    1.92,
+    2.0,
+    2.0
+   ],
+   "chiral": false
+  },
+  {
    "id": "S000",
    "kind": "steel",
    "mat": "stainless",
@@ -3639,7 +3812,7 @@
    "code": "HS1",
    "name": "Heater stack piece, 1.8 x 4.0 x 4.0 ft",
    "mat": "granite",
-   "count": 7,
+   "count": 8,
    "ft3": 25.667,
    "ft2": 65.5,
    "faces": 10,
@@ -4031,14 +4204,14 @@
    "id": "S030",
    "kind": "granite_stack",
    "code": "HS3",
-   "name": "Heater stack piece, 1.4 x 4.0 x 4.0 ft",
+   "name": "Heater stack piece, 0.6 x 4.0 x 4.0 ft",
    "mat": "granite",
    "count": 1,
-   "ft3": 20.1,
-   "ft2": 57.66,
+   "ft3": 8.519,
+   "ft2": 41.34,
    "faces": 10,
    "dims": [
-    1.37,
+    0.58,
     4.0,
     4.0
    ],
@@ -4082,7 +4255,7 @@
  "steel_ft3": 729.0905892044486,
  "heater": {
   "soapstone_ft3": 184.2,
-  "sandstone_ft3": 1383.9,
+  "sandstone_ft3": 1484.4,
   "black_granite_ft3": 45.3,
   "sandstone_pit_ft3": 45.5,
   "firebrick_ft3": 6.3,
@@ -4090,13 +4263,47 @@
   "sofa_quadrants": 4,
   "glass_guard_ft": 39.2,
   "roof_trims": 31,
-  "mass_t": 129.7
+  "mass_t": 137.4
+ },
+ "services": {
+  "gshp_kw": 66,
+  "bore_m": 2100,
+  "bores": 14,
+  "radiant_m2": 1050.1,
+  "doas_ls": 347,
+  "fancoils": 7,
+  "duct_m": 147.8,
+  "trunk_m": 249.5,
+  "slot_m": 27.9,
+  "fixtures": 40,
+  "dhw_tanks": 2,
+  "well_m": 120.0,
+  "septic_lpd": 9800,
+  "bed_fill_m2": 456.8,
+  "service_a": 320,
+  "gen_kw": 38,
+  "propane_usg": 1000,
+  "ess_kwh": 1946,
+  "ess_kwh_essentials": 161,
+  "pcs_kw": 40,
+  "sleeves": 13,
+  "chases": 4
+ },
+ "fitout": {
+  "soapstone_ft3": 79.1,
+  "black_granite_ft3": 22.0,
+  "sandstone_ft3": 219.8,
+  "vault_glass_ft2": 277.3,
+  "vault_ft": 26.7,
+  "arcade": 4,
+  "popcorn": 1,
+  "cellar_units": 2
  },
  "floor_ft2": {
   "second:finished": 3851.948618995555,
   "main:finished": 5107.331952295554,
   "attic:finished": 5104.948618995555,
-  "basement:finished": 2475.9850736138887,
+  "basement:finished": 2488.2559069638887,
   "basement:unfinished": 2737.3038209388887
  },
  "glazing_ft2": 2934.75,
@@ -4106,7 +4313,10 @@
  "rock_ft3": 89237.5,
  "footprint_ft2": 7139.0,
  "cg_ft3": {
-  "wall": 4926.5,
-  "roof": 6647.4
+  "wall": 7196.9,
+  "roof": 15712.1,
+  "basement": 3095.5,
+  "floor": 5550.5,
+  "eave_break": 158.8
  }
 }

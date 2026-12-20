@@ -5,7 +5,7 @@ import shapely.geometry as sg
 from shapely.ops import unary_union
 from matplotlib.patches import Polygon as MPoly
 from .engine import Sheet, View, ftin, inch, LAYERS
-from .arch import (open_to_below, stone_polys, grid_lines, draw_walls, draw_items, draw_openings, draw_doors, draw_stairs, draw_guards, guard_edges, plan_view, plan_dims,
+from .arch import (spirals, open_to_below, stone_polys, grid_lines, draw_walls, draw_items, draw_openings, draw_doors, draw_stairs, draw_guards, guard_edges, plan_view, plan_dims,
                    stair_treads, zones, gallery, frame_posts, isec, pier_poly, elev_long, room_tags, area, beam_cut, steel_d,
                    S18, S316, S14, S38, S12, NORTH, LV, legend, roof_outline)
 from . import kitdraw as KD
@@ -116,6 +116,106 @@ def kitchen(h, proj):
         "3. Range: about 130,000 BTU/h on propane. Provide make-up air sized to the hood. Gas fitter to design.", "4. Hood duct runs north in the ceiling beside the pantry and leaves through a north recess. Nothing goes through the roof.",
         f"5. Aisle between island and the east counters is {ftin(aisle)}.", "6. The pantry opens off the breakfast room; the service stair beside it goes down to the mechanical room and is the basement's second exit.",
         f"7. Floor beam B2 under the island at grid {gi}. Counter and cabinet load is within the {h.p['dead']['main_floor']} kPa main floor dead load." if gi else "7. Counter and cabinet load is within the main floor dead load."]), .125, wrap=68)
+    return sh
+
+
+# ------------------------------------------------------------ the basement bar and wine room (owner 2026-12-20)
+def bottles(h):
+    """Bottles the wine vaults hold: bays between 0.8 ft piers about 4.2 ft apart, a bottle every 0.29 ft along a rail, rails every 0.3 ft up, less the
+    eye-level display shelf (as blender/build_scene.py vault draws them)."""
+    n = 0
+    for v in [i for i in h.items if i.name.startswith("wine vault")]:
+        L_ = max(v.x1 - v.x0, v.y1 - v.y0); nb = max(1, round((L_ - .8) / 4.2)); bw = (L_ - (nb + 1) * .8) / nb
+        rows = sum(1 for z in np.arange(.77, v.z1 - v.z0 - 1.2, .3) if not 4.1 < z < 5.75); n += nb * int((bw - .2) / .29) * rows
+    return n
+
+
+def bar_wine(h, proj):
+    """A-403: the basement's open floor where the spirals land: the wine room (west), the bar and lounge (east), the theater lobby's arcade."""
+    from .. import services as SV
+    sh = Sheet("A-403", "Basement bar and wine room", proj); B = h.lv["basement"]; D = h.D; f = h.fin; S1 = 1.0
+    R = {r.name: r for r in h.rooms if r.level == "basement"}; I = {i.name: i for i in h.items if i.level == "basement"}; sp = spirals(h, "basement")
+    v = View(sh, "Basement wine room, bar and lobby, plan", (.9, 1.3), (40 * S14, 52.5 * S14), (36.5, -1.5), S14, '1/4" = 1\'-0"')
+    draw_walls(h, v, "basement", -10.0); draw_items(h, v, "basement"); draw_openings(h, v, -10.0); draw_doors(h, v, "basement"); draw_stairs(h, v, "basement"); room_tags(h, v, "basement")
+    from ..audit import LANDING
+    from .. import heater as HT_
+    for q in HT_.piers() + [HT_.HEARTH_PIER]: v.rect(*q[:4], "sandstone", "cut")            # the heater's piers, on the rock (A-503)
+    v.circle(HT_.C, HT_.BASIN["ring"][1] if "ring" in HT_.BASIN else 9.1, "hidden"); v.text(HT_.C[0], HT_.C[1] + 9.6, "RING BEAM OVER", .07, bg=True)
+    for st in sp:                                                                # the bottom landing kept clear (audit f)
+        c, a = st["c"], math.radians(st["exits"]["basement"]); u, w_ = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a)); m = (c[0] + (st["glass_r"] + LANDING / 2) * u[0], c[1] + (st["glass_r"] + LANDING / 2) * u[1])
+        v.poly(sg.Polygon([(m[0] + i * LANDING / 2 * u[0] + j * LANDING / 2 * w_[0], m[1] + i * LANDING / 2 * u[1] + j * LANDING / 2 * w_[1]) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]), "none", "hidden")
+        v.text(m[0] + 2.6 * u[0], m[1] + 2.6 * u[1], "LANDING\nCLEAR", .07, bg=True)
+    b = h.hall_x[1] - h.fin_x; v.rect(b - 4.0, 25.25, b, D - f, "open", "hidden"); v.text(b - 2.0, 31.0, "4'-0\" CLEAR TO PLANT ROOM", .085, rot=90, bg=True)
+    bc, bb, tt = I["bar counter"], I["back bar"], I["tasting table"]
+    v.dim((bc.x0, bc.y0), (bc.x1, bc.y0), bc.y0 - 2.6, h=.08); v.dim((bc.x1, bc.y1), (bc.x1, bb.y0), bc.x1 + 1.2, "y", h=.08); v.dim((bb.x0, bb.y1), (bb.x1, bb.y1), bb.y1 + 1.3, h=.08)
+    v.dim((tt.x0, tt.y0), (tt.x1, tt.y0), tt.y0 - 1.4, h=.08); v.text((bc.x0 + bc.x1) / 2, (bc.y0 + bc.y1) / 2, "BAR", .1, bold=True, bg=True)
+    v.note(((bb.x0 + bb.x1) / 2, (bb.y0 + bb.y1) / 2), (58.0, 38.6), "Back bar: onyx, fluted soapstone, black granite", .085)
+    v.note(((tt.x0 + tt.x1) / 2, (tt.y0 + tt.y1) / 2), (40.0, 14.6), "Tasting plinth: sandstone, black granite top", .085)
+    for k in ("wine vault N", "wine vault W", "wine vault SW"): i = I[k]; v.text((i.x0 + i.x1) / 2, (i.y0 + i.y1) / 2, "VAULT", .075, bold=True, rot=0 if i.x1 - i.x0 > i.y1 - i.y0 else 90, bg=True)
+    v.note((47.0, 1.6), (44.0, 6.2), "Four arcade cabinets", .085); pm = I["popcorn machine"]; v.note(((pm.x0 + pm.x1) / 2, (pm.y0 + pm.y1) / 2), (41.6, 9.2), "Popcorn cart", .085)
+    for k, u in SV.CELLAR["units"].items():
+        q = u["box"]
+        if q[0] > 36.5: v.rect(q[0], q[1], q[3], q[4], "none", "hidden"); v.text((q[0] + q[3]) / 2, q[1] - .6, f"{k} over", .07, bg=True)
+    # back bar elevation, looking north
+    e = View(sh, "Back bar and bar counter, elevation looking north", (12.0, 16.6), (22 * S38, 13.6 * S38), (53.0, -14.8), S38, '3/8" = 1\'-0"')
+    e.line([(53.0, B), (75.0, B)], "cut"); e.line([(53.0, B + 12), (75.0, B + 12)], "cut"); e.rect(h.hall_x[1] - h.fin_x, B, h.hall_x[1], B + 12, "sandstone", "cut")
+    x0, x1, z, top = bb.x0, bb.x1, B, bb.z1 - B; xm = (x0 + x1) / 2; hd = top - 1.0
+    e.rect(x0, z, x1, z + 2.85, "wood", "edge"); e.rect(x0, z + 2.85, x1, z + 3.0, "void", "edge"); e.rect(x0, z + 3.0, x1, z + 3.6, "void", "light")
+    for i in [I[k] for k in I if k.startswith(("under-counter", "ice maker"))]: e.rect(i.x0, z, i.x1, z + 2.83, "white", "edge"); e.text((i.x0 + i.x1) / 2, z + 1.4, "ICE" if "ice" in i.name else "FRIDGE", .065, bg=True)
+    sk = I["bar sink, integral soapstone"]; e.rect(sk.x0, sk.z0, sk.x1, z + 3.0, "soapstone", "hidden")
+    pil = [(x0, x0 + .85), (xm - .42, xm + .42), (x1 - .85, x1)]
+    for a, c_ in pil:
+        e.rect(a, z + 3.0, c_, z + hd, "soapstone", "edge")
+        for xx in np.arange(a + .1, c_, .2): e.line([(xx, z + 3.0), (xx, z + hd)], "light")
+    for a, c_ in zip([q[1] for q in pil[:-1]], [q[0] for q in pil[1:]]):
+        e.rect(a, z + 3.6, c_, z + hd, "recess", "light")
+        for zz in (4.7, 6.0, 7.3, 8.6, 9.85): e.rect(a, z + zz - .15, c_, z + zz, "void", "edge")
+        e.text((a + c_) / 2, z + 3.95, "BACKLIT ONYX", .065, bg=True)
+    e.rect(x0 - .1, z + hd, x1 + .1, z + top, "soapstone", "edge")
+    e.rect(bc.x0, z, bc.x1, z + 3.5, "none", "hidden"); e.text((bc.x0 + bc.x1) / 2, z + 3.75, "BAR COUNTER IN FRONT (DASHED), SEE 4", .06, bg=True)
+    e.dim((bc.x0, z), (bc.x0, z + 3.5), bc.x0 - 1.0, "y", h=.075, metric=False); e.dim((x1, z), (x1, z + top), x1 + 1.0, "y", h=.075, metric=False)
+    e.text(bc.x1 + 2.6, z + 1.7, "Bar: fluted oiled soapstone,\nhoned black granite top\nand waterfall ends", .07, ha="left", bg=True)
+    # wine room north wall elevation
+    vn = I["wine vault N"]; ew = View(sh, "Wine room, north wall elevation", (21.0, 16.6), (15.5 * S38, 13.6 * S38), (37.5, -14.8), S38, '3/8" = 1\'-0"')
+    ew.line([(37.5, B), (53.0, B)], "cut"); ew.line([(37.5, B + 12), (53.0, B + 12)], "cut"); ew.rect(h.hall_x[0], B, h.hall_x[0] + h.fin_x, B + 12, "sandstone", "cut")
+    h_ = vn.x1 - vn.x0; nb = max(1, round((h_ - .8) / 4.2)); bw = (h_ - (nb + 1) * .8) / nb; ze = vn.z1
+    ew.rect(vn.x0, B, vn.x1, B + .55, "sandstone", "edge"); ew.rect(vn.x0, ze - 1.0, vn.x1, ze, "sandstone", "edge")
+    for k in range(nb + 1): xx = vn.x0 + k * (.8 + bw); ew.rect(xx, B + .55, xx + .8, ze - 1.0, "sandstone", "edge")
+    for k in range(nb):
+        xx = vn.x0 + .8 + k * (.8 + bw); ew.rect(xx, B + .55, xx + bw, ze - 1.0, "glass", "glass"); ew.line([(xx + bw / 2, B + .55), (xx + bw / 2, ze - 1.0)], "steel")
+        for zz in np.arange(B + .8, ze - 1.2, .3): ew.line([(xx + .1, zz), (xx + bw - .1, zz)], "light")
+        ew.rect(xx, B + 4.35, xx + bw, B + 4.5, "void", "edge")
+    ew.dim((vn.x0, B), (vn.x0, ze), vn.x0 - .6, "y", h=.075, metric=False); ew.text((vn.x0 + vn.x1) / 2, B + 2.4, "WINE VAULT: 13 C, 60-70% RH", .075, bold=True, bg=True)
+    # bar counter section
+    sx = View(sh, "Bar counter, section", (12.0, 9.4), (6.5, 5.0), (39.6, -14.6), S1 * .9, '7/8" = 1\'-0"')
+    y0, y1 = bc.y0, bc.y1; t = .17; fy = y0 + .8
+    sx.line([(39.6, B), (46.5, B)], "cut"); sx.rect(y0, B + 3.33, y1, B + 3.5, "granite", "cut"); sx.rect(fy, B + .4, y1 - .06, B + 3.33, "soapstone", "cut"); sx.rect(fy + .3, B, y1 - .3, B + .4, "void", "edge")
+    sx.circle((y0 + .42, B + .62), .06, "steel"); sx.line([(y0 + .42, B + .62), (fy - .1, B + .62)], "steel"); sx.rect(fy - .16, B + 3.27, fy - .1, B + 3.33, "white", "edge")
+    sx.dim((y0, B + 3.5), (fy, B + 3.5), B + 4.1, h=.075, metric=False); sx.dim((y0, B + 3.5), (y1, B + 3.5), B + 4.5, h=.075); sx.dim((y1 + .3, B), (y1 + .3, B + 3.5), y1 + .6, "y", h=.075, metric=False)
+    sx.note((y0 + .1, B + 3.42), (40.0, B + 4.3), "2 in honed black granite,\nwaterfall ends", .075); sx.note((fy + .05, B + 2.0), (40.0, B + 2.6), "Fluted soapstone, oiled", .075)
+    sx.note((fy - .13, B + 3.29), (44.4, B + 4.7), "LED line", .07); sx.note((y0 + .42, B + .62), (40.2, B + .2), "Brushed stainless foot rail", .07)
+    # vault section
+    vs = View(sh, "Wine vault, section", (19.4, 9.0), (4.6, 6.6), (46.7, -14.6), S12, '1/2" = 1\'-0"')
+    y0 = vn.y0; yb = D - f; vs.line([(46.7, B), (52.5, B)], "cut"); vs.rect(yb, B - .5, D, B + 12.5, "sandstone", "cut"); vs.line([(46.7, B + 12), (yb, B + 12)], "cut")
+    vs.rect(y0, B, yb, B + .55, "sandstone", "edge"); vs.rect(y0, ze - 1.0, yb, ze, "sandstone", "edge"); vs.rect(y0 + .03, B + .55, y0 + .07, ze - 1.0, "glass", "glass")
+    for zz in np.arange(B + .8, ze - 1.2, .3): vs.line([(y0 + .3, zz), (yb - .1, zz)], "light")
+    q = SV.CELLAR["units"]["WC-1"]["box"]; vs.rect(q[1], q[2], q[4], q[5], "none", "hidden"); vs.text((q[1] + q[4]) / 2 - 1.6, (q[2] + q[5]) / 2, "WC-1", .07, bold=True, bg=True)
+    vs.line([(48.8, q[2]), (48.8, ze - .5)], "water"); vs.text(y0 - .5, B + 6.0, "Insulated low-iron\nglass doors", .07, ha="right", bg=True)
+    vs.text((y0 + yb) / 2, B + 9.0, "13 C\n60-70% RH", .075, bold=True, bg=True)
+    n = h.p["mep"]; cu = next(p_ for p_ in SV.PLANT if p_["id"] == "CU-W")
+    rows = [["Bar top, waterfall ends", "Honed black granite, 2 in (50 mm), eased edges"], ["Bar body", "Oiled soapstone, vertical flutes 3 in centres, as the heater's column"],
+            ["Back bar", "Backlit onyx between fluted soapstone pilasters, black granite shelves, soapstone cornice"], ["Bar sink", "Integral soapstone, milled from one block, drain pump to the building drain"],
+            ["Bar equipment", "Two glass-door under-counter refrigerators, ice maker, stainless foot rail"], ["Wine vaults", "Dressed sandstone frame, stainless rails, insulated low-iron glass doors, LED"],
+            ["Wine capacity", f"about {round(bottles(h) / 100) * 100:,} bottles in the vaults, the reserve cellar beyond"],
+            ["Tasting plinth", "Sandstone block, black granite top, standing height 3'-6\""], ["Lounge", "Leather sofa, two club chairs, fluted soapstone table"],
+            ["Lobby", "Popcorn cart by the theater door, four upright arcade cabinets"], ["Cooling", f"{cu['id']} in the plant room; cellar units WC-1 (vaults), WC-2 (reserve cellar)"]]
+    yt = sh.table(24.6, 15.4, ["Element", "Material / equipment"], rows, [1.6, 5.4], h=.085, title="FINISHES AND EQUIPMENT")
+    sh.side_notes(["1. Owner, 2026-12-20: the west spiral lands in the middle of the wine room, the east spiral in the middle of the bar. The lobby, wine room and bar are one open floor.",
+                   "2. The room stays at the house's 22-24 C. The wine is kept in the vaults, each one insulated enclosure behind sealed glass doors at 13 C and 60-70% RH.",
+                   "3. Ducted cellar units in the floor zone over each vault (WC-1) and over the reserve cellar (WC-2) blow into the vault head and draw back from it; humidifier on the cold water; condensate to the drain. CU-W rejects the heat in the plant room.",
+                   "4. An 860 mm square at the foot of each spiral stays clear (audit f). Furniture stands clear of doors, the stairs, the heater's piers and the services.",
+                   "5. A 4 ft path along the east cross wall stays clear from the bar to the plant room door.",
+                   "6. Stone: soapstone, black granite and sandstone fit-out pieces are cut from the heater's and the shell's blocks where they can be; quantities in the bill."])
     return sh
 
 
@@ -645,13 +745,13 @@ def ribs(h, proj):
 def schedules(h, proj):
     sh = Sheet("A-601", "Schedules", proj)
     order = {"basement": 0, "main": 1, "second": 2, "attic": 3}; R = sorted(h.rooms, key=lambda r: (order[r.level], r.id))
-    fl = {"Great hall": "Granite flags", "Kitchen": "Granite flags", "Entry": "Granite flags", "Dining": "Oak", "Movie theater": "Carpet", "Ensuite": "Granite tile", "Powder": "Granite tile", "Mudroom": "Granite flags", "Laundry": "Granite tile", "Breakfast / family room": "Oak", "Pantry": "Granite flags", "Attic bath": "Granite tile", "Wine cellar": "Granite flags", "Gym": "Rubber on oak"}
+    fl = {"Great hall": "Granite flags", "Kitchen": "Granite flags", "Entry": "Granite flags", "Dining": "Oak", "Movie theater": "Carpet", "Ensuite": "Granite tile", "Powder": "Granite tile", "Mudroom": "Granite flags", "Laundry": "Granite tile", "Breakfast / family room": "Oak", "Pantry": "Granite flags", "Attic bath": "Granite tile", "Wine cellar": "Granite flags", "Wine room": "Granite flags", "Bar": "Granite flags", "Gym": "Rubber on oak"}
     wl = lambda r: "Sandstone" if r.finish != "finished" else ("Acoustic panel" if r.name == "Movie theater" else ("Sandstone, exposed" if r.name in ("Great hall", "Entry", "Rec room") else
-        "W stone, drywall" if r.name == "Theater lobby" else "E stone, drywall" if r.name == "Lower hall" else "Drywall"))
+        "W stone, drywall" if r.name in ("Theater lobby", "Wine room") else "E stone, drywall" if r.name == "Bar" else "Drywall"))
     yr = sh.table(.9, 22.9, ["No.", "Room", "Area sf", "Ceiling", "Floor", "Walls"], [[r.id, r.name, f"{r.area:.0f}", ftin(r.ceiling), "Granite flags" if r.finish != "finished" else fl.get(r.name, "Oak"), wl(r)] for r in R], [.7, 2.7, .85, .95, 1.5, 1.6], h=.115, title="ROOMS", rh=.235)
     from ..calcs.envelope import envelope; xs = envelope(h)
     sh.ptext(.9, yr - .25, "EXPOSED SANDSTONE (owner, 2026-12-18). Great hall and entry (floor to the 24 ft ceiling, gallery walls and frame chases included), attic rec room (to the roof), "
-             "the theater lobby's west and the lower hall's east cross walls: dressed sandstone left bare, no drywall, paint or trim, on every wall, the outer walls included: the cellular glass "
+             "the west cross wall of the theater lobby and wine room and the bar's east cross wall: dressed sandstone left bare, no drywall, paint or trim, on every wall, the outer walls included: the cellular glass "
              "is outside the sandstone, behind the granite skin (A-502). Joints follow the stone kit (21 in courses, 36/24/18/12 in stones in running bond), raked back in lime mortar. Every outer "
              "opening has a deep sandstone reveal to its frame. No switch, outlet, box or fixing in these faces: keypads in the frame chases, floor boxes, ceiling and stair lighting only; "
              f"art hangs on bronze pins in the bed joints. Outer walls: U {xs['wall']['U']:.2f} W/m2K, stone face {xs['wall']['t_si']:.0f} C at {xs['t_out']} C; see the calculation report (section 8) and M-101 note 8.", .1, wrap=125)
@@ -662,7 +762,7 @@ def schedules(h, proj):
     y = sh.table(9.6, y - .5, ["Mark", "Size w x h", "Type", "Note"], [[o.id, f"{ftin(o.w)} x {ftin(o.h)}", kd[o.kind], o.note] for o in D], [.7, 2.1, 3.1, 4.2], h=.115, title="DOORS AND OPENINGS IN STONE", rh=.25)
     WF = [["Great hall, entry", "Outer walls, S and N", "Sandstone, exposed; deep reveals", "A-502"], ["", "Cross walls, E and W", "Sandstone, exposed", ""],
           ["Rec room", "Outer walls, S and N, to the roof", "Sandstone, exposed; deep reveals", "A-502"], ["", "Cross walls, E and W", "Sandstone, exposed", ""],
-          ["", "Roof planks and ribs overhead", f"Sandstone, exposed; {h.p['roof']['cg_in']:g} in cellular glass above the planks", "A-502"], ["Theater lobby", "West cross wall", "Sandstone, exposed", ""], ["Lower hall", "East cross wall", "Sandstone, exposed", ""],
+          ["", "Roof planks and ribs overhead", f"Sandstone, exposed; {h.p['roof']['cg_in']:g} in cellular glass above the planks", "A-502"], ["Lobby, wine room", "West cross wall", "Sandstone, exposed; wine vaults stand on it", "A-403"], ["Bar", "East cross wall", "Sandstone, exposed", "A-403"],
           ["Other finished rooms", "Outer walls", f"{inch(h.fin * 12)} service layer, drywall", "A-302"]]
     sh.table(9.6, y - .5, ["Room", "Wall", "Finish", "Detail"], WF, [1.9, 2.8, 4.6, .8], h=.11, title="WALL FINISHES (owner, 2026-12-18)", rh=.24)
     rows = [[d.id, LV[d.level], f"{ftin(d.w)} x {ftin(d.h)}"] for d in h.doors]; n = (len(rows) + 1) // 2

@@ -134,8 +134,10 @@ mep:
     storage: 0.80
     occupants: 14
     equip_diversity: 0.5
-    people: {bed: 2, bath: 1, kitchen: 4, dining: 6, family: 5, hall: 10, theater: 12, rec: 8, office: 1, gym: 2, lobby: 4, default: 1, none: 0}
-    equip: {kitchen: [1500, 600], theater: [1800, 0], office: [300, 0], gym: [300, 200], laundry: [500, 150], rec: [500, 0], bath: [100, 300], default: [100, 0]}   # W sensible, latent
+    people: {bed: 2, bath: 1, kitchen: 4, dining: 6, family: 5, hall: 10, theater: 12, rec: 8, office: 1, gym: 2, lobby: 4, bar: 6, default: 1, none: 0}
+    equip: {kitchen: [1500, 600], theater: [1800, 0], office: [300, 0], gym: [300, 200], laundry: [500, 150], rec: [500, 0], bath: [100, 300], bar: [900, 150], default: [100, 0]}   # W sensible, latent
+    # bar (and the wine room): two under-counter refrigerators, the ice maker, glass washer; the theater lobby counts as theater (its arcade and popcorn are inside that)
+    # (the wine vaults' cellar units reject their heat in the plant room, services.CELLAR)
   radiant:                          # EN 1264: q = 8.92 (tf - ti)^1.1 heating; cooling q = c_cool (ti - tf); tf limits; active share of the floor (furniture, rugs, cabinets)
     tf_max: {default: 29.0, bath: 33.0, hall: 29.0}
     tf_min_cool: 19.0

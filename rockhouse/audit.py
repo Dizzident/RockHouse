@@ -7,7 +7,8 @@ Checks (each finding: check, severity error/warning/info, level, room, at = [x0,
   d  item     furniture and fixtures outside their room, in a partition, a doorway, a stair, stone, in front of a window, or floating mid-room
   e  plan     every room has a door, opens off a hall (or belongs to the room it opens from), and can be reached from the front door
   f  stair    a 0.8 ft body column and 6 ft 8 in headroom over every tread, the stair starts and ends on the floors of its levels, and a straight
-               stair has a clear landing (its width x 860 mm, OBC 9.8.6.3) past each end: no chase, partition or furniture on it
+               stair has a clear landing (its width x 860 mm, OBC 9.8.6.3) past each end: no chase, partition or furniture on it; a spiral keeps an
+               860 mm square clear outside its glass and round its first step on the floor it stands on (the basement wine room and bar)
   g  zfight   two parts with coplanar faces facing the same way over the same area
   h  opening  a window or door opening, or a pane of guard glass, that runs into a ceiling, floor slab, partition or stair
   i  heater   the masonry heater (parts heater_*, rockhouse.heater): it shares space with nothing; the bridge never touches the column;
@@ -35,9 +36,10 @@ STONE = {"sandstone", "granite", "granite_roof", "granite_hidden", "ashlar", "mo
 LINING = ("cavity_insulation", "roof_insulation", "granite_ties", "granite_struts")   # the envelope (Scene.envelope): cellular glass, and the stone that crosses it
 INTERIOR = {"drywall", "ceiling", "oak", "oak_floor", "flags", "theater_wall", "dark_panel", "carpet", "black_steel", "glass", "stainless", "lumber", "brushed_steel", "granite_tread", "carborundum"}
 FLOORS = {"flags", "oak_floor", "carpet"}
-CIRC = ("Great hall", "Entry", "Corridor", "Gallery", "Bridge", "Vestibule", "Theater lobby", "Lower hall", "Rec room")      # halls every room should open onto
-OWNED = {"Ensuite": ("bedroom",), "Walk-in closet": ("bedroom",), "Closet": ("bedroom",), "Pantry": ("kitchen",), "Service stair": ("pantry", "kitchen"), "AV": ("theater",)}   # child: parents it may open off
-MAY_FLOAT = ("rug", "island", "dining table", "breakfast table", "coffee table", "pool table", "tasting table", "sofa", "chair", "stool", "recliner", "riser", "mat")
+CIRC = ("Great hall", "Entry", "Corridor", "Gallery", "Bridge", "Vestibule", "Theater lobby", "Rec room")      # halls every room should open onto
+OWNED = {"Ensuite": ("bedroom",), "Walk-in closet": ("bedroom",), "Closet": ("bedroom",), "Pantry": ("kitchen",), "Service stair": ("pantry", "kitchen"), "AV": ("theater",),
+         "Wine cellar": ("wine room",)}   # the reserve cellar belongs to the wine room (owner 2026-12-20)   # child: parents it may open off
+MAY_FLOAT = ("rug", "island", "dining table", "breakfast table", "coffee table", "pool table", "tasting table", "bar counter", "sofa", "chair", "stool", "recliner", "riser", "mat")
 MUST_BACK = re.compile(r"\b(table|desk|bed|vanity|tub|wc|cabinet|shelv\w*|counter|range|refrigerator|washer|racks?|bar|screen|dresser|piano)\b")
 TALL = {"shower": 6.8}                                              # fixtures drawn taller than their model box: shower glass and walls
 HEADROOM, BODY_R, BODY = 6 + 8 / 12, .8, (.3, 6.4)
@@ -307,6 +309,17 @@ class Audit:
         box_ = lambda a, b: (x0 + e, a, x1 - e, b) if ax == "y" else (a, y0 + e, b, y1 - e)
         return [(st["levels"][-1], st["z1"], box_(*top)), (st["levels"][0], st["z0"], box_(*bot))]
 
+    def spiral_landing(self, st):
+        """(level, floor z, plan polygon) kept clear where a spiral stair meets its bottom floor (the basement): a LANDING square radially outside the
+        guard glass at the step-on angle, and a LANDING square round the walking point you step on and off from. The owner set the spirals down in the
+        middle of rooms (2026-12-20), so furniture must stay off this."""
+        c, a = st["c"], math.radians(st["exits"][st["levels"][0]]); u, v = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a)); L = LANDING
+        m = (c[0] + (st["glass_r"] + L / 2) * u[0], c[1] + (st["glass_r"] + L / 2) * u[1])
+        sq = sg.Polygon([(m[0] + i * L / 2 * u[0] + j * L / 2 * v[0], m[1] + i * L / 2 * u[1] + j * L / 2 * v[1]) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+        S = next(x for x in self.stairs if x["st"] is st); w = S["entry"]
+        P = sq.union(sg.Point(*w).buffer(L / 2, cap_style=3)).difference(S["fp"]) if w else sq
+        return st["levels"][0], st["z0"], P
+
     def _near_room(self, S, lv):
         c = S["fp"].centroid; r = self.room_at(c.x, c.y, lv, 3.0); return r.name if r else None
 
@@ -474,6 +487,10 @@ class Audit:
                     at = [Q[0], Q[1], zt_k, Q[2], Q[3], zt_k + HEADROOM]; M = box(Q[0], Q[1], zt_k + .05, Q[2], Q[3], zt_k + HEADROOM); P = sg.box(*Q)
                     H = sorted({n for n, mat, X in self.hits(M, skip=S["own"])} | {i.name for i in self.h.items if i.level == lv and "rug" not in i.name and "mat" not in i.name.split() and i.z1 - i.z0 > .1 and P.intersection(sg.box(i.x0, i.y0, i.x1, i.y1)).area > .01})
                     if H: self.add("f", "error", lv, self._near_room(S, lv), f"{nm}: {', '.join(H)} on the {'top' if zt_k == st['z1'] else 'bottom'} landing (clear {Q[2] - Q[0]:.2f} x {Q[3] - Q[1]:.2f} ft needed)", at, f"{S['nm']} landing {lv}")
+            if st["kind"] == "spiral" and "exits" in st:                           # the bottom landing of a spiral that stands in a furnished room
+                lv, zt_k, P = self.spiral_landing(st); Q = P.bounds; M = prism(P, zt_k + .05, zt_k + HEADROOM)
+                H = sorted({n for n, mat, X in self.hits(M, skip=S["own"]) if mat not in FLOORS and not n.startswith(S["nm"])} | {i.name for i in self.h.items if i.level == lv and "rug" not in i.name and "mat" not in i.name.split() and i.z1 - i.z0 > .1 and P.intersection(sg.box(i.x0, i.y0, i.x1, i.y1)).area > .01})
+                if H: self.add("f", "error", lv, self._near_room(S, lv), f"{nm}: {', '.join(H)} on the bottom landing (clear {LANDING:.2f} ft square outside the glass and round the first step needed)", [Q[0], Q[1], zt_k, Q[2], Q[3], zt_k + HEADROOM], f"{S['nm']} landing {lv}")
             # starts and ends on the floors of its levels, and every level it passes has a landing on a riser
             fl = self.floors + union([m for n, mat, m, pb in self.parts if n == S["nm"] + "_treads"]) if st["kind"] == "spiral" else self.floors   # a spiral's top fin is flush with the floor
             for lv, zt_k, P, w in [(st["levels"][0], st["z0"], T[0]["P"], S["entry"]), (st["levels"][-1], st["z1"], T[-1]["P"], S["exit"])]:
@@ -624,7 +641,7 @@ class Audit:
         else:
             top = st[1].bounding_box()[5] - HT.STACK["posts"] - HT.STACK["cap"]; near = (rd[1] ^ box(cx - 12, 13, 0, cx + 12, 37, 99)).bounding_box()[5]
             if top < near + HT.STACK["above"] - .01: self.add("i", "error", "attic", "Rec room", f"the stack's shaft stops at z {top:.2f}, under 3 ft over the ridge (z {near:.2f})", [cx, 25, top], "stack height")
-        # 8. headroom under the basin and the ring beam in the lobby, the lower hall and storage; the piers clear of the basement doors
+        # 8. headroom under the basin and the ring beam in the lobby, the wine room and storage; the piers clear of the basement doors
         lo = min(m.bounding_box()[2] for n, mat, m, pb in H if n in ("heater_basin", "heater_ring_beam"))
         if lo - h.lv["basement"] < HEADROOM: self.add("i", "error", "basement", "Theater lobby", f"{lo - h.lv['basement']:.2f} ft under the ring beam", [cx, cy, lo], "basin headroom")
         PR = shapely.union_all([sg.box(*q) for q in HT.piers()] + [sg.box(*HT.HEARTH_PIER)])
@@ -650,6 +667,7 @@ class Audit:
         for r in SV.RUNS: I += [(r["id"], r["kind"], b[:6], b[6], r) for b in SV.segments(r)]
         for q in SV.PLANT: x0, y0, x1, y1 = SV.plan(q); I.append((q["id"], "plant", (x0, y0, SV.zr(q)[0], x1, y1, SV.zr(q)[1]), None, q))
         I += [("panel " + q["id"], "panel", q["box"], None, q) for q in SV.PANELS] + [("chase " + k, "chase", (c["box"][0], c["box"][1], z0, c["box"][2], c["box"][3], z1), None, c) for k, c in SV.CHASES.items() for z0, z1 in c["z"]]
+        I += [("cellar unit " + k, "fancoil", u["box"], None, u) for k, u in SV.CELLAR["units"].items()]
         I += [("fan-coil " + z, "fancoil", f["box"], None, f) for z, f in SV.FANCOIL_SPOTS.items() if z in fit] + [("grille " + z, "grille", f["grille"], None, f) for z, f in SV.FANCOIL_SPOTS.items() if z in fit and f["grille"]]
         I += [(f"slot {k}", "slot", (q[0], q[1], q[4] - .25, q[2], q[3], q[4] - .01), None, None) for k, q in enumerate(SV.SLOTS)] + [("hood chimney", "chase", (110.2, 12.2, 8.5, h.L - h.fin, 13.8, 12.0), None, None)]
         RUN = {"duct", "pipe", "drain", "vent", "water", "conduit", "gas"}; ins = [(n, m, pb) for n, mat, m, pb in self.parts if mat == "insulation"]
@@ -703,7 +721,7 @@ class Audit:
         for k, c in SV.CHASES.items():
             for z0, z1 in c["z"]:
                 l_ = self.level_at(z0 + 1); r_ = self.room_of_box(c["box"], l_)
-                if r_ is None or r_.finish != "finished" or r_.name in ("Great hall", "Entry", "Rec room", "Theater lobby", "Lower hall"): self.add("j", "error", l_, r_.name if r_ else None, f"chase {k} is not in a finished drywall room", [*c["box"][:2], z0, *c["box"][2:], z1], f"chase {k} room")
+                if r_ is None or r_.finish != "finished" or r_.name in ("Great hall", "Entry", "Rec room", "Theater lobby", "Wine room", "Bar"): self.add("j", "error", l_, r_.name if r_ else None, f"chase {k} is not in a finished drywall room", [*c["box"][:2], z0, *c["box"][2:], z1], f"chase {k} room")
                 else: self.add("j", "info", l_, r_.name, f"chase {k}: access panel in the {r_.name.lower()} ({c['holds']})", [*c["box"][:2], z0, *c["box"][2:], z1], f"chase {k} access")
         for a, b_, d, req in SV.separations(h):
             self.add("j", "error" if d < req else "info", "-", "site", f"{a} to {b_}: {d:.1f} m ({'under' if d < req else 'over'} the {req:g} m required)", [0, 0], f"sep {a}|{b_}")

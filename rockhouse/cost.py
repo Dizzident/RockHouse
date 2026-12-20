@@ -74,6 +74,12 @@ def price(bill, scenario="low", choice=None, C=COST):
         g["sandstone: piers, basin, pit, core, flue shell, yoke"] = (b["sandstone_ft3"] + b["sandstone_pit_ft3"]) * M3 * v(c["sandstone_m3"])
         g["black granite: hearth, toes, oculus ring"] = b["black_granite_ft3"] * M3 * v(c["black_granite_m3"]); g["pit sofas"] = b["sofa_quadrants"] * v(c["sofas"])
         g["landing and oculus guards"] = b["glass_guard_ft"] * v(c["glass_guard_ft"]); g["roof stones trimmed round the stack"] = b["roof_trims"] * v(c["roof_trim"])
+    if "fitout" in bill and "fitout" in C and "heater" in C:                                     # the basement wine room and bar (owner 2026-12-20, A-403)
+        b, c, ch = bill["fitout"], C["fitout"], C["heater"]; g = out["basement bar and wine room"]
+        g["soapstone: bar, back bar, sink, table"] = b["soapstone_ft3"] * M3 * v(ch["soapstone_m3"]) * v(c["soapstone_factor"])
+        g["black granite: bar top and ends, shelves, plinth top"] = b["black_granite_ft3"] * M3 * v(ch["black_granite_m3"]); g["sandstone: vault frames, tasting plinth"] = b["sandstone_ft3"] * M3 * v(ch["sandstone_m3"])
+        g["wine vaults: glass doors, racking, LED"] = b["vault_ft"] * v(c["vault_ft"]); g[f"wine cooling ({b['cellar_units']} cellar units, condensing unit)"] = v(c["cooling"])
+        g["bar equipment, onyx, lighting"] = v(c["bar_equipment"]); g[f"arcade ({b['arcade']}) and popcorn cart"] = b["arcade"] * v(c["arcade"]) + b["popcorn"] * v(c["popcorn"])
     direct = sum(sum(g.values()) for g in out.values()); tot = direct
     for k, e in C["markups"].items(): out["markups"][k] = tot * v(e); tot += out["markups"][k]
     types = sum(1 for t in bill["pieces"] if t["kind"] != "steel"); progs = sum(0 if "shape_of" in t else 2 if t["chiral"] else 1 for t in bill["pieces"] if t["kind"] != "steel")

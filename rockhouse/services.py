@@ -47,7 +47,16 @@ PLANT = [
     dict(id="WT", name="Water treatment: sediment, softener, UV (frame)", box=(92.0, 29.0, B, 99.0, 30.5, B + 6.0), svc="N"),
     dict(id="EJ", name="Above-floor sewage ejector (plant room drains, condensate)", box=(101.0, 30.0, B, 103.5, 32.0, B + 2.5), svc="N"),
     dict(id="ESW", name="Electrical service frame: main disconnect, transfer switches, main panel, panel EP, surge, battery and generator ties", box=(78.0, 45.5, B, 95.0, 46.5, B + 7.0), svc="S", clear=3.3),
+    dict(id="CU-W", name="Wine cooling: dual-circuit condensing unit for the cellar units WC-1 and WC-2 (2 x 1.2 kW at 13 C)", box=(86.0, 37.5, B, 89.0, 40.0, B + 3.0), svc="S"),
 ]
+# ---------------------------------------------------------------- wine cooling (owner 2026-12-20): the wine room is open to the stair wells, so the room stays at the house's
+# 22-24 C and the wine lives in glass-fronted vaults, one insulated enclosure (north wall, west wall, a double-sided east leg) at 13 C and 60-70% RH; the
+# reserve cellar 0W3 is a closed room at the same. Each has a ducted split cellar unit (evaporator, fans, humidifier on the cold water, its own controls)
+# in the main-floor zone over it, supply and return dropping through the ceiling into the vault's head plenum or the cellar; the dual-circuit condensing
+# unit CU-W stands in the plant room, its line sets in the floor zone (R-W) and through SL-10 and SL-11. Their heat goes to the plant room, not the rooms.
+CELLAR = dict(t=13.0, rh=(.60, .70), units={
+    "WC-1": dict(box=(44.0, 47.6, -1.85, 48.0, 49.6, -1.0), serves="Wine room vaults (0H4): north wall, west wall and the double-sided east leg", kw=1.2),
+    "WC-2": dict(box=(27.5, 47.6, -1.85, 31.5, 49.6, -1.0), serves="Wine cellar 0W3, the reserve: the whole room", kw=1.2)})
 PANELS = [dict(id="W", name="Panel W (west wing)", box=(18.5, 33.0, 3.0, 18.7, 34.6, 6.5), room="1W7", level="main"),   # on partitions, never on stone
           dict(id="E", name="Panel E (east wing)", box=(103.0, 26.2, 3.0, 103.2, 27.8, 6.5), room="1E4", level="main")]
 # ---------------------------------------------------------------- sleeve stones: the only services in stone (box through the wall), what they carry
@@ -95,13 +104,27 @@ RUNS = [
     dict(id="W-M", kind="water", size=1.25, pts=[(77.0, 53.6, -6.7), (77.0, 49.2, -6.7), (77.0, 49.2, -4.6), (77.0, 31.0, -4.6), (80.6, 31.0, -4.6), (80.6, 31.0, B + 6.5)], what="well water to the cisterns"),
     dict(id="E-S", kind="conduit", size=4, pts=[(115.6, 20.2, -6.0), (100.0, 20.2, -6.0), (100.0, 44.0, -6.0), (95.6, 44.0, -6.0), (95.6, 44.0, -7.0)], what="service, generator and battery conduits to the service frame"),
     dict(id="P-R", kind="gas", size=0.75, pts=[(115.6, 16.65, -1.6), (110.8, 16.65, -1.6), (110.8, 15.0, -1.6), (110.8, 15.0, 0.0)], what="propane to the range"),
+    # the wine room and the bar (owner 2026-12-20)
+    dict(id="R-W", kind="pipe", size=1.5, pts=[(87.5, 38.75, B + 3.0), (87.5, 38.75, -2.5), (87.5, 47.3, -2.5), (87.5, 47.3, -1.4), (29.5, 47.3, -1.4), (29.5, 47.8, -1.4)],
+         what="refrigerant line sets from CU-W to the cellar units (through SL-10 and SL-11)"),
+    dict(id="R-W1", kind="pipe", size=1.5, pts=[(46.0, 47.3, -1.4), (46.0, 47.8, -1.4)], what="refrigerant branch to WC-1, over the wine vaults"),
+    dict(id="D-WC1", kind="duct", size=6, pts=[(45.0, 48.8, -1.85), (45.0, 48.8, -2.3)], what="WC-1 supply into the vault head"),
+    dict(id="D-WC1R", kind="duct", size=6, pts=[(47.0, 48.8, -1.85), (47.0, 48.8, -2.3)], what="WC-1 return from the vault head"),
+    dict(id="D-WC2", kind="duct", size=6, pts=[(28.5, 48.0, -1.85), (28.5, 48.0, -2.1)], what="WC-2 supply grille, the reserve cellar's ceiling"),
+    dict(id="D-WC2R", kind="duct", size=6, pts=[(30.5, 48.0, -1.85), (30.5, 48.0, -2.1)], what="WC-2 return grille"),
+    dict(id="S-B", kind="drain", size=1.25, pts=[(63.6, 49.89, B + 1.0), (63.6, 49.89, -1.7), (63.6, 47.0, -1.7)],
+         what="bar sink: drain pump under the back bar, its discharge up the north wall's service layer to the building drain (S-W)"),
+    dict(id="W-B", kind="water", size=1.0, pts=[(96.0, 29.75, B + 6.0), (96.0, 29.75, -1.25), (96.0, 47.0, -1.25), (64.2, 47.0, -1.25), (64.2, 49.89, -1.25), (64.2, 49.89, B + 2.0)],
+         what="hot and cold water to the bar sink and the ice maker, from the treatment frame (through SL-10, down the north wall)"),
+    dict(id="E-B", kind="conduit", size=1.25, pts=[(90.0, 46.3, B + 7.0), (90.0, 46.3, -1.1), (90.0, 47.3, -1.1), (66.8, 47.3, -1.1), (66.8, 49.89, -1.1), (66.8, 49.89, B + 1.5)],
+         what="bar and wine room circuits from the main panel: refrigerators, ice maker, sink pump, back bar and vault lighting, arcade"),
 ]
 # ---------------------------------------------------------------- concealed fan-coils: candidate places by load zone; the calcs say which are fitted
 FANCOIL_SPOTS = {
     "hall": dict(box=(44.0, 1.0, -1.85, 52.0, 3.5, -1.0), grille=None, where="main-floor zone under the big window, into the south floor slot"),
     "1E1": dict(box=(104.0, 1.0, -2.95, 108.0, 4.0, -2.1), grille=(104.0, 2.3, -0.06, 108.0, 2.65, -0.01), where="plant-room ceiling under the kitchen, toe-kick floor slot"),
     "0W1": dict(box=(27.0, 2.0, -1.85, 33.0, 6.0, -1.0), grille=(27.0, 1.0, -2.06, 33.0, 1.4, -2.0), where="main-floor zone over the theater's back, slot in its ceiling"),
-    "0H1": dict(box=(39.5, 41.0, -1.85, 45.5, 44.7, -1.0), grille=(39.6, 41.0, -2.06, 40.0, 44.7, -2.0), where="main-floor zone under the entry, ceiling slot along the lobby's west side"),
+    "0H1": dict(box=(39.5, 11.0, -1.85, 45.5, 14.7, -1.0), grille=(45.1, 11.0, -2.06, 45.5, 14.7, -2.0), where="main-floor zone under the hall, ceiling slot in the lobby, west of the heater's piers"),
     "1W6": dict(box=(13.0, 44.0, 12.1, 17.0, 48.0, 12.95), grille=(13.0, 43.4, 11.94, 17.0, 43.8, 12.0), where="second-floor zone over the laundry, ceiling slot"),
     "2E11": dict(box=(88.0, 20.5, 26.1, 93.0, 24.5, 26.95), grille=(93.8, 21.0, 24.2, 93.84, 24.0, 25.0), where="over the walk-in closet's ceiling, high slot in the partition"),
     "2W11": dict(box=(19.0, 20.5, 26.1, 24.0, 24.5, 26.95), grille=(18.16, 21.0, 24.2, 18.2, 24.0, 25.0), where="over the walk-in closet's ceiling, high slot in the partition"),
@@ -137,7 +160,7 @@ SITE_LINES = [                                                                  
 
 
 def fixtures(h):
-    """Plumbing fixtures: the model's items and those it does not draw (dishwashers, laundry tub, bar sink, floor drains, hose bibbs).
+    """Plumbing fixtures: the model's items and those it does not draw (dishwashers, laundry tub, floor drains, hose bibbs).
     group: the stack or drain that takes it: stack W (chase CW), stack E (CE and the east drop CP), kitchen (straight down), pumped (the bar sink's
     drain pump and the plant room's ejector)."""
     out = []
@@ -145,7 +168,7 @@ def fixtures(h):
         g = "pumped" if lv == "basement" else "kitchen" if lv == "main" and x > 94 else "stack W" if x < 56 else "stack E"; out.append(dict(type=t, x=x, y=y, level=lv, group=g))
     for i in h.items:
         n = i.name.lower(); x, y = (i.x0 + i.x1) / 2, (i.y0 + i.y1) / 2
-        t = "wc" if " wc" in " " + n else "lav" if "vanity" in n else "shower" if "shower" in n else "tub" if n.startswith("tub") else "sink" if "sink" in n else "washer" if "washer" in n else "bar" if "bar" in n and i.level == "basement" else None
+        t = "wc" if " wc" in " " + n else "lav" if "vanity" in n else "shower" if "shower" in n else "tub" if n.startswith("tub") else "bar" if "bar sink" in n else "sink" if "sink" in n else "washer" if "washer" in n else None
         if t: add(t, x, y, i.level)
         if t == "lav" and "powder" not in n: add("lav", x + 1, y, i.level)      # the suites' and the attic baths' vanities are doubles
     for t, x, y, lv in (("dishwasher", 101.0, 2.0, "main"), ("dishwasher", 101.0, 16.0, "main"), ("laundry_tub", 24.0, 40.0, "main"), ("floor_drain", 101.0, 33.0, "basement"),

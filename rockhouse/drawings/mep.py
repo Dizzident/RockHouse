@@ -3,7 +3,7 @@ schedules (E-101), power and lighting (E-102) and the site services (C-101). Eve
 import math
 import shapely.geometry as sg
 from .engine import Sheet, View, ftin, W as SW, H as SH
-from .arch import draw_walls, draw_items, LV
+from .arch import draw_walls, draw_items, draw_stairs, LV
 from .. import services as SV
 from ..calcs.mep import run
 
@@ -59,6 +59,8 @@ def fixed(h, v, level, R):
     for z, f in SV.FANCOIL_SPOTS.items():
         if z not in fit or next(q["level"] for q in R["zones"] if q["zone"] == z) != level: continue
         b = f["box"]; v.rect(b[0], b[1], b[3], b[4], "none", "hidden"); v.text((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, "UH" if z == "0E1" else "FC", .08, bold=True, bg=True)
+    if level == "basement":                                                               # the wine cooling's cellar units, in the floor zone over the rooms they serve
+        for k, u in SV.CELLAR["units"].items(): b = u["box"]; v.rect(b[0], b[1], b[3], b[4], "none", "hidden"); v.text((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, k, .075, bold=True, bg=True)
     for p in SV.PANELS:
         b = p["box"]
         if z0 <= b[2] < z1: v.rect(b[0] - .3, b[1], b[3] + .3, b[4], "steel", "steel"); v.text(b[3] + 1.0, (b[1] + b[4]) / 2, f"PANEL {p['id']}", .075, ha="left", bg=True)
@@ -111,6 +113,21 @@ def m201(h, proj, R):
                    "4. Basement fixtures (plant drains, condensate) go to the above-floor ejector: nothing is laid under the basement floor's glass.", "5. Every service is replaceable in its own life (25-50 years) without touching stone."]); return sh
 
 
+def basement_inset(h, sh, at, s, title, R, kinds):
+    """The basement's wine room and bar (owner 2026-12-20) with the runs that serve them: the bar sink's pumped drain and water (P-101), its power,
+    the wine cooling's condensing unit, line sets and cellar units (E-102). Plan from the west cross wall to the plant room."""
+    v = View(sh, title, at, (64 * s, 52 * s), (36.0, -1.5), s, {.12: 'about 1/8" = 1\'-0"', .15: 'about 5/32" = 1\'-0"'}.get(s))
+    draw_walls(h, v, "basement", -10.0); draw_items(h, v, "basement"); draw_stairs(h, v, "basement", labels=False); rooms(h, v, "basement")
+    for lv in ("basement", "main"): runs(v, lv, kinds, label=lv == "main")
+    for f in R["fixtures"]["list"]:
+        if f["level"] == "basement" and f["type"] == "bar": v.circle((f["x"], f["y"]), .45, "water"); v.text(f["x"], f["y"] - 1.2, "BAR SINK", .06, bg=True)
+    for k, u in SV.CELLAR["units"].items():
+        b = u["box"]
+        if b[0] > 36: v.rect(b[0], b[1], b[3], b[4], "none", "hidden"); v.text((b[0] + b[3]) / 2, b[1] - .9, k, .065, bold=True, bg=True)
+    cu = next(q for q in SV.PLANT if q["id"] == "CU-W"); b = cu["box"]; v.rect(b[0], b[1], b[3], b[4], "grey", "cut", lw=.9); v.text((b[0] + b[3]) / 2, b[1] - .9, "CU-W", .065, bold=True, bg=True)
+    return v
+
+
 def p101(h, proj, R):
     sh = Sheet("P-101", "Plumbing: plans, riser, sizing", proj); kinds = ("drain", "vent", "water", "gas")
     for k, lv in enumerate(("main", "second")):
@@ -138,6 +155,7 @@ def p101(h, proj, R):
     sh.pline([(x0 + 5.0, Y(-1.7)), (x0 + 5.0, Y(-3.2)), (x0 + 6.6, Y(-3.2))], 1.2, COL["vent"]); sh.ptext(x0 + 4.4, Y(-4.4), "MAIN VENT 3\" TO THE VENT PILLAR (SL-9)", .085, color=COL["vent"])
     sh.pline([(x0 + 2.6, Y(0)), (x0 + 2.6, Y(-1.7))], 1.2, COL["drain"]); sh.ptext(x0 + 2.0, Y(1.2), "KITCHEN 3\"", .085)
     sh.pline([(x0 + .3, Y(-13)), (x0 + .3, Y(-11)), (x0 + 1.0, Y(-11)), (x0 + 1.0, Y(-1.7))], 1.0, "#555555"); sh.ptext(x0 - .1, Y(-13.5), "EJECTOR / BAR PUMP", .085)
+    basement_inset(h, sh, (19.9, 1.3), .12, "Basement: bar sink drain (pumped) and water", R, ("drain", "water"))
     F = R["fixtures"]["total"]; FX = h.p["mep"]["fixtures"]
     rows = [[t, n, FX[t][0], FX[t][1], f"{FX[t][0] * n:g}", f"{FX[t][1] * n:g}"] for t, n in sorted(F.items())] + [["TOTAL", sum(F.values()), "", "", f"{R['dfu_total']:g}", f"{R['sfu']:g}"]]
     yb = sh.table(17.3, 10.9, ["Fixture", "No.", "DFU", "WSFU", "DFU", "WSFU"], rows, [1.6, .6, .6, .6, .7, .7], h=.085, title="FIXTURE UNITS (OBC 7.4.9, ASSUMED values)")
@@ -206,10 +224,16 @@ def e102(h, proj, R):
     sh.ptext(17.2, 22.9, "LIGHTING AND POWER", .16, bold=True)
     sh.ptext(17.2, 22.5, "\n".join(["Circle: lighting (the fixtures are a fit-out allowance; the circuits are on panel W or E as marked).",
                                     "Receptacles: one 20 A circuit per 150 sq ft of room, kitchen counters on their own circuits.",
-                                    "Bare-stone rooms (hall, entry, rec room, lobby, lower hall): floor boxes in the floor zone, uplights in the floor slots' plenum;",
+                                    "Bare-stone rooms (hall, entry, rec room, the basement's west and east cross walls): floor boxes in the floor zone, uplights in the floor slots' plenum;",
                                     "  no box, conduit or fitting on the sandstone. The heater's ring chandelier was removed (A-503).",
                                     "Wiring: in the drywall rooms' 2 1/2 in service layer and in the floor zones; vertical runs in the chases.",
                                     "Feeders: main panel (plant room) to panel W through SL-10 and SL-11 in the main-floor zone; to panel E up CP."]), .11)
+    basement_inset(h, sh, (17.4, 9.2), .15, "Basement: bar, wine room and arcade power; wine cooling", R, ("conduit", "pipe"))
+    sh.ptext(17.4, 8.6, "\n".join(["E-B: bar and wine room circuits from the main panel through SL-10, down the north wall's service layer: two refrigerators, ice maker,",
+                                    "  the sink's drain pump, the back bar's onyx and shelf lighting, the vaults' LED, four arcade cabinets and the popcorn cart.",
+                                    "R-W: refrigerant line sets from the condensing unit CU-W (plant room) to the cellar units WC-1 (wine room vaults) and WC-2 (reserve cellar),",
+                                    "  in the main-floor zone through SL-10 and SL-11. CU-W and the cellar units on their own 240 V circuit from the main panel (backed by",
+                                    "  the whole-house battery and the generator)."]), .1)
     sh.side_notes(["1. Lighting design (scenes, fixtures) is fit-out; this sheet fixes circuits and routes only.", "2. Lightning protection: duplex down conductors at each gable (S-001)."]); return sh
 
 

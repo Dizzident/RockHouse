@@ -11,6 +11,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "out"; V = OUT / "viewer"; V.mkdir(parents=True, exist_ok=True); TEX = OUT / "textures"; F = .3048
 TILE = {"soapstone": (2, 2), "granite": (1, 1), "granite_roof": (1, 1), "sandstone": (2.2, 1.2), "ashlar": (1, 1), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "flags": (1.82, 1.22), "counter": (.8, .8), "ground": (9, 9), "weave": (.25, .25)}
 ROUGH = {"soapstone": .4, "granite": .5, "granite_roof": .55, "granite_smooth": .35, "sandstone": .85, "ashlar": .85, "mortar": .95, "oak_floor": .35, "oak": .42, "wood": .38, "oak_door": .42, "lumber": .7, "flags": .32, "flags_out": .6, "counter": .14, "ground": .95}
+GLOW = {"onyx": ((1.0, .66, .32), 2.5), "arcade_screen": ((.12, .35, 1.0), 1.5), "marquee": ((1.0, .35, .08), 2.0), "fridge_glow": ((.85, .92, 1.0), 2.0)}   # emissive colour, strength
 FABRIC = {"fabric", "fabric_dk", "fabric_blue", "linen", "linen_green", "rug", "rug_grey", "carpet"}
 new = {}
 # name: [x, y, floor z, yaw] in feet, yaw anticlockwise from east; the same places as RHVisitor::Places()
@@ -42,6 +43,7 @@ def convert(old):
     if n in ("granite", "granite_roof"): return [material(f"{n}_{k}", f"{n}_{k}", rough=ROUGH[n]) for k in "abcd"], TILE[n], None
     if n in ("granite_smooth", "detail"): return [material(n, "granite_d", rough=.35)], TILE["granite"], None
     if n == "flags_out": return [material(n, "flags", (.62, .62, .62), rough=.6)], TILE["flags"], None
+    if n == "honed_black": return [material(n, "counter", (.22, .22, .24), rough=.3)], TILE["counter"], None               # honed black granite: the counter granite, darkened
     if n == "granite_tread": return [material(n, "granite_d", (.6, .6, .62), rough=.62)], TILE["granite"], None          # dark flamed fins: the light granite, tinted
     if n in TILE: return [material(n, n, rough=ROUGH[n])], TILE[n], ax or ("z" if n == "oak_door" else None)
     if n == "glass": return [material(n, None, (.75, .86, .84), .03, 0, .16)], (1, 1), None
@@ -50,6 +52,7 @@ def convert(old):
     c = tuple(b.inputs["Base Color"].default_value)[:3]; r, me = b.inputs["Roughness"].default_value, b.inputs["Metallic"].default_value; es = b.inputs["Emission Strength"].default_value; ec = tuple(b.inputs["Emission Color"].default_value)[:3]
     if n in FABRIC: return [material(n, "weave", c, .95)], TILE["weave"], None
     if n in ("lamp", "downlight", "flame", "fire"): return [material(n, None, (0, 0, 0), 1, emit=ec, es=6)], (1, 1), None
+    if n in GLOW: return [material(n, None, GLOW[n][0], .3, emit=GLOW[n][0], es=GLOW[n][1])], (1, 1), None          # the basement bar's onyx, the arcade, the fridges
     return [material(n, None, c, r, me)], (1, 1), None
 
 

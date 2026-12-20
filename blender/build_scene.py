@@ -129,6 +129,12 @@ def mats():
     c = g.mix(g.mix(base, (.35, .35, .35), jt.outputs["Fac"], "MULTIPLY"), (.62, .64, .64), cv.outputs["Fac"], "MULTIPLY")
     fn = g.n("ShaderNodeTexNoise", i_Scale=60.0, i_Detail=4.0); g.l(tc.outputs["Object"], fn.inputs["Vector"]); g.bump(fn.outputs["Fac"], .05, .002); g.set(c, .4, Coat_Weight=.22, Coat_Roughness=.18)
     N("firebrick").set((.42, .27, .17), .9); N("fabric_dk").set((.37, .31, .25), .95)
+    # the basement bar and wine room (owner 2026-12-20): honed black granite, backlit onyx, bottles, the arcade's screens and marquees
+    granite("honed_black", [(0, (.035, .035, .04)), (.6, (.07, .07, .075)), (1, (.11, .105, .11))], .3, island=False, spk=300)
+    g = N("onyx"); nz = g.n("ShaderNodeTexNoise", i_Scale=1.3, i_Detail=9.0, i_Distortion=2.2); g.l(g.coord((1, 1, 3)), nz.inputs["Vector"]); c = g.ramp(nz.outputs["Fac"], [(.3, (1.0, .52, .16)), (.48, (1.0, .80, .48)), (.55, (.98, .93, .80)), (.7, (.85, .45, .14))])
+    g.set(c, .25); g.l(c, g.b.inputs["Emission Color"]); g.b.inputs["Emission Strength"].default_value = 2.2
+    N("amber").set((.16, .06, .012), .05); N("bottle_clear").set((.55, .60, .58), .05)
+    em("arcade_screen", (.12, .35, 1.0), 1.1); em("marquee", (1.0, .35, .08), 1.6); em("fridge_glow", (.85, .92, 1.0), 2.0)
 
 
 # ------------------------------------------------------------ geometry helpers (feet in)
@@ -695,20 +701,184 @@ def basement():
         x0, y0, x1, y1 = B(i); z = i["z0"]; back = "E" if sc is None or mid(sc)[0] < x0 else "W"; s = 1 if back == "E" else -1; xa, xb = (x0, x1) if s > 0 else (x1, x0)
         bx("seat", "leather", *sorted((xa, xa + s * 2.4))[:1], y0 + .35, z + .3, sorted((xa, xa + s * 2.4))[1], y1 - .35, z + 1.5, .18, seg=4); bx("sback", "leather", *sorted((xa + s * 2.1, xa + s * 2.9))[:1], y0 + .3, z + .8, sorted((xa + s * 2.1, xa + s * 2.9))[1], y1 - .3, z + 3.5, .22, seg=4)
         for qy in (y0, y1 - .4): bx("sarm", "leather", *sorted((xa - s * .1, xa + s * 2.8))[:1], qy, z + .1, sorted((xa - s * .1, xa + s * 2.8))[1], qy + .4, z + 2.0, .12, seg=3)
-    lb = item("lobby bar")
-    if lb:
-        x0, y0, x1, y1 = B(lb); z = lb["z0"]; h = lb["z1"] - z; r, q = room_at(*mid(lb), "basement"); d = {"S": y0 - q[1], "N": q[3] - y1, "W": x0 - q[0], "E": q[2] - x1}; sd = min(d, key=d.get)   # a wall bar: back to the wall, shelves above it
-        v0 = d[sd]; dep, a = ((y1 - y0), (x1 - x0) / 2) if sd in "NS" else ((x1 - x0), (y1 - y0) / 2); w = wall_at(q, sd, (x0 + x1) / 2 if sd in "NS" else (y0 + y1) / 2, z)
-        bx("bar", "wood", *wb(w, -a, v0, 0, a, v0 + dep, h - .15), .03); bx("bartop", "counter", *wb(w, -a - .2, v0, h - .15, a + .2, v0 + dep + .3, h), .02); bx("popcorn", "book1", *wb(w, a - 2.0, v0 + dep - 1.5, h, a - .5, v0 + dep - .1, h + 2.05), .03); bx("popglass", "glass", *wb(w, a - 1.9, v0 + dep - 1.4, h + .6, a - .6, v0 + dep - .2, h + 1.9), 0)
-        for k in range(int((2 * a - 1) / 2.3)): p = w.p(-a + 1.6 + k * 2.3, v0 + dep + 1.2, 0); stool(p[0], p[1], z, OPP[sd], 2.6)
-        a0, a1 = ((x0, x1) if sd in "NS" else (y0, y1)); shelf_unit("basement", q, sd, a0 + .5, a1 - .5, z + h + .9, .9, 3.6, "jars")
-        lx = q[2] - 8; ly = (q[1] + q[3]) / 2 + 8; bx("rug", "rug", lx - 1, ly - 6, z, q[2] - .5, ly + 6, z + .04, 0); sofa(q[2] - 3.3, ly - 4, q[2] - .1, ly + 4, z, "E", "fabric_blue", 2)
-        for y in (ly - 2.5, ly + 2.5): chair(lx + .5, y, "E", "leather", z)
-        bx("ctable", "wood", lx + 2, ly - 1.6, z + 1.15, lx + 4, ly + 1.6, z + 1.35, .02)
-        for y0_, y1_ in [(a, b) for a, b in [(q[1] + 2, y0 - 1)] + [(y1 + 1, q[3] - 2)] if b - a > 4]:
-            for c in np.arange(y0_ + 2, y1_ - 1.5, 6.5):
-                if not any(ov((q[0], c - 1.6, q[0] + 2, c + 1.6), d) for d in doorways("basement", 2.0)): frame("y", c, (face(q, "W", z + 3.6), 1), z + 3.6, 3.0, 4.2, random.choice(["book1", "fabric_blue", "book3", "linen_green"]), face(q, "W", z + 3.6) != q[0])
+    lobby(); wine_room(); bar()
     wine_cellar(); storage(); mechanical()
+
+
+def reeds(name, mat, a0, a1, c, z0, z1, ax="x", pitch=.26, r=.09):
+    """Vertical reeds (flutes) along a face: centres on the face line c, so half of each stands proud. The heater's soapstone flutes, in small."""
+    R = [(((a, c, z0), (a, c, z1)) if ax == "x" else ((c, a, z0), (c, a, z1))) for a in np.arange(a0 + pitch / 2, a1 - pitch / 2 + 1e-6, pitch)]
+    return rods(name, mat, [(p0, p1, r, (1, 0, 0), (0, 1, 0)) for p0, p1 in R], 10)
+
+
+def bottles_standing(name, w, u0, u1, v, z, pitch=.33, mats_=("wine", "amber", "bottle_clear", "wine", "amber")):
+    """A row of bottles standing on a shelf in wall coordinates (Wall w), labels to the room."""
+    B_ = {}; e1, e2 = (1, 0, 0), (0, 1, 0)
+    for u in np.arange(u0 + pitch / 2, u1 - pitch / 2 + 1e-6, pitch):
+        if random.random() < .12: continue
+        hb = random.uniform(.62, .82); m = random.choice(mats_); p = w.p(u, v, z)
+        B_.setdefault(m, []).extend([(p, (p[0], p[1], p[2] + hb), .12, e1, e2), ((p[0], p[1], p[2] + hb), (p[0], p[1], p[2] + hb + .32), .045, e1, e2)])
+        B_.setdefault("black", []).append(((p[0], p[1], p[2] + hb + .22), (p[0], p[1], p[2] + hb + .33), .05, e1, e2))
+    for m, R in B_.items(): rods(f"{name}_{m}", m, R, 8)
+
+
+def vault(i):
+    """A climate-controlled wine vault against a wall (rockhouse.services CELLAR: 13 C behind insulated low-iron glass): dressed sandstone plinth, piers and
+    head; brushed stainless rails with the bottles lying neck out; an eye-level black granite shelf of bottles standing label out; frameless glass
+    doors, an LED line under the head."""
+    Bz = LV["basement"]; r, q = room_at(*mid(i), "basement"); side = backs(i, q, True); ax = 0 if side in "NS" else 1
+    a0, a1 = (i["x0"], i["x1"]) if ax == 0 else (i["y0"], i["y1"]); w = wall_at(q, side, (a0 + a1) / 2, Bz); f = face(q, side, Bz)
+    dep = abs({"N": i["y0"], "S": i["y1"], "W": i["x1"], "E": i["x0"]}[side] - f); h = (a1 - a0) / 2; top = i["z1"] - i["z0"]; hd = 1.0; pl = .55
+    nb = max(1, round((2 * h - .8) / 4.2)); pw = .8; bw = (2 * h - (nb + 1) * pw) / nb; e1, e2 = (1, 0, 0), (0, 0, 1)
+    st = [wb(w, -h, 0, 0, h, dep, pl), wb(w, -h, 0, top - hd, h, dep, top)] + [wb(w, -h + k * (pw + bw), 0, pl, -h + k * (pw + bw) + pw, dep, top - hd) for k in range(nb + 1)]
+    many("vault_stone", "ashlar", st); gl, stl, led, back, shelf = [], [], [], [], []; lie = {"wine": [], "amber": [], "black": []}; ev = tuple(w.v) + (0,)
+    for k in range(nb):
+        u0 = -h + pw + k * (pw + bw); u1 = u0 + bw; uc = (u0 + u1) / 2
+        back.append(wb(w, u0, 0, pl, u1, .08, top - hd)); gl.append(wb(w, u0 + .02, dep - .07, pl + .02, u1 - .02, dep - .03, top - hd - .02))
+        stl += [wb(w, uc - .02, dep - .08, pl, uc + .02, dep - .02, top - hd)]; led.append(wb(w, u0, dep - .38, top - hd - .05, u1, dep - .28, top - hd))
+        shelf.append(wb(w, u0, .08, 4.35, u1, dep - .12, 4.5)); bottles_standing(f"vault_show{k}", w, u0, u1, (dep - .12) / 2 + .1, Bz + 4.5 - Bz)
+        for s_ in (-1, 1): p0, p1 = w.p(uc + s_ * .22, dep + .1, 3.4), w.p(uc + s_ * .22, dep + .1, 6.4); rods("vault_handle", "brushed_steel", [(p0, p1, .03, (1, 0, 0), (0, 1, 0))], 8)
+        for zc in [z_ for z_ in np.arange(pl + .22, top - hd - .2, .3) if not 4.1 < z_ < 5.75]:
+            p0, p1 = w.p(u0, dep - .34, zc - .14), w.p(u1, dep - .34, zc - .14); stl.append(wb(w, u0, dep - .35, zc - .145, u1, dep - .33, zc - .135))
+            for u in np.arange(u0 + .17, u1 - .12, .29):
+                if random.random() < .08: continue
+                b0, b1, b2, b3 = w.p(u, dep - 1.45, zc), w.p(u, dep - .7, zc), w.p(u, dep - .4, zc), w.p(u, dep - .28, zc)
+                lie["wine" if random.random() < .75 else "amber"] += [(b0, b1, .122, e1, e2), (b1, b2, .045, e1, e2)]; lie["black"].append((b2, b3, .05, e1, e2))
+        p = w.p(uc, dep / 2, top - hd - .1); light(p[0], p[1], p[2], bw if ax == 0 else max(dep * .9, 2.0), dep * .6 if ax == 0 else bw, 14, (1, .80, .58))   # a strip the bay's width: not a ceiling light (audit c)
+    many("vault_back", "black", back); many("vault_glass", "glass", gl); many("vault_steel", "brushed_steel", stl); many("vault_led", "lamp", led); many("vault_shelf", "honed_black", shelf)
+    for m, R in lie.items(): rods(f"vault_bottles_{m}", m, R, 7)
+
+
+def wine_room():
+    """The west spiral lands in the middle of the wine room (owner 2026-12-20): glass-fronted vaults on the north wall and either side of the reserve
+    cellar's door on the bare sandstone cross wall, and a standing-height sandstone tasting plinth under three pendants, south of the stair."""
+    Bz = LV["basement"]
+    for i in items("wine vault", "basement"): vault(i)
+    tt = item("tasting table")
+    if tt:
+        x0, y0, x1, y1 = B(tt); z = tt["z0"]; h = tt["z1"] - z; cx, cy = mid(tt)
+        bx("tasting_plinth", "ashlar", x0 + .3, y0 + .3, z + .3, x1 - .3, y1 - .3, z + h - .17, .02); bx("tasting_toe", "black", x0 + .45, y0 + .45, z, x1 - .45, y1 - .45, z + .3, 0)
+        bx("tasting_top", "honed_black", x0, y0, z + h - .17, x1, y1, z + h, .02); reeds("tasting_reeds", "ashlar", x0 + .3, x1 - .3, y0 + .3, z + .3, z + h - .2, "x", .3, .08)
+        for i in items("tasting stool", "basement"): stool(*mid(i), z, "N", 2.6)
+        for x in (cx - 1.5, cx, cx + 1.5): pendant(x, cy, z + 12.0, z + h + 2.9, "black_steel", .38)
+        for k, x in enumerate((x0 + 1.0, x0 + 1.5, cx + .3, x1 - 1.6)): cyl("wglass", "glass", x, cy + .35 * (k % 2 - .5), z + h, z + h + .55, .12, .16, n=14)
+        rods("tbottle", "wine", [((x1 - .9, cy, z + h), (x1 - .9, cy, z + h + .9), .13, (1, 0, 0), (0, 1, 0)), ((x1 - .9, cy, z + h + .9), (x1 - .9, cy, z + h + 1.25), .045, (1, 0, 0), (0, 1, 0))], 10)
+        cyl("decanter", "glass", cx - .8, cy, z + h, z + h + .5, .35, .1, n=24)
+
+
+def club(i, back, mat="fabric"):
+    """A low club chair in its item box; back: the side of its backrest."""
+    x0, y0, x1, y1 = B(i); z = i["z0"]; lx = back in "NS"
+    bx("club_base", mat, x0 + .05, y0 + .05, z + .3, x1 - .05, y1 - .05, z + 1.25, .12, seg=3)
+    r = {"N": (x0, y1 - .5, x1, y1), "S": (x0, y0, x1, y0 + .5), "E": (x1 - .5, y0, x1, y1), "W": (x0, y0, x0 + .5, y1)}[back]; bx("club_back", mat, r[0], r[1], z + .5, r[2], r[3], z + 2.5, .16, seg=4)
+    for s_ in (0, 1):
+        if lx: a = x0 if s_ == 0 else x1 - .4; bx("club_arm", mat, a, y0, z + .3, a + .4, y1, z + 2.0, .14, seg=4)
+        else: a = y0 if s_ == 0 else y1 - .4; bx("club_arm", mat, x0, a, z + .3, x1, a + .4, z + 2.0, .14, seg=4)
+    bx("club_cush", mat, x0 + (.4 if lx else .05), y0 + (.05 if lx else .4), z + 1.2, x1 - (.4 if lx else .05), y1 - (.05 if lx else .4), z + 1.6, .14, seg=4)
+    for x, y in ((x0 + .25, y0 + .25), (x1 - .25, y0 + .25), (x0 + .25, y1 - .25), (x1 - .25, y1 - .25)): cyl("club_leg", "black_steel", x, y, z, z + .3, .05, n=8)
+
+
+def bar():
+    """The east spiral lands in the middle of the bar (owner 2026-12-20): a monolithic bar of fluted oiled soapstone under a honed black granite top with
+    waterfall ends, a brushed stainless foot rail and an LED line under the overhang; the back bar on the north wall: base cabinets with two glass-door
+    refrigerators and an ice maker, a black granite top with an integral soapstone sink, backlit onyx between fluted soapstone pilasters, floating
+    black granite shelves of bottles, a soapstone cornice. A lounge between the stairs: leather sofa, club chairs, a fluted soapstone table."""
+    Bz = LV["basement"]; bc = item("bar counter")
+    if bc:
+        x0, y0, x1, y1 = B(bc); z = bc["z0"]; h = bc["z1"] - z; t = .17; fy = y0 + .8
+        many("bar_granite", "honed_black", [(x0, y0, z + h - t, x1, y1, z + h), (x0, y0, z, x0 + t, y1, z + h - t), (x1 - t, y0, z, x1, y1, z + h - t)])
+        bx("bar_body", "soapstone", x0 + t, fy, z + .4, x1 - t, y1 - .06, z + h - t, 0); bx("bar_toe", "black", x0 + t, fy + .3, z, x1 - t, y1 - .3, z + .4, 0)
+        reeds("bar_reeds", "soapstone", x0 + t, x1 - t, fy, z + .4, z + h - t - .01, "x", .26, .095); bx("bar_back", "cabinet", x0 + t, y1 - .07, z + .4, x1 - t, y1 - .01, z + h - t, 0)
+        bx("bar_led", "lamp", x0 + t + .1, fy - .16, z + h - t - .04, x1 - t - .1, fy - .1, z + h - t, 0); light((x0 + x1) / 2, fy - .3, z + h - t - .06, x1 - x0 - .8, .3, 10, (1, .8, .58))
+        tube([(x0 + .5, y0 + .42, z + .62), (x1 - .5, y0 + .42, z + .62)], .06, "brushed_steel")
+        for x in (x0 + .9, (x0 + x1) / 2, x1 - .9): tube([(x, y0 + .42, z + .62), (x, fy - .1, z + .62)], .035, "brushed_steel")
+        bx("bar_shelf", "stainless", x0 + t + .1, y1 - .95, z + 2.55, x1 - t - .1, y1 - .07, z + 2.62, 0)
+        for i in items("bar stool", "basement"): stool(*mid(i), z, "S", 2.6)
+        for x in np.linspace(x0 + 1.4, x1 - 1.4, 3): pendant(x, (y0 + y1) / 2, z + 12.0, z + h + 2.6, "black_steel", .45)
+        for k, x in enumerate((x0 + 1.5, x0 + 2.0, x1 - 2.2)): cyl("bglass", "glass", x, y0 + .45 + .2 * k, z + h, z + h + .45, .11, .14, n=14)
+    bb = item("back bar")
+    if bb:
+        x0, y0, x1, y1 = B(bb); z = bb["z0"]; top = bb["z1"] - z; r, q = room_at(*mid(bb), "basement"); f = face(q, "N", z); w = wall_at(q, "N", (x0 + x1) / 2, z); hw = (x1 - x0) / 2; dp = f - y0
+        sk = item("bar sink, integral soapstone"); ap = [B(i) for i in items("under-counter refrigerator", "basement") + items("ice maker", "basement")]
+        bx("bb_toe", "black", x0, y0 + .25, z, x1, f, z + .3, 0); xs = sorted([x0] + [v for a in ap for v in (a[0], a[2])] + [x1])
+        for a, b_ in zip(xs[::2], xs[1::2]):
+            if b_ - a > .3: bx("bb_cab", "cabinet", a, y0 + .04, z + .3, b_, f, z + 2.85, .01); [bx("bb_pull", "brushed_steel", u - .5, y0 + .0, z + 2.5, u + .5, y0 + .04, z + 2.55, 0) for u in np.arange(a + .9, b_ - .5, 1.8)]
+        for a in items("under-counter refrigerator", "basement"):
+            ax0, ay0, ax1, ay1 = B(a); bx("fridge_shell", "stainless", ax0, ay0 + .6, z, ax1, f, z + 2.83, .01)
+            many("fridge_frame", "stainless", [(ax0, ay0, z, ax0 + .1, ay0 + .6, z + 2.83), (ax1 - .1, ay0, z, ax1, ay0 + .6, z + 2.83), (ax0, ay0, z, ax1, ay0 + .6, z + .35), (ax0, ay0, z + 2.68, ax1, ay0 + .6, z + 2.83)])
+            bx("fridge_glow", "fridge_glow", ax0 + .1, ay0 + .55, z + .35, ax1 - .1, ay0 + .6, z + 2.68, 0); bx("fridge_glass", "glass", ax0 + .1, ay0 + .01, z + .35, ax1 - .1, ay0 + .04, z + 2.68, 0)
+            many("fridge_shelf", "glass", [(ax0 + .1, ay0 + .06, z + zz, ax1 - .1, ay0 + .55, z + zz + .03) for zz in (.4, 1.15, 1.9)])
+            for zz in (.43, 1.18, 1.93):
+                for x in np.arange(ax0 + .3, ax1 - .2, .3): rods("fridge_bottle", random.choice(["wine", "amber", "bottle_clear"]), [((x, ay0 + .3, z + zz), (x, ay0 + .3, z + zz + .55), .1, (1, 0, 0), (0, 1, 0)), ((x, ay0 + .3, z + zz + .55), (x, ay0 + .3, z + zz + .68), .04, (1, 0, 0), (0, 1, 0))], 8)
+            bx("fridge_handle", "brushed_steel", ax0 + .3, ay0 - .1, z + 2.45, ax1 - .3, ay0 - .04, z + 2.52, 0)
+        for a in items("ice maker", "basement"):
+            ax0, ay0, ax1, ay1 = B(a); bx("ice_maker", "stainless", ax0, ay0, z, ax1, f, z + 2.83, .01); bx("ice_grille", "black", ax0 + .1, ay0 - .01, z + .1, ax1 - .1, ay0 + .01, z + .4, 0); bx("ice_handle", "brushed_steel", ax0 + .2, ay0 - .1, z + 2.45, ax1 - .2, ay0 - .04, z + 2.52, 0)
+        if sk:
+            sx0, sy0, sx1, sy1 = B(sk); sz0 = sk["z0"]; e = .1; T = z + 2.85
+            many("bb_top", "honed_black", [(x0, y0 - .05, T, sx0 - e, f, T + .15), (sx1 + e, y0 - .05, T, x1, f, T + .15), (sx0 - e, y0 - .05, T, sx1 + e, sy0 - e, T + .15), (sx0 - e, sy1 + e, T, sx1 + e, f, T + .15)])
+            many("bar_sink", "soapstone", [(sx0, sy0, sz0, sx1, sy1, sz0 + .1), (sx0 - e, sy0 - e, sz0, sx1 + e, sy0, T + .15), (sx0 - e, sy1, sz0, sx1 + e, sy1 + e, T + .15), (sx0 - e, sy0, sz0, sx0, sy1, T + .15), (sx1, sy0, sz0, sx1 + e, sy1, T + .15)])
+            cyl("sink_drain", "brushed_steel", (sx0 + sx1) / 2, (sy0 + sy1) / 2, sz0 + .1, sz0 + .11, .1, n=16); cx_ = (sx0 + sx1) / 2
+            tube([(cx_, f - .25, T + .15), (cx_, f - .25, T + 1.25), (cx_, f - .7, T + 1.25), (cx_, f - .7, T + .95)], .04, "brushed_steel")
+        else: bx("bb_top", "honed_black", x0, y0 - .05, z + 2.85, x1, f, z + 3.0, .01)
+        bx("bb_splash", "honed_black", x0, f - .06, z + 3.0, x1, f, z + 3.6, 0)
+        xm = (x0 + x1) / 2; pil = [(x0, x0 + .85), (xm - .42, xm + .42), (x1 - .85, x1)]; hd = top - 1.0
+        for a, b_ in pil: bx("bb_pilaster", "soapstone", a, f - 1.15, z + 3.0, b_, f, z + hd, 0); reeds("bb_pil_reeds", "soapstone", a, b_, f - 1.15, z + 3.0, z + hd, "x", .2, .07)
+        bx("bb_cornice", "soapstone", x0 - .1, f - 1.35, z + hd, x1 + .1, f, z + top, .02); bx("bb_cornice_led", "lamp", x0 + .9, f - 1.3, z + hd - .04, x1 - .9, f - 1.2, z + hd, 0)
+        for b_, a in zip([p[1] for p in pil[:-1]], [p[0] for p in pil[1:]]):
+            bx("bb_onyx", "onyx", b_, f - .09, z + 3.6, a, f - .02, z + hd, 0)
+            for zz in (4.7, 6.0, 7.3, 8.6, 9.85):
+                bx("bb_shelf", "honed_black", b_, f - 1.0, z + zz - .15, a, f - .09, z + zz, 0); wsh = fx.Wall((b_ + a) / 2, f, z, "S")
+                bottles_standing("bb_bottles", wsh, -(a - b_) / 2 + .05, (a - b_) / 2 - .05, .5, zz, .34, ("amber", "amber", "bottle_clear", "wine", "amber", "bottle_clear"))
+            light((b_ + a) / 2, f - .6, z + hd - .1, a - b_ - .2, .6, 12, (1, .78, .55))
+    ls = item("lounge sofa")
+    if ls:
+        z = ls["z0"]; sofa(*B(ls)[:2], *B(ls)[2:], z, "S", "leather", 3); bx("side_table", "soapstone", ls["x1"] + .15, ls["y0"] + .3, z, ls["x1"] + 1.15, ls["y0"] + 1.3, z + 1.8, .03); lamp(ls["x1"] + .65, ls["y0"] + .8, z + 1.8, 1.9)
+    for i in items("lounge chair", "basement"): club(i, "N", "fabric_dk")
+    ct = item("soapstone coffee table")
+    if ct:
+        x0, y0, x1, y1 = B(ct); z = ct["z0"]; h = ct["z1"] - z
+        bx("ct_top", "soapstone", x0, y0, z + h - .2, x1, y1, z + h, .03); bx("ct_base", "soapstone", x0 + .45, y0 + .45, z, x1 - .45, y1 - .45, z + h - .2, 0)
+        for c_ in (y0 + .45, y1 - .45): reeds("ct_reeds", "soapstone", x0 + .45, x1 - .45, c_, z, z + h - .2, "x", .2, .07)
+        cyl("ct_bowl", "brass", (x0 + x1) / 2 + .5, (y0 + y1) / 2, z + h, z + h + .25, .45, .55, n=28)
+    lr = item("lounge rug")
+    if lr: rug(lr, "rug_grey")
+
+
+def popcorn(i):
+    """A theater popcorn cart: red cabinet on casters, glass kettle case, a lit marquee head (owner 2026-12-20)."""
+    x0, y0, x1, y1 = B(i); z = i["z0"]; h = i["z1"] - z
+    for x, y in ((x0 + .3, y0 + .3), (x1 - .3, y0 + .3), (x0 + .3, y1 - .3), (x1 - .3, y1 - .3)): cyl("caster", "black", x, y, z, z + .4, .14, n=12)
+    bx("pop_cart", "book1", x0 + .1, y0 + .1, z + .4, x1 - .1, y1 - .1, z + 2.9, .03); bx("pop_shelf", "black_steel", x0 + .05, y0 + .05, z + 2.9, x1 - .05, y1 - .05, z + 2.98, .01)
+    bx("pop_handle", "brushed_steel", x1 - .05, y0 + .35, z + 2.3, x1 + .1, y1 - .35, z + 2.38, 0)
+    bx("pop_corn", "food", x0 + .25, y0 + .25, z + 2.98, x1 - .25, y1 - .25, z + 3.5, .12, seg=3); bx("pop_glass", "glass", x0 + .2, y0 + .2, z + 2.98, x1 - .2, y1 - .2, z + h - .45, 0)
+    many("pop_posts", "book1", [(x, y, z + 2.98, x + .12, y + .12, z + h - .45) for x in (x0 + .14, x1 - .26) for y in (y0 + .14, y1 - .26)])
+    bx("pop_roof", "book1", x0 + .08, y0 + .08, z + h - .45, x1 - .08, y1 - .08, z + h, .05); bx("pop_marquee", "marquee", x1 - .1, y0 + .3, z + h - .38, x1 - .06, y1 - .3, z + h - .08, 0)
+    cyl("pop_kettle", "stainless", (x0 + x1) / 2, (y0 + y1) / 2, z + h - 1.25, z + h - .8, .38, .3, n=24); cyl("pop_rod", "brushed_steel", (x0 + x1) / 2, (y0 + y1) / 2, z + h - .8, z + h - .45, .03, n=8)
+
+
+def arcade(i, k):
+    """A classic upright arcade cabinet, back to the wall: coloured side art, lit marquee, screen and a control panel with stick and buttons."""
+    z = i["z0"]; r, q = room_at(*mid(i), "basement"); side = backs(i, q, False if i["x1"] - i["x0"] < i["y1"] - i["y0"] else True); w = wall_at(q, side, mid(i)[0] if side in "NS" else mid(i)[1], z)
+    hw = (i["x1"] - i["x0"]) / 2 if side in "NS" else (i["y1"] - i["y0"]) / 2; v0 = abs({"S": i["y0"], "N": i["y1"], "W": i["x0"], "E": i["x1"]}[side] - face(q, side, z))
+    art = ("book1", "fabric_blue", "book3", "linen_green")[k % 4]; s = .06
+    many("arcade_body", "black", [wb(w, -hw + s, v0, 0, hw - s, v0 + 2.3, 3.0), wb(w, -hw + s, v0, 3.0, hw - s, v0 + 2.85, 3.3), wb(w, -hw + s, v0, 3.3, hw - s, v0 + 1.55, 5.4), wb(w, -hw + s, v0, 5.4, hw - s, v0 + 1.95, 6.2)])
+    many("arcade_side", art, [wb(w, u, v0, a, u + s, v0 + d, b) for u in (-hw, hw - s) for a, b, d in ((0, 3.35, 2.9), (3.35, 5.4, 1.6), (5.4, 6.2, 2.0))])
+    bx("arcade_screen", "arcade_screen", *wb(w, -hw + .25, v0 + 1.55, 3.6, hw - .25, v0 + 1.58, 5.15), 0); bx("arcade_marquee", "marquee", *wb(w, -hw + .15, v0 + 1.95, 5.48, hw - .15, v0 + 1.98, 6.08), 0)
+    bx("arcade_coin", "black_steel", *wb(w, -.35, v0 + 2.3, 1.1, .35, v0 + 2.33, 2.2), 0); [bx("arcade_slot", "marquee", *wb(w, u - .05, v0 + 2.33, 1.85, u + .05, v0 + 2.35, 2.0), 0) for u in (-.15, .15)]
+    p = w.p(-.5, v0 + 2.45, 3.3); cyl("arcade_stick", "black", p[0], p[1], z + 3.3, z + 3.62, .03, n=8); cyl("arcade_ball", "book1", p[0], p[1], z + 3.6, z + 3.72, .07, .05, n=12)
+    for j, u in enumerate((-.1, .15, .4, .65)): p = w.p(u, v0 + 2.45 + (j % 2) * .15, 3.3); cyl("arcade_btn", ("book1", "fabric_blue", "book3", "linen_green")[j], p[0], p[1], z + 3.3, z + 3.36, .06, n=12)
+
+
+def lobby():
+    """The theater lobby, open to the wine room (owner 2026-12-20): popcorn cart by the theater door, four arcade cabinets on the south wall, a sofa
+    on the bare sandstone cross wall with pictures hung from pins in its bed joints."""
+    Bz = LV["basement"]; pm = item("popcorn machine")
+    if pm: popcorn(pm)
+    for k, i in enumerate(items("arcade cabinet", "basement")): arcade(i, k)
+    ls = item("lobby sofa")
+    if ls:
+        z = ls["z0"]; sofa(*B(ls)[:2], *B(ls)[2:], z, "W", "fabric_blue", 3); r, q = room_at(*mid(ls), "basement")
+        for c, cols in ((mid(ls)[1] - 2.0, "book3"), (mid(ls)[1] + 2.0, "linen_green")): frame("y", c, (face(q, "W", z + 3.8), 1), z + 3.8, 3.0, 4.0, cols, face(q, "W", z + 3.8) != q[0])
 
 
 def wine_cellar():
@@ -730,15 +900,6 @@ def wine_cellar():
                             p0 = w.p(u, .15, zc); p1 = w.p(u, dep - .45, zc); p2 = w.p(u, dep - .08, zc); glass.append((p0, p1, .125, e1, e2)); glass.append((p1, p2, .045, e1, e2)); bot[random.choice(list(bot))].append((w.p(u, dep - .2, zc), w.p(u, dep - .06, zc), .052, e1, e2))
     rods("bottles", "wine", glass, 7)
     for m, R in bot.items(): rods("capsules_" + m, m, R, 7)
-    tt = item("tasting table")
-    if tt:
-        x0, y0, x1, y1 = B(tt); z = tt["z0"]; h = tt["z1"] - z; cx, cy = mid(tt)
-        bx("tasting_top", "counter", x0, y0, z + h - .17, x1, y1, z + h, .02); [bx("tasting_base", "wood", x - .35, y0 + .6, z, x + .35, y1 - .6, z + h - .17, .02) for x in (x0 + 1, x1 - 1)]; bx("tasting_foot", "wood", x0 + 1, cy - .2, z + .5, x1 - 1, cy + .2, z + .8, .02)
-        r, q = room_at(cx, cy, "basement"); far = "N" if q[3] - y1 > y0 - q[1] else "S"
-        for x in (cx - 1.5, cx + 1.5): stool(x, y1 + 1.1 if far == "N" else y0 - 1.1, z, far, 2.6)
-        for x in (cx - 1.4, cx + 1.4): pendant(x, cy, z + r["ceiling"], z + h + 3.2, "black_steel", .4)
-        for k, x in enumerate((x0 + 1.4, x0 + 1.9, x1 - 1.8)): cyl("wglass", "glass", x, cy + .4 * (k - 1), z + h, z + h + .55, .12, .16, n=14)
-        rods("tbottle", "wine", [((x1 - 1.0, cy, z + h), (x1 - 1.0, cy, z + h + 1.0), .14, (1, 0, 0), (0, 1, 0)), ((x1 - 1.0, cy, z + h + 1.0), (x1 - 1.0, cy, z + h + 1.35), .05, (1, 0, 0), (0, 1, 0))], 10)
 
 
 def storage():
@@ -840,7 +1001,7 @@ def site():
 
 
 # ------------------------------------------------------------ light
-DENS = {"Great hall": 1.2, "Entry": 1.0, "Kitchen": .8, "Movie theater": .22, "Wine cellar": .4, "Theater lobby": .4, "Ensuite": .6, "Powder": .6, "Attic bath": .6, "Pantry": .7}
+DENS = {"Great hall": 1.2, "Entry": 1.0, "Kitchen": .8, "Movie theater": .22, "Wine cellar": .4, "Theater lobby": .4, "Wine room": .3, "Bar": .35, "Ensuite": .6, "Powder": .6, "Attic bath": .6, "Pantry": .7}
 
 
 def lighting():
