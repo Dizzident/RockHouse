@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.9431597223
+2461395.045162037
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.9442476854
+2461395.04625
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{D3E71913-06F9-41DE-B498-2BAC804549D8}
+{43F8D28D-21B3-49DA-8E30-3A05D94D9E1A}
   9
 $VERSIONGUID
   2
-{341E1A0C-4A87-4C7F-84BF-A2B19F493EB2}
+{C50D26CF-DCCE-429A-ABBC-678DF5C1A9B0}
   9
 $EXTNAMES
 290
@@ -10731,7 +10731,7 @@ AcDbMText
   3
 ncluding the finished attic.\P3. Height and zoning variance. Septic, well, gas (propane) and fire access approvals.\P4. Energy compliance (SB-12). Walls U 0.320 W/m2K meet the prescriptive 0.325 and the roof's 0.175\P   the 0.20; the basement floor a
   3
-nd walls are insulated, the footings stone on rock. Design-stage\P   trade-off (A-502, calc report 8): 899 W/K against a reference 1207 W/K, bridges counted; design\P   heat load about 58 kW at -30 C. Not a certified model: an energy advisor's SB-12 
+nd walls are insulated, the footings stone on rock. Design-stage\P   trade-off (A-502, calc report 8): 901 W/K against a reference 1199 W/K, bridges counted; design\P   heat load about 58 kW at -30 C. Not a certified model: an energy advisor's SB-12 
   3
 model is needed.\P5. Bedroom egress windows, smoke and CO alarms, radon rough-in. Exits from the basement theater and\P   from the finished attic.\P6. CSA S16 does not cover stainless design directly. Engineer to select the governing standard, for\P 
   1
@@ -11845,7 +11845,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T03:38:09.731414+00:00
+1.4.5 @ 2026-12-20T06:05:02.204345+00:00
   0
 VISUALSTYLE
   5
@@ -18407,7 +18407,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T03:39:43.282486+00:00
+1.4.5 @ 2026-12-20T06:06:36.710480+00:00
   0
 ENDSEC
   0

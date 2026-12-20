@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.9439814813
+2461395.0459837965
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.9443171294
+2461395.0463310187
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{72D85A0D-431D-4915-A0D5-F07316EDF58A}
+{43B56AA4-F95F-45BF-8A27-F689757926B6}
   9
 $VERSIONGUID
   2
-{BA70D432-3EC0-4052-9888-ED97BE3B4556}
+{060DB1D5-EEBB-4610-8372-A08F1C68DBDB}
   9
 $EXTNAMES
 290
@@ -78060,8 +78060,12 @@ he skin\P   face; the glass runs on behind them. The end pier forms the corner: 
  (ca, cb).\P5. Pier and sandstone wall are two leaves with the cellular glass between them. A frame pier takes the\P   rib's thrust on granite struts across the glass (level PS and climbing PZ, A-502); the climbing\P   struts, on most courses and hoo
   3
 ked at both ends, bond the two leaves in tension as well. Engineer to\P   confirm. These sheets show stone only: the glass is on A-502.\P6. Heads: a flat arch one course deep through the wall over every opening, 3 pieces over 6 ft and 5 over\P   9 ft
+  3
+. The end voussoirs sit in skewbacks cut in the pier blocks (na, nb), inside the piers. Over a 5\P   ft second-floor wing window the 6 ft arch still runs pier to pier: its end voussoirs also bear on the\P   level tops of the 6 in granite jamb stubs (
+  3
+WJ6, on WB6 stubs) that stand between the piers and the\P   window. Worst use in the flat-arch checks: 0.81.\P7. Sills stay one piece through the wall (SL60 between the jamb stubs, SL72, SL108, thresholds TH), so no\P   joint is under a window. Besid
   1
-. The end voussoirs sit in skewbacks cut in the pier blocks (na, nb), inside the piers. Worst use\P   in the flat-arch checks: 0.81.\P7. Sills stay one piece through the wall (SL72, SL108, thresholds TH), so no joint is under a window.
+e a rib springer a 6 in sandstone bar (SR6, or SB18 where a strut\P   climbs) runs the leaf on to an inset window's jamb; its lintel (LR96) bears 18 in each side in the\P   short springers' place.
   7
 Arial
   0
@@ -79171,7 +79175,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T03:39:20.643436+00:00
+1.4.5 @ 2026-12-20T06:06:13.699928+00:00
   0
 VISUALSTYLE
   5
@@ -85733,7 +85737,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T03:39:49.223533+00:00
+1.4.5 @ 2026-12-20T06:06:43.013927+00:00
   0
 ENDSEC
   0

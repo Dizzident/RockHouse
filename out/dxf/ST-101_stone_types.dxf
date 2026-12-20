@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.94375
+2461395.045752315
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.9443055554
+2461395.0463194447
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{A9CBBFE8-F958-4011-881E-EBD94A227D60}
+{CB04187F-4DFD-4578-A798-E44619204347}
   9
 $VERSIONGUID
   2
-{0C836216-E715-4A90-AC56-04EE329D65E3}
+{D513CD2E-5F61-4DE4-B354-EBF4F3007045}
   9
 $EXTNAMES
 290
@@ -7471,7 +7471,7 @@ AcDbMText
  71
 2
   1
-Sawn granite bar 36 x 21 x 11.125 in: wash, level land, upstand, a dovetail kerf\Palong the back for the ties, a baffle kerf in each end. No tail: it stands on its\Pland. Half bar WB18. 1,057 set.\PVolume 4.65 cu ft, 785 lb
+Sawn granite bar 36 x 21 x 11.125 in: wash, level land, upstand, a dovetail kerf\Palong the back for the ties, a baffle kerf in each end. No tail: it stands on its\Pland. Half bar WB18. 1,088 set.\PVolume 4.65 cu ft, 785 lb
   7
 Arial
   0
@@ -8177,7 +8177,7 @@ AcDbMText
  71
 2
   1
-Loose granite, 1 5/8" square, two to a bar: dovetail nose in the bar's kerf,\Pacross the 0.375 in gap and 6.5 in of cellular glass, tail and lug in the\Psandstone bed rebate. 3/8" play. 2,433 set.\PVolume 0.02 cu ft, 3 lb
+Loose granite, 1 5/8" square, two to a bar: dovetail nose in the bar's kerf,\Pacross the 0.375 in gap and 6.5 in of cellular glass, tail and lug in the\Psandstone bed rebate. 3/8" play. 2,586 set.\PVolume 0.02 cu ft, 3 lb
   7
 Arial
   0
@@ -8493,7 +8493,7 @@ AcDbMText
  71
 2
   1
-Loose granite strip 0.25 in thick standing in the kerfs of two bars; it closes the\Pperpend and drains on to the wash below. 1,352 set.\PVolume 0.01 cu ft, 2 lb
+Loose granite strip 0.25 in thick standing in the kerfs of two bars; it closes the\Pperpend and drains on to the wash below. 1,512 set.\PVolume 0.01 cu ft, 2 lb
   7
 Arial
   0
@@ -9463,7 +9463,7 @@ AcDbMText
  71
 2
   1
-One piece through the wall, 72 or 108 in; wash falls out from the glass line,\Prebate over the course below. 51 set.\PVolume 9.44 cu ft, 1,593 lb
+One piece through the wall, 72 or 108 in; wash falls out from the glass line,\Prebate over the course below. 52 set.\PVolume 9.44 cu ft, 1,593 lb
   7
 Arial
   0
@@ -19089,7 +19089,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T03:39:00.814165+00:00
+1.4.5 @ 2026-12-20T06:05:53.898241+00:00
   0
 VISUALSTYLE
   5
@@ -25651,7 +25651,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T03:39:48.590242+00:00
+1.4.5 @ 2026-12-20T06:06:42.357445+00:00
   0
 ENDSEC
   0
