@@ -38,11 +38,13 @@ HEARTH_PIER = (53.5, 18.25, 58.5, 21.75)                                    # so
 PIER_FOOT = -16.0                                                           # the piers stand on the rock, through the basement floor's cellular glass (2026-12-19): no load on the glass
 LANDING = dict(r=5.75, well=2.75, ring=.5, guard=3.37, deck=(12.1, 13.83, 14.0))   # landing radius, oculus radius, honed edge ring width, guard radius, deck z
 CEIL_HOLE = COLLAR["R"] + COLLAR["nose"] + .02                              # the hall ceiling's opening: a 1/4 in shadow gap round the collar's nose
-CORE = dict(a=1.5, n=3.0, z=(CEIL, 27.83))                                  # plain sandstone core, ceiling to the attic floor slab
+CORE = dict(a=1.5, n=4.0, z=(CEIL, 27.83))                                  # plain sandstone core, ceiling to the attic floor slab: the rec shell's section, unturned, so the
+                                                                            # two meet flush where the shell rises through the attic floor (owner 2026-12-20: they did not line up)
 REC = dict(a=1.5, n=4.0, wall=.7, z0=27.83, bend0=45.0, rake=30.0, ridge_y=25.0)    # rec-room shell; plumb to bend0, raked north to the ridge line
 YOKE = dict(z=(55.0, 57.0), x=(51.5, 60.5), y=((20.5, 23.5), (26.5, 29.5)))   # two stone beams between the rib leaves' inner faces, either side of the shell
 STACK = dict(x=(54.0, 58.0), y=(23.0, 27.0), z0=60.0, above=3.0, posts=.83, cap=.67, cap_over=.25, flue=(12, 16))
-ATTIC_HOLE = REC["a"] + .2                                                  # square opening in the attic floor (steel trimmers round it)
+ATTIC_HOLE = REC["a"] + .2                                                  # square opening in the attic floor's steel (trimmers round it); the floor finish
+FLOOR_GAP = .02                                                             # is cut to the shell's own outline with a 1/4 in shadow gap (owner 2026-12-20: no open hole)
 RHO = dict(soapstone=2950.0, sandstone=2350.0, granite=2700.0, black_granite=2950.0, firebrick=2000.0)   # kg/m3
 FT, FT3 = .3048, .0283168
 
@@ -320,8 +322,8 @@ def solids(by0=22.0):
     out["heater_logs"] = ("bark", union([Manifold.cylinder(1.3, .17, quality=16).rotate((0, 90, a)).translate((cx - .65 * math.cos(math.radians(a)), cy - .65 * math.sin(math.radians(a)), zf + .2 + .3 * k)) for k, a in enumerate((20, -25, 5))]))
     out["heater_fire"] = ("fire", Manifold.cylinder(1.1, .45, .05, quality=24).translate((cx, cy, zf + .3)))
     # above the collar: a plain core to the attic floor, then the rec-room shell, its cleanout, its yoke
-    th = np.arange(96) * TAU / 96; r = polar(CORE["a"], CORE["a"], CORE["n"], th, math.radians(float(twist(CEIL))))
-    out["heater_core"] = ("sandstone", Z(list(zip(cx + r * np.cos(th), cy + r * np.sin(th))), *CORE["z"]))
+    th = np.arange(64) * TAU / 64; r = polar(CORE["a"], CORE["a"], CORE["n"], th)                                       # the rec shell's section (rec_section), so they meet flush
+    out["heater_core"] = ("ashlar", Z(list(zip(cx + r * np.cos(th), cy + r * np.sin(th))), *CORE["z"]))
     sec = rec_section(); fw, fdp = STACK["flue"][0] / 24, STACK["flue"][1] / 24
     def shell(x, y, z0, z1, rake=0.0): return (Z(sec, 0, z1 - z0) - box(-fw, -fdp, -1, fw, fdp, z1 - z0 + 1)).transform(np.array([[1, 0, 0, x], [0, 1, rake, y], [0, 0, 1, z0]], float))
     zb0, zb1, yr = REC["bend0"], rake_top(), REC["ridge_y"]; tn = math.tan(math.radians(REC["rake"]))

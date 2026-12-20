@@ -485,7 +485,8 @@ class Scene:
         cut("partitions_basement", S["heater_piers"][1] + S["heater_hearth_pier"][1] + cyl(B["ledge"][1] + .05, B["ring_z"][0] - .05, 0))
         for n in ("floor_flags", "floor_oak"): cut(n, S["heater_piers"][1] + S["heater_hearth_pier"][1])       # the piers stand on the rock through the basement floor (2026-12-19)
         cut("ceilings", cyl(HT.CEIL_HOLE, HT.CEIL - .1, HT.CEIL + .2)); sq = HT.ATTIC_HOLE
-        for n in ("floor_oak", "floor_flags"): cut(n, box(cx - sq, cy - sq, 27.5, cx + sq, cy + sq, 28.2))
+        rim = [(cx + x * (1 + HT.FLOOR_GAP / HT.REC["a"]), cy + y * (1 + HT.FLOOR_GAP / HT.REC["a"])) for x, y in HT.rec_section()]      # the floor finish fits the shell, a 1/4 in shadow gap
+        for n in ("floor_oak", "floor_flags"): cut(n, Manifold.extrude(CrossSection([rim]), .7).translate((0, 0, 27.5)))
         h0 = self.h.D / 2 - 3; wr = L["well"]
         for n in ("floor_oak", "gallery_deck_under", "gallery_fascia"): cut(n, cyl(wr + (L["ring"] if n == "floor_oak" else .03), 11.0, 14.5))
         cut("gallery_fascia", cyl(L["r"] + .05, 11.0, 14.5) ^ box(cx - 9, h0 - .5, 11, cx + 9, h0 + .01, 15))

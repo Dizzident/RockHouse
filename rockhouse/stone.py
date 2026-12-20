@@ -463,7 +463,14 @@ def arch_stones(h, n=8, depth=30.0, thick=24.0):
     cap = None
     if thin:                                                             # over the crown the last band is a feather edge: there the course above is cut to the back of the ring instead
         sa = min(thin); cap = (sa, W - sa); q = np.array((_cs([(sa, 21 * k1 - 21), (m, 21 * k1 - 21), (m, 21 * k1 + 21), (sa, 21 * k1 + 21)]) - hole - ring).to_polygons()[0]); code = f"AF{k1}{'abcdef'[sa // 36]}"
-        out += [dict(code=code, name="Stone over the crown of the kitchen arch", poly=q * (-1, 1) + (W, 0), flip=True, k=k1), dict(code=code, name="Stone over the crown of the kitchen arch", poly=q, flip=False, k=k1)]
+        # a door in the floor above can start on this course (owner 2026-12-20: the stone stood in bedroom 4's doorway): the stone stops at its jamb, a type of its own
+        e = o.c + o.w / 2 if o.wall == "CE" else None; s_ = (lambda y: (e - y) * 12 + 36) if o.wall == "CE" else (lambda y: (y - (o.c - o.w / 2)) * 12 + 36)
+        doors = [sorted((s_(d.c - d.w / 2), s_(d.c + d.w / 2))) for d in h.openings if d.wall == o.wall and d.kind != "arch" and d.z0 * 12 < 21 * k1 + 21 and d.z1 * 12 > 21 * k1]
+        for flip, p_ in ((True, q * (-1, 1) + (W, 0)), (False, q)):
+            c_ = CrossSection([_ccw(p_)])
+            for d0, d1 in doors: c_ = c_ - _cs([(d0, 21 * k1 - 30), (d1, 21 * k1 - 30), (d1, 21 * k1 + 30), (d0, 21 * k1 + 30)])
+            P_ = [np.array(c) for c in c_.to_polygons() if ok(c)]; cut = abs(c_.area() - abs(CrossSection([_ccw(p_)]).area())) > 1e-6
+            out += [dict(code=code + (("k" if flip else "j") if cut else ""), name="Stone over the crown of the kitchen arch" + (", stopped at the door above" if cut else ""), poly=pp, flip=flip and not cut, k=k1) for pp in P_]
     return dict(vous=vous, centre=(m, zc), angles=[-a0 + da * (i + .5) for i in range(n)], fill=out, k=(k0, k1), width=W, thick=thick, cap=cap)
 
 
