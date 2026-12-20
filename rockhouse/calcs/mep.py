@@ -118,7 +118,7 @@ def run(h=None):
     for r in h.rooms:
         k = kind(r); v = raw[r.id]; A = r.area * M2; sh = v["ext"] / ext_tot
         ua_air = v["air"] * sa; ua_g = v["ground"] * sg_
-        rows.append(dict(id=r.id, name=r.name, level=r.level, kind=k, zone="hall" if r.name in HALL else "0E1" if r.name == "Service stair" and r.level == "main" and r.rects[0][0] > 76 else r.id, A=A, ua_air=ua_air, ua_g=ua_g, ext_share=sh, win=v["win"], q_vent=vq[r.id]))
+        rows.append(dict(id=r.id, name=r.name, level=r.level, kind=k, zone="hall" if r.name in HALL else r.id, A=A, ua_air=ua_air, ua_g=ua_g, ext_share=sh, win=v["win"], q_vent=vq[r.id]))
     # ---- heating, three bases: the envelope calc's (its 150 L/s and 1.5 ACH50), the services design (DOAS flow, 1.5 ACH50), the airtightness target
     def heat(ach50, Q, eff):
         ui = inf_ua(ach50); room = {x["id"]: (x["ua_air"] + ui * x["ext_share"]) * dTa + x["ua_g"] * dTg for x in rows}
@@ -155,7 +155,7 @@ def run(h=None):
         cap_h = qh * A * fa + (qp - qh) * ap if k not in ("bath",) else qh * A * fa; cap_c = qc * A * fa + doas_c; need_h = max(0.0, H - cap_h); need_c = max(0.0, Cs - cap_c)
         tf_need = ti + (H / max(1e-9, A * fa) / 8.92) ** (1 / 1.1) if A * fa > 0 and H > 0 else ti
         fc = max(need_h, need_c) * 1.2 if max(need_h, need_c) > RF["fc_min_w"] else 0.0
-        Z.append(dict(zone=zid, name="Great hall, entry and galleries" if zid == "hall" else "Plant room and service stair" if zid == "0E1" else xs[0]["name"], unit="unit heater" if zid == "0E1" else "fan-coil", level="main" if zid == "hall" else "basement" if zid == "0E1" else xs[0]["level"], kind=k, rooms=[x["id"] for x in xs], A=A, active=fa,
+        Z.append(dict(zone=zid, name="Great hall, entry and galleries" if zid == "hall" else "Plant room" if zid == "0E1" else xs[0]["name"], unit="unit heater" if zid == "0E1" else "fan-coil", level="main" if zid == "hall" else "basement" if zid == "0E1" else xs[0]["level"], kind=k, rooms=[x["id"] for x in xs], A=A, active=fa,
                       heat=H, cool_s=Cs, cool_l=Cl, cap_h=cap_h, cap_c=cap_c, doas_c=doas_c, tf_need=tf_need, tf_max=tf, need_h=need_h, need_c=need_c, fancoil_kw=fc / 1000, q_sup=qs))
     fcs = [z for z in Z if z["fancoil_kw"] > 0]
     sizes = [1.5, 2.5, 3.5, 5.0, 7.0]
@@ -213,7 +213,8 @@ def run(h=None):
     basic = el["base_w"][0] + el["base_w"][1] * math.ceil(max(0.0, living - el["base_w"][2]) / el["base_w"][2])
     hp_in = cap_design * 1000 / gp["cop_design"]; space = min(hp_in, el["space_first_w"]) + max(0.0, hp_in - el["space_first_w"]) * el["space_rest"]
     cool_in = cool_plant / gp["eer_cool"]; dhw_in = dh["hp_kw"] * 1000 / dh["cop"]
-    big = [("dishwasher", 1800), ("well pump", 1500), ("booster pump", 1100), ("fan-coils", 300 * sum(z.get("fancoil_n", 0) for z in fcs)), ("DOAS coil fans and reheat", 1500),
+    WI = walkins(h)
+    big = [("walk-in cooler and freezer", WI["elec_w"]), ("dishwasher", 1800), ("well pump", 1500), ("booster pump", 1100), ("fan-coils", 300 * sum(z.get("fancoil_n", 0) for z in fcs)), ("DOAS coil fans and reheat", 1500),
            ("wine cooling CU-W and bar refrigeration", 1800), ("arcade and popcorn", 1400)]      # the basement wine room, bar and lobby (owner 2026-12-20)
     other = sum(w for _, w in big if w > 1500 or _ == "DOAS coil fans and reheat"); oth = min(other, el["other_first_w"]) + max(0.0, other - el["other_first_w"]) * el["other_rest"]
     calc = basic + max(space, cool_in) + dhw_in + oth; amps = calc / el["volts"]; service = next(s for s in el["sizes_a"] if s >= max(amps * el["growth"], 100))
@@ -222,7 +223,8 @@ def run(h=None):
     snap = (Hd - (Hd - vent_d) * 0) / dTa * (ti - ds["t_snap"]) / 1000                                # kW of heat at the snap mean
     snap_heat = ((Hd - sum(x["ua_g"] for x in rows) * dTg) / dTa * (ti - ds["t_snap"]) + sum(x["ua_g"] for x in rows) * dTg) / 1000
     day_whole = snap_heat * 24 / gp["cop_snap"] + dhw_day / dh["cop"] + (pumps_kw + erv_kw) * 24 + el["base_load_kwh_day"]
-    ess = P["essentials_kw"]; day_ess = sum(kw * hr for kw, hr in ess.values()); bt = P["battery"]
+    day_whole += WI["kwh_day"]                                                        # the walk-in cooler and freezer run on every day, and are essential
+    ess = dict(P["essentials_kw"], walk_ins=[WI["kwh_day"] / 24, 24.0]); day_ess = sum(kw * hr for kw, hr in ess.values()); bt = P["battery"]
     batt = lambda d: d * bt["days"] / (bt["dod"] * bt["eta"] * bt["eol"]); mod = lambda kwh: math.ceil(kwh / bt["module_kwh"]) * bt["module_kwh"]
     gn = P["generator"]; gen_need = max(peak_kw, day_whole / 24 + gn["charge_kw"]) * gn["margin"]; gen = next((s for s in gn["sizes_kw"] if s >= gen_need), gn["sizes_kw"][-1])
     lpd = day_whole / gn["eff"] / 7.03; tank_l = lpd * gn["days"] / gn["fill"]; tank_usg = next((t for t in gn["tanks_usg"] if t * 3.785 >= tank_l), gn["tanks_usg"][-1])
@@ -242,7 +244,24 @@ def run(h=None):
                 battery=dict(day_whole=day_whole, day_ess=day_ess, snap_heat=snap_heat, t_snap=ds["t_snap"], whole_usable=day_whole * bt["days"], whole_nominal=mod(batt(day_whole)), whole_need=batt(day_whole), whole_modules=math.ceil(batt(day_whole) / bt["module_kwh"]),
                              ess_usable=day_ess * bt["days"], ess_nominal=mod(batt(day_ess)), ess_need=batt(day_ess), ess_modules=math.ceil(batt(day_ess) / bt["module_kwh"]), ess_pcs_kw=math.ceil(sum(kw for kw, hr in ess.values()) * bt["pcs_margin"] * 1.5 / 5) * 5, pcs_kw=math.ceil(peak_kw * bt["pcs_margin"] / 5) * 5,
                              heater_day=6.5 * 24 / gp["cop_snap"]),
-                generator=dict(kw=gen, need=gen_need, lpd=lpd, tank_usg=tank_usg, tank_l=tank_l, days=gn["days"]))
+                generator=dict(kw=gen, need=gen_need, lpd=lpd, tank_usg=tank_usg, tank_l=tank_l, days=gn["days"]), walkins=WI)
+
+
+def walkins(h):
+    """Walk-in cooler and freezer (owner, 2026-12-20; model.House.pantry): the box load over a day (ASHRAE Refrigeration handbook method, simplified:
+    panels, door air exchange, product pull-down, unit-cooler fans, the freezer's electric defrost), the refrigerating capacity that carries it in
+    `run_hours`, and the electricity of the water-cooled condensing units (COP to the ground loop). Params mep.walkin, ASSUMED values."""
+    P = h.p["mep"]["walkin"]; out = {}; t = h.WALKIN_WALL
+    for key, q in h.pantry["walkins"].items():
+        k = "freezer" if "freezer" in key else "cooler"; b = q["box"]; w, d, hh = (b[2] - b[0]) * FT, (b[3] - b[1]) * FT, q["h"] * FT
+        A = 2 * (w * d + w * hh + d * hh); dT = P["room_c"] - q["temp"]; trans = A / P["panel_rsi"] * dT * 24 / 1000           # kWh/day through the panels
+        V = (w - 2 * t * FT) * (d - 2 * t * FT) * (hh - 2 * t * FT); air = P["openings_day"][k] * P["air_per_opening"] * V * 1.2 * P["dh_kj_kg"][k] / 3600
+        prod = P["product_kg_day"][k] * P["product_kj_kg"][k] / 3600; fans = P["fan_w"][k] * 24 / 1000; dfr = P["defrost_kwh_day"][k]
+        load = trans + air + prod + fans + dfr; cap = load / P["run_hours"] * P["margin"]; el = load / P["cop"][k] + fans + dfr + P["door_heater_w"][k] * 24 / 1000
+        out[key] = dict(area_m2=A, inside_ft2=q["area"], dT=dT, trans=trans, air=air, product=prod, fans=fans, defrost=dfr, load=load, cap_kw=cap, kwh_day=el, temp=q["temp"],
+                        cu_kw=next(s_ for s_ in P["cu_sizes_kw"] if s_ >= cap), reject_kw=cap * (1 + 1 / P["cop"][k]))
+        w = out[key]; w["elec_w"] = w["cu_kw"] * 1000 / P["cop"][k] + P["fan_w"][k] + P["door_heater_w"][k] + P["defrost_w"][k]     # running, defrost on: the service calc's load
+    return dict(boxes=out, kwh_day=sum(v["kwh_day"] for v in out.values()), reject_kw=sum(v["reject_kw"] for v in out.values()), elec_w=sum(v["elec_w"] for v in out.values()))
 
 
 def fixtures(h):
@@ -293,6 +312,9 @@ def checks(h, add):
     add("Services", f"Service size {el['service']} A against the CEC 8-200 calculated load with {P['elec']['growth']:g} x for growth", el["amps"] * P["elec"]["growth"], el["service"], "A", f"{el['calc'] / 1000:.1f} kW at {P['elec']['volts']} V: basic {el['basic'] / 1000:.0f}, heat pump {el['space'] / 1000:.1f}, hot water {el['dhw'] / 1000:.1f}, others {el['other'] / 1000:.1f}")
     gn = R["generator"]; add("Services", f"Generator {gn['kw']} kW propane against the design-day demand with battery charging", gn["need"] / P["generator"]["margin"], gn["kw"] / P["generator"]["margin"], "kW",
                              f"peak {el['peak_kw']:.1f} kW; margin {P['generator']['margin']}; tank {gn['tank_usg']} USWG for {gn['days']:g} days at {gn['lpd']:.0f} L/day")
+    for n_, w in R["walkins"]["boxes"].items():
+        add("Services", f"{n_.capitalize()}: condensing unit {w['cu_kw']:g} kW against the day's box load carried in {P['walkin']['run_hours']:g} h ({w['temp']:g} C)", w["cap_kw"], w["cu_kw"], "kW",
+            f"{w['inside_ft2']:.0f} sf inside; panels {w['trans']:.1f}, door air {w['air']:.1f}, product {w['product']:.1f}, fans {w['fans']:.1f}, defrost {w['defrost']:.1f} kWh/day; {w['kwh_day']:.1f} kWh/day electric")
     b = R["battery"]; bt = P["battery"]; k_ = bt["dod"] * bt["eta"] * bt["eol"]
     add("Services", f"Battery: three days, whole house at a {b['t_snap']:g} C cold snap, usable at end of life", b["whole_usable"], b["whole_nominal"] * k_, "kWh",
         f"{b['day_whole']:.0f} kWh/day ({b['snap_heat']:.1f} kW of heat, heat pump COP {P['gshp']['cop_snap']}); {b['whole_modules']} x {bt['module_kwh']:g} kWh modules = {b['whole_nominal']:.0f} kWh nominal; PCS {b['pcs_kw']} kW")

@@ -226,7 +226,8 @@ class House:
               Opening("D13", "xdoor", "CE", "second", s, 3, 14, 14 + hd, "Gallery to bedroom 4"), Opening("D18", "xdoor", "CE", "second", n_, 3, 14, 14 + hd, "Gallery to bedroom 3"),
               Opening("D19", "xdoor", "CW", "attic", D / 2 + .25, 3.5, 28, 28 + hd, "Rec room to gym"), Opening("D20", "xdoor", "CE", "attic", D / 2 + .25, 3.5, 28, 28 + hd, "Rec room to studio"),
               Opening("D12", "xdoor", "CW", "basement", 3.75, 3.5, -14, -14 + hd, "Lobby to theater"), Opening("D21", "xdoor", "CW", "basement", 28.0, 3, -14, -14 + hd, "Wine cellar to wine room"),
-              Opening("D14", "xdoor", "CE", "basement", D - 3.5, 3, -14, -14 + hd),
+              Opening("D14", "xdoor", "CE", "basement", D - 3.5, 3, -14, -14 + hd, "Bar to plant room: solid-core, self-closing, smoke-sealed"),
+              Opening("D22", "door", "E", "basement", 37.0, 6, -14, -14 + hd, "Plant room to the areaway: insulated stainless pair, the equipment door and the basement's second way out"),
               Opening("A01", "arch", "CE", "main", 13.0, 20, 0, 11.5, "Open-concept arch, hall to kitchen")]
         return [self._snap(q) for q in o]
 
@@ -363,9 +364,8 @@ class House:
               Room("1H2", "Entry", "main", [[hx0, 32, hx1, bN]], self.lv["hall_ceiling"]),
               Room("1E1", "Kitchen", "main", [[94, yS, L - f, 25.0]], c),
               Room("1E2", "Dining", "main", [[76.7, yS, 94, 25.0]], c),
-              Room("1E3", "Breakfast / family room", "main", [[76.7, 25.0, 102.5, yN]], c),
-              Room("1E4", "Pantry", "main", [[103, 25.5, 107.3, yN], [107.3, 25.5, L - f, 28.5]], c),
-              Room("1E5", "Service stair", "main", [[107.8, 28.5, L - f, yN]], c),
+              Room("1E3", "Breakfast / family room", "main", [[76.7, 25.0, 99.0, yN], [99.0, 45.5, 102.5, yN]], c),     # a window nook by W29 where the pantry wall steps back off the glass
+              Room("1E4", "Pantry", "main", [[99.5, 25.5, L - f, 45.0], [103.0, 45.0, L - f, yN]], c),                  # open walk-in pantry with the walk-in cooler and freezer (2026-12-20)
               Room("1W1", "Library / office", "main", [[18.25, yS, 35.3, 24.75]], c),
               Room("1W2", "Den", "main", [[f, yS, 17.75, 24.75]], c),
               Room("1W3", "Corridor", "main", [[f, 25.25, 35.3, 30.25]], c),           # 5 ft wide
@@ -412,7 +412,7 @@ class House:
         add("second", 18.2, f, 18.7, 24.75, mx=True, my=True)
         for r in [(18.7, 14.3, 35.3, 14.8), (18.7, 19.3, 35.3, 19.8), (18.7, D - 14.8, 35.3, D - 14.3), (18.7, D / 2 + 4.75, 35.3, D / 2 + 5.25)]: add("second", *r, mx=True)
         for r in [(f, 24.75, 35.3, 25.25), (17.75, f, 18.25, 24.75), (f, 30.25, 35.3, 30.75), (12.0, 30.75, 12.5, y1), (18.0, 30.75, 18.5, 35.0),
-                  (12.5, 35.0, 25.75, 35.5), (25.75, 30.75, 26.25, y1), (102.5, 25.0, 103.0, y1), (103.0, 25.0, L - f, 25.5), (107.3, 28.5, 107.8, y1)]:
+                  (12.5, 35.0, 25.75, 35.5), (25.75, 30.75, 26.25, y1), (99.0, 25.0, L - f, 25.5), (99.0, 25.5, 99.5, 45.5), (99.5, 45.0, 103.0, 45.5), (102.5, 45.5, 103.0, y1)]:   # pantry: the west wall steps east at y 45 to stay off W29
             add("main", *r)
         for x0, x1 in ((18.25, 35.3), (76.7, 93.75)): add("attic", x0, 21.5, x1, 22.0); add("attic", x0, 28.0, x1, 28.5)
         for x in (17.75, 93.75): add("attic", x, f, x + .5, y1)
@@ -433,7 +433,7 @@ class House:
         add("2-bathN", "second", "y", 18.45, D - 7.5, 2.83, mx=True)           # north ensuites open off the bedroom
         add("1-den", "main", "x", 9.0, 25.0, 2.83);           # den off the corridor, not through the library
         add("1-mud", "main", "x", 6.0, 30.5, 3.0); add("1-pwd", "main", "x", 16.35, 30.5, 2.67)       # east end: basin and wc stand clear of its swing
-        add("1-lau", "main", "y", 12.25, 42.0, 2.83); add("1-sto", "main", "x", 21.25, 30.5, 2.67); add("1-cel", "main", "x", 30.0, 30.5, 3.0); add("1-pan", "main", "x", 105.0, 25.25, 3.0)
+        add("1-lau", "main", "y", 12.25, 42.0, 2.83); add("1-sto", "main", "x", 21.25, 30.5, 2.67); add("1-cel", "main", "x", 30.0, 30.5, 3.0); add("1-pan", "main", "x", 102.85, 25.25, 4.0, cased=True)   # a 4 ft cased opening from the kitchen, no leaf
         add("3-bedW", "attic", "y", 18.0, 25.0, 3.0); add("3-bedE", "attic", "y", 94.0, 25.0, 3.0)                 # at the hallway ends
         add("3-gym", "attic", "x", 30.0, 21.75, 3.0); add("3-bath", "attic", "x", 22.5, 28.25, 2.83); add("3-lin", "attic", "x", 31.25, 28.25, 2.67)
         add("3-stu", "attic", "x", 81.0, 21.75, 3.0); add("3-off", "attic", "x", 80.75, 28.25, 3.0); add("3-bathE", "attic", "x", 89.5, 28.25, 2.83)
@@ -453,8 +453,9 @@ class House:
     def stairs(self):
         """Two spiral stairs stand in the entry hall, one each side of the front door at the tips of the H gallery, and run the full height: basement
         (theater lobby, lower hall), main floor, second floor (you step off south onto the gallery tip, cut round the well) and attic (rec room). They
-        stand free in the open hall, in no room with a door. A straight service stair off the pantry serves the mechanical room, furniture and
-        deliveries, and is the basement's second way out (a spiral stair may not be the only one for a theater)."""
+        stand free in the open hall, in no room with a door. The straight service stair off the pantry came out (owner, 2026-12-20): the plant room is
+        reached from the lower hall (D14), equipment comes in through the areaway door (D22), and the areaway stair is the basement's second way out
+        (a spiral stair may not be the only one for a theater): see House.areaway."""
         L, D, lv = self.L, self.D, self.lv; s = []; n = self.RISERS; rise = (lv["second"] - lv["main"]) / n; Fn = self.FINS; th = 360 / Fn["per_turn"]
         levels = ["basement", "main", "second", "attic"]; N = n * (len(levels) - 1)
         a1 = Fn["land"] - 2 * n * th + th                                  # centre angle of the first fin, so the second-floor fin faces the gallery tip (west stair)
@@ -466,9 +467,6 @@ class House:
             st["exits"] = {"basement": w(F[0]["a0"] - t * th / 2)} | {lv_: w(F[n * i - 1]["am"]) for i, lv_ in enumerate(levels) if i}
             st["gaps"] = {lv_: [w(g[0]), w(g[0]) + g[1] - g[0]] for i, lv_ in enumerate(levels) if i for g in [sorted((F[n * i - 2]["a0"] - t * 2, F[n * i - 1]["a1"] + t * (Fn["lap"] + 2)))]}
             s.append(st)
-        e = L - self.fin; run = self.TREAD; ln = (n - 1) * run
-        s.append(dict(name="Service stair", kind="straight", rect=[107.8, 28.5, e, 28.5 + ln], z0=lv["basement"], z1=lv["main"], n=n, rise=rise, run=run,
-                      down="+y", levels=["basement", "main"], guard=3.0))
         return s
 
     def gallery_tip(self, side=0):
@@ -555,6 +553,53 @@ class House:
             out.append(d)
         return out
 
+    # ---------- pantry and areaway (owner, 2026-12-20) ----------
+    WALKIN_WALL = 5 / 12     # insulated panels of the walk-in boxes: 5 in polyurethane in white-coated steel inside, brushed stainless outside
+    AISLE = 4.0              # least clear width of a pantry aisle (owner's brief)
+
+    @cached_property
+    def pantry(self):
+        """Open walk-in pantry over the old pantry and service-stair bay (owner, 2026-12-20: "redesign the pantry to be more open with a large walk
+        in freezer, remove the steps down into the basement here"). Entered from the kitchen by a 4 ft cased opening; its west wall moved 3 1/2 ft into
+        the breakfast room south of y 45 and steps back east to x 103 there, so no partition meets W29. Along the east gable (no windows on the main
+        floor) stand the walk-in cooler and the walk-in freezer, doors on the 4 ft 4 in aisle; open shelving on the west wall; a granite work counter
+        under W31 with its top below the sill, and nothing in front of W31 (owner, 2026-12-20: "the pantry window should have nothing in front of it").
+        Plan boxes (x0, y0, x1, y1), feet. The condensing units are water-cooled, in the plant room under the boxes (rockhouse.services)."""
+        e, yN = self.L - self.fin, self.D - self.fin
+        win = next(o for o in self.openings if o.wall == "N" and o.level == "main" and 103 < o.c < e)                    # W31, sill 3 ft 6 in
+        cool = dict(box=[105.0, 25.5, e, 32.0], h=8.5, temp=3.0, door=(30.0, 2.83), name="Walk-in cooler")
+        frz = dict(box=[105.0, 32.0, e, 42.5], h=8.5, temp=-23.0, door=(37.25, 3.0), name="Walk-in freezer")
+        t = self.WALKIN_WALL
+        for q in (cool, frz): b = q["box"]; q["inside"] = [b[0] + t, b[1] + t, b[2] - t, b[3] - t]; q["area"] = (b[2] - b[0] - 2 * t) * (b[3] - b[1] - 2 * t)
+        return dict(window=win.id, clear=[win.c - win.w / 2, yN - 4.0, win.c + win.w / 2, yN], sill=win.z0, head=win.z1,
+                    shelving={"pantry shelving W": [99.5, 28.4, 100.67, 42.2], "pantry shelving NE": [110.62, 42.7, e, 47.1]},
+                    counter=[103.0, 47.29, e, yN], walkins={"walk-in cooler": cool, "walk-in freezer": frz},
+                    aisles={"aisle": [100.67, 28.4, 105.0, 42.2], "work aisle": [103.0, 42.5, 110.62, 47.29]},
+                    lights=[(102.85, 29.6), (102.85, 37.2), (107.4, 45.9)])
+
+    @cached_property
+    def areaway(self):
+        """Equipment route and the basement's second way out, with the service stair gone (owner, 2026-12-20). A stone-lined areaway cut in the rock
+        against the east gable (no piers on a gable, and its north half is clear of the sleeves, snorkels and buried lines): a 9 x 12 ft landing at the
+        basement floor in front of D22, a 6 ft pair of insulated stainless doors straight into the plant room's level floor, and a 4 ft granite stair
+        (20 risers of 7 1/2 in, 11 in treads) rising north to grade. Its walls are catalogue granite blocks, 24 in thick, in 21 in courses to a cap
+        1 ft 6 in over grade, with a brushed-stainless guard to 3 ft 6 in over grade; the rail over the landing lifts out, so a boom truck lowers a heat
+        pump, a tank or a DOAS section straight onto the landing. The gable's skin runs down to the landing floor there (skin bars, a flat arch over
+        D22, a threshold stone, plinth blocks): pieces.Shell.areaway."""
+        d = next(o for o in self.openings if o.id == "D22"); B, g = self.lv["basement"], self.lv["grade"]; x0 = self.L + self.tw
+        n = 20; rise = (g - B) / n; run = 11 / 12; y0, y1 = d.c - d.w / 2 - 4.5, d.c + d.w / 2 + 4.5; sx = (120.5, 124.5); top = y1 + (n - 1) * run; yt = math.ceil(top) + 1.5
+        walls = {"S": dict(box=[x0, y0 - 2, 126.5, y0], stepped=False), "E": dict(box=[sx[1], y0, sx[1] + 2, yt], stepped=True),
+                 "N": dict(box=[x0, y1, sx[0], y1 + 2], stepped=False), "W": dict(box=[sx[0] - 2, y1 + 2, sx[0], yt], stepped=True)}
+        return dict(door=d.id, landing=[x0, y0, sx[1], y1], z=B, grade=g, stair=dict(rect=[sx[0], y1, sx[1], top], n=n, rise=rise, run=run, z0=B, z1=g, up="+y"),
+                    walls=walls, cap=0.0, rail=g + self.GUARD, outline=[x0, y0 - 2, sx[1] + 2, yt], drain=[x0 + .4, d.c - d.w / 2, x0 + .9, d.c + d.w / 2],
+                    lift=[x0 + .5, y0 + .5, sx[0], y1 - .5])
+
+    def areaway_step_top(self, y):
+        """Walking surface of the areaway at plan y: the landing, each tread, grade past the top."""
+        A = self.areaway; s = A["stair"]; y1 = s["rect"][1]
+        if y < y1: return A["z"]
+        return min(s["z0"] + (math.floor((y - y1) / s["run"]) + 1) * s["rise"], s["z1"])
+
     # ---------- fixed items (cabinets, fixtures, furniture) ----------
     @cached_property
     def items(self):
@@ -573,7 +618,11 @@ class House:
         a("integral granite sink (island)", "main", 101.9, 12.0, 103.5, 14.7, 2.1, 3.0, m="sink")
         a("integral granite sink (main)", "main", 96.9, 1.0 + o, 100.1, 2.5 + o, 2.1, 3.0, m="sink")
         for k in range(5): a(f"stool {k+1}", "main", 97.6, 7.5 + 2.6 * k, 98.9, 8.8 + 2.6 * k, 0, 2.2, m="fabric")
-        a("pantry shelving W", "main", 103, 28.9, 104.0, D - self.fin, 0, 8, m="cabinet"); a("pantry shelving E", "main", 106.3, 28.9, 107.3, D - 3.0, 0, 8, m="cabinet")   # the north wall is window: kept clear in front of it
+        # pantry (House.pantry): open shelving on the walls, the walk-in cooler and freezer on the east gable, a granite work counter under W31
+        P = self.pantry
+        for n_, b in P["shelving"].items(): a(n_, "main", *b, 0, 8, m="cabinet")
+        a("pantry cabinet N", "main", *P["counter"], 0, 2.83, m="cabinet"); a("pantry granite counter", "main", *P["counter"], 2.83, 3.0, m="counter")
+        for n_, q in P["walkins"].items(): a(n_, "main", *q["box"], 0, q["h"], m="walkin")
         a("dining table", "main", 81.5, 7, 86, 18, 2.3, 2.5, m="wood"); a("breakfast table", "main", 85, 28.5, 90, 32.5, 2.3, 2.5, m="wood")
         for k in range(4):
             a(f"chair W{k}", "main", 79.9, 7.8 + 2.6 * k, 81.4, 9.3 + 2.6 * k, 0, 1.5, m="fabric"); a(f"chair E{k}", "main", 86.1, 7.8 + 2.6 * k, 87.6, 9.3 + 2.6 * k, 0, 1.5, m="fabric")
@@ -661,7 +710,8 @@ class House:
              "partitions": [asdict(w) for w in self.partitions], "doors": [asdict(x) for x in self.doors], "items": [asdict(i) for i in self.items],
              "stairs": self.stairs, "walls": self.stone_walls, "piers": self.piers, "roof_zones": self.roof_zones, "glass": self.glass,
              "frames": self.frames, "cross_lines": self.cross_lines, "hall_x": self.hall_x, "ridge": self.ridge, "roof_dz": self.roof_dz,
-             "rib": [(y, self.rib_intrados(y), self.z_plank(y)) for y in [i * self.D / 48 for i in range(49)]], "heater": HT.info(), "attic_baths": self.attic_baths}
+             "rib": [(y, self.rib_intrados(y), self.z_plank(y)) for y in [i * self.D / 48 for i in range(49)]], "heater": HT.info(), "attic_baths": self.attic_baths,
+             "pantry": self.pantry, "areaway": self.areaway}
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         Path(path).write_text(json.dumps(d, indent=1))
         return d

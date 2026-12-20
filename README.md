@@ -36,7 +36,7 @@ The insulation moved out of the rooms into the walls (2026-12-18), which gave ba
   - 6 ft is the width of the galleries and the bridge, and the landing's north edge falls on a joint of the bare cross wall's first course above the floor. The rest of each gallery stays 6 ft wide, so the hall round the heater keeps its size.
   - Steel: a G1 header spans each reveal on seat angles anchored to the two sandstone jambs, and it also carries the gallery girder's south end. A G1 landing beam runs from the cross wall over the gallery girder and cantilevers 3 ft 10 in to an edge member. The steel bears on the stone; no stone relies on it (S-103, calculation report).
 - **Great hall:** 24 ft ceiling. The two-storey south window sits behind a 14 ft deep stone porch: three panels, 9 ft x 22 ft 9 in, each set between stone piers.
-- **Kitchen:** on the left as you come in, open to the hall. It has an island with a sink, a 5 ft gas range, a large refrigerator, granite sinks cut into the counters, and a pantry with a service stair down to the basement.
+- **Kitchen:** on the left as you come in, open to the hall. It has an island with a sink, a 5 ft gas range, a large refrigerator, granite sinks cut into the counters, and an open walk-in pantry with a walk-in cooler and a walk-in freezer (2026-12-20; the service stair came out).
 - **Second floor:** a suite in each corner. Each has a 421 sq ft bedroom with a 12 ft ceiling, a 226 sq ft ensuite (three times v1's) and a 99 sq ft walk-in closet.
 - **Attic:** a finished floor with a 1,730 sq ft rec room under the stone ribs, two bedrooms, a gym, two baths, a studio, an office and storage.
   - **Attic baths** (owner, 2026-12-20): each has a walk-in shower, 5 ft 9 in x 6 ft, built in across the north end between the two rib leaves.
@@ -128,14 +128,15 @@ A design-stage sizing for the engineers, not a stamped design.
 - **Water:** a 120 m drilled well, two 2000 L cisterns, treatment; two 400 L hot water tanks on an 8 kW heat pump.
 - **Septic:** 9,800 L/day design flow, 98% of the Part 8 limit (one more bedroom needs an MECP approval); a Level IV treatment unit and a raised
   Type A bed on imported fill on the bare rock.
-- **Power:** a 320 A service (CEC 8-200: 192 A, x 1.25 for growth), a 38 kW propane generator with a 1000 USWG tank (7 days),
-  and a battery of **1,946 kWh** (121 x 16 kWh LFP modules, PCS 40 kW) for three days of the whole house at a -25 C cold snap.
-  An essentials-only battery (well, septic, fridges, lights, network, fans, circulators) would be **161 kWh**.
+- **Power:** a 320 A service (CEC 8-200: 198 A, x 1.25 for growth), a 38 kW propane generator with a 1000 USWG tank (7 days),
+  and a battery of **2,026 kWh** (126 x 16 kWh LFP modules, PCS 40 kW) for three days of the whole house at a -25 C cold snap
+  (1,946 kWh / 121 modules before the walk-in cooler and freezer, 2026-12-20: they add about 17 kWh a day).
+  An essentials-only battery (well, septic, fridges and the walk-ins, lights, network, fans, circulators) would be **225 kWh**.
 - **Battery cost:** at CATL's recent cell prices (LFP cells US$59-65/kWh, CATL Mall; a TENER-class container US$80-105/kWh), 1.38 CAD/USD and
-  0-10% duty, inside a listed system (UL 9540 / CSA C22.2 No. 340) with its PCS, pad, fire separation and install: about $0.39-0.79M whole-house,
-  $0.09-0.24M essentials only.
+  0-10% duty, inside a listed system (UL 9540 / CSA C22.2 No. 340) with its PCS, pad, fire separation and install: about $0.41-0.82M whole-house,
+  $0.12-0.33M essentials only (scaled from the 1,946 / 161 kWh figures).
 - **Hidden where:** the plant in the unfinished east half of the basement on free-standing frames; trunks in the floor zones (11 in clear under
-  the joists) through designed web openings in the frame beams; risers in drywall chases with access panels (laundry, two ensuites, the pantry);
+  the joists) through designed web openings in the frame beams; risers in drywall chases with access panels (laundry, two ensuites, the pantry's west wall);
   the panels on partitions. The bare-stone rooms get bronze floor slots only. 13 sleeve stones, set in their courses, are the only services in stone.
 - **No roof penetration** but the heater's stack: the DOAS breathes through two granite snorkels at the east gable, the stacks end in air
   admittance valves and the one open vent runs below grade to a granite vent pillar (an alternative solution, OBC 7.5).
@@ -186,7 +187,8 @@ A design-stage sizing for the engineers, not a stamped design.
 12. **Hall roof planks are 13 ft long,** more than a usual quarry block. They and the planks over 12 ft come from large prime blocks.
 13. **Stair values to confirm** against the current Ontario Building Code text: the spiral stair limits (ASSUMED: rise <= 240 mm,
     run >= 190 mm at 300 mm from the narrow edge, width >= 860 mm, headroom >= 1980 mm). The spirals are not the only way out of the
-    basement; the service stair is the second. The fins hang from steel (rods to a crown ring on the newel): an engineer must check it.
+    basement; the second is the plant room and the stone-lined areaway stair at the east gable (door D22), which is also the plant's
+    way in. Confirm that exit route with the building official. The fins hang from steel (rods to a crown ring on the newel): an engineer must check it.
 14. The attic has windows only in the gables. Fire exit from the attic needs the designer's review.
 15. **The wall lip passes the upper weathering rate with almost nothing to spare** (125.4 mm of stone in front of the baffle against 125 mm, ratio 0.997).
     The bar was thickened to 11 1/8 in and the glass thinned to 6 1/2 in for it; the wall U is 0.320, just under the code's 0.325.
