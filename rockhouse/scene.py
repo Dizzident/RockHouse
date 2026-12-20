@@ -81,7 +81,7 @@ class Scene:
 
     # ---------------------------------------------------------------- interior
     FLAGS = ("Great hall", "Entry", "Kitchen", "Mudroom", "Pantry", "Powder", "Corridor", "Ensuite", "Attic bath", "Wine cellar",
-             "Storage", "Vestibule", "Wine room", "Bar")       # the basement's wine room and bar: granite flags (owner 2026-12-20)
+             "Storage", "Vestibule", "Wine room", "Bar", "Tasting room")       # the basement's wine room and bar: granite flags (owner 2026-12-20); the round room too
 
     def _grown(self, r, level):
         """A room rectangle grown to the stone faces it stands within a finish of, and halfway across the partitions it shares
@@ -338,7 +338,7 @@ class Scene:
         if B:                                                                            # under the basement floor: glass on drained gravel on the rock, between the walls' faces
             z0 = h.lv["basement"] - 2 + B["gravel_in"] / 12; F = box(0, 0, z0, L, D, z0 + B["slab_cg_in"] / 12)
             S = self._shell; cut = union([p.m for p in S.P if p.kind in ("sandstone_wall", "steel", "footing") and p.m.bounding_box()[2] < z0 + 2 and p.m.bounding_box()[5] > z0 - .1])
-            HS = HT.solids(D / 2 - 3); cut = cut + HS["heater_piers"][1] + HS["heater_hearth_pier"][1]          # the heater's piers stand on the rock through it
+            HS = HT.solids(D / 2 - 3); cut = cut + HT.footprint_solid(HS)                                      # the heater's round wall and hearth pier stand on the rock through it
             self.add("floor_insulation", "insulation", settle(F - cut))
 
     def reveals(self, g=0.0):
@@ -501,8 +501,9 @@ class Scene:
         for n in ("floor_flags", "floor_oak", "thresholds", "ceilings"): cut(n, cyl(PT["r_rim"] + .01, B["ring_z"][0] - .5, .5))
         for n in ("joists_basement", "steel_beams_basement"): cut(n, cyl(B["ledge"][1] + .05, B["ring_z"][0] - .5, .5))
         S = HT.solids(self.h.D / 2 - 3)
-        cut("partitions_basement", S["heater_piers"][1] + S["heater_hearth_pier"][1] + cyl(B["ledge"][1] + .05, B["ring_z"][0] - .05, 0))
-        for n in ("floor_flags", "floor_oak"): cut(n, S["heater_piers"][1] + S["heater_hearth_pier"][1])       # the piers stand on the rock through the basement floor (2026-12-19)
+        FP = HT.footprint_solid(S)                                                   # the round wall (its stone and joints, as one solid) and the hearth pier
+        cut("partitions_basement", FP + cyl(B["ledge"][1] + .05, B["ring_z"][0] - .05, 0))
+        for n in ("floor_flags", "floor_oak"): cut(n, FP)                                # they stand on the rock through the basement floor (2026-12-19)
         cut("ceilings", cyl(HT.CEIL_HOLE, HT.CEIL - .1, HT.CEIL + .2)); sq = HT.ATTIC_HOLE
         rim = [(cx + x * (1 + HT.FLOOR_GAP / HT.REC["a"]), cy + y * (1 + HT.FLOOR_GAP / HT.REC["a"])) for x, y in HT.rec_section()]      # the floor finish fits the shell, a 1/4 in shadow gap
         for n in ("floor_oak", "floor_flags"): cut(n, Manifold.extrude(CrossSection([rim]), .7).translate((0, 0, 27.5)))

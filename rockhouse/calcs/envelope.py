@@ -262,8 +262,9 @@ def compute(h):
     out["base"] = dict(psi_outer=(bo - bo0) / p.dT, psi_cross=2 * (bc_ - bc0) / p.dT, t_floor_edge=to_o, t_floor_cross=to_c, R_floor=Rf, slab_cg_in=p.slab_cg / IN, wall_cg_in=p.cg_bg / IN,
                        U_bg_thin=1 / R_thin + gaps(p.cg / p.kc, R_thin), U_bg_thick=1 / R_thick + gaps(p.cg_bg / p.kc, R_thick), z_thick=p.z_thick / FT,
                        chi_post=pad(.457 ** 2, p.kg))
-    from .. import heater as HT                                                      # the masonry heater's piers stand on the rock through the floor's glass
-    sq = HT.piers() + [HT.HEARTH_PIER]; out["base"]["chi_heater"] = sum(pad((q[2] - q[0]) * (q[3] - q[1]) * FT * FT, p.ks) for q in sq); out["base"]["n_heater"] = len(sq)
+    from .. import heater as HT                                                      # the heater's round wall and hearth pier stand on the rock through the floor's glass
+    R_ = HT.ROUND; n_ = round(2 * math.pi * HT.rm() / (R_["r1"] - R_["r0"])); A_ = math.pi * (R_["r1"] ** 2 - R_["r0"] ** 2) / n_ * FT * FT      # the wall as square pads its thickness long (conservative: no spreading along it)
+    hq = HT.HEARTH_PIER; out["base"]["chi_heater"] = n_ * pad(A_, p.ks) + pad((hq[2] - hq[0]) * (hq[3] - hq[1]) * FT * FT, p.ks); out["base"]["n_heater"] = n_ + 1
     S = HT.STACK; A = ((S["x"][1] - S["x"][0]) * (S["y"][1] - S["y"][0]) * FT * FT - S["flue"][0] * S["flue"][1] * IN * IN); R_ = h.p["roof"]
     Ls = (R_["plank_in"] + R_["cavity_in"] + R_["cg_in"] + R_["granite_in"]) * IN / math.cos(h.pitch)                       # the stack's granite through the roof, plank soffit to the bars' top
     out["stack"] = dict(chi=1 / (c["Rsi"] / A + Ls / (p.kg * A) + c["Rse"] / A) - A / (c["Rsi"] + Ls / p.kc + c["Rse"]), A=A, L=Ls)   # less the roof it replaces
@@ -322,7 +323,7 @@ def tradeoff(h, E):
     br = {"window and door reveals": E["window"]["psi"] * per, "outside corners": E["corner"]["psi"] * 4 * hw * FT, "piers": E["pier"]["psi"] * n_p * hw * FT,
           "grade line": E["grade"]["psi"] * P_ * FT, "eave (planks over the wall head)": (E["eave"]["psi"] * (L - (xr[1] - xr[0])) + E["eave"]["psi_hall"] * (xr[1] - xr[0])) * 2 * FT, "pier struts and bond (PS, PZ)": E["struts"]["total"],
           "outer wall footings, stone on rock": b_["psi_outer"] * P_ * FT, "cross-wall footings": b_["psi_cross"] * 2 * D * FT, "post pads and stair newels": b_["chi_post"] * n_post,
-          "heater piers through the floor's glass": b_["chi_heater"], "heater stack through the roof": E["stack"]["chi"]}
+          "heater round wall and pier through the floor's glass": b_["chi_heater"], "heater stack through the roof": E["stack"]["chi"]}
     prop = {"walls above grade": w * wall, "roof, wings": r * roof, "roof, hall": rh * roof_hall, "windows": c["window"]["U"] * win, "doors": c["door_U"] * door,
             "basement walls": b_["U_bg_thin"] * thin + b_["U_bg_thick"] * thick, "basement floor": Us * slab}
     fen = win + door; cap = R["fdwr_max"] * gross; sc = min(1.0, cap / fen); rw, rd = win * sc, door * sc
@@ -332,7 +333,7 @@ def tradeoff(h, E):
     roof_ref = roof / R["roof_rsi"] + roof_hall / R["roof_rsi"]; roof_p = r * roof + rh * roof_hall; Uw_be = c["window"]["U"] - (UAp - UAr) / win if win else None
     # design heat load
     a = c["air"]; td = h.p["climate"]["t_heat"]; dTa = c["t_in"] - td; dTg = c["t_in"] - c["t_deep"]
-    ground = prop["basement floor"] + br["outer wall footings, stone on rock"] + br["cross-wall footings"] + br["post pads and stair newels"] + br["heater piers through the floor's glass"]
+    ground = prop["basement floor"] + br["outer wall footings, stone on rock"] + br["cross-wall footings"] + br["post pads and stair newels"] + br["heater round wall and pier through the floor's glass"]
     V = (L * D * (ze - h.lv["basement"]) + L * D * hg / 2) * FT ** 3; UA_vent = 1.2 * a["vent_ls"] * (1 - a["hrv_eff"]); UA_inf = 1200 * a["ach50"] / a["n_factor"] * V / 3600
     load = dict(t_heat=td, dT_air=dTa, dT_ground=dTg, transmission_air=(UAp - ground) * dTa, transmission_ground=ground * dTg, ventilation=UA_vent * dTa, infiltration=UA_inf * dTa, volume_m3=V,
                 UA_vent=UA_vent, UA_inf=UA_inf)

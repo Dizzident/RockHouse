@@ -108,7 +108,7 @@ def rest(h):
         t = B["wall_cg_in"] / 12; ex = t - (i1 - i0); per = 2 * (h.L + h.D + 4 * (i0 + t)); fo = h.tw + .5
         out["basement"] = round(per * (B["thick_below"] - zb) * ex + (per * (fo - i0 - t) * t + 2 * (h.L + h.D + 4 * fo) * (18.0 - 15.75 + t) * t if B.get("foot_wrap") else 0), 1)
         from . import heater as HT_
-        hp = sum((q[2] - q[0]) * (q[3] - q[1]) for q in HT_.piers()) + (HT_.HEARTH_PIER[2] - HT_.HEARTH_PIER[0]) * (HT_.HEARTH_PIER[3] - HT_.HEARTH_PIER[1])
+        hp = math.pi * (HT_.ROUND["r1"] ** 2 - HT_.ROUND["r0"] ** 2) + (HT_.HEARTH_PIER[2] - HT_.HEARTH_PIER[0]) * (HT_.HEARTH_PIER[3] - HT_.HEARTH_PIER[1])   # the round wall and the hearth pier
         out["floor"] = round((h.L * h.D - hp) * B["slab_cg_in"] / 12, 1)
     if r.get("eave_break_in"): out["eave_break"] = round(2 * (h.roof_zones[-1][1] - h.roof_zones[0][1] + h.roof_zones[0][1] - h.roof_zones[0][0]) * (r["eave_break_in"] + .375) / 12 * r["plank_in"] / 12 / c, 1)
     return dict(floor_ft2=dict(area), glazing_ft2=glaze, ext_doors=ext_doors, int_doors=int_doors,
@@ -124,7 +124,8 @@ def heater(h):
     R = run(h); col = R["soapstone_ft3"]; L = HT.LANDING
     return dict(soapstone_ft3=round(col, 1), sandstone_ft3=round(ft3["sandstone"] + ft3["ashlar"], 1), black_granite_ft3=round(ft3["granite_tread"] + ft3["counter"], 1),
                 sandstone_pit_ft3=round(ft3["flags"], 1), firebrick_ft3=round(ft3["firebrick"], 1), soapstone_blocks=4 * len(HT.JOINTS) + 4, sofa_quadrants=4,
-                glass_guard_ft=round(2 * math.pi * L["guard"] + 2 * math.pi * L["r"] * .5, 1), roof_trims=TRIM[0], mass_t=R["mass_t"])
+                glass_guard_ft=round(2 * math.pi * L["guard"] + 2 * math.pi * L["r"] * .5, 1), roof_trims=TRIM[0], mass_t=R["mass_t"],
+                round_wall_stones=len(RS := HT.round_stones()), round_wall_types=len({d["code"] for d in RS}), round_table_stools=len(HT.ROUND_TABLE["stools"]))
 
 
 def fitout(h):

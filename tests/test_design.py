@@ -179,8 +179,9 @@ def test_spirals_land_in_the_wine_room_and_the_bar(h):
     for st, room in (("Spiral stair west", "Wine room"), ("Spiral stair east", "Bar")):
         c = next(s for s in h.stairs if s["name"] == st)["c"]; P = sg.MultiPolygon([sg.box(*q) for q in R[room].rects]).buffer(0)
         s_ = next(s for s in h.stairs if s["name"] == st); assert P.contains(sg.Point(c)) and P.boundary.distance(sg.Point(c)) >= s_["well"], room   # inside, its well clear of every edge
-    assert len(has("Wine room", "wine vault")) == 3 and has("Wine room", "tasting table") and sum(1 for i in I if "wine vault" in i.name and i.z1 >= h.lv["basement"] + 11.9) == 3
-    for k in ("bar counter", "back bar", "bar sink, integral soapstone", "under-counter refrigerator", "ice maker", "bar stool", "lounge sofa", "lounge chair", "soapstone coffee table"): assert has("Bar", k), k
+    rr = any(i.name.startswith("round room stool") for i in I)                                                   # 2026-12-20: the round room's table replaced the tasting plinth
+    assert len(has("Wine room", "wine vault")) == 3 and (rr or has("Wine room", "tasting table")) and sum(1 for i in I if "wine vault" in i.name and i.z1 >= h.lv["basement"] + 11.9) == 3
+    for k in ("bar counter", "back bar", "bar sink, integral soapstone", "under-counter refrigerator", "ice maker", "bar stool", "lounge sofa", "lounge chair", "soapstone coffee table"): assert has("Bar", k) or (rr and k == "lounge sofa"), k   # (its sofa stood in the north arch)
     assert len(has("Bar", "bar stool")) >= 3 and len(has("Theater lobby", "arcade cabinet")) >= 3 and has("Theater lobby", "popcorn machine")
     assert {"Wine cellar", "Theater lobby", "Wine room", "Bar"} <= set(R) and has("Wine cellar", "wine racks")
     parts = [sg.box(p.x0, p.y0, p.x1, p.y1) for p in h.partitions if p.level == "basement"]                       # open between the lobby, wine room and bar
