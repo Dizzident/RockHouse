@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461395.6274421294
+2461395.640266204
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461395.628391204
+2461395.641226852
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{5690ABC0-AF95-4702-8B73-2494A2C79760}
+{F1C56929-9486-4360-A40E-379B45EA5754}
   9
 $VERSIONGUID
   2
-{858C7147-EE69-4F81-8C6E-C45B43E1A850}
+{B6604A3C-AD22-4687-9674-A02DA951328C}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -60385,9 +60385,9 @@ ss; the sandstone has its own sill course and lintel.\P5. Construction moisture:
   3
 back 4 in (2 in over the hall) at the line of the wall glass\P   and the joint filled with glass; stone only, the warm row on the\P   sandstone and the ribs, the cold row on the skin and piers. The\P   verges and the 3-D corners stay open items: calc
   3
-ulation report,\P   section 8.\P7. Roof U 0.175 meets the prescriptive 0.20 outright. Whole-house,\P   every bridge counted (footings stone on rock): 901 W/K against 1199\P   W/K for the prescriptive reference with a bare floor (pass,\P   +24.9%). De
+ulation report,\P   section 8.\P7. Roof U 0.175 meets the prescriptive 0.20 outright. Whole-house,\P   every bridge counted (footings stone on rock): 921 W/K against 1199\P   W/K for the prescriptive reference with a bare floor (pass,\P   +23.2%). De
   1
-sign heat load about 58 kW at -30 C. A DESIGN-STAGE\P   ESTIMATE, not a certified SB-12 model.
+sign heat load about 59 kW at -30 C. A DESIGN-STAGE\P   ESTIMATE, not a certified SB-12 model.
   7
 Arial
   0
@@ -61497,7 +61497,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:03:31.540924+00:00
+1.4.5 @ 2026-12-20T20:21:59.834062+00:00
   0
 VISUALSTYLE
   5
@@ -68059,7 +68059,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:04:53.348009+00:00
+1.4.5 @ 2026-12-20T20:23:22.414983+00:00
   0
 ENDSEC
   0

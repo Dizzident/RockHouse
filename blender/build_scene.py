@@ -881,6 +881,36 @@ def basement():
         for qy in (y0, y1 - .4): bx("sarm", "leather", *sorted((xa - s * .1, xa + s * 2.8))[:1], qy, z + .1, sorted((xa - s * .1, xa + s * 2.8))[1], qy + .4, z + 2.0, .12, seg=3)
     lobby(); wine_room(); bar(); lounge()
     wine_cellar(); storage(); mechanical()
+    round_room()
+
+
+def round_room():
+    """The round room under the heater's pit (rockhouse.heater ROUND, owner 2026-12-20): leather stools on bronze stems round the table that wraps
+    the hearth pier (the table and the wall are scene solids), a glass at each place, the cove of warm LED on the ledge under the ring beam, the
+    downlights in the basin's soffit and the strip in each niche's head (rockhouse.heater.round_room_lights)."""
+    H = M.get("heater")
+    if not H or "round" not in H: return
+    sys.path.insert(0, str(ROOT)); from rockhouse import heater as HT
+    (cx, cy), T, Rw = H["c"], H["round_table"], H["round"]; zt = T["z"]
+    for i in items("round room stool", "basement"):
+        x, y = mid(i); z = i["z0"]; h = T["stool_h"]; a = math.atan2(y - cy, x - cx); gx, gy = cx + (T["r"] - .55) * math.cos(a), cy + (T["r"] - .55) * math.sin(a)
+        cyl("rstool_seat", "leather", x, y, z + h - .22, z + h, .55, .52, n=24); cyl("rstool_stem", "bronze", x, y, z + .04, z + h - .22, .07, n=10); cyl("rstool_foot", "bronze", x, y, z, z + .04, .42, n=24)
+        cyl("rstool_ring", "bronze", x, y, z + .6, z + .64, .4, n=24)
+        cyl("glass_foot", "glass", gx, gy, zt, zt + .02, .1, n=12); cyl("glass_stem", "glass", gx, gy, zt + .02, zt + .3, .015, n=6); cyl("glass_bowl", "glass", gx, gy, zt + .3, zt + .62, .11, .13, n=14)
+    rc0, rc1, z0 = Rw["r0"] + .04, Rw["r0"] + .18, Rw["top"]; n = 96; A = [2 * math.pi * k / n for k in range(n)]     # the cove's LED band on the ledge
+    V = [(cx + r * math.cos(a), cy + r * math.sin(a), z) for z in (z0, z0 + .04) for r in (rc0, rc1) for a in A]; Fc = []
+    for k in range(n):
+        k1 = (k + 1) % n; b = lambda zi, ri, kk: zi * 2 * n + ri * n + kk
+        Fc += [[b(1, 0, k), b(1, 1, k), b(1, 1, k1), b(1, 0, k1)], [b(0, 0, k), b(1, 0, k), b(1, 0, k1), b(0, 0, k1)], [b(0, 1, k), b(0, 1, k1), b(1, 1, k1), b(1, 1, k)]]
+    mesh("cove_led", V, Fc, "lamp", "lights")
+    for l in HT.round_room_lights():
+        a = math.radians(l["a"]); t = (-math.sin(a), math.cos(a))
+        if l["kind"] == "cove": light(l["x"], l["y"], l["z"] + .02, *l["size"], l["w"], (1, .80, .56), (math.pi, 0, a + math.pi / 2))      # facing up: the beam's face and the soffit
+        elif l["kind"] == "downlight": light(l["x"], l["y"], l["z"] - .15, *l["size"], l["w"], (1, .84, .66)); cyl("dl", "downlight", l["x"], l["y"], l["z"] - .02, l["z"], .22, n=16, c="lights")
+        else:
+            light(l["x"], l["y"], l["z"], *l["size"], l["w"], (1, .82, .6), (0, 0, a + math.pi / 2)); hw = l["size"][0] / 2 - .15; rr = Rw["r0"] + .15
+            p0, p1 = [(cx + rr * math.cos(a) + s_ * hw * t[0], cy + rr * math.sin(a) + s_ * hw * t[1], Rw["niche"]["z"][1] - .04) for s_ in (-1, 1)]
+            rods("niche_led", "lamp", [(p0, p1, .025, (0, 0, 1), (math.cos(a), math.sin(a), 0))], 8, "lights")
 
 
 def reeds(name, mat, a0, a1, c, z0, z1, ax="x", pitch=.26, r=.09):
@@ -1375,7 +1405,7 @@ def lighting():
         if r["name"] == "Pantry" and M.get("pantry"):                       # over the aisles and the counter, not on the walk-in boxes' roofs (House.pantry)
             for x, y in M["pantry"]["lights"]: grid(x - .5, y - .5, x + .5, y + .5, z0 + r["ceiling"], 60.0, 8.5)
             continue
-        for q in r["rects"]:
+        for q in r["rects"] if r.get("lit") is None else r["lit"]:         # lit: the rectangles before the round room trimmed them; [] for the round room (round_room())
             if (q[2] - q[0]) * (q[3] - q[1]) < 4: continue
             bare = lv == "basement" and r["finish"] == "unfinished"
             grid(*q, plank if lv == "attic" and r["name"] != "Corridor" else z0 + r["ceiling"], dn, 8.5, not bare, LV["main"] - .17 if bare else None)

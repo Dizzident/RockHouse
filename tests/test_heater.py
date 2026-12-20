@@ -27,7 +27,7 @@ def test_the_form_as_rendered():
 
 def test_heater_parts_in_the_scene(scene):
     P = scene.parts
-    for n in ("heater_column", "heater_firebox", "heater_core", "heater_rec_shell", "heater_yoke", "heater_basin", "heater_ring_beam", "heater_piers", "heater_hearth_pier", "heater_landing_floor", "heater_oculus_ring"):
+    for n in ("heater_column", "heater_firebox", "heater_core", "heater_rec_shell", "heater_yoke", "heater_basin", "heater_ring_beam", "heater_round_wall", "heater_round_arches", "heater_hearth_pier", "heater_table_base", "heater_table_top", "heater_landing_floor", "heater_oculus_ring"):
         assert n in P and P[n][1].volume() > .5, n
     assert P["heater_column"][0] == "soapstone" and P["heater_door_glass"][0] == "glass" and P["heater_riser"][0] == "firebrick"
     g = P["heater_door_glass"][1].bounding_box(); assert g[3] - g[0] > 4.0 and g[4] - g[1] > 4.0                    # glass E and W as well as N and S
@@ -128,17 +128,99 @@ def test_blender_reads_the_heater_without_manifold():
 
 
 def test_the_pit_grew_for_more_seats(h):
-    """Owner 2026-12-20: the sofas 1 ft farther from the heater (about 12 -> 15 seats at 24 in); a 3 ft walk to each spiral well; the ring beam,
-    its piers and the hall beams grew with the pit, and the piers keep out of the basement's furniture, doorways and stairs."""
+    """Owner 2026-12-20: the sofas 1 ft farther from the heater (about 12 -> 15 seats at 24 in); a 3 ft walk to each spiral well; the ring beam
+    and the hall beams grew with the pit; the round wall under the ring beam (it replaced the piers) keeps out of the basement's furniture,
+    doorways, stairs and partitions."""
     import shapely.geometry as sg
     P = HT.PIT; assert (P["r_front"], P["r_back"], P["r_rim"]) == (6.6, 9.6, 10.1) and HT.seats()["seats"] >= 15
     for s in [s for s in h.stairs if s["kind"] == "spiral"]: assert math.dist(s["c"], HT.C) - s["well"] - P["r_rim"] - P["curb_over"] >= 3.0 - 1e-6, s["name"]
-    B = HT.BASIN; assert B["ring"][1] == P["r_rim"] and B["ring"][0] < HT.PIERS["r"] < B["ring"][1] and B["ledge"][0] == B["ring"][1]
-    A = sorted(HT.PIERS["angles"]); assert max((b - a) % 360 for a, b in zip(A, A[1:] + A[:1])) <= 60
-    keep = [sg.box(i.x0, i.y0, i.x1, i.y1) for i in h.items if i.level == "basement"] + [sg.Point(s["c"]).buffer(s["well"], 64) for s in h.stairs if s["kind"] == "spiral"]
+    B = HT.BASIN; assert B["ring"][1] == P["r_rim"] and B["ring"][0] < HT.rm() < B["ring"][1] and B["ledge"][0] == B["ring"][1]
+    wall = HT.ring_plan(h.lv["basement"] + 4.0)
+    keep = [sg.box(i.x0, i.y0, i.x1, i.y1) for i in h.items if i.level == "basement" and not i.name.startswith("round room stool")] + [sg.Point(s["c"]).buffer(s["well"], 64) for s in h.stairs if s["kind"] == "spiral"]
     keep += [sg.box(d.x - 2.8, d.y - d.w / 2, d.x + 2.8, d.y + d.w / 2) if d.axis == "y" else sg.box(d.x - d.w / 2, d.y - 2.8, d.x + d.w / 2, d.y + 2.8) for d in h.doors if d.level == "basement"]
-    keep += [sg.box(p.x0, p.y0, p.x1, p.y1) for p in h.partitions if p.level == "basement"]
-    for q in HT.piers(): assert all(sg.box(*q).distance(k) > 0 for k in keep), q
+    for k in keep: assert wall.intersection(k).area < 1e-6, k.bounds
+    mid = sg.Point(HT.C).buffer(HT.ROUND["r0"] + .25, 256)                                                      # partitions stop in the wall, about its middle (the scene cuts them to its face)
+    for p in [p for p in h.partitions if p.level == "basement"]: assert mid.intersection(sg.box(p.x0, p.y0, p.x1, p.y1)).area < 1e-6, (p.x0, p.y0, p.x1, p.y1)
     for g in h.hall_lines: st = HT.beam_stops(g); assert st and math.hypot(g - HT.C[0], st[0] - HT.C[1]) < B["ledge"][1] and HT.under_ring(g, h.D / 2)
-    R = CH.run(h); assert R["ring_beam"]["stress_MPa"] < R["ring_beam"]["limit_MPa"] and R["bearing"]["ring_pier_kPa"] < R["bearing"]["rock_kPa"]
+    R = CH.run(h); assert R["ring_beam"]["stress_MPa"] < R["ring_beam"]["limit_MPa"] and R["bearing"]["round_wall_kPa"] < R["bearing"]["rock_kPa"]
     assert min(c["upholstery_ft"] for c in R["clearances"].values()) >= 4.0
+
+
+# ------------------------------------------------------------ the round room under the pit (owner 2026-12-20, concepts/walkway option D)
+def test_the_round_wall_is_continuous_but_for_the_arches(scene):
+    """One sandstone wall from the rock to the ring beam: cut at the floor it is a whole ring (the footing runs on under the arches as their
+    thresholds); cut 3 ft up (under the niches) it is in exactly two pieces, broken only at the arches (90 and 180 deg); stone up to the beam over them."""
+    import shapely.geometry as sg
+    from rockhouse.audit import split
+    from rockhouse.drawings.kitdraw import geom
+    R = HT.ROUND; P = scene.parts; W = P["heater_round_wall"][1] + P["heater_round_arches"][1] + P["heater_round_joints"][1]
+    b = W.bounding_box(); assert b[2] == pytest.approx(R["foot"], abs=.02) and b[5] == pytest.approx(R["top"], abs=.02) and R["top"] == HT.BASIN["ring_z"][0]
+    ring = sg.Point(HT.C).buffer(R["r1"], 256).difference(sg.Point(HT.C).buffer(R["r0"], 256))
+    g = geom(W.slice(R["floor"] - 1.0)); assert g.area > .97 * ring.area                                      # footing course: whole
+    g = geom(W.slice(R["floor"] + 3.0)); parts = list(getattr(g.buffer(.05), "geoms", [g.buffer(.05)])); assert len(parts) == 2
+    gaps = ring.difference(g.buffer(.05)); big = [q for q in getattr(gaps, "geoms", [gaps]) if q.area > 1.0]; assert len(big) == 2
+    for q in big:
+        c = q.centroid; a = math.degrees(math.atan2(c.y - HT.C[1], c.x - HT.C[0])) % 360; assert min(abs(a - x) for x in R["arches"]) < 1.0, a
+    g = geom(W.slice(R["top"] - .1)); assert g.area > .97 * ring.area                                          # the head course and keystones: whole under the beam
+    assert len(split(P["heater_round_arches"][1])) == 2 * R["n"]                                               # nine voussoirs an arch, each one stone
+
+
+def test_each_arch_is_wide_and_high_enough(scene):
+    """Each arch: 4 ft wide at the wall's middle (wider outside), at least 7 ft clear over its middle 3 ft, measured in the built stone."""
+    import shapely.geometry as sg
+    from rockhouse.drawings.kitdraw import geom
+    R = HT.ROUND; W = scene.parts["heater_round_wall"][1] + scene.parts["heater_round_arches"][1]
+    assert 2 * R["R"] >= 4.0 and R["spring"] + R["R"] - R["floor"] >= 7.0
+    for a in R["arches"]:
+        c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a)); t = (-s_, c)
+        for z in np.arange(R["floor"] + .1, R["floor"] + 7.0, .25):                                              # a 3 ft x 7 ft door through the wall, every 3 in up
+            g = geom(W.slice(z)); r0, r1 = R["r0"] - .1, R["r1"] + .1; hw = 1.5
+            door = sg.Polygon([(HT.C[0] + r * c + w * t[0], HT.C[1] + r * s_ + w * t[1]) for r, w in ((r0, -hw), (r1, -hw), (r1, hw), (r0, hw))])
+            assert g.intersection(door).area < 1e-3, (a, z)
+        g = geom(W.slice(R["floor"] + 1.0)); hw = R["R"] - .05; m = HT.rm()
+        door = sg.Polygon([(HT.C[0] + m * c + w * t[0] + d * c, HT.C[1] + m * s_ + w * t[1] + d * s_) for d, w in ((-.02, -hw), (.02, -hw), (.02, hw), (-.02, hw))]); assert g.intersection(door).area < 1e-4, a
+
+
+def test_the_arches_stand_in_stone_alone(h):
+    """Heyman: a thrust line inside the ring with no sliding on any joint, balanced and with one half unloaded; geometric safety at least 2. The
+    wall, the springers and the rock bear it; the shorter wall between the arches keeps the thrust in its kern."""
+    R = CH.run(h); A, W = R["round_arches"], R["round_wall"]
+    for k in ("balanced", "unbalanced"): assert A[k]["gsf"] >= 2.0 and A[k]["shear_ratio"] <= CH.MU + 1e-9, (k, A[k])
+    assert W["min_course_MPa"] < W["limit_MPa"] and W["springer_MPa"] < W["limit_MPa"] and W["foot_kPa"] < R["bearing"]["rock_kPa"] and W["jamb_e_ft"] < W["jamb_kern_ft"]
+    assert R["ring_beam"]["clear_ft"] == pytest.approx(2 * HT.ROUND["R"]) and R["ring_beam"]["stress_MPa"] < R["ring_beam"]["limit_MPa"]
+    from rockhouse.calcs.checks import run as checks
+    bad = [c for c in checks(h) if not c.ok and ("ound" in c.item or "ring beam" in c.item)]; assert not bad, bad
+
+
+def test_the_round_room_is_reached_through_an_arch_from_a_hall(h):
+    """0H5 is round (about 194 sq ft clear), reached through the west arch from the theater lobby (a hall) with a 3 ft path each side of the
+    arch, and through the north arch from the lounge."""
+    import shapely.geometry as sg
+    from shapely.ops import unary_union
+    from rockhouse.audit import CIRC
+    r = next(r for r in h.rooms if r.id == "0H5"); assert r.name == "Tasting room" and 185 <= r.area <= 200 and abs(r.area - HT.round_room_area()) < 1
+    def at(p): return next((q for q in h.rooms if q.level == "basement" and any(x0 - .01 <= p[0] <= x1 + .01 and y0 - .01 <= p[1] <= y1 + .01 for x0, y0, x1, y1 in q.rects)), None)
+    seen = {}
+    for a in HT.ROUND["arches"]:
+        p_in, p_out = HT.arch_points(a); assert at(p_in) is r; seen[a] = at(p_out)
+        for P in HT.arch_zone(a):                                                                                  # the 3 ft path each side: in its room's rectangles, clear of items
+            Z = sg.Polygon(P); owner = at(Z.centroid.coords[0]); assert owner is not None
+            assert unary_union([sg.box(*q) for q in owner.rects]).buffer(.05).contains(Z.buffer(-.4)) and max(Z.bounds[2] - Z.bounds[0], Z.bounds[3] - Z.bounds[1]) >= 4.0 - 1e-6   # the arch's width, 2.5 ft deep
+            for i in [i for i in h.items if i.level == "basement"]: assert sg.box(i.x0, i.y0, i.x1, i.y1).intersection(Z).area < 1e-6, (a, i.name)
+    assert seen[180.0] is not None and seen[180.0].name.startswith(CIRC), seen[180.0]
+    assert seen[90.0] is not None and seen[90.0] is not r
+
+
+def test_the_round_table_and_stools_leave_room(h):
+    """The round table (about 10.8 ft) wraps the hearth pier; 3 ft from its edge to the wall all round; nine stools, none on an arch's axis, and
+    3 ft clear between the stools either side of each arch; every stool inside the room."""
+    T, R = HT.ROUND_TABLE, HT.ROUND; hp = HT.HEARTH_PIER
+    assert 10.5 <= 2 * T["r"] <= 11.0 and math.hypot((hp[2] - hp[0]) / 2, (hp[3] - hp[1]) / 2) < T["r"] - 1.5 and R["r0"] - T["r"] >= 3.0 - 1e-9
+    S = [i for i in h.items if i.name.startswith("round room stool")]; assert len(S) == 9
+    ang = sorted(math.degrees(math.atan2((i.y0 + i.y1) / 2 - HT.C[1], (i.x0 + i.x1) / 2 - HT.C[0])) % 360 for i in S)
+    for i in S:
+        for x, y in ((i.x0, i.y0), (i.x1, i.y0), (i.x0, i.y1), (i.x1, i.y1)): assert math.hypot(x - HT.C[0], y - HT.C[1]) < R["r0"] - 1.0
+    for a in R["arches"]:
+        lo = max(b for b in ang + [x - 360 for x in ang] if b < a); hi = min(b for b in ang + [x + 360 for x in ang] if b > a)
+        for b in (lo, hi):                                                                                          # the stool's near edge off the arch's axis, at the table's rim
+            assert T["stool_r"] * math.sin(math.radians(abs(a - b))) - T["seat"] >= 1.5, (a, b)

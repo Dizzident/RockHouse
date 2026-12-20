@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461395.628287037
+2461395.6411226853
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461395.628425926
+2461395.641261574
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{05CC7FF8-5BD7-4A26-89FF-9A62478267CC}
+{4989AF44-A5D1-43B5-8F62-171C82A30E6E}
   9
 $VERSIONGUID
   2
-{730AC10F-FAFD-497F-BF33-592662962831}
+{D44AA331-8F6D-452A-B8C4-3E4B29EB251F}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -6791,10 +6791,6 @@ AcDbPolyline
  10
 24.0
  20
-351.0
- 10
-24.0
- 20
 345.0
  10
 0.0
@@ -6808,6 +6804,10 @@ AcDbPolyline
 24.0
  20
 351.0
+ 10
+24.0
+ 20
+345.0
   0
 LWPOLYLINE
   5
@@ -21585,7 +21585,7 @@ AcDbMText
  71
 4
   1
-Hydronic unit heater, plant room (calc: 1 x 3.5 kW)
+Hydronic unit heater, plant room (calc: 1 x 5 kW)
   7
 Arial
   0
@@ -21881,7 +21881,7 @@ AcDbMText
  71
 4
   1
-2 x 33 kW modules (B0/W35), 62.7 kW at the design fluid; design load 60.7 kW at -30 C
+2 x 33 kW modules (B0/W35), 62.7 kW at the design fluid; design load 61.0 kW at -30 C
   7
 Arial
   0
@@ -21963,7 +21963,7 @@ AcDbMText
  71
 4
   1
-14 x 150 m in granite, 6 m apart (needs 2078 m; k 3.0 W/mK ASSUMED, test it)
+15 x 150 m in granite, 6 m apart (needs 2113 m; k 3.0 W/mK ASSUMED, test it)
   7
 Arial
   0
@@ -22127,7 +22127,7 @@ AcDbMText
  71
 4
   1
-248 L/s continuous (OBC 150, ASHRAE 62.2 248), 347 L/s summer; supply dew point 6.9 C
+248 L/s continuous (OBC 155, ASHRAE 62.2 248), 348 L/s summer; supply dew point 6.9 C
   7
 Arial
   0
@@ -22373,7 +22373,7 @@ AcDbMText
  71
 4
   1
-heat 141 MWh, cool 14 MWh, heat pump electricity about 38 MWh
+heat 144 MWh, cool 14 MWh, heat pump electricity about 38 MWh
   7
 Arial
   0
@@ -23681,7 +23681,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:04:44.699709+00:00
+1.4.5 @ 2026-12-20T20:23:13.934177+00:00
   0
 VISUALSTYLE
   5
@@ -30243,7 +30243,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:04:56.411697+00:00
+1.4.5 @ 2026-12-20T20:23:25.469687+00:00
   0
 ENDSEC
   0

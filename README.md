@@ -77,11 +77,10 @@ bridge. The model is `rockhouse/heater.py`, the checks `rockhouse/calcs/heater.p
   - **Fire code, every light:** a hearth 575 mm in front (OBC 9.22.5.1: 400 mm, plus 175 mm because the firebox floor is 21 in above the
     hearth) and 300 mm each side (MFeuV; the OBC asks 200, CSA B365 450 mm beyond a door side); 48 in clear of upholstery in front of the
     glass (CSA B365, fuelling side), which falls in the aisle; 50 in to the nearest sofa in any direction (IRC R1002.5: 36 in).
-- **Below the pit:** a sandstone basin on a stone ring beam (2 ft deep, 22 ft across its ledge), carried by eight 2 ft stone piers to the
-  rock. Under the heater is a solid 5 x 5 ft hearth pier.
-  - The piers stand on an 18.7 ft circle, no two more than 60 degrees apart. In the basement, three are in the storage room, two stand
-    just behind the bar lounge sofa's back corners (the walks round its ends stay open), one between the tasting stools and the west
-    spiral, one south of the tasting plinth and one in the lobby. None is in a doorway, a stair well or the path to the plant room.
+- **Below the pit:** a sandstone basin on a stone ring beam (2 ft deep, 22 ft across its ledge), carried by a round sandstone wall (r 8.35 to
+  10.35 ft, rock to beam, 2026-12-20; it replaced eight 2 ft piers) round the round tasting room 0H5. Under the heater is a solid 5 x 5 ft hearth pier.
+  - The wall has two 4 ft voussoir arches: north into the lounge, west into the theater lobby; 3 ft clear paths reach both. None of it stands
+    in a doorway, a stair well or the path to the plant room.
   - The main-floor beams at x 50 and 62 stop on the ring beam's ledge and on the spiral wells' curbs; a short beam runs on from each curb
     to the north wall. There is no basement post under the pit.
   - Combustion air comes in a 6 x 8 in stone duct up the hearth pier (now 5 x 5 ft) to the ash pit, and up a slot in each corner post to
@@ -106,7 +105,7 @@ bridge. The model is `rockhouse/heater.py`, the checks `rockhouse/calcs/heater.p
 - **Stone-only checks:**
   - The column and flue, with no steel, rock at 0.68 g against 0.13 g.
   - The yoke works at 0.61 MPa (limit 1.2). The stack rocks at 0.48 g against 0.24 g.
-  - The hearth pier bears 392 kPa and the ring piers 500 kPa (now with the hall beams and joists round the pit), against 1000 kPa.
+  - The hearth pier bears 392 kPa and the round wall under the ring beam 198 kPa (it replaced the eight ring piers, 2026-12-20, round the tasting room under the pit), against 1000 kPa. Its two 4 ft voussoir arches stand by thrust in stone alone (geometric safety 3.5, 2.4 with one half unloaded).
   - The ring beam works at 0.97 MPa between piers (limit 1.2), the basin slab at 0.90 MPa.
 - **What moved:** the great hall's sofas, rug, coffee table and ring chandelier are gone.
   - The rec room's pool table moved south to x 52-60, y 9-13.5, keeping 4.5 ft of cue room clear of the flue.
