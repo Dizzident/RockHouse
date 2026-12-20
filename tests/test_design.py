@@ -179,6 +179,40 @@ def test_glass_guards(h, scene):
     for n, (mat, _) in scene.parts.items(): assert (mat == "glass") == ("glass" in n), n
 
 
+def test_window_landings_reach_the_rib(h, scene):
+    """Owner, 2026-12-20 ("widen the south end only"): at the south end of each gallery leg the walkway widens across its glass bay to the face of
+    the stone pier the hall rib springs from, and lines up with it: the floor, the fascia and the guard stop in the plane of that face, from the
+    glass to the landing's north edge, and the floor runs through the reveal to the spandrel panel. The rest of the leg stays 6 ft wide."""
+    from rockhouse.calcs import checks
+    from rockhouse import heater as HT
+    P = scene.parts; S = P["sandstone_walls"][1]; F = P["floor_oak"][1]; K = P["gallery_fascia"][1]; z = h.lv["second"]; WL = h.window_landings
+    assert [l["side"] for l in WL] == [0, 1] and WL[0]["rib"] + WL[1]["rib"] == pytest.approx(h.L)                  # one a leg, mirror images
+    for l in WL:
+        s = 1 if l["side"] == 0 else -1; rib, d, (a, b) = l["rib"], l["depth"], l["bay"]; yr = l["reveal"][1]
+        assert rib == (b if s > 0 else a) and any(p[1] == "S" and p[0] in h.frames and min(abs(p[2] - rib), abs(p[3] - rib)) < .01 for p in h.piers)   # the bay's far jamb is a rib pier
+        X = lambda u, v, y0, y1, z0, z1: box(min(u, v), y0, z0, max(u, v), y1, z1)
+        assert 5 <= d <= 8 and (S ^ X(rib + s * .02, rib + s * .5, -1.9, -.1, z + .1, z + 3)).volume() > .5          # stone at the glass just past the edge's plane...
+        assert (S ^ X(rib - s * .5, rib - s * .02, -1.9, -.1, z + .1, z + 3)).is_empty()                              # ...and none before it: its face is the plane
+        lo, hi = sorted((l["leg"], rib)); col = lambda M, x0, x1, y0, y1, z0=z - .1, z1=z + .01: M ^ box(x0, y0, z0, x1, y1, z1)
+        assert col(F, lo, hi, 0, d).volume() == pytest.approx((hi - lo) * d * .1, rel=.01)                              # the landing floor, whole
+        assert col(F, a, b, yr, 0).volume() == pytest.approx((b - a) * -yr * .1, rel=.01)                                # and through the reveal, jamb to jamb
+        assert col(F, *sorted((rib + s * .02, rib + s * 3)), yr, d + 2).is_empty() and col(F, lo - 1, hi + 1, yr - .5, yr - .01).is_empty()   # stops on the plane; at the glass
+        fb = col(K, *sorted((rib - s * .05, rib + s * .25)), -.5, d - .3, 11.8, 14.1).bounding_box()
+        assert fb[1] == pytest.approx(0, abs=.01) and abs((fb[0] if s > 0 else fb[3]) - rib) < .01 and col(K, *sorted((rib, rib + s * .2)), d - .3, d, 11.8, 14.1).volume() > 0   # fascia on the edge, from the pier face
+        G = h.floor_guards["second"]; run = lambda p, q: any(len(g) == 2 and math.dist(g[0], p) < .01 and math.dist(g[1], q) < .01 for g in G)
+        assert run((rib, 0), (rib, d)) and run((rib, d), (l["leg"], d)) and any(math.dist(g[0], (l["leg"], d)) < .01 and g[1][0] == l["leg"] for g in G)   # guard up the rib face's plane, round the landing, on along the leg
+        sp = next(q for q in h.spandrels if (q[1], q[2]) == (a, b)); assert sp[4] == pytest.approx(z + h.KICK) and z - 2.5 < sp[3] < z - 1.9
+        bb = (P["spandrels"][1] ^ box(a, -5, z - 3, b, 5, z + 1)).bounding_box(); assert bb[4] == pytest.approx(yr, abs=.005)         # the panel's room face meets the reveal floor
+        assert math.hypot(*(np.clip(HT.C, [lo, 0], [hi, d]) - np.array(HT.C))) > HT.LANDING["r"] + 5                   # far from the heater's pit and bridge landing
+    for r in (r for r in h.rooms if r.name.startswith("Gallery")): assert r.rects[0][2] - r.rects[0][0] == pytest.approx(6.0)   # the rest of each leg: 6 ft
+    St = [p for p in scene._shell.P if p.kind == "steel"]; stone = S + P["granite_piers"][1]
+    for l in WL:                                                                                                    # the header spans the bay on seats at both jambs
+        hd = [p.m.bounding_box() for p in St if abs((p.m.bounding_box()[1] + p.m.bounding_box()[4]) / 2 - l["header"]) < .01 and p.m.bounding_box()[3] - p.m.bounding_box()[0] > 8 and l["bay"][0] - 1 < p.m.bounding_box()[0] < l["bay"][1]]
+        assert len(hd) == 1 and abs(hd[0][0] - l["bay"][0]) < .02 and abs(hd[0][3] - l["bay"][1]) < .02
+    assert all((p.m ^ stone).volume() < 1e-4 for p in St if p.key[1] in (91, 97, 98, 99))                          # it bears on the stone, never in it
+    assert all(c.ok for c in checks.run(h) if "Window landing" in c.item) and len([c for c in checks.run(h) if "Window landing" in c.item]) >= 8
+
+
 def test_attic_headroom(h):
     """Finished attic: 7 ft under the steel ties, and the knee walls at the rated ceiling."""
     assert h.p["steel_tie_z"] - h.lv["attic"] >= 7.0 and h.z_plank(h.fin) - h.lv["attic"] >= h.lv["attic_knee"] - .01

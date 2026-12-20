@@ -164,7 +164,13 @@ class Shell:
             t = math.radians(225 + 45 * k); self.beam((cx + (ro - .05) * math.cos(t), cy + (ro - .05) * math.sin(t), 12.75), (cx + (L_["r"] - .4) * math.cos(t), cy + (L_["r"] - .4) * math.sin(t), 12.75), "G1", (1, 95, k))
         hw = HT.ATTIC_HOLE + S["T1"]["b"] / 304.8 / 2 + .02                       # attic floor: two trimmers between the hall beams round the chimney's square opening
         for k, y in enumerate((cy - hw, cy + hw)): self.beam((h.frames[3] + .1, y, h.lv["attic"] - .9), (h.frames[4] - .1, y, h.lv["attic"] - .9), "T1", (1, 96, k))
-        for j, x in enumerate(gx): self.beam((x, -.9, 12.75), (x, ye, 12.75), "G1", (1, 91, j))                          # gallery edge girders, south wall past the bridge, stopping short of the spiral wells
+        WL = h.window_landings                                                    # the window landings (2026-12-20): a header across each reveal on seat angles bolted
+        for j, l in enumerate(WL): self.beam((l["bay"][0] + .01, l["header"], 12.75), (l["bay"][1] - .01, l["header"], 12.75), "G1", (1, 97, j))   # to its jambs, on the frame line
+        for j, x in enumerate(gx): self.beam((x, WL[j]["header"], 12.75), (x, ye, 12.75), "G1", (1, 91, j))               # gallery edge girders, from the header past the bridge, stopping short of the spiral wells
+        for j, l in enumerate(WL):                                                # the landing beam: seat angle on the cross wall, over the gallery girder (moment splice
+            for k, (x0_, x1_) in enumerate(((l["wall"] + (.01 if j == 0 else -.01), gx[j]), (gx[j], l["edge"]))):           # both sides of its web), cantilevered to the open
+                self.beam((x0_, l["beam"], 12.75), (x1_, l["beam"], 12.75), "G1", (1, 98, 2 * j + k))                       # edge; the edge member spans from the header
+            self.beam((l["edge"], l["header"], 12.75), (l["edge"], l["beam"], 12.75), "G1", (1, 99, j))                       # to the cantilever's tip
         for j, (x0_, x1_) in enumerate(((a + .01, gx[0]), (gx[1], b - .01))): self.beam((x0_, ye, 12.75), (x1_, ye, 12.75), "G1", (1, 92, j))   # tip trimmers: on a seat angle bolted to the cross wall, to the girder end; the deck tip cantilevers round the well
         # steel is fabricated to fit: where two members meet, the one set later is coped round the other
         S = [p for p in self.P if p.kind == "steel"]; B = [p.m.bounding_box() for p in S]

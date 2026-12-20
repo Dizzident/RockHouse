@@ -245,10 +245,14 @@ def windows(h, proj):
     sh = Sheet("A-501", "Window details", proj); s = S38; g = h.glass; X = lambda x: h.L - x; W, a, b, b2 = zones(h); t, ts = h.tw, h.ts
     v = View(sh, "Two-storey window, interior elevation (looking south)", (.9, 11.9), (37 * s, 26 * s), (X(b) - .5, -1.5), s, '3/8" = 1\'-0"')
     v.rect(X(b), 0, X(a), h.lv["hall_ceiling"], "grey", "edge")
+    SPb = {(q[1], q[2]): q[3:] for q in h.spandrels}
     for x0, x1 in h.glass_bays:
-        p, q = X(x1), X(x0); v.rect(p, g["z0"], q, g["z1"], "glass", "cut")
+        p, q = X(x1), X(x0); v.rect(p, g["z0"], q, g["z1"], "glass", "cut"); sp_ = SPb.get((x0, x1))
+        if sp_: v.rect(p, sp_[0], q, sp_[1], "steel", "edge", lw=.5); v.line([(p, h.lv["second"]), (q, h.lv["second"])], "cut", lw=1.6)      # window landing: floor to the glass, spandrel panel
         for k in (1, 2): x = p + (q - p) * k / 3; v.line([(x, g["z0"]), (x, g["z1"])], "cut", lw=1.8)
-        for z in (8, 15.25): v.line([(p, z), (q, z)], "edge", lw=1.1)
+        for z in ((8,) if sp_ else (8, 15.25)): v.line([(p, z), (q, z)], "edge", lw=1.1)
+    sl = next(iter(SPb.items()), None)
+    if sl: v.note((X(sum(sl[0]) / 2), sl[1][1] - .1), (X(sum(sl[0]) / 2) + 2.5, sl[1][1] + 3.2), f"Window landing floor at {ftin(h.lv['second'])}; brushed\nstainless spandrel panel to {ftin(h.KICK)} above it", .085)
     for x in h.hall_lines: v.rect(X(x) - 1.5, 0, X(x) + 1.5, h.lv["hall_ceiling"], "sandstone", "cut"); v.text(X(x), 12, "SANDSTONE PIER, BARE (A-502)", .09, rot=90, bg=True)
     for x0, x1 in h.glass_bays: v.dim((X(x1), 0), (X(x0), 0), -.95, h=.1, metric=False)
     v.dim((X(g["x0"]), g["z0"]), (X(g["x0"]), g["z1"]), X(g["x0"]) + 1.0, "y", h=.1)
@@ -484,12 +488,19 @@ def framing(h, proj):
     for p, q in zip([0] + WG[:3], WG[:3] + [W_]): joists(v, p, q, h.fin, D - h.fin, "x")
     for p, q in zip([L - W_] + WG[3:], WG[3:] + [L]): joists(v, p, q, h.fin, D - h.fin, "x")
     joists(v, hx0, hx0 + gw, h.fin, by0, "x"); joists(v, hx1 - gw, hx1, h.fin, by0, "x"); joists(v, hx0 + gw, hx1 - gw, by0, by1, "y")
+    WLs = h.window_landings
+    for l in WLs:                                                         # the window landings: joists north-south, header to landing beam, and through the reveal
+        x0_, x1_ = sorted((l["leg"], l["rib"])); joists(v, x0_, x1_, l["reveal"][1], l["depth"], "y"); joists(v, *((l["bay"][0], x0_) if l["side"] == 0 else (x1_, l["bay"][1])), l["reveal"][1], 0, "y")
     v.poly(gr, "granite", "edge"); v.poly(ss, "sandstone", "cut")
     for g in WG: beam(v, g, -.9, D + .9, "B1", D * .28); post(v, g, D / 2)
     for y in (by0, by1): v.line([(a - .6, y), (b + .6, y)], "steel", lw=3.0)
     v.text(L / 2, by1 + .9, "G1 BRIDGE GIRDERS, WALL TO WALL", .1, color=INK, bold=True, bg=True)
     ge = h.gallery_girder_end; joists(v, hx0, hx0 + gw, by1, tip, "x", hole=unary_union(WL())); joists(v, hx1 - gw, hx1, by1, tip, "x", hole=unary_union(WL()))
-    for x in (hx0 + gw, hx1 - gw): v.line([(x, -.9), (x, ge)], "steel", lw=3.0); v.text(x + (.7 if x < L / 2 else -.7), 8, "G1 GALLERY EDGE GIRDER", .09, rot=90, color=INK, bold=True, bg=True)
+    for x, l in zip((hx0 + gw, hx1 - gw), WLs): v.line([(x, l["header"]), (x, ge)], "steel", lw=3.0); v.text(x + (.7 if x < L / 2 else -.7), 12, "G1 GALLERY EDGE GIRDER", .09, rot=90, color=INK, bold=True, bg=True)
+    for l in WLs:                                                         # header across the reveal (seat angles on both jambs), landing beam off the cross wall, edge member
+        v.line([(l["bay"][0], l["header"]), (l["bay"][1], l["header"])], "steel", lw=2.6); v.line([(l["wall"], l["beam"]), (l["edge"], l["beam"])], "steel", lw=2.6); v.line([(l["edge"], l["header"]), (l["edge"], l["beam"])], "steel", lw=2.6)
+        s_ = 1 if l["side"] == 0 else -1; v.text(sum(l["bay"]) / 2, l["header"] - 1.9, "G1 HEADER", .075, color=INK, bold=True, bg=True)
+        v.text((l["wall"] + l["edge"]) / 2 + s_ * 1.5, l["beam"] + .75, "G1 LANDING BEAM", .07, color=INK, bold=True, bg=True)
     for x0_, x1_ in ((a - .6, hx0 + gw), (hx1 - gw, b + .6)): v.line([(x0_, ge), (x1_, ge)], "steel", lw=2.2)
     for w_ in WL(): v.poly(w_, "white", "cut", lw=.8)
     v.text(hx0 + 1.2, ge - .7, "G1 TRIMMER", .07, color=INK, bold=True, bg=True)
@@ -500,7 +511,9 @@ def framing(h, proj):
     v.text(xl + 1.6, A01.c, "L1 PAIR OVER ARCH A01", .09, rot=90, color=INK, bold=True, bg=True)
     fin(v)
     sh.side_notes([f"1. Wings: B1 at every wing frame line on a C1 post at mid-depth, in the party wall between the north and south suites. Spans {ftin(D / 2)}.",
-        f"2. H gallery: two G1 edge girders run from the south wall to the bridge, {ftin(gw)} from the cross walls; two G1 bridge girders span wall to wall at y = {ftin(by0)} and {ftin(by1)}. Galleries and bridge are joisted between girder and wall.",
+        f"2. H gallery: two G1 edge girders run from the window-landing headers to the bridge, {ftin(gw)} from the cross walls; two G1 bridge girders span wall to wall at y = {ftin(by0)} and {ftin(by1)}. Galleries and bridge are joisted between girder and wall.",
+        f"2a. Window landings ({ftin(h.WINDOW_LANDING)} deep, each the full width of its glass bay, open edge on the face of the rib pier): a G1 header spans the reveal jamb to jamb on the frame line (y = {ftin(WLs[0]['header'])}), on duplex seat angles fixed to the sandstone jambs with two undercut anchors each; it carries the gallery girder and the edge member. "
+        f"A G1 landing beam at y = {ftin(WLs[0]['beam'])} runs from a seat angle on the cross wall over the gallery girder (moment splice) and cantilevers {ftin(abs(WLs[0]['edge'] - (hx0 + gw - h.EDGE_IN)))} to the edge member. The steel only bears on the stone; no stone relies on it (calculation report). The big window's glass is the guard where the floor meets it: laminated, designed for guard loads (ASSUMED, to confirm).",
         f"3. The gallery edge girders stop at y = {ftin(h.gallery_girder_end)}, clear of the spiral wells; a G1 trimmer from the cross wall carries the gallery tip, cut round the well. The glass guard shoes bolt through the deck edges.", f"4. L1 pair carries the stone over arch A01 ({ftin(A01.w)} wide) between the great hall and the kitchen.",
         "5. Joists at 16 in, replaceable, hung between beam flanges.", "6. Hall frames (grids " + ", ".join(str(h.grid.index(g) + 1) for g in HL) + ") have no second floor beam: the hall is open to " + ftin(h.lv["hall_ceiling"]) + "."]); out.append(sh)
     # ---- S-104 attic floor
@@ -552,7 +565,7 @@ def steel_rows(h):
     A01 = next(o for o in h.openings if o.id == "A01")
     M = {"C1": [(2, col(g)) for g in F] + [(2, 12.3) for g in WG] + [(1, h.lv["basement"] * -1 - 1.6) for g in F],
          "R1": [(2 * len(WG), rl())], "R2": [(2 * len(HL), rl())], "T1": [(len(HL), D + 1.8)], "B1": [(2 * len(WG), D + 1.8)], "B2": [(len(F), D + 1.8)],
-         "G1": [(2, b - a + 1.2), (2, tip + .9)], "L1": [(2, A01.w + 3)], "M1": [(2 * len(h.glass_bays), h.glass["z1"] - h.glass["z0"])]}
+         "G1": [(2, b - a + 1.2), (2, tip - h.window_landings[0]["header"])] + [(1, l["bay"][1] - l["bay"][0]) for l in h.window_landings] + [(1, abs(l["edge"] - l["wall"])) for l in h.window_landings] + [(1, l["beam"] - l["header"]) for l in h.window_landings], "L1": [(2, A01.w + 3)], "M1": [(2 * len(h.glass_bays), h.glass["z1"] - h.glass["z0"])]}
     rows = []; tot = 0
     for k, lst in M.items():
         v = P[k]; s = checks.section(v); n = sum(q for q, _ in lst); w = sum(q * l for q, l in lst) * .3048 * s["kg_m"] / 1000; tot += w

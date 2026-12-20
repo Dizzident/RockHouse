@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.7172569446
+2461394.943425926
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.718125
+2461394.9443055554
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{974309C0-8BC5-4C39-91A4-4FE6329EDD71}
+{5BA5A82A-5261-4C6F-AB28-648EB125C0B9}
   9
 $VERSIONGUID
   2
-{F49B9B30-0AB6-4228-B9A8-7B29587D1D93}
+{71ABA659-C1FE-46D3-BA33-DB9414EB0882}
   9
 $EXTNAMES
 290
@@ -13967,7 +13967,7 @@ AcDbMText
  71
 4
   1
-4
+10
   7
 Arial
   0
@@ -13995,7 +13995,7 @@ AcDbMText
  71
 4
   1
-33'-1", 37'-2 1/2"
+6'-9 1/2", 9'-0", 10'-0" ...
   7
 Arial
   0
@@ -14023,7 +14023,7 @@ AcDbMText
  71
 4
   1
-5.2
+7.1
   7
 Arial
   0
@@ -15087,7 +15087,7 @@ AcDbMText
  71
 1
   1
-Total about 118 tonnes before connections, stair stringers, guards and trays.
+Total about 120 tonnes before connections, stair stringers, guards and trays.
   7
 Arial
   0
@@ -16819,7 +16819,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T22:12:51.280038+00:00
+1.4.5 @ 2026-12-20T03:38:32.816975+00:00
   0
 VISUALSTYLE
   5
@@ -23381,7 +23381,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T22:14:06.579065+00:00
+1.4.5 @ 2026-12-20T03:39:48.150309+00:00
   0
 ENDSEC
   0
