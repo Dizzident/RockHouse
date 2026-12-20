@@ -527,7 +527,6 @@ class Scene:
         seg = {k: [box(*b[:6]) for r in SV.RUNS if (r["kind"] == "duct") == (k == "duct") for b in SV.segments(r)] for k in ("duct", "pipe")}
         self.add("services_ducts", "duct", union(seg["duct"])); self.add("services_pipes", "painted_steel", union(seg["pipe"]))
         self.add("services_chases", "drywall", union([box(c["box"][0], c["box"][1], z0, c["box"][2], c["box"][3], z1) for c in SV.CHASES.values() for z0, z1 in c["z"]]))
-        self.add("hood_chimney", "drywall", box(110.2, 12.2, 8.5, self.h.L - self.h.fin, 13.8, 12.0))
         slots = [box(x0, y0, z - .25, x1, y1, z - .01) for x0, y0, x1, y1, z in SV.SLOTS]; self.add("services_slots", "bronze", union(slots)); self.add("services_grilles", "black_steel", union(grilles))
         up = union([box(b[0] - .02, b[1] - .02, b[2], b[3] + .02, b[4] + .02, b[5]) for r in SV.RUNS for b in SV.segments(r) if b[6] == 2])
         holes = up + union([box(x0 - .01, y0 - .01, z - .3, x1 + .01, y1 + .01, z + .05) for x0, y0, x1, y1, z in SV.SLOTS] + [box(g[0] - .01, g[1] - .01, g[2] - .2, g[3] + .01, g[4] + .01, .05) for g in [f["grille"] for z, f in SV.FANCOIL_SPOTS.items() if z in fit and f["grille"]] if g[5] <= 0 <= g[5] + .1])

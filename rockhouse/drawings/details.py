@@ -117,7 +117,7 @@ def kitchen(h, proj):
         f"5. Aisle between island and the east counters is {ftin(aisle)}.", f"6. Pantry (owner, 2026-12-20): open walk-in pantry off the kitchen through a {ftin(next(d for d in h.doors if d.id == '1-pan').w)} cased opening, with the walk-in cooler and freezer, open shelving, and a granite work counter under W31 whose top stays below the sill: nothing stands in front of the window (views 4 and 5).",
         f"7. Floor beam B2 under the island at grid {gi}. Counter and cabinet load is within the {h.p['dead']['main_floor']} kPa main floor dead load." if gi else "7. Counter and cabinet load is within the main floor dead load.",
         f"8. Walk-ins: factory panels, 5 in foamed polyurethane, brushed stainless outside, white-coated steel inside, insulated floor panels recessed into the slab (freezer: heated sub-floor). Freezer {wf['temp']:g} C, cooler {wc['temp']:g} C. Water-cooled condensing units in the plant room under them reject to the ground loop (M-101); line sets and drains run in the east gable's service layer; circuits on panel EP (E-101).",
-        f"9. Walk-in doors: heated-frame freezer door with a strip curtain and an inside release; alarms on temperature and door-ajar to the house system."]), .125, wrap=68)
+        f"9. Walk-in doors: sliding, on a top track along the box face so an open door never narrows the aisle; heated-frame freezer door with a strip curtain and an inside release; alarms on temperature and door-ajar to the house system."]), .125, wrap=68)
     # pantry plan and north wall (owner, 2026-12-20)
     P = h.pantry; s3 = .1875; pr = room(h, "Pantry").rects; yN = h.D - h.fin
     pv = View(sh, "Pantry and walk-ins plan", (1.2, 2.7), (18.5 * s3, 30.5 * s3), (97.5, 24.0), s3, '3/16" = 1\'-0"')
@@ -125,7 +125,8 @@ def kitchen(h, proj):
     cx0, cy0, cx1, cy1 = P["clear"]; pv.rect(cx0, cy0, cx1, cy1, "none", "hidden"); pv.text((cx0 + cx1) / 2, cy0 + 1.0, "KEEP CLEAR TO THE\nWINDOW HEAD", .065, bg=True, color="#1f4e79")
     for n_, q in P["walkins"].items():
         b = q["box"]; y_, w_ = q["door"]; pv.rect(b[0] + .42, b[1] + .42, b[2] - .42, b[3] - .42, "none", "light")
-        pv.line([(b[0], y_ - w_ / 2), (b[0] - w_, y_ - w_ / 2)], "edge"); pv.arc((b[0], y_ - w_ / 2), w_, 90, 180)
+        sg_ = 1 if (b[3] - .42 - (y_ + w_ / 2)) >= w_ else -1; t0, t1 = sorted((y_ - sg_ * w_ / 2, y_ + sg_ * 1.5 * w_))   # sliding leaf on the face, its track to the open side
+        pv.line([(b[0] - .2, max(t0, b[1])), (b[0] - .2, min(t1, b[3]))], "light"); pv.rect(b[0] - .3, y_ - w_ / 2 - .04, b[0] - .1, y_ + w_ / 2 + .04, "white", "edge")
         pv.text((b[0] + b[2]) / 2 + .2, (b[1] + b[3]) / 2, f"{q['name'].upper()}\n{ftin(b[2] - b[0])} x {ftin(b[3] - b[1])}\n{q['area']:.0f} SF INSIDE, {q['temp']:g} C", .06, bold=True, bg=True)
     a_ = P["aisles"]["aisle"]; pv.dim((a_[0], 33.0), (a_[2], 33.0), 33.0, h=.06, text=ftin(a_[2] - a_[0])); w_ = P["aisles"]["work aisle"]; pv.dim((107.6, w_[1]), (107.6, w_[3]), 107.6, "y", h=.06, text=ftin(w_[3] - w_[1]))
     from .. import services as SV

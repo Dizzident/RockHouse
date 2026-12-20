@@ -278,9 +278,23 @@ def windows(level, side, q, below=3.2):
     return [footprint(q, side, o["c"] - o["w"] / 2 - .2, o["c"] + o["w"] / 2 + .2, 3) for o in M["openings"] if o["wall"] == side and o["level"] == level and o["z0"] - LV[level] < below]
 
 
+def open_sides(level, q, side, depth):
+    """Where rect q's `side` opens, with no wall, into another rect of the same room (an alcove, the arm of an L): footprints along that side, so
+    nothing is hung or stood there (2026-12-20: a picture hung across the breakfast room's window alcove)."""
+    r = next((r for r in M["rooms"] if r["level"] == level and any(list(x) == list(q) for x in r["rects"])), None); out = []
+    if not r: return out
+    ax = 0 if side in "NS" else 1; k = {"E": (2, 0), "W": (0, 2), "N": (3, 1), "S": (1, 3)}[side]
+    for q2 in r["rects"]:
+        if list(q2) == list(q) or abs(q2[k[1]] - q[k[0]]) > .6: continue
+        a0, a1 = max(q[ax], q2[ax]), min(q[ax + 2], q2[ax + 2])
+        if a1 > a0: out.append(footprint(q, side, a0, a1, depth))
+    return out
+
+
 def spot(level, q, side, length, depth, start=0, taken=(), below=3.2, step=.5, margin=.4, hi=None):
     """First free stretch of room rect q's `side` wall, searched from its low (start 0) or high (1) end: (a0, a1, footprint) or None."""
     ax = 0 if side in "NS" else 1; lo, up = q[ax] + margin, (q[ax + 2] if hi is None else hi) - margin; bad = doorways(level) + solids(level) + stair_boxes(level) + list(taken) + windows(level, side, q, below)
+    bad += open_sides(level, q, side, depth)
     a = lo if start == 0 else up - length
     while lo - 1e-6 <= a <= up - length + 1e-6:
         r = footprint(q, side, a, a + length, depth)
@@ -536,7 +550,7 @@ def kitchen():
                 for t in (-.35, 0, .35): bx("grate", "black_steel", x - .45, y + t - .025, 3.1, x + .45, y + t + .025, 3.15, 0); bx("grate", "black_steel", x + t - .025, y - .5, 3.1, x + t + .025, y + .5, 3.15, 0)
     hd = item("range hood")
     if hd:
-        x0, y0, x1, y1 = B(hd); z0, z1 = hd["z0"], hd["z1"]; yc = (y0 + y1) / 2; cw = (x1 - x0) * .55
+        x0, y0, x1, y1 = B(hd); z0, z1 = hd["z0"], hd["z1"]; yc = (y0 + y1) / 2; cw = 1.65        # the chimney cover holds the 12 in exhaust duct (services D-K) with a margin; no drywall box over it
         v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z0 + .6), (x1, y0, z0 + .6), (x1, y1, z0 + .6), (x0, y1, z0 + .6), (x1 - cw, yc - 1, z1 + .1), (x1, yc - 1, z1 + .1), (x1, yc + 1, z1 + .1), (x1 - cw, yc + 1, z1 + .1), (x1 - cw, yc - 1, ceil), (x1, yc - 1, ceil), (x1, yc + 1, ceil), (x1 - cw, yc + 1, ceil)]; f = [[3, 2, 1, 0]]
         for b in (0, 4, 8): f += [[b + i, b + (i + 1) % 4, b + 4 + (i + 1) % 4, b + 4 + i] for i in range(4)]
         mesh("hood", v, f, "stainless", "furniture")
@@ -553,7 +567,7 @@ def kitchen():
 def pantry():
     """The open walk-in pantry (rockhouse.model House.pantry, owner 2026-12-20): the work counter under W31 (base cabinets, a granite top below the
     sill, nothing over it up to the window head), and the walk-in cooler and freezer: brushed-stainless insulated panel boxes, white inside, with
-    a heated-frame door each on the aisle (the freezer's stands open), wire shelving, a unit cooler under the roof panel and a vapour-proof light."""
+    a heated-frame sliding door each on the aisle (the freezer's slid open), wire shelving, a unit cooler under the roof panel and a vapour-proof light."""
     P = M.get("pantry")
     if not P: return
     x0, y0, x1, y1 = P["counter"]; n = max(1, round((x1 - x0) / 2.2)); w = (x1 - x0) / n                  # fronts face south, into the work aisle
@@ -573,12 +587,14 @@ def pantry():
         for r in ((a + T, b + T, .05, a + T + e, d - T, H - T), (c - T - e, b + T, .05, c - T, d - T, H - T), (a + T, b + T, .05, c - T, b + T + e, H - T), (a + T, d - T - e, .05, c - T, d - T, H - T), (a + T, b + T, H - T - e, c - T, d - T, H - T)):
             bx("walkin_liner", "white_ceramic", *r, 0)                                            # white-coated steel inside
         bx("walkin_frame", "stainless", a - .06, ya - .12, 0, a + .02, ya, 7.1, .01); bx("walkin_frame", "stainless", a - .06, yb, 0, a + .02, yb + .12, 7.1, .01); bx("walkin_frame", "stainless", a - .06, ya - .12, 7.0, a + .02, yb + .12, 7.12, .01)
-        lf = bx("walkin_door", "stainless", 0, 0, .05, T, dw - .04, 6.95, .02)                       # leaf hinged on its south jamb, opening out into the aisle
-        lf.location = ((a - T) * F, (ya + .02) * F, 0); hz = bpy.data.objects.new("hinge", None); col("furniture").objects.link(hz); hz.location = (a * F, (ya + .02) * F, 0)
-        lf.location = (-T * F, 0, 0); lf.parent = hz; hz.rotation_euler = (0, 0, math.radians(75 if frz else 0))
-        hd = bx("walkin_handle", "chrome", -T - .12, dw - .5, 3.2, -T, dw - .38, 3.9, .02); hd.parent = hz
-        for o_ in (lf, hd): mw = hz.matrix_basis @ o_.matrix_parent_inverse @ o_.matrix_basis; o_.parent = None; o_.matrix_world = mw     # bake the swing: no empty in the export
-        bpy.data.objects.remove(hz)
+        # sliding leaf (owner 2026-12-20: a swung leaf blocked the aisle): it runs on a top track on the box's face, the freezer's shown slid open
+        # along the wall north of its doorway, the cooler's closed; 2 1/2 in off the face, a flush pull, so the aisle keeps its 4 ft
+        op = 1 if frz else 0; sgn = 1 if (d - T - yb) >= dw else -1                                  # slide toward the longer stretch of wall
+        y_0 = ya - .04 + op * sgn * dw; y_1 = yb + .04 + op * sgn * dw
+        bx("walkin_door", "stainless", a - .30, y_0, .05, a - .10, y_1, 7.0, .02)
+        bx("walkin_handle", "black", a - .31, (y_1 - .45) if sgn < 0 else (y_0 + .3), 3.2, a - .29, (y_1 - .3) if sgn < 0 else (y_0 + .45), 4.0, .01)
+        t0, t1 = min(ya, ya + sgn * dw) - .1, max(yb, yb + sgn * dw) + .1
+        bx("walkin_track", "stainless", a - .32, max(t0, b), 7.0, a - .02, min(t1, d), 7.25, .01)
         bx("walkin_plate", "stainless", a - .05, ya - .6, 4.6, a, ya - .2, 5.0, .01); bx("walkin_gauge", "black", a - .07, ya - .55, 4.65, a - .05, ya - .25, 4.95, .005)     # thermometer and alarm by the door
         bx("unit_cooler", "painted_steel", c - T - 1.4, b + 1.0, H - T - 1.25, c - T - .02, d - 1.0, H - T - .05, .03)     # the evaporator on the east panel, under the roof
         many("unit_cooler_fan", "black", [(c - T - 1.42, b + 1.3 + k * 1.5, H - T - 1.05, c - T - 1.4, b + 2.3 + k * 1.5, H - T - .25) for k in range(max(1, int((d - b - 2.6) / 1.5)))])
