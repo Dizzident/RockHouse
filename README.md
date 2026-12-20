@@ -104,7 +104,7 @@ bridge. The model is `rockhouse/heater.py`, the checks `rockhouse/calcs/heater.p
 - **Stone-only checks:**
   - The column and flue, with no steel, rock at 0.68 g against 0.13 g.
   - The yoke works at 0.61 MPa (limit 1.2). The stack rocks at 0.48 g against 0.24 g.
-  - The hearth pier bears 392 kPa and the ring piers 500 kPa (now with the hall beams and joists round the pit), against 1000 kPa.
+  - The hearth pier bears 392 kPa and the round wall under the ring beam 198 kPa (it replaced the eight ring piers, 2026-12-20, round the tasting room under the pit), against 1000 kPa. Its two 4 ft voussoir arches stand by thrust in stone alone (geometric safety 3.5, 2.4 with one half unloaded).
   - The ring beam works at 0.97 MPa between piers (limit 1.2), the basin slab at 0.90 MPa.
 - **What moved:** the great hall's sofas, rug, coffee table and ring chandelier are gone.
   - The rec room's pool table moved south to x 52-60, y 9-13.5, keeping 4.5 ft of cue room clear of the flue.

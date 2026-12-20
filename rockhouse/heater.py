@@ -3,8 +3,10 @@ house. Pure numpy and math, so Blender (blender/build_scene.py), the drawings an
 Feet; x east, y north, z up; main floor z = 0.
 
 What it is, from the rock up:
-  * a solid sandstone pier (5 x 5 ft) under the hearth, and eight 2 ft sandstone piers on a ring, from the basement floor (on rock) to a
-    stone ring beam; the ring beam carries a sandstone basin, the pit floor; the main-floor beams at x 50 and 62 stop on its outer ledge;
+  * a solid sandstone pier (5 x 5 ft) under the hearth, and round it one continuous coursed sandstone wall, 2 ft thick (r 8.35-10.35), from
+    the rock to a stone ring beam, with two voussoir arches (north and west) and two lit niches: the round tasting room under the pit (owner
+    2026-12-20, walkway concept D; it replaced eight 2 ft piers). The ring beam carries a sandstone basin, the pit floor; the main-floor beams
+    at x 50 and 62 stop on its outer ledge. A round table wraps the hearth pier (ROUND_TABLE);
   * the sunken pit, 20.2 ft across and 21 in deep: a sandstone curb 12 in above the hall floor, sandstone flags, a black flamed granite
     hearth ring 10 ft across round the heater, four quadrant sofas on black honed toe plinths, 3 ft aisles on the axes, a tread half way down
     (owner 2026-12-20: the sofas pushed 1 ft back from the heater, the pit 18.2 -> 20.2 ft, about 15 seats at 24 in instead of 12: seats());
@@ -42,13 +44,20 @@ PIT = dict(r_front=6.6, r_back=9.6, r_rim=10.1, gap=3.0, seat=-.33, back_top=.9,
                                                                             # in front of every light; the sofas 1 ft farther back (2026-12-20: r_front 5.6, r_back 8.6, r_rim 9.1)
 BASIN = dict(slab=(-2.75, -2.0), ring=(8.6, 10.1), ring_z=(-4.75, -2.75), ledge=(10.1, 11.0), ledge_top=-2.07)   # under the flags: slab, ring beam (2 ft deep since the
                                                                             # pit grew, 2026-12-20: it spans 60 degrees between piers on a bigger circle), the beams' seat
-PIERS = dict(r=9.35, size=2.0, angles=(15, 69, 111, 143, 195, 240, 300, 345))   # under the ring beam's middle, no two more than 60 degrees apart (its span). In the basement
-                                                                            # (2026-12-20): 15, 300, 345 in the storage room; 69 and 111 behind the lounge sofa's back corners (the
-                                                                            # walks round its ends stay open); 143 between the tasting stools and the west spiral; 195 south of the
-                                                                            # tasting plinth; 240 in the lobby. Clear of door D 0-sto (x 56, y 12), the partitions and the spirals
+# the round room's wall (owner 2026-12-20: "the recommendation with the round room in the basement", concepts/walkway option D): one coursed
+# sandstone wall on the old pier ring, rock to ring beam, 21 in courses from the basement floor (the house's), a 27 in head course under the beam,
+# a footing course below the floor (it runs on under the arches as their thresholds). Two semicircular voussoir arches, 4 ft at the wall's middle
+# (radial joints, so the opening is 4.4 ft at the outer face, 3.6 ft at the inner), springing 6 ft up, 8 ft clear at the crown, a 12 in ring (a thinner
+# ring failed the unbalanced thrust-line check): north into the lounge, west into the lobby.
+# Two niches in the inside face, east and south, each lit. Stone only: the arches stand by thrust (calcs.heater.arch_thrust), nothing is steel.
+ROUND = dict(r0=8.35, r1=10.35, foot=-16.0, floor=-14.0, top=-4.75, course=1.75, head=-7.0, arches=(90.0, 180.0), R=2.0, spring=-8.0, t=1.0, n=9, key=.25,
+             zone=1.0, niches=(0.0, 270.0), niche=dict(w=2.0, z=(-10.5, -7.0), d=.7, stone=3.5), stone=3.0, foot_n=20, joint=.03, skin=.04)
+ROUND_TABLE = dict(r=5.35, ped=4.3, z=-11.5, top=.15, stool_r=5.6, seat=.55, stool_h=1.5, stools=(0, 36, 60, 120, 144, 216, 252, 288, 324))   # 10.7 ft round, 30 in high,
+                                                                            # 9 stools; none on the arch axes (90, 180): the walks in stay open
 HEARTH_PIER = (53.5, 17.5, 58.5, 22.5)                                      # solid under the heater (the 4.6 ft square base), basement floor to the basin
-AIR = dict(duct=(.5, .67), wash=(.125, .25))                                # combustion air: a 6 x 8 in stone duct up the hearth pier; an airwash slot up each corner post
-PIER_FOOT = -16.0                                                           # the piers stand on the rock, through the basement floor's cellular glass (2026-12-19): no load on the glass
+AIR = dict(duct=(.5, .67), wash=(.125, .25), grille=180.0)               # combustion air: a 6 x 8 in stone duct up the hearth pier; an airwash slot up each corner post. Its grille
+                                                                            # is in the round table's pedestal, facing the west arch (the duct runs in through the pedestal)
+PIER_FOOT = -16.0                                                           # the hearth pier and the round wall stand on the rock, through the basement floor's cellular glass (2026-12-19)
 LANDING = dict(r=5.75, well=2.75, ring=.5, guard=3.37, deck=(12.1, 13.83, 14.0))   # landing radius, oculus radius, honed edge ring width, guard radius, deck z
 CEIL_HOLE = COLLAR["R"] + COLLAR["nose"] + .02                              # the hall ceiling's opening: a 1/4 in shadow gap round the collar's nose
 CORE = dict(a=1.5, n=4.0, z=(CEIL, 27.83))                                  # plain sandstone core, ceiling to the attic floor slab: the rec shell's section, unturned, so the
@@ -364,10 +373,166 @@ def pit_stone():
     return out
 
 
-def piers():
-    """Plan squares of the eight ring piers."""
-    s = PIERS["size"] / 2; return [(C[0] + PIERS["r"] * math.cos(math.radians(a)) - s, C[1] + PIERS["r"] * math.sin(math.radians(a)) - s,
-                                    C[0] + PIERS["r"] * math.cos(math.radians(a)) + s, C[1] + PIERS["r"] * math.sin(math.radians(a)) + s) for a in PIERS["angles"]]
+# ---------------------------------------------------------------- the round room's wall: stones in the developed plane (s along the wall's middle, z)
+def rm(): return (ROUND["r0"] + ROUND["r1"]) / 2
+
+
+def beds():
+    """Bed joints of the round wall, rock to ring beam: the footing course, 21 in courses from the floor, the 27 in head course."""
+    R = ROUND; z = [R["foot"], R["floor"]]
+    while z[-1] + R["course"] < R["head"] + 1e-6: z.append(round(z[-1] + R["course"], 4))
+    return z + [R["top"]]
+
+
+def arch_half():
+    """Half-angle (deg) of an arch's opening at the wall's middle, and of the zone of cut stones round it (to the extrados plus ROUND['zone'])."""
+    R = ROUND; return math.degrees(R["R"] / rm()), math.degrees((R["R"] + R["t"] + R["zone"]) / rm())
+
+
+def arch_opening(n=48, grow=0.0):
+    """The opening of an arch in its own developed plane (s, z): jambs from the floor to the springing, a semicircle over them."""
+    R = ROUND; r = R["R"] + grow; f = R["floor"]
+    return [(-r, f), (r, f)] + [(r * math.cos(math.pi * i / n), R["spring"] + r * math.sin(math.pi * i / n)) for i in range(n + 1)]
+
+
+def voussoirs(m=8):
+    """The ring of an arch, (s, z) polygons, springing to springing: n equal voussoirs on radial joints, the keystone standing up to the ring beam."""
+    R = ROUND; n, r0, r1, zs = R["n"], R["R"], R["R"] + R["t"], R["spring"]; out = []
+    for i in range(n):
+        a0, a1 = math.pi * (1 - i / n), math.pi * (1 - (i + 1) / n); A = [a0 + (a1 - a0) * j / m for j in range(m + 1)]
+        P = [(r0 * math.cos(a), zs + r0 * math.sin(a)) for a in A]
+        if i == n // 2: P += [(r1 * math.cos(a1), R["top"]), (r1 * math.cos(a0), R["top"])]          # the key: its sides on the joints, its top on the beam
+        else: P += [(r1 * math.cos(a), zs + r1 * math.sin(a)) for a in A[::-1]]
+        out.append(P)
+    return out
+
+
+def round_stones():
+    """Every stone of the round wall: dict(code, name, phi (deg: the angle of the stone's s = 0), poly [(s, z)], k (course), niche).
+    Plain course stones split each run between the arches into equal stones near ROUND['stone'] long, the odd courses starting half a stone along
+    (lap = half a stone); round each arch, from the course holding the springing up, cut stones closing on the ring; a niche stone (3.5 ft) in
+    each niche's course. Mirror pairs share a code (the far one is turned end for end). Needs shapely (not in Blender)."""
+    import shapely.geometry as sg
+    from shapely.ops import unary_union
+    R = ROUND; r_ = rm(); Z = beds(); ho, hz = arch_half(); out = []; deg = lambda s_: math.degrees(s_ / r_); arc = lambda d: math.radians(d) * r_
+    nf = R["foot_n"]; Lf = arc(360 / nf)
+    for i in range(nf): out.append(dict(code=f"HRF{round(Lf * 12)}", name="Round wall footing stone, on the rock (under an arch: its threshold)", phi=R["arches"][0] + 360 / nf * i, poly=[(-Lf / 2, Z[0]), (Lf / 2, Z[0]), (Lf / 2, Z[1]), (-Lf / 2, Z[1])], k=0, niche=False))
+    hole = sg.Polygon(arch_opening()); ring = unary_union([sg.Polygon(p) for p in voussoirs()]); nw = R["niche"]["stone"]
+    for k, (za, zb) in enumerate(zip(Z[1:], Z[2:]), start=1):
+        cut = zb > R["spring"] + 1e-6; h_ = hz if cut else ho; blocks = [(a, h_) for a in R["arches"]]
+        nich = [a for a in R["niches"] if za >= R["niche"]["z"][0] - 1e-6 and zb <= R["niche"]["z"][1] + 1e-6]
+        blocks += [(a, deg(nw / 2)) for a in nich]
+        B = sorted(((a - h) % 360, 2 * h) for a, h in blocks)                    # (start, width), round from the first
+        runs = [(b0 + w, B[(i + 1) % len(B)][0] + (360 if i == len(B) - 1 else 0)) for i, (b0, w) in enumerate(B)]
+        for a0, a1 in runs:
+            L = arc(a1 - a0); n = max(1, round(L / R["stone"])); l = L / n
+            cuts = [l * j for j in range(n + 1)] if k % 2 == 0 or n == 1 else [0.0] + [l / 2 + l * j for j in range(n)] + [L]
+            for u0, u1 in zip(cuts, cuts[1:]):
+                w = u1 - u0; out.append(dict(code=f"HRC{round(w * 12)}{'h' if zb - za > R['course'] + .01 else ''}", name=f"Round wall stone, {round(w * 12)} in along its middle" + (", head course" if zb - za > R["course"] + .01 else ""),
+                                             phi=a0 + deg(u0 + w / 2), poly=[(-w / 2, za), (w / 2, za), (w / 2, zb), (-w / 2, zb)], k=k, niche=False))
+        for a in nich: out.append(dict(code="HRN", name=f"Round wall niche stone, {round(nw * 12)} in: the niche cut {round(R['niche']['w'] * 12)} in wide, {round(R['niche']['d'] * 12)} in deep in its face", phi=a,
+                                       poly=[(-nw / 2, za), (nw / 2, za), (nw / 2, zb), (-nw / 2, zb)], k=k, niche=True))
+        if cut:
+            zw = arc(hz); band = sg.box(-zw, za, zw, zb).difference(hole).difference(ring)
+            for a in R["arches"]:
+                for side, half in (("l", sg.box(-zw, za - 1, 0, zb + 1)), ("r", sg.box(0, za - 1, zw, zb + 1))):
+                    for g in getattr(band.intersection(half), "geoms", [band.intersection(half)]):
+                        if g.area > .05: out.append(dict(code=f"HRA{k}", name=f"Round wall stone beside an arch, course {k}, cut to the ring" + (" (set turned end for end)" if side == "r" else ""), phi=a,
+                                                         poly=[tuple(p) for p in g.exterior.coords[:-1]], k=k, niche=False))
+    for a in R["arches"]:
+        for i, P in enumerate(voussoirs()): out.append(dict(code="HRK" if i == R["n"] // 2 else "HRV", name="Round room arch keystone, up to the ring beam" if i == R["n"] // 2 else "Round room arch voussoir", phi=a, poly=P, k=-1, niche=False))
+    return out
+
+
+def round_room_lights():
+    """The round room's light (the room has no grid of its own: model Room.lit = []): a cove of warm LED strips on the 3 in ledge at the wall's
+    top, under the ring beam, washing the beam's face and the soffit (long strips facing up, not ceiling lights); eight recessed downlights in
+    the basin's soffit over the table's rim; a strip in the head of each niche. dict(kind, x, y, z, a (deg), size (ft), w (W))."""
+    R, B = ROUND, BASIN; out = []; rc = (R["r0"] + B["ring"][0]) / 2; n = 24; Lc = 2 * math.pi * rc / n - .1
+    for k in range(n):
+        a = 360 / n * (k + .5); c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a)); out.append(dict(kind="cove", x=C[0] + rc * c, y=C[1] + rc * s_, z=R["top"] + .04, a=a, size=(Lc, .12), w=9.0))
+    for k in range(8):
+        a = 22.5 + 45 * k; c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a)); out.append(dict(kind="downlight", x=C[0] + 6.0 * c, y=C[1] + 6.0 * s_, z=B["slab"][0], a=a, size=(1.6, 1.6), w=10.0))
+    nc = R["niche"]; rn = R["r0"] + nc["d"] / 2
+    for a in R["niches"]:
+        c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a)); out.append(dict(kind="niche", x=C[0] + rn * c, y=C[1] + rn * s_, z=nc["z"][1] - .08, a=a, size=(2.0, .4), w=6.0))
+    return out
+
+
+def ring_plan(z=-10.0, n=192):
+    """The round wall cut in plan at height z (shapely): the annulus less the arches' openings and the niches at that height. For the drawings."""
+    import shapely.geometry as sg_
+    R = ROUND; rm_ = rm(); P = sg_.Point(C).buffer(R["r1"], n).difference(sg_.Point(C).buffer(R["r0"], n)); cut = []
+    def wedge(a, h, r0, r1):
+        A = [math.radians(a) + h * (i / 8 - 1) for i in range(17)]
+        return sg_.Polygon([(C[0] + r0 * math.cos(t), C[1] + r0 * math.sin(t)) for t in A] + [(C[0] + r1 * math.cos(t), C[1] + r1 * math.sin(t)) for t in A[::-1]])
+    for a in R["arches"]:
+        if R["floor"] - 1 < z < R["spring"] + R["R"]: hw = R["R"] if z <= R["spring"] else math.sqrt(R["R"] ** 2 - (z - R["spring"]) ** 2); cut.append(wedge(a, hw / rm_, R["r0"] - 1, R["r1"] + 1))
+    nc = R["niche"]
+    for a in R["niches"]:
+        if nc["z"][0] < z < nc["z"][1]: cut.append(wedge(a, nc["w"] / 2 * R["r0"] / rm_ ** 2, R["r0"] - 1, R["r0"] + nc["d"]))
+    for c_ in cut: P = P.difference(c_)
+    return P
+
+
+def round_room_area():
+    """Clear floor inside the round wall, less the hearth pier (sq ft)."""
+    hp = HEARTH_PIER; return math.pi * ROUND["r0"] ** 2 - (hp[2] - hp[0]) * (hp[3] - hp[1])
+
+
+def arch_points(a, d=.5):
+    """(inside, outside) plan points on arch a's axis, d ft off the wall's two faces."""
+    c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a)); return [(C[0] + r * c, C[1] + r * s_) for r in (ROUND["r0"] - d, ROUND["r1"] + d)]
+
+
+def arch_zone(a, depth=2.5, d=.3):
+    """Plan polygons kept clear in front of arch a on both sides, the opening's width (at the face) and `depth` deep, like a door's (audit _clear_zones)."""
+    c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a)); t = (-s_, c); hw = ROUND["R"]; out = []
+    for r0, r1 in ((ROUND["r0"] - d - depth, ROUND["r0"] - d), (ROUND["r1"] + d, ROUND["r1"] + d + depth)):
+        out.append([(C[0] + r * c + w * t[0], C[1] + r * s_ + w * t[1]) for r, w in ((r0, -hw), (r1, -hw), (r1, hw), (r0, hw))])
+    return out
+
+
+def ring_rects(q, r_in=None, r_out=None, step=.25, disc=False):
+    """Room rectangle q less the round room's disc: rectangles covering everything of q outside the wall's outer face (r_out) and nothing inside
+    r_in (the wall's middle + ROOM_GAP), so their edges fall inside the 2 ft of stone (model.House.rooms trims the basement rooms with this). [q] if it misses.
+    disc: the round room itself instead, q its bounding square: rectangles covering the disc r_in, inside r_out."""
+    r_in = rm() + ROOM_GAP if r_in is None else r_in; r_out = ROUND["r1"] if r_out is None else r_out; cx, cy = C; x0, y0, x1, y1 = q
+    near = lambda a, b: 0.0 if a <= cx <= b else min(abs(a - cx), abs(b - cx))
+    far = lambda a, b: max(abs(a - cx), abs(b - cx))
+    if not disc and near(x0, x1) ** 2 + (0 if y0 <= cy <= y1 else min(abs(y0 - cy), abs(y1 - cy))) ** 2 >= r_in ** 2: return [list(q)]
+    def strip(a, b):
+        """(below, above) y limits of strip a..b, or None if one rect each side does not fit between the faces."""
+        dn = near(a, b)
+        if dn >= r_in: return (cy, cy)
+        hi = math.sqrt(r_in ** 2 - dn ** 2); lo = math.sqrt(max(r_out ** 2 - far(a, b) ** 2, 0))      # inner chord at its widest, outer at its narrowest
+        return (cy - hi, cy + hi) if hi <= lo + 1e-9 else None
+    grid = sorted({x0, x1} | {v for v in (cx - r_out, cx - r_in, cx, cx + r_in, cx + r_out) if x0 < v < x1} | {x0 + step * i for i in range(1, int((x1 - x0) / step) + 1) if x0 + step * i < x1})
+    merged = []; out = []; i = 0
+    while i < len(grid) - 1:                                                   # the widest strips that still fit, left to right
+        j = i + 1
+        while j + 1 < len(grid) and strip(grid[i], grid[j + 1]) is not None: j += 1
+        lim = strip(grid[i], grid[j])
+        if lim is None: dn = near(grid[i], grid[j]); hi = math.sqrt(max(r_in ** 2 - dn ** 2, 0)); lim = (cy - hi, cy + hi)     # narrower than the grid: never into the room
+        merged.append((grid[i], grid[j], lim)); i = j
+    if disc: return [[round(u, 4), round(lo, 4), round(v, 4), round(hi, 4)] for u, v, (lo, hi) in merged]
+    for u, v, (lo, hi) in merged:
+        if hi - lo < 1e-9: out.append([round(u, 4), y0, round(v, 4), y1]); continue            # clear of the disc: one rect
+        if lo > y0 + 1e-6: out.append([round(u, 4), y0, round(v, 4), round(min(lo, y1), 4)])
+        if hi < y1 - 1e-6: out.append([round(u, 4), round(max(hi, y0), 4), round(v, 4), y1])
+    out = sorted((r for r in out if r[2] - r[0] > 1e-3 and r[3] - r[1] > 1e-3), key=lambda r: (r[1], r[3], r[0])); M = []
+    for r in out:                                                              # side by side with the same top and bottom: one rect
+        if M and M[-1][1] == r[1] and M[-1][3] == r[3] and abs(M[-1][2] - r[0]) < 1e-6: M[-1][2] = r[2]
+        else: M.append(list(r))
+    return sorted(M, key=lambda r: (r[0], r[1]))
+
+
+def room_rects():
+    """The round room as rectangles (model.House.rooms): the disc inside the wall, each edge within the stone."""
+    r = ROUND["r0"]; return ring_rects((C[0] - r, C[1] - r, C[0] + r, C[1] + r), r, rm() - ROOM_GAP, disc=True)
+
+
+ROOM_GAP = .35                                                              # rooms each side stop this far short of the wall's middle: 0.7 ft of stone between them
 
 
 def under_ring(x, y, pad=.1):
@@ -430,9 +595,22 @@ def solids(by0=22.0):
     for (n, mat), M in G.items(): out[n] = (mat, union(M) - (cyl(PIT["hearth_r"], -5, 0) if n == "heater_pit_flags" else Manifold()))
     out["heater_basin"] = ("sandstone", cyl(PIT["r_rim"], *B["slab"]))
     out["heater_ring_beam"] = ("sandstone", (cyl(B["ring"][1], *B["ring_z"]) - cyl(B["ring"][0], B["ring_z"][0] - 1, 0)) + (cyl(B["ledge"][1], B["ring_z"][0], B["ledge_top"]) - cyl(B["ledge"][0], B["ring_z"][0] - 1, 0)))
-    out["heater_piers"] = ("sandstone", union([box(*q[:2], PIER_FOOT, *q[2:], B["ring_z"][0]) for q in piers()])); out["heater_hearth_pier"] = ("sandstone", box(*HEARTH_PIER[:2], PIER_FOOT, *HEARTH_PIER[2:], B["slab"][0]))
-    hx = HEARTH_PIER; out["heater_air_grille"] = ("bronze", box(hx[0] - .04, cy - .5, -13.4, hx[0] + .01, cy + .5, -12.9))      # combustion air: a stone duct up the pier to the ash pit,
-                                                                            # under the grate and up an airwash slot in each corner post to the head of each light
+    RW = round_wall(); out["heater_round_wall"] = ("ashlar", union(RW["stones"])); out["heater_round_arches"] = ("ashlar", union(RW["arches"])); out["heater_round_joints"] = ("mortar", RW["joints"])
+    hp = HEARTH_PIER; out["heater_hearth_pier"] = ("sandstone", box(*hp[:2], PIER_FOOT, *hp[2:], B["slab"][0]))
+    # the round table wraps the hearth pier: a sandstone pedestal (four stones, one to each face of the pier, joints on its diagonals) under a honed
+    # black granite top; the combustion air comes in by a bronze grille in the pedestal, facing the west arch, along a duct to the pier's stone
+    # duct, up it to the ash pit, under the grate and up an airwash slot in each corner post to the head of each light
+    T = ROUND_TABLE; fl = ROUND["floor"]; zt = T["z"] - T["top"]; J = ROUND["joint"] / 2; pier = box(*hp[:2], fl - 1, *hp[2:], T["z"] + 1)
+    ga = math.radians(AIR["grille"]); gx, gy = cx + T["ped"] * math.cos(ga), cy + T["ped"] * math.sin(ga); hw = .5
+    gr = box(gx - .04, gy - hw, -13.4, gx + .04, gy + hw, -12.9) if abs(math.cos(ga)) > .5 else box(gx - hw, gy - .04, -13.4, gx + hw, gy + .04, -12.9)
+    duct = box(min(gx, hp[0]) - .05, gy - .33, -13.35, max(gx, hp[0]) + .01, gy + .33, -12.95) + gr
+    Q = []
+    for k in range(4):
+        a0, a1 = math.radians(45 + 90 * k) + J / T["ped"], math.radians(135 + 90 * k) - J / T["ped"]; A = np.linspace(a0, a1, 32)
+        Q.append(Z([(cx + T["ped"] * math.cos(a), cy + T["ped"] * math.sin(a)) for a in A] + [(cx, cy)], fl, zt) - pier - duct)
+    out["heater_table_base"] = ("ashlar", union(Q)); out["heater_table_joints"] = ("mortar", (cyl(T["ped"] - .04, fl, zt) - pier - duct) - union(Q))
+    out["heater_table_top"] = ("counter", cyl(T["r"], zt, T["z"]) - pier)
+    out["heater_air_grille"] = ("bronze", gr)                              # a bronze grille in the pedestal's face; the duct behind it is open
     # the firebox, glazed on all four faces: a firebrick box free of the soapstone, a steel frame through the wall round each light, the glass 1 3/4 in
     # behind the stone's face; above it the bell (6 in soapstone walls) with a firebrick riser up its middle into the flue (Blender draws the fluted skin, Column)
     w, d, hh, zf = FB["w"] / 2, FB["d"] / 2, FB["h"], FB["zf"]; t = FB["liner"]; fr = FB["frame"]
@@ -479,7 +657,44 @@ def solids(by0=22.0):
     return out
 
 
+def ring_solid(poly, phi, r0=None, r1=None, refine=.2):
+    """manifold3d solid of a developed (s, z) polygon through the wall, r0..r1, bent round the ring about the heater's axis at angle phi (deg):
+    s runs along the middle radius, every joint radial."""
+    from manifold3d import Manifold, CrossSection
+    r0 = ROUND["r0"] if r0 is None else r0; r1 = ROUND["r1"] if r1 is None else r1; p = np.array(poly, float)
+    if 0.5 * np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1]) < 0: p = p[::-1]
+    m = Manifold.extrude(CrossSection([p]), r1 - r0).translate((0, 0, r0)).refine_to_length(refine); r_ = rm(); ph = math.radians(phi)
+    def f(V):
+        V = np.asarray(V); a = ph + V[:, 0] / r_; r = V[:, 2]; return np.stack([C[0] + r * np.cos(a), C[1] + r * np.sin(a), V[:, 1]], 1)
+    return m.warp_batch(f)
+
+
+def round_wall():
+    """{'stones': [solid], 'arches': [solid], 'joints': solid}: each stone shrunk half a joint all round in s and z (a 3/8 in joint), the niches cut;
+    the mortar fills the joints to 1/2 in behind the faces, rock to ring beam."""
+    from manifold3d import Manifold, CrossSection, OpType
+    import shapely.geometry as sg
+    R = ROUND; J = R["joint"] / 2; sk = R["skin"]; nc = R["niche"]; ST, AR = [], []
+    def niche(phi, g=0.0):
+        hw = nc["w"] / 2 + g; return ring_solid([(-hw * R["r0"] / rm(), nc["z"][0] - g), (hw * R["r0"] / rm(), nc["z"][0] - g), (hw * R["r0"] / rm(), nc["z"][1] + g), (-hw * R["r0"] / rm(), nc["z"][1] + g)], phi, R["r0"] - 1, R["r0"] + nc["d"] + g)
+    N = {a: niche(a) for a in R["niches"]}
+    for d in round_stones():
+        q = sg.Polygon(d["poly"]).buffer(-J, join_style=2); m = ring_solid(list(q.exterior.coords[:-1]), d["phi"])
+        if d["niche"]: m = m - N[d["phi"]]
+        (AR if d["code"] in ("HRV", "HRK") else ST).append(m)
+    ann = Manifold.cylinder(R["top"] - R["foot"], R["r1"] - sk, quality=256) - Manifold.cylinder(R["top"] - R["foot"] + 2, R["r0"] + sk, quality=256).translate((0, 0, -1))
+    core = ann.translate((C[0], C[1], R["foot"])) - Manifold.batch_boolean([ring_solid(arch_opening(grow=sk), a, R["r0"] - 1, R["r1"] + 1) for a in R["arches"]] + [niche(a, sk) for a in R["niches"]], OpType.Add)
+    U = lambda L: Manifold.batch_boolean(L, OpType.Add)
+    return dict(stones=ST, arches=AR, joints=core - U(ST + AR))
+
+
+def footprint_solid(S=None):
+    """The round wall (stone, arches and joints as one) and the hearth pier, from the rock up: what the basement's floor, its cellular glass and
+    the partitions are cut round. S: solids() if already built."""
+    S = S or solids(); return S["heater_round_wall"][1] + S["heater_round_arches"][1] + S["heater_round_joints"][1] + S["heater_hearth_pier"][1]
+
+
 def info():
     """Key numbers for model.json, the drawings and the report."""
-    return dict(c=C, fl=FL, zt=ZT, ceil=CEIL, form=FORM, collar=COLLAR, twist=TWIST, flutes=FLUTES, firebox=FB, faces=list(FACES), doors=DOORS, hearth_ext=hearth_ext(), gas=GAS, pit=PIT, seats=seats(), basin=BASIN, piers=piers(), hearth_pier=HEARTH_PIER,
+    return dict(c=C, fl=FL, zt=ZT, ceil=CEIL, form=FORM, collar=COLLAR, twist=TWIST, flutes=FLUTES, firebox=FB, faces=list(FACES), doors=DOORS, hearth_ext=hearth_ext(), gas=GAS, pit=PIT, seats=seats(), basin=BASIN, round=dict(ROUND, rm=rm(), beds=beds(), area=round(round_room_area(), 1), half=arch_half()), round_table=ROUND_TABLE, hearth_pier=HEARTH_PIER, air=AIR,
                 landing=LANDING, ceil_hole=CEIL_HOLE, core=CORE, rec=dict(REC, bend1=rake_top()), yoke=YOKE, stack=STACK, attic_hole=ATTIC_HOLE)

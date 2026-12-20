@@ -13,7 +13,7 @@ Checks (each finding: check, severity error/warning/info, level, room, at = [x0,
   h  opening  a window or door opening, or a pane of guard glass, that runs into a ceiling, floor slab, partition or stair
   i  heater   the masonry heater (parts heater_*, rockhouse.heater): it shares space with nothing; the bridge never touches the column;
               guards and headroom on the landing; the fire doors' clear zones and the pit's aisles; clearances to combustibles; the stack's
-              height; headroom under the basin; the piers off the basement doors; room round the pool table; the spirals clear of the pit
+              height; headroom under the basin; the round wall off the basement doors and its arches' paths; room round the pool table; the spirals clear of the pit
 Generic: stairs are read from model.stairs fields (kind, c, r, rect, levels, z0, z1, n, rise) and their tread solids, not their names.
 Assemblies: a stair's parts (<stair>_*) and a glass guard's glass with its bronze shoe, cap, fittings and rail (<x>_glass, <x>_bronze, <x>_rail)
 are one assembly; parts of one assembly never clash with each other (glass seated in its shoe is how it is built).
@@ -39,6 +39,7 @@ FLOORS = {"flags", "oak_floor", "carpet"}
 CIRC = ("Great hall", "Entry", "Corridor", "Gallery", "Bridge", "Vestibule", "Theater lobby", "Rec room")      # halls every room should open onto
 OWNED = {"Ensuite": ("bedroom",), "Walk-in closet": ("bedroom",), "Closet": ("bedroom",), "Pantry": ("kitchen",), "AV": ("theater",),
          "Wine cellar": ("wine room",)}   # the reserve cellar belongs to the wine room (owner 2026-12-20)   # child: parents it may open off
+OWNED["Tasting room"] = ("wine", "bar", "lounge")    # the round room under the heater's pit (2026-12-20): off the lobby by its west arch, part of the lounge by its north arch
 MAY_FLOAT = ("rug", "island", "dining table", "breakfast table", "coffee table", "pool table", "tasting table", "bar counter", "sofa", "chair", "stool", "recliner", "riser", "mat")
 MUST_BACK = re.compile(r"\b(table|desk|bed|vanity|tub|wc|cabinet|shelv\w*|counter|range|refrigerator|washer|racks?|bar|screen|dresser|piano)\b")
 TALL = {"shower": 6.8}                                              # fixtures drawn taller than their model box: shower glass and walls
@@ -434,6 +435,7 @@ class Audit:
             for s in (-1, 1):
                 a, c = d.y + s * .3, d.y + s * (.3 + Dp)
                 out.append((d.id, sg.box(d.x - d.w / 2, min(a, c), d.x + d.w / 2, max(a, c)) if d.axis == "x" else sg.box(min(d.x + s * .3, d.x + s * (.3 + Dp)), d.y - d.w / 2, max(d.x + s * .3, d.x + s * (.3 + Dp)), d.y + d.w / 2)))
+        if lv == "basement": out += [(f"round room arch {a:g}", sg.Polygon(P)) for a in HT.ROUND["arches"] for P in HT.arch_zone(a)]     # rockhouse.heater: both sides of each arch
         for o in h.openings:
             if o.level != lv: continue
             if o.kind in ("xdoor", "arch"): x0 = W if o.wall == "CW" else b; out += [(o.id, sg.box(x0 - f - Dp, o.c - o.w / 2, x0 - f, o.c + o.w / 2)), (o.id, sg.box(x0 + 2 + f, o.c - o.w / 2, x0 + 2 + f + Dp, o.c + o.w / 2))]
@@ -455,6 +457,8 @@ class Audit:
             elif o.kind == "door":
                 p = {"N": (o.c, h.D - f - .3), "S": (o.c, f + .3), "W": (f + .3, o.c), "E": (h.L - f - .3, o.c)}[o.wall]; r = self.room_at(*p, o.level, .4)
                 if r: E[r.id].add("outside"); E["outside"].add(r.id); via[(r.id, "outside")] = f"outside door {o.id}"
+        for a in HT.ROUND["arches"]:                                                                     # the round room's arches (rockhouse.heater), through 2 ft of stone
+            p_in, p_out = HT.arch_points(a); link(self.room_at(*p_in, "basement", .6), self.room_at(*p_out, "basement", .6), f"arch {a:g} deg")
         for lv in LEVELS:                                                                                # open edges: rooms that meet with no partition between
             R = [r for r in h.rooms if r.level == lv]; parts = shapely.union_all([sg.box(p.x0, p.y0, p.x1, p.y1) for p in h.partitions if p.level == lv])
             for i, a in enumerate(R):
@@ -680,12 +684,12 @@ class Audit:
         else:
             top = st[1].bounding_box()[5] - HT.STACK["posts"] - HT.STACK["cap"]; near = (rd[1] ^ box(cx - 12, 13, 0, cx + 12, 37, 99)).bounding_box()[5]
             if top < near + HT.STACK["above"] - .01: self.add("i", "error", "attic", "Rec room", f"the stack's shaft stops at z {top:.2f}, under 3 ft over the ridge (z {near:.2f})", [cx, 25, top], "stack height")
-        # 8. headroom under the basin and the ring beam in the lobby, the wine room and storage; the piers clear of the basement doors
+        # 8. headroom under the basin and the ring beam in the lobby, the wine room and storage; the round wall clear of the basement doors and the arches
         lo = min(m.bounding_box()[2] for n, mat, m, pb in H if n in ("heater_basin", "heater_ring_beam"))
         if lo - h.lv["basement"] < HEADROOM: self.add("i", "error", "basement", "Theater lobby", f"{lo - h.lv['basement']:.2f} ft under the ring beam", [cx, cy, lo], "basin headroom")
-        PR = shapely.union_all([sg.box(*q) for q in HT.piers()] + [sg.box(*HT.HEARTH_PIER)])
+        PR = poly2d(HT.footprint_solid({n: (mat, m) for n, mat, m, pb in H}).slice(h.lv["basement"] + 1.0))      # the round wall and the hearth pier, a foot up
         for nm, Z in self._clear_zones("basement"):
-            if Z.intersection(PR).area > .01: self.add("i", "error", "basement", self.room_at(*Z.centroid.coords[0], "basement").name if self.room_at(*Z.centroid.coords[0], "basement") else None, f"a heater pier stands in the clear path of door {nm}", [*Z.bounds], f"pier door {nm}")
+            if Z.intersection(PR).area > .01: self.add("i", "error", "basement", self.room_at(*Z.centroid.coords[0], "basement").name if self.room_at(*Z.centroid.coords[0], "basement") else None, f"the round wall or the hearth pier stands in the clear path of {nm}", [*Z.bounds], f"pier door {nm}")
         # 9. the pool table keeps 4 1/2 ft of cue room clear of stone and the flue; a 3 ft walk between each spiral well and the pit's curb (owner 2026-12-20: the
         #    pit grew 1 ft all round for more seats, 4 ft -> 3.0 ft)
         pt = next((i for i in h.items if i.name == "pool table"), None)
@@ -839,7 +843,8 @@ def predicted_lights(h):
         if r.name == "Pantry":                                                      # over the aisles and the counter (House.pantry), not on the walk-in boxes
             for x, y in h.pantry["lights"]: grid(x - .5, y - .5, x + .5, y + .5, LV[r.level] + r.ceiling)
             continue
-        for q in r.rects:
+        if r.lit == []: out += [dict(x=l["x"], y=l["y"], z=l["z"] - .02, top=l["z"], mount=l["z"], kind="downlight") for l in HT.round_room_lights() if l["kind"] == "downlight"]   # the cove and the niche strips are not ceiling lights
+        for q in r.rects if r.lit is None else r.lit:                               # as lighting(): the round room's neighbours by their untrimmed rects, the room by its own fittings
             if (q[2] - q[0]) * (q[3] - q[1]) < 4: continue
             bare = r.level == "basement" and r.finish == "unfinished"
             grid(*q, h.z_plank if r.level == "attic" and r.name != "Corridor" else LV[r.level] + r.ceiling, 8.5, not bare, LV["main"] - .17 if bare else None)

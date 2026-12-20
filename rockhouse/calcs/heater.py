@@ -74,8 +74,9 @@ def run(h):
     S = HT.STACK; x0, x1 = S["x"]; y0, y1 = S["y"]; top = HT.stack_top(h.ridge_top); zl = min(h.z_top(y0), h.z_top(y1)); Hs = top - zl + S["posts"] + S["cap"]
     A_st = (x1 - x0) * (y1 - y0) - fw * fd; W["stack"] = kN(A_st * (top - S["z0"]) + (x1 - x0 + 2 * S["cap_over"]) * (y1 - y0 + 2 * S["cap_over"]) * S["cap"] + 4 * .25 * S["posts"], "granite")
     pit = {n: kN(m_[1], m_[0]) for n, m_ in V.items() if n.startswith("heater_pit") or n in ("heater_hearth_ring", "heater_toe_plinths")}
-    W.update(pit_stone=sum(pit.values()), basin=kN(v("heater_basin"), "sandstone"), ring_beam=kN(v("heater_ring_beam"), "sandstone"), piers=kN(v("heater_piers"), "sandstone"),
-             hearth_pier=kN(v("heater_hearth_pier"), "sandstone"))
+    W.update(pit_stone=sum(pit.values()), basin=kN(v("heater_basin"), "sandstone"), ring_beam=kN(v("heater_ring_beam"), "sandstone"),
+             round_wall=kN(v("heater_round_wall") + v("heater_round_arches") + v("heater_round_joints"), "sandstone"), hearth_pier=kN(v("heater_hearth_pier"), "sandstone"),
+             round_table=kN(v("heater_table_base") + v("heater_table_joints"), "sandstone") + kN(v("heater_table_top"), "black_granite"))
     R["weight_kN"] = {k: round(x, 1) for k, x in W.items()}; R["mass_t"] = round(sum(W.values()) / G, 1); R["soapstone_t"] = round(W["column"] / G, 1)
     R["soapstone_ft3"] = round(col + v("heater_cleanout"), 1)
     from manifold3d import Manifold
@@ -137,7 +138,7 @@ def run(h):
     vp = .3 * sa * 4.0; lam = min(x1 - x0, y1 - y0) / Hs; Mw = h.p["climate"]["q50"] * 1.17 * 2.0 * 1.3 * (x1 - x0) * FT * (Hs * FT) ** 2 / 2; Rw = W["stack"] * min(x1 - x0, y1 - y0) * FT / 2
     R["stack"] = dict(top_z=round(top + S["posts"] + S["cap"], 2), shaft_top=round(top, 2), above_ridge_ft=S["above"], free_h_ft=round(Hs, 2), weight_kN=round(W["stack"]), demand_g=round(vp, 3),
                       capacity_g=round(lam, 3), sliding_fs=round(.6 / vp, 2), wind_kNm=round(Mw, 1), wind_resist_kNm=round(Rw, 1))
-    # ---- bearing: the hearth pier carries the heater, the core, the rec-room shell and the stack; the eight ring piers the basin, the pit and the people
+    # ---- bearing: the hearth pier carries the heater, the core, the rec-room shell and the stack; the round wall the basin, the pit and the people
     hp = HT.HEARTH_PIER; A_hp = (hp[2] - hp[0]) * (hp[3] - hp[1]) * FT ** 2
     N_hp = 1.25 * (W["column"] + W["firebox"] + W["riser"] + W["core"] + W["rec_shell"] + W["stack"] + W["hearth_pier"] + pit.get("heater_hearth_ring", 0))
     # the main floor round the pit: the hall B2 that stop on the ring beam's outer ledge (heater.beam_stops), the joists that stop on it (a 3 ft band of floor round the rim)
@@ -151,24 +152,121 @@ def run(h):
     R_beams = sum((1.25 * dl + 1.5 * ll) * trib * FT * L_ * FT / 2 for g, side, L_ in spans)               # kN, every beam end on the ledge
     band = math.pi * (((HT.PIT["r_rim"] + 3.0) * FT) ** 2 - (HT.PIT["r_rim"] * FT) ** 2); R_joists = (1.25 * dl + 1.5 * ll) * band
     pit_A = math.pi * (HT.PIT["r_rim"] * FT) ** 2; N_on_ring = 1.25 * (W["basin"] + W["ring_beam"] + W["pit_stone"] - pit.get("heater_hearth_ring", 0)) + 1.5 * LIVE_PIT * pit_A + R_beams + R_joists
-    N_ring = N_on_ring + 1.25 * W["piers"]
-    A_p = len(HT.piers()) * (HT.PIERS["size"] * FT) ** 2
     R["floor_beams"] = dict(spans_ft=[(g, side, round(L_, 2)) for g, side, L_ in spans], reactions_kN=round(R_beams, 1), joists_kN=round(R_joists, 1), longest_ft=round(max(L_ for g, side, L_ in spans), 2) if spans else 0)
-    # the ring beam between the piers: the whole basin, pit, people and floor on it (none to the hearth pier), simply supported between pier faces along its middle,
-    # an L section: the ring (ring r0..r1, ring_z) and its outer ledge (r1..ledge, ring_z[0]..ledge_top); the basin and the pit wall above it ignored
-    B_ = HT.BASIN; A_ = sorted(a % 360 for a in HT.PIERS["angles"]); gap = max((b - a) % 360 for a, b in zip(A_, A_[1:] + A_[:1]))
-    Lr = HT.PIERS["r"] * math.radians(gap) - HT.PIERS["size"]; wr = N_on_ring / (2 * math.pi * HT.PIERS["r"] * FT)
+    R.update(round_wall(h, W, pit, N_on_ring, lim))
+    B_ = HT.BASIN; RW = R["round_wall"]
+    # the ring beam: the whole basin, pit, people and floor on it (none to the hearth pier); the round wall carries it everywhere but over the two
+    # arches, where it spans the opening at its middle radius (the arch under it ignored), simply supported; an L section: the ring (ring r0..r1,
+    # ring_z) and its outer ledge (r1..ledge, ring_z[0]..ledge_top); the basin and the pit wall above it ignored
+    Lr = 2 * HT.ROUND["R"]; wr = N_on_ring / (2 * math.pi * HT.rm() * FT)
     parts = [(B_["ring"][1] - B_["ring"][0], B_["ring_z"][1] - B_["ring_z"][0]), (B_["ledge"][1] - B_["ledge"][0], B_["ledge_top"] - B_["ring_z"][0])]
     Ar = sum(b * d for b, d in parts); zc = sum(b * d * d / 2 for b, d in parts) / Ar; Ir = sum(b * d ** 3 / 12 + b * d * (d / 2 - zc) ** 2 for b, d in parts)
     Sr = Ir / max(zc, max(d for b, d in parts) - zc) * FT3; Mr = wr * (Lr * FT) ** 2 / 8
-    R["ring_beam"] = dict(gap_deg=round(gap, 1), clear_ft=round(Lr, 2), w_kNm=round(wr, 1), M_kNm=round(Mr, 1), stress_MPa=round(Mr / Sr / 1000, 3), limit_MPa=lim, load_kN=round(N_on_ring))
-    R["bearing"] = dict(hearth_pier_kN=round(N_hp), hearth_pier_kPa=round(N_hp / A_hp), ring_piers_kN=round(N_ring), ring_pier_kPa=round(N_ring / A_p), rock_kPa=h.p["rock_bearing_kpa"],
+    R["ring_beam"] = dict(gap_deg=round(2 * HT.arch_half()[0], 1), clear_ft=round(Lr, 2), w_kNm=round(wr, 1), M_kNm=round(Mr, 1), stress_MPa=round(Mr / Sr / 1000, 3), limit_MPa=lim, load_kN=round(N_on_ring))
+    R["bearing"] = dict(hearth_pier_kN=round(N_hp), hearth_pier_kPa=round(N_hp / A_hp), round_wall_kN=RW["foot_kN"], round_wall_kPa=RW["foot_kPa"], rock_kPa=h.p["rock_bearing_kpa"],
                         column_on_pier_MPa=round(1.25 * (W["column"] + W["firebox"] + W["riser"] + W["core"] + W["rec_shell"] + W["stack"]) / (HT.area_se(*HT.section(HT.FL)) * FT ** 2) / 1000, 3))
     # the basin slab: radial strips from the hearth pier to the ring beam, under the flags, the sofas and people
     t_ = (HT.BASIN["slab"][1] - HT.BASIN["slab"][0]) * FT; L_ = (HT.BASIN["ring"][0] - min(hp[2] - hp[0], hp[3] - hp[1]) / 2) * FT
     w_ = 1.25 * (t_ * 23.0 + .5 * FT * 23.0) + 1.5 * LIVE_PIT; Mb = w_ * L_ ** 2 / 8
     R["basin"] = dict(span_m=round(L_, 2), t_m=round(t_, 3), w_kPa=round(w_, 1), stress_MPa=round(Mb / (t_ ** 2 / 6) / 1000, 3), limit_MPa=lim)
     return R
+
+
+def arch_loads(w_kNm, w_right=None, gamma=23.0):
+    """The ring of one round-room arch as voussoirs: [(x ft from the crown line, z ft, W kN)] from left springing to right, and the joints
+    [(theta, rho_in, rho_out)]. Each voussoir carries its own stone, the coursed stone over its extrados up to the ring beam, and the ring
+    beam's line load w over its plan length (all of the beam's load over the arch on the arch: the beam's own span ignored). w_right: the
+    right half's load, for the unbalanced case. The wall is curved; the arch is taken flat along its middle radius (the faces are 10 % longer
+    outside, 10 % shorter inside, the same stone either way)."""
+    R = HT.ROUND; n, r0, t, zs = R["n"], R["R"], R["t"], R["spring"]; r1 = r0 + t; d = (R["r1"] - R["r0"]) * FT; L = []
+    w_right = w_kNm if w_right is None else w_right
+    for i in range(n):
+        a0, a1 = math.pi * (1 - i / n), math.pi * (1 - (i + 1) / n); A = [a0 + (a1 - a0) * j / 16 for j in range(17)]
+        P = [(r0 * math.cos(a), zs + r0 * math.sin(a)) for a in A] + [(r1 * math.cos(a), zs + r1 * math.sin(a)) for a in A[::-1]]
+        poly = sg.Polygon(P); own = poly.area * FT ** 2 * d * gamma; cx, cz = poly.centroid.x, poly.centroid.y
+        xa, xb = sorted((r1 * math.cos(a0), r1 * math.cos(a1)))                     # the extrados' plan run: the fill over it, the beam's load on it
+        fill = sg.box(xa, zs, xb, R["top"]).difference(sg.Point(0, zs).buffer(r1, 128)); W_f = fill.area * FT ** 2 * d * gamma
+        xm = (xa + xb) / 2; wb = (w_kNm if xm < 0 else w_right) * (xb - xa) * FT
+        xf = fill.centroid.x if not fill.is_empty else xm; Wt = own + W_f + wb; L.append(((cx * own + xf * W_f + xm * wb) / Wt, cz, Wt))
+    J = [(math.pi * (1 - j / n), r0, r1) for j in range(n + 1)]
+    return L, J
+
+
+MU = .6 / 1.5                                                               # friction on a dry or lime-bedded sandstone joint, 0.6, over 1.5
+
+
+def joint_axes(J, j):
+    """(normal, tangent) of joint j, the normal pointing from the part left of it into the part right of it: the springings are level beds (the
+    arch stands on the left one and pushes down on the right one), the rest radial."""
+    th = J[j][0]; n = (0.0, 1.0) if j == 0 else (0.0, -1.0) if j == len(J) - 1 else (math.sin(th), -math.cos(th)); return n, (n[1], -n[0])
+
+
+def thrust_fits(L, J, band, rc, mu=MU):
+    """Is there a thrust line (no tension, Heyman) inside a band of width `band` about radius rc on every joint, that also does not slide on any
+    joint (shear <= mu x normal)? Linear programme in the left springing's reaction (H, V) and its moment m about the crown line: the
+    resultant on each joint must cross it inside the band. Returns (H kN, V kN) of the least-thrust such line, or None."""
+    from scipy.optimize import linprog
+    zs = HT.ROUND["spring"]
+    def f(Px, Pz, j):                                                            # moment about P of the left reaction and the loads left of joint j: c . (m, V, H) + k
+        k = -sum(W * (x - Px) for x, z, W in L[:j]); return [1.0, -Px, Pz - zs], k
+    for sgn in (1, -1):
+        rows, rhs = [], []
+        for j, (th, r0, r1) in enumerate(J):
+            for rho, side in ((rc - band / 2, 1), (rc + band / 2, -1)):
+                c, k = f(rho * math.cos(th), zs + rho * math.sin(th), j); s_ = sgn * side      # inside edge: f >= 0, outside edge: f <= 0 (or the reverse)
+                rows.append([-s_ * c[0], -s_ * c[1], -s_ * c[2]]); rhs.append(s_ * k)
+            if mu is not None and 0 < j < len(J) - 1:                            # the force across a radial joint, (H, V - loads left of it): |shear| <= mu normal. Not on the
+                                                                                 # springing beds: the springer is let into the course beside it (HRA), which takes its thrust in bearing
+                n, t = joint_axes(J, j); Wl = sum(W for x, z, W in L[:j])
+                fn = ([0, n[1], n[0]], -n[1] * Wl); ft = ([0, t[1], t[0]], -t[1] * Wl)      # normal and shear force, as c . (m, V, H) + const
+                for sg_ in (1, -1):                                              # +-shear <= mu normal
+                    rows.append([sg_ * ft[0][i] - mu * fn[0][i] for i in range(3)]); rhs.append(-(sg_ * ft[1] - mu * fn[1]))
+        res = linprog([0, 0, 1], A_ub=rows, b_ub=rhs, bounds=[(None, None), (0, None), (0, None)], method="highs")
+        if res.status == 0: return res.x[2], res.x[1]
+    return None
+
+
+def arch_thrust(w_kNm, w_right=None):
+    """Stone-only check of a round-room arch: the geometric safety factor (ring depth / the least depth that still holds a thrust line about its
+    middle), the least thrust, and the worst joint's shear-to-normal ratio along that line."""
+    L, J = arch_loads(w_kNm, w_right); R = HT.ROUND; rc = R["R"] + R["t"] / 2; t = R["t"]
+    lo, hi = 0.0, t
+    if thrust_fits(L, J, t, rc) is None: return dict(gsf=0.0, H_kN=None, t_min_ft=None)
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if thrust_fits(L, J, m, rc) is None: lo = m
+        else: hi = m
+    H, V = thrust_fits(L, J, t, rc); worst = 0.0; Fx, Fz = H, V
+    for j in range(1, len(J) - 1):                                             # the force across radial joint j (from the left part) against the joint's normal
+        Fz = V - sum(W for x, z, W in L[:j])
+        n, tg = joint_axes(J, j); fn, ft = abs(Fx * n[0] + Fz * n[1]), abs(Fx * tg[0] + Fz * tg[1]); worst = max(worst, ft / fn if fn else 9.9)
+    free = thrust_fits(L, J, t, rc, None)
+    return dict(gsf=round(t / hi, 2), t_min_ft=round(hi, 3), H_kN=round(H, 1), V_kN=round(V, 1), load_kN=round(sum(W for x, z, W in L), 1), shear_ratio=round(worst, 3), friction=.6, mu=round(MU, 3),
+                H_least_kN=round(free[0], 1) if free else None)
+
+
+def round_wall(h, W, pit, N_on_ring, lim):
+    """The round room's wall: bearing on the rock, compression at its narrowest course and under each arch's springer, the arches by thrust
+    line in stone only (balanced and unbalanced load), the jambs between the arches. Factored loads, kN; the pit's live load as in run()."""
+    R = HT.ROUND; S_ = solids(); rm = HT.rm(); C_ = 2 * math.pi * rm * FT; gs = h.p["materials"]["sandstone"]["gamma"]; fc = h.p["materials"]["sandstone"]["fc"]
+    wall = S_["heater_round_wall"][1] + S_["heater_round_arches"][1] + S_["heater_round_joints"][1]
+    A_foot = plan_area(wall, (R["foot"] + R["floor"]) / 2) * FT ** 2; zs_ = sorted({(a + b) / 2 for a, b in zip(HT.beds()[1:], HT.beds()[2:])})
+    A_min, z_min = min((plan_area(wall, z) * FT ** 2, z) for z in zs_)
+    N_foot = N_on_ring + 1.25 * W["round_wall"]; N_min = N_on_ring + 1.25 * W["round_wall"] * (R["top"] - z_min) / (R["top"] - R["foot"])
+    w = N_on_ring / C_                                                            # kN/m along the wall's middle, factored
+    w_D = .9 * (W["basin"] + W["ring_beam"] + W["pit_stone"] - pit.get("heater_hearth_ring", 0)) / C_        # dead only, 0.9, for the unbalanced case
+    bal, unb = arch_thrust(w), arch_thrust(w, w_D)
+    # under the springers: half the arch and what stands on it, plus the wall's own w over half the stone zone, on the springer's bed (t x the wall)
+    hz = math.radians(HT.arch_half()[1]) * rm; Vs = bal["load_kN"] / 2 + w * (hz - R["R"] - R["t"]) * FT; A_s = (R["t"] + (hz - R["R"] - R["t"])) * FT * (R["r1"] - R["r0"]) * FT
+    # a jamb: the shorter run of wall between the arches, rocking about its toe under one arch's thrust at the springing (the other arch unloaded)
+    runs = sorted(((b - a) % 360 for a, b in zip(R["arches"], R["arches"][1:] + R["arches"][:1])))
+    Lj = math.radians(runs[0] - 2 * HT.arch_half()[0]) * rm; hj = R["spring"] - R["floor"]; Nj = w * Lj * FT + Lj * FT * (R["r1"] - R["r0"]) * FT * hj * FT * gs * .9
+    e = max(bal["H_kN"], unb["H_kN"]) * hj * FT / Nj
+    return {"round_wall": dict(foot_kN=round(N_foot), foot_kPa=round(N_foot / A_foot), foot_m2=round(A_foot, 2), w_kNm=round(w, 1), w_dead_kNm=round(w_D, 1),
+                               min_course_z=round(z_min, 2), min_course_m2=round(A_min, 2), min_course_MPa=round(N_min / A_min / 1000, 3), limit_MPa=round(.2 * fc, 1),
+                               springer_kN=round(Vs, 1), springer_m2=round(A_s, 3), springer_MPa=round(Vs / A_s / 1000, 3),
+                               jamb_ft=round(Lj, 2), jamb_e_ft=round(e / FT, 3), jamb_kern_ft=round(Lj / 6, 2), slender=round((R["top"] - R["floor"]) / (R["r1"] - R["r0"]), 2)),
+            "round_arches": dict(balanced=bal, unbalanced=unb, span_ft=2 * R["R"], ring_ft=R["t"], rise_ft=R["R"], spring_z=R["spring"], clear_ft=round(R["spring"] + R["R"] - R["floor"], 2))}
 
 
 def checks(h, add):
@@ -195,7 +293,14 @@ def checks(h, add):
     add("Heater", "Stack on the ridge: 1/50 wind overturning", st["wind_kNm"], st["wind_resist_kNm"] / 1.5, "kNm", "Restoring moment of its own weight / 1.5")
     add("Foundation", "Heater: hearth pier on rock (heater, core, rec-room shell, stack)", br["hearth_pier_kPa"], br["rock_kPa"], "kPa", f"{br['hearth_pier_kN']} kN factored on {HT.HEARTH_PIER[2] - HT.HEARTH_PIER[0]:g} x {HT.HEARTH_PIER[3] - HT.HEARTH_PIER[1]:g} ft")
     rb, fb_ = R["ring_beam"], R["floor_beams"]
-    add("Foundation", f"Heater: {len(HT.piers())} ring piers on rock (basin, pit, people, the floor round it)", br["ring_pier_kPa"], br["rock_kPa"], "kPa", f"{br['ring_piers_kN']} kN factored, {fb_['reactions_kN']} kN of it from the hall beams on the ledge and {fb_['joists_kN']} kN from the joists; pit live load {LIVE_PIT} kPa (ASSUMED)")
-    add("Heater", "Pit ring beam between piers: bending, stone", rb["stress_MPa"], rb["limit_MPa"], "MPa", f"{rb['clear_ft']} ft clear between piers {rb['gap_deg']:g} deg apart, {rb['w_kNm']} kN/m factored (all of the pit on the ring); ring and ledge as one L section, the basin over it ignored; simple span; limit 20% MOR")
+    rw, ra = R["round_wall"], R["round_arches"]; bal, unb = ra["balanced"], ra["unbalanced"]
+    add("Foundation", "Heater: round wall on rock (basin, pit, people, the floor round it, the wall)", br["round_wall_kPa"], br["rock_kPa"], "kPa", f"{br['round_wall_kN']} kN factored on {rw['foot_m2']} m2 of footing course, {fb_['reactions_kN']} kN of it from the hall beams on the ledge and {fb_['joists_kN']} kN from the joists; pit live load {LIVE_PIT} kPa (ASSUMED)")
+    add("Heater", "Round wall: compression at its narrowest course (arches and niches out)", rw["min_course_MPa"], rw["limit_MPa"], "MPa", f"Course at z {rw['min_course_z']:g}: {rw['min_course_m2']} m2 of sandstone; limit 0.2 f'c")
+    add("Heater", "Round wall: bearing under each arch's springer", rw["springer_MPa"], rw["limit_MPa"], "MPa", f"{rw['springer_kN']} kN (half the arch and its load, and the wall's to the stone zone's edge) on {rw['springer_m2']} m2")
+    add("Heater", "Round room arches, stone only: thrust line in the ring (geometric safety factor, balanced load)", 2.0, bal["gsf"], "-", f"{ra['span_ft']:g} ft semicircle, {ra['ring_ft'] * 12:.1f} in ring x 2 ft; {bal['load_kN']} kN on it (the ring beam's whole load over it, the beam's own span ignored); least thrust {bal['H_kN']} kN; needs a ring of {bal['t_min_ft'] * 12:.1f} in")
+    add("Heater", "Round room arches, stone only: unbalanced (one half dead load only)", 2.0, unb["gsf"], "-", f"least thrust {unb['H_kN']} kN; needs a ring of {unb['t_min_ft'] * 12:.1f} in")
+    add("Heater", "Round room arches: sliding on the voussoir joints along that thrust line", round(max(bal["shear_ratio"], unb["shear_ratio"]), 3), round(bal["mu"], 3), "-", "shear / normal force on the worst joint; friction 0.6 / 1.5 (the safety factors above are for lines that also do not slide)")
+    add("Heater", "Round wall: the shorter wall between the arches under one arch's thrust (resultant in the kern)", rw["jamb_e_ft"], rw["jamb_kern_ft"], "ft", f"{rw['jamb_ft']} ft run, its weight (0.9) and its share of the beam; thrust at the springing")
+    add("Heater", "Pit ring beam over each round-room arch: bending, stone", rb["stress_MPa"], rb["limit_MPa"], "MPa", f"{rb['clear_ft']} ft clear over an arch (the wall carries it elsewhere), {rb['w_kNm']} kN/m factored (all of the pit on the ring); ring and ledge as one L section, the basin over it ignored; simple span, the arch under it ignored; limit 20% MOR")
     add("Foundation", "Heater: soapstone base on the basin over the hearth pier", br["column_on_pier_MPa"], .25 * 70, "MPa", "0.25 f'c of the sandstone below")
     add("Heater", "Pit basin slab: radial span, hearth pier to ring beam", bs["stress_MPa"], bs["limit_MPa"], "MPa", f"{bs['span_m']} m span, {bs['t_m'] * 1000:.0f} mm sandstone, {bs['w_kPa']} kPa factored; limit 20% MOR")

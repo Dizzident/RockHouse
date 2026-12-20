@@ -25,8 +25,10 @@ class Opening:
 @dataclass
 class Room:
     id: str; name: str; level: str; rects: list; ceiling: float; finish: str = "finished"
+    lit: list = None         # rectangles its ceiling lights are laid over (default: rects); [] for a room lit by its own fittings
+    clear: float = None      # its floor area where the rects only approximate it (the round room)
     @property
-    def area(self): return sum((r[2] - r[0]) * (r[3] - r[1]) for r in self.rects)
+    def area(self): return self.clear if self.clear is not None else sum((r[2] - r[0]) * (r[3] - r[1]) for r in self.rects)
 
 
 @dataclass
@@ -408,7 +410,7 @@ class House:
               Room("0H3", "Storage", "basement", [[56.25, 0, 74, 24.75]], c, "unfinished"),
               Room("0H2", "Bar", "basement", [[x_wb, 25.25, hx1, yN]], c),                                      # the east spiral stands in it; lounge between the stairs
               Room("0E1", "Mechanical / unfinished", "basement", [[76, 0, L, D]], c, "unfinished")]
-        return R
+        return self.round_room(R)
 
     @cached_property
     def partitions(self):
@@ -428,7 +430,7 @@ class House:
         for x in (17.75, 93.75): add("attic", x, f, x + .5, y1)
         add("attic", 26.75, 28.5, 27.25, y1); add("attic", 84.75, 28.5, 85.25, y1)
         for r in [(f, 24.75, 35.3, 25.25), (55.75, f, 56.25, 25.25), (20.5, 25.25, 21.0, y1), (56.25, 24.75, 74.0, 25.25)]: add("basement", *r)
-        return W
+        return self.round_room_partitions(W)
 
     @cached_property
     def doors(self):
@@ -449,7 +451,7 @@ class House:
         add("3-stu", "attic", "x", 81.0, 21.75, 3.0); add("3-off", "attic", "x", 80.75, 28.25, 3.0); add("3-bathE", "attic", "x", 89.5, 28.25, 2.83)
         add("0-th", "basement", "x", 33.0, 25.0); add("0-sto", "basement", "y", 56.0, 12.0, 3.0)
         add("0-av", "basement", "y", 20.75, 30.0, 2.83); add("0-th2", "basement", "x", 10.0, 25.0, 2.83)
-        return d
+        return self.round_room_doors(d)
 
     # ---------- stairs ----------
     TREAD = 0.86             # run 300 mm in from the narrow edge (OBC private stair minimum 255 mm)
@@ -682,6 +684,7 @@ class House:
         a("wine racks W", "basement", 21.0, 32.0, 22.3, D - self.fin, B, B + 9, m="wine"); a("wine racks N", "basement", 22.3, D - 2.0 - o, 35.3, D - self.fin, B, B + 9, m="wine")
         a("wine racks E", "basement", 34.0, 34.0, 35.3, D - 2.0 - o, B, B + 9, m="wine")
         I += self.basement_fitout()
+        I += self.round_room_fitout(I)
         return I
 
     def basement_fitout(self):
@@ -712,6 +715,52 @@ class House:
         a("lounge sofa", 53.3, 29.8, 59.3, 32.6, B, B + 2.4, m="leather"); a("lounge chair 1", 53.8, 36.4, 56.1, 38.7, B, B + 2.5, m="fabric"); a("lounge chair 2", 56.7, 36.4, 59.0, 38.7, B, B + 2.5, m="fabric")
         a("soapstone coffee table", 54.8, 33.3, 57.8, 35.3, B, B + 1.25, m="soapstone"); a("lounge rug", 53.1, 29.75, 59.6, 39.1, B, B + .05, m="rug")        # starts under the sofa: the heater's piers stand just behind it
         return I
+
+    # ---------- the round room under the heater's pit (owner 2026-12-20: walkway concept D; geometry in rockhouse.heater ROUND) ----------
+    # One block, so it merges cleanly with the basement plan beside it: every basement room is trimmed round the round wall (its edges stop inside
+    # the stone, its lights laid out as before and kept off the ring), the round tasting room 0H5 is added, the partitions stop in the wall, the
+    # storage door moves south off the ring, and the old wine-room tasting plinth gives way to the round table round the hearth pier.
+    def round_room(self, R):
+        out = []; y_lw = self.BASEMENT.get("lobby_wine_y", 25.25); yl = 25.25; xk = 42.0   # the lobby takes the strip in front of the west arch (it opens off a hall);
+        for r in R:                                                                         # the wine room keeps its west 3.3 ft (the SW vault), if it has one
+            if r.level != "basement": out.append(r); continue
+            q0 = [list(q) for q in r.rects]
+            if r.id == "0H1" and y_lw < yl: q0 += [[xk, y_lw, q[2], yl] for q in q0 if abs(q[3] - y_lw) < 1e-6 and q[0] < xk]
+            if r.id == "0H4": q0 = [[q[0], q[1], xk, q[3]] if abs(q[1] - y_lw) < 1e-6 and abs(q[3] - yl) < 1e-6 and y_lw < yl and q[0] < xk else q for q in q0]
+            q1 = [t for q in q0 for t in HT.ring_rects(q)]
+            out.append(Room(r.id, r.name, r.level, q1, r.ceiling, r.finish, lit=None if q1 == q0 else q0))
+        out.append(Room("0H5", "Tasting room", "basement", HT.room_rects(), HT.BASIN["slab"][0] - self.lv["basement"], lit=[], clear=round(HT.round_room_area(), 1)))
+        return out
+
+    def round_room_partitions(self, W):
+        """Basement partitions stop in the middle of the round wall (the scene cuts them to its face)."""
+        r = HT.rm(); cx, cy = HT.C; out = []
+        for w in W:
+            along_x = w.x1 - w.x0 >= w.y1 - w.y0; a, b, m, c, cm = (w.x0, w.x1, (w.y0 + w.y1) / 2, cx, cy) if along_x else (w.y0, w.y1, (w.x0 + w.x1) / 2, cy, cx)
+            if w.level != "basement" or abs(m - cm) >= r: out.append(w); continue
+            e = math.sqrt(r * r - (m - cm) ** 2)                                  # where its centre line meets the wall's middle circle
+            if b <= c - e or a >= c + e: out.append(w); continue
+            for u0, u1 in ((a, min(b, c - e)), (max(a, c + e), b)):
+                if u1 - u0 > .05: out.append(Partition("basement", round(u0, 4), w.y0, round(u1, 4), w.y1) if along_x else Partition("basement", w.x0, round(u0, 4), w.x1, round(u1, 4)))
+        return out
+
+    def round_room_doors(self, d):
+        """The storage door 0-sto stood inside the ring: it moves south on the same partition, to the lobby's south bay."""
+        return [IntDoor(x.id, x.level, x.axis, x.x, 6.0, x.w, x.h, x.cased) if x.id == "0-sto" and math.dist((x.x, x.y), HT.C) < HT.ROUND["r1"] + 2 else x for x in d]
+
+    def round_room_fitout(self, I):
+        """The round table round the hearth pier is heater stone (rockhouse.heater ROUND_TABLE); its nine stools are furniture. The wine room's old
+        tasting plinth and stools stood where the wall now is: dropped here if the basement fit-out still has them, and so is any other piece
+        standing in the wall or (but a rug) in an arch's 2.5 ft path (rockhouse.heater.arch_zone)."""
+        import shapely.geometry as sg
+        Wl = HT.ring_plan(self.lv["basement"] + 1.0).buffer(.05); Z = Wl.union(sg.MultiPolygon([sg.Polygon(P) for a in HT.ROUND["arches"] for P in HT.arch_zone(a)]))
+        I[:] = [i for i in I if not (i.level == "basement" and (i.name == "tasting table" or i.name.startswith("tasting stool")
+                                                               or sg.box(i.x0, i.y0, i.x1, i.y1).intersection(Wl if i.mat == "rug" else Z).area > 1e-6))]
+        T = HT.ROUND_TABLE; B = self.lv["basement"]; out = []
+        for k, a in enumerate(T["stools"]):
+            x, y = HT.C[0] + T["stool_r"] * math.cos(math.radians(a)), HT.C[1] + T["stool_r"] * math.sin(math.radians(a)); s = T["seat"]
+            out.append(Item(f"round room stool {k + 1}", "basement", round(x - s, 3), round(y - s, 3), round(x + s, 3), round(y + s, 3), B, B + T["stool_h"], "leather"))
+        return out
 
     # ---------- walls for drawing and 3D ----------
     @cached_property

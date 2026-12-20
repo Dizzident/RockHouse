@@ -342,7 +342,8 @@ def obstacles(h, level):
     O += stair_polys(h, level) + [sg.Point(s["c"]).buffer(s["r"]) for s in h.stairs if s["kind"] == "spiral" and level in s["levels"]]
     for d in h.doors:
         if d.level == level: O.append(sg.Point(d.x, d.y).buffer(d.w))
-    if level in ("main", "basement"): O.append(sg.Point(HD.HT.C).buffer(HD.HT.BASIN["ledge"][1] + .5))                 # the heater's pit, and its piers below
+    if level == "main": O.append(sg.Point(HD.HT.C).buffer(HD.HT.BASIN["ledge"][1] + .5))                                # the heater's pit
+    if level == "basement": O.append(HD.HT.ring_plan(h.lv["basement"] + 4.0).buffer(.4).union(sg.box(*HD.HT.HEARTH_PIER).buffer(.3)))     # its round wall and hearth pier below
     return unary_union(O) if O else sg.Polygon()
 
 
@@ -472,7 +473,7 @@ def plans(h, proj):
                      f"4. Theater seats 15 on three tiers, screen on the west wall. The wine cellar (the 13 C reserve, racks on three walls) opens to the theater and, by a glass door, to the wine room.",
                      f"5. Three ways up: the two spiral stairs ({ftin(2 * sw['r'])} diameter), which land in the middle of the wine room (west) and the bar (east), one open floor with the theater lobby, and, as the second way out (a spiral may not be the only exit from a theater), the plant room: bar, door D14, the plant aisle, door D22 and the areaway stair to grade ({A['stair']['n']} risers). D14: solid-core, self-closing, smoke-sealed; the plant room holds no fuel-burning appliance (battery and generator outdoors). Exit and separation to confirm with the building official.",
                      f"6. C1 posts at mid-depth (y = {ftin(h.D / 2)}) under every floor beam, on granite pads.", "7. Radon is common on Shield granite: vent the drain layer to a north recess.",
-                     "8. Under the great hall's heater pit: a stone ring beam on eight 2 ft sandstone piers and a solid hearth pier, all on rock, standing in the lobby, the wine room, the bar and the storage room (A-503).",
+                     "8. Under the great hall's heater pit (owner 2026-12-20): the stone ring beam stands on a round sandstone wall, rock to beam, round the tasting room 0H5 and its round table about the hearth pier. Two 4 ft voussoir arches: north into the lounge, west into the theater lobby (A-503).",
                      "9. Owner, 2026-12-20: wine vaults at 13 C behind glass on the north and west walls, a sandstone tasting plinth, a fluted soapstone bar with a backlit onyx back bar and a lounge, a popcorn cart and four arcade cabinets in the lobby. A 4 ft path along the east cross wall stays clear to the plant room. See A-403."],
         "main": ["1. Enter from the north between the two spiral stairs. Facing the big window, the kitchen, dining and family rooms are to the left (east) and open to the great hall through arch A01.",
                  f"2. Great hall and entry: {ftin(h.lv['hall_ceiling'])} ceiling. The spiral stairs ({ftin(2 * sw['r'])} diameter, {sw['per_storey']} risers a storey) stand free in the hall and run from the basement to the attic; glass guards ring the floor openings. See A-402.",

@@ -166,18 +166,19 @@ def bar_wine(h, proj):
     draw_walls(h, v, "basement", -10.0); draw_items(h, v, "basement"); draw_openings(h, v, -10.0); draw_doors(h, v, "basement"); draw_stairs(h, v, "basement"); room_tags(h, v, "basement")
     from ..audit import LANDING
     from .. import heater as HT_
-    for q in HT_.piers() + [HT_.HEARTH_PIER]: v.rect(*q[:4], "sandstone", "cut")            # the heater's piers, on the rock (A-503)
+    v.poly(HT_.ring_plan(B + 4.0), "sandstone", "cut"); v.rect(*HT_.HEARTH_PIER, "sandstone", "cut")      # the heater's round wall and hearth pier, on the rock (A-503)
     v.circle(HT_.C, HT_.BASIN["ring"][1] if "ring" in HT_.BASIN else 9.1, "hidden"); v.text(HT_.C[0], HT_.C[1] + 9.6, "RING BEAM OVER", .07, bg=True)
     for st in sp:                                                                # the bottom landing kept clear (audit f)
         c, a = st["c"], math.radians(st["exits"]["basement"]); u, w_ = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a)); m = (c[0] + (st["glass_r"] + LANDING / 2) * u[0], c[1] + (st["glass_r"] + LANDING / 2) * u[1])
         v.poly(sg.Polygon([(m[0] + i * LANDING / 2 * u[0] + j * LANDING / 2 * w_[0], m[1] + i * LANDING / 2 * u[1] + j * LANDING / 2 * w_[1]) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]), "none", "hidden")
         v.text(m[0] + 2.6 * u[0], m[1] + 2.6 * u[1], "LANDING\nCLEAR", .07, bg=True)
     b = h.hall_x[1] - h.fin_x; v.rect(b - 4.0, 25.25, b, D - f, "open", "hidden"); v.text(b - 2.0, 31.0, "4'-0\" CLEAR TO PLANT ROOM", .085, rot=90, bg=True)
-    bc, bb, tt = I["bar counter"], I["back bar"], I["tasting table"]
+    bc, bb, tt = I["bar counter"], I["back bar"], I.get("tasting table")                       # the tasting plinth gave way to the round room (2026-12-20)
     v.dim((bc.x0, bc.y0), (bc.x1, bc.y0), bc.y0 - 2.6, h=.08); v.dim((bc.x1, bc.y1), (bc.x1, bb.y0), bc.x1 + 1.2, "y", h=.08); v.dim((bb.x0, bb.y1), (bb.x1, bb.y1), bb.y1 + 1.3, h=.08)
-    v.dim((tt.x0, tt.y0), (tt.x1, tt.y0), tt.y0 - 1.4, h=.08); v.text((bc.x0 + bc.x1) / 2, (bc.y0 + bc.y1) / 2, "BAR", .1, bold=True, bg=True)
+    if tt: v.dim((tt.x0, tt.y0), (tt.x1, tt.y0), tt.y0 - 1.4, h=.08)
+    v.text((bc.x0 + bc.x1) / 2, (bc.y0 + bc.y1) / 2, "BAR", .1, bold=True, bg=True)
     v.note(((bb.x0 + bb.x1) / 2, (bb.y0 + bb.y1) / 2), (58.0, 38.6), "Back bar: onyx, fluted soapstone, black granite", .085)
-    v.note(((tt.x0 + tt.x1) / 2, (tt.y0 + tt.y1) / 2), (40.0, 14.6), "Tasting plinth: sandstone, black granite top", .085)
+    if tt: v.note(((tt.x0 + tt.x1) / 2, (tt.y0 + tt.y1) / 2), (40.0, 14.6), "Tasting plinth: sandstone, black granite top", .085)
     for k in ("wine vault N", "wine vault W", "wine vault SW"): i = I[k]; v.text((i.x0 + i.x1) / 2, (i.y0 + i.y1) / 2, "VAULT", .075, bold=True, rot=0 if i.x1 - i.x0 > i.y1 - i.y0 else 90, bg=True)
     v.note((47.0, 1.6), (44.0, 6.2), "Four arcade cabinets", .085); pm = I["popcorn machine"]; v.note(((pm.x0 + pm.x1) / 2, (pm.y0 + pm.y1) / 2), (41.6, 9.2), "Popcorn cart", .085)
     for k, u in SV.CELLAR["units"].items():
@@ -240,7 +241,7 @@ def bar_wine(h, proj):
     sh.side_notes(["1. Owner, 2026-12-20: the west spiral lands in the middle of the wine room, the east spiral in the middle of the bar. The lobby, wine room and bar are one open floor.",
                    "2. The room stays at the house's 22-24 C. The wine is kept in the vaults, each one insulated enclosure behind sealed glass doors at 13 C and 60-70% RH.",
                    "3. Ducted cellar units in the floor zone over each vault (WC-1) and over the reserve cellar (WC-2) blow into the vault head and draw back from it; humidifier on the cold water; condensate to the drain. CU-W rejects the heat in the plant room.",
-                   "4. An 860 mm square at the foot of each spiral stays clear (audit f). Furniture stands clear of doors, the stairs, the heater's piers and the services.",
+                   "4. An 860 mm square at the foot of each spiral stays clear (audit f). Furniture stands clear of doors, the stairs, the heater's round wall and its arches, and the services.",
                    "5. A 4 ft path along the east cross wall stays clear from the bar to the plant room door.",
                    "6. Stone: soapstone, black granite and sandstone fit-out pieces are cut from the heater's and the shell's blocks where they can be; quantities in the bill."])
     return sh
@@ -600,10 +601,10 @@ def framing(h, proj):
     for g in F:
         if not HT_.under_ring(g, D / 2): v.rect(g - 1.5, D / 2 - 1.5, g + 1.5, D / 2 + 1.5, "grey", "hidden"); post(v, g, D / 2)
         for y in (-1.29, D + 1.29): v.rect(g - .75, y - .75, g + .75, y + .75, "steel", "steel")
-    hc = sg.Point(HT_.C)                                                  # the heater: its ring beam (dashed) on eight stone piers and the hearth pier, all on the rock
+    hc = sg.Point(HT_.C)                                                  # the heater: its ring beam (dashed) on the round wall and the hearth pier, all on the rock
     for r_ in (HT_.BASIN["ring"][0], HT_.BASIN["ledge"][1]): v.line(list(hc.buffer(r_, 96).exterior.coords), "hidden", lw=.5)
-    for q in HT_.piers() + [HT_.HEARTH_PIER]: v.rect(*q, "sandstone", "cut")
-    v.text(HT_.C[0], HT_.C[1] - HT_.BASIN["ledge"][1] - .9, f"HEATER: RING BEAM ON {len(HT_.piers())} STONE PIERS + HEARTH PIER, ON ROCK AT {ftin(HT_.PIER_FOOT)} (A-503)", .085, bold=True, bg=True)
+    v.poly(HT_.ring_plan(HT_.ROUND["floor"] + .5), "sandstone", "cut"); v.rect(*HT_.HEARTH_PIER, "sandstone", "cut")
+    v.text(HT_.C[0], HT_.C[1] - HT_.BASIN["ledge"][1] - .9, f"HEATER: RING BEAM ON A ROUND STONE WALL + HEARTH PIER, ON ROCK AT {ftin(HT_.PIER_FOOT)} (A-503)", .085, bold=True, bg=True)
     yd0, yd1 = -19.0, D + 11.6
     v.line([(-5.6, yd1), (-5.6, yd0), (L + 5.6, yd0), (L + 5.6, yd1), (-5.6, yd1)], "water", ls="--"); v.text(L / 2 - 20, yd0 - .9, "PERIMETER DRAIN, 1% TO OUTLET", .1, color="#1668c7", bg=True)
     v.dim((-3.75, D * .3), (1.25, D * .3), D * .3 + 1.6, h=.09, metric=False); v.dim((W_ - 1.5, D * .3), (W_ + 3.5, D * .3), D * .3 + 1.6, h=.09, metric=False); v.dim((F[0] - 1.5, D / 2 + 2.4), (F[0] + 1.5, D / 2 + 2.4), D / 2 + 3.2, h=.085, metric=False)
@@ -614,7 +615,7 @@ def framing(h, proj):
         f"2. Pier footings: {ftin(-4.5)} to {ftin(-2.52)}, 1 ft wider than the pier each side and 1 ft past the nose.", "3. Pier footings sit beside the basement cut. Keep the rock bench intact. If joints dip toward the cut, take piers down to basement level.",
         f"4. Frame columns C1 stand in the wall chases at y = {ftin(-1.29)} and {ftin(D + 1.29)} and bear on duplex plates on the strip footing at {ftin(-16)}.", f"5. Mid-depth C1 posts (y = {ftin(D / 2)}) bear on 3 ft square granite pads.",
         f"6. Highest rock pressure with no steel is under a wing pier; see the calculation report. Assumed capacity {h.p['rock_bearing_kpa']} kPa.",
-        f"7. Heater (A-503): a {ftin(HT_.HEARTH_PIER[2] - HT_.HEARTH_PIER[0])} square sandstone hearth pier and {len(HT_.piers())} {ftin(HT_.PIERS['size'])} sandstone piers on a {ftin(2 * HT_.PIERS['r'])} circle, through the basement floor to the rock at {ftin(HT_.PIER_FOOT)}, carry the pit's stone ring beam ({ftin(2 * HT_.BASIN['ring'][0])} to {ftin(2 * HT_.BASIN['ledge'][1])} across, dashed). No C1 post under the pit."]); out.append(sh)
+        f"7. Heater (A-503): a {ftin(HT_.HEARTH_PIER[2] - HT_.HEARTH_PIER[0])} square sandstone hearth pier and a round sandstone wall {ftin(HT_.ROUND['r1'] - HT_.ROUND['r0'])} thick ({ftin(2 * HT_.ROUND['r0'])} inside, two {ftin(2 * HT_.ROUND['R'])} voussoir arches), through the basement floor to the rock at {ftin(HT_.PIER_FOOT)}, carry the pit's stone ring beam ({ftin(2 * HT_.BASIN['ring'][0])} to {ftin(2 * HT_.BASIN['ledge'][1])} across, dashed). No C1 post under the pit."]); out.append(sh)
     # ---- S-102 main floor
     sh, v, ss, gr = base("S-102", "Main floor framing", "Main floor framing plan (B2 at -1'-2\")", 4.0)
     SP = [x for x in h.stairs if x.get("style") == "fins"]; WL = lambda: [sg.Point(x["c"]).buffer(x["well"], 64) for x in SP]; HH = unary_union(WL() + [sg.Point(HT_.C).buffer(HT_.PIT["r_rim"], 96)])   # and the heater's pit
