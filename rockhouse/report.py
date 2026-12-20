@@ -266,11 +266,17 @@ def build():
     from .calcs import heater as CH; HR = CH.run(h); o, b_, y_, st_, bs_ = HR["output"], HR["bearing"], HR["yoke"], HR["stack"], HR["basin"]; n += 1
     E += [CondPageBreak(3 * inch), P(f"{n}. The masonry heater", H1),
           P(f"The owner's choice of 2026-12-19: one oiled soapstone column with 24 twisting flutes in the middle of the great hall, in a sunken pit of four quadrant sofas; "
-            f"see A-503. It is a contraflow heater: a see-through firebox ({HT.FB['w']:g} x {HT.FB['d']:g} x {HT.FB['h']:g} ft, glass doors N and S), a bell in the flare, two down channels, a loop "
-            f"under the hearth ring and a riser into a 12 x 16 in flue up the core of the column, the rec-room shell and a granite stack on the ridge."),
+            f"see A-503. The firebox ({HT.FB['w']:g} x {HT.FB['d']:g} x {HT.FB['h']:g} ft) is glazed on all four faces (owner 2026-12-20), a light of {HT.FB['door'][0]:g} x {HT.FB['door'][1]:g} ft looking down each aisle, "
+            f"between four soapstone corner posts under a lintel course; N and S are the loading doors. With glass all round, the smoke can no longer run down beside the firebox, so it is a bell heater: "
+            f"two throat slots into a bell filling the flare, the gas falling along its 6 in soapstone walls to ports at the foot of a firebrick riser, a 12 x 16 in flue up the column, the rec-room shell and a granite stack on the ridge. "
+            f"Every light has a black granite hearth {HR['hearth_ext']['front_mm']} mm in front and {HR['hearth_ext']['side_mm']} mm each side (OBC 9.22.5.1 with its raised-firebox increase; CSA B365; MFeuV), "
+            f"48 in clear of upholstery in front of the glass (CSA B365) and {min(c['upholstery_ft'] for c in HR['clearances'].values()) * 12:.0f} in to the nearest sofa in any direction (IRC R1002.5: 36 in). "
+            f"No listed four-sided heater core exists: this is an engineered, unlisted design for the heater mason and the building official (ASTM E1602 / CSA B365)."),
           tbl(["Quantity", "Value", "Basis"], [["Fuel a firing", f"{o['fuel_kg']} kg (firebox allows {o['fuel_max_kg']})", "900 cm2 of firebox surface a kg"], ["Heat a firing", f"{o['heat_kwh']} kWh: {o['kw_12h']} kW over 12 h, {o['kw_24h']} kW over 24 h", "78 %, 4.16 kWh/kg"],
-                   ["Gas path", f"{o['path_m']} m (minimum {o['path_min_m']})", "1.3 sqrt(m)"], ["Active mass", f"{o['active_t']} t of soapstone, mean rise {o['mean_rise_K']} K a firing", "lower body, FL to the flare's top"],
-                   ["Surface, peak", f"body {o['t_body']:.0f} C, door surround {o['t_hot']:.0f} C, column {o['t_column']:.0f} C (room 20 C)", f"peak release {o['peak_kw']} kW, h 9 W/m2K"],
+                   ["Bell", f"{o['bell_m2']} m2 inside, flue gas out {o['t_flue']} C, efficiency {o['eta']:.0%}", "NTU model, ASSUMED coefficients"], ["Through the glass", f"{o['glass_kwh']} kWh a firing while it burns ({o['glass_m2']} m2 of glass)", "4 kW/m2 over 2 h, ASSUMED"],
+                   ["Corner posts, lintels", f"{HR['posts']['stress_MPa']:.2f} MPa (limit {HR['posts']['limit_MPa']:.1f}); lintel {HR['lintel']['arching_MPa']:.2f} MPa arching, {HR['lintel']['stress_MPa']:.1f} MPa with none", f"soapstone f'c {CH.SOAP['fc']:g}, MOR {CH.SOAP['mor']:g} MPa, ASSUMED"],
+                   ["Active mass", f"{o['active_t']} t of soapstone and firebrick, mean rise {o['mean_rise_K']} K a firing", "lower body, FL to the flare's top"],
+                   ["Surface, peak", f"body {o['t_body']:.0f} C, light surrounds {o['t_hot']:.0f} C, column {o['t_column']:.0f} C (room 20 C)", f"peak release {o['peak_kw']} kW, h 9 W/m2K"],
                    ["Weight", f"soapstone {HR['soapstone_t']} t ({HR['soapstone_ft3']} ft3); all heater stone {HR['mass_t']} t", "pit, basin, ring beam, piers, core, shell, yoke, stack"],
                    ["Hearth pier on rock", f"{b_['hearth_pier_kPa']} kPa ({b_['hearth_pier_kN']} kN factored)", f"limit {b_['rock_kPa']} kPa"], ["Ring piers on rock", f"{b_['ring_pier_kPa']} kPa", f"pit live load {CH.LIVE_PIT} kPa, ASSUMED"],
                    ["Column, no steel", f"{HR['column_stone_only']['capacity_g']:.2f} g against {HR['column_stone_only']['demand_g']:.3f} g", "three-hinge rocking, flare to yoke"],

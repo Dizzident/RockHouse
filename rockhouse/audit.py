@@ -620,11 +620,17 @@ class Audit:
         air = (Manifold.cylinder(HEADROOM, L["r"] - .1, quality=96) - Manifold.cylinder(HEADROOM + 2, L["guard"] + .1, quality=96).translate((0, 0, -1))).translate((cx, cy, L["deck"][2] + .05))
         X = union([air ^ m for n, mat, m, pb in self.parts if not n.startswith(("heater_column", "bannister")) and bhit(pb, air.bounding_box())])
         if vol(X) > 1e-3: self.add("i", "error", "second", "Bridge", f"headroom over the landing: {vol(X):.2f} cu ft of solid within 6 ft 8 in of the deck", bb(X), "landing headroom")
-        # 5. the fire doors: 4 ft clear in front of the glass (to the sofas); the aisles 3 ft wide, clear of the upholstery
-        S = shapely.union_all([sg.Polygon(q) for mat, q, z0, z1, bev in HT.sofa_parts()]); b0 = HT.FORM["b0"]; dw = HT.FB["door"][0] / 2
-        for s_ in (-1, 1):
-            zone = sg.box(cx - dw - .5, cy + s_ * b0, cx + dw + .5, cy + s_ * (b0 + 4.0)) if s_ > 0 else sg.box(cx - dw - .5, cy - b0 - 4.0, cx + dw + .5, cy - b0)
-            if zone.intersection(S).area > .01: self.add("i", "error", "main", "Great hall", f"a sofa stands within 4 ft of the {'north' if s_ > 0 else 'south'} fire door", [*zone.bounds], f"door zone {s_}")
+        # 5. the four lights (glass on every face): a hearth in front of and beside each (OBC 9.22.5.1 with the raised fire chamber, CSA B365,
+        #    MFeuV 4.(8)); 48 in clear of upholstery in front of the glass (CSA B365, fuelling side), 36 in in any direction (IRC R1002.5); the aisles 3 ft wide
+        S = shapely.union_all([sg.Polygon(q) for mat, q, z0, z1, bev in HT.sofa_parts()]); hr = next((m for n, mat, m, pb in H if n == "heater_hearth_ring"), None)
+        HR = poly2d(hr.slice(HT.FL - .1)) if hr is not None else sg.Polygon()
+        for f in HT.FACES:
+            need = sg.box(*HT.hearth_need(f)); miss = need.difference(HR.buffer(.01)).area
+            if miss > .01: self.add("i", "error", "main", "Great hall", f"the hearth leaves {miss:.2f} sq ft uncovered in front of or beside the {f} light ({HT.hearth_ext()['front_mm']} mm in front, {HT.hearth_ext()['side_mm']} mm each side)", [*need.bounds], f"hearth {f}")
+            zone = sg.box(*HT.view_zone(f))
+            if zone.intersection(S).area > .01: self.add("i", "error", "main", "Great hall", f"a sofa stands within 48 in in front of the {f} light", [*zone.bounds], f"light zone {f}")
+            d = sg.LineString(HT.glass_line(f)).distance(S)
+            if d < HT.CODE["any"]: self.add("i", "error", "main", "Great hall", f"upholstery {d * 12:.0f} in from the {f} glass (keep 36 in)", [*zone.bounds], f"light any {f}")
         for k in range(4):
             A = sg.Polygon(HT.aisle(k, HT.PIT["r_front"], HT.PIT["r_rim"], HT.PIT["gap"] - .02))
             if A.intersection(S).area > .01: self.add("i", "error", "main", "Great hall", f"the aisle at {HT.GAPS[k]} degrees is narrower than {HT.PIT['gap']:.0f} ft", [*A.bounds], f"aisle {k}")
