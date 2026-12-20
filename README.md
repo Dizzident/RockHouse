@@ -154,6 +154,7 @@ A design-stage sizing for the engineers, not a stamped design.
   - Between the skin and the sandstone: a 3/8 in drained gap, then 6 1/2 in of cellular glass laid dry (an accepted risk, see Risks). The bar is 11 1/8 in thick, so its lip passes the upper weathering rate.
   - A loose granite strip in a saw slot closes every vertical joint.
   - Windows and outer doors sit in the plane of the cellular glass, with deep sandstone reveals inside, and every opening has a stone flat arch over it.
+  - The second-floor windows on the long walls are 5 ft wide, set 6 in in from the piers on granite jamb stubs, full height, so the drywall casings round the rib haunches inside stand beside the glass like pilasters, never in front of it (owner, 2026-12-20).
   - The sandstone is warm (19 C on its room face at -35 C outside) and bare in the hall, entry and rec room. Other rooms get a 2 1/2 in service layer and drywall.
 - **Roof:**
   - 18 in of lapped granite bars, one course per 21 in of rise.

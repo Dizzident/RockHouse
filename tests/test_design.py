@@ -11,6 +11,7 @@ from rockhouse.calcs import checks, thrust
 from rockhouse.calcs.envelope import envelope, tradeoff
 from rockhouse.model import House, ROOT
 from rockhouse.scene import Scene, box
+from rockhouse.audit import split
 
 
 @pytest.fixture(scope="module")
@@ -307,13 +308,14 @@ def test_attic_headroom(h):
 
 
 def test_openings_on_the_kit_grid(h):
-    """Kit rule: outer openings start and stop on block joints, so no window or door needs a cut-to-fit stone."""
+    """Kit rule: outer openings start and stop on block joints, so no window or door needs a cut-to-fit stone. An inset window (the 5 ft wing
+    windows on the second floor) stands its inset in from joints on the grid: the 6 in jamb stubs (WB6, WJ6) fill the rest."""
     c, hb = h.course, h.half_block
     for o in h.openings:
         if o.wall not in "SNWE": continue
         assert abs(o.z0 / c - round(o.z0 / c)) < 1e-6 and abs(o.z1 / c - round(o.z1 / c)) < 1e-6, o.id
         m = next(m for a, b, m in h.bays_x if a <= o.c <= b) if o.wall in "SN" else h.D / 2
-        for e in (o.c - o.w / 2, o.c + o.w / 2): assert abs((e - m) / hb - round((e - m) / hb)) < 1e-6, o.id
+        for e in (o.c - o.w / 2 - o.inset, o.c + o.w / 2 + o.inset): assert abs((e - m) / hb - round((e - m) / hb)) < 1e-6, o.id
 
 
 def test_windows_in_the_insulation_plane(scene, h):
@@ -358,7 +360,26 @@ def test_ribs_cased_not_clipping(scene, h):
     """No finish passes through the stone ribs, planks or walls; every rib haunch in a lined room below the attic is cased, clear of the glass."""
     P = scene.parts; fin = [n for n, (m, _) in P.items() if m in ("drywall", "ceiling", "oak", "oak_floor", "flags") and not n.startswith("bannister")]
     bad = [(a, b, round((P[a][1] ^ P[b][1]).volume(), 3)) for a in ("sandstone_ribs", "sandstone_planks", "sandstone_walls") for b in fin if (P[a][1] ^ P[b][1]).volume() > .01]; assert not bad, bad
-    cs = P["rib_casings"][1]; assert len(cs.decompose()) == 12 and all((cs ^ P[n][1]).is_empty() for n in ("glass", "glass_big", "window_frames"))
+    cs = P["rib_casings"][1]; assert len(split(cs)) == 12 and all((cs ^ P[n][1]).is_empty() for n in ("glass", "glass_big", "window_frames"))
+
+
+def test_rib_casings_stand_clear_of_the_wing_windows(scene, h):
+    """Owner, 2026-12-20: the drywall casings round the wing rib haunches stood in front of the second-floor windows. Now every casing stands
+    beside every second-floor window on the long walls, like a pilaster: in plan it overlaps neither the glass nor the reveal, with at least
+    4 in of bare stone between them, over the window's full height."""
+    P = scene.parts; C = split(P["rib_casings"][1]); assert len(C) == 12
+    W = [o for o in h.openings if o.level == "second" and o.wall in "SN" and o.kind == "window"]; assert len(W) == 19      # 16 wing windows and the gallery's 3
+    D, f, ts = h.D, h.fin, h.ts; near = 0
+    for o in W:
+        a, b = o.c - o.w / 2, o.c + o.w / 2; y0, y1 = (-ts, f) if o.wall == "S" else (D - f, D + ts)
+        R = box(a, y0, o.z0, b, y1, o.z1); G = P["glass"][1] ^ box(a, y0 - 2, o.z0, b, y1 + 2, o.z1)
+        for c in C:
+            bb = c.bounding_box()
+            if (bb[1] < D / 2) != (o.wall == "S"): continue
+            assert (c ^ R).is_empty() and (c ^ G).is_empty(), o.id
+            gap = max(bb[0] - b, a - bb[3]); assert gap >= 4 / 12, (o.id, gap)            # in plan: 4 in of stone or more between casing and reveal
+            near += gap < 2 and bb[2] < o.z1 and bb[5] > o.z0                              # a casing beside the window, alongside its height
+    assert near == 24                                                                      # each casing has a wing window either side
 
 
 @pytest.fixture(scope="module")

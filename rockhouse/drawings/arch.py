@@ -630,7 +630,7 @@ def elevations(h, proj):
     wj, rj = h.p["stone_unit"]["wall"], h.p["stone_unit"]["roof"]
     txt = (f"Every stone is drawn where the model sets it. Outer faces are smooth granite: sawn wall bars {wj['width']:.0f} and {wj['width'] / 2:.0f} in long in {wj['course']:.0f} in courses ({round(14 / h.course)} to a storey), "
            f"running bond on an {wj['width'] / 2:.0f} in lattice from the inner face of the west gable; every floor level is a course joint. Piers are plain granite blocks outside the cellular glass, on stone struts to the sandstone (A-502). "
-           f"Each opening has a one-piece sill and a flat-arch head whose end stones sit in skewbacks in the piers. Roof bars {rj['width']:.0f} in wide in {rj['course']:.2f} in courses on the slope ({h.course * 12:.0f} in of rise). Darker areas are the skin panels between the piers. See ST-102 to ST-105.")
+           f"Each opening has a one-piece sill and a flat-arch head whose end stones sit in skewbacks in the piers; the second-floor wing windows (5 ft, owner 2026-12-20) stand 6 in in from the piers on granite jamb stubs, under the same 6 ft arch, so the rib casings inside stand beside them. Roof bars {rj['width']:.0f} in wide in {rj['course']:.2f} in courses on the slope ({h.course * 12:.0f} in of rise). Darker areas are the skin panels between the piers. See ST-102 to ST-105.")
     for s in (a, b): s.ptext(2.8, 3.4, txt, .12, wrap=190)
     for s in (c, d): s.ptext(3.0, 2.0, txt, .11, wrap=210)
     for s in (c, d): s.ptext(3.0, 1.2, "Zoning: many Muskoka bylaws limit dwellings to about 35 ft. This ridge is " + ftin(h.ridge_top - h.lv["grade"]) + " above grade, so a variance is needed. Confirm before anything else.", .12, wrap=170, bold=True)

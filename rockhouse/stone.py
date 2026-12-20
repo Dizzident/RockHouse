@@ -319,6 +319,13 @@ def head(J, kind, w=24.0, depth=12.0):
 def sill(J, L, flat=False, depth=None): return bar(sill_section(J, depth or J.pier_back, flat), 0, L)
 
 
+def jamb_stub(J, L):
+    """Top granite jamb stub beside an inset opening, the course under a flat arch: the bar's bed (rebate over the upstand below) and the tie kerf,
+    but a level top at the course line, on which the end voussoir's soffit bears. No baffle kerfs: no baffle stands at its ends."""
+    g, c, t, lip = J.gap, J.course, J.t, J.lip
+    return bar(_cs([(0, 0), (lip, 0), (lip, J.lap + g), (t, J.lap + g), (t, c), (0, c)]) - _cs(tie_kerf(J)), 0, L)
+
+
 # ------------------------------------------------------------ roof pieces
 def roof_bar(J, kind="field", L=None, left=True, right=True, leg=None, top=False, end=False, over=False):
     """Roof bar of nominal length L. left: ledge and gutter slot under the neighbour's lip; right: lip over the neighbour.
@@ -398,7 +405,7 @@ def pocketed(h):
 
 def short_springers(h):
     """Springer courses that stop at the inner face of the wall: the head courses of the outer openings beside the ribs. There the sandstone over
-    the opening is a lintel that bears 12 in on the wall's own stones in the springer's place, behind the cellular glass."""
+    the opening is a lintel that bears 12 in on the wall's own stones in the springer's place, behind the cellular glass (18 in over an inset window)."""
     k0, ks = math.floor(h.p["rib"]["spring_z"] * 12 / 21), math.ceil(348 / 18 + 1e-9)
     return {round(o.z1 * 12 / 21) for o in h.openings if o.wall in "SN"} & set(range(k0, ks))
 
@@ -487,6 +494,8 @@ class Kit:
         def add(code, name, kind, mat, fn, pile="xzy", lie="s"): assert code not in self.types, code; self.types[code] = dict(name=name, kind=kind, mat=mat, fn=fn, pile=pile, lie=lie)
         G, S = ("granite_wall", "granite"), ("sandstone_wall", "sandstone")
         # granite wall skin
+        add("WB6", "Wall bar, 6 in: granite jamb stub between a pier and an inset window, sill course and up", *G, lambda: wall_bar(W, 6))
+        add("WJ6", "Granite jamb stub, 6 in, top course under a flat arch: level top for the end voussoir", *G, lambda: jamb_stub(W, 6))
         for L in (36, 18):
             add(f"WB{L}", f"Wall bar, {L} in", *G, lambda L=L: wall_bar(W, L))
             for e in "LR": add(f"WB{L}s{e}", f"Wall bar, {L} in, {'left' if e == 'L' else 'right'} end cut back to seat a flat arch", *G, lambda L=L, e=e: wall_bar(W, L, (e == "R", e == "L"), skew=e))
@@ -502,6 +511,7 @@ class Kit:
         for w in (24, 12): add(f"HK{w}", f"Flat arch key, {w} in soffit", "granite_head", "granite", lambda w=w: head(W, "K", w))
         for L in (72, 108):
             add(f"SL{L}", f"Window sill, {L} in, in the skin: to the frame in the plane of the cellular glass", "granite_sill", "granite_smooth", lambda L=L: sill(W, L)); add(f"TH{L}", f"Door threshold, {L} in, in the skin", "granite_sill", "granite_smooth", lambda L=L: sill(W, L, True))
+        add("SL60", "Window sill, 60 in, in the skin between two jamb stubs: to the frame in the plane of the cellular glass", "granite_sill", "granite_smooth", lambda: sill(W, 60))
         # granite blocks: plinth and piers. Plain blocks are named long side first; blocks that carry kerfs or a skewback are named width x depth
         for a, b in ((36, 36), (36, 24), (36, 18), (24, 24), (24, 18), (18, 18), (36, 12), (24, 12), (18, 12)): add(f"G{a}x{b}", f"Granite block {a} x {b}", "granite_pier", "granite", lambda a=a, b=b: cuboid(a, b, c))
         for a in (36, 24, 18):
@@ -517,7 +527,9 @@ class Kit:
         # sandstone walls
         for L in (36, 24, 18, 12):
             add(f"SR{L}", f"Sandstone bar behind the skin, {L} in", *S, lambda L=L: sand_bar(W, L)); add(f"ST{L}", f"Sandstone wall-head bar, {L} in", *S, lambda L=L: sand_bar(W, L, cope=True))
+        add("SR6", "Sandstone bar behind the skin, 6 in: between a rib springer and the jamb of an inset window", *S, lambda: sand_bar(W, 6))
         add("SQ24", "Sandstone corner bar, 36 deep", *S, lambda: sand_bar(W, 24, 36.0))
+        for i, sfx in enumerate(("", "b")): add("SB18" + sfx, f"Sandstone bar on the {('left', 'right')[i]} rib leaf behind a frame pier, run on 6 in to the jamb of an inset window, 18 in, pocketed for a climbing pier strut", *S, lambda i=i: sand_bar(W, 18) - zstrut_pocket(W, ZX[i][0] + (6 if i == 0 else 0)).translate((0, -W.sand, -c)))
         for i, sfx in enumerate(("", "b")): add("SB12" + sfx, f"Sandstone bar on the {('left', 'right')[i]} rib leaf behind a frame pier, 12 in, pocketed for a climbing pier strut", *S, lambda i=i: sand_bar(W, 12) - zstrut_pocket(W, ZX[i][0]).translate((0, -W.sand, -c)))
         for L in (36, 30, 24, 18, 12): add(f"SC{L}", f"Sandstone block, {L} in", *S, lambda L=L: cuboid(L, 24, c))
         for L in (48, 54): add(f"LT{L}", f"Sandstone lintel, {L} in", *S, lambda L=L: cuboid(L, 24, c))
