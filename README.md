@@ -14,7 +14,7 @@ This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at 
 |---|---|
 | `out/RockHouse_drawings.pdf` | 40 sheets, 24 x 36 in: four floor plans, roof plan, elevations, sections, kitchen, stairs, windows, schedules, foundation, framing, steel, the stone kit (ST-101 to ST-106) and the services (M-101, M-102, M-201, P-101, E-101, E-102, C-101) |
 | `out/dxf/` | The same sheets for CAD |
-| `out/RockHouse_calculations.pdf` | Loads and 163 checks. Also stone stability without steel, the sawn joints, rain, a v1 / v2 comparison, assumptions and sources |
+| `out/RockHouse_calculations.pdf` | Loads and 173 checks. Also stone stability without steel, the sawn joints, rain, a v1 / v2 comparison, assumptions and sources |
 | `docs/kit_research.md` | How the stone kit was reduced and what it costs, with what is measured and what is assumed |
 | `out/v1/bill.json`, `out/v2/bill.json` | Every stone type and steel member, with counts, volumes and faces. Price them with `python -m rockhouse.cost out/v2/bill.json` |
 | `out/stills/` | Rendered views |
@@ -26,12 +26,15 @@ This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at 
 
 ## The house
 
-16,540 sq ft finished: basement 2,476, main floor 5,107, second floor 3,852, attic 5,105. The basement also has 2,737 sq ft unfinished.
+16,586 sq ft finished: basement 2,476, main floor 5,107, second floor 3,898, attic 5,105. The basement also has 2,737 sq ft unfinished.
 The insulation moved out of the rooms into the walls (2026-12-18), which gave back 512 sq ft.
 
 - **Roof:** one 49.4 degree gable with a single straight ridge. No valleys, dormers or skylights. One penetration: the masonry heater's granite stack astride the ridge (see "The masonry heater").
 - **Entry:** you come in from the north. Two spiral stairs stand free either side of the entry and run the full height, basement to attic: dark flamed-granite fins on a brushed-stainless newel, their tips hung from 13 stainless rods, inside a frameless glass helix. All their metal, and the hardware of every glass guard, is brushed stainless.
 - **Gallery:** shaped like an H. A gallery runs along each side of the great hall, joined by a bridge across the middle. The spiral stairs step off onto the north tips of the H, cut round their wells.
+  - **Window landings** (owner, 2026-12-20): at the big window each 6 ft gallery widens across its whole glass bay for its last 6 ft, out to the face of the stone pier the hall rib springs from. The landing's open edge and its glass guard stand in the plane of that stone face, and the oak floor runs on through the reveal to a slim stainless spandrel panel at the foot of the glass, 4 in high.
+  - 6 ft is the width of the galleries and the bridge, and the landing's north edge falls on a joint of the bare cross wall's first course above the floor. The rest of each gallery stays 6 ft wide, so the hall round the heater keeps its size.
+  - Steel: a G1 header spans each reveal on seat angles anchored to the two sandstone jambs, and it also carries the gallery girder's south end. A G1 landing beam runs from the cross wall over the gallery girder and cantilevers 3 ft 10 in to an edge member. The steel bears on the stone; no stone relies on it (S-103, calculation report).
 - **Great hall:** 24 ft ceiling. The two-storey south window sits behind a 14 ft deep stone porch: three panels, 9 ft x 22 ft 9 in, each set between stone piers.
 - **Kitchen:** on the left as you come in, open to the hall. It has an island with a sink, a 5 ft gas range, a large refrigerator, granite sinks cut into the counters, and a pantry with a service stair down to the basement.
 - **Second floor:** a suite in each corner. Each has a 421 sq ft bedroom with a 12 ft ceiling, a 226 sq ft ensuite (three times v1's) and a 99 sq ft walk-in closet.

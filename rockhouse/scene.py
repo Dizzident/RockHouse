@@ -407,6 +407,8 @@ class Scene:
         for r in h.rooms:
             z = Z[r.level]; m = "carpet" if r.name == "Movie theater" else "flags" if r.name in self.FLAGS or r.finish != "finished" else "oak_floor"
             for q in r.rects: g = self._grown(q, r.level); FL[m].append(box(g[0], g[1], z - .17, g[2], g[3], z) - union(holes[r.level]))
+        for l in h.window_landings:                                                  # a window landing's floor runs on through the reveal, jamb to jamb, to the window frame
+            FL["oak_floor"].append(box(*l["reveal"][:2], Z["second"] - .17, *l["reveal"][2:], Z["second"]))
         for lvl, z in Z.items():                                                     # the slab under partitions no room grew across (T junctions, mixed edges)
             under = union([box(p.x0, p.y0, z - .17, p.x1, p.y1, z) for p in h.partitions if p.level == lvl])
             FL["flags"].append(under - union([m for v in FL.values() for m in v]) - union(holes[lvl]))
@@ -429,6 +431,7 @@ class Scene:
                 if r.level == "second" and q[0] >= a and q[2] <= b: DK.append(box(g[0], g[1], 12.1, g[2], g[3], 13.83)); continue          # gallery and bridge decks
                 if r.ceiling >= 20: continue
                 z = Z[r.level] + r.ceiling; CE.append(box(g[0], g[1], z, g[2], g[3], z + .1))
+        DK += [box(*l["reveal"][:2], 12.1, *l["reveal"][2:], 13.83) for l in h.window_landings]       # and its deck, through the reveal to the spandrel panel
         CE.append(box(a, 0, lv["hall_ceiling"], b, D, lv["hall_ceiling"] + .1) - union(holes["attic"]))
         self.add("ceilings", "ceiling", union(CE) - well - cut); self.add("ceiling_theater", "dark_panel", box(0, 0, B + 12, W, th_y, B + 12.1))
         deck = union(DK) - union(holes["second"]); self.add("gallery_deck_under", "drywall", deck)
@@ -556,11 +559,12 @@ class Scene:
             fr = box(x0, a, z0, x1, b, z1) - box(x0 - 1, a + w, z0 + w, x1 + 1, b - w, z1 - w); m = (a + b) / 2; fr += box(x0, m - .1, z0, x1, m + .1, z1) + box(x0, a, z0 + 2.4, x1, b, z0 + 2.6)
             F.append(fr + self.liner(o)); xm = (x0 + x1) / 2; G.append(box(xm - .02, a + .1, z0 + .05, xm + .02, b - .1, z1 - .1))
         g = h.glass; Z0, Z1, yg = g["z0"], g["z1"], g["y"]; fr, gb, e = [], [], .04             # e: frame let into a rebate in the pier
-        SP = {(x0, x1): (z0, z1) for _, x0, x1, z0, z1 in h.spandrels}; sp = []                  # a gallery deck dies into a stainless band, back to the room face
+        SP = {(x0, x1): (z0, z1) for _, x0, x1, z0, z1 in h.spandrels}; sp = []                  # a window landing's floor runs to a stainless panel in the glass plane
         for a, b in h.glass_bays:
             fr += [box(a - e, yg - .16, Z0 - .28, a + .14, yg + .18, Z1 + e), box(b - .14, yg - .16, Z0 - .28, b + e, yg + .18, Z1 + e), box(a, yg - .16, Z0 - .28, b, yg + .18, Z0 + .07), box(a, yg - .16, Z1 - .18, b, yg + .18, Z1 + e)]
             fr += [box(a + k * (b - a) / 3 - .1, yg - .2, Z0, a + k * (b - a) / 3 + .1, yg + .2, Z1) for k in (1, 2)] + [box(a, yg - .14, z - .08, b, yg + .16, z + .08) for z in ((8,) if (a, b) in SP else (8, 15.25))]
-            band = box(a + .14, yg - .12, SP[a, b][0], b - .14, 0, SP[a, b][1]) if (a, b) in SP else Manifold(); sp.append(band); gb.append(box(a, yg - .02, Z0, b, yg + .02, Z1) - band)
+            mu = union([box(a + k * (b - a) / 3 - .1, yg - .2, Z0, a + k * (b - a) / 3 + .1, yg + .2, Z1) for k in (1, 2)])
+            band = box(a + .14, yg - .12, SP[a, b][0], b - .14, yg + .2, SP[a, b][1]) - mu if (a, b) in SP else Manifold(); sp.append(band); gb.append(box(a, yg - .02, Z0, b, yg + .02, Z1) - band)   # flush with the mullions' room face
         self.add("window_frames", "bronze", union(F + fr)); self.add("glass", "glass", union(G)); self.add("glass_big", "glass", union(gb)); self.add("spandrels", "stainless", union(sp)); self.add("window_mullions", "stainless", union(MU))
         self.add("granite_sills", "granite_smooth", self.pieces("granite_sills"))            # one-piece sills and thresholds through the wall
         D_ = h.D; fd = next(o for o in h.openings if o.id == "D01"); md = next(o for o in h.openings if o.id == "D02")

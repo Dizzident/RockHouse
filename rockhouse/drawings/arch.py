@@ -52,7 +52,8 @@ def wells(h, level):
 def open_to_below(h):
     hx0, hx1, g, by0, by1, tip = gallery(h); f = h.fin
     L = HD.HT.LANDING; disc = lambda r: sg.Point(HD.HT.C).buffer(r, 96); land = disc(L["r"]).intersection(sg.box(0, 0, h.L, by0))       # the heater's round landing; its oculus is open
-    return sg.box(hx0, f, hx1, h.D - f).difference(unary_union([sg.box(hx0, f, hx0 + g, tip), sg.box(hx1 - g, f, hx1, tip), sg.box(hx0 + g, by0, hx1 - g, by1), land] + wells(h, "second"))).union(disc(L["well"]))
+    WL = [sg.box(*l["rect"]) for l in h.window_landings]                                                                                  # the window landings at the south ends of the legs
+    return sg.box(hx0, f, hx1, h.D - f).difference(unary_union([sg.box(hx0, f, hx0 + g, tip), sg.box(hx1 - g, f, hx1, tip), sg.box(hx0 + g, by0, hx1 - g, by1), land] + WL + wells(h, "second"))).union(disc(L["well"]))
 
 
 def wall_opening_rect(h, o, pad=0.02):
@@ -397,6 +398,9 @@ def plan(h, sh, level, furniture=True, tags=True):
         obst = unary_union(stair_polys(h, level)); p_ = place_tag((hx0 + g, by1, hx1 - g, D - h.fin), 9.5, 2.2, obst, (hx0 + g + 5, by1 + 3))
         v.text(*p_, "OPEN TO\nENTRY BELOW", .1, bold=True, bg=True)
         v.note((hx0 + g, 12), (hx0 + g + 3.0, 15.5), "Glass guard 3'-6\" high", .085)
+        for l in h.window_landings:                                           # the window landings: depth, and the open edge on the rib pier's face
+            s_ = 1 if l["side"] == 0 else -1; v.dim((l["rib"], 0), (l["rib"], l["depth"]), l["rib"] + s_ * 1.3, "y", metric=False, h=.08)
+            v.note((l["rib"], l["depth"] * .6), (l["rib"] + s_ * 2.2, l["depth"] + 2.6), "WINDOW LANDING: EDGE ON\nTHE RIB PIER'S FACE", .075, ha="left" if s_ > 0 else "right")
     if level == "main":
         draw_guards(h, v, guard_edges(h, "second"), "hidden", .6); draw_guards(h, v, guard_edges(h, "main")); v.text(hx0 + g + 3.0, by1 + .6, "LINE OF BRIDGE ABOVE", .075, bg=True)      # clear of the heater's pit
         v.text(hx0 + g + .4, 8, "LINE OF GALLERY ABOVE", .075, rot=90, bg=True); v.text(hx1 - g - .4, 8, "LINE OF GALLERY ABOVE", .075, rot=90, bg=True)
@@ -449,7 +453,7 @@ def plans(h, proj):
                  "6. The masonry heater stands in a sunken pit in the middle of the great hall: a fluted soapstone column, four quadrant sofas, 3 ft aisles on the axes (A-503).", "7. " + NORTH],
         "second": [f"1. Four corner suites, each a bedroom of {bed.area:.0f} sf, ensuite {en.area:.0f} sf, walk-in closet {wic.area:.0f} sf and a vestibule. {ftin(bed.ceiling)} ceilings.",
                    "2. North suites: the vestibule sits next to the middle wall and the ensuite opens off the bedroom.",
-                   f"3. The H gallery: two {ftin(g)} side galleries along the cross walls and a {ftin(by1 - by0)} bridge across the middle. All other hall area is open to below.",
+                   f"3. The H gallery: two {ftin(g)} side galleries along the cross walls and a {ftin(by1 - by0)} bridge across the middle. At the south end each gallery widens across its glass bay to the face of the rib pier: a {ftin(h.WINDOW_LANDING)} deep window landing whose floor runs on through the reveal to the glass. All other hall area is open to below.",
                    f"4. The spiral stairs pass through the north tips of the galleries: you step off south onto the gallery tip, cut round the well. They go on up to the attic rec room.",
                    "5. Guards are frameless laminated glass: 42 in high at floor edges, 36 in on stairs (ASSUMED, to confirm).", "6. Bedroom windows must include a casement meeting the egress opening size.", "7. " + NORTH],
         "attic": ["1. Finished attic under the sandstone roof planks. Clear height at the side walls is " + ftin(h.lv["attic_knee"]) + " and rises with the roof.",
@@ -499,14 +503,16 @@ def roof_plan(h, proj):
 
 
 # ------------------------------------------------------------ elevations
-def draw_window_elev(v, x0, x1, z0, z1, kind, hide=None, low=None):
+def draw_window_elev(v, x0, x1, z0, z1, kind, hide=None, low=None, panel=None):
+    """A window in elevation; panel (z0, z1): the stainless spandrel panel where a window landing meets a bay of the big window (model.spandrels)."""
     g = sg.box(x0, z0, x1, z1)
     if hide is not None: g = g.difference(hide)
     if g.is_empty: return
     v.poly(g, "glass", "glass")
+    if panel: v.poly(sg.box(x0, panel[0], x1, panel[1]).intersection(g), "steel", "edge", lw=.4)
     n = 3 if x1 - x0 > 8 else 2; L = []
     for k in range(1, n): x = x0 + k * (x1 - x0) / n; L.append(sg.LineString([(x, z0), (x, z1)]))
-    if kind == "bigwindow": L += [sg.LineString([(x0, z), (x1, z)]) for z in (8, 15.25)]
+    if kind == "bigwindow": L += [sg.LineString([(x0, z), (x1, z)]) for z in ((8,) if panel else (8, 15.25))]
     if kind == "door": L.append(sg.LineString([(x0, z0 + 7.5), (x1, z0 + 7.5)]))
     q = unary_union(L).intersection(g.buffer(-.02))
     for e in getattr(q, "geoms", [q]):
@@ -550,7 +556,8 @@ def elev_long(h, sh, side, at, s, label='3/16" = 1\'-0"'):
     rz = [(min(X(a), X(b)), max(X(a), X(b)), (ys if m > 0 else h.D - yn)) for a, b, ys, yn in h.roof_zones]; eave = h.eave_low
     ops = [o for o in h.openings if o.wall == side]
     U = draw_face(h, v, side)
-    for o in ops: c = X(o.c); draw_window_elev(v, c - o.w / 2, c + o.w / 2, o.z0, o.z1, o.kind, hide=U)
+    SPo = {q[0]: q[3:] for q in h.spandrels}
+    for o in ops: c = X(o.c); draw_window_elev(v, c - o.w / 2, c + o.w / 2, o.z0, o.z1, o.kind, hide=U, panel=SPo.get(o.id))
     for o in ops:
         c = X(o.c); zt = o.z0 + 2.0 if o.kind != "door" else 4.0; v.text(c, zt, o.id, .095, bg=True)
     v.line([(-12, g), (127, g)], "cut", lw=2.2)
@@ -768,6 +775,8 @@ def ns_section(h, v, x, look=-1, labels=True):
             for k in range(1, 12): v.line([(by0 + k * (by1 - by0) / 12, 14), (by0 + k * (by1 - by0) / 12, 17.5)], "light", lw=.2)
         if look < 0:                                                         # gallery beyond, along the west cross wall
             v.rect(h.fin, 12.0, tip, 14.0, "beyond", "light"); v.line([(h.fin, 17.5), (tip, 17.5)], "light"); v.line([(tip, 14), (tip, 17.5)], "light")
+            for l in h.window_landings:                                         # its window landing, floor through the reveal to the glass
+                if l["rect"][2] <= x: v.rect(l["reveal"][1], 12.1, 0, 14.0, "beyond", "light"); v.line([(l["depth"], 14), (l["depth"], 17.5)], "light")
             for o in h.openings:
                 if o.wall == "CW" and o.kind == "xdoor": v.rect(o.c - o.w / 2, o.z0, o.c + o.w / 2, o.z1, "white", "light")
     for p in h.partitions:

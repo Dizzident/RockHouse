@@ -132,6 +132,31 @@ def flat_arches(h):
     return A, slide, over
 
 
+# seat angles on stone (window landings, tip trimmers): two M16 duplex undercut anchors each. ASSUMED factored resistances in the sandstone, to be
+# confirmed by pull-out and shear tests on the quarry's stone (the anchors are replaceable from inside; the stone never relies on them)
+ANCHOR = dict(n=2, V=18.0, T=12.0, src="two M16 duplex undercut anchors, ASSUMED factored resistance 18 kN shear and 12 kN tension each in the sandstone, to confirm by tests")
+
+
+def window_landing(h):
+    """Statics of a window landing (model.window_landings, the west one; the east is its mirror), in tributary floor area (ft2) and lever arms (ft):
+    the landing beam (seat on the cross wall A, over the gallery girder B, cantilevered to the edge member), the edge member (header to the
+    cantilever's tip), the gallery girder (header to the bridge girder, past it to the spiral well) and the header (jamb to jamb across the reveal).
+    Multiply an area by a floor load (kPa) and FT**2 for kN."""
+    l = h.window_landings[0]; gx = h.hall_x[0] + h.fin + 6; jb = 16 / 12                     # gallery girder line (pieces.Shell.steel), joist spacing
+    jl = l["beam"] - l["header"]; L1, L2 = gx - l["wall"], l["edge"] - gx                     # landing joists (north-south, header to beam); back span, cantilever
+    te = h.EDGE_IN + jb / 2; Ae = te * jl / 2                                                  # edge member: the deck past it and half a joist bay; each end
+    tc = jl / 2 + (l["depth"] - l["beam"]); Ac = tc * L2; Ab = jb / 2 * L1                     # cantilever: the joists' north halves and the deck past the beam; back span: one joist strip
+    RA = (Ab * L1 / 2 - Ac * L2 / 2 - Ae * L2) / L1; RB = Ab + Ac + Ae - RA                   # seat on the cross wall (negative: uplift), the gallery girder
+    Mc = Ac * L2 / 2 + Ae * L2                                                                 # cantilever moment at B (ft2 x ft)
+    by = h.D / 2 - 2.75; tip = h.D / 2 + h.GALLERY_TIP; gl = by - l["header"]; ov = h.gallery_girder_end - by + (tip - h.gallery_girder_end) * 6 / 2 / 3.5 / 2
+    a_b = l["beam"] - l["header"]; Rg = 3.5 * (gl / 2 - ov ** 2 / (2 * gl)) + RB * (gl - a_b) / gl                     # gallery girder's reaction on the header
+    Lh = l["bay"][1] - l["bay"][0]; th = -l["reveal"][1] + jl / 2 * L2 / Lh                    # header: the reveal strip, and the landing joists' south halves spread over the bay
+    xg, xe = gx - l["bay"][0], l["edge"] - l["bay"][0]
+    Rw = th * Lh / 2 + Rg * (Lh - xg) / Lh + Ae * (Lh - xe) / Lh; Re = th * Lh + Rg + Ae - Rw  # header seats: west jamb, east jamb (the rib pier)
+    M = max(Rw * x - th * x * x / 2 - (Rg * (x - xg) if x > xg else 0) - (Ae * (x - xe) if x > xe else 0) for x in [i * Lh / 200 for i in range(201)])
+    return dict(L1=L1, L2=L2, jl=jl, Lh=Lh, gl=gl, a_b=a_b, Ac=Ac, Ae=Ae, Ab=Ab, tc=tc, te=te, th=th, RA=RA, RB=RB, Mc=Mc, Rg=Rg, Rw=Rw, Re=Re, Mh=M, xg=xg, xe=xe, ov=ov)
+
+
 def run(h=None):
     h = h or House(); p = h.p; C = []
     add = lambda *a, **k: C.append(Check(*a, **k))
@@ -173,11 +198,29 @@ def run(h=None):
     # H gallery: edge girders run from the south wall to the bridge and cantilever past it to the spiral wells; a trimmer from the cross wall to each
     # girder end carries the deck tip cut round the well (taken here as a point load of half the tip at the girder end, as extra cantilever length).
     # The two bridge girders span wall to wall across the hall and pick the gallery girders up 6.7 ft in from each cross wall.
-    by = h.D / 2 - 2.75; tip = h.D / 2 + h.GALLERY_TIP; gl = by + .9; ov = h.gallery_girder_end - by + (tip - h.gallery_girder_end) * 6 / 2 / 3.5 / 2
-    beam("Gallery girder", "G1", 3.5 * FT, d["floor"], l["floor"], sp=gl * FT)
-    R = 3.5 * (gl / 2 + ov + ov ** 2 / (2 * gl)); sp = h.hall_x[1] - h.hall_x[0] + 1; a = 6.7 + .5
+    by = h.D / 2 - 2.75; tip = h.D / 2 + h.GALLERY_TIP; WLc = window_landing(h); gl = WLc["gl"]; ov = WLc["ov"]
+    beam("Gallery girder", "G1", (3.5 + 8 * WLc["RB"] * WLc["a_b"] * (gl - WLc["a_b"]) / gl ** 3) * FT, d["floor"], l["floor"], sp=gl * FT)    # from the window landing's header; the landing beam's reaction as the UDL of equal moment
+    R = 3.5 * (gl / 2 + ov + ov ** 2 / (2 * gl)) + WLc["RB"] * WLc["a_b"] / gl; sp = h.hall_x[1] - h.hall_x[0] + 1; a = 6.7 + .5
     eq = 3.0 + 8 * R * a / sp ** 2                                       # two symmetric point loads as the UDL with the same mid-span moment
     beam("Bridge girder", "G1", eq * FT, d["floor"], l["floor"], sp=sp * FT)
+    # window landings (owner, 2026-12-20; model.window_landings, S-103 note 2a): the landing beam cantilevers past the gallery girder to the edge member,
+    # which spans from the header; the header spans the reveal jamb to jamb on anchored seat angles. The steel bears on the stone; no stone relies on it.
+    W_ = WLc; sG = section(st["G1"]); EI = E * sG["I"]; wf = 1.25 * d["floor"] + 1.5 * l["floor"]; f2 = FT ** 2; sw = 1.25 * sG["kg_m"] * 9.81 / 1000
+    Mc = wf * W_["Mc"] * f2 * FT + sw * (W_["L2"] * FT) ** 2 / 2 + 1.25 * .4 * W_["jl"] * FT / 2 * W_["L2"] * FT      # with the glass guard on the edge (0.4 kN/m, ASSUMED)
+    add("Steel", "Window landing beam G1: cantilever bending", Mc, phi * sG["Z"] * Fy, "kNm", f"{W_['L2']:.1f} ft past the gallery girder, {W_['Ac']:.0f} ft2 of deck and the edge member's end; " + cb)
+    a1, a2 = W_["L1"] * FT, W_["L2"] * FT; Ml = l["floor"] * W_["Mc"] * f2 * FT; wl = l["floor"] * W_["tc"] * FT; Pl = l["floor"] * W_["Ae"] * f2
+    add("Steel", "Window landing beam G1: live deflection at the tip", ((wl * a2 ** 4 / 8 + Pl * a2 ** 3 / 3) + Ml * a1 * a2 / 3) / EI * 1000, 2 * a2 / 480 * 1000, "mm", "Cantilever plus the rotation over the back span; 2L/480")
+    up = -(.9 * d["floor"] * W_["Ab"] * W_["L1"] / 2 - wf * W_["Mc"]) * f2 / W_["L1"]      # least dead load on the back span, full load on the cantilever
+    add("Steel", "Window landing beam: uplift at the cross-wall seat", max(up, 0.0), ANCHOR["n"] * ANCHOR["T"], "kN", "Seat angle held down by its anchors; " + ANCHOR["src"])
+    Le = W_["jl"] * FT; we = wf * W_["te"] * FT + 1.25 * .4 + sw
+    add("Steel", "Window landing edge member G1: bending", we * Le ** 2 / 8, phi * sG["Z"] * Fy, "kNm", f"{W_['jl']:.1f} ft, header to the landing beam's tip; deck edge and glass guard; " + cb)
+    add("Steel", "Window landing edge member G1: live deflection", 5 * l["floor"] * W_["te"] * FT * Le ** 4 / (384 * EI) * 1000, Le / 480 * 1000, "mm", "L/480")
+    Lh = W_["Lh"] * FT; Mh = wf * W_["Mh"] * f2 * FT + sw * Lh ** 2 / 8
+    add("Steel", "Window landing header G1: bending", Mh, phi * sG["Z"] * Fy, "kNm", f"{W_['Lh']:g} ft jamb to jamb; the gallery girder ({W_['Rg']:.0f} ft2) and the edge member as point loads; " + cb)
+    ws = d["floor"] + .2 * l["floor"]; Dh = 5 * ws * W_["th"] * FT * Lh ** 4 / (384 * EI) + ws * W_["Rg"] * f2 * Lh ** 3 / (48 * EI)
+    add("Steel", "Window landing header G1: vibration", 18 / math.sqrt(Dh * 1000), 4.0, "Hz", "First mode, 4 Hz minimum (girder reaction taken at mid-span)", kind="min")
+    for nm, R in (("west jamb", W_["Rw"]), ("east jamb, the rib pier", W_["Re"])):
+        add("Steel", f"Window landing header: seat on the {nm}", wf * R * f2 + sw * Lh / 2, ANCHOR["n"] * ANCHOR["V"], "kN", "Seat angle in shear on its anchors; the bearing stress on the stone is negligible; " + ANCHOR["src"])
     # kitchen arch lintel: 60 degree triangle of wall
     b = (next(o.w for o in h.openings if o.id == "A01") + 1) * FT; tri = 2 * FT * 23 * (b / 2 * math.tan(math.radians(60))); s = section(st["L1"]); M = 1.25 * tri * b ** 2 / 12
     add("Steel", "Kitchen arch lintel L1 pair", M, 2 * phi * s["Z"] * Fy, "kNm", "Triangular load inside 60 deg relieving arch")
@@ -219,7 +262,7 @@ def run(h=None):
     add("Stone", f"Wall skin: bearing on the land under {nb} courses", nb * Ab * IN ** 2 * gr["gamma"] / (strip_w * IN) / 1000, 0.1 * gr["fc"], "MPa", f"Bars stacked from the plinth to the eave on a level strip {strip_w:g} in wide; limit 10% of f'c")
     add("Stone", "Wall skin: weight of a bar from the middle of the land", abs(yb - (Wj.land + Wj.lip) / 2), strip_w / 2, "in", "Centre of the bar section over the bearing strip: the stack stands without pulling on the tails")
     # cross-wall lintel under a bridge-girder pocket: the girder bears on the course over the door head
-    by_ = h.D / 2 - 2.75; tip_ = h.D / 2 + h.GALLERY_TIP; gl_ = by_ + .9; ov_ = h.gallery_girder_end - by_ + (tip_ - h.gallery_girder_end) * 6 / 2 / 3.5 / 2; Rg = 3.5 * (gl_ / 2 + ov_ + ov_ ** 2 / (2 * gl_)); spb = h.hall_x[1] - h.hall_x[0] + 1
+    by_ = h.D / 2 - 2.75; gl_ = WLc["gl"]; ov_ = WLc["ov"]; Rg = 3.5 * (gl_ / 2 + ov_ + ov_ ** 2 / (2 * gl_)) + WLc["RB"] * WLc["a_b"] / gl_; spb = h.hall_x[1] - h.hall_x[0] + 1
     Pg = (p["dead"]["floor"] + p["live"]["floor"]) * ((3.0 * spb / 2 + Rg) * FT ** 2); cw_ = p["plan"]["cross_wall"]; worst = None
     for o in h.openings:
         if o.kind != "xdoor": continue

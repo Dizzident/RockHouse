@@ -774,7 +774,7 @@ def predicted_lights(h):
     if g and gw and ge and br:
         q = g.rects[0]; top = LV["main"] + g.ceiling; a, b = gw.rects[0][2], ge.rects[0][0]; c0, c1 = br.rects[0][1], br.rects[0][3]; tip = gw.rects[0][3]; e = en.rects[0] if en else (q[0], q[3], q[2], q[3])
         for r in ((a, q[1], b, c0), (a, c1, b, tip), (q[0], tip, q[2], e[3])): grid(*r, top, 9)
-        for r in ((q[0], q[1], a, tip), (b, q[1], q[2], tip), (a, c0, b, c1)): grid(*r, 12.1, 7)
+        for r in ((q[0], q[1], a, tip), (b, q[1], q[2], tip), (a, c0, b, c1)) + tuple(tuple(q_) for r_ in (gw, ge) for q_ in r_.rects[1:]): grid(*r, 12.1, 7)   # and under the window landings
         for r in (gw, ge, br): grid(*r.rects[0], LV["second"] + r.ceiling, 8)
     for r in h.rooms:
         if id(r) in special: continue

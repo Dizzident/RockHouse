@@ -51,16 +51,16 @@
    "info": 28
   }
  },
- "seconds": 17.748445510864258,
+ "seconds": 17.759297609329224,
  "check_seconds": {
-  "a": 3.36,
-  "b": 2.3,
-  "c": 0.91,
+  "a": 3.4,
+  "b": 2.32,
+  "c": 0.92,
   "d": 0.04,
   "e": 0.03,
-  "f": 0.63,
+  "f": 0.61,
   "g": 0.59,
-  "h": 0.05,
+  "h": 0.06,
   "i": 0.7,
   "j": 0.47
  },
@@ -644,7 +644,7 @@
    "sev": "error",
    "level": "main",
    "room": "Kitchen",
-   "msg": "reached only through Pantry (door 1-pan), Breakfast / family room (open), Dining (open): open it off a hall, corridor, gallery or vestibule",
+   "msg": "reached only through Breakfast / family room (open), Pantry (door 1-pan), Dining (open): open it off a hall, corridor, gallery or vestibule",
    "at": [
     94.0,
     0.21,
@@ -695,23 +695,6 @@
    "sev": "warning",
    "level": "main",
    "room": "Breakfast / family room",
-   "msg": "also opens straight into Dining (open): rooms of different use in a row",
-   "at": [
-    76.7,
-    25.0,
-    0.0,
-    102.5,
-    49.79,
-    12.0
-   ],
-   "key": "e:main:Breakfast / family room:pass-through Dining@90,37",
-   "allowed": "owner: one open living area, no doors between (2026-12-18)"
-  },
-  {
-   "check": "e",
-   "sev": "warning",
-   "level": "main",
-   "room": "Breakfast / family room",
    "msg": "also opens straight into Kitchen (open): rooms of different use in a row",
    "at": [
     76.7,
@@ -722,6 +705,23 @@
     12.0
    ],
    "key": "e:main:Breakfast / family room:pass-through Kitchen@90,37",
+   "allowed": "owner: one open living area, no doors between (2026-12-18)"
+  },
+  {
+   "check": "e",
+   "sev": "warning",
+   "level": "main",
+   "room": "Breakfast / family room",
+   "msg": "also opens straight into Dining (open): rooms of different use in a row",
+   "at": [
+    76.7,
+    25.0,
+    0.0,
+    102.5,
+    49.79,
+    12.0
+   ],
+   "key": "e:main:Breakfast / family room:pass-through Dining@90,37",
    "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {
@@ -780,23 +780,6 @@
    "sev": "warning",
    "level": "basement",
    "room": "Wine cellar",
-   "msg": "also opens straight into Movie theater (door 0-th): rooms of different use in a row",
-   "at": [
-    21.0,
-    25.25,
-    -14.0,
-    35.3,
-    49.79,
-    -2.0
-   ],
-   "key": "e:basement:Wine cellar:pass-through Movie theater@28,38",
-   "allowed": "Owner asked for the basement route to pass through a large wine fridge into the theater"
-  },
-  {
-   "check": "e",
-   "sev": "warning",
-   "level": "basement",
-   "room": "Wine cellar",
    "msg": "also opens straight into AV / storage (door 0-av): rooms of different use in a row",
    "at": [
     21.0,
@@ -808,6 +791,23 @@
    ],
    "key": "e:basement:Wine cellar:pass-through AV / storage@28,38",
    "allowed": ""
+  },
+  {
+   "check": "e",
+   "sev": "warning",
+   "level": "basement",
+   "room": "Wine cellar",
+   "msg": "also opens straight into Movie theater (door 0-th): rooms of different use in a row",
+   "at": [
+    21.0,
+    25.25,
+    -14.0,
+    35.3,
+    49.79,
+    -2.0
+   ],
+   "key": "e:basement:Wine cellar:pass-through Movie theater@28,38",
+   "allowed": "Owner asked for the basement route to pass through a large wine fridge into the theater"
   },
   {
    "check": "e",

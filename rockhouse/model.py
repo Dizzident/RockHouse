@@ -269,12 +269,39 @@ class House:
 
     @property
     def spandrels(self):
-        """Brushed stainless spandrel bands in the glass bays a gallery floor meets: (opening id, x0, x1, z0, z1). The deck dies into the
-        band, so no slab edge shows through the glass; the middle bay, with only the hall behind it, stays two storeys of glass."""
+        """Brushed stainless spandrel panels in the glass bays a gallery floor meets: (opening id, x0, x1, z0, z1). A slim panel in the plane of the
+        glass (not a band filling the reveal, 2026-12-20): the window landing's floor runs through the reveal to it, and it stands KICK above that
+        floor as the glass's kick plate, so no slab edge shows through the glass. The middle bay, with only the hall behind it, stays two storeys of glass."""
         z = self.lv["second"]; out = []
         for o in self.openings:
             a, b = o.c - o.w / 2, o.c + o.w / 2
-            if o.kind == "bigwindow" and any(r.level == "second" and q[1] <= self.fin + .01 and q[0] < b and q[2] > a for r in self.rooms for q in r.rects): out.append((o.id, a, b, z - 2.25, z + .5))
+            if o.kind == "bigwindow" and any(r.level == "second" and q[1] <= self.fin + .01 and q[0] < b and q[2] > a for r in self.rooms for q in r.rects): out.append((o.id, a, b, z - 2.25, z + self.KICK))
+        return out
+
+    WINDOW_LANDING = 6.0     # ft: depth of the window landing at the south end of each gallery leg, from the hall's south wall face (owner, 2026-12-20)
+    KICK = 4 / 12            # ft: the stainless spandrel panel stands this far above the landing floor at the foot of the glass
+    EDGE_IN = .49            # ft: a deck's edge member stands this far in from the deck edge (the gallery edge girders: G1 centre to deck edge)
+
+    @cached_property
+    def window_landings(self):
+        """Owner, 2026-12-20 ("widen the south end only"): at the south end of each gallery leg the walkway widens across its whole glass bay, out
+        to the face of the stone pier the hall rib springs from (the bay's far jamb, x 48.5 west and 63.5 east), for the last WINDOW_LANDING ft
+        before the wall, and its floor runs on through the reveal to the glass. The landing's open edge is the plane of that pier's face: it
+        continues the stone's face from the glass out into the hall. The rest of each leg stays 6 ft wide, so the hall round the heater keeps its size.
+        Why 6 ft: it is the width of the legs and the bridge (one 6 ft module, so the landing reads as the leg turned across the bay), and its
+        north edge falls on a head joint of the bare cross wall's course just above the floor (3 ft blocks laid from the south wall, joints at
+        0, 3 and 6 ft), so the guard meets the stone on a joint.
+        One dict per leg (0 west, 1 east): bay (x0, x1) the glass bay; rib: x of the pier face the open edge lines up with; leg: x of the leg's
+        own open edge; rect [x0, y0, x1, y1]: the widening beside the leg (a rectangle of the gallery room); reveal [x0, y0, x1, y1]: the floor
+        through the reveal, jamb to jamb, from the room face to the window frame's inner face; header (y): G1 across the reveal on seat angles
+        bolted to both jambs (designed bearing on the pier, calcs.checks); edge (x): G1 under the open edge; beam (y): G1 under the landing's north
+        edge from a seat angle on the cross wall, over the gallery girder, cantilevered to the edge member (pieces.Shell.steel, S-103)."""
+        hx0, hx1 = self.hall_x[0] + self.fin_x, self.hall_x[1] - self.fin_x; g = 6.0; d = self.WINDOW_LANDING; yr = self.glass["y"] + .2   # frame members stand .2 inside the glass
+        out = []
+        for side, leg in ((0, hx0 + g), (1, hx1 - g)):
+            a, b = next((a, b) for a, b in self.glass_bays if a < leg < b); rib = b if side == 0 else a; s = 1 if side == 0 else -1
+            out.append(dict(side=side, bay=(a, b), rib=rib, leg=leg, rect=[leg, 0.0, rib, d] if side == 0 else [rib, 0.0, leg, d], reveal=[a, yr, b, 0.0],
+                            depth=d, header=-1.29, edge=rib - s * self.EDGE_IN, beam=d - self.EDGE_IN, wall=self.hall_x[0] if side == 0 else self.hall_x[1]))
         return out
 
     @property
@@ -326,7 +353,8 @@ class House:
                   Room(f"2{s}3", "Vestibule", "second", [q(S["hall"])], c), Room(f"2{s}4", "Walk-in closet", "second", [q(S["wic"])], c)]
         g = 6.0; by = (D / 2 - 3, D / 2 + 3)
         tip = D / 2 + self.GALLERY_TIP
-        R += [Room("2H1", "Gallery west", "second", [[hx0, bS, hx0 + g, tip]], 10), Room("2H2", "Gallery east", "second", [[hx1 - g, bS, hx1, tip]], 10),
+        WL = self.window_landings                                         # each leg widens to the rib at its south end (window_landings)
+        R += [Room("2H1", "Gallery west", "second", [[hx0, bS, hx0 + g, tip], WL[0]["rect"]], 10), Room("2H2", "Gallery east", "second", [[hx1 - g, bS, hx1, tip], WL[1]["rect"]], 10),
               Room("2H3", "Bridge", "second", [[hx0 + g, by[0], hx1 - g, by[1]]], 10)]
         # main
         R += [Room("1H1", "Great hall", "main", [[hx0, bS, hx1, 32]], self.lv["hall_ceiling"]),
@@ -461,7 +489,10 @@ class House:
         W, E = sp
         L_, cx, cy = HT.LANDING, *HT.C; xc = math.sqrt((L_["r"] - .2) ** 2 - (by0 - cy) ** 2); a = math.degrees(math.asin((by0 - cy) / L_["r"]))     # the heater's round landing on the bridge's south edge
         land = [(cx + (L_["r"] - .2) * math.cos(math.radians(t)), cy + (L_["r"] - .2) * math.sin(math.radians(t))) for t in np.linspace(180 - a, 360 + a, 49)]
-        G["second"] += [[(hx0 + g, f), (hx0 + g, by0)], [(hx0 + g, by1), (hx0 + g, meet(W, hx0 + g) - .1)], [(hx1 - g, f), (hx1 - g, by0)], [(hx1 - g, by1), (hx1 - g, meet(E, hx1 - g) - .1)],
+        P_ = lambda l: [(l["rib"], f), (l["rib"], l["depth"]), (l["leg"], l["depth"]), (l["leg"], by0)]          # up the rib face's plane, round the window landing, on along the leg
+        land_edge = lambda l: [P_(l)[i:i + 2] for i in range(3)]                                               # one straight run each, meeting at the corners like the rest of the H
+        lw, le = self.window_landings
+        G["second"] += land_edge(lw) + [[(hx0 + g, by1), (hx0 + g, meet(W, hx0 + g) - .1)]] + land_edge(le) + [[(hx1 - g, by1), (hx1 - g, meet(E, hx1 - g) - .1)],
                         [(hx0 + g, by0), (cx - xc, by0)] + land[1:-1] + [(cx + xc, by0), (hx1 - g, by0)], [(hx0 + g, by1), (hx1 - g, by1)], [(hx0, tip), (arc_x(W, tip, True), tip)], [(arc_x(E, tip, False), tip), (hx1, tip)],
                         HT.circle(L_["guard"], 72) + [HT.circle(L_["guard"], 72)[0]]]                # round the oculus, closed
         for s, (x0, x1) in ((W, (hx0, hx0 + g)), (E, (hx1 - g, hx1))):
