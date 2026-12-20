@@ -51,7 +51,7 @@ def build():
     vein = np.clip(1 - np.abs(vn - .5) / .007, 0, 1) ** 1.5 * np.clip((vm - .5) / .18, 0, 1); save("soapstone", a + (np.array([.58, .63, .61]) - a) * (.38 * vein)[..., None])
     save("ashlar", lerp(.65 * bed + .35 * spk, (0, (.72, .56, .38)), (.5, (.80, .66, .47)), (1, (.88, .76, .58))))        # the exposed walls' dressed faces: no joints (theirs are geometry), 1 m tile
     from . import photo_textures as ph                                                                                   # and the joint-free photo for Blender and Unreal
-    if not (ph.DST / "P_ashlar.jpg").exists() and (ph.SRC / "sandstone_blocks_08" / "color.jpg").exists(): ph.ashlar()
+    if not (ph.DST / "P_ashlar.jpg").exists() and (ph.src("sandstone_blocks_08") / "color.jpg").exists(): ph.ashlar()
     return sorted(OUT.glob("*.jpg"))
 
 

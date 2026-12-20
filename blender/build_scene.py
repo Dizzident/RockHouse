@@ -127,7 +127,16 @@ def mats():
     base = g.mix(g.ramp(cl.outputs["Fac"], [(.25, (.085, .12, .13)), (.8, (.20, .26, .27))]), (.27, .33, .34), vm.outputs[0])
     jt = g.n("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="jt"); cv = g.n("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="cav")
     c = g.mix(g.mix(base, (.35, .35, .35), jt.outputs["Fac"], "MULTIPLY"), (.62, .64, .64), cv.outputs["Fac"], "MULTIPLY")
+    ph = OUT / "textures_photo" / "P_soapstone.jpg"; rough = None                    # the 4K stone the game uses (rockhouse.photo_textures.soapstone), box-mapped on a 2 m tile
+    if ph.exists():
+        mp = g.n("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (.5, .5, .5); g.l(tc.outputs["Object"], mp.inputs["Vector"])
+        def img(f, nc=False):
+            t = g.n("ShaderNodeTexImage"); t.image = bpy.data.images.load(str(f), check_existing=True); t.projection = "BOX"; t.projection_blend = .25; g.l(mp.outputs["Vector"], t.inputs["Vector"])
+            if nc: t.image.colorspace_settings.name = "Non-Color"
+            return t.outputs["Color"]
+        base = img(ph); rough = img(ph.with_name("P_soapstone_r.jpg"), True); c = g.mix(g.mix(base, (.35, .35, .35), jt.outputs["Fac"], "MULTIPLY"), (.62, .64, .64), cv.outputs["Fac"], "MULTIPLY")
     fn = g.n("ShaderNodeTexNoise", i_Scale=60.0, i_Detail=4.0); g.l(tc.outputs["Object"], fn.inputs["Vector"]); g.bump(fn.outputs["Fac"], .05, .002); g.set(c, .4, Coat_Weight=.22, Coat_Roughness=.18)
+    if rough: g.l(rough, g.b.inputs["Roughness"])
     N("firebrick").set((.42, .27, .17), .9); N("fabric_dk").set((.37, .31, .25), .95)
     # the basement bar and wine room (owner 2026-12-20): honed black granite, backlit onyx, bottles, the arcade's screens and marquees
     granite("honed_black", [(0, (.035, .035, .04)), (.6, (.07, .07, .075)), (1, (.11, .105, .11))], .3, island=False, spk=300)

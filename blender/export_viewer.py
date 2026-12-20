@@ -35,9 +35,13 @@ def material(name, img=None, color=None, rough=.5, metal=0.0, alpha=1.0, emit=No
     new[name] = m; return m
 
 
-def convert(old):
+HONED = ("heater_toe_plinths", "heater_oculus_ring")                          # black granite honed, not polished: the counter's stone with a satin finish (Unreal MinRough)
+
+
+def convert(old, honed=False):
     """Blender material -> (new materials, tile, grain axis)."""
     n = old.name; ax = None
+    if n == "counter" and honed: return [material("counter_honed", "counter", rough=.45)], TILE["counter"], None
     if n[:-2] in ("oak", "wood") and n[-2] == "_": ax = n[-1]; n = n[:-2]
     b = next((x for x in old.node_tree.nodes if x.type == "BSDF_PRINCIPLED"), None)
     if n in ("granite", "granite_roof"): return [material(f"{n}_{k}", f"{n}_{k}", rough=ROUGH[n]) for k in "abcd"], TILE[n], None
@@ -89,7 +93,7 @@ def process(o):
     keep_uv = any(m and m.name == "screen" for m in me.materials)
     if not keep_uv:
         while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
-    olds = list(me.materials) or [bpy.data.materials["black"]]; conv = [convert(m) for m in olds]; slots = []; base = []
+    olds = list(me.materials) or [bpy.data.materials["black"]]; conv = [convert(m, o.name.startswith(HONED)) for m in olds]; slots = []; base = []
     for ms, *_ in conv: base.append(len(slots)); slots += ms
     each = [m.name == "ashlar" for m in olds]                            # exposed sandstone: every stone its own piece of the photo (Unreal P_ashlar, 3 m tile)
     uv = me.uv_layers.active if keep_uv else me.uv_layers.new(name="UVMap"); isl = islands(me) if any(len(c[0]) > 1 for c in conv) or any(each) else None; rng = np.random.default_rng(5); shade = {}

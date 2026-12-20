@@ -74,15 +74,16 @@ def instance(name, parent, tex=None, scalar=None, vector=None):
 
 
 def texture(file, folder="Tex", kind="color", wrap=True):
-    """Import one image. kind: color, normal, normal_dx, mask, hdr, data, lut (a colour grading LUT: 16 bit float, no mips, read as stored)."""
+    """Import one image. kind: color, color_hq (the house's photo scans: BC7, 8 bits a texel, against BC1's 4: no blocky gradients in the soapstone
+    and oak at 4K), normal, normal_dx (both BC5), mask, hdr, data, lut (a colour grading LUT: 16 bit float, no mips, read as stored)."""
     n = os.path.splitext(os.path.basename(file))[0]; path = f"{W}/{folder}/{n}"
-    stamp = str(int(os.path.getmtime(file)))
+    stamp = str(int(os.path.getmtime(file))) + (":bc7" if kind == "color_hq" else "")
     if EAL.does_asset_exist(path):
         t = EAL.load_asset(path)
         if EAL.get_metadata_tag(t, "rh") == stamp: return t
     k = U.AssetImportTask(); [k.set_editor_property(a, b) for a, b in dict(filename=file, destination_path=f"{W}/{folder}", destination_name=n, automated=True, replace_existing=True, save=False).items()]; AT.import_asset_tasks([k]); t = EAL.load_asset(path)
     if not t: U.log_error(f"RH import failed {file}"); return None
-    C = U.TextureCompressionSettings; t.set_editor_property("srgb", kind == "color"); t.set_editor_property("compression_settings", {"color": C.TC_DEFAULT, "normal": C.TC_NORMALMAP, "normal_dx": C.TC_NORMALMAP, "mask": C.TC_MASKS, "hdr": C.TC_HDR_COMPRESSED, "data": C.TC_HDR_F32, "lut": C.TC_HDR}[kind])
+    C = U.TextureCompressionSettings; t.set_editor_property("srgb", kind in ("color", "color_hq")); t.set_editor_property("compression_settings", {"color": C.TC_DEFAULT, "color_hq": C.TC_BC7, "normal": C.TC_NORMALMAP, "normal_dx": C.TC_NORMALMAP, "mask": C.TC_MASKS, "hdr": C.TC_HDR_COMPRESSED, "data": C.TC_HDR_F32, "lut": C.TC_HDR}[kind])
     if kind == "normal": t.set_editor_property("flip_green_channel", True)
     if kind == "data": t.set_editor_property("mip_gen_settings", U.TextureMipGenSettings.TMGS_NO_MIPMAPS); t.set_editor_property("filter", U.TextureFilter.TF_NEAREST); t.set_editor_property("never_stream", True)
     if kind == "hdr": t.set_editor_property("mip_gen_settings", U.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE)
@@ -111,6 +112,16 @@ def meshes(file, folder, prune=False):
             a = EAL.load_asset(p)
             if isinstance(a, U.StaticMesh) and a.get_name() not in r: U.log(f"RH removing stale mesh {p}"); EAL.delete_asset(p)
     return r
+
+
+def pieces_fresh(out):
+    """rockhouse.pieces.fingerprint repeated: the sha1 over the files pieces.json names. False when the pieces were made from another house
+    (in ray traced mode their granite is the finished skin: stale pieces stand inside the new walls and flicker). None for pieces made before
+    the fingerprint (v1)."""
+    import hashlib; J = json.load(open(out + "/pieces/pieces.json")); h = hashlib.sha1(); root = os.path.dirname(out)
+    if "source" not in J: return None
+    for f in J["source_files"]: q = os.path.join(root, f); h.update(f.encode() + b"\0" + (open(q, "rb").read() if os.path.exists(q) else b"-") + b"\0")
+    return J["source"] == h.hexdigest()
 
 
 V1_DX = float(re.search(r"^V1_DX = ([\d.]+)", open(ROOT + "/landscape/world.py").read(), re.M).group(1))      # one number for the landscape and the game

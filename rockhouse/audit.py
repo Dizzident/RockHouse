@@ -105,6 +105,33 @@ class F:
     check: str; sev: str; level: str; room: str; msg: str; at: list; key: str; allowed: str = ""
 
 
+def prism_zfight(P, tol=.003, min_area=.01, focus=None):
+    """Coplanar faces that look the same way in a set of plan prisms [(name, material, plan, z0, z1)] (the pit sofas and their stone, which
+    Blender extrudes from rockhouse.heater): tops or bottoms at one height over a shared plan area, and sides on one line with the same
+    outward side over a shared length and height. focus: only pairs with one of these indices. Returns [(i, j, what, sq ft, (x, y, z))]."""
+    def ccw(q): q = list(q); return q if sum(q[k][0] * q[(k + 1) % len(q)][1] - q[(k + 1) % len(q)][0] * q[k][1] for k in range(len(q))) > 0 else q[::-1]
+    Q = [(n, mat, ccw(q), z0, z1, sg.Polygon(q).buffer(0)) for n, mat, q, z0, z1 in P]; out = []
+    for i in range(len(Q)):
+        for j in range(i + 1, len(Q)):
+            if focus is not None and i not in focus and j not in focus: continue
+            a, b = Q[i], Q[j]
+            for za, zb, what in ((a[3], b[3], "bottom"), (a[4], b[4], "top")):
+                if abs(za - zb) < tol and a[5].intersection(b[5]).area > min_area: c = a[5].intersection(b[5]).representative_point(); out.append((i, j, what, a[5].intersection(b[5]).area, (c.x, c.y, za)))
+            h = min(a[4], b[4]) - max(a[3], b[3])
+            if h <= tol: continue
+            for k in range(len(a[2])):
+                p0, p1 = np.array(a[2][k], float), np.array(a[2][(k + 1) % len(a[2])], float); L = np.linalg.norm(p1 - p0)
+                if L < tol: continue
+                u = (p1 - p0) / L; n_ = np.array([u[1], -u[0]])                                     # outward normal of a ccw ring
+                for m in range(len(b[2])):
+                    q0, q1 = np.array(b[2][m], float), np.array(b[2][(m + 1) % len(b[2])], float); M = np.linalg.norm(q1 - q0)
+                    if M < tol or abs(abs(np.dot(u, (q1 - q0) / M)) - 1) > 1e-4 or np.dot(n_, np.array([(q1 - q0)[1], -(q1 - q0)[0]]) / M) < .9999: continue
+                    if abs(np.dot(q0 - p0, n_)) > tol or abs(np.dot(q1 - p0, n_)) > tol: continue
+                    s0, s1 = sorted((np.dot(q0 - p0, u), np.dot(q1 - p0, u))); ov = min(L, s1) - max(0, s0)
+                    if ov * h > min_area: c = p0 + u * (max(0, s0) + ov / 2); out.append((i, j, "side", ov * h, (c[0], c[1], max(a[3], b[3]) + h / 2)))
+    return out
+
+
 @lru_cache(maxsize=1)
 def scene():
     from .scene import Scene
@@ -540,6 +567,11 @@ class Audit:
                     ma, mc = self.s.parts[a][0], self.s.parts[c][0]
                     self.add("g", "warning" if ma == mc or {ma, mc} & {"bronze", "granite_smooth"} else "error", lv, rn,
                              f"{a} and {c} share a {'xyz'[ax]}={off:+.2f} face ({'+-'[sgn < 0]}{'xyz'[ax]}) over {X.area:.2f} sq ft in {len(getattr(X, 'geoms', [X]))} place(s); seen here", lo + hi, f"{a}|{c}|{'xyz'[ax]}{off}")
+
+        # the pit sofas and their stone are drawn by Blender from plan prisms (rockhouse.heater), not in the scene's parts
+        U = [(f"pit sofa {i} {mat}", mat, q, z0, z1) for i, (mat, q, z0, z1, bev) in enumerate(HT.sofa_parts())]; P = U + [(n, mat, q, z0, z1) for n, mat, q, z0, z1 in HT.pit_stone()]
+        for i, j, what, area, at in prism_zfight(P, focus=set(range(len(U)))):                # the stone's own faces are solids, checked above
+            a, c = P[i], P[j]; self.add("g", "error", "main", "Great hall", f"{a[0]} and {c[0]} share a {what} face over {area:.2f} sq ft", [*at], f"{a[0]}|{c[0]}|{what}")
 
     # ------------------------------------------------------------ h: openings and glass
     def _blockers(self):

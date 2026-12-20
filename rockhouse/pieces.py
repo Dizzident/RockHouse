@@ -1,11 +1,13 @@
 """Every stone and steel piece of the shell as its own solid, with the order it is set in and where it waits before that.
 
   uv run python -m rockhouse.pieces      -> out/pieces/{pieces.glb, data.exr, pieces.json}
+  uv run python -m rockhouse.pieces --if-stale     the same, only when pieces.json's fingerprint (`source`) no longer matches the house
 
 Every stone is a catalogue solid (stone.Kit) turned and moved into place: nothing is cut to fit. Walls and roof are laid
 out on one lattice, 18 in along and 21 in up, and filled from stock lengths. Order: one sandstone course, the pier blocks
 and granite course in front of it, their baffles, all round; then the ribs; then planks and roof bars from both eaves up.
 World axes are the model's: feet, x east, y north, z up. data.exr holds four texels per piece in Unreal axes and metres."""
+import hashlib
 import json
 import math
 import struct
@@ -20,6 +22,23 @@ from .stone import Kit, roof_axes, short_springers, strut_rows, pocketed, ZX
 from . import heater as HT
 
 OUT = ROOT / "out" / "pieces"; COLS = 128
+
+SOURCES = ("out/model.json", "params.yaml", "kit/stones.yaml", "rockhouse/pieces.py", "rockhouse/stone.py", "rockhouse/kit.py")      # what the pieces are made from
+
+
+def fingerprint(root=ROOT):
+    """sha1 over SOURCES (paths from the repository root). In ray traced mode the game shows these granite pieces as the finished skin, so pieces
+    from an older house stand inside the new one: stale head stones through the attic gables flickered against the sandstone (2026-12-20).
+    unreal/RockHouse/Scripts/rh.py repeats this to refuse stale pieces."""
+    h = hashlib.sha1()
+    for f in SOURCES: q = root / f; h.update(f.encode() + b"\0" + (q.read_bytes() if q.exists() else b"-") + b"\0")
+    return h.hexdigest()
+
+
+def stale():
+    try: return json.load(open(OUT / "pieces.json")).get("source") != fingerprint() or not (OUT / "pieces.glb").exists()
+    except (OSError, ValueError): return True
+
 # Laydown areas: flat ground either side of the house, the front approach left clear (x0, y0, x1, y1)
 YARDS = {"W": [(-130, -100, -22, 160)], "E": [(134, -100, 242, 160)], "N": [(68, 76, 150, 144)]}
 WALL = {36: 1.0, 18: 1.7, 24: 3.0, 12: 5.0}; CROSS = {36: 1.0, 18: 1.7, 24: 3.0, 30: 4.0, 12: 5.0}     # sandstone stock lengths and how much the filler dislikes each
@@ -634,7 +653,9 @@ def main():
     tri = glb.write(OUT / "pieces.glb", M, .3048); v, n, f = flat(rock(h)); a = abs(n); uv = np.where((a[:, 2] > .5)[:, None], v[:, :2], np.where((a[:, 0] > .5)[:, None], v[:, 1:], v[:, ::2])); glb.write(OUT / "rock.glb", {"P_rock": glb.Mesh().add("V_rock", v, n, uv * .3048, (1, 1, 1, 1), f)}, .3048); sawn_sandstone(); write_exr(OUT / "data.exr", D)
     C = Counter(p.kind for p in P); vol = Counter()
     for p in P: vol[p.mat] += p.m.volume()
-    json.dump(dict(count=N, cols=COLS, rows=D.shape[0], kinds=C, types=len({p.code for p in P if p.code}), stacked_perpends=s.stacked, volume_cf={k: round(v) for k, v in vol.items()}, yards=YARDS, phases=PHASE), open(OUT / "pieces.json", "w"), indent=1); np.savez(OUT / "check.npz", pos=pos, c=c, R=Rs, t0=t0, dur=dur); print(N, "pieces", tri, "triangles", dict(C), "no room for", full); return P, pos, Rs, c, t0
+    json.dump(dict(source=fingerprint(), source_files=list(SOURCES), count=N, cols=COLS, rows=D.shape[0], kinds=C, types=len({p.code for p in P if p.code}), stacked_perpends=s.stacked, volume_cf={k: round(v) for k, v in vol.items()}, yards=YARDS, phases=PHASE), open(OUT / "pieces.json", "w"), indent=1); np.savez(OUT / "check.npz", pos=pos, c=c, R=Rs, t0=t0, dur=dur); print(N, "pieces", tri, "triangles", dict(C), "no room for", full); return P, pos, Rs, c, t0
 
 
-if __name__ == "__main__": main()
+if __name__ == "__main__":
+    if "--if-stale" in sys.argv and not stale(): print("pieces up to date"); sys.exit()
+    main()

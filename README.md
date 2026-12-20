@@ -247,6 +247,63 @@ Every stone comes from the 185 types on sheet ST-106. The steel has no bolts or 
 
 Photo textures are CC0 scans from Poly Haven and ambientCG, listed in `landscape/SOURCES.md` and `rockhouse/photo_textures.py`. The weather sounds are synthesised.
 
+### Texture detail at 4K
+
+On a 3840 px screen at the game's 85 degree field of view, one pixel covers 0.72 mm of a surface 1.5 m away (0.29 mm at 0.6 m). Every house
+surface with a photo scan now has at most 0.75 mm a texel, so its detail holds up at 1.5 m. Seats and counters, seen from 0.6 m, are finer
+still. `rockhouse/photo_textures.py` picks 2K or 4K for each scan to meet that limit, and prints the figure for each slot. Last checked
+2026-12-20.
+
+| Surface (glTF slot) | Scan | Size | Tile (m) | mm a texel | Nearest view | Was |
+|---|---|---|---|---|---|---|
+| Sandstone walls, joint-free ashlar | sandstone_blocks_08 | 4K | 3.0 | 0.73 | 1.5 m | 2K, 1.46 |
+| Oak floors | WoodFloor051 | 4K | 2.6 | 0.63 | 1.5 m (standing) | 2K, 1.27 |
+| Floor flags | Granite002A | 4K | 1.82 | 0.44 | 1.5 m | 2K, 0.89 |
+| Oak, oak doors | oak_veneer_01 | 4K | 1.8 | 0.44 | 1.5 m | 2K, 0.88 |
+| Dark wood | oak_veneer_01 | 4K | 1.6 | 0.39 | 1.5 m | 2K, 0.78 |
+| Framing lumber (rec room bench, racks) | oak_veneer_01 | 4K | 1.6 | 0.39 | 1.5 m | procedural 1K, 1.56 |
+| Heater soapstone | Marble009, recoloured | 4K | 2.0 | 0.49 | 1.5 m (the sofas) | procedural 1K, 1.95 |
+| Counters, black honed plinths | Granite003A | 4K | 1.4 | 0.34 | 0.6 m | 2K, 0.68 |
+| Granite skin a, d; flamed fins | Granite002A | 4K | 1.1, 0.8 | 0.27, 0.20 | 1.5 m | 2K (d at 0.39) |
+| Granite skin b, c | Granite001A, Granite005A | 2K | 1.1, 1.3 | 0.54, 0.63 | 1.5 m | same |
+| Upholstery, rugs, carpet | Fabric036 | 2K | 0.5 | 0.24 | 0.6 m | same |
+
+- **Every slot has all three maps:** colour, normal (DirectX) and roughness. The fabric's normal map gives the weave its relief.
+- **The soapstone:** the pattern comes from a verde serpentine scan, with its tones mapped onto the approved grey-green.
+  - Light talc veins run through grey-green mottling.
+  - The finish is oiled satin, with roughness from about 0.22 to 0.43. The veins are a little duller than the polished ground.
+  - The normal map carries the slight relief of the veins.
+  - Blender and Unreal use the same files.
+- **Not photo textures:** painted, plaster and metal surfaces are flat colours. Their roughness comes from the material, so they need no maps.
+- **Landscape textures:** the ground textures in `out/landscape/textures` are 2K on tiles of 1.0 to 2.4 m (0.5 to 1.2 mm a texel). They are
+  seen from 1.7 m or more and at a slant, where 16x anisotropic filtering matters more than texel count. They were left as they are.
+- **Unreal import (`rh.texture`):**
+  - The house scans' colour maps are BC7, sRGB (kind `color_hq`). BC7 is 8 bits a texel, against BC1's 4, and stops blocky gradients in
+    the soapstone and oak.
+  - Normal maps are BC5. Roughness maps are linear masks.
+  - Every texture has full mips in the World texture group, with no size cap: the group's limit is 16384.
+- **Memory:**
+  - The 19 slots take about 0.8 GB of VRAM with every mip resident.
+  - Monitor mode (`Config/Custom/Monitor/DefaultEngine.ini`) raises the streaming pool from 1000 MB to 3000 MB. At 1080p, with the 2K scans,
+    the old pool was already 62% full. It also sets 16x anisotropic filtering.
+  - The pool sits beside the 2 GB ray tracing geometry pool and stays well inside the card's 16 GB.
+  - Virtual textures were not needed: no texture is larger than 4K, and there are few of them.
+
+### Flicker fixes (2026-12-20)
+
+- **The sofas:** arm faces lay in the same planes as the base, back and cushion ends, and the cushions ran under the arms.
+  - Now the cushions stop at the arms' inner faces, and each arm stands 3/8 in proud of the base and back at the aisle.
+  - Audit check g (`prism_zfight`) and `tests/test_sofas.py` check every upholstery prism for a shared face.
+- **The stairs:** the flamed granite fins rendered as mirror-polished stone. The scan's roughness map is a polished slab's, about 0.02.
+  - Under Lumen, the mirror reflections of the glass, rods and column shimmered as the camera moved.
+  - The fins now have a least roughness of 0.55 (`FINISH` in `build_world.py`, parameter `MinRough` in `M_House`). The black honed toe
+    plinths and oculus ring get 0.42; these were the "steel plate" under the sofa arms.
+- **The attic gables:** in ray traced mode the game shows `out/pieces` as the granite skin. The pieces on disk came from an older house,
+  and their flat-arch head stones stood inside the new gable walls.
+  - `pieces.json` now carries a fingerprint of the files the pieces are made from.
+  - `setup.sh` remakes the pieces whenever that fingerprint changes (`python -m rockhouse.pieces --if-stale`), and the Unreal import refuses
+    stale pieces.
+
 ## Source
 
 Erosion rates: Portenga and Bierman 2011, "Understanding Earth's eroding surface with 10Be", *GSA Today* 21(8).

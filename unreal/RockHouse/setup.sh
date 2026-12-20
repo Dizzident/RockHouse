@@ -6,10 +6,10 @@ set -euo pipefail; HERE=$(cd "$(dirname "$0")" && pwd); cd "$HERE/../.."; export
 step() { [ -e "$1" ] && { echo "have $1"; return; }; echo "== making $1"; shift; "$@"; }
 B="blender -b --python-exit-code 1"; mkdir -p out
 [ -e out/viewer/house.glb ] || ./build.sh
-step out/textures_photo uv run python -m rockhouse.photo_textures
+step out/textures_photo/P_soapstone.jpg uv run python -m rockhouse.photo_textures                   # the 4K scans and the heater's soapstone (2026-12-20)
 step out/landscape/placement.json landscape/build.sh
 step out/sounds uv run python "$HERE/Scripts/sounds.py"
-step out/pieces/pieces.glb uv run python -m rockhouse.pieces
+uv run python -m rockhouse.pieces --if-stale                                                   # remade whenever the house changes: in ray traced mode the game shows them as the skin
 step out/look/agx_lut.exr $B -P "$HERE/Scripts/look_lut.py"                                 # Blender's AgX look as a grading LUT
 step out/lightmaps/ready.json $B out/rockhouse.blend -P blender/bake_light.py -- --quality "${QUALITY:-final}" --work out/lightmaps/work      # final: about 50 minutes; QUALITY=draft: about 5
 [ "${RH_V1:-1}" = 0 ] || step out/house_v1/out/lightmaps/ready.json ./build_v1.sh                # the original v1 beside it, from git tag v1: about the same again

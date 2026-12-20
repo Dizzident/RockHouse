@@ -318,18 +318,24 @@ def aisle(k, r0, r1, gap=PIT["gap"]):
 
 def sofa_parts():
     """The upholstery of the four quadrant sofas: [(material, plan, z0, z1, bevel)]. A stone toe plinth (in the solids), an upholstered base,
-    three seat cushions, a high back and three back cushions, low rounded arms at the aisles."""
-    rf, rb = PIT["r_front"], PIT["r_back"]; seat, bt = PIT["seat"], PIT["back_top"]; out = []
+    three seat cushions, a high back and three back cushions, low rounded arms at the aisles. No two parts share a face that looks the same way
+    (they flickered in the game, 2026-12-20): the cushions stop at the arms' inner faces, and each arm stands ARM_PROUD proud of the base and back
+    ends at the aisle (tests/test_sofas.py)."""
+    rf, rb = PIT["r_front"], PIT["r_back"]; seat, bt = PIT["seat"], PIT["back_top"]; out = []; g0 = PIT["gap"] + .2; gc = g0 + 2 * ARM_W   # base and back ends; cushions, inside the arms
     for k in range(4):
-        out += [("fabric_dk", q, FL + .3, seat - .45, .02) for q in quadrant(rf, rb, k, 1, PIT["gap"] + .2)]
-        out += [("fabric", q, seat - .45, seat, .05) for q in quadrant(rf, rb - .8, k, 3, PIT["gap"] + .2)]
-        out += [("fabric_dk", q, seat - .45, bt, .03) for q in quadrant(rb - .8, rb, k, 1, PIT["gap"] + .2)]
-        out += [("fabric", q, seat, bt - .12, .05) for q in quadrant(rb - 1.25, rb - .8, k, 3, PIT["gap"] + .2)]
+        out += [("fabric_dk", q, FL + .3, seat - .45, .02) for q in quadrant(rf, rb, k, 1, g0)]
+        out += [("fabric", q, seat - .45, seat, .05) for q in quadrant(rf, rb - .8, k, 3, gc)]
+        out += [("fabric_dk", q, seat - .45, bt, .03) for q in quadrant(rb - .8, rb, k, 1, g0)]
+        out += [("fabric", q, seat, bt - .12, .05) for q in quadrant(rb - 1.25, rb - .8, k, 3, gc)]
         for side in (0, 1):
-            ga = GAPS[k] if side == 0 else GAPS[(k + 1) % 4]; s = 1 if side == 0 else -1; g = PIT["gap"] / 2 + .1; d = math.radians(ga)
+            ga = GAPS[k] if side == 0 else GAPS[(k + 1) % 4]; s = 1 if side == 0 else -1; g = g0 / 2 - ARM_PROUD; d = math.radians(ga)
             tx, ty = -math.sin(d) * s, math.cos(d) * s; rx, ry = math.cos(d), math.sin(d)
-            Q = [(C[0] + rx * r + tx * (g + w), C[1] + ry * r + ty * (g + w)) for r, w in ((rf, 0), (rb - .8, 0), (rb - .8, .6), (rf, .6))]; out.append(("fabric", Q, seat - .45, seat + .45, .05))
+            W = ARM_W + ARM_PROUD; rk = lambda w: math.sqrt((rb - .8) ** 2 - (g + w) ** 2)                     # its back corners on the back's front arc
+            Q = [(C[0] + rx * r + tx * (g + w), C[1] + ry * r + ty * (g + w)) for r, w in ((rf, 0), (rk(0), 0), (rk(W), W), (rf, W))]; out.append(("fabric", Q, seat - .45, seat + .45, .05))
     return out
+
+
+ARM_W, ARM_PROUD = .6, .03                                                  # arm width inside the base's end; how far the arm stands out past it (3/8 in)
 
 
 def pit_stone():
