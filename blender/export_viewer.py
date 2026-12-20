@@ -11,7 +11,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "out"; V = OUT / "viewer"; V.mkdir(parents=True, exist_ok=True); TEX = OUT / "textures"; F = .3048
 TILE = {"soapstone": (2, 2), "granite": (1, 1), "granite_roof": (1, 1), "sandstone": (2.2, 1.2), "ashlar": (1, 1), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "flags": (1.82, 1.22), "counter": (.8, .8), "ground": (9, 9), "weave": (.25, .25)}
 ROUGH = {"soapstone": .4, "granite": .5, "granite_roof": .55, "granite_smooth": .35, "sandstone": .85, "ashlar": .85, "mortar": .95, "oak_floor": .35, "oak": .42, "wood": .38, "oak_door": .42, "lumber": .7, "flags": .32, "flags_out": .6, "counter": .14, "ground": .95}
-GLOW = {"onyx": ((1.0, .66, .32), 2.5), "arcade_screen": ((.12, .35, 1.0), 1.5), "marquee": ((1.0, .35, .08), 2.0), "fridge_glow": ((.85, .92, 1.0), 2.0)}   # emissive colour, strength
+GLOW = {"onyx": ((1.0, .66, .32), 2.5), "arcade_screen": ((.12, .35, 1.0), 1.5), "marquee": ((1.0, .35, .08), 2.0), "fridge_glow": ((.85, .92, 1.0), 2.0), "coin_lit": ((1.0, .18, .05), 3.0), "popcorn_sign": ((1.0, .78, .3), 2.0)}   # emissive colour, strength
 FABRIC = {"fabric", "fabric_dk", "fabric_blue", "linen", "linen_green", "rug", "rug_grey", "carpet"}
 new = {}
 # name: [x, y, floor z, yaw] in feet, yaw anticlockwise from east; the same places as RHVisitor::Places()
@@ -52,7 +52,8 @@ def convert(old):
     c = tuple(b.inputs["Base Color"].default_value)[:3]; r, me = b.inputs["Roughness"].default_value, b.inputs["Metallic"].default_value; es = b.inputs["Emission Strength"].default_value; ec = tuple(b.inputs["Emission Color"].default_value)[:3]
     if n in FABRIC: return [material(n, "weave", c, .95)], TILE["weave"], None
     if n in ("lamp", "downlight", "flame", "fire"): return [material(n, None, (0, 0, 0), 1, emit=ec, es=6)], (1, 1), None
-    if n in GLOW: return [material(n, None, GLOW[n][0], .3, emit=GLOW[n][0], es=GLOW[n][1])], (1, 1), None          # the basement bar's onyx, the arcade, the fridges
+    gk = next((g_ for g_ in GLOW if n == g_ or n.startswith(g_ + "_")), None)                                       # arcade_screen_0..3, marquee_0..3: the base glow, their own colour
+    if gk: cc = c if n != gk else GLOW[gk][0]; return [material(n, None, cc, .3, emit=cc, es=GLOW[gk][1])], (1, 1), None          # the basement bar's onyx, the arcade, the fridges
     return [material(n, None, c, r, me)], (1, 1), None
 
 

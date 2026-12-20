@@ -135,6 +135,7 @@ def mats():
     g.set(c, .25); g.l(c, g.b.inputs["Emission Color"]); g.b.inputs["Emission Strength"].default_value = 2.2
     N("amber").set((.16, .06, .012), .05); N("bottle_clear").set((.55, .60, .58), .05)
     em("arcade_screen", (.12, .35, 1.0), 1.1); em("marquee", (1.0, .35, .08), 1.6); em("fridge_glow", (.85, .92, 1.0), 2.0)
+    arcade_mats(em)
 
 
 # ------------------------------------------------------------ geometry helpers (feet in)
@@ -844,29 +845,137 @@ def bar():
     if lr: rug(lr, "rug_grey")
 
 
+ART = [((.50, .04, .05), (.03, .03, .035), (1.0, .78, .25)), ((.05, .09, .30), (.95, .45, .08), (.35, .85, 1.0)),
+       ((.04, .30, .30), (.90, .86, .74), (1.0, .35, .55)), ((.24, .06, .30), (.95, .70, .15), (.45, 1.0, .45))]     # the four cabinets: side colour, art colour, screen accent
+
+
+def arcade_mats(em):
+    """The arcade (owner 2026-12-20): per cabinet a laminate side with a sweeping stripe, a back-lit marquee of bands and stars, a screen of a
+    pixel-block playfield; a red enamel and chrome for the popcorn cart, its lit header, popcorn. No names, logos or game art."""
+    for k, (a, b, c) in enumerate(ART):
+        g = N(f"arcade_side_{k}"); wv = g.n("ShaderNodeTexWave", i_Scale=1.1, i_Distortion=2.0 + k, i_Detail=1.0); g.l(g.coord((1, 1, 1.6 + .3 * k)), wv.inputs["Vector"])
+        g.set(g.ramp(wv.outputs["Fac"], [(.0, a), (.58, a), (.62, b), (.74, b), (.78, a)]), .32); g.b.inputs["Base Color"].default_value = (*a, 1)
+        g = N(f"marquee_{k}"); gr = g.n("ShaderNodeTexWave", i_Scale=3.0 + k, i_Distortion=4.0, i_Detail=2.0); g.l(g.coord((1, 1, 6)), gr.inputs["Vector"]); vo = g.n("ShaderNodeTexVoronoi", i_Scale=40.0); g.l(g.coord(), vo.inputs["Vector"])
+        st = g.ramp(vo.outputs["Distance"], [(.0, (1, 1, 1)), (.06, (0, 0, 0))]); col_ = g.mix(g.ramp(gr.outputs["Fac"], [(.2, a), (.5, b), (.8, c)]), (1, 1, .95), st, "ADD")
+        g.set((0, 0, 0), .3); g.l(col_, g.b.inputs["Emission Color"]); g.b.inputs["Emission Strength"].default_value = 1.0; g.b.inputs["Base Color"].default_value = (*b, 1)
+        g = N(f"arcade_screen_{k}"); br = g.n("ShaderNodeTexBrick", i_Scale=1.0); br.inputs["Brick Width"].default_value = .05; br.inputs["Row Height"].default_value = .035; br.inputs["Mortar Size"].default_value = .004
+        br.inputs["Color1"].default_value = (*c, 1); br.inputs["Color2"].default_value = (.02, .02, .08, 1); br.inputs["Mortar"].default_value = (.01, .01, .03, 1); g.l(g.coord(), br.inputs["Vector"])
+        g.set((0, 0, 0), .1); g.l(br.outputs["Color"], g.b.inputs["Emission Color"]); g.b.inputs["Emission Strength"].default_value = .65; g.b.inputs["Base Color"].default_value = (*c, 1)
+    em("coin_lit", (1.0, .18, .05), 3.0); N("red_enamel").set((.52, .025, .02), .22, Coat_Weight=.6, Coat_Roughness=.08)
+    em("popcorn_sign", (1.0, .78, .3), 2.0)                                                                    # the lit header field behind red letters
+    g = N("popcorn"); nz = g.n("ShaderNodeTexNoise", i_Scale=180.0, i_Detail=3.0); g.bump(nz.outputs["Fac"], .6, .004); g.set(g.ramp(nz.outputs["Fac"], [(.35, (.95, .86, .62)), (.7, (1.0, .95, .80))]), .85); g.b.inputs["Base Color"].default_value = (.97, .90, .70, 1)
+
+
+def extrude_vz(name, mat, w, prof, u0, u1):
+    """A profile in a wall's vertical plane (v out from the wall, z up; Wall w) extruded along the wall from u0 to u1: cabinet sides, bodies, slabs."""
+    import bmesh
+    n = len(prof); V = [w.p(u0, v, z) for v, z in prof] + [w.p(u1, v, z) for v, z in prof]
+    o = mesh(name, V, [list(range(n)), list(range(n, 2 * n))] + [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)], mat, "furniture")
+    b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(o.data); b.free(); return o
+
+
+def on_line(P0, P1, s, off=0.0):
+    """Point s along the profile line P0 -> P1 (v, z), off along its outward normal."""
+    dv, dz = P1[0] - P0[0], P1[1] - P0[1]; L = math.hypot(dv, dz); return (P0[0] + dv * s + dz / L * off, P0[1] + dz * s - dv / L * off)
+
+
+def slab(name, mat, w, u0, u1, P0, P1, s0, s1, o0, o1):
+    """A thin plate on the profile line P0 -> P1, from s0 to s1 along it and o0 to o1 out from it, u0 to u1 along the wall."""
+    return extrude_vz(name, mat, w, [on_line(P0, P1, s0, o0), on_line(P0, P1, s1, o0), on_line(P0, P1, s1, o1), on_line(P0, P1, s0, o1)], u0, u1)
+
+
+def word(name, mat, text, P, W, wmax, hmax, depth=.025):
+    """Raised letters (Blender's bundled font) centred on P (ft), standing up z, their faces out along the unit horizontal W, read from outside;
+    scaled to fit wmax x hmax."""
+    cu = bpy.data.curves.new(name, "FONT"); cu.body = text; cu.align_x = "CENTER"; cu.align_y = "CENTER"; cu.extrude = .5
+    o = bpy.data.objects.new(name, cu); SC.collection.objects.link(o); dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+    v = np.array([q.co[:] for q in me.vertices]); f = [list(q.vertices) for q in me.polygons]; bpy.data.objects.remove(o); bpy.data.curves.remove(cu); bpy.data.meshes.remove(me)
+    lo, hi = v.min(0), v.max(0); k = min(wmax / (hi[0] - lo[0]), hmax / (hi[1] - lo[1])); c = (lo + hi) / 2
+    P, W, Z = np.asarray(P, float), np.asarray(W, float), np.array([0., 0., 1.]); U = np.cross(Z, W)
+    V = P + (v[:, :1] - c[0]) * k * U + (v[:, 1:2] - c[1]) * k * Z + (v[:, 2:3] - lo[2]) / (hi[2] - lo[2]) * depth * W
+    return mesh(name, V, f, mat, "furniture")
+
+
+def puffs(name, mat, pts, rng=(.03, .05)):
+    """Popped kernels: a lumpy little icosphere at each point (ft), one mesh."""
+    import bmesh
+    b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=1, radius=1.0); tv = np.array([q.co[:] for q in b.verts]); tf = [[q.index for q in fc.verts] for fc in b.faces]; b.free()
+    V, Fc = [], []
+    for p in pts:
+        r = random.uniform(*rng); sc = np.array([random.uniform(.8, 1.25) for _ in range(3)]) * r; Fc += [[j + len(V) for j in fc] for fc in tf]
+        V += (np.asarray(p) + tv * sc * (1 + .25 * np.sin(7 * tv[:, :1] + 5 * tv[:, 1:2] + random.uniform(0, 6)))).tolist()
+    return mesh(name, V, Fc, mat, "furniture")
+
+
 def popcorn(i):
-    """A theater popcorn cart: red cabinet on casters, glass kettle case, a lit marquee head (owner 2026-12-20)."""
-    x0, y0, x1, y1 = B(i); z = i["z0"]; h = i["z1"] - z
-    for x, y in ((x0 + .3, y0 + .3), (x1 - .3, y0 + .3), (x0 + .3, y1 - .3), (x1 - .3, y1 - .3)): cyl("caster", "black", x, y, z, z + .4, .14, n=12)
-    bx("pop_cart", "book1", x0 + .1, y0 + .1, z + .4, x1 - .1, y1 - .1, z + 2.9, .03); bx("pop_shelf", "black_steel", x0 + .05, y0 + .05, z + 2.9, x1 - .05, y1 - .05, z + 2.98, .01)
-    bx("pop_handle", "brushed_steel", x1 - .05, y0 + .35, z + 2.3, x1 + .1, y1 - .35, z + 2.38, 0)
-    bx("pop_corn", "food", x0 + .25, y0 + .25, z + 2.98, x1 - .25, y1 - .25, z + 3.5, .12, seg=3); bx("pop_glass", "glass", x0 + .2, y0 + .2, z + 2.98, x1 - .2, y1 - .2, z + h - .45, 0)
-    many("pop_posts", "book1", [(x, y, z + 2.98, x + .12, y + .12, z + h - .45) for x in (x0 + .14, x1 - .26) for y in (y0 + .14, y1 - .26)])
-    bx("pop_roof", "book1", x0 + .08, y0 + .08, z + h - .45, x1 - .08, y1 - .08, z + h, .05); bx("pop_marquee", "marquee", x1 - .1, y0 + .3, z + h - .38, x1 - .06, y1 - .3, z + h - .08, 0)
-    cyl("pop_kettle", "stainless", (x0 + x1) / 2, (y0 + y1) / 2, z + h - 1.25, z + h - .8, .38, .3, n=24); cyl("pop_rod", "brushed_steel", (x0 + x1) / 2, (y0 + y1) / 2, z + h - .8, z + h - .45, .03, n=8)
+    """A theater popcorn cart (owner 2026-12-20): red enamel cabinet with chrome trim on four casters and a push handle; a glass kettle case, four
+    glass sides in a chrome frame, the stainless kettle hung inside over a heap of popcorn; a red roof and a lit striped header with chaser bulbs."""
+    x0, y0, x1, y1 = B(i); z = i["z0"]; h = i["z1"] - z; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    a0, a1, b0, b1 = x0 + .12, x1 - .3, y0 + .1, y1 - .1; zc0, zc1 = z + .5, z + 2.8                                     # the cart cabinet
+    for x, y in ((a0 + .25, b0 + .25), (a1 - .25, b0 + .25), (a0 + .25, b1 - .25), (a1 - .25, b1 - .25)):
+        cyl("caster_wheel", "black", x, z + .17, y - .07, y + .07, .17, n=20, axis="y"); cyl("caster_stem", "chrome", x, y, z + .17, zc0, .04, n=10); cyl("caster_plate", "chrome", x, y, zc0 - .04, zc0, .12, n=12)
+    bx("pop_cabinet", "red_enamel", a0, b0, zc0, a1, b1, zc1, .05, seg=3)
+    many("pop_trim", "chrome", [(a0 - .02, b0 - .02, zc0, a1 + .02, b1 + .02, zc0 + .08), (a0 - .02, b0 - .02, zc1 - .08, a1 + .02, b1 + .02, zc1)] + [(x - .03, y - .03, zc0, x + .03, y + .03, zc1) for x in (a0, a1) for y in (b0, b1)])
+    bx("pop_door_line", "black", a1, b0 + .3, zc0 + .2, a1 + .005, b1 - .3, zc1 - .2, 0); bx("pop_door_pull", "chrome", a1, cy - .3, zc1 - .5, a1 + .05, cy + .3, zc1 - .44, .01)
+    tube([(a1, b0 + .25, zc1 - .1), (x1 - .04, b0 + .25, zc1 - .1), (x1 - .04, b1 - .25, zc1 - .1), (a1, b1 - .25, zc1 - .1)], .035, "chrome")       # push handle
+    cyl("pop_grip", "black", x1 - .04, zc1 - .1, b0 + .45, b1 - .45, .05, n=16, axis="y")
+    d0, d1 = zc1, zc1 + .08; bx("pop_deck", "chrome", a0 - .04, b0 - .04, d0, a1 + .04, b1 + .04, d1, .02)
+    g0, g1 = d1, z + h - .95; e = .05                                                                            # the glass case
+    many("pop_glass", "glass", [(a0 + e, b0, g0, a1 - e, b0 + .015, g1), (a0 + e, b1 - .015, g0, a1 - e, b1, g1), (a0, b0 + e, g0, a0 + .015, b1 - e, g1), (a1 - .015, b0 + e, g0, a1, b1 - e, g1)])
+    many("pop_frame", "chrome", [(x - .035, y - .035, g0, x + .035, y + .035, g1) for x in (a0, a1) for y in (b0, b1)] + [(a0 - .035, b0 - .035, zz, a1 + .035, b1 + .035, zz + .06) for zz in (g0, g1 - .06)])
+    bx("pop_roof", "red_enamel", a0 - .08, b0 - .08, g1, a1 + .08, b1 + .08, g1 + .14, .04, seg=3)
+    s0, s1 = g1 + .14, z + h - .12; bx("pop_header", "red_enamel", a0 + .05, b0 + .05, s0, a1 - .05, b1 - .05, s1, .03)
+    many("pop_sign", "popcorn_sign", [(a1 - .05, b0 + .2, s0 + .1, a1 - .03, b1 - .2, s1 - .1), (a0 + .03, b0 + .2, s0 + .1, a0 + .05, b1 - .2, s1 - .1), (a0 + .2, b0 + .03, s0 + .1, a1 - .2, b0 + .05, s1 - .1), (a0 + .2, b1 - .05, s0 + .1, a1 - .2, b1 - .03, s1 - .1)])
+    zs = (s0 + s1) / 2; hm = min(.3, s1 - s0 - .26)
+    for P, W, wm in (((a1 - .03, cy, zs), (1, 0, 0), b1 - b0 - .5), ((a0 + .03, cy, zs), (-1, 0, 0), b1 - b0 - .5), ((cx, b0 + .03, zs), (0, -1, 0), a1 - a0 - .5), ((cx, b1 - .03, zs), (0, 1, 0), a1 - a0 - .5)):
+        word("pop_letters", "red_enamel", "POPCORN", P, W, wm, hm)
+    for y in np.linspace(b0 + .15, b1 - .15, 7):
+        for zz in (s0 + .05, s1 - .05): cyl("pop_bulb", "lamp", a1 - .02, zz, y - .03, y + .03, .03, n=8, axis="y")
+    bx("pop_lamp", "lamp", a0 + .2, b0 + .2, g1 - .03, a1 - .2, b1 - .2, g1, 0)                                  # warming lamp under the roof
+    k0, k1 = g1 - .75, g1 - .38; cyl("pop_kettle", "stainless", cx - .1, cy, k0, k1, .3, .33, n=28); cyl("pop_lid", "chrome", cx - .1, cy, k1, k1 + .04, .35, n=28)
+    cyl("pop_rod", "chrome", cx - .1, cy, k1, g1, .025, n=8); tube([(cx + .2, cy, k1 - .05), (a1 - .12, cy, k1 + .1)], .02, "black")
+    nx, ny = 12, 10; X = np.linspace(a0 + .03, a1 - .03, nx); Y = np.linspace(b0 + .03, b1 - .03, ny); base = d1 + .22; Vh = []      # the popcorn heap
+    for y in Y:
+        for x in X: r = math.hypot((x - cx + .1) / (a1 - a0), (y - cy) / (b1 - b0)); Vh.append((x, y, base + max(0, .3 - .5 * r) + random.uniform(0, .05)))
+    mesh("pop_heap", Vh, [[j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i] for j in range(ny - 1) for i in range(nx - 1)], "popcorn", "furniture")
+    bx("pop_heap_base", "popcorn", a0 + .03, b0 + .03, d1, a1 - .03, b1 - .03, base, 0)
+    H = lambda x, y: base + max(0, .3 - .5 * math.hypot((x - cx + .1) / (a1 - a0), (y - cy) / (b1 - b0)))
+    pts = [(x, y, H(x, y) + .02) for x, y in ((random.uniform(a0 + .07, a1 - .07), random.uniform(b0 + .07, b1 - .07)) for _ in range(260))]
+    puffs("pop_kernels", "popcorn", pts + [(x, y, z_ + random.uniform(.05, .1)) for x, y, z_ in random.sample(pts, 60)])
 
 
 def arcade(i, k):
-    """A classic upright arcade cabinet, back to the wall: coloured side art, lit marquee, screen and a control panel with stick and buttons."""
+    """A classic upright arcade cabinet, back to the wall (owner 2026-12-20): profiled side panels in coloured laminate with a T-molding round
+    their front edge; a back-lit marquee; a bezel round a recessed, glowing screen under glass; a sloped control panel with sticks and buttons;
+    a coin door with lit slots; a chrome kick plate. Each of the four has its own colours; no names, logos or game art."""
     z = i["z0"]; r, q = room_at(*mid(i), "basement"); side = backs(i, q, False if i["x1"] - i["x0"] < i["y1"] - i["y0"] else True); w = wall_at(q, side, mid(i)[0] if side in "NS" else mid(i)[1], z)
     hw = (i["x1"] - i["x0"]) / 2 if side in "NS" else (i["y1"] - i["y0"]) / 2; v0 = abs({"S": i["y0"], "N": i["y1"], "W": i["x0"], "E": i["x1"]}[side] - face(q, side, z))
-    art = ("book1", "fabric_blue", "book3", "linen_green")[k % 4]; s = .06
-    many("arcade_body", "black", [wb(w, -hw + s, v0, 0, hw - s, v0 + 2.3, 3.0), wb(w, -hw + s, v0, 3.0, hw - s, v0 + 2.85, 3.3), wb(w, -hw + s, v0, 3.3, hw - s, v0 + 1.55, 5.4), wb(w, -hw + s, v0, 5.4, hw - s, v0 + 1.95, 6.2)])
-    many("arcade_side", art, [wb(w, u, v0, a, u + s, v0 + d, b) for u in (-hw, hw - s) for a, b, d in ((0, 3.35, 2.9), (3.35, 5.4, 1.6), (5.4, 6.2, 2.0))])
-    bx("arcade_screen", "arcade_screen", *wb(w, -hw + .25, v0 + 1.55, 3.6, hw - .25, v0 + 1.58, 5.15), 0); bx("arcade_marquee", "marquee", *wb(w, -hw + .15, v0 + 1.95, 5.48, hw - .15, v0 + 1.98, 6.08), 0)
-    bx("arcade_coin", "black_steel", *wb(w, -.35, v0 + 2.3, 1.1, .35, v0 + 2.33, 2.2), 0); [bx("arcade_slot", "marquee", *wb(w, u - .05, v0 + 2.33, 1.85, u + .05, v0 + 2.35, 2.0), 0) for u in (-.15, .15)]
-    p = w.p(-.5, v0 + 2.45, 3.3); cyl("arcade_stick", "black", p[0], p[1], z + 3.3, z + 3.62, .03, n=8); cyl("arcade_ball", "book1", p[0], p[1], z + 3.6, z + 3.72, .07, .05, n=12)
-    for j, u in enumerate((-.1, .15, .4, .65)): p = w.p(u, v0 + 2.45 + (j % 2) * .15, 3.3); cyl("arcade_btn", ("book1", "fabric_blue", "book3", "linen_green")[j], p[0], p[1], z + 3.3, z + 3.36, .06, n=12)
+    wz = fx.Wall(*w.p(0, v0, 0)[:2], z, OPP[side]); t = .06; ui = hw - t; art = f"arcade_side_{k % 4}"; trim = ("chrome", "black", "chrome", "black")[k % 4]
+    body = [(0, 0), (2.24, 0), (2.24, 2.98), (2.84, 3.1), (2.84, 3.28), (2.17, 3.5), (1.62, 5.22), (1.98, 5.3), (1.98, 6.06), (1.8, 6.15), (0, 6.15)]
+    sidep = [(0, 0), (2.3, 0), (2.3, 2.96), (2.9, 3.08), (2.9, 3.34), (2.26, 3.56), (1.72, 5.2), (2.05, 5.26), (2.05, 6.08), (1.84, 6.2), (0, 6.2)]
+    extrude_vz("arcade_body", "black", wz, body, -ui, ui)
+    for u0 in (-hw, hw - t): extrude_vz("arcade_sidepanel", art, wz, sidep, u0, u0 + t)
+    for u in (-hw + t / 2, hw - t / 2): tube([wz.p(u, v, zz) for v, zz in sidep[1:-1]], .028, trim)
+    C0, C1 = (2.84, 3.28), (2.17, 3.5); slab("arcade_cp", art, wz, -ui, ui, C0, C1, 0, 1, 0, .025)                 # the control panel and what is on it
+    two = k % 2 == 0; sticks = (-.62, .3) if two else (-.35,); btn = ("book1", "fabric_blue", "book3", "linen_green", "white_ceramic", "book1")
+    for su in sticks:
+        v_, z_ = on_line(C0, C1, .45, .025); p = wz.p(su, v_, 0); cyl("arcade_stick", "black", p[0], p[1], z + z_, z + z_ + .28, .022, n=8); cyl("arcade_ball", btn[(k + 0) % 6], p[0], p[1], z + z_ + .26, z + z_ + .38, .075, .055, n=14)
+        cyl("arcade_dust", "black", p[0], p[1], z + z_, z + z_ + .02, .09, n=14)
+        for j, (du, s_) in enumerate(((.28, .35), (.45, .38), (.62, .41), (.3, .6), (.47, .63), (.64, .66))[:3 if two else 6]):
+            v_, z_ = on_line(C0, C1, s_, .025); p = wz.p(su + du, v_, 0); cyl("arcade_btn", btn[(j + k) % 6], p[0], p[1], z + z_, z + z_ + .05, .055, n=14); cyl("arcade_btn_ring", "black", p[0], p[1], z + z_, z + z_ + .025, .07, n=14)
+    for su in (-.12, .12):
+        v_, z_ = on_line(C0, C1, .82, .025); p = wz.p(su, v_, 0); cyl("arcade_start", "white_ceramic", p[0], p[1], z + z_, z + z_ + .03, .04, n=12)
+    S0, S1 = (2.17, 3.5), (1.62, 5.22)                                                                            # bezel, recessed screen, glass
+    slab("arcade_screen", f"arcade_screen_{k % 4}", wz, -ui + .2, ui - .2, S0, S1, .14, .86, .0, .015)
+    for (a_, b_, s0_, s1_) in ((-ui, ui, .0, .14), (-ui, ui, .86, 1.0), (-ui, -ui + .2, .14, .86), (ui - .2, ui, .14, .86)): slab("arcade_bezel", "black", wz, a_, b_, S0, S1, s0_, s1_, 0, .06)
+    slab("arcade_glass", "glass", wz, -ui, ui, S0, S1, .0, 1.0, .065, .075)
+    M0, M1 = (1.98, 5.3), (1.98, 6.06); slab("arcade_marquee", f"marquee_{k % 4}", wz, -ui + .06, ui - .06, M0, M1, .07, .93, 0, .015)       # back-lit marquee
+    for s0_, s1_ in ((0, .07), (.93, 1.0)): slab("arcade_marquee_trim", "chrome", wz, -ui, ui, M0, M1, s0_, s1_, 0, .03)
+    slab("arcade_speaker", "black_steel", wz, -ui, ui, (1.62, 5.22), (1.98, 5.3), .1, .9, 0, .01)
+    F0, F1 = (2.24, 0), (2.24, 2.98); slab("arcade_kick", "chrome", wz, -ui, ui, F0, F1, 0, .12, 0, .015)               # kick plate, coin door, lit slots
+    slab("arcade_coin_door", "black_steel", wz, -.34, .34, F0, F1, .36, .76, 0, .03)
+    for su in (-.13, .13): slab("arcade_coin_slot", "coin_lit", wz, su - .045, su + .045, F0, F1, .64, .7, .03, .04); slab("arcade_coin_ret", "chrome", wz, su - .05, su + .05, F0, F1, .45, .5, .03, .05)
+    slab("arcade_lock", "chrome", wz, -.03, .03, F0, F1, .55, .57, .03, .05)
 
 
 def lobby():
