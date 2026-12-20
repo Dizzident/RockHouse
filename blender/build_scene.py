@@ -663,7 +663,7 @@ def dining():
 
 def west_wing():
     lv = "main"
-    for sh in items("library shelves", lv):
+    for sh in items("library shelves", lv) + items("study shelves", lv):
         r, q = room_at(*mid(sh), lv); side = backs(sh, q, True); ax = 0 if side in "NS" else 1
         for a0, a1 in clip(lv, B(sh), ax, 1.5): shelf_unit(lv, q, side, a0, a1, 0, min(sh["x1"] - sh["x0"], sh["y1"] - sh["y0"]), sh["z1"])
     dk = item("library desk")
@@ -682,6 +682,53 @@ def west_wing():
             for k in range(5): u = -h + k * (2 * h - .08) / 4; bx("cubby", "wood", *wb(w, u, 0, 1.5, u + .08, 1.25, 7), 0)
             bx("mudshelf", "wood", *wb(w, -h, 0, 6.9, h, 1.25, 7.0), 0)
             for k in range(4): u = -h + (k + .5) * (2 * h) / 4; tube([w.p(u, .1, 5.6), w.p(u, .35, 5.6), w.p(u, .4, 5.75)], .03, "bronze"); bx("coat", random.choice(["fabric", "fabric_blue", "linen_green"]), *wb(w, u - .55, .12, 3.0, u + .55, .55, 5.55), .1, seg=3)
+
+
+def study():
+    """Study / laundry (owner, 2026-12-20: "blend the washing machine and dryer into the room, and make this dual purpose, like a study"). The laundry is
+    a run of oak joinery on the south partition, closed by full-height flush oak doors in pairs, one pair a bay: hanging rail and ironing board; washer
+    and heat-pump dryer under a folding shelf (fixtures.install draws the machines); deep basin; supplies. The leaves are objects of their own,
+    laundry_door_<bay>_<0 west | 1 east>, so a view can swing a pair open about its hinges (the outer edges of the bay). The study: a partners' desk
+    with its end on the north wall between two windows, three chairs, books on the cross wall, a reading chair and lamp by the west wall, a picture."""
+    lv = "main"; z = LV[lv]; r = room("Study / laundry", lv)
+    if not r: return
+    J = sorted([i for i in M["items"] if i["level"] == lv and (i["name"].startswith("laundry cabinet") or i["name"] == "washer dryer")], key=lambda i: i["x0"])
+    if J:
+        y0, y1, top = J[0]["y0"], J[0]["y1"], J[0]["z1"]; t, ft, g, pl = .06, .07, .012, .36; yf = y1 - ft; X = [i["x0"] for i in J] + [J[-1]["x1"]]
+        many("joinery_carcass", "cabinet_light", [(x - (0 if k == 0 else t / 2), y0, z, x + (t if k == 0 else 0 if k == len(X) - 1 else t / 2), yf, z + top) for k, x in enumerate(X)]
+             + [(X[0], y0, z + top - t, X[-1], yf, z + top)])
+        bx("joinery_back", "cabinet_light", X[0], y0, z + pl, X[-1], y0 + .05, z + top - t, 0)
+        for i in J:
+            a, b_ = i["x0"] + (t if i is J[0] else t / 2), i["x1"] - (t if i is J[-1] else t / 2); wd = i["name"] == "washer dryer"; tag = {"washer dryer": "wd"}.get(i["name"], i["name"].split(", ")[-1].split()[0])
+            if not wd: bx("joinery_plinth", "black", a, y0, z, b_, yf - .1, z + pl, 0); bx("joinery_bottom", "cabinet_light", a, y0, z + pl, b_, yf, z + pl + t, 0)
+            m = (a + b_) / 2; zl = z + (.04 if wd else pl + .02)
+            for k, (u0, u1) in enumerate(((a + g, m - g / 2), (m + g / 2, b_ - g))):                                   # a pair of flush leaves, the bay's full height
+                bx(f"laundry_door_{tag}_{k}", "oak_door", u0, yf, zl, u1, y1, z + top - .04, .008)
+                e = u1 - .12 if k == 0 else u0 + .06; bx(f"laundry_door_{tag}_{k}_pull", "bronze", e, y1, z + 3.2, e + .06, y1 + .06, z + 4.6, .01)
+            if tag == "hanging":                                                                                         # hanging rail, clothes, the ironing board on its hooks
+                ym = y0 + 1.3; tube([(a, ym, z + 6.6), (b_, ym, z + 6.6)], .035, "chrome"); bx("joinery_shelf", "cabinet_light", a, y0, z + 7.0, b_, yf, z + 7.06, 0)
+                for k_, u in enumerate(np.arange(a + .25, b_ - .2, .32)): bx("clothes", ["linen", "fabric_blue", "linen_green", "fabric"][k_ % 4], u, ym - .8, z + 4.0 - .5 * (k_ % 2), u + .14, ym + .8, z + 6.55, .04)
+                bx("ironing_board", "linen", b_ - .14, y0 + .2, z + .6, b_ - .04, y0 + 1.45, z + 5.0, .03)
+            elif tag == "deep":                                                                                          # deep soapstone basin in a granite top, shelves over it
+                ct = z + 3.0; bx("basin_base", "cabinet_light", a, y0, z + pl, b_, yf - .05, ct - .17, 0); bx("basin_top", "counter", a, y0, ct - .17, b_, yf - .02, ct, .01)
+                sx0, sx1, sy0, sy1 = a + .3, b_ - .3, y0 + .55, yf - .3; e = .07
+                many("laundry_basin", "soapstone", [(sx0, sy0, ct - 1.2, sx1, sy1, ct - 1.1), (sx0 - e, sy0 - e, ct - 1.2, sx1 + e, sy0, ct + .02), (sx0 - e, sy1, ct - 1.2, sx1 + e, sy1 + e, ct + .02), (sx0 - e, sy0, ct - 1.2, sx0, sy1, ct + .02), (sx1, sy0, ct - 1.2, sx1 + e, sy1, ct + .02)])
+                tube([(m, y0 + .25, ct), (m, y0 + .25, ct + 1.1), (m, y0 + .85, ct + 1.1), (m, y0 + .85, ct + .9)], .035, "chrome")
+                for zz in (5.2, 6.6): bx("joinery_shelf", "cabinet_light", a, y0, z + zz, b_, y0 + 1.1, z + zz + .06, 0)
+            elif tag == "supplies":
+                for k_, zz in enumerate((1.6, 3.0, 4.4, 5.8, 7.0)):
+                    bx("joinery_shelf", "cabinet_light", a, y0, z + zz, b_, yf - .05, z + zz + .06, 0)
+                    for u in np.arange(a + .1, b_ - .7, .85): bx("basket", "linen" if (k_ + int(u)) % 2 else "fabric", u, y0 + .3, z + zz + .06, u + .75, y0 + 1.7, z + zz + .7, .06, seg=3)
+    dk = item("study desk")
+    if dk:                                                                                                               # the partners' desk: legs, a lamp at the window end, books
+        x0, y0, x1, y1 = B(dk); table(x0, y0, x1, y1, dk["z1"], z, t=.15); lamp(x0 + .6, y1 - .7, dk["z1"], 1.6)
+        for k, (u, v) in enumerate(((x1 - .9, y1 - 1.3), (x0 + .5, y0 + 2.4), (x1 - .8, y0 + .8))):
+            for j in range(3 - k % 2): bx("desk_book", ["book1", "book3", "linen"][(j + k) % 3], u, v, dk["z1"] + j * .1, u + .55, v + .8, dk["z1"] + j * .1 + .09, .01)
+        for k, ch in enumerate(items("study chair", lv)):
+            cx, cy = mid(ch); chair(cx, cy, "E" if cx < x0 else "W" if cx > x1 else "N", "leather", z)
+    rc = item("study reading chair")
+    if rc: club(rc, "W", "leather"); bx("side_table", "wood", rc["x0"] + .1, rc["y1"] + .15, z, rc["x0"] + 1.0, rc["y1"] + 1.05, z + 1.9, .02); lamp(rc["x0"] + .55, rc["y1"] + .6, z + 1.9, 1.9)
+    q = r["rects"][0]; art_on(lv, q, "E", 4.0, 3.0, "linen_green", z=z + 4.4)
 
 
 def east_wing():
@@ -1288,7 +1335,7 @@ def main():
     global fx
     mats(); house(); sys.path.insert(0, str(ROOT / "blender")); import fixtures as fx_; fx = fx_
     fx.G.update(dict(mesh=mesh, bx=bx, tube=tube, MAT=MAT, M=M, LV=LV, room_at=room_at, clip=clip, spot=spot, plank=plank, mid=mid, backs=backs, wall_at=wall_at, ov=ov, doorways=doorways))
-    kitchen(); great_hall(); dining(); west_wing(); east_wing(); fx.install(); bedrooms(); attic(); basement(); art(); doors(); site(); lighting()
+    kitchen(); great_hall(); dining(); west_wing(); study(); east_wing(); fx.install(); bedrooms(); attic(); basement(); art(); doors(); site(); lighting()
     cd = bpy.data.cameras.new("cam"); cd.clip_start = .05; cd.clip_end = 4000; cd.lens = 22; cam = bpy.data.objects.new("cam", cd); SC.collection.objects.link(cam); SC.camera = cam
     d = col("detail"); bpy.context.view_layer.layer_collection.children["detail"].exclude = True
     SC.render.engine = "CYCLES"; r = SC.render; r.resolution_x, r.resolution_y = 1920, 1080; r.fps = 24; SC.view_settings.view_transform = "AgX"

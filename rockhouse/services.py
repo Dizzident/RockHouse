@@ -16,7 +16,7 @@ ZD, ZP, ZX = -2.55, -3.25, -4.0                                                 
 
 # ---------------------------------------------------------------- vertical chases (drywall, an access panel each storey): plan box, storeys (z0, z1)
 CHASES = {
-    "CW": dict(box=(21.0, 45.5, 23.4, 49.6), z=[(0.0, 12.0), (14.0, 26.0)], rooms="laundry; ensuite (bedroom 2)",
+    "CW": dict(box=(21.0, 45.5, 23.4, 49.6), z=[(0.0, 12.0), (14.0, 26.0)], rooms="study / laundry; ensuite (bedroom 2)",
                holds="4 in stack W, DOAS supply riser (8 in) to the west attic, radiant supply/return to the second floor and attic, conduits"),
     "CE": dict(box=(88.6, 47.0, 91.0, 49.6), z=[(14.0, 26.0)], rooms="ensuite (bedroom 3)", holds="4 in stack E from the attic bath, DOAS and radiant risers to the east attic and the rec room"),
     "CP": dict(box=(99.5, 42.4, 101.1, 45.0), z=[(0.0, 12.0)], rooms="pantry (west wall, at the north end of the shelving; clear of W31)", holds="the east drop: 4 in stack E, DOAS supply (10 in), radiant mains east, conduits to panel E"),
@@ -63,7 +63,7 @@ CELLAR = dict(t=13.0, rh=(.60, .70), units={
 ROUTE = {"door aisle": (104.0, 34.0, 112.0, 40.0), "main aisle": (76.0, 33.5, 104.0, 41.5), "spine": (104.0, 7.0, 108.0, 40.0), "south aisle": (79.0, 7.0, 104.0, 11.0),
          "mid aisle": (79.0, 19.0, 104.0, 23.0), "D14 landing": (76.0, 41.5, 80.0, 48.0)}
 ROUTE_W = 4.0
-PANELS = [dict(id="W", name="Panel W (west wing)", box=(18.5, 33.0, 3.0, 18.7, 34.6, 6.5), room="1W7", level="main"),   # on partitions, never on stone
+PANELS = [dict(id="W", name="Panel W (west wing)", box=(18.5, 27.5, 3.0, 18.7, 29.1, 6.5), room="1W7", level="main"),   # on partitions, never on stone
           dict(id="E", name="Panel E (east wing)", box=(101.3, 44.8, 3.0, 102.9, 45.0, 6.5), room="1E4", level="main")]       # on the pantry's jog wall, beside CP
 # ---------------------------------------------------------------- sleeve stones: the only services in stone (box through the wall), what they carry
 SLEEVES = [
@@ -101,6 +101,8 @@ RUNS = [
     dict(id="S-AE", kind="drain", size=2, pts=[(88.9, 49.04, Z3), (88.9, 47.4, Z3)], what="east attic bath: the shower's linear drain to the head of stack E"),
     dict(id="V-AW", kind="vent", size=1.5, pts=[(22.0, 49.04, Z3), (22.0, 49.59, Z3), (22.0, 49.59, 34.5)], what="vent of stack W up the west attic shower's wet wall to its air admittance valve, behind the removable top flag of the back lining"),
     dict(id="V-AE", kind="vent", size=1.5, pts=[(88.9, 49.04, Z3), (88.9, 49.59, Z3), (88.9, 49.59, 34.5)], what="vent of stack E up the east attic shower's wet wall to its air admittance valve"),
+    dict(id="S-L", kind="drain", size=2, pts=[(21.75, 31.4, 1.0), (21.75, 31.4, -1.7), (21.75, 47.0, -1.7), (22.0, 47.0, -1.7)],
+         what="study / laundry: the washer's standpipe and the deep basin (in the joinery's basin bay) to the building drain at the foot of stack W"),
     dict(id="S-W1", kind="drain", size=3, pts=[(34.0, 7.0, Z2), (34.0, 47.4, Z2), (22.0, 47.4, Z2)], what="primary ensuite to CW in the second-floor zone, 1%"),
     dict(id="S-E", kind="drain", size=4, pts=[(88.9, 47.4, Z3), (88.9, 47.4, Z2), (88.9, 44.4, Z2), (99.75, 44.4, Z2), (99.75, 44.4, -2.6), (99.0, 44.4, -2.6), (99.0, 47.4, -2.6), (99.0, 47.4, -3.0), (98.5, 47.4, -3.0)], what="stack E: CE, the second-floor zone, down CP to the building drain"),
     dict(id="S-E1", kind="drain", size=3, pts=[(79.0, 7.0, Z2), (88.9, 7.0, Z2), (88.9, 27.2, Z2)], what="ensuite (bedroom 4) to stack E, 1%"),
@@ -116,6 +118,8 @@ RUNS = [
     dict(id="C-F", kind="drain", size=1.5, pts=[(110.6, 39.0, 7.4), (111.89, 39.0, 7.4), (111.89, 39.0, -1.7), (102.0, 39.0, -1.7), (102.0, 31.4, -1.7), (102.0, 31.4, B + 2.5)], what="freezer defrost drain, heat-traced, trapped, air gap at the ejector"),
     dict(id="C-C", kind="drain", size=1.5, pts=[(110.6, 29.5, 7.4), (111.89, 29.5, 7.4), (111.89, 29.5, -1.7), (102.5, 29.5, -1.7), (102.5, 30.6, -1.7), (102.5, 30.6, B + 2.5)], what="cooler condensate drain, trapped, air gap at the ejector"),
     dict(id="G-CU", kind="pipe", size=1.5, pts=[(109.0, 11.0, B + 6.5), (109.0, 11.0, ZP), (109.0, 27.0, ZP), (109.0, 27.0, B + 4.0)], what="condenser water to the walk-in units, off the ground-loop header"),
+    dict(id="E-L", kind="conduit", size=1.0, pts=[(18.6, 28.3, 3.0), (18.6, 28.3, -1.1), (18.6, 31.4, -1.1), (18.6, 31.4, 1.0)],
+         what="washer, heat-pump dryer and basin-bay circuits from panel W, up into the joinery's washer bay"),
     dict(id="P-R", kind="gas", size=0.75, pts=[(115.6, 16.65, -1.6), (110.8, 16.65, -1.6), (110.8, 15.0, -1.6), (110.8, 15.0, 0.0)], what="propane to the range"),
     # the wine room and the bar (owner 2026-12-20)
     dict(id="R-W", kind="pipe", size=1.5, pts=[(99.5, 45.75, B + 3.0), (99.5, 45.75, -2.5), (99.5, 47.3, -2.5), (99.5, 47.3, -1.4), (29.5, 47.3, -1.4), (29.5, 47.8, -1.4)],
@@ -184,7 +188,7 @@ def fixtures(h):
         t = "wc" if " wc" in " " + n else "lav" if "vanity" in n else "shower" if "shower" in n else "tub" if n.startswith("tub") else "bar" if "bar sink" in n else "sink" if "sink" in n else "washer" if "washer" in n else None
         if t: add(t, x, y, i.level)
         if t == "lav" and "powder" not in n: add("lav", x + 1, y, i.level)      # the suites' and the attic baths' vanities are doubles
-    for t, x, y, lv in (("dishwasher", 101.0, 2.0, "main"), ("dishwasher", 101.0, 16.0, "main"), ("laundry_tub", 24.0, 40.0, "main"), ("floor_drain", 101.0, 33.0, "basement"),
+    for t, x, y, lv in (("dishwasher", 101.0, 2.0, "main"), ("dishwasher", 101.0, 16.0, "main"), ("laundry_tub", 21.75, 31.4, "main"), ("floor_drain", 101.0, 33.0, "basement"),
                         ("floor_drain", 88.0, 18.0, "basement"), ("hose", 116.0, 26.0, "main"), ("hose", 50.0, -4.0, "main"), ("hose", -4.0, 40.0, "main")):
         add(t, x, y, lv)
     return out

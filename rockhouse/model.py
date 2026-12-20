@@ -225,8 +225,10 @@ class House:
             for k, c in enumerate((D / 2 - 12.5, D / 2, D / 2 + 12.5)): o.append(Opening(f"W9{'WE'.index(wall)}{k}", "window", wall, "attic", c, 6, 29.5, 37.5, "Attic gable window"))
         # Cross-wall doors: jambs on the 6 in module and heads on a course joint (8 ft 9 in above the floor), so the walls fill from stock lengths
         s, n_, hd = 16.5, D / 2 + 2.0, 8.75        # north suites are entered next to the bridge, at the tips of the H
-        o += [Opening("D10", "xdoor", "CW", "main", 27.0, 3, 0, hd, "Hall to west corridor"), Opening("D15", "xdoor", "CW", "main", 12.25, 3.5, 0, hd, "Hall to library"),
-              Opening("D16", "xdoor", "CE", "main", D - 13.0, 3, 0, hd, "Entry to breakfast room"),
+        # D10 and D16 stood under a foot from the spiral wells (owner, 2026-12-20: "move this door so it isn't against the stairs"). Each now stands
+        # over 4 ft clear of its well (y 29.24-39.96): D10 south of it, the west corridor moved 5 1/2 ft south to meet it (rooms); D16 north of it.
+        o += [Opening("D10", "xdoor", "CW", "main", 23.0, 3, 0, hd, "Hall to west corridor"), Opening("D15", "xdoor", "CW", "main", 12.25, 3.5, 0, hd, "Hall to library"),
+              Opening("D16", "xdoor", "CE", "main", 45.5, 3, 0, hd, "Entry to breakfast room"),
               Opening("D11", "xdoor", "CW", "second", s, 3, 14, 14 + hd, "Gallery to primary suite"), Opening("D17", "xdoor", "CW", "second", n_, 3, 14, 14 + hd, "Gallery to bedroom 2"),
               Opening("D13", "xdoor", "CE", "second", s, 3, 14, 14 + hd, "Gallery to bedroom 4"), Opening("D18", "xdoor", "CE", "second", n_, 3, 14, 14 + hd, "Gallery to bedroom 3"),
               Opening("D19", "xdoor", "CW", "attic", D / 2 + .25, 3.5, 28, 28 + hd, "Rec room to gym"), Opening("D20", "xdoor", "CE", "attic", D / 2 + .25, 3.5, 28, 28 + hd, "Rec room to studio"),
@@ -371,14 +373,17 @@ class House:
               Room("1E2", "Dining", "main", [[76.7, yS, 94, 25.0]], c),
               Room("1E3", "Breakfast / family room", "main", [[76.7, 25.0, 99.0, yN], [99.0, 45.5, 102.5, yN]], c),     # a window nook by W29 where the pantry wall steps back off the glass
               Room("1E4", "Pantry", "main", [[99.5, 25.5, L - f, 45.0], [103.0, 45.0, L - f, yN]], c),                  # open walk-in pantry with the walk-in cooler and freezer (2026-12-20)
-              Room("1W1", "Library / office", "main", [[18.25, yS, 35.3, 24.75]], c),
-              Room("1W2", "Den", "main", [[f, yS, 17.75, 24.75]], c),
-              Room("1W3", "Corridor", "main", [[f, 25.25, 35.3, 30.25]], c),           # 5 ft wide
-              Room("1W4", "Mudroom", "main", [[f, 30.75, 12.0, yN]], c),
-              Room("1W5", "Powder", "main", [[12.5, 30.75, 18.0, 35.0]], c),
-              Room("1W6", "Laundry", "main", [[12.5, 35.5, 25.75, yN]], c),
-              Room("1W7", "Storage", "main", [[18.5, 30.75, 25.75, 35.0]], c),
-              Room("1W8", "Music room", "main", [[26.25, 30.75, 35.3, yN]], c)]
+              Room("1W1", "Library / office", "main", [[18.25, yS, 35.3, 19.25]], c),
+              Room("1W2", "Den", "main", [[f, yS, 17.75, 19.25]], c),
+              # 5 ft wide, 5 1/2 ft south of where it was (2026-12-20), so D10 stands clear of the west spiral; its north wall is the old south one, on the
+              # line of the frame posts at mid-depth
+              Room("1W3", "Corridor", "main", [[f, 19.75, 35.3, 24.75]], c),
+              Room("1W4", "Mudroom", "main", [[f, 25.25, 12.0, yN]], c),
+              Room("1W5", "Powder", "main", [[12.5, 25.25, 18.0, 29.5]], c),
+              # the laundry and the music room made one room (owner, 2026-12-20: "too small on its own for anything"; "blend the washing machine and
+              # dryer into the room, and make this dual purpose, like a study"): a study, with the laundry behind cabinet doors on its south wall
+              Room("1W6", "Study / laundry", "main", [[12.5, 30.0, 35.3, yN], [26.25, 25.25, 35.3, 30.0]], c),
+              Room("1W7", "Storage", "main", [[18.5, 25.25, 25.75, 29.5]], c)]
         # attic: sloped ceilings under the roof planks; 'ceiling' is the lowest clear height, at the side walls
         # each wing: a 6 ft hallway from the rec room to the middle gable window (flat ceiling at 9.5 ft), every room off it; walls stand in the gaps between twin ribs
         R += [Room("3W4", "Corridor", "attic", [[18.25, 22.0, 35.3, 28.0]], 9.5), Room("3E4", "Corridor", "attic", [[76.7, 22.0, 93.75, 28.0]], 9.5),
@@ -416,8 +421,8 @@ class House:
         add("second", f, D / 2 - .25, 35.3, D / 2 + .25, mx=True)
         add("second", 18.2, f, 18.7, 24.75, mx=True, my=True)
         for r in [(18.7, 14.3, 35.3, 14.8), (18.7, 19.3, 35.3, 19.8), (18.7, D - 14.8, 35.3, D - 14.3), (18.7, D / 2 + 4.75, 35.3, D / 2 + 5.25)]: add("second", *r, mx=True)
-        for r in [(f, 24.75, 35.3, 25.25), (17.75, f, 18.25, 24.75), (f, 30.25, 35.3, 30.75), (12.0, 30.75, 12.5, y1), (18.0, 30.75, 18.5, 35.0),
-                  (12.5, 35.0, 25.75, 35.5), (25.75, 30.75, 26.25, y1), (99.0, 25.0, L - f, 25.5), (99.0, 25.5, 99.5, 45.5), (99.5, 45.0, 103.0, 45.5), (102.5, 45.5, 103.0, y1)]:   # pantry: the west wall steps east at y 45 to stay off W29
+        for r in [(f, 19.25, 35.3, 19.75), (17.75, f, 18.25, 19.25), (f, 24.75, 35.3, 25.25), (12.0, 25.25, 12.5, y1), (18.0, 25.25, 18.5, 29.5),
+                  (12.5, 29.5, 25.75, 30.0), (25.75, 25.25, 26.25, 30.0), (99.0, 25.0, L - f, 25.5), (99.0, 25.5, 99.5, 45.5), (99.5, 45.0, 103.0, 45.5), (102.5, 45.5, 103.0, y1)]:   # pantry: the west wall steps east at y 45 to stay off W29
             add("main", *r)
         for x0, x1 in ((18.25, 35.3), (76.7, 93.75)): add("attic", x0, 21.5, x1, 22.0); add("attic", x0, 28.0, x1, 28.5)
         for x in (17.75, 93.75): add("attic", x, f, x + .5, y1)
@@ -436,9 +441,9 @@ class House:
         add("2-wic", "second", "x", 27.0, 19.55, 2.67, mx=True)
         add("2-bedN", "second", "y", 18.45, D / 2 + 2.5, 3.0, mx=True); add("2-wicN", "second", "x", 27.0, D / 2 + 5.0, 2.67, mx=True)
         add("2-bathN", "second", "y", 18.45, D - 7.5, 2.83, mx=True)           # north ensuites open off the bedroom
-        add("1-den", "main", "x", 9.0, 25.0, 2.83);           # den off the corridor, not through the library
-        add("1-mud", "main", "x", 6.0, 30.5, 3.0); add("1-pwd", "main", "x", 16.35, 30.5, 2.67)       # east end: basin and wc stand clear of its swing
-        add("1-lau", "main", "y", 12.25, 42.0, 2.83); add("1-sto", "main", "x", 21.25, 30.5, 2.67); add("1-cel", "main", "x", 30.0, 30.5, 3.0); add("1-pan", "main", "x", 102.85, 25.25, 4.0, cased=True)   # a 4 ft cased opening from the kitchen, no leaf
+        add("1-den", "main", "x", 9.0, 19.5, 2.83);           # den off the corridor, not through the library
+        add("1-mud", "main", "x", 6.0, 25.0, 3.0); add("1-pwd", "main", "x", 16.25, 25.0, 2.67)       # east end: basin and wc stand clear of its swing; clear of the frame post at x 18
+        add("1-lau", "main", "y", 12.25, 42.0, 2.83); add("1-sto", "main", "x", 21.25, 25.0, 2.67); add("1-std", "main", "x", 30.0, 25.0, 3.0); add("1-pan", "main", "x", 102.85, 25.25, 4.0, cased=True)   # a 4 ft cased opening from the kitchen, no leaf
         add("3-bedW", "attic", "y", 18.0, 25.0, 3.0); add("3-bedE", "attic", "y", 94.0, 25.0, 3.0)                 # at the hallway ends
         add("3-gym", "attic", "x", 30.0, 21.75, 3.0); add("3-bath", "attic", "x", 22.5, 28.25, 2.83); add("3-lin", "attic", "x", 31.25, 28.25, 2.67)
         add("3-stu", "attic", "x", 81.0, 21.75, 3.0); add("3-off", "attic", "x", 80.75, 28.25, 3.0); add("3-bathE", "attic", "x", 89.5, 28.25, 2.83)
@@ -641,9 +646,20 @@ class House:
             # tub (low) under the outer window, shower in the inner corner by the cross wall, wc on the cross wall between them, vanity beside the door
             a(f"tub {s}", "second", *q(28.5, 1.2 + o, 34.0, 4.0 + o), z, z + 1.8, m="fixture"); a(f"shower {s}", "second", *q(30.6, 9.6, 35.3, 14.3), z, z + .4, m="fixture")
             a(f"vanity {s}", "second", *q(19.0, 12.3, 25.2, 14.25), z, z + 2.8, m="fixture"); a(f"wc {s}", "second", *q(32.85, 5.85, 35.25, 7.15), z, z + 1.4, m="fixture")
-        a("powder wc", "main", 12.5, 32.85, 14.9, 34.15, 0, 1.4, m="fixture"); a("powder vanity", "main", 12.55, 30.75, 14.7, 32.0, 0, 2.8, m="fixture")
-        a("washer dryer", "main", 17.5, 35.55, 23.3, 38.05, 0, 3.2, m="steel"); a("library desk", "main", 18.3, 9.0, 21.3, 15.0, 2.3, 2.5, m="wood")   # laundry: the north wall is window; desk on the den wall
-        a("library shelves", "main", 34.1, 2, 35.3, 9.5, 0, 9, m="cabinet"); a("library shelves N", "main", 34.1, 14.5, 35.3, 23, 0, 9, m="cabinet"); a("den sofa", "main", 4, 14, 12, 17, 0, 1.4, m="fabric")
+        a("powder wc", "main", 12.5, 27.35, 14.9, 28.65, 0, 1.4, m="fixture"); a("powder vanity", "main", 12.55, 25.25, 14.7, 26.5, 0, 2.8, m="fixture")
+        a("library desk", "main", 18.3, 9.0, 21.3, 15.0, 2.3, 2.5, m="wood")   # desk on the den wall
+        # study / laundry (owner, 2026-12-20): a calm study first. The laundry is a wall of oak joinery on the south partition, full-height flush doors
+        # (pairs of leaves): a tall bay for the hanging rail and the ironing board, the washer and a ventless heat-pump dryer side by side under a folding
+        # shelf, a deep basin bay, a supplies bay. Its drain and power come up in the washer and basin bays (rockhouse.services S-L, E-L).
+        L_ = dict(z1=8.0, y0=30.0, y1=32.75)
+        a("laundry cabinet, hanging and ironing", "main", 12.5, L_["y0"], 15.0, L_["y1"], 0, L_["z1"], m="cabinet"); a("washer dryer", "main", 15.0, L_["y0"], 20.5, L_["y1"], 0, L_["z1"], m="cabinet")
+        a("laundry cabinet, deep basin", "main", 20.5, L_["y0"], 23.0, L_["y1"], 0, L_["z1"], m="cabinet"); a("laundry cabinet, supplies", "main", 23.0, L_["y0"], 25.75, L_["y1"], 0, L_["z1"], m="cabinet")
+        # the study: a partners' desk with its end on the north wall between W21 and W23 (daylight both sides), a chair each side and one at its end;
+        # a wall of books on the cross wall; a reading chair by the west wall
+        a("study desk", "main", 25.6, 42.3, 28.4, D - self.fin, 2.3, 2.5, m="wood"); a("study rug", "main", 23.8, 38.6, 31.6, 48.0, 0, .05, m="rug")
+        for k, (x, y) in enumerate(((24.65, 44.6), (29.35, 44.6), (27.0, 41.25))): a(f"study chair {k + 1}", "main", x - .75, y - .75, x + .75, y + .75, 0, 3.1, m="leather")
+        a("study shelves", "main", 34.1, 26.0, 35.3, 40.0, 0, 9, m="cabinet"); a("study reading chair", "main", 12.7, 35.6, 15.0, 37.9, 0, 2.5, m="leather")
+        a("library shelves", "main", 34.1, 2, 35.3, 9.5, 0, 9, m="cabinet"); a("library shelves N", "main", 34.1, 14.5, 35.3, 18.75, 0, 9, m="cabinet"); a("den sofa", "main", 4, 10.5, 12, 13.5, 0, 1.4, m="fabric")
         # attic
         A = self.lv["attic"]
         for b in self.attic_baths:                                          # one bath per wing, for its two bedrooms (attic_baths): the shower built in across the north end,
