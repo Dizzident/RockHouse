@@ -82,6 +82,10 @@ RUNS = [
     dict(id="H-E", kind="pipe", size=2, pts=[(97.0, 14.0, B + 6.5), (97.0, 14.0, ZP), (97.0, 25.85, ZP), (106.2, 25.85, ZP), (106.2, 48.9, ZP), (106.2, 48.9, Z2)], what="radiant mains east (CP)"),
     dict(id="G-L", kind="pipe", size=3, pts=[(115.6, 8.0, -6.9), (109.0, 8.0, -6.9)], what="ground loop to the header"),
     dict(id="S-W", kind="drain", size=4, pts=[(22.0, 47.4, Z3), (22.0, 47.4, -1.7), (22.0, 47.0, -1.7), (98.5, 47.0, -1.7), (98.5, 47.0, -3.0), (98.5, 53.6, -3.0)], what="stack W and the building drain to the sewer"),
+    dict(id="S-AW", kind="drain", size=2, pts=[(22.0, 49.04, Z3), (22.0, 47.4, Z3)], what="west attic bath: the shower's linear drain (trap under it) to the head of stack W"),
+    dict(id="S-AE", kind="drain", size=2, pts=[(88.9, 49.04, Z3), (88.9, 47.4, Z3)], what="east attic bath: the shower's linear drain to the head of stack E"),
+    dict(id="V-AW", kind="vent", size=1.5, pts=[(22.0, 49.04, Z3), (22.0, 49.59, Z3), (22.0, 49.59, 34.5)], what="vent of stack W up the west attic shower's wet wall to its air admittance valve, behind the removable top flag of the back lining"),
+    dict(id="V-AE", kind="vent", size=1.5, pts=[(88.9, 49.04, Z3), (88.9, 49.59, Z3), (88.9, 49.59, 34.5)], what="vent of stack E up the east attic shower's wet wall to its air admittance valve"),
     dict(id="S-W1", kind="drain", size=3, pts=[(34.0, 7.0, Z2), (34.0, 47.4, Z2), (22.0, 47.4, Z2)], what="primary ensuite to CW in the second-floor zone, 1%"),
     dict(id="S-E", kind="drain", size=4, pts=[(88.9, 47.4, Z3), (88.9, 47.4, Z2), (106.1, 47.4, Z2), (106.1, 47.4, -1.7), (98.5, 47.4, -1.7), (98.5, 47.4, -3.0)], what="stack E: CE, the second-floor zone, down CP to the building drain"),
     dict(id="S-E1", kind="drain", size=3, pts=[(79.0, 7.0, Z2), (88.9, 7.0, Z2), (88.9, 27.2, Z2)], what="ensuite (bedroom 4) to stack E, 1%"),
@@ -143,7 +147,7 @@ def fixtures(h):
         n = i.name.lower(); x, y = (i.x0 + i.x1) / 2, (i.y0 + i.y1) / 2
         t = "wc" if " wc" in " " + n else "lav" if "vanity" in n else "shower" if "shower" in n else "tub" if n.startswith("tub") else "sink" if "sink" in n else "washer" if "washer" in n else "bar" if "bar" in n and i.level == "basement" else None
         if t: add(t, x, y, i.level)
-        if t == "lav" and "powder" not in n and "attic" not in n: add("lav", x + 1, y, i.level)      # the suites' vanities are doubles
+        if t == "lav" and "powder" not in n: add("lav", x + 1, y, i.level)      # the suites' and the attic baths' vanities are doubles
     for t, x, y, lv in (("dishwasher", 101.0, 2.0, "main"), ("dishwasher", 101.0, 16.0, "main"), ("laundry_tub", 24.0, 40.0, "main"), ("floor_drain", 101.0, 33.0, "basement"),
                         ("floor_drain", 88.0, 18.0, "basement"), ("hose", 116.0, 30.0, "main"), ("hose", 50.0, -4.0, "main"), ("hose", -4.0, 40.0, "main")):
         add(t, x, y, lv)

@@ -118,12 +118,21 @@ def p101(h, proj, R):
         for f in R["fixtures"]["list"]:
             if f["level"] == lv: v.circle((f["x"], f["y"]), .45, "water"); v.text(f["x"], f["y"] - 1.0, f["type"].upper()[:3], .055)
     legend(sh, 17.4, 2.6, kinds)
+    S38 = 3 / 8; b = next(b for b in h.attic_baths if not b["east"]); q = b["room"]                                 # the attic bath, enlarged: its shower drain and vent
+    v = View(sh, "Attic bath W (E mirrored): shower drain", (25.3, 12.4), ((q[2] - q[0] + 3) * S38, (q[3] - q[1] + 2) * S38), (q[0] - 1.5, q[1] - 1.0), S38, '3/8" = 1\'-0"')
+    draw_walls(h, v, "attic", 30.5); draw_items(h, v, "attic"); runs(v, "attic", ("drain", "vent"), label=False)
+    for r in SV.RUNS:
+        if r["id"] in ("S-W", "S-AW"): x, y, _ = r["pts"][0]; v.rect(x - .2, y - .2, x + .2, y + .2, "none", "edge", lw=1.0)
+    o = b["outlet"]; d = b["drain"]
+    x0_, y0_, x1_, y1_ = b["shower"]; v.text(d[0] + .1, d[1] - .75, "LINEAR DRAIN,\nTRAP UNDER", .065, ha="left", bg=True)
+    v.text((x0_ + x1_) / 2, y0_ + 1.3, f"WALK-IN SHOWER\n{ftin(x1_ - x0_)} x {ftin(y1_ - y0_)}\ngranite lining to {ftin(b['top'])}", .065, bg=True); v.text(o[0] + 1.6, 47.0, "S-AW 2\" TO THE HEAD\nOF STACK W (CW BELOW)", .065, ha="left", color=COL["drain"], bg=True)
+    v.text(o[0] - .6, q[3] + .55, "V-AW UP THE WET WALL TO THE AAV (6'-6\"), TOP FLAG REMOVABLE", .06, color=COL["vent"], bg=True)
     x0, y0 = 17.3, 21.8; zs = {"basement": -14, "main": 0, "second": 14, "attic": 28}; sc = .3                     # riser diagram, not to scale
     sh.ptext(x0, y0 + .9, "RISER DIAGRAM (NOT TO SCALE)", .16, bold=True)
     for lv, z in zs.items(): yy = y0 - (42 - z) * sc * .55; sh.pline([(x0, yy), (x0 + 6.8, yy)], .4, "#999999"); sh.ptext(x0 + 6.9, yy + .05, LV[lv].upper(), .085)
     Y = lambda z: y0 - (42 - z) * sc * .55
     for x, lab, ztop, zbot in ((x0 + 1.2, "STACK W (CW) 4\"", 28, -1.7), (x0 + 3.8, "STACK E (CE, CP) 4\"", 28, -1.7)):
-        sh.pline([(x, Y(ztop + 3)), (x, Y(zbot))], 1.8, COL["drain"]); sh.ptext(x - .1, Y(ztop + 3.6), lab + "\nAAV in the attic bath", .085)
+        sh.pline([(x, Y(ztop + 3)), (x, Y(zbot))], 1.8, COL["drain"]); sh.ptext(x - .1, Y(ztop + 3.6), lab + "\nAAV in the attic shower's wet wall", .085)
         for z in (0, 14, 28): sh.pline([(x, Y(z + .5)), (x + .7, Y(z + .5))], 1.0, COL["drain"])
     sh.pline([(x0 + 1.2, Y(-1.7)), (x0 + 5.6, Y(-1.7)), (x0 + 5.6, Y(-3.0)), (x0 + 6.6, Y(-3.0))], 1.8, COL["drain"]); sh.ptext(x0 + 4.4, Y(-3.6), "BUILDING DRAIN 4\" TO SEPTIC (SL-7)", .085)
     sh.pline([(x0 + 5.0, Y(-1.7)), (x0 + 5.0, Y(-3.2)), (x0 + 6.6, Y(-3.2))], 1.2, COL["vent"]); sh.ptext(x0 + 4.4, Y(-4.4), "MAIN VENT 3\" TO THE VENT PILLAR (SL-9)", .085, color=COL["vent"])
@@ -138,9 +147,10 @@ def p101(h, proj, R):
                                             ["Septic flow", f"{s['Q']:,.0f} L/day (limit {s['limit']:,} without MECP)"], ["Tanks", f"{s['tank']:,.0f} L (2 days), treatment unit (Level IV)"],
                                             ["Bed", f"Type A: stone {s['stone']:.0f} m2, sand {s['sand']:.0f} m2, mantle {h.p['mep']['septic']['mantle_m']:g} m; fill about {s['fill']:.0f} m2"]], [1.4, 4.4], h=.085, title="WATER, DRAINAGE, SEPTIC")
     sh.side_notes(["1. Stacks rise in drywall chases (CW in the laundry and ensuite; CE in the ensuite, dropping in the second-floor zone to CP in the pantry). No pipe in stone but through the sleeve stones.",
-                   "2. Stack vents end in air admittance valves (accessible, in the attic baths); the one open vent leaves below grade through SL-9 and rises in a granite vent pillar on the site. "
+                   "2. Stack vents end in air admittance valves (accessible behind the removable top flag of each attic shower's wet wall); the one open vent leaves below grade through SL-9 and rises in a granite vent pillar on the site. "
                    "Both need approval as an alternative solution (OBC 7.5); the roof stays unpierced.", "3. Drains fall 1% in the floor zones (11 in clear under the joists); crossings of the frame beams are designed web openings.",
-                   "4. Nothing under the basement floor: the plant room drains and the bar sink are pumped.", f"5. Septic flow {s['Q']:,.0f} L/day is {100 * s['Q'] / s['limit']:.0f}% of the 10,000 L/day Part 8 limit: one more bedroom or 100 m2 more floor needs an MECP approval."]); return sh
+                   "4. Nothing under the basement floor: the plant room drains and the bar sink are pumped.", "5. Attic baths: each walk-in shower drains by a linear drain along its back wall, trapped under it, through a 2 in branch in the attic floor zone (S-AW, S-AE) to the head of its stack; the trap arm's vent rises in the wet wall.",
+                   f"6. Septic flow {s['Q']:,.0f} L/day is {100 * s['Q'] / s['limit']:.0f}% of the 10,000 L/day Part 8 limit: one more bedroom or 100 m2 more floor needs an MECP approval."]); return sh
 
 
 def e101(h, proj, R):

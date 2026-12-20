@@ -35,7 +35,11 @@ The insulation moved out of the rooms into the walls (2026-12-18), which gave ba
 - **Great hall:** 24 ft ceiling. The two-storey south window sits behind a 14 ft deep stone porch: three panels, 9 ft x 22 ft 9 in, each set between stone piers.
 - **Kitchen:** on the left as you come in, open to the hall. It has an island with a sink, a 5 ft gas range, a large refrigerator, granite sinks cut into the counters, and a pantry with a service stair down to the basement.
 - **Second floor:** a suite in each corner. Each has a 421 sq ft bedroom with a 12 ft ceiling, a 226 sq ft ensuite (three times v1's) and a 99 sq ft walk-in closet.
-- **Attic:** a finished floor with a 1,730 sq ft rec room under the stone ribs, a gym, a bath, a studio, an office and storage.
+- **Attic:** a finished floor with a 1,730 sq ft rec room under the stone ribs, two bedrooms, a gym, two baths, a studio, an office and storage.
+  - **Attic baths** (owner, 2026-12-20): each has a walk-in shower, 5 ft 9 in x 6 ft, built in across the north end between the two rib leaves.
+    Its walls are lined in granite flags to 7 ft 11 in, the height where the lining meets the roof planks at the back and the rib soffit at the front.
+    Stud piers fill under the rib haunches, and the lining stands 1/4 in clear of the stone. The shower has a linear drain, a niche and one glass panel.
+    South of it are a granite bench by the shower's open side, a double vanity and the wc.
 - **Basement:**
   - The spiral stairs come down into the theater lobby (west) and the lower hall (east), which open into each other.
   - A 344 sq ft wine cellar with racks on three walls opens off the lobby and to a 15-seat theater.

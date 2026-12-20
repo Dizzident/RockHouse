@@ -670,7 +670,7 @@ class Audit:
                 if o.startswith("steel_beams") and k in RUN and ax in (0, 1):
                     hh = SV.half(src)[1] * 2 - .08 if k == "duct" else SV.half(src)[1] * 2 - .04; d = h.p["steel_sections"]["B2"]["d"] / 304.8; web += 1
                     if hh > .5 * d: self.add("j", "error", l_, rn, f"{n}: a web opening {hh * 12:.1f} in high in a {d * 12:.1f} in beam (over half its depth)", bb(X), f"{n} web")
-                elif o.startswith(("partitions_", "drywall_shell")) and k in RUN: self.add("j", "info", l_, rn, f"{n} passes through {o} (sleeved and fire-stopped)", bb(X), f"{n}|{o}")
+                elif o.startswith(("partitions_", "drywall_shell", "attic_shower_backing")) and k in RUN: self.add("j", "info", l_, rn, f"{n} passes through {o} (sleeved and fire-stopped)", bb(X), f"{n}|{o}")
                 else: self.add("j", "error", l_, rn, f"{n} ({k}) runs into {o} ({vol(X):.3f} cu ft)", bb(X), f"{n}|{o}")
             if k in ("chase", "panel", "grille", "plant"):
                 for it in h.items:

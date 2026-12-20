@@ -122,6 +122,9 @@ def draw_walls(h, v, level, zc):
         for y, c0, c1 in ((-1.29, -2.05, .2), (h.D + 1.29, h.D - .2, h.D + 2.05)):     # chase as cut in pieces.Shell.steel
             v.rect(g - .46, c0, g + .46, c1, "white", "light"); isec(v, g, y)
     for g in frame_posts(h, level): isec(v, g, h.D / 2)
+    if level == "attic":                                                    # the attic showers' built-in walls (model.attic_baths): stud piers and wet wall, granite lining
+        for b in h.attic_baths:
+            v.poly(unary_union([sg.box(q[0], q[1], q[3], q[4]) for q in b["backing"]]), "grey", "edge"); v.poly(unary_union([sg.box(q[0], q[1], q[3], q[4]) for q in b["lining"]]), "counter", "edge", lw=.4)
     if zc > h.p["rib"]["spring_z"]:                                         # rib haunches standing in the attic, cut
         lo, hi = 0.0, h.D / 2
         for _ in range(40): mid = (lo + hi) / 2; lo, hi = (mid, hi) if h.rib_intrados(mid) < zc else (lo, mid)
@@ -303,6 +306,8 @@ def draw_fixture(h, v, i):
                 if w >= d: oval(i.x0 + (k + .5) * w / n, cy, min(.8, .4 * w / n), min(.55, d * .35))
                 else: oval(cx, i.y0 + (k + .5) * d / n, min(.55, w * .35), min(.8, .4 * d / n))
         elif "tub" in i.name: v.poly(sg.box(i.x0 + .5, i.y0 + .6, i.x1 - .5, i.y1 - .6).buffer(.3), "white", "furn", z=2.1); v.circle((cx, cy), .1, "furn")
+        elif "shower" in i.name and any(b["name"] == i.name for b in h.attic_baths):          # walk-in: linear drain at the back, one glass panel
+            b = next(b for b in h.attic_baths if b["name"] == i.name); v.rect(*b["drain"], "steel", "furn", z=2.1); v.line([(b["glass"][0], b["glass"][2]), (b["glass"][1], b["glass"][2])], "glass", lw=1.6)
         elif "shower" in i.name: v.line([(i.x0, i.y0), (i.x1, i.y1)], "furn"); v.line([(i.x0, i.y1), (i.x1, i.y0)], "furn"); v.circle((cx, cy), .12, "furn")
 
 

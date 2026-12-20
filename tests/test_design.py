@@ -44,6 +44,27 @@ def test_toilets_have_room(h):
             assert not any(sg.box(*z).buffer(-.011).intersects(sg.box(*o)) for o in others), t.name
 
 
+def test_attic_showers_built_in(h, scene):
+    """Owner, 2026-12-20: the attic showers stood free in the room ("looks very bad"; "built into the wall"). Each now has granite-lined walls on
+    three sides, right at the edges of its tray (wall to wall between the rib leaves, the back wall across the north end), lined to one datum that
+    meets the roof planks at the back and the rib soffit at the front, with the lining and its backing nowhere in stone."""
+    P = scene.parts; W = P["attic_shower_lining"][1] + P["attic_shower_backing"][1]; A = h.lv["attic"]; e = .03
+    solid = lambda x, y, z: not (W ^ box(x - .01, y - .01, z - .01, x + .01, y + .01, z + .01)).is_empty()
+    S = [i for i in h.items if i.name.startswith("attic shower")]; assert len(S) == 2
+    for i in S:
+        b = next(b for b in h.attic_baths if b["name"] == i.name); T = b["top"]; xl, xr = b["leaves"]
+        for z in (A + .5, A + 2.5, A + 6.0, A + T - .1):
+            for f in (.1, .3, .5, .7, .9):
+                y = i.y0 + f * (i.y1 - i.y0); x = i.x0 + f * (i.x1 - i.x0) * .6 + (i.x1 - i.x0) * (.4 if b["east"] else 0)   # the back wall clear of its niche
+                assert solid(i.x0 - e, y, z) and solid(i.x1 + e, y, z) and solid(x, i.y1 + e, z), (i.name, x, y, z)      # walls W, E and N at the tray's edges
+                assert not (solid(i.x0 + e, y, z) or solid(i.x1 - e, y, z) or solid(x, i.y1 - e, z)), (i.name, x, y, z)
+        assert xl < i.x0 < xl + .2 and xr - .2 < i.x1 < xr and i.x1 - i.x0 > 5.5 and i.y1 - i.y0 > 5.5                  # wall to wall between the leaves
+        assert abs(h.z_plank(i.y1) - A - T) < .01 and abs(h.rib_intrados(b["yf"]) - A - T - .06) < .01                     # the datum: planks at the back, soffit at the front
+        assert not solid((xl + i.x0) / 2, (i.y0 + i.y1) / 2, A + T + .1) and not solid((xr + i.x1) / 2, (i.y0 + i.y1) / 2, A + T + .1)   # nothing over the datum on the sides
+        assert h.z_plank(i.y1) - A > 7.5 and b["rain"][2] + .1 < h.z_plank(b["yb"] - b["rain"][3])                         # headroom at the back wall; the rain head under the planks
+    for n in ("sandstone_ribs", "sandstone_planks", "sandstone_walls", "floor_flags", "partitions_attic"): assert (W ^ P[n][1]).volume() < 1e-3, n
+
+
 # ---- the brief
 def test_four_bedrooms_400sf_upstairs(h):
     b = [r for r in h.rooms if "bedroom" in r.name.lower() and r.level == "second"]
