@@ -198,6 +198,25 @@ return max(C, 0);
     g.out(EMISSIVE_COLOR=c); return g.done()
 
 
+@keep("M_Fire", "M_FireFlicker")
+def fire():
+    """The heater's flames (2026-12-20): additive, unlit, two-sided cards. Each card's uv is one cell of the 4 x 4 flipbook (rockhouse.textures.fire,
+    rockhouse.heater.flame_cards); the card plays the loop from that cell, Fps frames a second, cross-fading each frame into the next, and its
+    brightness wavers a little on two slow beats of its own. Tex holds colour times brightness (sRGB), no white in it: Intensity sets how bright
+    it burns on the HDR screen. M_FireFlicker is the light function that makes the fire's point light waver with it."""
+    g = Mat("M_Fire", blend_mode=U.BlendMode.BLEND_ADDITIVE, shading_model=U.MaterialShadingModel.MSM_UNLIT, two_sided=True)
+    c = g.custom("""
+float2 c = floor(UV * 4), l = frac(UV * 4); float id = (3 - c.y) * 4 + c.x; float t = T * Fps + id * 5.3; float f0 = floor(t), a = t - f0;
+float k0 = fmod(id + f0, 16), k1 = fmod(id + f0 + 1, 16);
+float2 u0 = (float2(fmod(k0, 4), 3 - floor(k0 / 4)) + l) / 4, u1 = (float2(fmod(k1, 4), 3 - floor(k1 / 4)) + l) / 4;
+float3 f = lerp(Texture2DSample(Tex, TexSampler, u0).rgb, Texture2DSample(Tex, TexSampler, u1).rgb, smoothstep(0, 1, a));
+float w = .86 + .09 * sin(T * 6.1 + id * 2.3) + .05 * sin(T * 13.7 + id * 1.1); return f * Intensity * w;
+""", F3, UV=g.uv(0), T=g.node("Time"), Tex=g.texobj("Tex", white()), Fps=g.scalar("Fps", 10), Intensity=g.scalar("Intensity", 6))
+    g.out(EMISSIVE_COLOR=c); g.done()
+    g = Mat("M_FireFlicker", material_domain=U.MaterialDomain.MD_LIGHT_FUNCTION)
+    g.out(EMISSIVE_COLOR=g.custom("float s = sin(T * 6.1) * .5 + sin(T * 9.7 + 1.3) * .3 + sin(T * 15.3 + 2.1) * .2; return (.82 + .18 * s).xxx;", F3, T=g.node("Time"))); g.done()
+
+
 @keep("M_Glass")
 def glass():
     """Headset and fast mode (forward shading, no ray tracing): an unlit stand-in. Seen from a room it mirrors a tinted lamp colour instead of the sky."""

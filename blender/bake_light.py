@@ -367,12 +367,13 @@ def whiten(mats):
 
 
 def lamps_on(k):
-    """Area lights, the heater's spot uplights and emissive fixtures times k; the theater screen, stove flames and the heater's fire always off."""
-    for n in ("lamp", "downlight", "screen", "flame", "fire"):
+    """Area lights, the heater's spot uplights and emissive fixtures times k; the theater screen, stove flames and the heater's fire, embers, logs and light always off."""
+    for n in ("lamp", "downlight", "screen", "flame", "fire", "embers", "logs"):
         m = bpy.data.materials.get(n)
         if m: b = next(q for q in m.node_tree.nodes if q.type == "BSDF_PRINCIPLED").inputs["Emission Strength"]; m["es"] = m.get("es", b.default_value); b.default_value = m["es"] * k if n in ("lamp", "downlight") else 0
     for o in bpy.data.collections["lights"].objects:
         if o.type == "LIGHT" and o.data.type in ("AREA", "SPOT"): o["e"] = o.get("e", o.data.energy); o.data.energy = o["e"] * k; o.hide_render = k == 0
+        if o.name.startswith("heater_fire_light"): o.hide_render = True                                     # the fire's light is live in Unreal
 
 
 def do_bake():

@@ -9,8 +9,8 @@ import bmesh
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "out"; V = OUT / "viewer"; V.mkdir(parents=True, exist_ok=True); TEX = OUT / "textures"; F = .3048
-TILE = {"soapstone": (2, 2), "granite": (1, 1), "granite_roof": (1, 1), "sandstone": (2.2, 1.2), "ashlar": (1, 1), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "flags": (1.82, 1.22), "counter": (.8, .8), "ground": (9, 9), "weave": (.25, .25)}
-ROUGH = {"soapstone": .4, "granite": .5, "granite_roof": .55, "granite_smooth": .35, "sandstone": .85, "ashlar": .85, "mortar": .95, "oak_floor": .35, "oak": .42, "wood": .38, "oak_door": .42, "lumber": .7, "flags": .32, "flags_out": .6, "counter": .14, "ground": .95}
+TILE = {"soapstone": (2, 2), "granite": (1, 1), "granite_roof": (1, 1), "sandstone": (2.2, 1.2), "ashlar": (1, 1), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "logs": (.6, .6), "embers": (.6, .6), "flags": (1.82, 1.22), "counter": (.8, .8), "ground": (9, 9), "weave": (.25, .25)}
+ROUGH = {"soapstone": .4, "granite": .5, "granite_roof": .55, "granite_smooth": .35, "sandstone": .85, "ashlar": .85, "mortar": .95, "oak_floor": .35, "oak": .42, "wood": .38, "oak_door": .42, "lumber": .7, "logs": .85, "embers": .9, "flags": .32, "flags_out": .6, "counter": .14, "ground": .95}
 GLOW = {"onyx": ((1.0, .66, .32), 2.5), "arcade_screen": ((.12, .35, 1.0), 1.5), "marquee": ((1.0, .35, .08), 2.0), "fridge_glow": ((.85, .92, 1.0), 2.0), "coin_lit": ((1.0, .18, .05), 3.0), "popcorn_sign": ((1.0, .78, .3), 2.0)}   # emissive colour, strength
 FABRIC = {"fabric", "fabric_dk", "fabric_blue", "linen", "linen_green", "rug", "rug_grey", "carpet"}
 new = {}
@@ -90,7 +90,7 @@ def islands(me):
 def process(o):
     """World-space box UVs in metres, new materials, per-block granite shade."""
     dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); me.transform(o.matrix_world)
-    keep_uv = any(m and m.name == "screen" for m in me.materials)
+    keep_uv = any(m and m.name in ("screen", "fire") for m in me.materials)              # the flame cards keep their flipbook cells
     if not keep_uv:
         while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
     olds = list(me.materials) or [bpy.data.materials["black"]]; conv = [convert(m, o.name.startswith(HONED)) for m in olds]; slots = []; base = []

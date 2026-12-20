@@ -289,6 +289,30 @@ still. `rockhouse/photo_textures.py` picks 2K or 4K for each scan to meet that l
   - The pool sits beside the 2 GB ray tracing geometry pool and stays well inside the card's 16 GB.
   - Virtual textures were not needed: no texture is larger than 4K, and there are few of them.
 
+### The fire (2026-12-20)
+
+The fire shows through all four lights, so it is drawn to be looked at from about 2 m.
+
+- **The fire bed:** `rockhouse/heater.py` (`LOGS`, `EMBERS`, `FLAMES`; `tests/test_fire.py`).
+  - A low bed of embers covers the firebox floor.
+  - Five logs are stacked two, two and one, crosswise.
+  - Twelve flame cards stand in the stack at different angles and heights.
+  - Everything stays 4 in inside the firebrick, and the flames' tips stay below the head of the glass.
+- **Textures:** `rockhouse/textures.py` makes them.
+  - `fire.png` is a looping 4 x 4 flipbook of flames, 512 px a frame. The colour runs from deep orange at the root to yellow at the tips,
+    redder at the thin edges, and never white. The turbulence climbs and loops seamlessly.
+  - `embers.jpg` shows coals glowing in their hollows under a little grey ash.
+  - `logs.jpg` shows charred bark checks, a few of them glowing.
+- **Unreal:**
+  - `M_Fire` is additive and unlit. Each card plays the loop from its own frame at 10 frames a second, cross-fading between frames, and its
+    brightness wavers on two slow beats.
+  - The embers and logs glow in their own colour whether the lamps are on or off.
+  - A warm point light of 900 lm sits in the flames and wavers with them through the light function `M_FireFlicker`. It lights the
+    firebrick, and the hall through the glass.
+  - The brightness levels are the `FIRE` constants in `build_world.py`.
+- **Blender:** the cards show one frame, with their brightness as alpha. A 140 W point light sits in the flames.
+  - None of the fire is in the light bake: Unreal's fire is live.
+
 ### Flicker fixes (2026-12-20)
 
 - **The sofas:** arm faces lay in the same planes as the base, back and cushion ends, and the cushions ran under the arms.

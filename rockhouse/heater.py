@@ -368,6 +368,29 @@ def landing_xc(y=22.0): return math.sqrt(LANDING["r"] ** 2 - (y - C[1]) ** 2)   
 def stack_top(ridge_top): return ridge_top + STACK["above"]                 # the shaft; the cap posts and slab above it
 
 
+# The fire seen through the four lights (2026-12-20): a glowing bed of embers on the firebox floor, five logs stacked two, two and one across,
+# and flame cards standing in the stack. Feet from the firebox's centre and floor. The flame cards carry the flipbook (rockhouse.textures.fire,
+# 4 x 4 frames): each card starts on its own frame, so no two burn in step. Everything stays 4 in inside the firebrick and below the glass head.
+LOGS = [((-.92, -.42, .29), (.92, -.40, .27), .2), ((-.9, .43, .27), (.92, .45, .28), .19),               # bottom pair, E-W
+        ((-.42, -.9, .66), (-.38, .9, .64), .18), ((.43, -.88, .63), (.40, .9, .65), .17),            # across them, N-S
+        ((-.62, .52, .97), (.58, -.48, .95), .15)]                                                       # a split log on top, corner to corner
+EMBERS = [(0, 0, 1.08, 1.02, .16), (.42, .38, .62, .52, .13), (-.45, -.3, .58, .64, .12), (.4, -.45, .5, .45, .1), (-.38, .45, .5, .5, .11)]   # x, y, rx, ry, height
+FLAMES = [(0, 0, 0, 1.7, 1.85, .22), (0, 0, 60, 1.6, 1.7, .22), (0, 0, 120, 1.6, 1.75, .22), (0, 0, 90, 1.25, 1.45, .3),             # dx, dy, angle (deg),
+          (.28, .3, 30, 1.0, 1.25, .38), (-.3, -.26, 150, 1.0, 1.15, .38), (.36, -.3, 95, .85, 1.0, .5), (-.32, .32, 15, .85, .95, .55),   # width, height, foot z
+          (.5, .05, 75, .7, .8, .3), (-.5, -.05, 165, .7, .85, .3), (.05, .55, 5, .7, .75, .3), (-.05, -.55, 100, .7, .8, .3)]
+FLIP = 4                                                                    # the flipbook's frames a side
+
+
+def flame_cards():
+    """The flames as quads: [(4 corners (x, y, z) in plan feet, 4 uv), ...], counter-clockwise from the foot. Each card's uv is its own flipbook cell."""
+    cx, cy = C; zf = FB["zf"]; out = []
+    for k, (dx, dy, a, w, h, z0) in enumerate(FLAMES):
+        t = np.array([math.cos(math.radians(a)), math.sin(math.radians(a))]); p = np.array([cx + dx, cy + dy]); c0, c1 = (k % FLIP) / FLIP, (k // FLIP % FLIP) / FLIP
+        P = [(*(p - t * w / 2), zf + z0), (*(p + t * w / 2), zf + z0), (*(p + t * w / 2), zf + z0 + h), (*(p - t * w / 2), zf + z0 + h)]
+        e = .004; out.append((P, [(c0 + e, c1 + e), (c0 + 1 / FLIP - e, c1 + e), (c0 + 1 / FLIP - e, c1 + 1 / FLIP - e), (c0 + e, c1 + 1 / FLIP - e)]))
+    return out
+
+
 def solids(by0=22.0):
     """The heater's own parts as manifold3d solids, {name: (material, solid)}; by0: the bridge's south edge (the landing lies south of it).
     (manifold3d is imported here, not at the top: Blender's Python reads this module without it.)"""
@@ -405,8 +428,13 @@ def solids(by0=22.0):
     out["heater_riser"] = ("firebrick", riser)
     out["heater_door_frame"] = ("black_steel", (env ^ face_in) - tun)                                                             # a bronze-black liner through the wall round each light
     out["heater_door_glass"] = ("glass", union([lbox(o["face"], -o["glass_hw"], o["glass_hw"], o["glass_s"] - .01, o["glass_s"] + .01, *o["z"]) for o in O]))
-    out["heater_logs"] = ("bark", union([Manifold.cylinder(1.6, .17, quality=16).rotate((0, 90, a)).translate((cx - .8 * math.cos(math.radians(a)), cy - .8 * math.sin(math.radians(a)), zf + .2 + .3 * k)) for k, a in enumerate((45, -45, 0))]))
-    out["heater_fire"] = ("fire", union([Manifold.cylinder(h_, r_, .04, quality=24).translate((cx + dx, cy + dy, zf + .3)) for h_, r_, dx, dy in ((1.6, .5, 0, 0), (1.15, .32, .45, .3), (1.2, .3, -.4, -.35), (1.0, .28, -.3, .45), (1.05, .3, .4, -.4))]))
+    def rod(a, b, r):
+        a, b = np.add(a, (cx, cy, zf)), np.add(b, (cx, cy, zf)); d = b - a; L = float(np.linalg.norm(d)); z = d / L; x = np.cross(z, (0, 0, 1) if abs(z[2]) < .9 else (1, 0, 0)); x /= np.linalg.norm(x)
+        return Manifold.cylinder(L, r, r * .94, 20).transform(np.c_[np.column_stack([x, np.cross(z, x), z]), a])
+    out["heater_embers"] = ("embers", union([Manifold.sphere(1, 32).scale((rx, ry, hz)).translate((cx + x, cy + y, zf)) for x, y, rx, ry, hz in EMBERS]) ^ box(cx - w, cy - d, zf, cx + w, cy + d, zf + 1))
+    out["heater_logs"] = ("logs", union([rod(a, b, r) for a, b, r in LOGS]))
+    out["heater_fire"] = ("fire", union([Manifold.extrude(CrossSection([_ccw([P[0][:2], P[1][:2], np.add(P[1][:2], (.01 * (P[0][1] - P[1][1]), .01 * (P[1][0] - P[0][0]))), np.add(P[0][:2], (.01 * (P[0][1] - P[1][1]), .01 * (P[1][0] - P[0][0])))])]),
+                                                       P[2][2] - P[0][2]).translate((0, 0, P[0][2])) for P, _ in flame_cards()]))       # thin slabs for the scene; Blender draws the cards (export: their uv)
     # above the collar: a plain core to the attic floor, then the rec-room shell, its cleanout, its yoke
     th = np.arange(64) * TAU / 64; r = polar(CORE["a"], CORE["a"], CORE["n"], th)                                       # the rec shell's section (rec_section), so they meet flush
     out["heater_core"] = ("ashlar", Z(list(zip(cx + r * np.cos(th), cy + r * np.sin(th))), *CORE["z"]))
