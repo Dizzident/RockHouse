@@ -225,7 +225,7 @@ class House:
               Opening("D11", "xdoor", "CW", "second", s, 3, 14, 14 + hd, "Gallery to primary suite"), Opening("D17", "xdoor", "CW", "second", n_, 3, 14, 14 + hd, "Gallery to bedroom 2"),
               Opening("D13", "xdoor", "CE", "second", s, 3, 14, 14 + hd, "Gallery to bedroom 4"), Opening("D18", "xdoor", "CE", "second", n_, 3, 14, 14 + hd, "Gallery to bedroom 3"),
               Opening("D19", "xdoor", "CW", "attic", D / 2 + .25, 3.5, 28, 28 + hd, "Rec room to gym"), Opening("D20", "xdoor", "CE", "attic", D / 2 + .25, 3.5, 28, 28 + hd, "Rec room to studio"),
-              Opening("D12", "xdoor", "CW", "basement", 3.75, 3.5, -14, -14 + hd, "Lobby to theater"), Opening("D21", "xdoor", "CW", "basement", 28.0, 3, -14, -14 + hd, "Wine cellar to lobby"),
+              Opening("D12", "xdoor", "CW", "basement", 3.75, 3.5, -14, -14 + hd, "Lobby to theater"), Opening("D21", "xdoor", "CW", "basement", 28.0, 3, -14, -14 + hd, "Wine cellar to wine room"),
               Opening("D14", "xdoor", "CE", "basement", D - 3.5, 3, -14, -14 + hd),
               Opening("A01", "arch", "CE", "main", 13.0, 20, 0, 11.5, "Open-concept arch, hall to kitchen")]
         return [self._snap(q) for q in o]
@@ -300,6 +300,8 @@ class House:
         f = self.fin; return {"bed": [f, D / 2 + .25, 18.2, D - f], "bath": [18.7, D - 14.3, 35.3, D - f], "hall": [18.7, D / 2 + .25, 35.3, D / 2 + 4.75],
                 "wic": [18.7, D / 2 + 5.25, 35.3, D - 14.8]}
 
+    # basement plan (owner 2026-12-20): wine room / bar boundary (between the spirals, the lounge on the bar side) and lobby / wine room line (the heater's piers)
+    BASEMENT = dict(wine_bar_x=53.0, lobby_wine_y=18.0)
     GALLERY_TIP = 7.25       # north gallery legs end this far past mid-depth, the well of each spiral stair cut out of the tip: the stairs step off onto it
     GUARD = 3.5              # glass guards at floor edges (gallery, bridge, openings): 1070 mm, ASSUMED from OBC 9.8.8.3, to confirm. Stairs: their own "guard", 900 mm
 
@@ -356,12 +358,17 @@ class House:
               Room("3E3", "Attic bath", "attic", [[85.25, 28.5, 93.75, yN]], k),
               Room("3E5", "Attic bedroom east", "attic", [[94.25, yS, L - f, yN]], k)]
         # basement
+        # owner 2026-12-20: the two spirals come down into the middle of a wine room (west) and a bar (east), and the space between the theater
+        # lobby and the old lower hall is opened up: lobby (arcade, popcorn), wine room and bar are one open floor, no partitions between them.
+        # The old wine cellar 0W3 stays the cellar proper: the 13 C reserve for laying down, glass door to the wine room (D21).
+        x_wb, y_lw = self.BASEMENT["wine_bar_x"], self.BASEMENT["lobby_wine_y"]
         R += [Room("0W1", "Movie theater", "basement", [[f, yS, 35.3, 24.75]], c),
               Room("0W2", "AV / storage", "basement", [[f, 25.25, 20.5, yN]], c, "unfinished"),
               Room("0W3", "Wine cellar", "basement", [[21.0, 25.25, 35.3, yN]], c),
-              Room("0H1", "Theater lobby", "basement", [[hx0, yS, 55.75, yN]], c),
+              Room("0H1", "Theater lobby", "basement", [[hx0, yS, 55.75, y_lw]], c),
+              Room("0H4", "Wine room", "basement", [[hx0, y_lw, 55.75, 25.25], [hx0, 25.25, x_wb, yN]], c),       # the west spiral stands in its middle
               Room("0H3", "Storage", "basement", [[56.25, 0, 74, 24.75]], c, "unfinished"),
-              Room("0H2", "Lower hall", "basement", [[56.25, 25.25, hx1, yN]], c),                # the east spiral stair lands here, open to the theater lobby
+              Room("0H2", "Bar", "basement", [[x_wb, 25.25, hx1, yN]], c),                                      # the east spiral stands in it; lounge between the stairs
               Room("0E1", "Mechanical / unfinished", "basement", [[76, 0, L, D]], c, "unfinished")]
         return R
 
@@ -524,10 +531,39 @@ class House:
         for k, (x0, h) in enumerate([(13, 0.0), (19.5, 1.0), (26, 2.0)]):
             if h: a(f"riser {k}", "basement", x0 - 1, 5.2, 31.2, 24.6, B + h - 1, B + h, m="carpet")
             for j in range(5): a(f"recliner {k}{j}", "basement", x0, 6.4 + 3.5 * j, x0 + 3, 9.2 + 3.5 * j, B + h, B + h + 1.5, m="leather")
-        a("lobby bar", "basement", 38.7, 12, 41.2, 24, B, B + 3.5, m="cabinet")      # back to the cross wall, shelves above
-        # wine cellar: glass front to the lobby side, kept at 13 C; racks floor to ceiling round three walls
+        # wine cellar 0W3: the 13 C reserve (laying down, cases); racks floor to ceiling round three walls, glass door to the wine room
         a("wine racks W", "basement", 21.0, 32.0, 22.3, D - self.fin, B, B + 9, m="wine"); a("wine racks N", "basement", 22.3, D - 2.0 - o, 35.3, D - self.fin, B, B + 9, m="wine")
-        a("wine racks E", "basement", 34.0, 34.0, 35.3, D - 2.0 - o, B, B + 9, m="wine"); a("tasting table", "basement", 24.0, 27.5, 29.5, 30.5, B, B + 3.5, m="counter")
+        a("wine racks E", "basement", 34.0, 34.0, 35.3, D - 2.0 - o, B, B + 9, m="wine")
+        I += self.basement_fitout()
+        return I
+
+    def basement_fitout(self):
+        """The wine room, the bar and the lobby's arcade (owner 2026-12-20). The west spiral lands in the middle of the wine room: glass-fronted wine
+        vaults, floor to ceiling in dressed sandstone frames, on the north wall and on the west cross wall either side of the reserve cellar's door,
+        held at 13 C by ducted cellar units (rockhouse.services CELLAR), and a sandstone tasting plinth south of the stair, clear of its landing. The
+        east spiral lands in the bar: a monolithic bar of fluted soapstone under a honed black granite top with waterfall ends, a lit back bar on the
+        north wall (backlit onyx between fluted soapstone pilasters, black granite shelves, integral soapstone sink, two under-counter refrigerators and
+        an ice maker), three stools, and a lounge between the two stairs. A 4 ft path along the east cross wall stays clear to the plant room."""
+        I = []; B = self.lv["basement"]; D = self.D; f = self.fin; y1 = D - f; hx0 = self.hall_x[0] + self.fin_x; top = B + 11.94       # vaults and back bar meet the ceiling
+        def a(n, *b, m="wood"): I.append(Item(n, "basement", *b, m))
+        # theater lobby: popcorn cart beside the theater door (D12), four arcade cabinets on the south wall, a sofa on the bare stone wall
+        a("popcorn machine", hx0 + .15, 6.4, hx0 + 2.35, 8.2, B, B + 5.7, m="popcorn")
+        for k in range(4): a(f"arcade cabinet {k + 1}", 43.6 + 2.55 * k, f + .05, 45.9 + 2.55 * k, f + 2.95, B, B + 6.2, m="arcade")
+        a("lobby sofa", hx0 + .2, 10.0, hx0 + 3.0, 17.0, B, B + 2.6, m="fabric")
+        # wine room
+        a("wine vault N", hx0, y1 - 2.0, 52.6, y1, B, top, m="wine"); a("wine vault W", hx0, 42.0, hx0 + 1.6, y1 - 2.0, B, top, m="wine")
+        a("wine vault SW", hx0, 18.6, hx0 + 1.6, 25.6, B, top, m="wine")
+        a("tasting table", 42.3, 20.3, 47.3, 22.8, B, B + 3.5, m="sandstone")                                  # a standing-height sandstone plinth, black granite top
+        for k, x in enumerate((43.3, 44.8, 46.3)): a(f"tasting stool {k + 1}", x - .6, 23.4, x + .6, 24.6, B, B + 2.6, m="leather")
+        # bar
+        a("back bar", 56.5, y1 - 2.0, 66.0, y1, B, top, m="cabinet")
+        a("bar sink, integral soapstone", 61.3, y1 - 1.55, 62.9, y1 - .35, B + 2.2, B + 3.0, m="sink")
+        a("under-counter refrigerator 1", 56.9, y1 - 2.0, 58.9, y1 - .1, B, B + 2.85, m="steel"); a("under-counter refrigerator 2", 59.0, y1 - 2.0, 61.0, y1 - .1, B, B + 2.85, m="steel")
+        a("ice maker", 63.3, y1 - 2.0, 64.6, y1 - .1, B, B + 2.85, m="steel")
+        a("bar counter", 57.0, 42.6, 64.5, 45.29, B, B + 3.5, m="counter")                                    # soapstone body, black granite top and waterfall ends
+        for k, x in enumerate((58.4, 60.75, 63.1)): a(f"bar stool {k + 1}", x - .65, 40.95, x + .65, 42.25, B, B + 2.6, m="leather")
+        a("lounge sofa", 53.3, 29.8, 59.3, 32.6, B, B + 2.4, m="leather"); a("lounge chair 1", 53.8, 36.4, 56.1, 38.7, B, B + 2.5, m="fabric"); a("lounge chair 2", 56.7, 36.4, 59.0, 38.7, B, B + 2.5, m="fabric")
+        a("soapstone coffee table", 54.8, 33.3, 57.8, 35.3, B, B + 1.25, m="soapstone"); a("lounge rug", 53.1, 29.4, 59.6, 39.1, B, B + .05, m="rug")
         return I
 
     # ---------- walls for drawing and 3D ----------

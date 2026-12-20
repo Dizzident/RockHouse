@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.717222222
+2461394.963449074
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.718125
+2461394.964351852
   9
 $TDUUPDATE
  40
@@ -553,7 +553,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-3B8
+3BF
   9
 $SURFTAB1
  70
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{829155C6-8202-494A-A5C9-EC89BC9F6D3E}
+{0C455C55-25E2-4CAE-914F-401FE6F561D5}
   9
 $VERSIONGUID
   2
-{0C10B563-A0F4-4450-93C1-6FCA5EA9CFD0}
+{872726C1-0773-489C-8254-DA473B28DE9B}
   9
 $EXTNAMES
 290
@@ -3477,7 +3477,7 @@ ACAD
   0
 APPID
   5
-3B5
+3BC
 330
 3
 100
@@ -3491,7 +3491,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-3B6
+3BD
 330
 3
 100
@@ -6771,7 +6771,7 @@ AcDbMText
  71
 4
   1
-845
+303
   7
 Arial
   0
@@ -6937,7 +6937,7 @@ AcDbMText
  71
 4
   1
-Lower hall
+Bar
   7
 Arial
   0
@@ -6965,7 +6965,7 @@ AcDbMText
  71
 4
   1
-418
+498
   7
 Arial
   0
@@ -7021,7 +7021,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite flags
   7
 Arial
   0
@@ -7297,7 +7297,7 @@ AcDbMText
  71
 4
   1
-0W1
+0H4
   7
 Arial
   0
@@ -7325,7 +7325,7 @@ AcDbMText
  71
 4
   1
-Movie theater
+Wine room
   7
 Arial
   0
@@ -7353,7 +7353,7 @@ AcDbMText
  71
 4
   1
-861
+475
   7
 Arial
   0
@@ -7409,7 +7409,7 @@ AcDbMText
  71
 4
   1
-Carpet
+Granite flags
   7
 Arial
   0
@@ -7437,7 +7437,7 @@ AcDbMText
  71
 4
   1
-Acoustic panel
+W stone, drywall
   7
 Arial
   0
@@ -7491,7 +7491,7 @@ AcDbMText
  71
 4
   1
-0W2
+0W1
   7
 Arial
   0
@@ -7519,7 +7519,7 @@ AcDbMText
  71
 4
   1
-AV / storage
+Movie theater
   7
 Arial
   0
@@ -7547,7 +7547,7 @@ AcDbMText
  71
 4
   1
-498
+861
   7
 Arial
   0
@@ -7603,7 +7603,7 @@ AcDbMText
  71
 4
   1
-Granite flags
+Carpet
   7
 Arial
   0
@@ -7631,7 +7631,7 @@ AcDbMText
  71
 4
   1
-Sandstone
+Acoustic panel
   7
 Arial
   0
@@ -7685,7 +7685,7 @@ AcDbMText
  71
 4
   1
-0W3
+0W2
   7
 Arial
   0
@@ -7713,7 +7713,7 @@ AcDbMText
  71
 4
   1
-Wine cellar
+AV / storage
   7
 Arial
   0
@@ -7741,7 +7741,7 @@ AcDbMText
  71
 4
   1
-351
+498
   7
 Arial
   0
@@ -7825,7 +7825,7 @@ AcDbMText
  71
 4
   1
-Drywall
+Sandstone
   7
 Arial
   0
@@ -7879,7 +7879,7 @@ AcDbMText
  71
 4
   1
-1E1
+0W3
   7
 Arial
   0
@@ -7907,7 +7907,7 @@ AcDbMText
  71
 4
   1
-Kitchen
+Wine cellar
   7
 Arial
   0
@@ -7935,7 +7935,7 @@ AcDbMText
  71
 4
   1
-441
+351
   7
 Arial
   0
@@ -8073,7 +8073,7 @@ AcDbMText
  71
 4
   1
-1E2
+1E1
   7
 Arial
   0
@@ -8101,7 +8101,7 @@ AcDbMText
  71
 4
   1
-Dining
+Kitchen
   7
 Arial
   0
@@ -8129,7 +8129,7 @@ AcDbMText
  71
 4
   1
-429
+441
   7
 Arial
   0
@@ -8185,7 +8185,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite flags
   7
 Arial
   0
@@ -8267,7 +8267,7 @@ AcDbMText
  71
 4
   1
-1E3
+1E2
   7
 Arial
   0
@@ -8295,7 +8295,7 @@ AcDbMText
  71
 4
   1
-Breakfast / family room
+Dining
   7
 Arial
   0
@@ -8323,7 +8323,7 @@ AcDbMText
  71
 4
   1
-640
+429
   7
 Arial
   0
@@ -8461,7 +8461,7 @@ AcDbMText
  71
 4
   1
-1E4
+1E3
   7
 Arial
   0
@@ -8489,7 +8489,7 @@ AcDbMText
  71
 4
   1
-Pantry
+Breakfast / family room
   7
 Arial
   0
@@ -8517,7 +8517,7 @@ AcDbMText
  71
 4
   1
-118
+640
   7
 Arial
   0
@@ -8573,7 +8573,7 @@ AcDbMText
  71
 4
   1
-Granite flags
+Oak
   7
 Arial
   0
@@ -8655,7 +8655,7 @@ AcDbMText
  71
 4
   1
-1E5
+1E4
   7
 Arial
   0
@@ -8683,7 +8683,7 @@ AcDbMText
  71
 4
   1
-Service stair
+Pantry
   7
 Arial
   0
@@ -8711,7 +8711,7 @@ AcDbMText
  71
 4
   1
-85
+118
   7
 Arial
   0
@@ -8767,7 +8767,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite flags
   7
 Arial
   0
@@ -8849,7 +8849,7 @@ AcDbMText
  71
 4
   1
-1H1
+1E5
   7
 Arial
   0
@@ -8877,7 +8877,7 @@ AcDbMText
  71
 4
   1
-Great hall
+Service stair
   7
 Arial
   0
@@ -8905,7 +8905,7 @@ AcDbMText
  71
 4
   1
-1107
+85
   7
 Arial
   0
@@ -8933,7 +8933,7 @@ AcDbMText
  71
 4
   1
-24'-0"
+12'-0"
   7
 Arial
   0
@@ -8961,7 +8961,7 @@ AcDbMText
  71
 4
   1
-Granite flags
+Oak
   7
 Arial
   0
@@ -8989,7 +8989,7 @@ AcDbMText
  71
 4
   1
-Sandstone, exposed
+Drywall
   7
 Arial
   0
@@ -9043,7 +9043,7 @@ AcDbMText
  71
 4
   1
-1H2
+1H1
   7
 Arial
   0
@@ -9071,7 +9071,7 @@ AcDbMText
  71
 4
   1
-Entry
+Great hall
   7
 Arial
   0
@@ -9099,7 +9099,7 @@ AcDbMText
  71
 4
   1
-623
+1107
   7
 Arial
   0
@@ -9237,7 +9237,7 @@ AcDbMText
  71
 4
   1
-1W1
+1H2
   7
 Arial
   0
@@ -9265,7 +9265,7 @@ AcDbMText
  71
 4
   1
-Library / office
+Entry
   7
 Arial
   0
@@ -9293,7 +9293,7 @@ AcDbMText
  71
 4
   1
-418
+623
   7
 Arial
   0
@@ -9321,7 +9321,7 @@ AcDbMText
  71
 4
   1
-12'-0"
+24'-0"
   7
 Arial
   0
@@ -9349,7 +9349,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite flags
   7
 Arial
   0
@@ -9377,7 +9377,7 @@ AcDbMText
  71
 4
   1
-Drywall
+Sandstone, exposed
   7
 Arial
   0
@@ -9431,7 +9431,7 @@ AcDbMText
  71
 4
   1
-1W2
+1W1
   7
 Arial
   0
@@ -9459,7 +9459,7 @@ AcDbMText
  71
 4
   1
-Den
+Library / office
   7
 Arial
   0
@@ -9487,7 +9487,7 @@ AcDbMText
  71
 4
   1
-431
+418
   7
 Arial
   0
@@ -9625,7 +9625,7 @@ AcDbMText
  71
 4
   1
-1W3
+1W2
   7
 Arial
   0
@@ -9653,7 +9653,7 @@ AcDbMText
  71
 4
   1
-Corridor
+Den
   7
 Arial
   0
@@ -9681,7 +9681,7 @@ AcDbMText
  71
 4
   1
-175
+431
   7
 Arial
   0
@@ -9819,7 +9819,7 @@ AcDbMText
  71
 4
   1
-1W4
+1W3
   7
 Arial
   0
@@ -9847,7 +9847,7 @@ AcDbMText
  71
 4
   1
-Mudroom
+Corridor
   7
 Arial
   0
@@ -9875,7 +9875,7 @@ AcDbMText
  71
 4
   1
-225
+175
   7
 Arial
   0
@@ -9931,7 +9931,7 @@ AcDbMText
  71
 4
   1
-Granite flags
+Oak
   7
 Arial
   0
@@ -10013,7 +10013,7 @@ AcDbMText
  71
 4
   1
-1W5
+1W4
   7
 Arial
   0
@@ -10041,7 +10041,7 @@ AcDbMText
  71
 4
   1
-Powder
+Mudroom
   7
 Arial
   0
@@ -10069,7 +10069,7 @@ AcDbMText
  71
 4
   1
-23
+225
   7
 Arial
   0
@@ -10125,7 +10125,7 @@ AcDbMText
  71
 4
   1
-Granite tile
+Granite flags
   7
 Arial
   0
@@ -10207,7 +10207,7 @@ AcDbMText
  71
 4
   1
-1W6
+1W5
   7
 Arial
   0
@@ -10235,7 +10235,7 @@ AcDbMText
  71
 4
   1
-Laundry
+Powder
   7
 Arial
   0
@@ -10263,7 +10263,7 @@ AcDbMText
  71
 4
   1
-189
+23
   7
 Arial
   0
@@ -10401,7 +10401,7 @@ AcDbMText
  71
 4
   1
-1W7
+1W6
   7
 Arial
   0
@@ -10429,7 +10429,7 @@ AcDbMText
  71
 4
   1
-Storage
+Laundry
   7
 Arial
   0
@@ -10457,7 +10457,7 @@ AcDbMText
  71
 4
   1
-31
+189
   7
 Arial
   0
@@ -10513,7 +10513,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite tile
   7
 Arial
   0
@@ -10595,7 +10595,7 @@ AcDbMText
  71
 4
   1
-1W8
+1W7
   7
 Arial
   0
@@ -10623,7 +10623,7 @@ AcDbMText
  71
 4
   1
-Music room
+Storage
   7
 Arial
   0
@@ -10651,7 +10651,7 @@ AcDbMText
  71
 4
   1
-172
+31
   7
 Arial
   0
@@ -10789,7 +10789,7 @@ AcDbMText
  71
 4
   1
-2E11
+1W8
   7
 Arial
   0
@@ -10817,7 +10817,7 @@ AcDbMText
  71
 4
   1
-Bedroom 4
+Music room
   7
 Arial
   0
@@ -10845,7 +10845,7 @@ AcDbMText
  71
 4
   1
-442
+172
   7
 Arial
   0
@@ -10983,7 +10983,7 @@ AcDbMText
  71
 4
   1
-2E12
+2E11
   7
 Arial
   0
@@ -11011,7 +11011,7 @@ AcDbMText
  71
 4
   1
-Ensuite
+Bedroom 4
   7
 Arial
   0
@@ -11039,7 +11039,7 @@ AcDbMText
  71
 4
   1
-234
+442
   7
 Arial
   0
@@ -11095,7 +11095,7 @@ AcDbMText
  71
 4
   1
-Granite tile
+Oak
   7
 Arial
   0
@@ -11177,7 +11177,7 @@ AcDbMText
  71
 4
   1
-2E13
+2E12
   7
 Arial
   0
@@ -11205,7 +11205,7 @@ AcDbMText
  71
 4
   1
-Vestibule
+Ensuite
   7
 Arial
   0
@@ -11233,7 +11233,7 @@ AcDbMText
  71
 4
   1
-75
+234
   7
 Arial
   0
@@ -11289,7 +11289,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite tile
   7
 Arial
   0
@@ -11371,7 +11371,7 @@ AcDbMText
  71
 4
   1
-2E14
+2E13
   7
 Arial
   0
@@ -11399,7 +11399,7 @@ AcDbMText
  71
 4
   1
-Walk-in closet
+Vestibule
   7
 Arial
   0
@@ -11427,7 +11427,7 @@ AcDbMText
  71
 4
   1
-82
+75
   7
 Arial
   0
@@ -11565,7 +11565,7 @@ AcDbMText
  71
 4
   1
-2E21
+2E14
   7
 Arial
   0
@@ -11593,7 +11593,7 @@ AcDbMText
  71
 4
   1
-Bedroom 3
+Walk-in closet
   7
 Arial
   0
@@ -11621,7 +11621,7 @@ AcDbMText
  71
 4
   1
-442
+82
   7
 Arial
   0
@@ -11759,7 +11759,7 @@ AcDbMText
  71
 4
   1
-2E22
+2E21
   7
 Arial
   0
@@ -11787,7 +11787,7 @@ AcDbMText
  71
 4
   1
-Ensuite
+Bedroom 3
   7
 Arial
   0
@@ -11815,7 +11815,7 @@ AcDbMText
  71
 4
   1
-234
+442
   7
 Arial
   0
@@ -11871,7 +11871,7 @@ AcDbMText
  71
 4
   1
-Granite tile
+Oak
   7
 Arial
   0
@@ -11953,7 +11953,7 @@ AcDbMText
  71
 4
   1
-2E23
+2E22
   7
 Arial
   0
@@ -11981,7 +11981,7 @@ AcDbMText
  71
 4
   1
-Vestibule
+Ensuite
   7
 Arial
   0
@@ -12009,7 +12009,7 @@ AcDbMText
  71
 4
   1
-75
+234
   7
 Arial
   0
@@ -12065,7 +12065,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite tile
   7
 Arial
   0
@@ -12147,7 +12147,7 @@ AcDbMText
  71
 4
   1
-2E24
+2E23
   7
 Arial
   0
@@ -12175,7 +12175,7 @@ AcDbMText
  71
 4
   1
-Walk-in closet
+Vestibule
   7
 Arial
   0
@@ -12203,7 +12203,7 @@ AcDbMText
  71
 4
   1
-82
+75
   7
 Arial
   0
@@ -12341,7 +12341,7 @@ AcDbMText
  71
 4
   1
-2H1
+2E24
   7
 Arial
   0
@@ -12369,7 +12369,7 @@ AcDbMText
  71
 4
   1
-Gallery west
+Walk-in closet
   7
 Arial
   0
@@ -12397,7 +12397,7 @@ AcDbMText
  71
 4
   1
-194
+82
   7
 Arial
   0
@@ -12425,7 +12425,7 @@ AcDbMText
  71
 4
   1
-10'-0"
+12'-0"
   7
 Arial
   0
@@ -12535,7 +12535,7 @@ AcDbMText
  71
 4
   1
-2H2
+2H1
   7
 Arial
   0
@@ -12563,7 +12563,7 @@ AcDbMText
  71
 4
   1
-Gallery east
+Gallery west
   7
 Arial
   0
@@ -12729,7 +12729,7 @@ AcDbMText
  71
 4
   1
-2H3
+2H2
   7
 Arial
   0
@@ -12757,7 +12757,7 @@ AcDbMText
  71
 4
   1
-Bridge
+Gallery east
   7
 Arial
   0
@@ -12785,7 +12785,7 @@ AcDbMText
  71
 4
   1
-136
+194
   7
 Arial
   0
@@ -12923,7 +12923,7 @@ AcDbMText
  71
 4
   1
-2W11
+2H3
   7
 Arial
   0
@@ -12951,7 +12951,7 @@ AcDbMText
  71
 4
   1
-Primary bedroom
+Bridge
   7
 Arial
   0
@@ -12979,7 +12979,7 @@ AcDbMText
  71
 4
   1
-442
+136
   7
 Arial
   0
@@ -13007,7 +13007,7 @@ AcDbMText
  71
 4
   1
-12'-0"
+10'-0"
   7
 Arial
   0
@@ -13117,7 +13117,7 @@ AcDbMText
  71
 4
   1
-2W12
+2W11
   7
 Arial
   0
@@ -13145,7 +13145,7 @@ AcDbMText
  71
 4
   1
-Ensuite
+Primary bedroom
   7
 Arial
   0
@@ -13173,7 +13173,7 @@ AcDbMText
  71
 4
   1
-234
+442
   7
 Arial
   0
@@ -13229,7 +13229,7 @@ AcDbMText
  71
 4
   1
-Granite tile
+Oak
   7
 Arial
   0
@@ -13311,7 +13311,7 @@ AcDbMText
  71
 4
   1
-2W13
+2W12
   7
 Arial
   0
@@ -13339,7 +13339,7 @@ AcDbMText
  71
 4
   1
-Vestibule
+Ensuite
   7
 Arial
   0
@@ -13367,7 +13367,7 @@ AcDbMText
  71
 4
   1
-75
+234
   7
 Arial
   0
@@ -13423,7 +13423,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite tile
   7
 Arial
   0
@@ -13505,7 +13505,7 @@ AcDbMText
  71
 4
   1
-2W14
+2W13
   7
 Arial
   0
@@ -13533,7 +13533,7 @@ AcDbMText
  71
 4
   1
-Walk-in closet
+Vestibule
   7
 Arial
   0
@@ -13561,7 +13561,7 @@ AcDbMText
  71
 4
   1
-82
+75
   7
 Arial
   0
@@ -13699,7 +13699,7 @@ AcDbMText
  71
 4
   1
-2W21
+2W14
   7
 Arial
   0
@@ -13727,7 +13727,7 @@ AcDbMText
  71
 4
   1
-Bedroom 2
+Walk-in closet
   7
 Arial
   0
@@ -13755,7 +13755,7 @@ AcDbMText
  71
 4
   1
-442
+82
   7
 Arial
   0
@@ -13893,7 +13893,7 @@ AcDbMText
  71
 4
   1
-2W22
+2W21
   7
 Arial
   0
@@ -13921,7 +13921,7 @@ AcDbMText
  71
 4
   1
-Ensuite
+Bedroom 2
   7
 Arial
   0
@@ -13949,7 +13949,7 @@ AcDbMText
  71
 4
   1
-234
+442
   7
 Arial
   0
@@ -14005,7 +14005,7 @@ AcDbMText
  71
 4
   1
-Granite tile
+Oak
   7
 Arial
   0
@@ -14087,7 +14087,7 @@ AcDbMText
  71
 4
   1
-2W23
+2W22
   7
 Arial
   0
@@ -14115,7 +14115,7 @@ AcDbMText
  71
 4
   1
-Vestibule
+Ensuite
   7
 Arial
   0
@@ -14143,7 +14143,7 @@ AcDbMText
  71
 4
   1
-75
+234
   7
 Arial
   0
@@ -14199,7 +14199,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite tile
   7
 Arial
   0
@@ -14281,7 +14281,7 @@ AcDbMText
  71
 4
   1
-2W24
+2W23
   7
 Arial
   0
@@ -14309,7 +14309,7 @@ AcDbMText
  71
 4
   1
-Walk-in closet
+Vestibule
   7
 Arial
   0
@@ -14337,7 +14337,7 @@ AcDbMText
  71
 4
   1
-82
+75
   7
 Arial
   0
@@ -14475,7 +14475,7 @@ AcDbMText
  71
 4
   1
-3E1
+2W24
   7
 Arial
   0
@@ -14503,7 +14503,7 @@ AcDbMText
  71
 4
   1
-Studio
+Walk-in closet
   7
 Arial
   0
@@ -14531,7 +14531,7 @@ AcDbMText
  71
 4
   1
-363
+82
   7
 Arial
   0
@@ -14559,7 +14559,7 @@ AcDbMText
  71
 4
   1
-7'-3"
+12'-0"
   7
 Arial
   0
@@ -14669,7 +14669,7 @@ AcDbMText
  71
 4
   1
-3E2
+3E1
   7
 Arial
   0
@@ -14697,7 +14697,7 @@ AcDbMText
  71
 4
   1
-Office
+Studio
   7
 Arial
   0
@@ -14725,7 +14725,7 @@ AcDbMText
  71
 4
   1
-171
+363
   7
 Arial
   0
@@ -14863,7 +14863,7 @@ AcDbMText
  71
 4
   1
-3E3
+3E2
   7
 Arial
   0
@@ -14891,7 +14891,7 @@ AcDbMText
  71
 4
   1
-Attic bath
+Office
   7
 Arial
   0
@@ -14919,7 +14919,7 @@ AcDbMText
  71
 4
   1
-181
+171
   7
 Arial
   0
@@ -14975,7 +14975,7 @@ AcDbMText
  71
 4
   1
-Granite tile
+Oak
   7
 Arial
   0
@@ -15057,7 +15057,7 @@ AcDbMText
  71
 4
   1
-3E4
+3E3
   7
 Arial
   0
@@ -15085,7 +15085,7 @@ AcDbMText
  71
 4
   1
-Corridor
+Attic bath
   7
 Arial
   0
@@ -15113,7 +15113,7 @@ AcDbMText
  71
 4
   1
-102
+181
   7
 Arial
   0
@@ -15141,7 +15141,7 @@ AcDbMText
  71
 4
   1
-9'-6"
+7'-3"
   7
 Arial
   0
@@ -15169,7 +15169,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite tile
   7
 Arial
   0
@@ -15251,7 +15251,7 @@ AcDbMText
  71
 4
   1
-3E5
+3E4
   7
 Arial
   0
@@ -15279,7 +15279,7 @@ AcDbMText
  71
 4
   1
-Attic bedroom east
+Corridor
   7
 Arial
   0
@@ -15307,7 +15307,7 @@ AcDbMText
  71
 4
   1
-870
+102
   7
 Arial
   0
@@ -15335,7 +15335,7 @@ AcDbMText
  71
 4
   1
-7'-3"
+9'-6"
   7
 Arial
   0
@@ -15445,7 +15445,7 @@ AcDbMText
  71
 4
   1
-3H1
+3E5
   7
 Arial
   0
@@ -15473,7 +15473,7 @@ AcDbMText
  71
 4
   1
-Rec room
+Attic bedroom east
   7
 Arial
   0
@@ -15501,7 +15501,7 @@ AcDbMText
  71
 4
   1
-1730
+870
   7
 Arial
   0
@@ -15585,7 +15585,7 @@ AcDbMText
  71
 4
   1
-Sandstone, exposed
+Drywall
   7
 Arial
   0
@@ -15639,7 +15639,7 @@ AcDbMText
  71
 4
   1
-3W1
+3H1
   7
 Arial
   0
@@ -15667,7 +15667,7 @@ AcDbMText
  71
 4
   1
-Gym
+Rec room
   7
 Arial
   0
@@ -15695,7 +15695,7 @@ AcDbMText
  71
 4
   1
-363
+1730
   7
 Arial
   0
@@ -15751,7 +15751,7 @@ AcDbMText
  71
 4
   1
-Rubber on oak
+Oak
   7
 Arial
   0
@@ -15779,7 +15779,7 @@ AcDbMText
  71
 4
   1
-Drywall
+Sandstone, exposed
   7
 Arial
   0
@@ -15833,7 +15833,7 @@ AcDbMText
  71
 4
   1
-3W2
+3W1
   7
 Arial
   0
@@ -15861,7 +15861,7 @@ AcDbMText
  71
 4
   1
-Attic bath
+Gym
   7
 Arial
   0
@@ -15889,7 +15889,7 @@ AcDbMText
  71
 4
   1
-181
+363
   7
 Arial
   0
@@ -15945,7 +15945,7 @@ AcDbMText
  71
 4
   1
-Granite tile
+Rubber on oak
   7
 Arial
   0
@@ -16027,7 +16027,7 @@ AcDbMText
  71
 4
   1
-3W3
+3W2
   7
 Arial
   0
@@ -16055,7 +16055,7 @@ AcDbMText
  71
 4
   1
-Linen closet
+Attic bath
   7
 Arial
   0
@@ -16083,7 +16083,7 @@ AcDbMText
  71
 4
   1
-171
+181
   7
 Arial
   0
@@ -16139,7 +16139,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite tile
   7
 Arial
   0
@@ -16221,7 +16221,7 @@ AcDbMText
  71
 4
   1
-3W4
+3W3
   7
 Arial
   0
@@ -16249,7 +16249,7 @@ AcDbMText
  71
 4
   1
-Corridor
+Linen closet
   7
 Arial
   0
@@ -16277,7 +16277,7 @@ AcDbMText
  71
 4
   1
-102
+171
   7
 Arial
   0
@@ -16305,7 +16305,7 @@ AcDbMText
  71
 4
   1
-9'-6"
+7'-3"
   7
 Arial
   0
@@ -16415,7 +16415,7 @@ AcDbMText
  71
 4
   1
-3W5
+3W4
   7
 Arial
   0
@@ -16443,7 +16443,7 @@ AcDbMText
  71
 4
   1
-Attic bedroom west
+Corridor
   7
 Arial
   0
@@ -16471,7 +16471,7 @@ AcDbMText
  71
 4
   1
-870
+102
   7
 Arial
   0
@@ -16499,7 +16499,7 @@ AcDbMText
  71
 4
   1
-7'-3"
+9'-6"
   7
 Arial
   0
@@ -16585,9 +16585,177 @@ AcDbPolyline
  20
 10.379999999999999
   0
-LWPOLYLINE
+MTEXT
   5
 223
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+0.96
+ 20
+10.027499999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+3W5
+  7
+Arial
+  0
+MTEXT
+  5
+224
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+1.6600000000000001
+ 20
+10.027499999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+Attic bedroom west
+  7
+Arial
+  0
+MTEXT
+  5
+225
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+4.36
+ 20
+10.027499999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+870
+  7
+Arial
+  0
+MTEXT
+  5
+226
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+5.21
+ 20
+10.027499999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+7'-3"
+  7
+Arial
+  0
+MTEXT
+  5
+227
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+6.16
+ 20
+10.027499999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+Oak
+  7
+Arial
+  0
+MTEXT
+  5
+228
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+7.66
+ 20
+10.027499999999998
+ 30
+0.0
+ 40
+0.0828
+ 71
+4
+  1
+Drywall
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+229
 330
 1B
 100
@@ -16608,162 +16776,6 @@ AcDbPolyline
 10.144999999999998
  10
 9.200000000000001
- 20
-10.144999999999998
-  0
-LWPOLYLINE
-  5
-224
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-0.9
- 20
-22.599999999999998
- 10
-0.9
- 20
-10.144999999999998
-  0
-LWPOLYLINE
-  5
-225
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1.6
- 20
-22.599999999999998
- 10
-1.6
- 20
-10.144999999999998
-  0
-LWPOLYLINE
-  5
-226
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-4.300000000000001
- 20
-22.599999999999998
- 10
-4.300000000000001
- 20
-10.144999999999998
-  0
-LWPOLYLINE
-  5
-227
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-5.15
- 20
-22.599999999999998
- 10
-5.15
- 20
-10.144999999999998
-  0
-LWPOLYLINE
-  5
-228
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-6.1000000000000005
- 20
-22.599999999999998
- 10
-6.1000000000000005
- 20
-10.144999999999998
-  0
-LWPOLYLINE
-  5
-229
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-7.6000000000000005
- 20
-22.599999999999998
- 10
-7.6000000000000005
  20
 10.144999999999998
   0
@@ -16785,17 +16797,199 @@ AcDbPolyline
  70
 0
  10
+0.9
+ 20
+9.909999999999998
+ 10
+9.200000000000001
+ 20
+9.909999999999998
+  0
+LWPOLYLINE
+  5
+22B
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.9
+ 20
+22.599999999999998
+ 10
+0.9
+ 20
+9.909999999999998
+  0
+LWPOLYLINE
+  5
+22C
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+1.6
+ 20
+22.599999999999998
+ 10
+1.6
+ 20
+9.909999999999998
+  0
+LWPOLYLINE
+  5
+22D
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+4.300000000000001
+ 20
+22.599999999999998
+ 10
+4.300000000000001
+ 20
+9.909999999999998
+  0
+LWPOLYLINE
+  5
+22E
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+5.15
+ 20
+22.599999999999998
+ 10
+5.15
+ 20
+9.909999999999998
+  0
+LWPOLYLINE
+  5
+22F
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+6.1000000000000005
+ 20
+22.599999999999998
+ 10
+6.1000000000000005
+ 20
+9.909999999999998
+  0
+LWPOLYLINE
+  5
+230
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+7.6000000000000005
+ 20
+22.599999999999998
+ 10
+7.6000000000000005
+ 20
+9.909999999999998
+  0
+LWPOLYLINE
+  5
+231
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
 9.200000000000001
  20
 22.599999999999998
  10
 9.200000000000001
  20
-10.144999999999998
+9.909999999999998
   0
 MTEXT
   5
-22B
+232
 330
 1B
 100
@@ -16809,7 +17003,7 @@ AcDbMText
  10
 0.9
  20
-9.894999999999998
+9.659999999999998
  30
 0.0
  40
@@ -16817,19 +17011,19 @@ AcDbMText
  71
 1
   3
-EXPOSED SANDSTONE (owner, 2026-12-18). Great hall and entry (floor to the 24 ft ceiling, gallery walls and frame chases\Pincluded), attic rec room (to the roof), the theater lobby's west and the lower hall's east cross walls: dressed sandstone\Pleft 
+EXPOSED SANDSTONE (owner, 2026-12-18). Great hall and entry (floor to the 24 ft ceiling, gallery walls and frame chases\Pincluded), attic rec room (to the roof), the west cross wall of the theater lobby and wine room and the bar's east cross\Pwall: d
   3
-bare, no drywall, paint or trim, on every wall, the outer walls included: the cellular glass is outside the sandstone,\Pbehind the granite skin (A-502). Joints follow the stone kit (21 in courses, 36/24/18/12 in stones in running bond), raked\Pback i
+ressed sandstone left bare, no drywall, paint or trim, on every wall, the outer walls included: the cellular glass is\Poutside the sandstone, behind the granite skin (A-502). Joints follow the stone kit (21 in courses, 36/24/18/12 in stones in\Prunni
   3
-n lime mortar. Every outer opening has a deep sandstone reveal to its frame. No switch, outlet, box or fixing in these\Pfaces: keypads in the frame chases, floor boxes, ceiling and stair lighting only; art hangs on bronze pins in the bed joints.\POut
+ng bond), raked back in lime mortar. Every outer opening has a deep sandstone reveal to its frame. No switch, outlet,\Pbox or fixing in these faces: keypads in the frame chases, floor boxes, ceiling and stair lighting only; art hangs on bronze\Ppins 
   1
-er walls: U 0.32 W/m2K, stone face 19 C at -35 C; see the calculation report (section 8) and M-101 note 8.
+in the bed joints. Outer walls: U 0.32 W/m2K, stone face 19 C at -35 C; see the calculation report (section 8) and M-101\Pnote 8.
   7
 Arial
   0
 MTEXT
   5
-22C
+233
 330
 1B
 100
@@ -16857,7 +17051,7 @@ Arial
   0
 MTEXT
   5
-22D
+234
 330
 1B
 100
@@ -16885,7 +17079,7 @@ Arial
   0
 MTEXT
   5
-22E
+235
 330
 1B
 100
@@ -16913,7 +17107,7 @@ Arial
   0
 MTEXT
   5
-22F
+236
 330
 1B
 100
@@ -16941,7 +17135,7 @@ Arial
   0
 MTEXT
   5
-230
+237
 330
 1B
 100
@@ -16969,7 +17163,7 @@ Arial
   0
 LWPOLYLINE
   5
-231
+238
 330
 1B
 100
@@ -16995,7 +17189,7 @@ AcDbPolyline
   0
 MTEXT
   5
-232
+239
 330
 1B
 100
@@ -17023,7 +17217,7 @@ Arial
   0
 MTEXT
   5
-233
+23A
 330
 1B
 100
@@ -17051,7 +17245,7 @@ Arial
   0
 MTEXT
   5
-234
+23B
 330
 1B
 100
@@ -17079,7 +17273,7 @@ Arial
   0
 MTEXT
   5
-235
+23C
 330
 1B
 100
@@ -17107,7 +17301,7 @@ Arial
   0
 LWPOLYLINE
   5
-236
+23D
 330
 1B
 100
@@ -17133,7 +17327,7 @@ AcDbPolyline
   0
 MTEXT
   5
-237
+23E
 330
 1B
 100
@@ -17161,7 +17355,7 @@ Arial
   0
 MTEXT
   5
-238
+23F
 330
 1B
 100
@@ -17189,7 +17383,7 @@ Arial
   0
 MTEXT
   5
-239
+240
 330
 1B
 100
@@ -17217,7 +17411,7 @@ Arial
   0
 MTEXT
   5
-23A
+241
 330
 1B
 100
@@ -17245,7 +17439,7 @@ Arial
   0
 LWPOLYLINE
   5
-23B
+242
 330
 1B
 100
@@ -17271,7 +17465,7 @@ AcDbPolyline
   0
 MTEXT
   5
-23C
+243
 330
 1B
 100
@@ -17299,7 +17493,7 @@ Arial
   0
 MTEXT
   5
-23D
+244
 330
 1B
 100
@@ -17327,7 +17521,7 @@ Arial
   0
 MTEXT
   5
-23E
+245
 330
 1B
 100
@@ -17355,7 +17549,7 @@ Arial
   0
 MTEXT
   5
-23F
+246
 330
 1B
 100
@@ -17383,7 +17577,7 @@ Arial
   0
 LWPOLYLINE
   5
-240
+247
 330
 1B
 100
@@ -17409,7 +17603,7 @@ AcDbPolyline
   0
 MTEXT
   5
-241
+248
 330
 1B
 100
@@ -17437,7 +17631,7 @@ Arial
   0
 MTEXT
   5
-242
+249
 330
 1B
 100
@@ -17465,7 +17659,7 @@ Arial
   0
 MTEXT
   5
-243
+24A
 330
 1B
 100
@@ -17493,7 +17687,7 @@ Arial
   0
 MTEXT
   5
-244
+24B
 330
 1B
 100
@@ -17521,7 +17715,7 @@ Arial
   0
 LWPOLYLINE
   5
-245
+24C
 330
 1B
 100
@@ -17547,7 +17741,7 @@ AcDbPolyline
   0
 MTEXT
   5
-246
+24D
 330
 1B
 100
@@ -17575,7 +17769,7 @@ Arial
   0
 MTEXT
   5
-247
+24E
 330
 1B
 100
@@ -17603,7 +17797,7 @@ Arial
   0
 MTEXT
   5
-248
+24F
 330
 1B
 100
@@ -17631,7 +17825,7 @@ Arial
   0
 MTEXT
   5
-249
+250
 330
 1B
 100
@@ -17659,7 +17853,7 @@ Arial
   0
 LWPOLYLINE
   5
-24A
+251
 330
 1B
 100
@@ -17685,7 +17879,7 @@ AcDbPolyline
   0
 MTEXT
   5
-24B
+252
 330
 1B
 100
@@ -17713,7 +17907,7 @@ Arial
   0
 MTEXT
   5
-24C
+253
 330
 1B
 100
@@ -17741,7 +17935,7 @@ Arial
   0
 MTEXT
   5
-24D
+254
 330
 1B
 100
@@ -17769,7 +17963,7 @@ Arial
   0
 MTEXT
   5
-24E
+255
 330
 1B
 100
@@ -17797,7 +17991,7 @@ Arial
   0
 LWPOLYLINE
   5
-24F
+256
 330
 1B
 100
@@ -17823,7 +18017,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-250
+257
 330
 1B
 100
@@ -17849,7 +18043,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-251
+258
 330
 1B
 100
@@ -17875,7 +18069,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-252
+259
 330
 1B
 100
@@ -17901,7 +18095,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-253
+25A
 330
 1B
 100
@@ -17927,7 +18121,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-254
+25B
 330
 1B
 100
@@ -17953,7 +18147,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-255
+25C
 330
 1B
 100
@@ -17979,7 +18173,7 @@ AcDbPolyline
   0
 MTEXT
   5
-256
+25D
 330
 1B
 100
@@ -18007,7 +18201,7 @@ Arial
   0
 MTEXT
   5
-257
+25E
 330
 1B
 100
@@ -18035,7 +18229,7 @@ Arial
   0
 MTEXT
   5
-258
+25F
 330
 1B
 100
@@ -18063,7 +18257,7 @@ Arial
   0
 MTEXT
   5
-259
+260
 330
 1B
 100
@@ -18091,7 +18285,7 @@ Arial
   0
 MTEXT
   5
-25A
+261
 330
 1B
 100
@@ -18119,7 +18313,7 @@ Arial
   0
 LWPOLYLINE
   5
-25B
+262
 330
 1B
 100
@@ -18145,7 +18339,7 @@ AcDbPolyline
   0
 MTEXT
   5
-25C
+263
 330
 1B
 100
@@ -18173,7 +18367,7 @@ Arial
   0
 MTEXT
   5
-25D
+264
 330
 1B
 100
@@ -18201,7 +18395,7 @@ Arial
   0
 MTEXT
   5
-25E
+265
 330
 1B
 100
@@ -18229,7 +18423,7 @@ Arial
   0
 MTEXT
   5
-25F
+266
 330
 1B
 100
@@ -18257,7 +18451,7 @@ Arial
   0
 LWPOLYLINE
   5
-260
+267
 330
 1B
 100
@@ -18283,7 +18477,7 @@ AcDbPolyline
   0
 MTEXT
   5
-261
+268
 330
 1B
 100
@@ -18311,7 +18505,7 @@ Arial
   0
 MTEXT
   5
-262
+269
 330
 1B
 100
@@ -18339,7 +18533,7 @@ Arial
   0
 MTEXT
   5
-263
+26A
 330
 1B
 100
@@ -18367,7 +18561,7 @@ Arial
   0
 MTEXT
   5
-264
+26B
 330
 1B
 100
@@ -18395,7 +18589,7 @@ Arial
   0
 LWPOLYLINE
   5
-265
+26C
 330
 1B
 100
@@ -18421,7 +18615,7 @@ AcDbPolyline
   0
 MTEXT
   5
-266
+26D
 330
 1B
 100
@@ -18449,7 +18643,7 @@ Arial
   0
 MTEXT
   5
-267
+26E
 330
 1B
 100
@@ -18477,7 +18671,7 @@ Arial
   0
 MTEXT
   5
-268
+26F
 330
 1B
 100
@@ -18505,7 +18699,7 @@ Arial
   0
 MTEXT
   5
-269
+270
 330
 1B
 100
@@ -18533,7 +18727,7 @@ Arial
   0
 LWPOLYLINE
   5
-26A
+271
 330
 1B
 100
@@ -18559,7 +18753,7 @@ AcDbPolyline
   0
 MTEXT
   5
-26B
+272
 330
 1B
 100
@@ -18587,7 +18781,7 @@ Arial
   0
 MTEXT
   5
-26C
+273
 330
 1B
 100
@@ -18615,7 +18809,7 @@ Arial
   0
 MTEXT
   5
-26D
+274
 330
 1B
 100
@@ -18643,7 +18837,7 @@ Arial
   0
 MTEXT
   5
-26E
+275
 330
 1B
 100
@@ -18671,7 +18865,7 @@ Arial
   0
 LWPOLYLINE
   5
-26F
+276
 330
 1B
 100
@@ -18697,7 +18891,7 @@ AcDbPolyline
   0
 MTEXT
   5
-270
+277
 330
 1B
 100
@@ -18725,7 +18919,7 @@ Arial
   0
 MTEXT
   5
-271
+278
 330
 1B
 100
@@ -18753,7 +18947,7 @@ Arial
   0
 MTEXT
   5
-272
+279
 330
 1B
 100
@@ -18781,7 +18975,7 @@ Arial
   0
 MTEXT
   5
-273
+27A
 330
 1B
 100
@@ -18809,7 +19003,7 @@ Arial
   0
 LWPOLYLINE
   5
-274
+27B
 330
 1B
 100
@@ -18835,7 +19029,7 @@ AcDbPolyline
   0
 MTEXT
   5
-275
+27C
 330
 1B
 100
@@ -18863,7 +19057,7 @@ Arial
   0
 MTEXT
   5
-276
+27D
 330
 1B
 100
@@ -18891,7 +19085,7 @@ Arial
   0
 MTEXT
   5
-277
+27E
 330
 1B
 100
@@ -18919,7 +19113,7 @@ Arial
   0
 MTEXT
   5
-278
+27F
 330
 1B
 100
@@ -18947,7 +19141,7 @@ Arial
   0
 LWPOLYLINE
   5
-279
+280
 330
 1B
 100
@@ -18973,7 +19167,7 @@ AcDbPolyline
   0
 MTEXT
   5
-27A
+281
 330
 1B
 100
@@ -19001,7 +19195,7 @@ Arial
   0
 MTEXT
   5
-27B
+282
 330
 1B
 100
@@ -19029,7 +19223,7 @@ Arial
   0
 MTEXT
   5
-27C
+283
 330
 1B
 100
@@ -19057,7 +19251,7 @@ Arial
   0
 MTEXT
   5
-27D
+284
 330
 1B
 100
@@ -19085,7 +19279,7 @@ Arial
   0
 LWPOLYLINE
   5
-27E
+285
 330
 1B
 100
@@ -19111,7 +19305,7 @@ AcDbPolyline
   0
 MTEXT
   5
-27F
+286
 330
 1B
 100
@@ -19139,7 +19333,7 @@ Arial
   0
 MTEXT
   5
-280
+287
 330
 1B
 100
@@ -19167,7 +19361,7 @@ Arial
   0
 MTEXT
   5
-281
+288
 330
 1B
 100
@@ -19195,7 +19389,7 @@ Arial
   0
 MTEXT
   5
-282
+289
 330
 1B
 100
@@ -19223,7 +19417,7 @@ Arial
   0
 LWPOLYLINE
   5
-283
+28A
 330
 1B
 100
@@ -19249,7 +19443,7 @@ AcDbPolyline
   0
 MTEXT
   5
-284
+28B
 330
 1B
 100
@@ -19277,7 +19471,7 @@ Arial
   0
 MTEXT
   5
-285
+28C
 330
 1B
 100
@@ -19305,7 +19499,7 @@ Arial
   0
 MTEXT
   5
-286
+28D
 330
 1B
 100
@@ -19333,7 +19527,7 @@ Arial
   0
 MTEXT
   5
-287
+28E
 330
 1B
 100
@@ -19361,7 +19555,7 @@ Arial
   0
 LWPOLYLINE
   5
-288
+28F
 330
 1B
 100
@@ -19387,7 +19581,7 @@ AcDbPolyline
   0
 MTEXT
   5
-289
+290
 330
 1B
 100
@@ -19415,7 +19609,7 @@ Arial
   0
 MTEXT
   5
-28A
+291
 330
 1B
 100
@@ -19443,7 +19637,7 @@ Arial
   0
 MTEXT
   5
-28B
+292
 330
 1B
 100
@@ -19471,7 +19665,7 @@ Arial
   0
 MTEXT
   5
-28C
+293
 330
 1B
 100
@@ -19499,7 +19693,7 @@ Arial
   0
 LWPOLYLINE
   5
-28D
+294
 330
 1B
 100
@@ -19525,7 +19719,7 @@ AcDbPolyline
   0
 MTEXT
   5
-28E
+295
 330
 1B
 100
@@ -19553,7 +19747,7 @@ Arial
   0
 MTEXT
   5
-28F
+296
 330
 1B
 100
@@ -19581,7 +19775,7 @@ Arial
   0
 MTEXT
   5
-290
+297
 330
 1B
 100
@@ -19609,7 +19803,7 @@ Arial
   0
 MTEXT
   5
-291
+298
 330
 1B
 100
@@ -19637,7 +19831,7 @@ Arial
   0
 LWPOLYLINE
   5
-292
+299
 330
 1B
 100
@@ -19663,7 +19857,7 @@ AcDbPolyline
   0
 MTEXT
   5
-293
+29A
 330
 1B
 100
@@ -19691,7 +19885,7 @@ Arial
   0
 MTEXT
   5
-294
+29B
 330
 1B
 100
@@ -19719,7 +19913,7 @@ Arial
   0
 MTEXT
   5
-295
+29C
 330
 1B
 100
@@ -19747,7 +19941,7 @@ Arial
   0
 MTEXT
   5
-296
+29D
 330
 1B
 100
@@ -19775,7 +19969,7 @@ Arial
   0
 LWPOLYLINE
   5
-297
+29E
 330
 1B
 100
@@ -19801,7 +19995,7 @@ AcDbPolyline
   0
 MTEXT
   5
-298
+29F
 330
 1B
 100
@@ -19829,7 +20023,7 @@ Arial
   0
 MTEXT
   5
-299
+2A0
 330
 1B
 100
@@ -19857,7 +20051,7 @@ Arial
   0
 MTEXT
   5
-29A
+2A1
 330
 1B
 100
@@ -19885,7 +20079,7 @@ Arial
   0
 MTEXT
   5
-29B
+2A2
 330
 1B
 100
@@ -19907,13 +20101,13 @@ AcDbMText
  71
 4
   1
-Wine cellar to lobby
+Wine cellar to wine room
   7
 Arial
   0
 LWPOLYLINE
   5
-29C
+2A3
 330
 1B
 100
@@ -19939,7 +20133,7 @@ AcDbPolyline
   0
 MTEXT
   5
-29D
+2A4
 330
 1B
 100
@@ -19967,7 +20161,7 @@ Arial
   0
 MTEXT
   5
-29E
+2A5
 330
 1B
 100
@@ -19995,7 +20189,7 @@ Arial
   0
 MTEXT
   5
-29F
+2A6
 330
 1B
 100
@@ -20023,7 +20217,7 @@ Arial
   0
 MTEXT
   5
-2A0
+2A7
 330
 1B
 100
@@ -20051,7 +20245,7 @@ Arial
   0
 LWPOLYLINE
   5
-2A1
+2A8
 330
 1B
 100
@@ -20077,7 +20271,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2A2
+2A9
 330
 1B
 100
@@ -20105,7 +20299,7 @@ Arial
   0
 MTEXT
   5
-2A3
+2AA
 330
 1B
 100
@@ -20133,7 +20327,7 @@ Arial
   0
 MTEXT
   5
-2A4
+2AB
 330
 1B
 100
@@ -20161,7 +20355,7 @@ Arial
   0
 MTEXT
   5
-2A5
+2AC
 330
 1B
 100
@@ -20189,7 +20383,7 @@ Arial
   0
 LWPOLYLINE
   5
-2A6
+2AD
 330
 1B
 100
@@ -20215,7 +20409,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-2A7
+2AE
 330
 1B
 100
@@ -20241,7 +20435,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-2A8
+2AF
 330
 1B
 100
@@ -20267,7 +20461,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-2A9
+2B0
 330
 1B
 100
@@ -20293,7 +20487,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-2AA
+2B1
 330
 1B
 100
@@ -20319,7 +20513,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-2AB
+2B2
 330
 1B
 100
@@ -20345,7 +20539,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-2AC
+2B3
 330
 1B
 100
@@ -20371,7 +20565,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2AD
+2B4
 330
 1B
 100
@@ -20399,7 +20593,7 @@ Arial
   0
 MTEXT
   5
-2AE
+2B5
 330
 1B
 100
@@ -20427,7 +20621,7 @@ Arial
   0
 MTEXT
   5
-2AF
+2B6
 330
 1B
 100
@@ -20455,7 +20649,7 @@ Arial
   0
 MTEXT
   5
-2B0
+2B7
 330
 1B
 100
@@ -20483,7 +20677,7 @@ Arial
   0
 MTEXT
   5
-2B1
+2B8
 330
 1B
 100
@@ -20511,7 +20705,7 @@ Arial
   0
 LWPOLYLINE
   5
-2B2
+2B9
 330
 1B
 100
@@ -20537,7 +20731,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2B3
+2BA
 330
 1B
 100
@@ -20565,7 +20759,7 @@ Arial
   0
 MTEXT
   5
-2B4
+2BB
 330
 1B
 100
@@ -20593,7 +20787,7 @@ Arial
   0
 MTEXT
   5
-2B5
+2BC
 330
 1B
 100
@@ -20621,7 +20815,7 @@ Arial
   0
 MTEXT
   5
-2B6
+2BD
 330
 1B
 100
@@ -20649,7 +20843,7 @@ Arial
   0
 LWPOLYLINE
   5
-2B7
+2BE
 330
 1B
 100
@@ -20675,7 +20869,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2B8
+2BF
 330
 1B
 100
@@ -20703,7 +20897,7 @@ Arial
   0
 MTEXT
   5
-2B9
+2C0
 330
 1B
 100
@@ -20731,7 +20925,7 @@ Arial
   0
 MTEXT
   5
-2BA
+2C1
 330
 1B
 100
@@ -20759,7 +20953,7 @@ Arial
   0
 MTEXT
   5
-2BB
+2C2
 330
 1B
 100
@@ -20787,7 +20981,7 @@ Arial
   0
 LWPOLYLINE
   5
-2BC
+2C3
 330
 1B
 100
@@ -20813,7 +21007,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2BD
+2C4
 330
 1B
 100
@@ -20841,7 +21035,7 @@ Arial
   0
 MTEXT
   5
-2BE
+2C5
 330
 1B
 100
@@ -20869,7 +21063,7 @@ Arial
   0
 MTEXT
   5
-2BF
+2C6
 330
 1B
 100
@@ -20897,7 +21091,7 @@ Arial
   0
 MTEXT
   5
-2C0
+2C7
 330
 1B
 100
@@ -20925,7 +21119,7 @@ Arial
   0
 LWPOLYLINE
   5
-2C1
+2C8
 330
 1B
 100
@@ -20951,7 +21145,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2C2
+2C9
 330
 1B
 100
@@ -20979,7 +21173,7 @@ Arial
   0
 MTEXT
   5
-2C3
+2CA
 330
 1B
 100
@@ -21007,7 +21201,7 @@ Arial
   0
 MTEXT
   5
-2C4
+2CB
 330
 1B
 100
@@ -21035,7 +21229,7 @@ Arial
   0
 MTEXT
   5
-2C5
+2CC
 330
 1B
 100
@@ -21063,7 +21257,7 @@ Arial
   0
 LWPOLYLINE
   5
-2C6
+2CD
 330
 1B
 100
@@ -21089,7 +21283,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2C7
+2CE
 330
 1B
 100
@@ -21117,7 +21311,7 @@ Arial
   0
 MTEXT
   5
-2C8
+2CF
 330
 1B
 100
@@ -21145,7 +21339,7 @@ Arial
   0
 MTEXT
   5
-2C9
+2D0
 330
 1B
 100
@@ -21173,7 +21367,7 @@ Arial
   0
 MTEXT
   5
-2CA
+2D1
 330
 1B
 100
@@ -21201,7 +21395,7 @@ Arial
   0
 LWPOLYLINE
   5
-2CB
+2D2
 330
 1B
 100
@@ -21227,7 +21421,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2CC
+2D3
 330
 1B
 100
@@ -21249,13 +21443,13 @@ AcDbMText
  71
 4
   1
-Theater lobby
+Lobby, wine room
   7
 Arial
   0
 MTEXT
   5
-2CD
+2D4
 330
 1B
 100
@@ -21283,7 +21477,7 @@ Arial
   0
 MTEXT
   5
-2CE
+2D5
 330
 1B
 100
@@ -21305,13 +21499,13 @@ AcDbMText
  71
 4
   1
-Sandstone, exposed
+Sandstone, exposed; wine vaults stand on it
   7
 Arial
   0
 MTEXT
   5
-2CF
+2D6
 330
 1B
 100
@@ -21333,13 +21527,13 @@ AcDbMText
  71
 4
   1
-
+A-403
   7
 Arial
   0
 LWPOLYLINE
   5
-2D0
+2D7
 330
 1B
 100
@@ -21365,7 +21559,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2D1
+2D8
 330
 1B
 100
@@ -21387,13 +21581,13 @@ AcDbMText
  71
 4
   1
-Lower hall
+Bar
   7
 Arial
   0
 MTEXT
   5
-2D2
+2D9
 330
 1B
 100
@@ -21421,7 +21615,7 @@ Arial
   0
 MTEXT
   5
-2D3
+2DA
 330
 1B
 100
@@ -21449,7 +21643,7 @@ Arial
   0
 MTEXT
   5
-2D4
+2DB
 330
 1B
 100
@@ -21471,13 +21665,13 @@ AcDbMText
  71
 4
   1
-
+A-403
   7
 Arial
   0
 LWPOLYLINE
   5
-2D5
+2DC
 330
 1B
 100
@@ -21503,7 +21697,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2D6
+2DD
 330
 1B
 100
@@ -21531,7 +21725,7 @@ Arial
   0
 MTEXT
   5
-2D7
+2DE
 330
 1B
 100
@@ -21559,7 +21753,7 @@ Arial
   0
 MTEXT
   5
-2D8
+2DF
 330
 1B
 100
@@ -21587,7 +21781,7 @@ Arial
   0
 MTEXT
   5
-2D9
+2E0
 330
 1B
 100
@@ -21615,7 +21809,7 @@ Arial
   0
 LWPOLYLINE
   5
-2DA
+2E1
 330
 1B
 100
@@ -21641,7 +21835,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-2DB
+2E2
 330
 1B
 100
@@ -21667,7 +21861,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-2DC
+2E3
 330
 1B
 100
@@ -21693,7 +21887,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-2DD
+2E4
 330
 1B
 100
@@ -21719,7 +21913,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-2DE
+2E5
 330
 1B
 100
@@ -21745,7 +21939,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-2DF
+2E6
 330
 1B
 100
@@ -21771,7 +21965,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-2E0
+2E7
 330
 1B
 100
@@ -21797,7 +21991,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2E1
+2E8
 330
 1B
 100
@@ -21825,7 +22019,7 @@ Arial
   0
 MTEXT
   5
-2E2
+2E9
 330
 1B
 100
@@ -21853,7 +22047,7 @@ Arial
   0
 MTEXT
   5
-2E3
+2EA
 330
 1B
 100
@@ -21881,7 +22075,7 @@ Arial
   0
 MTEXT
   5
-2E4
+2EB
 330
 1B
 100
@@ -21909,7 +22103,7 @@ Arial
   0
 LWPOLYLINE
   5
-2E5
+2EC
 330
 1B
 100
@@ -21935,7 +22129,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2E6
+2ED
 330
 1B
 100
@@ -21963,7 +22157,7 @@ Arial
   0
 MTEXT
   5
-2E7
+2EE
 330
 1B
 100
@@ -21991,7 +22185,7 @@ Arial
   0
 MTEXT
   5
-2E8
+2EF
 330
 1B
 100
@@ -22019,7 +22213,7 @@ Arial
   0
 LWPOLYLINE
   5
-2E9
+2F0
 330
 1B
 100
@@ -22045,7 +22239,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2EA
+2F1
 330
 1B
 100
@@ -22073,7 +22267,7 @@ Arial
   0
 MTEXT
   5
-2EB
+2F2
 330
 1B
 100
@@ -22101,7 +22295,7 @@ Arial
   0
 MTEXT
   5
-2EC
+2F3
 330
 1B
 100
@@ -22129,7 +22323,7 @@ Arial
   0
 LWPOLYLINE
   5
-2ED
+2F4
 330
 1B
 100
@@ -22155,7 +22349,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2EE
+2F5
 330
 1B
 100
@@ -22183,7 +22377,7 @@ Arial
   0
 MTEXT
   5
-2EF
+2F6
 330
 1B
 100
@@ -22211,7 +22405,7 @@ Arial
   0
 MTEXT
   5
-2F0
+2F7
 330
 1B
 100
@@ -22239,7 +22433,7 @@ Arial
   0
 LWPOLYLINE
   5
-2F1
+2F8
 330
 1B
 100
@@ -22265,7 +22459,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2F2
+2F9
 330
 1B
 100
@@ -22293,7 +22487,7 @@ Arial
   0
 MTEXT
   5
-2F3
+2FA
 330
 1B
 100
@@ -22321,7 +22515,7 @@ Arial
   0
 MTEXT
   5
-2F4
+2FB
 330
 1B
 100
@@ -22349,7 +22543,7 @@ Arial
   0
 LWPOLYLINE
   5
-2F5
+2FC
 330
 1B
 100
@@ -22375,7 +22569,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2F6
+2FD
 330
 1B
 100
@@ -22403,7 +22597,7 @@ Arial
   0
 MTEXT
   5
-2F7
+2FE
 330
 1B
 100
@@ -22431,7 +22625,7 @@ Arial
   0
 MTEXT
   5
-2F8
+2FF
 330
 1B
 100
@@ -22459,7 +22653,7 @@ Arial
   0
 LWPOLYLINE
   5
-2F9
+300
 330
 1B
 100
@@ -22485,7 +22679,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2FA
+301
 330
 1B
 100
@@ -22513,7 +22707,7 @@ Arial
   0
 MTEXT
   5
-2FB
+302
 330
 1B
 100
@@ -22541,7 +22735,7 @@ Arial
   0
 MTEXT
   5
-2FC
+303
 330
 1B
 100
@@ -22569,7 +22763,7 @@ Arial
   0
 LWPOLYLINE
   5
-2FD
+304
 330
 1B
 100
@@ -22595,7 +22789,7 @@ AcDbPolyline
   0
 MTEXT
   5
-2FE
+305
 330
 1B
 100
@@ -22623,7 +22817,7 @@ Arial
   0
 MTEXT
   5
-2FF
+306
 330
 1B
 100
@@ -22651,7 +22845,7 @@ Arial
   0
 MTEXT
   5
-300
+307
 330
 1B
 100
@@ -22679,7 +22873,7 @@ Arial
   0
 LWPOLYLINE
   5
-301
+308
 330
 1B
 100
@@ -22705,7 +22899,7 @@ AcDbPolyline
   0
 MTEXT
   5
-302
+309
 330
 1B
 100
@@ -22733,7 +22927,7 @@ Arial
   0
 MTEXT
   5
-303
+30A
 330
 1B
 100
@@ -22761,7 +22955,7 @@ Arial
   0
 MTEXT
   5
-304
+30B
 330
 1B
 100
@@ -22789,7 +22983,7 @@ Arial
   0
 LWPOLYLINE
   5
-305
+30C
 330
 1B
 100
@@ -22815,7 +23009,7 @@ AcDbPolyline
   0
 MTEXT
   5
-306
+30D
 330
 1B
 100
@@ -22843,7 +23037,7 @@ Arial
   0
 MTEXT
   5
-307
+30E
 330
 1B
 100
@@ -22871,7 +23065,7 @@ Arial
   0
 MTEXT
   5
-308
+30F
 330
 1B
 100
@@ -22899,7 +23093,7 @@ Arial
   0
 LWPOLYLINE
   5
-309
+310
 330
 1B
 100
@@ -22925,7 +23119,7 @@ AcDbPolyline
   0
 MTEXT
   5
-30A
+311
 330
 1B
 100
@@ -22953,7 +23147,7 @@ Arial
   0
 MTEXT
   5
-30B
+312
 330
 1B
 100
@@ -22981,7 +23175,7 @@ Arial
   0
 MTEXT
   5
-30C
+313
 330
 1B
 100
@@ -23009,7 +23203,7 @@ Arial
   0
 LWPOLYLINE
   5
-30D
+314
 330
 1B
 100
@@ -23035,7 +23229,7 @@ AcDbPolyline
   0
 MTEXT
   5
-30E
+315
 330
 1B
 100
@@ -23063,7 +23257,7 @@ Arial
   0
 MTEXT
   5
-30F
+316
 330
 1B
 100
@@ -23091,7 +23285,7 @@ Arial
   0
 MTEXT
   5
-310
+317
 330
 1B
 100
@@ -23119,7 +23313,7 @@ Arial
   0
 LWPOLYLINE
   5
-311
+318
 330
 1B
 100
@@ -23145,7 +23339,7 @@ AcDbPolyline
   0
 MTEXT
   5
-312
+319
 330
 1B
 100
@@ -23173,7 +23367,7 @@ Arial
   0
 MTEXT
   5
-313
+31A
 330
 1B
 100
@@ -23201,7 +23395,7 @@ Arial
   0
 MTEXT
   5
-314
+31B
 330
 1B
 100
@@ -23229,7 +23423,7 @@ Arial
   0
 LWPOLYLINE
   5
-315
+31C
 330
 1B
 100
@@ -23255,7 +23449,7 @@ AcDbPolyline
   0
 MTEXT
   5
-316
+31D
 330
 1B
 100
@@ -23283,7 +23477,7 @@ Arial
   0
 MTEXT
   5
-317
+31E
 330
 1B
 100
@@ -23311,7 +23505,7 @@ Arial
   0
 MTEXT
   5
-318
+31F
 330
 1B
 100
@@ -23339,7 +23533,7 @@ Arial
   0
 LWPOLYLINE
   5
-319
+320
 330
 1B
 100
@@ -23365,7 +23559,7 @@ AcDbPolyline
   0
 MTEXT
   5
-31A
+321
 330
 1B
 100
@@ -23393,7 +23587,7 @@ Arial
   0
 MTEXT
   5
-31B
+322
 330
 1B
 100
@@ -23421,7 +23615,7 @@ Arial
   0
 MTEXT
   5
-31C
+323
 330
 1B
 100
@@ -23449,7 +23643,7 @@ Arial
   0
 LWPOLYLINE
   5
-31D
+324
 330
 1B
 100
@@ -23475,7 +23669,7 @@ AcDbPolyline
   0
 MTEXT
   5
-31E
+325
 330
 1B
 100
@@ -23503,7 +23697,7 @@ Arial
   0
 MTEXT
   5
-31F
+326
 330
 1B
 100
@@ -23531,7 +23725,7 @@ Arial
   0
 MTEXT
   5
-320
+327
 330
 1B
 100
@@ -23559,7 +23753,7 @@ Arial
   0
 LWPOLYLINE
   5
-321
+328
 330
 1B
 100
@@ -23585,7 +23779,7 @@ AcDbPolyline
   0
 MTEXT
   5
-322
+329
 330
 1B
 100
@@ -23613,7 +23807,7 @@ Arial
   0
 MTEXT
   5
-323
+32A
 330
 1B
 100
@@ -23641,7 +23835,7 @@ Arial
   0
 MTEXT
   5
-324
+32B
 330
 1B
 100
@@ -23669,7 +23863,7 @@ Arial
   0
 LWPOLYLINE
   5
-325
+32C
 330
 1B
 100
@@ -23695,7 +23889,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-326
+32D
 330
 1B
 100
@@ -23721,7 +23915,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-327
+32E
 330
 1B
 100
@@ -23747,7 +23941,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-328
+32F
 330
 1B
 100
@@ -23773,7 +23967,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-329
+330
 330
 1B
 100
@@ -23799,7 +23993,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-32A
+331
 330
 1B
 100
@@ -23825,7 +24019,7 @@ AcDbPolyline
   0
 MTEXT
   5
-32B
+332
 330
 1B
 100
@@ -23853,7 +24047,7 @@ Arial
   0
 MTEXT
   5
-32C
+333
 330
 1B
 100
@@ -23881,7 +24075,7 @@ Arial
   0
 MTEXT
   5
-32D
+334
 330
 1B
 100
@@ -23909,7 +24103,7 @@ Arial
   0
 MTEXT
   5
-32E
+335
 330
 1B
 100
@@ -23937,7 +24131,7 @@ Arial
   0
 LWPOLYLINE
   5
-32F
+336
 330
 1B
 100
@@ -23963,7 +24157,7 @@ AcDbPolyline
   0
 MTEXT
   5
-330
+337
 330
 1B
 100
@@ -23991,7 +24185,7 @@ Arial
   0
 MTEXT
   5
-331
+338
 330
 1B
 100
@@ -24019,7 +24213,7 @@ Arial
   0
 MTEXT
   5
-332
+339
 330
 1B
 100
@@ -24047,7 +24241,7 @@ Arial
   0
 LWPOLYLINE
   5
-333
+33A
 330
 1B
 100
@@ -24073,7 +24267,7 @@ AcDbPolyline
   0
 MTEXT
   5
-334
+33B
 330
 1B
 100
@@ -24101,7 +24295,7 @@ Arial
   0
 MTEXT
   5
-335
+33C
 330
 1B
 100
@@ -24129,7 +24323,7 @@ Arial
   0
 MTEXT
   5
-336
+33D
 330
 1B
 100
@@ -24157,7 +24351,7 @@ Arial
   0
 LWPOLYLINE
   5
-337
+33E
 330
 1B
 100
@@ -24183,7 +24377,7 @@ AcDbPolyline
   0
 MTEXT
   5
-338
+33F
 330
 1B
 100
@@ -24211,7 +24405,7 @@ Arial
   0
 MTEXT
   5
-339
+340
 330
 1B
 100
@@ -24239,7 +24433,7 @@ Arial
   0
 MTEXT
   5
-33A
+341
 330
 1B
 100
@@ -24267,7 +24461,7 @@ Arial
   0
 LWPOLYLINE
   5
-33B
+342
 330
 1B
 100
@@ -24293,7 +24487,7 @@ AcDbPolyline
   0
 MTEXT
   5
-33C
+343
 330
 1B
 100
@@ -24321,7 +24515,7 @@ Arial
   0
 MTEXT
   5
-33D
+344
 330
 1B
 100
@@ -24349,7 +24543,7 @@ Arial
   0
 MTEXT
   5
-33E
+345
 330
 1B
 100
@@ -24377,7 +24571,7 @@ Arial
   0
 LWPOLYLINE
   5
-33F
+346
 330
 1B
 100
@@ -24403,7 +24597,7 @@ AcDbPolyline
   0
 MTEXT
   5
-340
+347
 330
 1B
 100
@@ -24431,7 +24625,7 @@ Arial
   0
 MTEXT
   5
-341
+348
 330
 1B
 100
@@ -24459,7 +24653,7 @@ Arial
   0
 MTEXT
   5
-342
+349
 330
 1B
 100
@@ -24487,7 +24681,7 @@ Arial
   0
 LWPOLYLINE
   5
-343
+34A
 330
 1B
 100
@@ -24513,7 +24707,7 @@ AcDbPolyline
   0
 MTEXT
   5
-344
+34B
 330
 1B
 100
@@ -24541,7 +24735,7 @@ Arial
   0
 MTEXT
   5
-345
+34C
 330
 1B
 100
@@ -24569,7 +24763,7 @@ Arial
   0
 MTEXT
   5
-346
+34D
 330
 1B
 100
@@ -24597,7 +24791,7 @@ Arial
   0
 LWPOLYLINE
   5
-347
+34E
 330
 1B
 100
@@ -24623,7 +24817,7 @@ AcDbPolyline
   0
 MTEXT
   5
-348
+34F
 330
 1B
 100
@@ -24651,7 +24845,7 @@ Arial
   0
 MTEXT
   5
-349
+350
 330
 1B
 100
@@ -24679,7 +24873,7 @@ Arial
   0
 MTEXT
   5
-34A
+351
 330
 1B
 100
@@ -24707,7 +24901,7 @@ Arial
   0
 LWPOLYLINE
   5
-34B
+352
 330
 1B
 100
@@ -24733,7 +24927,7 @@ AcDbPolyline
   0
 MTEXT
   5
-34C
+353
 330
 1B
 100
@@ -24761,7 +24955,7 @@ Arial
   0
 MTEXT
   5
-34D
+354
 330
 1B
 100
@@ -24789,7 +24983,7 @@ Arial
   0
 MTEXT
   5
-34E
+355
 330
 1B
 100
@@ -24817,7 +25011,7 @@ Arial
   0
 LWPOLYLINE
   5
-34F
+356
 330
 1B
 100
@@ -24843,7 +25037,7 @@ AcDbPolyline
   0
 MTEXT
   5
-350
+357
 330
 1B
 100
@@ -24871,7 +25065,7 @@ Arial
   0
 MTEXT
   5
-351
+358
 330
 1B
 100
@@ -24899,7 +25093,7 @@ Arial
   0
 MTEXT
   5
-352
+359
 330
 1B
 100
@@ -24927,7 +25121,7 @@ Arial
   0
 LWPOLYLINE
   5
-353
+35A
 330
 1B
 100
@@ -24953,7 +25147,7 @@ AcDbPolyline
   0
 MTEXT
   5
-354
+35B
 330
 1B
 100
@@ -24981,7 +25175,7 @@ Arial
   0
 MTEXT
   5
-355
+35C
 330
 1B
 100
@@ -25009,7 +25203,7 @@ Arial
   0
 MTEXT
   5
-356
+35D
 330
 1B
 100
@@ -25037,7 +25231,7 @@ Arial
   0
 LWPOLYLINE
   5
-357
+35E
 330
 1B
 100
@@ -25063,7 +25257,7 @@ AcDbPolyline
   0
 MTEXT
   5
-358
+35F
 330
 1B
 100
@@ -25091,7 +25285,7 @@ Arial
   0
 MTEXT
   5
-359
+360
 330
 1B
 100
@@ -25119,7 +25313,7 @@ Arial
   0
 MTEXT
   5
-35A
+361
 330
 1B
 100
@@ -25147,7 +25341,7 @@ Arial
   0
 LWPOLYLINE
   5
-35B
+362
 330
 1B
 100
@@ -25173,7 +25367,7 @@ AcDbPolyline
   0
 MTEXT
   5
-35C
+363
 330
 1B
 100
@@ -25201,7 +25395,7 @@ Arial
   0
 MTEXT
   5
-35D
+364
 330
 1B
 100
@@ -25229,7 +25423,7 @@ Arial
   0
 MTEXT
   5
-35E
+365
 330
 1B
 100
@@ -25257,7 +25451,7 @@ Arial
   0
 LWPOLYLINE
   5
-35F
+366
 330
 1B
 100
@@ -25283,7 +25477,7 @@ AcDbPolyline
   0
 MTEXT
   5
-360
+367
 330
 1B
 100
@@ -25311,7 +25505,7 @@ Arial
   0
 MTEXT
   5
-361
+368
 330
 1B
 100
@@ -25339,7 +25533,7 @@ Arial
   0
 MTEXT
   5
-362
+369
 330
 1B
 100
@@ -25367,7 +25561,7 @@ Arial
   0
 LWPOLYLINE
   5
-363
+36A
 330
 1B
 100
@@ -25393,7 +25587,7 @@ AcDbPolyline
   0
 MTEXT
   5
-364
+36B
 330
 1B
 100
@@ -25421,7 +25615,7 @@ Arial
   0
 MTEXT
   5
-365
+36C
 330
 1B
 100
@@ -25449,7 +25643,7 @@ Arial
   0
 MTEXT
   5
-366
+36D
 330
 1B
 100
@@ -25477,7 +25671,7 @@ Arial
   0
 LWPOLYLINE
   5
-367
+36E
 330
 1B
 100
@@ -25503,7 +25697,7 @@ AcDbPolyline
   0
 MTEXT
   5
-368
+36F
 330
 1B
 100
@@ -25531,7 +25725,7 @@ Arial
   0
 MTEXT
   5
-369
+370
 330
 1B
 100
@@ -25559,7 +25753,7 @@ Arial
   0
 MTEXT
   5
-36A
+371
 330
 1B
 100
@@ -25587,7 +25781,7 @@ Arial
   0
 LWPOLYLINE
   5
-36B
+372
 330
 1B
 100
@@ -25613,7 +25807,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-36C
+373
 330
 1B
 100
@@ -25639,7 +25833,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-36D
+374
 330
 1B
 100
@@ -25665,7 +25859,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-36E
+375
 330
 1B
 100
@@ -25691,7 +25885,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-36F
+376
 330
 1B
 100
@@ -25717,7 +25911,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-370
+377
 330
 1B
 100
@@ -25743,7 +25937,7 @@ AcDbPolyline
   0
 MTEXT
   5
-371
+378
 330
 1B
 100
@@ -25771,7 +25965,7 @@ Arial
   0
 MTEXT
   5
-372
+379
 330
 1B
 100
@@ -25799,7 +25993,7 @@ Arial
   0
 MTEXT
   5
-373
+37A
 330
 1B
 100
@@ -25827,7 +26021,7 @@ Arial
   0
 MTEXT
   5
-374
+37B
 330
 1B
 100
@@ -25855,7 +26049,7 @@ Arial
   0
 MTEXT
   5
-375
+37C
 330
 1B
 100
@@ -25883,7 +26077,7 @@ Arial
   0
 LWPOLYLINE
   5
-376
+37D
 330
 1B
 100
@@ -25909,7 +26103,7 @@ AcDbPolyline
   0
 MTEXT
   5
-377
+37E
 330
 1B
 100
@@ -25937,7 +26131,7 @@ Arial
   0
 MTEXT
   5
-378
+37F
 330
 1B
 100
@@ -25965,7 +26159,7 @@ Arial
   0
 MTEXT
   5
-379
+380
 330
 1B
 100
@@ -25993,7 +26187,7 @@ Arial
   0
 MTEXT
   5
-37A
+381
 330
 1B
 100
@@ -26021,7 +26215,7 @@ Arial
   0
 LWPOLYLINE
   5
-37B
+382
 330
 1B
 100
@@ -26047,7 +26241,7 @@ AcDbPolyline
   0
 MTEXT
   5
-37C
+383
 330
 1B
 100
@@ -26075,7 +26269,7 @@ Arial
   0
 MTEXT
   5
-37D
+384
 330
 1B
 100
@@ -26103,7 +26297,7 @@ Arial
   0
 MTEXT
   5
-37E
+385
 330
 1B
 100
@@ -26131,7 +26325,7 @@ Arial
   0
 MTEXT
   5
-37F
+386
 330
 1B
 100
@@ -26159,7 +26353,7 @@ Arial
   0
 LWPOLYLINE
   5
-380
+387
 330
 1B
 100
@@ -26185,7 +26379,7 @@ AcDbPolyline
   0
 MTEXT
   5
-381
+388
 330
 1B
 100
@@ -26213,7 +26407,7 @@ Arial
   0
 MTEXT
   5
-382
+389
 330
 1B
 100
@@ -26241,7 +26435,7 @@ Arial
   0
 MTEXT
   5
-383
+38A
 330
 1B
 100
@@ -26269,7 +26463,7 @@ Arial
   0
 MTEXT
   5
-384
+38B
 330
 1B
 100
@@ -26297,7 +26491,7 @@ Arial
   0
 LWPOLYLINE
   5
-385
+38C
 330
 1B
 100
@@ -26323,7 +26517,7 @@ AcDbPolyline
   0
 MTEXT
   5
-386
+38D
 330
 1B
 100
@@ -26351,7 +26545,7 @@ Arial
   0
 MTEXT
   5
-387
+38E
 330
 1B
 100
@@ -26379,7 +26573,7 @@ Arial
   0
 MTEXT
   5
-388
+38F
 330
 1B
 100
@@ -26407,7 +26601,7 @@ Arial
   0
 MTEXT
   5
-389
+390
 330
 1B
 100
@@ -26435,7 +26629,7 @@ Arial
   0
 LWPOLYLINE
   5
-38A
+391
 330
 1B
 100
@@ -26461,7 +26655,7 @@ AcDbPolyline
   0
 MTEXT
   5
-38B
+392
 330
 1B
 100
@@ -26489,7 +26683,7 @@ Arial
   0
 MTEXT
   5
-38C
+393
 330
 1B
 100
@@ -26517,7 +26711,7 @@ Arial
   0
 MTEXT
   5
-38D
+394
 330
 1B
 100
@@ -26545,7 +26739,7 @@ Arial
   0
 MTEXT
   5
-38E
+395
 330
 1B
 100
@@ -26573,7 +26767,7 @@ Arial
   0
 LWPOLYLINE
   5
-38F
+396
 330
 1B
 100
@@ -26599,7 +26793,7 @@ AcDbPolyline
   0
 MTEXT
   5
-390
+397
 330
 1B
 100
@@ -26627,7 +26821,7 @@ Arial
   0
 MTEXT
   5
-391
+398
 330
 1B
 100
@@ -26655,7 +26849,7 @@ Arial
   0
 MTEXT
   5
-392
+399
 330
 1B
 100
@@ -26683,7 +26877,7 @@ Arial
   0
 MTEXT
   5
-393
+39A
 330
 1B
 100
@@ -26705,13 +26899,13 @@ AcDbMText
  71
 4
   1
-2,834
+2,833
   7
 Arial
   0
 LWPOLYLINE
   5
-394
+39B
 330
 1B
 100
@@ -26737,7 +26931,7 @@ AcDbPolyline
   0
 MTEXT
   5
-395
+39C
 330
 1B
 100
@@ -26765,7 +26959,7 @@ Arial
   0
 MTEXT
   5
-396
+39D
 330
 1B
 100
@@ -26793,7 +26987,7 @@ Arial
   0
 MTEXT
   5
-397
+39E
 330
 1B
 100
@@ -26821,7 +27015,7 @@ Arial
   0
 MTEXT
   5
-398
+39F
 330
 1B
 100
@@ -26849,7 +27043,7 @@ Arial
   0
 LWPOLYLINE
   5
-399
+3A0
 330
 1B
 100
@@ -26875,7 +27069,7 @@ AcDbPolyline
   0
 MTEXT
   5
-39A
+3A1
 330
 1B
 100
@@ -26903,7 +27097,7 @@ Arial
   0
 MTEXT
   5
-39B
+3A2
 330
 1B
 100
@@ -26931,7 +27125,7 @@ Arial
   0
 MTEXT
   5
-39C
+3A3
 330
 1B
 100
@@ -26959,7 +27153,7 @@ Arial
   0
 MTEXT
   5
-39D
+3A4
 330
 1B
 100
@@ -26987,7 +27181,7 @@ Arial
   0
 LWPOLYLINE
   5
-39E
+3A5
 330
 1B
 100
@@ -27013,7 +27207,7 @@ AcDbPolyline
   0
 MTEXT
   5
-39F
+3A6
 330
 1B
 100
@@ -27041,7 +27235,7 @@ Arial
   0
 MTEXT
   5
-3A0
+3A7
 330
 1B
 100
@@ -27069,7 +27263,7 @@ Arial
   0
 MTEXT
   5
-3A1
+3A8
 330
 1B
 100
@@ -27097,7 +27291,7 @@ Arial
   0
 MTEXT
   5
-3A2
+3A9
 330
 1B
 100
@@ -27125,7 +27319,7 @@ Arial
   0
 LWPOLYLINE
   5
-3A3
+3AA
 330
 1B
 100
@@ -27151,7 +27345,7 @@ AcDbPolyline
   0
 MTEXT
   5
-3A4
+3AB
 330
 1B
 100
@@ -27179,7 +27373,7 @@ Arial
   0
 MTEXT
   5
-3A5
+3AC
 330
 1B
 100
@@ -27207,7 +27401,7 @@ Arial
   0
 MTEXT
   5
-3A6
+3AD
 330
 1B
 100
@@ -27235,7 +27429,7 @@ Arial
   0
 MTEXT
   5
-3A7
+3AE
 330
 1B
 100
@@ -27263,7 +27457,7 @@ Arial
   0
 LWPOLYLINE
   5
-3A8
+3AF
 330
 1B
 100
@@ -27289,7 +27483,7 @@ AcDbPolyline
   0
 MTEXT
   5
-3A9
+3B0
 330
 1B
 100
@@ -27317,7 +27511,7 @@ Arial
   0
 MTEXT
   5
-3AA
+3B1
 330
 1B
 100
@@ -27345,7 +27539,7 @@ Arial
   0
 MTEXT
   5
-3AB
+3B2
 330
 1B
 100
@@ -27373,7 +27567,7 @@ Arial
   0
 MTEXT
   5
-3AC
+3B3
 330
 1B
 100
@@ -27401,7 +27595,7 @@ Arial
   0
 LWPOLYLINE
   5
-3AD
+3B4
 330
 1B
 100
@@ -27427,7 +27621,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-3AE
+3B5
 330
 1B
 100
@@ -27453,7 +27647,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-3AF
+3B6
 330
 1B
 100
@@ -27479,7 +27673,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-3B0
+3B7
 330
 1B
 100
@@ -27505,7 +27699,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-3B1
+3B8
 330
 1B
 100
@@ -27531,7 +27725,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-3B2
+3B9
 330
 1B
 100
@@ -27557,7 +27751,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-3B3
+3BA
 330
 1B
 100
@@ -27583,7 +27777,7 @@ AcDbPolyline
   0
 MTEXT
   5
-3B4
+3BB
 330
 1B
 100
@@ -28703,7 +28897,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-3B7
+3BE
   0
 DICTIONARYVAR
   5
@@ -28715,7 +28909,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T22:12:48.637374+00:00
+1.4.5 @ 2026-12-20T04:07:22.651577+00:00
   0
 VISUALSTYLE
   5
@@ -35269,7 +35463,7 @@ strokes_ogs.tif
   0
 DICTIONARYVAR
   5
-3B7
+3BE
 330
 2D
 100
@@ -35277,7 +35471,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T22:14:06.043647+00:00
+1.4.5 @ 2026-12-20T04:08:40.641120+00:00
   0
 ENDSEC
   0

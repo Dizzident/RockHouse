@@ -91,6 +91,13 @@ heater:                          # the masonry heater in the great hall (owner, 
   sofas:          {v: [12000, 35000], unit: "$ each of four curved quadrant sofas, custom upholstery", src: ASSUMED}
   glass_guard_ft: {v: [500, 1100], unit: "$/ft of 42 in laminated glass guard, curved", src: ASSUMED}
   roof_trim:      {v: [500, 2000], unit: "$ per roof stone trimmed round the stack on site", src: ASSUMED}
+fitout:                          # the basement wine room and bar (owner 2026-12-20, A-403); its stone at the heater's rates (rockhouse.bill.fitout)
+  soapstone_factor: {v: [0.5, 0.7], unit: "x the heater's soapstone rate: straight flutes on slabs, no twist, fewer CNC hours", src: ASSUMED}
+  vault_ft:       {v: [1500, 3500], unit: "$/ft of wall: insulated low-iron glass doors, stainless rails, LED, vapour-tight backs", src: ASSUMED}
+  cooling:        {v: [18000, 40000], unit: "$: two ducted cellar units with humidifiers, a dual-circuit condensing unit, line sets, controls", src: ASSUMED}
+  bar_equipment:  {v: [25000, 60000], unit: "$: two glass-door refrigerators, ice maker, drain pump, backlit onyx panels, the lighting", src: ASSUMED}
+  arcade:         {v: [3000, 8000], unit: "$ each: an upright arcade cabinet, restored or new", src: ASSUMED}
+  popcorn:        {v: [1500, 4000], unit: "$: a commercial popcorn cart", src: ASSUMED}
 markups:                         # applied in this order on everything above
   general_conditions: {v: [0.10, 0.18], src: ASSUMED}
   design_permits:     {v: [0.06, 0.12], src: ASSUMED}

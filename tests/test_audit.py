@@ -95,3 +95,17 @@ def test_no_errors(A):
     """Delivery gate: no error-level finding that is not in rockhouse/audit_allow.yaml."""
     E = [f"{f.key}: {f.msg}" for f in A.f if f.sev == "error" and not f.allowed]
     assert E == [], f"{len(E)} audit errors:\n" + "\n".join(E[:40])
+
+
+def test_spiral_bottom_landings_clear(A):
+    """The spirals stand in the middle of the wine room and the bar (owner 2026-12-20): an 860 mm square outside the glass at the step-on, and round the
+    first step, stays clear of furniture; a stool set down on it is an error."""
+    sp = [S["st"] for S in A.stairs if S["st"]["kind"] == "spiral"]; assert len(sp) == 2
+    for st, room in zip(sp, ("Wine room", "Bar")):
+        lv, z, P = A.spiral_landing(st); assert lv == "basement" and P.area > .9 * au.LANDING ** 2        # the square, less the stair's own first tread
+        r = A.room_at(*P.centroid.coords[0], lv); assert r is not None and r.name == room, (st["name"], r and r.name)
+        assert not [i.name for i in A.h.items if i.level == lv and "rug" not in i.name and au.sg.box(i.x0, i.y0, i.x1, i.y1).intersects(P)]
+    assert not [f for f in A.f if f.check == "f" and "bottom landing" in f.msg]
+    a = fresh(); a.h = copy.copy(a.h); lv, z, P = a.spiral_landing(sp[0]); x, y = P.centroid.coords[0]
+    a.h.__dict__["items"] = list(a.h.items) + [Item("test stool", "basement", x - .6, y - .6, x + .6, y + .6, z, z + 2.5, "leather")]
+    a.f_stairs(); assert any("test stool" in f.msg and "bottom landing" in f.msg for f in a.f if f.check == "f" and f.sev == "error")

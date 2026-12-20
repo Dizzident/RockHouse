@@ -127,6 +127,27 @@ def heater(h):
                 glass_guard_ft=round(2 * math.pi * L["guard"] + 2 * math.pi * L["r"] * .5, 1), roof_trims=TRIM[0], mass_t=R["mass_t"])
 
 
+def fitout(h):
+    """The basement wine room and bar (owner 2026-12-20, A-403): their stone in ft3 by material, and the counts the fit-out is priced by.
+    From the model's items; the pieces follow blender/build_scene.py (bar, back bar, vaults, tasting plinth, coffee table)."""
+    I = {i.name: i for i in h.items if i.level == "basement"}; V = lambda x0, y0, z0, x1, y1, z1: (x1 - x0) * (y1 - y0) * (z1 - z0); soap = gran = sand = 0.0; t = .17
+    if "bar counter" in I:
+        b = I["bar counter"]; h_ = b.z1 - b.z0; gran += V(b.x0, b.y0, 0, b.x1, b.y1, t) + 2 * V(0, b.y0, 0, t, b.y1, h_ - t); soap += V(b.x0 + t, b.y0 + .8, .4, b.x1 - t, b.y1 - .06, h_ - t)
+    if "back bar" in I:
+        b = I["back bar"]; w, d, top = b.x1 - b.x0, b.y1 - b.y0, b.z1 - b.z0; gran += w * d * .15 + w * .06 * .6 + 2 * 5 * (w - 2.55) / 2 * .91 * .15     # top, splash, ten shelves
+        soap += 2.55 * 1.15 * (top - 4.0) + (w + .2) * 1.35 * 1.0 + 1.8 * 1.4 * .8 * .35                                                 # pilasters, cornice, the sink block (hollowed)
+    vaults = [i for n, i in I.items() if n.startswith("wine vault")]
+    for v in vaults:
+        L_, d, top = max(v.x1 - v.x0, v.y1 - v.y0), min(v.x1 - v.x0, v.y1 - v.y0), v.z1 - v.z0; nb = max(1, round((L_ - .8) / 4.2)); sand += L_ * d * 1.55 + (nb + 1) * .8 * d * (top - 1.55)
+        gran += (L_ - (nb + 1) * .8) * d * .15
+    if "tasting table" in I: b = I["tasting table"]; sand += V(b.x0 + .3, b.y0 + .3, .3, b.x1 - .3, b.y1 - .3, b.z1 - b.z0 - t); gran += V(b.x0, b.y0, 0, b.x1, b.y1, t)
+    c = next((i for n, i in I.items() if n.endswith("coffee table") and i.mat == "soapstone"), None)
+    if c: soap += V(c.x0, c.y0, 0, c.x1, c.y1, .2) + V(c.x0 + .45, c.y0 + .45, 0, c.x1 - .45, c.y1 - .45, c.z1 - c.z0 - .2)
+    glass = sum(max(v.x1 - v.x0, v.y1 - v.y0) * (v.z1 - v.z0 - 1.55) for v in vaults)
+    return dict(soapstone_ft3=round(soap, 1), black_granite_ft3=round(gran, 1), sandstone_ft3=round(sand, 1), vault_glass_ft2=round(glass, 1), vault_ft=round(sum(max(v.x1 - v.x0, v.y1 - v.y0) for v in vaults), 1),
+                arcade=sum(1 for n in I if n.startswith("arcade cabinet")), popcorn=int("popcorn machine" in I), cellar_units=2)
+
+
 def services(h):
     """Building services quantities (rockhouse.calcs.mep, rockhouse.services) for the itemized price in rockhouse.cost."""
     from .calcs.mep import run
@@ -142,7 +163,7 @@ def services(h):
 
 def build(h=None):
     h = h or House(); P, steel = pieces(h)
-    return dict(version=h.p["project"].get("version", "v1"), pieces=P, steel_ft3=steel, heater=heater(h), services=services(h), **rest(h))
+    return dict(version=h.p["project"].get("version", "v1"), pieces=P, steel_ft3=steel, heater=heater(h), services=services(h), fitout=fitout(h), **rest(h))
 
 
 if __name__ == "__main__":

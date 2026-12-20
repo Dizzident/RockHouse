@@ -80,7 +80,7 @@ class Scene:
 
     # ---------------------------------------------------------------- interior
     FLAGS = ("Great hall", "Entry", "Kitchen", "Mudroom", "Pantry", "Laundry", "Powder", "Corridor", "Ensuite", "Attic bath", "Wine cellar",
-             "Service stair", "Storage", "Vestibule")
+             "Service stair", "Storage", "Vestibule", "Wine room", "Bar")       # the basement's wine room and bar: granite flags (owner 2026-12-20)
 
     def _grown(self, r, level):
         """A room rectangle grown to the stone faces it stands within a finish of, and halfway across the partitions it shares
@@ -281,12 +281,12 @@ class Scene:
     def bare_air(self, g=0.0):
         """Room air the sandstone is left bare to, grown g: {room: [solids]}. The cross walls of the great hall and entry (floor to the 24 ft ceiling, the
         galleries' back walls included) and of the attic rec room the spiral stairs rise into (to the roof), with the hall ribs; in the basement the cross
-        walls the two stairs come down beside (the theater lobby's west wall, the lower hall's east wall); with every doorway through those faces, so
+        walls the two stairs come down beside (the west wall of the theater lobby and wine room, the bar's east wall); with every doorway through those faces, so
         its reveals are stone too. With the insulation outside the stone (owner, 2026-12-18) the outer walls of the hall and rec room are bare as well,
         and every outer opening of the house has a deep sandstone reveal to its frame ("Reveals")."""
         h = self.h; a, b = h.hall_x; D, f, lv = h.D, h.fin, h.lv; B = lv["basement"]
         R = {"Great hall": [box(a - g, -g, lv["main"] - g, b + g, D + g, lv["hall_ceiling"] + g)], "Rec room": [box(a - g, -g, lv["attic"] - g, b + g, D + g, lv["attic"] + 40)],
-             "Theater lobby": [box(a - g, f - g, B - g, a + f, D - f + g, B + h.p["levels"]["ceiling"] + g)], "Lower hall": [box(b - f, 25.25 - g, B - g, b + g, D - f + g, B + h.p["levels"]["ceiling"] + g)]}
+             "Lobby and wine room": [box(a - g, f - g, B - g, a + f, D - f + g, B + h.p["levels"]["ceiling"] + g)], "Bar": [box(b - f, 25.25 - g, B - g, b + g, D - f + g, B + h.p["levels"]["ceiling"] + g)]}
         for o, r in [(o, r) for o in h.openings if o.wall in ("CW", "CE") for r, M in R.items() if not (self.cut(o, .05) ^ M[0]).is_empty()]: R[r].append(self.cut(o, g))
         R["Reveals"] = self.reveals(g)
         return R
@@ -503,7 +503,7 @@ class Scene:
             if name in P and not M.is_empty(): mat, m = P[name]; P[name] = (mat, settle(m - M))
         cyl = lambda cx, cy, r, z0, z1: Manifold.cylinder(z1 - z0, r, quality=24).translate((cx, cy, z0))
         plant = [box(*q["box"]) if "box" in q else cyl(*q["cyl"], *q["z"]) for q in SV.PLANT]
-        hidden = [box(*f["box"]) for z, f in SV.FANCOIL_SPOTS.items() if z in fit]; grilles = [box(*f["grille"]) for z, f in SV.FANCOIL_SPOTS.items() if z in fit and f["grille"]]
+        hidden = [box(*f["box"]) for z, f in SV.FANCOIL_SPOTS.items() if z in fit] + [box(*u["box"]) for u in SV.CELLAR["units"].values()]; grilles = [box(*f["grille"]) for z, f in SV.FANCOIL_SPOTS.items() if z in fit and f["grille"]]
         self.add("services_plant", "painted_steel", union(plant + [box(*q["box"]) for q in SV.PANELS])); self.add("services_fancoils", "painted_steel", union(hidden))
         seg = {k: [box(*b[:6]) for r in SV.RUNS if (r["kind"] == "duct") == (k == "duct") for b in SV.segments(r)] for k in ("duct", "pipe")}
         self.add("services_ducts", "duct", union(seg["duct"])); self.add("services_pipes", "painted_steel", union(seg["pipe"]))

@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.7180324076
+2461394.9642592594
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.7180671296
+2461394.9642939814
   9
 $TDUUPDATE
  40
@@ -553,7 +553,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-C05
+C08
   9
 $SURFTAB1
  70
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{B9E3B586-CCCF-4C17-AEB5-7298E77F7DD9}
+{D298BD39-B6FF-45A7-9701-61780D293488}
   9
 $VERSIONGUID
   2
-{4405429A-58F7-4C0E-891B-AC045CDD7D08}
+{354A93FA-30B3-41F7-9C6A-955C6BFA39F8}
   9
 $EXTNAMES
 290
@@ -3477,7 +3477,7 @@ ACAD
   0
 APPID
   5
-C02
+C05
 330
 3
 100
@@ -3491,7 +3491,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-C03
+C06
 330
 3
 100
@@ -219221,7 +219221,7 @@ AcDbMText
  71
 4
   1
-A-501
+A-403
   7
 Arial
   0
@@ -219249,7 +219249,7 @@ AcDbMText
  71
 4
   1
-Window details
+Basement bar and wine room
   7
 Arial
   0
@@ -219303,7 +219303,7 @@ AcDbMText
  71
 4
   1
-A-502
+A-501
   7
 Arial
   0
@@ -219331,7 +219331,7 @@ AcDbMText
  71
 4
   1
-Insulated stone envelope
+Window details
   7
 Arial
   0
@@ -219385,7 +219385,7 @@ AcDbMText
  71
 4
   1
-A-503
+A-502
   7
 Arial
   0
@@ -219413,7 +219413,7 @@ AcDbMText
  71
 4
   1
-Masonry heater
+Insulated stone envelope
   7
 Arial
   0
@@ -219467,7 +219467,7 @@ AcDbMText
  71
 4
   1
-A-601
+A-503
   7
 Arial
   0
@@ -219495,7 +219495,7 @@ AcDbMText
  71
 4
   1
-Schedules
+Masonry heater
   7
 Arial
   0
@@ -219549,7 +219549,7 @@ AcDbMText
  71
 4
   1
-S-101
+A-601
   7
 Arial
   0
@@ -219577,7 +219577,7 @@ AcDbMText
  71
 4
   1
-Foundation plan
+Schedules
   7
 Arial
   0
@@ -219631,7 +219631,7 @@ AcDbMText
  71
 4
   1
-S-102
+S-101
   7
 Arial
   0
@@ -219659,7 +219659,7 @@ AcDbMText
  71
 4
   1
-Main floor framing
+Foundation plan
   7
 Arial
   0
@@ -219713,7 +219713,7 @@ AcDbMText
  71
 4
   1
-S-103
+S-102
   7
 Arial
   0
@@ -219741,7 +219741,7 @@ AcDbMText
  71
 4
   1
-Second floor framing
+Main floor framing
   7
 Arial
   0
@@ -219795,7 +219795,7 @@ AcDbMText
  71
 4
   1
-S-104
+S-103
   7
 Arial
   0
@@ -219823,7 +219823,7 @@ AcDbMText
  71
 4
   1
-Attic floor framing
+Second floor framing
   7
 Arial
   0
@@ -219877,7 +219877,7 @@ AcDbMText
  71
 4
   1
-S-105
+S-104
   7
 Arial
   0
@@ -219905,7 +219905,7 @@ AcDbMText
  71
 4
   1
-Roof framing
+Attic floor framing
   7
 Arial
   0
@@ -219959,7 +219959,7 @@ AcDbMText
  71
 4
   1
-S-201
+S-105
   7
 Arial
   0
@@ -219987,7 +219987,7 @@ AcDbMText
  71
 4
   1
-Steel schedule and connections
+Roof framing
   7
 Arial
   0
@@ -220041,7 +220041,7 @@ AcDbMText
  71
 4
   1
-S-301
+S-201
   7
 Arial
   0
@@ -220069,7 +220069,7 @@ AcDbMText
  71
 4
   1
-Stone rib and pier, steel removed
+Steel schedule and connections
   7
 Arial
   0
@@ -220123,7 +220123,7 @@ AcDbMText
  71
 4
   1
-ST-101
+S-301
   7
 Arial
   0
@@ -220151,7 +220151,7 @@ AcDbMText
  71
 4
   1
-Stone types
+Stone rib and pier, steel removed
   7
 Arial
   0
@@ -220205,7 +220205,7 @@ AcDbMText
  71
 4
   1
-ST-102
+ST-101
   7
 Arial
   0
@@ -220233,7 +220233,7 @@ AcDbMText
  71
 4
   1
-Wall and roof bar joints
+Stone types
   7
 Arial
   0
@@ -220287,7 +220287,7 @@ AcDbMText
  71
 4
   1
-ST-103
+ST-102
   7
 Arial
   0
@@ -220315,7 +220315,7 @@ AcDbMText
  71
 4
   1
-Eave, ridge, verge and base
+Wall and roof bar joints
   7
 Arial
   0
@@ -220369,7 +220369,7 @@ AcDbMText
  71
 4
   1
-ST-104
+ST-103
   7
 Arial
   0
@@ -220397,7 +220397,7 @@ AcDbMText
  71
 4
   1
-Stone kit lattice
+Eave, ridge, verge and base
   7
 Arial
   0
@@ -220451,7 +220451,7 @@ AcDbMText
  71
 4
   1
-ST-105
+ST-104
   7
 Arial
   0
@@ -220479,7 +220479,7 @@ AcDbMText
  71
 4
   1
-Rib, plank seats, piers and heads
+Stone kit lattice
   7
 Arial
   0
@@ -220533,7 +220533,7 @@ AcDbMText
  71
 4
   1
-ST-106
+ST-105
   7
 Arial
   0
@@ -220561,7 +220561,7 @@ AcDbMText
  71
 4
   1
-Stone piece catalogue
+Rib, plank seats, piers and heads
   7
 Arial
   0
@@ -220615,7 +220615,7 @@ AcDbMText
  71
 4
   1
-M-101
+ST-106
   7
 Arial
   0
@@ -220643,7 +220643,7 @@ AcDbMText
  71
 4
   1
-HVAC plans: basement and main floor
+Stone piece catalogue
   7
 Arial
   0
@@ -220697,7 +220697,7 @@ AcDbMText
  71
 4
   1
-M-102
+M-101
   7
 Arial
   0
@@ -220725,7 +220725,7 @@ AcDbMText
  71
 4
   1
-HVAC plans: second floor and attic
+HVAC plans: basement and main floor
   7
 Arial
   0
@@ -220779,7 +220779,7 @@ AcDbMText
  71
 4
   1
-M-201
+M-102
   7
 Arial
   0
@@ -220807,7 +220807,7 @@ AcDbMText
  71
 4
   1
-Plant room
+HVAC plans: second floor and attic
   7
 Arial
   0
@@ -220861,7 +220861,7 @@ AcDbMText
  71
 4
   1
-P-101
+M-201
   7
 Arial
   0
@@ -220889,7 +220889,7 @@ AcDbMText
  71
 4
   1
-Plumbing: plans, riser, sizing
+Plant room
   7
 Arial
   0
@@ -220943,7 +220943,7 @@ AcDbMText
  71
 4
   1
-E-101
+P-101
   7
 Arial
   0
@@ -220971,7 +220971,7 @@ AcDbMText
  71
 4
   1
-Electrical: single line, panels, load calculation
+Plumbing: plans, riser, sizing
   7
 Arial
   0
@@ -221025,7 +221025,7 @@ AcDbMText
  71
 4
   1
-E-102
+E-101
   7
 Arial
   0
@@ -221053,7 +221053,7 @@ AcDbMText
  71
 4
   1
-Electrical: power and lighting plans
+Electrical: single line, panels, load calculation
   7
 Arial
   0
@@ -221107,7 +221107,7 @@ AcDbMText
  71
 4
   1
-C-101
+E-102
   7
 Arial
   0
@@ -221135,7 +221135,7 @@ AcDbMText
  71
 4
   1
-Site services plan
+Electrical: power and lighting plans
   7
 Arial
   0
@@ -221165,9 +221165,65 @@ AcDbPolyline
  20
 12.700000000000001
   0
-LWPOLYLINE
+MTEXT
   5
 BD6
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+21.86
+ 20
+12.377500000000001
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+C-101
+  7
+Arial
+  0
+MTEXT
+  5
+BD7
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+23.16
+ 20
+12.377500000000001
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Site services plan
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+BD8
 330
 1B
 100
@@ -221188,58 +221244,6 @@ AcDbPolyline
 12.485000000000001
  10
 28.1
- 20
-12.485000000000001
-  0
-LWPOLYLINE
-  5
-BD7
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-21.8
- 20
-21.3
- 10
-21.8
- 20
-12.485000000000001
-  0
-LWPOLYLINE
-  5
-BD8
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-23.1
- 20
-21.3
- 10
-23.1
  20
 12.485000000000001
   0
@@ -221261,101 +221265,17 @@ AcDbPolyline
  70
 0
  10
-28.1
- 20
-21.3
- 10
-28.1
- 20
-12.485000000000001
-  0
-MTEXT
-  5
-BDA
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
 21.8
  20
-11.985000000000001
- 30
-0.0
- 40
-0.1152
- 71
-1
-  1
-PROJECT DATA
-  7
-Arial
-  0
-MTEXT
-  5
-BDB
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
+12.270000000000001
  10
-21.86
+28.1
  20
-11.565000000000001
- 30
-0.0
- 40
-0.07919999999999999
- 71
-4
-  1
-Project data
-  7
-Arial
-  0
-MTEXT
-  5
-BDC
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-text
-100
-AcDbMText
- 10
-24.66
- 20
-11.565000000000001
- 30
-0.0
- 40
-0.07919999999999999
- 71
-4
-  1
-
-  7
-Arial
+12.270000000000001
   0
 LWPOLYLINE
   5
-BDD
+BDA
 330
 1B
 100
@@ -221373,11 +221293,91 @@ AcDbPolyline
  10
 21.8
  20
-11.685
+21.3
+ 10
+21.8
+ 20
+12.270000000000001
+  0
+LWPOLYLINE
+  5
+BDB
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+23.1
+ 20
+21.3
+ 10
+23.1
+ 20
+12.270000000000001
+  0
+LWPOLYLINE
+  5
+BDC
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
  10
 28.1
  20
-11.685
+21.3
+ 10
+28.1
+ 20
+12.270000000000001
+  0
+MTEXT
+  5
+BDD
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+21.8
+ 20
+11.770000000000001
+ 30
+0.0
+ 40
+0.1152
+ 71
+1
+  1
+PROJECT DATA
+  7
+Arial
   0
 MTEXT
   5
@@ -221395,7 +221395,7 @@ AcDbMText
  10
 21.86
  20
-11.325000000000001
+11.350000000000001
  30
 0.0
  40
@@ -221403,7 +221403,7 @@ AcDbMText
  71
 4
   1
-Interior, inside stone
+Project data
   7
 Arial
   0
@@ -221423,7 +221423,7 @@ AcDbMText
  10
 24.66
  20
-11.325000000000001
+11.350000000000001
  30
 0.0
  40
@@ -221431,7 +221431,7 @@ AcDbMText
  71
 4
   1
-112'-0" x 50'-0"
+
   7
 Arial
   0
@@ -221455,11 +221455,11 @@ AcDbPolyline
  10
 21.8
  20
-11.445
+11.47
  10
 28.1
  20
-11.445
+11.47
   0
 MTEXT
   5
@@ -221477,7 +221477,7 @@ AcDbMText
  10
 21.86
  20
-11.085
+11.110000000000001
  30
 0.0
  40
@@ -221485,7 +221485,7 @@ AcDbMText
  71
 4
   1
-Outside, ring wall
+Interior, inside stone
   7
 Arial
   0
@@ -221505,7 +221505,7 @@ AcDbMText
  10
 24.66
  20
-11.085
+11.110000000000001
  30
 0.0
  40
@@ -221513,7 +221513,7 @@ AcDbMText
  71
 4
   1
-119'-0" x 57'-0"
+112'-0" x 50'-0"
   7
 Arial
   0
@@ -221537,11 +221537,11 @@ AcDbPolyline
  10
 21.8
  20
-11.205
+11.23
  10
 28.1
  20
-11.205
+11.23
   0
 MTEXT
   5
@@ -221559,7 +221559,7 @@ AcDbMText
  10
 21.86
  20
-10.845
+10.870000000000001
  30
 0.0
  40
@@ -221567,7 +221567,7 @@ AcDbMText
  71
 4
   1
-Finished area, basement / main
+Outside, ring wall
   7
 Arial
   0
@@ -221587,7 +221587,7 @@ AcDbMText
  10
 24.66
  20
-10.845
+10.870000000000001
  30
 0.0
  40
@@ -221595,7 +221595,7 @@ AcDbMText
  71
 4
   1
-2,476 sf / 5,107 sf
+119'-0" x 57'-0"
   7
 Arial
   0
@@ -221619,11 +221619,11 @@ AcDbPolyline
  10
 21.8
  20
-10.965
+10.99
  10
 28.1
  20
-10.965
+10.99
   0
 MTEXT
   5
@@ -221641,7 +221641,7 @@ AcDbMText
  10
 21.86
  20
-10.605000000000002
+10.63
  30
 0.0
  40
@@ -221649,7 +221649,7 @@ AcDbMText
  71
 4
   1
-Finished area, second / attic
+Finished area, basement / main
   7
 Arial
   0
@@ -221669,7 +221669,7 @@ AcDbMText
  10
 24.66
  20
-10.605000000000002
+10.63
  30
 0.0
  40
@@ -221677,7 +221677,7 @@ AcDbMText
  71
 4
   1
-3,852 sf / 5,105 sf
+2,488 sf / 5,107 sf
   7
 Arial
   0
@@ -221701,11 +221701,11 @@ AcDbPolyline
  10
 21.8
  20
-10.725000000000001
+10.75
  10
 28.1
  20
-10.725000000000001
+10.75
   0
 MTEXT
   5
@@ -221723,7 +221723,7 @@ AcDbMText
  10
 21.86
  20
-10.365000000000002
+10.390000000000002
  30
 0.0
  40
@@ -221731,7 +221731,7 @@ AcDbMText
  71
 4
   1
-Finished area, total
+Finished area, second / attic
   7
 Arial
   0
@@ -221751,7 +221751,7 @@ AcDbMText
  10
 24.66
  20
-10.365000000000002
+10.390000000000002
  30
 0.0
  40
@@ -221759,7 +221759,7 @@ AcDbMText
  71
 4
   1
-16,540 sf
+3,852 sf / 5,105 sf
   7
 Arial
   0
@@ -221783,11 +221783,11 @@ AcDbPolyline
  10
 21.8
  20
-10.485000000000001
+10.510000000000002
  10
 28.1
  20
-10.485000000000001
+10.510000000000002
   0
 MTEXT
   5
@@ -221805,7 +221805,7 @@ AcDbMText
  10
 21.86
  20
-10.125000000000002
+10.150000000000002
  30
 0.0
  40
@@ -221813,7 +221813,7 @@ AcDbMText
  71
 4
   1
-Bedrooms
+Finished area, total
   7
 Arial
   0
@@ -221833,7 +221833,7 @@ AcDbMText
  10
 24.66
  20
-10.125000000000002
+10.150000000000002
  30
 0.0
  40
@@ -221841,7 +221841,7 @@ AcDbMText
  71
 4
   1
-4 corner suites, bedrooms 442 sf net
+16,552 sf
   7
 Arial
   0
@@ -221865,11 +221865,11 @@ AcDbPolyline
  10
 21.8
  20
-10.245000000000001
+10.270000000000001
  10
 28.1
  20
-10.245000000000001
+10.270000000000001
   0
 MTEXT
   5
@@ -221887,7 +221887,7 @@ AcDbMText
  10
 21.86
  20
-9.885000000000002
+9.910000000000002
  30
 0.0
  40
@@ -221895,7 +221895,7 @@ AcDbMText
  71
 4
   1
-Ridge above grade
+Bedrooms
   7
 Arial
   0
@@ -221915,7 +221915,7 @@ AcDbMText
  10
 24.66
  20
-9.885000000000002
+9.910000000000002
  30
 0.0
  40
@@ -221923,7 +221923,7 @@ AcDbMText
  71
 4
   1
-73'-1"
+4 corner suites, bedrooms 442 sf net
   7
 Arial
   0
@@ -221947,11 +221947,11 @@ AcDbPolyline
  10
 21.8
  20
-10.005
+10.030000000000001
  10
 28.1
  20
-10.005
+10.030000000000001
   0
 MTEXT
   5
@@ -221969,7 +221969,7 @@ AcDbMText
  10
 21.86
  20
-9.645000000000001
+9.670000000000002
  30
 0.0
  40
@@ -221977,7 +221977,7 @@ AcDbMText
  71
 4
   1
-Roof pitch
+Ridge above grade
   7
 Arial
   0
@@ -221997,7 +221997,7 @@ AcDbMText
  10
 24.66
  20
-9.645000000000001
+9.670000000000002
  30
 0.0
  40
@@ -222005,7 +222005,7 @@ AcDbMText
  71
 4
   1
-49.4 deg (21 in 18)
+73'-1"
   7
 Arial
   0
@@ -222029,11 +222029,11 @@ AcDbPolyline
  10
 21.8
  20
-9.765
+9.790000000000001
  10
 28.1
  20
-9.765
+9.790000000000001
   0
 MTEXT
   5
@@ -222051,7 +222051,7 @@ AcDbMText
  10
 21.86
  20
-9.405000000000001
+9.430000000000001
  30
 0.0
  40
@@ -222059,7 +222059,7 @@ AcDbMText
  71
 4
   1
-Granite
+Roof pitch
   7
 Arial
   0
@@ -222079,7 +222079,7 @@ AcDbMText
  10
 24.66
  20
-9.405000000000001
+9.430000000000001
  30
 0.0
  40
@@ -222087,7 +222087,7 @@ AcDbMText
  71
 4
   1
-4,839 tons
+49.4 deg (21 in 18)
   7
 Arial
   0
@@ -222111,11 +222111,11 @@ AcDbPolyline
  10
 21.8
  20
-9.525
+9.55
  10
 28.1
  20
-9.525
+9.55
   0
 MTEXT
   5
@@ -222133,7 +222133,7 @@ AcDbMText
  10
 21.86
  20
-9.165000000000001
+9.190000000000001
  30
 0.0
  40
@@ -222141,7 +222141,7 @@ AcDbMText
  71
 4
   1
-Sandstone
+Granite
   7
 Arial
   0
@@ -222161,7 +222161,7 @@ AcDbMText
  10
 24.66
  20
-9.165000000000001
+9.190000000000001
  30
 0.0
  40
@@ -222169,7 +222169,7 @@ AcDbMText
  71
 4
   1
-4,443 tons
+4,839 tons
   7
 Arial
   0
@@ -222193,13 +222193,13 @@ AcDbPolyline
  10
 21.8
  20
-9.285
+9.31
  10
 28.1
  20
-9.285
+9.31
   0
-LWPOLYLINE
+MTEXT
   5
 BFC
 330
@@ -222209,23 +222209,25 @@ AcDbEntity
  67
 1
   8
-edge
+text
 100
-AcDbPolyline
- 90
-2
- 70
-0
+AcDbMText
  10
-21.8
+21.86
  20
-9.045000000000002
- 10
-28.1
- 20
-9.045000000000002
+8.950000000000001
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Sandstone
+  7
+Arial
   0
-LWPOLYLINE
+MTEXT
   5
 BFD
 330
@@ -222235,21 +222237,23 @@ AcDbEntity
  67
 1
   8
-edge
+text
 100
-AcDbPolyline
- 90
-2
- 70
-0
+AcDbMText
  10
-21.8
+24.66
  20
-11.685
- 10
-21.8
- 20
-9.045000000000002
+8.950000000000001
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+4,443 tons
+  7
+Arial
   0
 LWPOLYLINE
   5
@@ -222269,13 +222273,13 @@ AcDbPolyline
  70
 0
  10
-24.6
+21.8
  20
-11.685
+9.07
  10
-24.6
+28.1
  20
-9.045000000000002
+9.07
   0
 LWPOLYLINE
   5
@@ -222295,17 +222299,95 @@ AcDbPolyline
  70
 0
  10
-28.1
+21.8
  20
-11.685
+8.830000000000002
  10
 28.1
  20
-9.045000000000002
+8.830000000000002
+  0
+LWPOLYLINE
+  5
+C00
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+21.8
+ 20
+11.47
+ 10
+21.8
+ 20
+8.830000000000002
+  0
+LWPOLYLINE
+  5
+C01
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+24.6
+ 20
+11.47
+ 10
+24.6
+ 20
+8.830000000000002
+  0
+LWPOLYLINE
+  5
+C02
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+28.1
+ 20
+11.47
+ 10
+28.1
+ 20
+8.830000000000002
   0
 MTEXT
   5
-C00
+C03
 330
 1B
 100
@@ -222333,7 +222415,7 @@ Arial
   0
 MTEXT
   5
-C01
+C04
 330
 1B
 100
@@ -222363,7 +222445,7 @@ oors in service. Nobody has evidence of stainless performance beyond about a cen
   3
 lapped joints, upstands and drained gutters. This is verified by geometry and calculation only. Build a full-size\P   wall and roof panel and test it for wind-driven rain before ordering stone.\P5. The stone is a kit of sawn bars: 36 and 18 in granit
   3
-e skin bars on a 21 in course, 8 courses to a storey, every floor on a joint, every pier and opening on the 18 in\P   lattice. 21,117 stones of 194 types; see ST-101 to ST-106.\P6. Snow, wind and earthquake values are conservative placeholders. Repla
+e skin bars on a 21 in course, 8 courses to a storey, every floor on a joint, every pier and opening on the 18 in\P   lattice. 21,117 stones of 195 types; see ST-101 to ST-106.\P6. Snow, wind and earthquake values are conservative placeholders. Repla
   1
 ce them with the OBC SB-1 values for the actual municipality. Sandstone properties are assumed;\P   quarry testing is required.
   7
@@ -223463,7 +223545,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-C04
+C07
   0
 DICTIONARYVAR
   5
@@ -223475,7 +223557,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T22:13:58.524815+00:00
+1.4.5 @ 2026-12-20T04:08:32.972780+00:00
   0
 VISUALSTYLE
   5
@@ -230029,7 +230111,7 @@ strokes_ogs.tif
   0
 DICTIONARYVAR
   5
-C04
+C07
 330
 2D
 100
@@ -230037,7 +230119,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T22:14:01.520457+00:00
+1.4.5 @ 2026-12-20T04:08:35.976236+00:00
   0
 ENDSEC
   0

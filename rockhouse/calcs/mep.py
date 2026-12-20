@@ -16,7 +16,7 @@ def kind(r):
     """Room type for gains, floors and ventilation."""
     n = r.name.lower()
     for k, ws in (("mech", ("mechanical",)), ("bath", ("ensuite", "bath", "powder")), ("bed", ("bedroom",)), ("kitchen", ("kitchen",)), ("dining", ("dining",)),
-                  ("family", ("family", "den", "music", "library")), ("theater", ("theater",)), ("lobby", ("lobby", "lower hall")), ("rec", ("rec room",)),
+                  ("family", ("family", "den", "music", "library")), ("theater", ("theater",)), ("lobby", ("lobby", "lower hall")), ("bar", ("bar", "wine room")), ("rec", ("rec room",)),
                   ("office", ("office", "studio")), ("gym", ("gym",)), ("laundry", ("laundry", "mudroom")), ("closet", ("closet", "pantry", "storage", "linen", "vestibule", "wine", "av /")),
                   ("stair", ("stair",)), ("corridor", ("corridor",))):
         if any(w in n for w in ws): return k
@@ -213,7 +213,8 @@ def run(h=None):
     basic = el["base_w"][0] + el["base_w"][1] * math.ceil(max(0.0, living - el["base_w"][2]) / el["base_w"][2])
     hp_in = cap_design * 1000 / gp["cop_design"]; space = min(hp_in, el["space_first_w"]) + max(0.0, hp_in - el["space_first_w"]) * el["space_rest"]
     cool_in = cool_plant / gp["eer_cool"]; dhw_in = dh["hp_kw"] * 1000 / dh["cop"]
-    big = [("dishwasher", 1800), ("well pump", 1500), ("booster pump", 1100), ("fan-coils", 300 * sum(z.get("fancoil_n", 0) for z in fcs)), ("DOAS coil fans and reheat", 1500)]
+    big = [("dishwasher", 1800), ("well pump", 1500), ("booster pump", 1100), ("fan-coils", 300 * sum(z.get("fancoil_n", 0) for z in fcs)), ("DOAS coil fans and reheat", 1500),
+           ("wine cooling CU-W and bar refrigeration", 1800), ("arcade and popcorn", 1400)]      # the basement wine room, bar and lobby (owner 2026-12-20)
     other = sum(w for _, w in big if w > 1500 or _ == "DOAS coil fans and reheat"); oth = min(other, el["other_first_w"]) + max(0.0, other - el["other_first_w"]) * el["other_rest"]
     calc = basic + max(space, cool_in) + dhw_in + oth; amps = calc / el["volts"]; service = next(s for s in el["sizes_a"] if s >= max(amps * el["growth"], 100))
     pumps_kw = .3 + .2 * len(Z) / 10 + .4; erv_kw = .35 * (Qd / 150)                                   # circulators, loop pump; ERV fans (ASSUMED)

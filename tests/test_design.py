@@ -83,6 +83,26 @@ def test_basement_partly_unfinished_with_theater(h):
     b = [r for r in h.rooms if r.level == "basement"]; assert any("theater" in r.name.lower() for r in b) and any(r.finish == "unfinished" for r in b) and any(r.finish == "finished" for r in b)
 
 
+def test_spirals_land_in_the_wine_room_and_the_bar(h):
+    """Owner, 2026-12-20: the west spiral comes down into the middle of a wine room, the east one into the middle of a bar; the lobby, wine room and
+    bar are one open floor (no partition between them) with a popcorn machine and arcade cabinets; the old wine cellar stays as the reserve."""
+    R = {r.name: r for r in h.rooms if r.level == "basement"}; I = [i for i in h.items if i.level == "basement"]
+    has = lambda r, *ks: [i for i in I if all(k in i.name for k in ks) and sg.MultiPolygon([sg.box(*q) for q in R[r].rects]).buffer(.02).contains(sg.box(i.x0, i.y0, i.x1, i.y1))]
+    for st, room in (("Spiral stair west", "Wine room"), ("Spiral stair east", "Bar")):
+        c = next(s for s in h.stairs if s["name"] == st)["c"]; P = sg.MultiPolygon([sg.box(*q) for q in R[room].rects]).buffer(0)
+        s_ = next(s for s in h.stairs if s["name"] == st); assert P.contains(sg.Point(c)) and P.boundary.distance(sg.Point(c)) >= s_["well"], room   # inside, its well clear of every edge
+    assert len(has("Wine room", "wine vault")) == 3 and has("Wine room", "tasting table") and sum(1 for i in I if "wine vault" in i.name and i.z1 >= h.lv["basement"] + 11.9) == 3
+    for k in ("bar counter", "back bar", "bar sink, integral soapstone", "under-counter refrigerator", "ice maker", "bar stool", "lounge sofa", "lounge chair", "soapstone coffee table"): assert has("Bar", k), k
+    assert len(has("Bar", "bar stool")) >= 3 and len(has("Theater lobby", "arcade cabinet")) >= 3 and has("Theater lobby", "popcorn machine")
+    assert {"Wine cellar", "Theater lobby", "Wine room", "Bar"} <= set(R) and has("Wine cellar", "wine racks")
+    parts = [sg.box(p.x0, p.y0, p.x1, p.y1) for p in h.partitions if p.level == "basement"]                       # open between the lobby, wine room and bar
+    for a, b in (("Theater lobby", "Wine room"), ("Wine room", "Bar")):
+        A_, B_ = (sg.MultiPolygon([sg.box(*q) for q in R[n].rects]).buffer(.3, join_style=2) for n in (a, b)); edge = A_.intersection(B_)
+        assert edge.length > 8 and not any(edge.intersection(p).area > .2 * edge.area for p in parts), (a, b)
+    ce = sg.box(h.hall_x[1] - h.fin_x - 4.0, 25.25, h.hall_x[1] - h.fin_x, h.D - h.fin)                             # a 4 ft path along the east cross wall to the plant room
+    assert not any(sg.box(i.x0, i.y0, i.x1, i.y1).intersects(ce) for i in I if "rug" not in i.name)
+
+
 def test_rooms_do_not_overlap(h):
     for lv in ("basement", "main", "second", "attic"):
         P = [(r.id, sg.MultiPolygon([sg.box(*b) for b in r.rects]).buffer(0)) for r in h.rooms if r.level == lv]
@@ -118,7 +138,7 @@ def test_stair_geometry(h, i):
         assert s["n"] % s["per_storey"] == 0 and all(abs(s["z0"] + s["levels"].index(lv) * s["per_storey"] * s["rise"] - h.lv[lv]) < 1e-6 for lv in s["levels"])
         foot = sg.Point(s["c"]).buffer(s["well"] - .3)                                 # stands in the open hall: no room with a door holds it
         for r in h.rooms:
-            if any(sg.box(*b).intersects(foot) for b in r.rects): assert r.name in ("Great hall", "Entry", "Gallery west", "Gallery east", "Rec room", "Theater lobby", "Lower hall"), r.name
+            if any(sg.box(*b).intersects(foot) for b in r.rects): assert r.name in ("Great hall", "Entry", "Gallery west", "Gallery east", "Rec room", "Theater lobby", "Wine room", "Bar"), r.name
         return
     assert mm(s["rise"]) <= 200 and s["guard"] >= 3
     x0, y0, x1, y1 = s["rect"]; assert 255 <= mm(s["run"]) <= 355 and mm(min(x1 - x0, y1 - y0)) >= 860 and abs(max(x1 - x0, y1 - y0) - (s["n"] - 1) * s["run"]) < .01
@@ -231,12 +251,12 @@ def test_hall_and_rec_room_bare_on_every_wall(h, bare):
     dw = [m for n, (mat, m) in P.items() if mat in ("drywall", "oak") and not n.startswith("gallery_")]                # the gallery deck and fascia butt the stone
     faces = {"N": box(a, D - f, 0, b, D, 24), "S": box(a, 0, 0, b, f, 24), "CW": box(a, 0, 0, a + f, D, 24), "CE": box(b - f, 0, 0, b, D, 24),
              "rec N": box(a, D - f, 28, b, D, 36), "rec S": box(a, 0, 28, b, f, 36), "rec CW": box(a, 0, 28, a + f, D, 36), "rec CE": box(b - f, 0, 28, b, D, 36),
-             "lobby CW": box(a, f, -14, a + f, D - f, -2), "lower hall CE": box(b - f, 25.3, -14, b, D - f, -2)}
+             "lobby and wine room CW": box(a, f, -14, a + f, D - f, -2), "bar CE": box(b - f, 25.3, -14, b, D - f, -2)}
     for k, F in faces.items(): assert all((m ^ F).volume() < 1e-3 for m in dw), k
     assert not any(n in P for n in ("sandstone_slips", "slip_joints", "lining_insulation"))
     A = s.bare_areas()
     for r in ("Great hall", "Rec room"): assert all(A[r].get(k, 0) > 150 for k in ("N", "S", "CW", "CE")), (r, A[r])
-    assert A["Theater lobby"]["CW"] > 300 and A["Lower hall"]["CE"] > 200
+    assert A["Lobby and wine room"]["CW"] > 300 and A["Bar"]["CE"] > 200
     assert len(__import__("rockhouse.audit", fromlist=["split"]).split(P["sandstone_ashlar"][1])) > 1000 and P["sandstone_joints"][0] == "mortar" and P["sandstone_ashlar"][0] == "ashlar"
     lined = {"Primary bedroom W": box(0, 1, 14.5, f, 24, 23), "Bedroom 2 N": box(1, D - f, 14.5, 20, D, 23), "Den W": box(0, 1, .5, f, 24, 11)}
     for k, F in lined.items(): assert (P["drywall_shell"][1] ^ F).volume() > .5, k

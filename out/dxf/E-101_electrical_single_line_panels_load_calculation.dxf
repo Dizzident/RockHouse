@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.7180324076
+2461394.9642592594
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.718148148
+2461394.964386574
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{6A9C3913-7324-4792-A19F-7D2EF7136FF3}
+{79933404-C8E2-459A-A500-FCC9BB27388E}
   9
 $VERSIONGUID
   2
-{2A6AB9C9-6E64-4230-AC27-B6B3B7552521}
+{674E9674-0910-4DF3-8E09-48C438F6B4B9}
   9
 $EXTNAMES
 290
@@ -11577,7 +11577,7 @@ AcDbMText
  71
 4
   1
-1621 m2
+1622 m2
   7
 Arial
   0
@@ -11741,7 +11741,7 @@ AcDbMText
  71
 4
   1
-15.2 kW (cooling 6.4 kW, the larger counted)
+15.2 kW (cooling 6.6 kW, the larger counted)
   7
 Arial
   0
@@ -11905,7 +11905,7 @@ AcDbMText
  71
 4
   1
-5.4 kW
+6.3 kW
   7
 Arial
   0
@@ -11987,7 +11987,7 @@ AcDbMText
  71
 4
   1
-46.5 kW = 194 A
+47.4 kW = 197 A
   7
 Arial
   0
@@ -12475,7 +12475,7 @@ AcDbMText
  71
 4
   1
-440 kWh/day at -25 C (54.8 kW of heat)
+441 kWh/day at -25 C (54.8 kW of heat)
   7
 Arial
   0
@@ -12503,7 +12503,7 @@ AcDbMText
  71
 4
   1
-1321 kWh usable; 121 x 16.08 kWh = 1946 kWh
+1322 kWh usable; 121 x 16.08 kWh = 1946 kWh
   7
 Arial
   0
@@ -12695,7 +12695,7 @@ AcDbMText
  71
 4
   1
-38 kW propane; 250 L/day at full house
+38 kW propane; 251 L/day at full house
   7
 Arial
   0
@@ -14049,7 +14049,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T22:13:58.171500+00:00
+1.4.5 @ 2026-12-20T04:08:32.517226+00:00
   0
 VISUALSTYLE
   5
@@ -20611,7 +20611,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T22:14:08.779988+00:00
+1.4.5 @ 2026-12-20T04:08:43.421885+00:00
   0
 ENDSEC
   0
