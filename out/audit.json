@@ -51,18 +51,18 @@
    "info": 41
   }
  },
- "seconds": 18.04545783996582,
+ "seconds": 24.863619089126587,
  "check_seconds": {
-  "a": 3.47,
-  "b": 1.92,
-  "c": 0.94,
+  "a": 3.45,
+  "b": 1.89,
+  "c": 0.95,
   "d": 0.05,
   "e": 0.03,
   "f": 0.63,
-  "g": 0.61,
+  "g": 7.41,
   "h": 0.05,
-  "i": 0.76,
-  "j": 0.73
+  "i": 0.78,
+  "j": 0.74
  },
  "light_source": "out/viewer/layout.json",
  "rationale": {
@@ -644,7 +644,7 @@
    "sev": "error",
    "level": "main",
    "room": "Kitchen",
-   "msg": "reached only through Breakfast / family room (open), Dining (open), Pantry (door 1-pan): open it off a hall, corridor, gallery or vestibule",
+   "msg": "reached only through Breakfast / family room (open), Pantry (door 1-pan), Dining (open): open it off a hall, corridor, gallery or vestibule",
    "at": [
     94.0,
     0.21,
@@ -661,23 +661,6 @@
    "sev": "warning",
    "level": "main",
    "room": "Dining",
-   "msg": "also opens straight into Kitchen (open): rooms of different use in a row",
-   "at": [
-    76.7,
-    0.21,
-    0.0,
-    94.0,
-    25.0,
-    12.0
-   ],
-   "key": "e:main:Dining:pass-through Kitchen@85,13",
-   "allowed": "owner: one open living area, no doors between (2026-12-18)"
-  },
-  {
-   "check": "e",
-   "sev": "warning",
-   "level": "main",
-   "room": "Dining",
    "msg": "also opens straight into Breakfast / family room (open): rooms of different use in a row",
    "at": [
     76.7,
@@ -688,6 +671,23 @@
     12.0
    ],
    "key": "e:main:Dining:pass-through Breakfast / family room@85,13",
+   "allowed": "owner: one open living area, no doors between (2026-12-18)"
+  },
+  {
+   "check": "e",
+   "sev": "warning",
+   "level": "main",
+   "room": "Dining",
+   "msg": "also opens straight into Kitchen (open): rooms of different use in a row",
+   "at": [
+    76.7,
+    0.21,
+    0.0,
+    94.0,
+    25.0,
+    12.0
+   ],
+   "key": "e:main:Dining:pass-through Kitchen@85,13",
    "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {
@@ -848,7 +848,7 @@
    "sev": "info",
    "level": "main",
    "room": "Great hall",
-   "msg": "27 heater parts checked; column to deck 1.05 ft at the deck",
+   "msg": "28 heater parts checked; column to deck 1.05 ft at the deck",
    "at": [
     56.0,
     20.0,
