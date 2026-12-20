@@ -275,6 +275,19 @@ class Scene:
                 K.append(out - hull(Rp, c)); O.append(out)
         return union(K), union(O)
 
+    def attic_showers(self, RB, PL):
+        """The attic baths' built-in showers (model.attic_baths): stud piers under the rib haunches and the wet wall (attic_shower_backing), and the
+        granite flags on every shower wall (attic_shower_lining), the niche lined too. Both stand ATTIC_GAP clear of the rib stone and stop under
+        the planks; neither touches the stone."""
+        h = self.h; e = h.ATTIC_GAP; BK, LN = [], []
+        top = self.under.translate((0, 0, -e)) - PL
+        for b in h.attic_baths:
+            x0, x1 = min(q[0] for q in b["backing"]) - 1, max(q[3] for q in b["backing"]) + 1; reg = box(x0, b["yf"] - 2, b["z"] - 1, x1, h.D + 1, b["z"] + 12)
+            R = RB ^ reg; Rg = union([R] + [R.translate(d) for d in ((e, 0, 0), (-e, 0, 0), (0, 0, -e), (0, -e, 0))])       # the stone, grown by the gap
+            N = box(*b["niche"]); t = b["niche_t"]; Ng = box(b["niche"][0] - t, b["yb"], b["niche"][2] - t, b["niche"][3] + t, b["niche"][4] + t, b["niche"][5] + t)
+            BK.append(union([box(*q) for q in b["backing"]]) - Rg - Ng); LN.append(union([box(*q) for q in b["lining"]]) - Rg - N + ((Ng - N) ^ box(x0, b["yb"] + h.ATTIC_LINING, 0, x1, h.D, 99)))
+        self.add("attic_shower_backing", "drywall", settle(union(BK) ^ top)); self.add("attic_shower_lining", "flags", settle(union(LN) ^ top))
+
     # ---------------------------------------------------------------- exposed sandstone (owner, 2026-12-18)
     JOINT, SKIN, BED = .03, .04, .03                  # ft: joint between dressed faces (3/8 in), raked this deep (1/2 in) to a lime mortar bed this thick
 
@@ -431,6 +444,7 @@ class Scene:
                 z = Z[r.level] + r.ceiling; CE.append(box(g[0], g[1], z, g[2], g[3], z + .1))
         CE.append(box(a, 0, lv["hall_ceiling"], b, D, lv["hall_ceiling"] + .1) - union(holes["attic"]))
         self.add("ceilings", "ceiling", union(CE) - well - cut); self.add("ceiling_theater", "dark_panel", box(0, 0, B + 12, W, th_y, B + 12.1))
+        self.attic_showers(RB, PL)
         deck = union(DK) - union(holes["second"]); self.add("gallery_deck_under", "drywall", deck)
         grow = union([box(*(np.array(m.bounding_box()[:3]) - (.2, .2, .2)), *(np.array(m.bounding_box()[3:]) + (.2, .2, .2))) for m in DK])
         self.add("gallery_fascia", "oak", ((grow - union([box(*(np.array(m.bounding_box()[:3]) - (0, 0, 1)), *(np.array(m.bounding_box()[3:]) + (0, 0, 1))) for m in DK])) ^ box(a, 0, 11.9, b, D, 14.02)) - well)

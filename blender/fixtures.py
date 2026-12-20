@@ -108,6 +108,40 @@ def shower(x0, y0, x1, y1, z, back, side, top=8.0, holes=()):
     w.tube([(k, .30, 5.55), (k + .05, .36, 4.9), (k - .03, .34, 3.6), (k - .15, .20, 3.1), (k - .25, .06, 3.25)], .018, "chrome")
 
 
+def walkin(b):
+    """The attic baths' built-in walk-in shower (rockhouse.model attic_baths): its walls are the scene's piers, wet wall and granite lining; here
+    the granite floor laid to a linear drain at the back, one fixed frameless panel in a floor channel on the wc side (the bench side open),
+    rain head on an arm from the back wall, thermostatic valve and hand spray on its rail by the opening, a shelf in the niche."""
+    bx = G["bx"]; z = b["z"]; x0, y0, x1, y1 = b["shower"]; T = b["top"]; s = -1 if b["east"] else 1             # s: +x toward the glass side
+    bx("shower_floor", "flags", x0, y0, z + .004, x1, y1, z + .03, .008)                                           # granite, falls 1:50 to the drain
+    d = b["drain"]; bx("shower_drain", "brushed_steel", d[0], d[1], z + .03, d[2], d[3], z + .036, .004)
+    for k in range(1, int((d[2] - d[0]) / .25)): xx = d[0] + k * .25; bx("drain_slot", "black", xx - .06, d[1] + .05, z + .0355, xx + .06, d[3] - .05, z + .0365, 0)
+    g0, g1, yg = b["glass"]; bx("shower_glass", "glass", g0, yg - .016, z + .1, g1, yg + .016, z + T - .01, 0)
+    bx("glass_channel", "brushed_steel", g0, yg - .06, z + .03, g1, yg + .06, z + .14, .008)
+    c0 = g1 - .05 if s > 0 else g0; bx("glass_clamp", "brushed_steel", c0, yg - .045, z + .1, c0 + .05, yg + .045, z + T - .01, .006)      # wall channel on the side lining
+    w = Wall(b["rain"][0], y1, z, "S"); zr, arm = b["rain"][2] - z, b["rain"][3]                                     # u runs west on a south-facing wall
+    w.disc("rain_plate", "chrome", 0, zr, [(.11, 0), (.11, .02), (.05, .03)]); w.tube([(0, .02, zr), (0, arm - .1, zr), (0, arm, zr - .05), (0, arm + .02, zr - .16)], .035, "chrome")
+    w.post("rain_head", "chrome", 0, arm + .02, [(.55, zr - .23), (.56, zr - .22), (.56, zr - .195), (.12, zr - .16)], 48)
+    w = Wall(b["valve"][0], y1, z, "S"); zv = b["valve"][2] - z
+    w.disc("shower_valve", "chrome", 0, zv, [(.24, 0), (.24, .02), (.10, .03), (.10, .14), (.08, .16)]); w.tube([(0, .12, zv), (-.15 * s, .13, zv + .08)], .02, "chrome")
+    w.disc("diverter", "chrome", 0, zv - .7, [(.12, 0), (.12, .02), (.05, .03), (.05, .10)])
+    k = b["valve"][0] - b["spray"][0]                                                                               # hand spray on its rail, toward the middle
+    w.tube([(k, .16, 3.4), (k, .16, 5.9)], .022, "chrome"); w.tube([(k, .16, 5.45), (k, .34, 5.62)], .03, "chrome"); w.disc("hand_spray", "chrome", k, 5.64, [(.05, .28), (.16, .33), (.16, .37), (.12, .38)]); [w.tube([(k, 0, h), (k, .16, h)], .022, "chrome") for h in (3.45, 5.85)]
+    w.tube([(k, .30, 5.55), (k + .05, .36, 4.9), (k - .03, .34, 3.6), (k + .15, .20, 3.1), (0, .06, zv - .7)], .018, "chrome")
+    n = b["niche"]; nb = n[2] + (n[5] - n[2]) * .5                                                                  # a granite shelf across the niche, and what stands in it
+    bx("niche_shelf", "flags", n[0], n[1] + .01, nb - .03, n[3], n[4], nb + .03, .006)
+    for k_, (u, hh, m) in enumerate(((.25, .55, "white_ceramic"), (.55, .45, "linen"), (.85, .5, "white_ceramic"))):
+        cx = n[0] + u * (n[3] - n[0]); G["bx"]("bottle", m, cx - .08, n[4] - .28, n[2] + .002, cx + .08, n[4] - .12, n[2] + hh * .9, .05, seg=3) if k_ != 1 else G["bx"]("soap", m, cx - .12, n[4] - .3, nb + .03, cx + .12, n[4] - .12, nb + .1, .03, seg=3)
+
+
+def bench(i, z, side):
+    """Granite bench against a wall: a 2 1/2 in slab on a recessed plinth, towel hooks over it."""
+    o = {"W": (i["x0"], (i["y0"] + i["y1"]) / 2), "E": (i["x1"], (i["y0"] + i["y1"]) / 2)}[side]; out = {"W": "E", "E": "W"}[side]; w = Wall(*o, z, out); a = (i["y1"] - i["y0"]) / 2 - .01; dp = i["x1"] - i["x0"]
+    w.box("bench_top", "counter", -a, 0, 1.29, a, dp, 1.5, .012); w.box("bench_plinth", "flags", -a + .25, 0, 0, a - .25, dp - .3, 1.29, .006)
+    for u in (-a * .6, 0, a * .6): w.tube([(u, 0, 5.4), (u, .14, 5.4), (u, .2, 5.5)], .025, "chrome"); w.disc("hook_plate", "chrome", u, 5.4, [(.06, 0), (.06, .02), (.03, .03)])
+    w.box("towel", "linen", -a * .6 - .45, .12, 4.0, -a * .6 + .45, .26, 5.45, .03, 3)
+
+
 def washer(x, y, z, out, dryer=False):
     w = Wall(x, y, z, out); d = 2.42; c = "white_ceramic"; w.box("washer", c, -1.12, .05, .06, 1.12, d, 3.15, .04, 3); w.box("washer_feet", "black", -1.05, .12, 0, 1.05, d - .10, .07, 0); w.box("washer_panel", "black", -1.06, d - .01, 2.72, 1.06, d + .012, 3.06, .01); zc = 1.55
     w.disc("washer_ring", "chrome", 0, zc, [(.80, d - .01), (.80, d + .05), (.76, d + .085), (.62, d + .095), (.58, d + .05), (.58, d - .01)], 56); w.disc("washer_window", "black", 0, zc, [(.585, d - .01), (.585, d + .045), (.48, d + .085), (.25, d + .105), (.05, d + .11)], 56); w.box("washer_grip", "black", .66, d + .05, zc - .16, .74, d + .10, zc + .16, .02)
@@ -138,7 +172,7 @@ def install():
     baths = {}
     for i in M["items"]:
         n = i["name"].split(); lv = i["level"]; z = LV[lv]; r, q = room_at(*mid(i), lv)
-        kind = next((k for k in ("wc", "vanity", "tub", "shower", "washer") if k in n), None)
+        kind = next((k for k in ("wc", "vanity", "tub", "shower", "washer", "bench") if k in n), None)
         if kind is None or q is None: continue
         baths.setdefault((r["id"], lv), (r, q, []))[2].append(i)
         if kind == "wc":
@@ -150,6 +184,8 @@ def install():
         elif kind == "tub":
             side = backs(i, q, True); out = OPP[side]; o = origin(i, q, side); W, Dp = (i["x1"] - i["x0"], i["y1"] - i["y0"]) if side in "NS" else (i["y1"] - i["y0"], i["x1"] - i["x0"]); bath(*o, z, out, W, Dp)
             w = Wall(*o, z, out); w.box("bath_mat", "rug_grey", -1.4, Dp + .3, 0, 1.4, Dp + 2.1, .05, .02)
+        elif kind == "bench": bench(i, z, "W" if i["x0"] - q[0] < q[2] - i["x1"] else "E")
+        elif kind == "shower" and lv == "attic": walkin(next(b for b in M["attic_baths"] if b["name"] == i["name"]))
         elif kind == "shower":
             d = {"S": i["y0"] - q[1], "N": q[3] - i["y1"], "W": i["x0"] - q[0], "E": q[2] - i["x1"]}; back = min(("S", "N"), key=d.get); side = min(("W", "E"), key=d.get)
             x0, y0, x1, y1 = i["x0"], i["y0"], i["x1"], i["y1"]

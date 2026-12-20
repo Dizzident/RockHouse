@@ -69,7 +69,11 @@ def granite(name, stops, rough=.5, island=True, joints=None, spk=220):
     else: tint = g.ramp(b.outputs["Fac"], stops)
     c = g.mix(c, tint, 1.0, "MULTIPLY")
     if joints:
-        w, h_, ax = joints; br = g.n("ShaderNodeTexBrick", i_Scale=1.0); br.inputs["Mortar Size"].default_value = .004; br.inputs["Brick Width"].default_value = w; br.inputs["Row Height"].default_value = h_; br.inputs["Color1"].default_value = (1, 1, 1, 1); br.inputs["Color2"].default_value = (.78, .78, .8, 1); br.inputs["Mortar"].default_value = (.12, .12, .12, 1); g.l(v, br.inputs["Vector"]); c = g.mix(c, br.outputs["Color"], 1.0, "MULTIPLY")
+        w, h_, ax = joints; br = g.n("ShaderNodeTexBrick", i_Scale=1.0); br.inputs["Mortar Size"].default_value = .004; br.inputs["Brick Width"].default_value = w; br.inputs["Row Height"].default_value = h_; br.inputs["Color1"].default_value = (1, 1, 1, 1); br.inputs["Color2"].default_value = (.78, .78, .8, 1); br.inputs["Mortar"].default_value = (.12, .12, .12, 1)
+        sx = g.n("ShaderNodeSeparateXYZ"); g.l(v, sx.inputs[0]); ad = g.n("ShaderNodeMath", operation="ADD"); g.l(sx.outputs[0], ad.inputs[0]); g.l(sx.outputs[1], ad.inputs[1])    # on an upright face (the attic
+        cw = g.n("ShaderNodeCombineXYZ"); g.l(ad.outputs[0], cw.inputs[0]); g.l(sx.outputs[2], cw.inputs[1]); geo = g.n("ShaderNodeNewGeometry"); nz = g.n("ShaderNodeSeparateXYZ"); g.l(geo.outputs["Normal"], nz.inputs[0])   # showers' lining) the
+        ab = g.n("ShaderNodeMath", operation="ABSOLUTE"); g.l(nz.outputs[2], ab.inputs[0]); up = g.n("ShaderNodeMath", operation="GREATER_THAN", i_1=.5); g.l(ab.outputs[0], up.inputs[0])            # joints run along it and up,
+        mv = g.n("ShaderNodeMix", data_type="VECTOR"); g.l(up.outputs[0], mv.inputs[0]); g.l(cw.outputs[0], mv.inputs[4]); g.l(v, mv.inputs[5]); g.l(mv.outputs[1], br.inputs["Vector"]); c = g.mix(c, br.outputs["Color"], 1.0, "MULTIPLY")   # not in streaks
     return g.set(c, rough)
 
 

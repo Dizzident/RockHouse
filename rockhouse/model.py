@@ -474,6 +474,49 @@ class House:
         """y where the gallery edge girders stop, clear of the spiral wells (they cantilever past the bridge to here)."""
         st = self.stairs[0]; x = self.hall_x[0] + self.fin_x + 6; dx = abs(x - st["c"][0]) + .35; return st["c"][1] - math.sqrt(max(st["well"] ** 2 - dx * dx, 0)) - .3
 
+    # ---------- the attic baths (owner, 2026-12-20: "the shower should be built into the wall, and make better use of the space") ----------
+    ATTIC_LINING = .1        # granite flags on the shower walls, 1 1/4 in, on a membrane and cement board
+    ATTIC_GAP = .02          # the lining and its backing stand 1/4 in clear of the rib stone: nothing is fixed to it, nothing cuts it
+    ATTIC_WET = .4           # the wet wall across the back (studs and board: valve, supplies, the niche), in front of the outer wall's finish
+
+    @cached_property
+    def attic_baths(self):
+        """Each attic bath (3W2, and 3E3 its mirror) as built: a walk-in shower across the north end, wall to wall between the two rib leaves.
+        North of y ~47 the leaves stand on the floor; from there south their haunches rise over the 1 1/4 ft strip between leaf and partition. That
+        strip is filled with a stud pier up to the soffit, so the shower's side walls run flush with the leaf faces from the floor; a wet wall
+        closes the back. Every shower wall is lined in granite flags to one datum, the plank's underside at the back wall's face: the back
+        lining meets the planks, the side linings run level from there and end where the rib soffit comes down to the same height, and the
+        piers' south faces, lined too, stop under the soffit. In front of the stone the lining stands clear of it (ATTIC_GAP); no stone is cut.
+        South of the shower: a granite bench beside the shower's open side, a double vanity on the bedroom wall, the wc on the opposite wall.
+        Returns one dict a bath in world feet: shower floor, datum top (above the floor), the solids of the backing and lining, niche, glass,
+        drain, valve and heads, and the bench, vanity and wc rectangles."""
+        A = self.lv["attic"]; t, e, D = self.ATTIC_LINING, self.ATTIC_GAP, self.D; lf, sl = self.p["rib"]["leaf_in"] / 12, self.p["rib"]["slot_in"] / 24
+        out = []
+        for east in (False, True):
+            r = next(r for r in self.rooms if r.name == "Attic bath" and (r.rects[0][0] > self.L / 2) == east); q = self._mx(r.rects[0]) if east else list(r.rects[0])   # worked in the west bath's terms
+            gs = sorted(g for g in self.frames if q[0] - 1 < g < q[2] + 1); xl, xr = gs[0] + sl + lf, gs[-1] - sl - lf        # the leaf faces either side of the room
+            yb = q[3] - self.ATTIC_WET - t; T = self.z_plank(yb) - A                                                            # the back lining's face; the datum
+            lo, hi = D / 2, D
+            for _ in range(60): m = (lo + hi) / 2; lo, hi = (m, hi) if self.rib_intrados(m) - A > T + .06 else (lo, m)
+            yf = round(lo, 3); x0, x1 = xl + e + t, xr - e - t; y0 = yf - t                                                    # yf: the soffit is at the datum (+3/4 in)
+            P = [(q[0], yf, A, xl + e, q[3], A + T), (xr - e, yf, A, q[2], q[3], A + T)]                                         # stud piers under the haunches (less the rib stone)
+            W = (xl + e, yb + t, A, xr - e, q[3], A + T + 2)                                                                     # the wet wall, to the planks
+            Ln = [(q[0], y0, A, x0, yf, A + T), (x1, y0, A, q[2], yf, A + T), (xl + e, yf, A, x0, yb, A + T), (x1, yf, A, xr - e, yb, A + T), (xl + e, yb, A, xr - e, yb + t, A + T + 2)]
+            xc = (x0 + x1) / 2; nk = (xc + .95, yb - .01, A + 3.5, xc + 2.35, yb + .33, A + 4.6)                               # niche in the back wall, the glass side
+            gl = (x1 - 3.4, x1)                                                                                                  # one fixed panel from the side the wc is on; the open side by the bench
+            d = dict(name="attic shower" + (" E" if east else ""), east=east, z=A, top=round(T, 3), yf=yf, yb=yb, leaves=(xl, xr), shower=(x0, y0, x1, yb), backing=P + [W], lining=Ln,
+                     niche=nk, niche_t=.05, glass=(*gl, yf - t / 2), drain=(x0 + .1, yb - .35, x1 - .1, yb - .15), outlet=(88.9 if east else 22.0, round(yb - .25, 2)),   # outlet over its stack's head (services)
+                     valve=(x0 + 1.2, yb, A + 3.9), spray=(x0 + 1.9, yb), rain=(xc, yb, A + 7.35, 1.35), bench=(q[0], y0 - 3.75, q[0] + 1.6, y0), vanity=(q[0], 30.0, q[0] + 2.0, 36.0),
+                     wc=(q[2] - 2.4, 38.95, q[2], 40.25), room=list(r.rects[0]))
+            if east:                                                                                                             # mirror every x
+                L = self.L; mb = lambda b: (L - b[3], b[1], b[2], L - b[0], b[4], b[5]); mr = lambda b: (L - b[2], b[1], L - b[0], b[3])
+                d["backing"], d["lining"], d["niche"] = [mb(b) for b in d["backing"]], [mb(b) for b in d["lining"]], mb(d["niche"])
+                for k in ("shower", "bench", "vanity", "wc", "drain"): d[k] = mr(d[k])
+                d["glass"] = (L - d["glass"][1], L - d["glass"][0], d["glass"][2]); d["leaves"] = (L - d["leaves"][1], L - d["leaves"][0])
+                for k in ("valve", "spray", "rain"): d[k] = (L - d[k][0], *d[k][1:])
+            out.append(d)
+        return out
+
     # ---------- fixed items (cabinets, fixtures, furniture) ----------
     @cached_property
     def items(self):
@@ -511,9 +554,10 @@ class House:
         a("library shelves", "main", 34.1, 2, 35.3, 9.5, 0, 9, m="cabinet"); a("library shelves N", "main", 34.1, 14.5, 35.3, 23, 0, 9, m="cabinet"); a("den sofa", "main", 4, 14, 12, 17, 0, 1.4, m="fabric")
         # attic
         A = self.lv["attic"]
-        for e, (x0, xw, xs, wc) in (("", (18.25, 18.3, 20.0, (24.35, 26.75))), (" E", (85.25, 91.6, 88.0, (85.25, 87.65)))):    # one bath per wing, for its two bedrooms; vanity on the bedroom wall, clear of the door
-            a(f"attic wc{e}", "attic", wc[0], 36.0, wc[1], 37.3, A, A + 1.4, m="fixture"); a(f"attic vanity{e}", "attic", xw, 31.5, xw + 2.1, 36.0, A, A + 2.8, m="fixture")
-            a(f"attic shower{e}", "attic", xs, 44.0, xs + 4.0, 48.0, A, A + .4, m="fixture")
+        for b in self.attic_baths:                                          # one bath per wing, for its two bedrooms (attic_baths): the shower built in across the north end,
+            e = " E" if b["east"] else ""                                   # a double vanity on the bedroom wall clear of the door, the wc opposite, a bench by the shower
+            a(f"attic shower{e}", "attic", *b["shower"], A, A + .4, m="fixture"); a(f"attic vanity{e}", "attic", *b["vanity"], A, A + 2.8, m="fixture")
+            a(f"attic wc{e}", "attic", *b["wc"], A, A + 1.4, m="fixture"); a(f"attic bath bench{e}", "attic", *b["bench"], A, A + 1.5, m="counter")
         for s, x0 in (("AW", 10.6), ("AE", 94.4)): a(f"bed {s}", "attic", x0, 9.0, x0 + 7.0, 15.5, A, A + 2.0, m="linen")       # headboard on the hallway-end wall
         # rec room: the heater's flue shell stands at (56, 20); the pool table moved south of it (5 ft cue room all round), the sofa to the north wall facing it
         a("pool table", "attic", 52, 9, 60, 13.5, A, A + 2.6, m="wood"); a("rec sofa", "attic", 52, 46.8, 60, 49.79, A, A + 1.4, m="fabric"); a("rec rug", "attic", 50.5, 41, 61.5, 49.5, A, A + .05, m="rug")
@@ -550,7 +594,7 @@ class House:
              "partitions": [asdict(w) for w in self.partitions], "doors": [asdict(x) for x in self.doors], "items": [asdict(i) for i in self.items],
              "stairs": self.stairs, "walls": self.stone_walls, "piers": self.piers, "roof_zones": self.roof_zones, "glass": self.glass,
              "frames": self.frames, "cross_lines": self.cross_lines, "hall_x": self.hall_x, "ridge": self.ridge, "roof_dz": self.roof_dz,
-             "rib": [(y, self.rib_intrados(y), self.z_plank(y)) for y in [i * self.D / 48 for i in range(49)]], "heater": HT.info()}
+             "rib": [(y, self.rib_intrados(y), self.z_plank(y)) for y in [i * self.D / 48 for i in range(49)]], "heater": HT.info(), "attic_baths": self.attic_baths}
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         Path(path).write_text(json.dumps(d, indent=1))
         return d
