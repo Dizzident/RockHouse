@@ -1,6 +1,6 @@
 # RockHouse pre-delivery audit
 
-Run time 24.9 s. Lights: out/viewer/layout.json (298). Allowlist: rockhouse/audit_allow.yaml.
+Run time 24.8 s. Lights: out/viewer/layout.json (296). Allowlist: rockhouse/audit_allow.yaml.
 
 | check | errors | warnings | info | what it guards |
 |---|---|---|---|---|
@@ -34,9 +34,6 @@ Run time 24.9 s. Lights: out/viewer/layout.json (298). Allowlist: rockhouse/audi
 ### main / Kitchen
 - **j** D-K passes through drywall_shell (sleeved and fire-stopped)  `at [111.79, 12.46, 10.26, 112.0, 13.54, 11.34]`  `j:main:Kitchen:D-K|drywall_shell@112,13`
 
-### main / Laundry
-- **j** chase CW: access panel in the laundry (4 in stack W, DOAS supply riser (8 in) to the west attic, radiant supply/return to the second floor and attic, conduits)  `at [21.0, 45.5, 0.0, 23.4, 49.6, 12.0]`  `j:main:Laundry:chase CW access@22,48`
-
 ### main / Pantry
 - **j** R-F passes through drywall_shell (sleeved and fire-stopped)  `at [111.79, 37.42, 7.62, 111.89, 37.58, 7.78]`  `j:main:Pantry:R-F|drywall_shell@112,38`
 - **j** R-C passes through drywall_shell (sleeved and fire-stopped)  `at [111.79, 27.42, 7.62, 111.89, 27.58, 7.78]`  `j:main:Pantry:R-C|drywall_shell@112,28`
@@ -44,9 +41,14 @@ Run time 24.9 s. Lights: out/viewer/layout.json (298). Allowlist: rockhouse/audi
 - **j** C-C passes through drywall_shell (sleeved and fire-stopped)  `at [111.79, 29.42, 7.32, 111.89, 29.58, 7.48]`  `j:main:Pantry:C-C|drywall_shell@112,30`
 - **j** chase CP: access panel in the pantry (the east drop: 4 in stack E, DOAS supply (10 in), radiant mains east, conduits to panel E)  `at [99.5, 42.4, 0.0, 101.1, 45.0, 12.0]`  `j:main:Pantry:chase CP access@100,44`
 
-### second / Ensuite
-- **j** chase CW: access panel in the ensuite (4 in stack W, DOAS supply riser (8 in) to the west attic, radiant supply/return to the second floor and attic, conduits)  `at [21.0, 45.5, 14.0, 23.4, 49.6, 26.0]`  `j:second:Ensuite:chase CW access@22,48`
-- **j** chase CE: access panel in the ensuite (4 in stack E from the attic bath, DOAS and radiant risers to the east attic and the rec room)  `at [88.6, 47.0, 14.0, 91.0, 49.6, 26.0]`  `j:second:Ensuite:chase CE access@90,48`
+### main / Study / laundry
+- **j** chase CW: access panel in the study / laundry (4 in stack W, DOAS supply riser (8 in) to the west attic, radiant supply/return to the second floor and attic, conduits)  `at [16.6, 44.3, 0.0, 18.2, 49.6, 12.0]`  `j:main:Study / laundry:chase CW access@17,47`
+
+### second / Bedroom 2
+- **j** chase CW2: access panel in the bedroom 2 (stack W, the DOAS riser and the radiant risers on up to the west attic)  `at [16.6, 44.3, 14.0, 18.2, 47.1, 26.0]`  `j:second:Bedroom 2:chase CW2 access@17,46`
+
+### second / Bedroom 3
+- **j** chase CE: access panel in the bedroom 3 (4 in stack E from the attic bath, DOAS and radiant risers to the east attic and the rec room)  `at [93.8, 44.3, 14.0, 95.4, 47.1, 26.0]`  `j:second:Bedroom 3:chase CE access@95,46`
 
 ### attic / -
 - **j** no service rises above z 34.50 (eave 35.08): no roof penetration, the heater's stack is the only one  `at [0.0, 0.0, 34.5]`  `j:attic:-:roof@0,0`
@@ -79,7 +81,7 @@ Run time 24.9 s. Lights: out/viewer/layout.json (298). Allowlist: rockhouse/audi
 - **a** 3 pieces of exposed stone in the room (by design: no flat ceiling)  `at [83.5, 0.21, 28.0, 93.75, 21.5, 59.5]`  `a:attic:Studio:exposed@89,11`
 
 ### - / -
-- **j** 13 sleeve stones; 31 crossings of frame lines by E-W runs in the floor zones (web openings; 9 of them drawn in the plant room and storage)  `at [0.0, 0.0]`  `j:-:-:summary@0,0`
+- **j** 13 sleeve stones; 37 crossings of frame lines by E-W runs in the floor zones (web openings; 9 of them drawn in the plant room and storage)  `at [0.0, 0.0]`  `j:-:-:summary@0,0`
 
 ### - / site
 - **j** septic tank to house: 8.1 m (over the 1.5 m required)  `at [0.0, 0.0]`  `j:-:site:sep septic tank|house@0,0`
@@ -130,15 +132,15 @@ Run time 24.9 s. Lights: out/viewer/layout.json (298). Allowlist: rockhouse/audi
 - **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@61,50`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Entry:stone in room@63,50`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@63,50`: owner: exposed sandstone in hall (2026-12-18)
-- **e** reached only through Breakfast / family room (open), Pantry (door 1-pan), Dining (open): open it off a hall, corridor, gallery or vestibule `e:main:Kitchen:enfilade@103,13`: owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall
+- **e** reached only through Dining (open), Breakfast / family room (open), Pantry (door 1-pan): open it off a hall, corridor, gallery or vestibule `e:main:Kitchen:enfilade@103,13`: owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall
 - **e** also opens straight into Breakfast / family room (open): rooms of different use in a row `e:main:Dining:pass-through Breakfast / family room@85,13`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Dining:pass-through Kitchen@85,13`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Dining (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Dining@88,37`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Kitchen@88,37`: owner: one open living area, no doors between (2026-12-18)
-- **e** also opens straight into Laundry (door 1-lau): rooms of different use in a row `e:main:Mudroom:pass-through Laundry@6,40`: owner chose the mudroom-to-laundry route (2026-12-18)
-- **e** reached only through Mudroom (door 1-lau): open it off a hall, corridor, gallery or vestibule `e:main:Laundry:enfilade@19,43`: owner chose the mudroom-to-laundry route (2026-12-18)
+- **e** also opens straight into Study / laundry (door 1-lau): rooms of different use in a row `e:main:Mudroom:pass-through Study / laundry@6,38`: owner chose the mudroom-to-laundry route (2026-12-18)
+- **e** also opens straight into Mudroom (door 1-lau): rooms of different use in a row `e:main:Study / laundry:pass-through Mudroom@24,40`: owner chose the mudroom-to-laundry route (2026-12-18), kept when the laundry and music room became the study / laundry (2026-12-20); the study also opens off the corridor (1-std)
 - **e** also opens straight into Wine cellar (door 0-th): rooms of different use in a row `e:basement:Movie theater:pass-through Wine cellar@18,12`: Owner asked for the basement route to pass through a large wine fridge into the theater
 - **e** also opens straight into Bar (open): rooms of different use in a row `e:basement:Wine room:pass-through Bar@47,22`: owner 2026-12-20: the spirals land in the middle of a wine room and a bar, one open basement floor with the theater lobby
-- **e** also opens straight into Wine room (open): rooms of different use in a row `e:basement:Bar:pass-through Wine room@63,38`: owner 2026-12-20: the spirals land in the middle of a wine room and a bar, one open basement floor with the theater lobby
 - **e** also opens straight into Mechanical / unfinished (xdoor D14): rooms of different use in a row `e:basement:Bar:pass-through Mechanical / unfinished@63,38`: owner 2026-12-20: the plant room door opens off the bar's clear path along the east cross wall, as it opened off the lower hall
+- **e** also opens straight into Wine room (open): rooms of different use in a row `e:basement:Bar:pass-through Wine room@63,38`: owner 2026-12-20: the spirals land in the middle of a wine room and a bar, one open basement floor with the theater lobby
 - **e** reached only through Bar (xdoor D14): open it off a hall, corridor, gallery or vestibule `e:basement:Mechanical / unfinished:enfilade@94,25`: owner 2026-12-20: the plant room is reached from the open basement (the bar's clear path along the east cross wall); the bar replaced the lower hall

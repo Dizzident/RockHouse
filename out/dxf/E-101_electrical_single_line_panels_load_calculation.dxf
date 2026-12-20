@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461395.0835300926
+2461395.4023263888
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461395.083657407
+2461395.402453704
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{614ECA4D-C1B4-4764-AC39-572FE4BAAF9F}
+{AC204B69-3361-43BA-A13B-9A2709BBA3A5}
   9
 $VERSIONGUID
   2
-{D4EA9727-71F5-4149-9DB6-4D3A38236DFB}
+{AA7D1C0B-D40F-4700-968A-21ED1011CE34}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -11531,7 +11531,7 @@ AcDbMText
  71
 4
   1
-22 rooms of the west wing and attic west, the great hall and the basement west
+21 rooms of the west wing and attic west, the great hall and the basement west
   7
 Arial
   0
@@ -11559,7 +11559,7 @@ AcDbMText
  71
 4
   1
-about 54 (lighting 15 A, receptacles 20 A, AFCI)
+about 52 (lighting 15 A, receptacles 20 A, AFCI)
   7
 Arial
   0
@@ -12319,7 +12319,7 @@ AcDbMText
  71
 4
   1
-6.8 kW
+6.3 kW
   7
 Arial
   0
@@ -12401,7 +12401,7 @@ AcDbMText
  71
 4
   1
-47.9 kW = 199 A
+47.4 kW = 198 A
   7
 Arial
   0
@@ -12889,7 +12889,7 @@ AcDbMText
  71
 4
   1
-458 kWh/day at -25 C (54.8 kW of heat)
+457 kWh/day at -25 C (54.8 kW of heat)
   7
 Arial
   0
@@ -12917,7 +12917,7 @@ AcDbMText
  71
 4
   1
-1373 kWh usable; 125 x 16.08 kWh = 2010 kWh
+1371 kWh usable; 125 x 16.08 kWh = 2010 kWh
   7
 Arial
   0
@@ -14465,7 +14465,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T07:00:17.319434+00:00
+1.4.5 @ 2026-12-20T14:39:21.382432+00:00
   0
 VISUALSTYLE
   5
@@ -21027,7 +21027,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T07:00:28.617132+00:00
+1.4.5 @ 2026-12-20T14:39:32.656232+00:00
   0
 ENDSEC
   0

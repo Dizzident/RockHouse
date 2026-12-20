@@ -51,18 +51,18 @@
    "info": 41
   }
  },
- "seconds": 24.863619089126587,
+ "seconds": 24.84100317955017,
  "check_seconds": {
-  "a": 3.45,
-  "b": 1.89,
-  "c": 0.95,
+  "a": 3.41,
+  "b": 1.96,
+  "c": 0.94,
   "d": 0.05,
   "e": 0.03,
   "f": 0.63,
-  "g": 7.41,
+  "g": 7.28,
   "h": 0.05,
-  "i": 0.78,
-  "j": 0.74
+  "i": 0.82,
+  "j": 0.77
  },
  "light_source": "out/viewer/layout.json",
  "rationale": {
@@ -644,7 +644,7 @@
    "sev": "error",
    "level": "main",
    "room": "Kitchen",
-   "msg": "reached only through Breakfast / family room (open), Pantry (door 1-pan), Dining (open): open it off a hall, corridor, gallery or vestibule",
+   "msg": "reached only through Dining (open), Breakfast / family room (open), Pantry (door 1-pan): open it off a hall, corridor, gallery or vestibule",
    "at": [
     94.0,
     0.21,
@@ -729,34 +729,34 @@
    "sev": "warning",
    "level": "main",
    "room": "Mudroom",
-   "msg": "also opens straight into Laundry (door 1-lau): rooms of different use in a row",
+   "msg": "also opens straight into Study / laundry (door 1-lau): rooms of different use in a row",
    "at": [
     0.21,
-    30.75,
+    25.25,
     0.0,
     12.0,
     49.79,
     12.0
    ],
-   "key": "e:main:Mudroom:pass-through Laundry@6,40",
+   "key": "e:main:Mudroom:pass-through Study / laundry@6,38",
    "allowed": "owner chose the mudroom-to-laundry route (2026-12-18)"
   },
   {
    "check": "e",
-   "sev": "error",
+   "sev": "warning",
    "level": "main",
-   "room": "Laundry",
-   "msg": "reached only through Mudroom (door 1-lau): open it off a hall, corridor, gallery or vestibule",
+   "room": "Study / laundry",
+   "msg": "also opens straight into Mudroom (door 1-lau): rooms of different use in a row",
    "at": [
     12.5,
-    35.5,
+    30.0,
     0.0,
-    25.75,
+    35.3,
     49.79,
     12.0
    ],
-   "key": "e:main:Laundry:enfilade@19,43",
-   "allowed": "owner chose the mudroom-to-laundry route (2026-12-18)"
+   "key": "e:main:Study / laundry:pass-through Mudroom@24,40",
+   "allowed": "owner chose the mudroom-to-laundry route (2026-12-18), kept when the laundry and music room became the study / laundry (2026-12-20); the study also opens off the corridor (1-std)"
   },
   {
    "check": "e",
@@ -797,23 +797,6 @@
    "sev": "warning",
    "level": "basement",
    "room": "Bar",
-   "msg": "also opens straight into Wine room (open): rooms of different use in a row",
-   "at": [
-    53.0,
-    25.25,
-    -14.0,
-    73.3,
-    49.79,
-    -2.0
-   ],
-   "key": "e:basement:Bar:pass-through Wine room@63,38",
-   "allowed": "owner 2026-12-20: the spirals land in the middle of a wine room and a bar, one open basement floor with the theater lobby"
-  },
-  {
-   "check": "e",
-   "sev": "warning",
-   "level": "basement",
-   "room": "Bar",
    "msg": "also opens straight into Mechanical / unfinished (xdoor D14): rooms of different use in a row",
    "at": [
     53.0,
@@ -825,6 +808,23 @@
    ],
    "key": "e:basement:Bar:pass-through Mechanical / unfinished@63,38",
    "allowed": "owner 2026-12-20: the plant room door opens off the bar's clear path along the east cross wall, as it opened off the lower hall"
+  },
+  {
+   "check": "e",
+   "sev": "warning",
+   "level": "basement",
+   "room": "Bar",
+   "msg": "also opens straight into Wine room (open): rooms of different use in a row",
+   "at": [
+    53.0,
+    25.25,
+    -14.0,
+    73.3,
+    49.79,
+    -2.0
+   ],
+   "key": "e:basement:Bar:pass-through Wine room@63,38",
+   "allowed": "owner 2026-12-20: the spirals land in the middle of a wine room and a bar, one open basement floor with the theater lobby"
   },
   {
    "check": "e",
@@ -1099,51 +1099,51 @@
    "check": "j",
    "sev": "info",
    "level": "main",
-   "room": "Laundry",
-   "msg": "chase CW: access panel in the laundry (4 in stack W, DOAS supply riser (8 in) to the west attic, radiant supply/return to the second floor and attic, conduits)",
+   "room": "Study / laundry",
+   "msg": "chase CW: access panel in the study / laundry (4 in stack W, DOAS supply riser (8 in) to the west attic, radiant supply/return to the second floor and attic, conduits)",
    "at": [
-    21.0,
-    45.5,
+    16.6,
+    44.3,
     0.0,
-    23.4,
+    18.2,
     49.6,
     12.0
    ],
-   "key": "j:main:Laundry:chase CW access@22,48",
+   "key": "j:main:Study / laundry:chase CW access@17,47",
    "allowed": ""
   },
   {
    "check": "j",
    "sev": "info",
    "level": "second",
-   "room": "Ensuite",
-   "msg": "chase CW: access panel in the ensuite (4 in stack W, DOAS supply riser (8 in) to the west attic, radiant supply/return to the second floor and attic, conduits)",
+   "room": "Bedroom 2",
+   "msg": "chase CW2: access panel in the bedroom 2 (stack W, the DOAS riser and the radiant risers on up to the west attic)",
    "at": [
-    21.0,
-    45.5,
+    16.6,
+    44.3,
     14.0,
-    23.4,
-    49.6,
+    18.2,
+    47.1,
     26.0
    ],
-   "key": "j:second:Ensuite:chase CW access@22,48",
+   "key": "j:second:Bedroom 2:chase CW2 access@17,46",
    "allowed": ""
   },
   {
    "check": "j",
    "sev": "info",
    "level": "second",
-   "room": "Ensuite",
-   "msg": "chase CE: access panel in the ensuite (4 in stack E from the attic bath, DOAS and radiant risers to the east attic and the rec room)",
+   "room": "Bedroom 3",
+   "msg": "chase CE: access panel in the bedroom 3 (4 in stack E from the attic bath, DOAS and radiant risers to the east attic and the rec room)",
    "at": [
-    88.6,
-    47.0,
+    93.8,
+    44.3,
     14.0,
-    91.0,
-    49.6,
+    95.4,
+    47.1,
     26.0
    ],
-   "key": "j:second:Ensuite:chase CE access@90,48",
+   "key": "j:second:Bedroom 3:chase CE access@95,46",
    "allowed": ""
   },
   {
@@ -1455,7 +1455,7 @@
    "sev": "info",
    "level": "-",
    "room": "-",
-   "msg": "13 sleeve stones; 31 crossings of frame lines by E-W runs in the floor zones (web openings; 9 of them drawn in the plant room and storage)",
+   "msg": "13 sleeve stones; 37 crossings of frame lines by E-W runs in the floor zones (web openings; 9 of them drawn in the plant room and storage)",
    "at": [
     0.0,
     0.0
