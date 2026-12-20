@@ -49,7 +49,7 @@ The insulation moved out of the rooms into the walls (2026-12-18), which gave ba
     - Bar: fluted soapstone under a honed black granite top with waterfall ends, a backlit onyx back bar with an integral soapstone sink, and a lounge between the stairs.
     - Lobby: a popcorn cart by the theater door and four arcade cabinets. A 4 ft path along the east cross wall stays clear to the plant room. Sheet A-403.
   - The 351 sq ft reserve wine cellar, with racks on three walls, opens off the wine room by a glass door and to a 15-seat theater.
-  - There is a storage room, a mechanical room and unfinished space. The west wing's main floor has a music room where the cellar stair was.
+  - There is a storage room, a mechanical room and unfinished space. The west wing's main floor has a study where the cellar stair was, one room with the old laundry since 2026-12-20: the washer, a heat-pump dryer, a deep basin and a hanging rail stand behind full-height oak doors on its south wall.
 
 ## The masonry heater
 
@@ -145,7 +145,7 @@ A design-stage sizing for the engineers, not a stamped design.
   0-10% duty, inside a listed system (UL 9540 / CSA C22.2 No. 340) with its PCS, pad, fire separation and install: about $0.41-0.82M whole-house,
   $0.12-0.33M essentials only (scaled from the 1,946 / 161 kWh figures).
 - **Hidden where:** the plant in the unfinished east half of the basement on free-standing frames; trunks in the floor zones (11 in clear under
-  the joists) through designed web openings in the frame beams; risers in drywall chases with access panels (laundry, two ensuites, the pantry's west wall);
+  the joists) through designed web openings in the frame beams; risers in drywall chases with access panels (study / laundry, two ensuites, the pantry's west wall);
   the panels on partitions. The bare-stone rooms get bronze floor slots only. 13 sleeve stones, set in their courses, are the only services in stone.
 - **No roof penetration** but the heater's stack: the DOAS breathes through two granite snorkels at the east gable, the stacks end in air
   admittance valves and the one open vent runs below grade to a granite vent pillar (an alternative solution, OBC 7.5).

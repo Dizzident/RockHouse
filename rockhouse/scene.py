@@ -80,7 +80,7 @@ class Scene:
         self.add("granite_areaway", "granite", P("granite_areaway"))                # the areaway's lining walls at the east gable (pieces.Shell.areaway)
 
     # ---------------------------------------------------------------- interior
-    FLAGS = ("Great hall", "Entry", "Kitchen", "Mudroom", "Pantry", "Laundry", "Powder", "Corridor", "Ensuite", "Attic bath", "Wine cellar",
+    FLAGS = ("Great hall", "Entry", "Kitchen", "Mudroom", "Pantry", "Powder", "Corridor", "Ensuite", "Attic bath", "Wine cellar",
              "Storage", "Vestibule", "Wine room", "Bar")       # the basement's wine room and bar: granite flags (owner 2026-12-20)
 
     def _grown(self, r, level):
