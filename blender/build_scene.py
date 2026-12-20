@@ -504,6 +504,49 @@ def kitchen():
     for i in items("pantry shelving", "main"):
         r_, q_ = room_at(*mid(i), "main"); side = backs(i, q_, True); ax = 0 if side in "NS" else 1
         for a0, a1 in clip("main", B(i), ax, 1.0): shelf_unit("main", q_, side, a0, a1, 0, min(i["x1"] - i["x0"], i["y1"] - i["y0"]), i["z1"], "jars")
+    pantry()
+
+
+def pantry():
+    """The open walk-in pantry (rockhouse.model House.pantry, owner 2026-12-20): the work counter under W31 (base cabinets, a granite top below the
+    sill, nothing over it up to the window head), and the walk-in cooler and freezer: brushed-stainless insulated panel boxes, white inside, with
+    a heated-frame door each on the aisle (the freezer's stands open), wire shelving, a unit cooler under the roof panel and a vapour-proof light."""
+    P = M.get("pantry")
+    if not P: return
+    x0, y0, x1, y1 = P["counter"]; n = max(1, round((x1 - x0) / 2.2)); w = (x1 - x0) / n                  # fronts face south, into the work aisle
+    bx("toe", "black", x0, y0 + .25, 0, x1, y1, .33, 0); bx("carcass", "cabinet", x0, y0 + .08, .33, x1, y1, 2.83, 0)
+    for i in range(n):
+        a, b = x0 + i * w + .02, x0 + (i + 1) * w - .02; bx("door", "cabinet", a, y0, .36, b, y0 + .08, 2.1, .015); bx("drawer", "cabinet", a, y0, 2.14, b, y0 + .08, 2.8, .015); bx("pull", "brass", (a + b) / 2 - .25, y0 - .07, 2.45, (a + b) / 2 + .25, y0, 2.49, .01)
+    bx("counter", "counter", x0, y0 - .06, 2.83, x1, y1, 3.0, .01)
+    for k, (xa, h_) in enumerate(((x0 + 1.2, .5), (x0 + 2.0, .7), (x1 - 2.4, .45))): cyl("crock", "white_ceramic", xa, y0 + .9, 3.0, 3.0 + h_, .28, .24, n=20)
+    T = .42                                                                                                       # panel thickness
+    for nm, q in P["walkins"].items():
+        a, b, c, d = q["box"]; H = q["h"]; dy, dw = q["door"]; frz = "freezer" in nm; e = .02
+        bx("walkin_roof", "stainless", a, b, H - T, c, d, H, .01); bx("walkin_E", "stainless", c - T, b, 0, c, d, H - T, 0)
+        bx("walkin_S", "stainless", a, b, 0, c - T, b + T, H - T, 0); bx("walkin_N", "stainless", a, d - T, 0, c - T, d, H - T, 0)
+        ya, yb = dy - dw / 2, dy + dw / 2
+        bx("walkin_W", "stainless", a, b + T, 0, a + T, ya, H - T, 0); bx("walkin_W", "stainless", a, yb, 0, a + T, d - T, H - T, 0); bx("walkin_W", "stainless", a, ya, 7.0, a + T, yb, H - T, 0)
+        bx("walkin_floor", "white_ceramic", a + T, b + T, 0, c - T, d - T, .05, 0)
+        for r in ((a + T, b + T, .05, a + T + e, d - T, H - T), (c - T - e, b + T, .05, c - T, d - T, H - T), (a + T, b + T, .05, c - T, b + T + e, H - T), (a + T, d - T - e, .05, c - T, d - T, H - T), (a + T, b + T, H - T - e, c - T, d - T, H - T)):
+            bx("walkin_liner", "white_ceramic", *r, 0)                                            # white-coated steel inside
+        bx("walkin_frame", "stainless", a - .06, ya - .12, 0, a + .02, ya, 7.1, .01); bx("walkin_frame", "stainless", a - .06, yb, 0, a + .02, yb + .12, 7.1, .01); bx("walkin_frame", "stainless", a - .06, ya - .12, 7.0, a + .02, yb + .12, 7.12, .01)
+        lf = bx("walkin_door", "stainless", 0, 0, .05, T, dw - .04, 6.95, .02)                       # leaf hinged on its south jamb, opening out into the aisle
+        lf.location = ((a - T) * F, (ya + .02) * F, 0); hz = bpy.data.objects.new("hinge", None); col("furniture").objects.link(hz); hz.location = (a * F, (ya + .02) * F, 0)
+        lf.location = (-T * F, 0, 0); lf.parent = hz; hz.rotation_euler = (0, 0, math.radians(75 if frz else 0))
+        hd = bx("walkin_handle", "chrome", -T - .12, dw - .5, 3.2, -T, dw - .38, 3.9, .02); hd.parent = hz
+        for o_ in (lf, hd): mw = hz.matrix_basis @ o_.matrix_parent_inverse @ o_.matrix_basis; o_.parent = None; o_.matrix_world = mw     # bake the swing: no empty in the export
+        bpy.data.objects.remove(hz)
+        bx("walkin_plate", "stainless", a - .05, ya - .6, 4.6, a, ya - .2, 5.0, .01); bx("walkin_gauge", "black", a - .07, ya - .55, 4.65, a - .05, ya - .25, 4.95, .005)     # thermometer and alarm by the door
+        bx("unit_cooler", "painted_steel", c - T - 1.4, b + 1.0, H - T - 1.25, c - T - .02, d - 1.0, H - T - .05, .03)     # the evaporator on the east panel, under the roof
+        many("unit_cooler_fan", "black", [(c - T - 1.42, b + 1.3 + k * 1.5, H - T - 1.05, c - T - 1.4, b + 2.3 + k * 1.5, H - T - .25) for k in range(max(1, int((d - b - 2.6) / 1.5)))])
+        for ya_, yb_, side in ((b + T, b + T + 1.5, "S"), (d - T - 1.5, d - T, "N")):                       # wire shelving each side, 4 tiers
+            for zz in (.5, 2.0, 3.5, 5.0, 6.5):
+                bx("walkin_shelf", "chrome", a + T + .1, ya_, zz, c - T - .1, yb_, zz + .04, 0)
+                for k in range(4): xa = a + T + .5 + k * (c - a - 2 * T - 1.4) / 3; cyl("tub", "white_ceramic" if not frz else "linen", xa, (ya_ + yb_) / 2, zz + .04, zz + .5 + .2 * (k % 2), .32, .3, n=12)
+            for xp in (a + T + .1, c - T - .14):
+                for yp in (ya_, yb_ - .04): bx("walkin_post", "chrome", xp, yp, .05, xp + .04, yp + .04, 7.2, 0)
+        bx("walkin_lamp", "white_ceramic", (a + c) / 2 - .6, (b + d) / 2 - .2, H - T - .12, (a + c) / 2 + .6, (b + d) / 2 + .2, H - T - .01, .03)
+        light((a + c) / 2, (b + d) / 2, H - T - .2, 2.2, 1.2, 25, (.95, .97, 1.0))                              # 4000 K vapour-proof light, on the door switch (over 0.6 m: not a ceiling light to the audit)
 
 
 # ------------------------------------------------------------ main floor rooms
@@ -779,6 +822,7 @@ def art():
 def doors():
     placed = []
     for d in M["doors"]:
+        if d.get("cased"): continue                                                 # a cased opening: trim only (rockhouse.scene), no leaf
         lv = d["level"]; z = LV[lv]; w = d["w"] - .1; t = .14; x, y = d["x"], d["y"]; blk = solids(lv) + stair_boxes(lv) + placed; best = None
         for s in (1, -1):
             for h in (-1, 1):
@@ -904,6 +948,9 @@ def lighting():
     for r in M["rooms"]:
         if id(r) in special: continue
         lv = r["level"]; z0 = LV[lv]; dn = DENS.get(r["name"], {"main": .6, "second": .45, "attic": .5, "basement": .35}[lv]) * (.8 if r["finish"] == "unfinished" else 1)
+        if r["name"] == "Pantry" and M.get("pantry"):                       # over the aisles and the counter, not on the walk-in boxes' roofs (House.pantry)
+            for x, y in M["pantry"]["lights"]: grid(x - .5, y - .5, x + .5, y + .5, z0 + r["ceiling"], 60.0, 8.5)
+            continue
         for q in r["rects"]:
             if (q[2] - q[0]) * (q[3] - q[1]) < 4: continue
             bare = lv == "basement" and r["finish"] == "unfinished"

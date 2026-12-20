@@ -32,8 +32,8 @@ def test_audit_fast(A):
 
 # ---- the audit catches what the owner found: each case is put into the house and must come back as an error
 def test_catches_floating_light_in_a_well():
-    a = fresh(); s = next(x for x in a.stairs if x["st"]["kind"] == "straight"); c = s["fp"].centroid; z = s["st"]["z1"] - 2.02                 # a straight flight: a spiral's centre is its newel
-    a.lights = lambda: [dict(x=c.x, y=c.y, z=z, top=z + .02, mount=z + .02, kind="downlight")]; a.c_lights()
+    a = fresh(); s = next(x for x in a.stairs if x["st"]["kind"] == "spiral"); st = s["st"]; r = st["glass_r"]; z = st["z1"] - 2.02     # in the well over the flight, west of the newel, clear of the fins and the lining (the straight stair it used came out)
+    a.lights = lambda: [dict(x=st["c"][0] - r, y=st["c"][1], z=z, top=z + .02, mount=z + .02, kind="downlight")]; a.c_lights()
     assert any(f.check == "c" and f.sev == "error" and ("well" in f.msg or "headroom" in f.msg) for f in a.f)
     assert any(f.check == "c" and f.sev == "error" and "floats" in f.msg for f in a.f)
 
@@ -79,7 +79,7 @@ def test_catches_glass_into_a_ceiling_floor_or_partition():
 
 def test_guard_glass_in_its_own_shoe_is_one_assembly(A):
     s = A.s.parts; assert A.assembly("bannister_glass") == A.assembly("bannister_metal") == "bannister"
-    assert len({A.assembly(n) for n in s if n.startswith("service_stair_")}) == 1
+    assert len({A.assembly(n) for n in s if n.startswith("spiral_stair_west_")}) == 1 and A.assembly("areaway_guard_glass") == A.assembly("areaway_guard_metal")
     assert au.vol(s["bannister_glass"][1] ^ s["bannister_metal"][1]) > 0                   # the glass stands in its shoe ...
     own = [f for f in A.f if f.check == "h" and any(f"{x}_glass" in f.msg and f"{x}_" in f.msg.split("runs into", 1)[-1] for x in ("bannister", *(S["nm"] for S in A.stairs)))]
     assert not own                                                                        # ... and that is not a clash

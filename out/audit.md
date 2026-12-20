@@ -1,6 +1,6 @@
 # RockHouse pre-delivery audit
 
-Run time 17.7 s. Lights: out/viewer/layout.json (299). Allowlist: rockhouse/audit_allow.yaml.
+Run time 17.4 s. Lights: out/viewer/layout.json (296). Allowlist: rockhouse/audit_allow.yaml.
 
 | check | errors | warnings | info | what it guards |
 |---|---|---|---|---|
@@ -8,22 +8,25 @@ Run time 17.7 s. Lights: out/viewer/layout.json (299). Allowlist: rockhouse/audi
 | b | 0 | 0 | 0 | Stair wells exposed the hollow between a ceiling and the floor above: you could see and walk between floors. Well sides must be lined, ceiling tops out of reach. |
 | c | 0 | 0 | 0 | Ceiling lights were left floating in a stair well. Every light hangs from a ceiling, clear of walls, wells and head height in halls. |
 | d | 0 | 0 | 0 | Tables floated mid-room and a shower glass crossed a window. Furniture stays in its room, off doors, stairs, stone and windows, backed to a wall unless it is meant to float. |
-| e | 0 | 2 | 0 | Rooms were strung one after another. Every room opens off a hall, gallery, corridor or vestibule, or belongs to the room it opens from. |
+| e | 0 | 1 | 0 | Rooms were strung one after another. Every room opens off a hall, gallery, corridor or vestibule, or belongs to the room it opens from. |
 | f | 0 | 0 | 0 | A stale ceiling blocked a spiral stair. Every tread needs a clear body column and headroom, and the stair must land on the floors it serves. A chase stood on the service stair's top landing: a straight stair keeps a clear landing its width by 860 mm past each end. |
 | g | 0 | 0 | 0 | Coplanar faces of two parts flicker (z-fighting) in the game. |
 | h | 0 | 0 | 0 | The entry's gallery windows ran up past the hall ceiling: glass disappeared into the ceiling. Openings and glass stay clear of ceilings, floors, partitions and stairs. |
 | i | 0 | 0 | 1 | The heater is 100 t of stone through four floors: it may touch nothing it does not bear on, the bridge must never touch it, and the fire needs its clearances. |
-| j | 0 | 0 | 28 | Services last 25-50 years in a 10,000-year house: never in the stone but through designed sleeves, never on bare stone, clear of the heater, reachable from inside, with headroom, working space and the site separations. |
+| j | 0 | 0 | 36 | Services last 25-50 years in a 10,000-year house: never in the stone but through designed sleeves, never on bare stone, clear of the heater, reachable from inside, with headroom, working space and the site separations. |
 
-## Warnings (2)
-
-### basement / Mechanical / unfinished
-- **e** also opens straight into Pantry (stair Service stair): rooms of different use in a row  `at [76.0, 0.0, -14.0, 112.0, 50.0, -2.0]`  `e:basement:Mechanical / unfinished:pass-through Pantry@94,25`
+## Warnings (1)
 
 ### basement / Wine cellar
 - **e** also opens straight into AV / storage (door 0-av): rooms of different use in a row  `at [21.0, 25.25, -14.0, 35.3, 49.79, -2.0]`  `e:basement:Wine cellar:pass-through AV / storage@28,38`
 
-## Infos (38)
+## Infos (46)
+
+### main / -
+- **j** R-F passes through drywall_shell (sleeved and fire-stopped)  `at [111.81, 37.42, 0.0, 111.97, 37.58, 7.7]`  `j:main:-:R-F|drywall_shell@112,38`
+- **j** R-C passes through drywall_shell (sleeved and fire-stopped)  `at [111.81, 27.42, 0.0, 111.97, 27.58, 7.7]`  `j:main:-:R-C|drywall_shell@112,28`
+- **j** C-F passes through drywall_shell (sleeved and fire-stopped)  `at [111.81, 38.92, 0.0, 111.97, 39.08, 7.4]`  `j:main:-:C-F|drywall_shell@112,39`
+- **j** C-C passes through drywall_shell (sleeved and fire-stopped)  `at [111.81, 29.42, 0.0, 111.97, 29.58, 7.4]`  `j:main:-:C-C|drywall_shell@112,30`
 
 ### main / Great hall
 - **i** 26 heater parts checked; column to deck 1.05 ft at the deck  `at [56.0, 20.0, 0.0]`  `i:main:Great hall:summary@56,20`
@@ -35,7 +38,11 @@ Run time 17.7 s. Lights: out/viewer/layout.json (299). Allowlist: rockhouse/audi
 - **j** chase CW: access panel in the laundry (4 in stack W, DOAS supply riser (8 in) to the west attic, radiant supply/return to the second floor and attic, conduits)  `at [21.0, 45.5, 0.0, 23.4, 49.6, 12.0]`  `j:main:Laundry:chase CW access@22,48`
 
 ### main / Pantry
-- **j** chase CP: access panel in the pantry (the east drop: 4 in stack E, DOAS supply (10 in), radiant mains east, conduits to panel E)  `at [105.85, 47.1, 0.0, 107.3, 49.6, 12.0]`  `j:main:Pantry:chase CP access@107,48`
+- **j** R-F passes through drywall_shell (sleeved and fire-stopped)  `at [111.79, 37.42, 7.62, 111.89, 37.58, 7.78]`  `j:main:Pantry:R-F|drywall_shell@112,38`
+- **j** R-C passes through drywall_shell (sleeved and fire-stopped)  `at [111.79, 27.42, 7.62, 111.89, 27.58, 7.78]`  `j:main:Pantry:R-C|drywall_shell@112,28`
+- **j** C-F passes through drywall_shell (sleeved and fire-stopped)  `at [111.79, 38.92, 7.32, 111.89, 39.08, 7.48]`  `j:main:Pantry:C-F|drywall_shell@112,39`
+- **j** C-C passes through drywall_shell (sleeved and fire-stopped)  `at [111.79, 29.42, 7.32, 111.89, 29.58, 7.48]`  `j:main:Pantry:C-C|drywall_shell@112,30`
+- **j** chase CP: access panel in the pantry (the east drop: 4 in stack E, DOAS supply (10 in), radiant mains east, conduits to panel E)  `at [99.5, 42.4, 0.0, 101.1, 45.0, 12.0]`  `j:main:Pantry:chase CP access@100,44`
 
 ### second / Ensuite
 - **j** chase CW: access panel in the ensuite (4 in stack W, DOAS supply riser (8 in) to the west attic, radiant supply/return to the second floor and attic, conduits)  `at [21.0, 45.5, 14.0, 23.4, 49.6, 26.0]`  `j:second:Ensuite:chase CW access@22,48`
@@ -70,7 +77,7 @@ Run time 17.7 s. Lights: out/viewer/layout.json (299). Allowlist: rockhouse/audi
 - **a** 3 pieces of exposed stone in the room (by design: no flat ceiling)  `at [83.5, 0.21, 28.0, 93.75, 21.5, 59.5]`  `a:attic:Studio:exposed@89,11`
 
 ### - / -
-- **j** 13 sleeve stones; 25 crossings of frame lines by E-W runs in the floor zones (web openings; 5 of them drawn in the plant room and storage)  `at [0.0, 0.0]`  `j:-:-:summary@0,0`
+- **j** 13 sleeve stones; 24 crossings of frame lines by E-W runs in the floor zones (web openings; 6 of them drawn in the plant room and storage)  `at [0.0, 0.0]`  `j:-:-:summary@0,0`
 
 ### - / site
 - **j** septic tank to house: 8.1 m (over the 1.5 m required)  `at [0.0, 0.0]`  `j:-:site:sep septic tank|house@0,0`
@@ -109,23 +116,23 @@ Run time 17.7 s. Lights: out/viewer/layout.json (299). Allowlist: rockhouse/audi
 - **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Great hall:stone in room@63,0`: Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it
 - **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Great hall:stone in room@61,1`: Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it
 - **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Great hall:stone in room@63,1`: Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it
-- **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Entry:stone in room@49,50`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Entry:stone in room@49,49`: owner: exposed sandstone in hall (2026-12-18)
-- **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Entry:stone in room@51,50`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Entry:stone in room@51,49`: owner: exposed sandstone in hall (2026-12-18)
+- **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Entry:stone in room@49,50`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@49,50`: owner: exposed sandstone in hall (2026-12-18)
+- **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Entry:stone in room@51,50`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@51,50`: owner: exposed sandstone in hall (2026-12-18)
-- **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Entry:stone in room@61,50`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Entry:stone in room@61,49`: owner: exposed sandstone in hall (2026-12-18)
-- **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Entry:stone in room@63,50`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Entry:stone in room@63,49`: owner: exposed sandstone in hall (2026-12-18)
+- **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Entry:stone in room@61,50`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@61,50`: owner: exposed sandstone in hall (2026-12-18)
+- **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Entry:stone in room@63,50`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@63,50`: owner: exposed sandstone in hall (2026-12-18)
-- **e** reached only through Pantry (door 1-pan), Breakfast / family room (open), Dining (open): open it off a hall, corridor, gallery or vestibule `e:main:Kitchen:enfilade@103,13`: owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall
-- **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Dining:pass-through Kitchen@85,13`: owner: one open living area, no doors between (2026-12-18)
+- **e** reached only through Dining (open), Pantry (door 1-pan), Breakfast / family room (open): open it off a hall, corridor, gallery or vestibule `e:main:Kitchen:enfilade@103,13`: owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall
 - **e** also opens straight into Breakfast / family room (open): rooms of different use in a row `e:main:Dining:pass-through Breakfast / family room@85,13`: owner: one open living area, no doors between (2026-12-18)
-- **e** also opens straight into Dining (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Dining@90,37`: owner: one open living area, no doors between (2026-12-18)
-- **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Kitchen@90,37`: owner: one open living area, no doors between (2026-12-18)
+- **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Dining:pass-through Kitchen@85,13`: owner: one open living area, no doors between (2026-12-18)
+- **e** also opens straight into Dining (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Dining@88,37`: owner: one open living area, no doors between (2026-12-18)
+- **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Kitchen@88,37`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Laundry (door 1-lau): rooms of different use in a row `e:main:Mudroom:pass-through Laundry@6,40`: owner chose the mudroom-to-laundry route (2026-12-18)
 - **e** reached only through Mudroom (door 1-lau): open it off a hall, corridor, gallery or vestibule `e:main:Laundry:enfilade@19,43`: owner chose the mudroom-to-laundry route (2026-12-18)
 - **e** also opens straight into Wine cellar (door 0-th): rooms of different use in a row `e:basement:Movie theater:pass-through Wine cellar@18,12`: Owner asked for the basement route to pass through a large wine fridge into the theater

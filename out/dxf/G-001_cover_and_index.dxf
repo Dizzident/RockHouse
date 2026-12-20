@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.7180324076
+2461394.9821296297
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.7180671296
+2461394.9821643517
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{B9E3B586-CCCF-4C17-AEB5-7298E77F7DD9}
+{ADC53C75-F80E-4685-B362-55C4CCC90280}
   9
 $VERSIONGUID
   2
-{4405429A-58F7-4C0E-891B-AC045CDD7D08}
+{5CA1F534-FD0E-43DA-9CA4-5B44F24FD9BA}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -219085,7 +219085,7 @@ AcDbMText
  71
 4
   1
-Kitchen
+Kitchen and pantry
   7
 Arial
   0
@@ -219167,7 +219167,7 @@ AcDbMText
  71
 4
   1
-Spiral stairs and guards
+Stairs, guards and areaway
   7
 Arial
   0
@@ -221595,7 +221595,7 @@ AcDbMText
  71
 4
   1
-2,476 sf / 5,107 sf
+2,476 sf / 5,114 sf
   7
 Arial
   0
@@ -221759,7 +221759,7 @@ AcDbMText
  71
 4
   1
-16,540 sf
+16,547 sf
   7
 Arial
   0
@@ -222087,7 +222087,7 @@ AcDbMText
  71
 4
   1
-4,839 tons
+4,836 tons
   7
 Arial
   0
@@ -222169,7 +222169,7 @@ AcDbMText
  71
 4
   1
-4,443 tons
+4,435 tons
   7
 Arial
   0
@@ -222363,7 +222363,7 @@ oors in service. Nobody has evidence of stainless performance beyond about a cen
   3
 lapped joints, upstands and drained gutters. This is verified by geometry and calculation only. Build a full-size\P   wall and roof panel and test it for wind-driven rain before ordering stone.\P5. The stone is a kit of sawn bars: 36 and 18 in granit
   3
-e skin bars on a 21 in course, 8 courses to a storey, every floor on a joint, every pier and opening on the 18 in\P   lattice. 21,117 stones of 194 types; see ST-101 to ST-106.\P6. Snow, wind and earthquake values are conservative placeholders. Repla
+e skin bars on a 21 in course, 8 courses to a storey, every floor on a joint, every pier and opening on the 18 in\P   lattice. 21,456 stones of 195 types; see ST-101 to ST-106.\P6. Snow, wind and earthquake values are conservative placeholders. Repla
   1
 ce them with the OBC SB-1 values for the actual municipality. Sandstone properties are assumed;\P   quarry testing is required.
   7
@@ -223475,7 +223475,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T22:13:58.524815+00:00
+1.4.5 @ 2026-12-20T04:34:16.572477+00:00
   0
 VISUALSTYLE
   5
@@ -230037,7 +230037,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T22:14:01.520457+00:00
+1.4.5 @ 2026-12-20T04:34:19.616085+00:00
   0
 ENDSEC
   0

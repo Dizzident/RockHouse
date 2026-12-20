@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.717789352
+2461394.981886574
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.718136574
+2461394.9822337963
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{5B9961C0-05BF-4A23-AE39-A9C0EAB8D697}
+{AA9045B0-6A4D-4A8D-8FB7-0A48FC77DF40}
   9
 $VERSIONGUID
   2
-{988C5CF0-A8E0-47ED-9467-89564AB580B3}
+{6C8CFC5F-2135-4424-B000-E543A59E3BB1}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -50043,7 +50043,7 @@ AcDbMText
  71
 4
   1
-901
+920
   7
 Arial
   0
@@ -50127,7 +50127,7 @@ AcDbMText
  71
 4
   1
-176
+190
   7
 Arial
   0
@@ -50237,7 +50237,7 @@ AcDbMText
  71
 4
   1
-1,134
+1,253
   7
 Arial
   0
@@ -50293,7 +50293,7 @@ AcDbMText
  71
 4
   1
-118
+127
   7
 Arial
   0
@@ -50321,7 +50321,7 @@ AcDbMText
  71
 4
   1
-210
+212
   7
 Arial
   0
@@ -50349,7 +50349,7 @@ AcDbMText
  71
 4
   1
-57
+61
   7
 Arial
   0
@@ -50431,7 +50431,7 @@ AcDbMText
  71
 4
   1
-1,737
+1,600
   7
 Arial
   0
@@ -50487,7 +50487,7 @@ AcDbMText
  71
 4
   1
-200
+196
   7
 Arial
   0
@@ -50543,7 +50543,7 @@ AcDbMText
  71
 4
   1
-82
+81
   7
 Arial
   0
@@ -50625,7 +50625,7 @@ AcDbMText
  71
 4
   1
-1,976
+2,147
   7
 Arial
   0
@@ -50681,7 +50681,7 @@ AcDbMText
  71
 4
   1
-442
+487
   7
 Arial
   0
@@ -52147,7 +52147,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T22:13:37.841085+00:00
+1.4.5 @ 2026-12-20T04:33:55.739587+00:00
   0
 VISUALSTYLE
   5
@@ -58709,7 +58709,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T22:14:07.497234+00:00
+1.4.5 @ 2026-12-20T04:34:25.685677+00:00
   0
 ENDSEC
   0

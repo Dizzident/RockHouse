@@ -79,6 +79,72 @@ def test_kitchen_has_everything(h):
     for w in ("island", "range", "sink", "counter", "refrigerator", "pantry"): assert w in n, w
 
 
+def test_pantry_open_with_walk_in_freezer(h):
+    """Owner, 2026-12-20: an open walk-in pantry with a large walk-in freezer, reached from the kitchen. Aisles at least 4 ft with nothing standing
+    in them; the walk-ins' doors open onto an aisle; the freezer is at least 50 sq ft inside, with its condensing unit, power, drain and clearance."""
+    from rockhouse import services as SV
+    from rockhouse.calcs import mep as MEP
+    P = h.pantry; r = next(r for r in h.rooms if r.name == "Pantry"); RP = sg.MultiPolygon([sg.box(*q) for q in r.rects]).buffer(0); k = next(r for r in h.rooms if r.name == "Kitchen")
+    d = next(d for d in h.doors if d.level == "main" and RP.buffer(.6).contains(sg.Point(d.x, d.y)) and any(sg.box(*q).buffer(.6).contains(sg.Point(d.x, d.y)) for q in k.rects))
+    assert d.w >= 3.5 and d.cased                                                                # off the kitchen, a cased opening
+    for n, a in P["aisles"].items():
+        A = sg.box(*a); assert min(a[2] - a[0], a[3] - a[1]) >= h.AISLE - 1e-6 and RP.buffer(.01).contains(A), n
+        hit = [i.name for i in h.items if i.level == "main" and i.z1 - i.z0 > .1 and sg.box(i.x0, i.y0, i.x1, i.y1).intersection(A).area > .01]; assert not hit, (n, hit)
+        hit = [p for p in h.partitions if p.level == "main" and sg.box(p.x0, p.y0, p.x1, p.y1).intersection(A).area > .01]; assert not hit, (n, hit)
+    W = P["walkins"]; f = W["walk-in freezer"]; c = W["walk-in cooler"]; it = {i.name: i for i in h.items}
+    assert f["area"] >= 50 and f["temp"] <= -18 and 0 < c["temp"] <= 4 and all(n in it for n in W)
+    for n, q in W.items():
+        b = q["box"]; y, w = q["door"]; ais = sg.box(*P["aisles"]["aisle"])
+        assert b[1] + .5 <= y - w / 2 and y + w / 2 <= b[3] - .5 and ais.intersects(sg.LineString([(b[0], y - w / 2), (b[0], y + w / 2)])), n      # door on the aisle
+        assert RP.buffer(.01).contains(sg.box(*b)) and q["h"] <= r.ceiling - 3, n                                    # in the room, 3 ft over it for the unit coolers' service
+    RR = MEP.run(h); R = RR["walkins"]["boxes"]; cu = next(p for p in SV.PLANT if p["id"] == "CU")
+    assert all(w["cu_kw"] >= w["cap_kw"] for w in R.values()) and ("walk-in cooler and freezer", RR["walkins"]["elec_w"]) in RR["elec"]["other_loads"]       # sized, and in the service
+    ids = {r_["id"] for r_ in SV.RUNS}; assert {"R-F", "R-C", "C-F", "C-C", "G-CU"} <= ids
+    for rid in ("R-F", "R-C", "G-CU"): p_ = next(r_ for r_ in SV.RUNS if r_["id"] == rid)["pts"][-1]; x0, y0, x1, y1 = SV.plan(cu); assert x0 <= p_[0] <= x1 and y0 <= p_[1] <= y1, rid
+    ej = next(p for p in SV.PLANT if p["id"] == "EJ")
+    for rid in ("C-F", "C-C"): p_ = next(r_ for r_ in SV.RUNS if r_["id"] == rid)["pts"][-1]; x0, y0, x1, y1 = SV.plan(ej); assert x0 <= p_[0] <= x1 and y0 <= p_[1] <= y1, rid
+
+
+def test_pantry_windows_have_nothing_in_front(h):
+    """Owner, 2026-12-20: "the pantry window should have nothing in front of it". Over the whole width of each pantry window's reveal, from the room
+    face 4 ft into the room, nothing stands above the sill: no item, partition, walk-in box or chase (a counter under it keeps its top below the sill)."""
+    from rockhouse import services as SV
+    rooms = [r for r in h.rooms if r.name == "Pantry"]; f = h.fin; n = 0
+    for o in h.openings:
+        if o.level != "main" or o.kind not in ("window", "door"): continue
+        Z = {"S": sg.box(o.c - o.w / 2, 0, o.c + o.w / 2, f + 4), "N": sg.box(o.c - o.w / 2, h.D - f - 4, o.c + o.w / 2, h.D), "W": sg.box(0, o.c - o.w / 2, f + 4, o.c + o.w / 2),
+             "E": sg.box(h.L - f - 4, o.c - o.w / 2, h.L, o.c + o.w / 2)}.get(o.wall)
+        if Z is None or not any(sg.box(*q).intersection(Z).area > 1 for r in rooms for q in r.rects): continue
+        n += 1; sill = o.z0 - h.lv[o.level]
+        bad = [i.name for i in h.items if i.level == "main" and sg.box(i.x0, i.y0, i.x1, i.y1).intersection(Z).area > 1e-3 and i.z1 > sill - .01]
+        bad += [p for p in h.partitions if p.level == "main" and sg.box(p.x0, p.y0, p.x1, p.y1).intersection(Z).area > 1e-3]
+        bad += [k for k, c in SV.CHASES.items() if any(z0 < o.z1 and z1 > sill for z0, z1 in c["z"]) and sg.box(*c["box"]).intersection(Z).area > 1e-3]
+        bad += [q["id"] for q in SV.PANELS if q["level"] == "main" and sg.box(q["box"][0], q["box"][1], q["box"][3], q["box"][4]).intersection(Z).area > 1e-3]
+        assert not bad, (o.id, bad)
+    assert n >= 1 and h.pantry["window"] in {o.id for o in h.openings}
+
+
+def test_plant_room_door_and_equipment_route(h):
+    """With the service stair gone: the plant room opens off the lower hall (D14 in the east cross wall), and heavy plant comes in by the areaway:
+    a stair to grade (OBC 9.8 private stair values) and a 6 ft door straight onto the plant room's floor, then clear aisles to every unit's working space."""
+    from rockhouse import services as SV
+    d14 = next(o for o in h.openings if o.id == "D14"); assert d14.wall == "CE" and d14.level == "basement" and d14.w >= 3
+    b = h.hall_x[1]; at = lambda x, y: next((r for r in h.rooms if r.level == "basement" and any(q[0] <= x <= q[2] and q[1] <= y <= q[3] for q in r.rects)), None)
+    w_, e_ = at(b - h.fin_x - .3, d14.c), at(b + 2 + h.fin_x + .3, d14.c); assert w_ and w_.finish == "finished" and e_ and e_.id == "0E1", (w_, e_)     # from the finished basement
+    A = h.areaway; d = next(o for o in h.openings if o.id == A["door"]); S = A["stair"]; mm = lambda ft: ft * 304.8
+    assert d.w >= 6 and d.z1 - d.z0 >= 8 and A["landing"][1] <= d.c - d.w / 2 and d.c + d.w / 2 <= A["landing"][3] and A["landing"][2] - A["landing"][0] >= 8
+    assert mm(S["rise"]) <= 200 and 255 <= mm(S["run"]) <= 355 and mm(S["rect"][2] - S["rect"][0]) >= 860 and A["rail"] - A["grade"] >= h.GUARD - 1e-6
+    R = {k: sg.box(*v) for k, v in SV.ROUTE.items()}; plant = [(p["id"], sg.box(*SV.plan(p)), sg.box(*SV.svc_box(p))) for p in SV.PLANT]
+    assert all(min(v[2] - v[0], v[3] - v[1]) >= SV.ROUTE_W for v in SV.ROUTE.values())
+    for k, band in R.items():
+        assert not [n for n, pb, _ in plant if pb.intersection(band).area > 1e-6], k                                          # nothing standing in it
+        low = [r["id"] for r in SV.RUNS for s in SV.segments(r) if s[2] < -14 + 7 and sg.box(s[0], s[1], s[3], s[4]).intersection(band).area > 1e-6]; assert not low, (k, low)
+        for z, f in SV.FANCOIL_SPOTS.items(): assert f["box"][2] >= -14 + 7 or sg.box(f["box"][0], f["box"][1], f["box"][3], f["box"][4]).intersection(band).area < 1e-6
+    U = sg.MultiPolygon(list(R.values())).buffer(.02); assert U.geom_type == "Polygon"                     # one connected route
+    assert [n for n, _, sv in plant if sv.distance(U) > .03] == []                                                          # every unit's working space on it
+    L = h.L; assert U.intersects(sg.LineString([(L, d.c - d.w / 2 + .1), (L, d.c + d.w / 2 - .1)])) and U.intersects(sg.LineString([(b + 2, d14.c - 1), (b + 2, d14.c + 1)]))
+
+
 def test_basement_partly_unfinished_with_theater(h):
     b = [r for r in h.rooms if r.level == "basement"]; assert any("theater" in r.name.lower() for r in b) and any(r.finish == "unfinished" for r in b) and any(r.finish == "finished" for r in b)
 
@@ -101,11 +167,13 @@ def test_baths_three_times_v1_and_walk_in_closets(h):
 def test_every_storey_has_its_stairs(h):
     S = h.stairs; reach = {lv for s in S for lv in s["levels"]}; assert reach == {"basement", "main", "second", "attic"}
     sp = [s for s in S if s["kind"] == "spiral"]; assert len(sp) == 2 and all(s["levels"] == ["basement", "main", "second", "attic"] for s in sp)
-    assert any(s["kind"] == "straight" and "basement" in s["levels"] for s in S)          # a spiral may not be the only way out of a theater
+    assert not any(s["kind"] == "straight" for s in S) and not any("Service stair" in r.name for r in h.rooms)          # the service stair came out (owner, 2026-12-20)
+    A = h.areaway; d = next(o for o in h.openings if o.id == A["door"])                    # a spiral may not be the only way out of a theater: the areaway is the second
+    assert d.wall == "E" and d.level == "basement" and d.kind == "door" and abs(A["stair"]["n"] * A["stair"]["rise"] - (A["grade"] - A["z"])) < 1e-6
     assert not any(n in r.name for r in h.rooms for n in ("Cellar stair", "Attic stair", "Curved stair"))
 
 
-@pytest.mark.parametrize("i", range(3))
+@pytest.mark.parametrize("i", range(2))
 def test_stair_geometry(h, i):
     """OBC 9.8 private stairs: rise <= 200 mm; run >= 255 mm; width >= 860 mm. Spiral stairs (9.8.4.7, ASSUMED values to confirm in the 2024 text):
     rise <= 240 mm, run >= 190 mm 300 mm from the narrow edge (the newel), clear width >= 860 mm (newel to rods/handrail), headroom >= 1980 mm from the

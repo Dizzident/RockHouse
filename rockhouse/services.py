@@ -19,7 +19,7 @@ CHASES = {
     "CW": dict(box=(21.0, 45.5, 23.4, 49.6), z=[(0.0, 12.0), (14.0, 26.0)], rooms="laundry; ensuite (bedroom 2)",
                holds="4 in stack W, DOAS supply riser (8 in) to the west attic, radiant supply/return to the second floor and attic, conduits"),
     "CE": dict(box=(88.6, 47.0, 91.0, 49.6), z=[(14.0, 26.0)], rooms="ensuite (bedroom 3)", holds="4 in stack E from the attic bath, DOAS and radiant risers to the east attic and the rec room"),
-    "CP": dict(box=(105.85, 47.1, 107.3, 49.6), z=[(0.0, 12.0)], rooms="pantry (north end, past the east shelving; off the service stair's landing)", holds="the east drop: 4 in stack E, DOAS supply (10 in), radiant mains east, conduits to panel E"),
+    "CP": dict(box=(99.5, 42.4, 101.1, 45.0), z=[(0.0, 12.0)], rooms="pantry (west wall, at the north end of the shelving; clear of W31)", holds="the east drop: 4 in stack E, DOAS supply (10 in), radiant mains east, conduits to panel E"),
 }
 def off_chase(x, y, z, m=.35):
     """A ceiling light (blender/build_scene.py lighting(), rockhouse.audit predicted_lights) that would fall in a chase moves out past its nearest side."""
@@ -46,10 +46,16 @@ PLANT = [
     dict(id="PT", name="Pressure tank and booster pump", cyl=(90.2, 30.0, 1.0), z=(B, B + 5.0), svc="N"),
     dict(id="WT", name="Water treatment: sediment, softener, UV (frame)", box=(92.0, 29.0, B, 99.0, 30.5, B + 6.0), svc="N"),
     dict(id="EJ", name="Above-floor sewage ejector (plant room drains, condensate)", box=(101.0, 30.0, B, 103.5, 32.0, B + 2.5), svc="N"),
-    dict(id="ESW", name="Electrical service frame: main disconnect, transfer switches, main panel, panel EP, surge, battery and generator ties", box=(78.0, 45.5, B, 95.0, 46.5, B + 7.0), svc="S", clear=3.3),
+    dict(id="ESW", name="Electrical service frame: main disconnect, transfer switches, main panel, panel EP, surge, battery and generator ties", box=(80.0, 45.5, B, 97.0, 46.5, B + 7.0), svc="S", clear=3.3),   # 2 ft east of D14 (2026-12-20)
+    dict(id="CU", name="Walk-in condensing units, freezer and cooler: water-cooled, rejecting to the ground loop (frame)", box=(108.5, 26.0, B, 110.9, 31.0, B + 4.0), svc="W"),   # under the boxes
 ]
+# the route the heavy plant comes in by (2026-12-20): the areaway (model.House.areaway), D22, then level floor to every unit. (x0, y0, x1, y1) clear
+# floor bands, nothing standing in them below 7 ft; the narrowest is ROUTE_W. D14 joins the lower hall to the same aisle.
+ROUTE = {"door aisle": (104.0, 34.0, 112.0, 40.0), "main aisle": (76.0, 33.5, 104.0, 41.5), "spine": (104.0, 7.0, 108.0, 40.0), "south aisle": (79.0, 7.0, 104.0, 11.0),
+         "mid aisle": (79.0, 19.0, 104.0, 23.0), "D14 landing": (76.0, 41.5, 80.0, 48.0)}
+ROUTE_W = 4.0
 PANELS = [dict(id="W", name="Panel W (west wing)", box=(18.5, 33.0, 3.0, 18.7, 34.6, 6.5), room="1W7", level="main"),   # on partitions, never on stone
-          dict(id="E", name="Panel E (east wing)", box=(103.0, 26.2, 3.0, 103.2, 27.8, 6.5), room="1E4", level="main")]
+          dict(id="E", name="Panel E (east wing)", box=(101.3, 44.8, 3.0, 102.9, 45.0, 6.5), room="1E4", level="main")]       # on the pantry's jog wall, beside CP
 # ---------------------------------------------------------------- sleeve stones: the only services in stone (box through the wall), what they carry
 SLEEVES = [
     dict(id="SL-1", wall="E gable", box=(111.9, 7.4, -7.5, 115.6, 8.6, -6.3), holds="ground loop supply and return (2 x 3 in), below frost"),
@@ -71,7 +77,7 @@ RUNS = [
     dict(id="D-S", kind="duct", size=(16, 7), pts=[(82.5, 16.0, B + 5.0), (82.5, 16.0, ZD), (82.5, 46.0, ZD), (82.5, 46.0, Z1), (22.9, 46.0, Z1)], what="DOAS supply west: entry slots, west wing, CW"),
     dict(id="D-CW", kind="duct", size=8, pts=[(22.9, 46.0, Z1), (22.9, 46.0, Z3)], what="riser in CW: second floor and west attic"),
     dict(id="D-H", kind="duct", size=(12, 7), pts=[(82.5, 17.0, ZD), (70.8, 17.0, ZD), (70.8, 2.0, ZD), (70.8, 2.0, Z1), (52.2, 2.0, Z1)], what="hall: through the storage to the south slot and the hall fan-coil"),
-    dict(id="D-E", kind="duct", size=10, pts=[(84.5, 16.0, B + 5.0), (84.5, 16.0, ZD), (84.5, 26.7, ZD), (105.2, 26.7, ZD), (105.2, 48.3, ZD), (106.82, 48.3, ZD), (106.82, 48.3, Z2), (90.1, 48.3, Z2), (90.1, 48.7, Z2), (90.1, 48.7, Z3)],
+    dict(id="D-E", kind="duct", size=10, pts=[(84.5, 16.0, B + 5.0), (84.5, 16.0, ZD), (84.5, 26.7, ZD), (100.55, 26.7, ZD), (100.55, 43.0, ZD), (100.55, 43.0, Z2), (100.55, 48.3, Z2), (90.1, 48.3, Z2), (90.1, 48.7, Z2), (90.1, 48.7, Z3)],
          what="DOAS supply east: up CP, the second floor east, CE to the attic"),
     dict(id="D-R", kind="duct", size=(12, 7), pts=[(90.1, 48.7, Z3), (90.1, 44.0, Z3), (60.5, 44.0, Z3), (60.5, 6.0, Z3), (42.0, 6.0, Z3)], what="rec room: south floor slot (through SL-12, between the spiral wells and the heater)"),
     dict(id="D-R2", kind="duct", size=(12, 7), pts=[(60.5, 44.0, Z3), (42.0, 44.0, Z3)], what="rec room: north floor slot"),
@@ -79,17 +85,24 @@ RUNS = [
     dict(id="D-X", kind="duct", size=12, pts=[(80.0, 15.5, B + 5.0), (80.0, 15.5, ZX), (80.0, 23.2, ZX), (111.0, 23.2, ZX), (111.0, 23.2, -1.55), (115.6, 23.2, -1.55)], what="DOAS exhaust to its snorkel"),
     dict(id="D-K", kind="duct", size=12, pts=[(110.8, 13.0, 8.6), (110.8, 13.0, 10.8), (115.6, 13.0, 10.8)], what="range hood exhaust (in the hood's chimney cover)"),
     dict(id="H-M", kind="pipe", size=3, pts=[(95.0, 14.0, B + 6.5), (95.0, 14.0, ZP), (95.0, 45.0, ZP), (95.0, 45.0, -1.2), (21.6, 45.0, -1.2), (21.6, 48.9, -1.2), (21.6, 48.9, Z3)], what="radiant mains west: hall, west wing, CW"),
-    dict(id="H-E", kind="pipe", size=2, pts=[(97.0, 14.0, B + 6.5), (97.0, 14.0, ZP), (97.0, 25.85, ZP), (106.2, 25.85, ZP), (106.2, 48.9, ZP), (106.2, 48.9, Z2)], what="radiant mains east (CP)"),
+    dict(id="H-E", kind="pipe", size=2, pts=[(97.0, 14.0, B + 6.5), (97.0, 14.0, ZP), (97.0, 25.85, ZP), (99.8, 25.85, ZP), (99.8, 43.75, ZP), (99.8, 43.75, Z2)], what="radiant mains east (CP)"),
     dict(id="G-L", kind="pipe", size=3, pts=[(115.6, 8.0, -6.9), (109.0, 8.0, -6.9)], what="ground loop to the header"),
     dict(id="S-W", kind="drain", size=4, pts=[(22.0, 47.4, Z3), (22.0, 47.4, -1.7), (22.0, 47.0, -1.7), (98.5, 47.0, -1.7), (98.5, 47.0, -3.0), (98.5, 53.6, -3.0)], what="stack W and the building drain to the sewer"),
     dict(id="S-W1", kind="drain", size=3, pts=[(34.0, 7.0, Z2), (34.0, 47.4, Z2), (22.0, 47.4, Z2)], what="primary ensuite to CW in the second-floor zone, 1%"),
-    dict(id="S-E", kind="drain", size=4, pts=[(88.9, 47.4, Z3), (88.9, 47.4, Z2), (106.1, 47.4, Z2), (106.1, 47.4, -1.7), (98.5, 47.4, -1.7), (98.5, 47.4, -3.0)], what="stack E: CE, the second-floor zone, down CP to the building drain"),
+    dict(id="S-E", kind="drain", size=4, pts=[(88.9, 47.4, Z3), (88.9, 47.4, Z2), (88.9, 44.4, Z2), (99.75, 44.4, Z2), (99.75, 44.4, -2.6), (99.0, 44.4, -2.6), (99.0, 47.4, -2.6), (99.0, 47.4, -3.0), (98.5, 47.4, -3.0)], what="stack E: CE, the second-floor zone, down CP to the building drain"),
     dict(id="S-E1", kind="drain", size=3, pts=[(79.0, 7.0, Z2), (88.9, 7.0, Z2), (88.9, 27.2, Z2)], what="ensuite (bedroom 4) to stack E, 1%"),
     dict(id="S-K", kind="drain", size=3, pts=[(98.5, 1.3, 2.0), (98.5, 1.3, -1.7), (98.5, 47.0, -1.7)], what="kitchen sink and dishwashers, straight down"),
     dict(id="S-KI", kind="drain", size=2, pts=[(102.4, 13.4, 2.0), (102.4, 13.4, -1.7), (98.5, 13.4, -1.7)], what="island sink"),
     dict(id="V-M", kind="vent", size=3, pts=[(98.5, 47.0, -1.7), (100.0, 47.0, -1.7), (100.0, 47.0, -3.2), (100.0, 53.6, -3.2)], what="main vent to the vent pillar (alternative solution)"),
     dict(id="W-M", kind="water", size=1.25, pts=[(77.0, 53.6, -6.7), (77.0, 49.2, -6.7), (77.0, 49.2, -4.6), (77.0, 31.0, -4.6), (80.6, 31.0, -4.6), (80.6, 31.0, B + 6.5)], what="well water to the cisterns"),
     dict(id="E-S", kind="conduit", size=4, pts=[(115.6, 20.2, -6.0), (100.0, 20.2, -6.0), (100.0, 44.0, -6.0), (95.6, 44.0, -6.0), (95.6, 44.0, -7.0)], what="service, generator and battery conduits to the service frame"),
+    # walk-in cooler and freezer (2026-12-20): line sets from the unit coolers in the boxes through the box wall into the east gable's service layer, down
+    # to the main-floor zone and to the condensing units below; trapped, heated drains (the freezer's) to the ejector; condenser water off the loop header
+    dict(id="R-F", kind="pipe", size=1.5, pts=[(110.6, 37.5, 7.7), (111.89, 37.5, 7.7), (111.89, 37.5, -1.45), (111.89, 30.0, -1.45), (110.3, 30.0, -1.45), (110.3, 30.0, B + 4.0)], what="freezer line set (insulated suction, liquid) to CU"),
+    dict(id="R-C", kind="pipe", size=1.5, pts=[(110.6, 27.5, 7.7), (111.89, 27.5, 7.7), (111.89, 27.5, -1.45), (109.3, 27.5, -1.45), (109.3, 27.5, B + 4.0)], what="cooler line set to CU"),
+    dict(id="C-F", kind="drain", size=1.5, pts=[(110.6, 39.0, 7.4), (111.89, 39.0, 7.4), (111.89, 39.0, -1.7), (102.0, 39.0, -1.7), (102.0, 31.4, -1.7), (102.0, 31.4, B + 2.5)], what="freezer defrost drain, heat-traced, trapped, air gap at the ejector"),
+    dict(id="C-C", kind="drain", size=1.5, pts=[(110.6, 29.5, 7.4), (111.89, 29.5, 7.4), (111.89, 29.5, -1.7), (102.5, 29.5, -1.7), (102.5, 30.6, -1.7), (102.5, 30.6, B + 2.5)], what="cooler condensate drain, trapped, air gap at the ejector"),
+    dict(id="G-CU", kind="pipe", size=1.5, pts=[(109.0, 11.0, B + 6.5), (109.0, 11.0, ZP), (109.0, 27.0, ZP), (109.0, 27.0, B + 4.0)], what="condenser water to the walk-in units, off the ground-loop header"),
     dict(id="P-R", kind="gas", size=0.75, pts=[(115.6, 16.65, -1.6), (110.8, 16.65, -1.6), (110.8, 15.0, -1.6), (110.8, 15.0, 0.0)], what="propane to the range"),
 ]
 # ---------------------------------------------------------------- concealed fan-coils: candidate places by load zone; the calcs say which are fitted
@@ -128,7 +141,7 @@ SITE_LINES = [                                                                  
     ("Ground loop headers", "loop", [(115.6, 8.0), (140.0, 8.0), (140.0, -88.0)]),
     ("Electrical service, underground", "elec", [(130.75, 300.0), (130.75, 61.0)]), ("Service to the house", "elec", [(130.75, 60.0), (130.75, 20.2), (115.6, 20.2)]),
     ("Generator feeder", "elec", [(131.0, 41.0), (130.75, 41.0)]), ("Battery feeder", "elec", [(150.0, 8.0), (130.75, 8.0), (130.75, 20.2)]),
-    ("Propane to the generator", "gas", [(152.0, 53.7), (139.0, 43.0)]), ("Propane to the house", "gas", [(152.0, 53.7), (121.0, 53.7), (121.0, 16.65), (115.6, 16.65)]),
+    ("Propane to the generator", "gas", [(152.0, 53.7), (139.0, 43.0)]), ("Propane to the house", "gas", [(152.0, 53.7), (128.0, 53.7), (128.0, 16.65), (115.6, 16.65)]),        # east of the areaway (2026-12-20)
 ]
 
 
@@ -145,7 +158,7 @@ def fixtures(h):
         if t: add(t, x, y, i.level)
         if t == "lav" and "powder" not in n and "attic" not in n: add("lav", x + 1, y, i.level)      # the suites' vanities are doubles
     for t, x, y, lv in (("dishwasher", 101.0, 2.0, "main"), ("dishwasher", 101.0, 16.0, "main"), ("laundry_tub", 24.0, 40.0, "main"), ("floor_drain", 101.0, 33.0, "basement"),
-                        ("floor_drain", 88.0, 18.0, "basement"), ("hose", 116.0, 30.0, "main"), ("hose", 50.0, -4.0, "main"), ("hose", -4.0, 40.0, "main")):
+                        ("floor_drain", 88.0, 18.0, "basement"), ("hose", 116.0, 26.0, "main"), ("hose", 50.0, -4.0, "main"), ("hose", -4.0, 40.0, "main")):
         add(t, x, y, lv)
     return out
 

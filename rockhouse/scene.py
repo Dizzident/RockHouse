@@ -77,10 +77,11 @@ class Scene:
         self.add("granite_piers", "granite", P("granite_piers")); self.add("granite_roof_S", "granite_roof", P("granite_roof_S")); self.add("granite_roof_N", "granite_roof", P("granite_roof_N"))
         self.add("granite_ridge", "granite_roof", P("granite_ridge")); self.add("sandstone_planks", "sandstone", P("sandstone_planks")); self.add("sandstone_ribs", "sandstone", P("sandstone_ribs"))
         self.add("granite_stack", "granite", P("granite_stack"))                    # the heater's stack astride the ridge (pieces.Shell.stack)
+        self.add("granite_areaway", "granite", P("granite_areaway"))                # the areaway's lining walls at the east gable (pieces.Shell.areaway)
 
     # ---------------------------------------------------------------- interior
     FLAGS = ("Great hall", "Entry", "Kitchen", "Mudroom", "Pantry", "Laundry", "Powder", "Corridor", "Ensuite", "Attic bath", "Wine cellar",
-             "Service stair", "Storage", "Vestibule")
+             "Storage", "Vestibule")
 
     def _grown(self, r, level):
         """A room rectangle grown to the stone faces it stands within a finish of, and halfway across the partitions it shares
@@ -414,6 +415,7 @@ class Scene:
             z = Z[d.level]; TH.append(box(d.x - d.w / 2, d.y - .3, z - .12, d.x + d.w / 2, d.y + .3, z + e) if d.axis == "x" else box(d.x - .3, d.y - d.w / 2, z - .12, d.x + .3, d.y + d.w / 2, z + e))   # bedded in the floor slab: no face shared with its underside
         for o in h.openings:
             if o.wall in ("CW", "CE") and o.kind in ("xdoor", "arch"): x0 = W if o.wall == "CW" else b; TH.append(box(x0 - h.fin_x - .02, o.c - o.w / 2, o.z0 - .12, x0 + 2 + h.fin_x + .02, o.c + o.w / 2, o.z0 + e))
+            elif o.kind == "door" and o.wall == "E": TH.append(box(L - f - .02, o.c - o.w / 2 + .02, o.z0 - .2, L + h.ts - .01, o.c + o.w / 2 - .02, o.z0 + e))
             elif o.kind == "door": TH.append(box(o.c - o.w / 2 + .02, D - f - .02, o.z0 - .2, o.c + o.w / 2 - .02, D + h.ts - .01, o.z0 + e))     # the reveal floor, to the sandstone edge
         # stair wells: a stair passes up through the floor above it and through any ceiling hung within 4.5 ft below that floor
         well = union([m.translate((0, 0, -2.5)) for v in holes.values() for m in v] + [m for v in holes.values() for m in v])
@@ -550,9 +552,14 @@ class Scene:
             for _, m0, m1 in [m for m in h.mullions if m[0] == o.id]:                 # a partition dies into a solid mullion from the room face to the frame
                 yr = (y1 - .02, h.fin) if o.wall == "S" else (h.D - h.fin, y0 + .02); MU.append(box(m0, yr[0] + (.02 if o.wall == "S" else 0), z0 + .01, m1, yr[1] - (.02 if o.wall == "N" else 0), z1 - .01)); pane = pane - box(m0, -1, z0 - 1, m1, h.D + 1, z1 + 1)
             G.append(pane)
+        DL = []
         for o in h.openings:
             if o.wall not in "WE": continue
             xw = -h.win_d if o.wall == "W" else h.L + h.win_d; x0, x1 = xw - .175, xw + .175; a, b, z0, z1 = o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1
+            if o.kind == "door":                                                          # the areaway door (D22): a stainless frame, an insulated pair of leaves
+                F.append(box(x0, a, z0, x1, b, z1) - box(x0 - 1, a + w, z0 - 1, x1 + 1, b - w, z1 - w) + self.liner(o)); m = (a + b) / 2
+                DL += [box(xw - .09, a + w + .02, z0 + .05, xw + .09, m - .015, z1 - w - .02), box(xw - .09, m + .015, z0 + .05, xw + .09, b - w - .02, z1 - w - .02)]
+                continue
             fr = box(x0, a, z0, x1, b, z1) - box(x0 - 1, a + w, z0 + w, x1 + 1, b - w, z1 - w); m = (a + b) / 2; fr += box(x0, m - .1, z0, x1, m + .1, z1) + box(x0, a, z0 + 2.4, x1, b, z0 + 2.6)
             F.append(fr + self.liner(o)); xm = (x0 + x1) / 2; G.append(box(xm - .02, a + .1, z0 + .05, xm + .02, b - .1, z1 - .1))
         g = h.glass; Z0, Z1, yg = g["z0"], g["z1"], g["y"]; fr, gb, e = [], [], .04             # e: frame let into a rebate in the pier
@@ -566,17 +573,34 @@ class Scene:
         D_ = h.D; fd = next(o for o in h.openings if o.id == "D01"); md = next(o for o in h.openings if o.id == "D02")
         yd = D_ + h.win_d - .1                                                             # the leaves hang in the frames, in the insulation plane
         self.add("door_front_L", "oak_door", box(fd.c - 3.0, yd, .05, fd.c - .03, yd + .2, 8.0)); self.add("door_front_R", "oak_door", box(fd.c + .03, yd, .05, fd.c + 3.0, yd + .2, 8.0))
-        self.add("door_mud", "oak_door", box(md.c - 1.5, yd, .05, md.c + 1.5, yd + .2, 8.0))
+        self.add("door_mud", "oak_door", box(md.c - 1.5, yd, .05, md.c + 1.5, yd + .2, 8.0)); self.add("door_areaway", "stainless", union(DL))
 
     def ground(self):
         h = self.h; g = h.lv["grade"]
-        outer = box(-16, -27, g - .6, h.L + 16, h.D + 24, g - .02) - box(-h.tw - .02, -h.tw - .02, g - 2, h.L + h.tw + .02, h.D + h.tw + .02, g + 2)
+        A = h.areaway; ao = A["outline"]
+        outer = box(-16, -27, g - .6, h.L + 16, h.D + 24, g - .02) - box(-h.tw - .02, -h.tw - .02, g - 2, h.L + h.tw + .02, h.D + h.tw + .02, g + 2) - box(ao[0] - .02, ao[1] - .02, g - 2, ao[2] + .02, ao[3] + .02, g + 2)
+        self.areaway()
         self.add("apron", "flags_out", outer); self.add("walk", "flags_out", box(49, h.D + 24, g - .6, 63, h.D + 120, g - .03))
         D = h.D; gx = h.glass; nose = h.tw + h.p["pier"]["hall_depth"]; self.add("porch", "flags_out", box(gx["x0"], -nose - .5, g - .3, gx["x1"], -h.tw - .5, g + .9))
         fd = next(o for o in h.openings if o.id == "D01"); md = next(o for o in h.openings if o.id == "D02"); y = D + 3.4
         self.add("entry_steps", "granite_smooth", union([box(fd.c - fd.w / 2, y, g - .3, fd.c + fd.w / 2, y + 3.6, g + 1.35), box(fd.c - fd.w / 2, y + 3.6, g - .3, fd.c + fd.w / 2, y + 4.8, g + .9),
                                                         box(fd.c - fd.w / 2, y + 4.8, g - .3, fd.c + fd.w / 2, y + 6, g + .45), box(md.c - md.w / 2, y, g - .3, md.c + md.w / 2, y + 2.6, g + 1.35),
                                                         box(md.c - md.w / 2, y + 2.6, g - .3, md.c + md.w / 2, y + 3.8, g + .7)]))
+
+    def areaway(self):
+        """The areaway at the east gable (model.House.areaway; its lining walls and the gable's skin there are stone of the kit, pieces.Shell.areaway):
+        granite flags on gravel at the basement floor with a trench drain at the door, a solid granite stair up to grade, and a frameless glass guard
+        in a brushed-stainless shoe on the walls' tops to 3 ft 6 in over grade, its panels over the landing lifting out for a crane."""
+        h = self.h; A = h.areaway; z = A["z"]; x0, y0, x1, y1 = A["landing"]; S = A["stair"]; sx0, sy0, sx1, sy1 = S["rect"]; dr = A["drain"]
+        self.add("areaway_floor", "flags_out", box(x0 + .27, y0, z - .5, x1, y1, z) - box(dr[0], dr[1], z - .6, dr[2], dr[3], z + 1))
+        self.add("areaway_drain", "black_steel", box(dr[0], dr[1], z - .45, dr[2], dr[3], z - .03))
+        self.add("areaway_steps", "granite_smooth", union([box(sx0, sy0 + i * S["run"], z - .5, sx1, sy0 + (i + 1) * S["run"] + .05, S["z0"] + (i + 1) * S["rise"]) for i in range(S["n"] - 1)]
+                                                                 + [box(sx0, sy0 + (S["n"] - 1) * S["run"], z - .5, sx1, A["outline"][3], A["grade"] - .02)]))     # the top step at grade, out to the walls' ends
+        W = A["walls"]; c = lambda k, i: (W[k]["box"][i] + W[k]["box"][i + 2]) / 2; top = A["cap"]; H = A["rail"] - top
+        runs = [[(W["S"]["box"][0], c("S", 1)), (c("E", 0), c("S", 1)), (c("E", 0), W["E"]["box"][3])], [(W["N"]["box"][0], c("N", 1)), (c("W", 0), c("N", 1)), (c("W", 0), W["W"]["box"][3])]]
+        GL, MT = [], []
+        for P in runs: q = self.glass_guard(P, lambda s_: top, H); GL += q[0]; MT += q[1]
+        self.add("areaway_guard_glass", "glass", union(GL)); self.add("areaway_guard_metal", "brushed_steel", union(MT))
 
     def detail(self):
         """One wall bar and one roof bar with the sandstone they sit on (inches -> feet) for the exploded shot."""

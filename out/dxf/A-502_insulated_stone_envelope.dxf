@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.7171875
+2461394.981284722
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.718113426
+2461394.9822106482
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{7B8458FC-491D-4350-A7C5-40661C14F0CF}
+{F950AB96-BB52-4542-B325-ACA3B3126BD2}
   9
 $VERSIONGUID
   2
-{D07F89EB-710F-404E-B86F-08228A450418}
+{6CB4BD3B-1FFB-4C06-BEDD-A5B139D4E638}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -57635,9 +57635,9 @@ ss; the sandstone has its own sill course and lintel.\P5. Construction moisture:
   3
 back 4 in (2 in over the hall) at the line of the wall glass\P   and the joint filled with glass; stone only, the warm row on the\P   sandstone and the ribs, the cold row on the skin and piers. The\P   verges and the 3-D corners stay open items: calc
   3
-ulation report,\P   section 8.\P7. Roof U 0.175 meets the prescriptive 0.20 outright. Whole-house,\P   every bridge counted (footings stone on rock): 899 W/K against 1207\P   W/K for the prescriptive reference with a bare floor (pass,\P   +25.5%). De
+ulation report,\P   section 8.\P7. Roof U 0.175 meets the prescriptive 0.20 outright. Whole-house,\P   every bridge counted (footings stone on rock): 906 W/K against 1214\P   W/K for the prescriptive reference with a bare floor (pass,\P   +25.4%). De
   1
-sign heat load about 58 kW at -30 C. A DESIGN-STAGE\P   ESTIMATE, not a certified SB-12 model.
+sign heat load about 59 kW at -30 C. A DESIGN-STAGE\P   ESTIMATE, not a certified SB-12 model.
   7
 Arial
   0
@@ -58747,7 +58747,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T22:12:45.997266+00:00
+1.4.5 @ 2026-12-20T04:33:03.484841+00:00
   0
 VISUALSTYLE
   5
@@ -65309,7 +65309,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T22:14:05.626046+00:00
+1.4.5 @ 2026-12-20T04:34:23.821138+00:00
   0
 ENDSEC
   0

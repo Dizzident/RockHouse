@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461394.716990741
+2461394.981076389
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461394.7180671296
+2461394.9821643517
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{579545CB-F195-482B-8F50-A41665B8403E}
+{1861C22D-FC70-4FC9-8254-D432287B968E}
   9
 $VERSIONGUID
   2
-{AA512AEE-877E-4F2C-83B2-7AFF002533B3}
+{73A703D6-5599-4E75-A655-72DA1792D0F5}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -10731,7 +10731,7 @@ AcDbMText
   3
 ncluding the finished attic.\P3. Height and zoning variance. Septic, well, gas (propane) and fire access approvals.\P4. Energy compliance (SB-12). Walls U 0.320 W/m2K meet the prescriptive 0.325 and the roof's 0.175\P   the 0.20; the basement floor a
   3
-nd walls are insulated, the footings stone on rock. Design-stage\P   trade-off (A-502, calc report 8): 899 W/K against a reference 1207 W/K, bridges counted; design\P   heat load about 58 kW at -30 C. Not a certified model: an energy advisor's SB-12 
+nd walls are insulated, the footings stone on rock. Design-stage\P   trade-off (A-502, calc report 8): 906 W/K against a reference 1214 W/K, bridges counted; design\P   heat load about 59 kW at -30 C. Not a certified model: an energy advisor's SB-12 
   3
 model is needed.\P5. Bedroom egress windows, smoke and CO alarms, radon rough-in. Exits from the basement theater and\P   from the finished attic.\P6. CSA S16 does not cover stainless design directly. Engineer to select the governing standard, for\P 
   1
@@ -11845,7 +11845,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T22:12:28.243369+00:00
+1.4.5 @ 2026-12-20T04:32:45.510964+00:00
   0
 VISUALSTYLE
   5
@@ -18407,7 +18407,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-19T22:14:01.732821+00:00
+1.4.5 @ 2026-12-20T04:34:19.830674+00:00
   0
 ENDSEC
   0

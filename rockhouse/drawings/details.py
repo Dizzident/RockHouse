@@ -83,14 +83,14 @@ def criteria(h, proj):
 
 # ------------------------------------------------------------ kitchen
 def kitchen(h, proj):
-    sh = Sheet("A-401", "Kitchen", proj); s = S38; W, a, b, b2 = zones(h); e = h.L - h.fin
+    sh = Sheet("A-401", "Kitchen and pantry", proj); s = S38; W, a, b, b2 = zones(h); e = h.L - h.fin; wf, wc = h.pantry["walkins"]["walk-in freezer"], h.pantry["walkins"]["walk-in cooler"]
     v = View(sh, "Kitchen, dining and pantry plan", (.9, 9.2), (42 * s, 34.5 * s), (b2 - 1.5, -4.5), s, '3/8" = 1\'-0"')
     draw_walls(h, v, "main", 4.0); draw_items(h, v, "main"); draw_openings(h, v, 4.0); draw_doors(h, v, "main"); draw_stairs(h, v, "main")
     isl, rng, fr, c1, c2 = item(h, "island granite top"), item(h, "double-wide gas range"), item(h, "refrigerator"), item(h, "granite counter E1"), item(h, "granite counter E2")
     v.dim((isl.x0, isl.y0), (isl.x1, isl.y0), isl.y0 - 1.6, h=.1); v.dim((isl.x1, isl.y0 + 2), (c1.x0, isl.y0 + 2), isl.y0 + .8, h=.1); v.dim((isl.x0, isl.y0), (isl.x0, isl.y1), isl.x0 - 2.4, "y", h=.1)
     v.chain([c1.y0, c1.y1, rng.y1, c2.y1, fr.y1], e + 1.0, e, "y", h=.085, metric=False)
     v.text((isl.x0 + isl.x1) / 2, isl.y1 + 1.4, f"ISLAND\n{ftin(isl.x1 - isl.x0)} x {ftin(isl.y1 - isl.y0)}", .11, bold=True, bg=True)
-    v.text(84, 22, "DINING", .13, bold=True, bg=True); v.text(90, 27.6, "BREAKFAST / FAMILY", .12, bold=True, bg=True)
+    v.text(84, 22, "DINING", .13, bold=True, bg=True); v.text(90, 27.6, "BREAKFAST / FAMILY", .12, bold=True, bg=True); v.text(102.85, 28.0, "PANTRY (VIEW 4)", .1, bold=True, bg=True)
     v.text(e - 3.4, (rng.y0 + rng.y1) / 2, f"{ftin(rng.y1 - rng.y0)} gas range", .1, rot=90, bg=True); v.text(e - 3.4, (fr.y0 + fr.y1) / 2, "fridge / freezer", .09, rot=90, bg=True)
     sk = item(h, "integral granite sink (island)"); sm = item(h, "integral granite sink (main)")
     v.note(((sk.x0 + sk.x1) / 2, (sk.y0 + sk.y1) / 2), (88.5, 11.5), "Island sink, cut from the slab", .11); v.note(((sm.x0 + sm.x1) / 2, (sm.y0 + sm.y1) / 2), (84, 4), "Main sink under window, cut from the slab", .11)
@@ -114,8 +114,34 @@ def kitchen(h, proj):
     sh.ptext(23.6, 11.6, "KITCHEN NOTES", .16, bold=True)
     sh.ptext(23.6, 11.2, "\n".join(["1. Counters and sinks: 2 in granite. Sinks are milled from the same block as the counter so there is no seam at the bowl.", f"2. Island slab is {ftin(isl.x1 - isl.x0)} x {ftin(isl.y1 - isl.y0)}. Make it in two pieces with the joint clear of the sink.",
         "3. Range: about 130,000 BTU/h on propane. Provide make-up air sized to the hood. Gas fitter to design.", "4. Hood duct runs north in the ceiling beside the pantry and leaves through a north recess. Nothing goes through the roof.",
-        f"5. Aisle between island and the east counters is {ftin(aisle)}.", "6. The pantry opens off the breakfast room; the service stair beside it goes down to the mechanical room and is the basement's second exit.",
-        f"7. Floor beam B2 under the island at grid {gi}. Counter and cabinet load is within the {h.p['dead']['main_floor']} kPa main floor dead load." if gi else "7. Counter and cabinet load is within the main floor dead load."]), .125, wrap=68)
+        f"5. Aisle between island and the east counters is {ftin(aisle)}.", f"6. Pantry (owner, 2026-12-20): open walk-in pantry off the kitchen through a {ftin(next(d for d in h.doors if d.id == '1-pan').w)} cased opening, with the walk-in cooler and freezer, open shelving, and a granite work counter under W31 whose top stays below the sill: nothing stands in front of the window (views 4 and 5).",
+        f"7. Floor beam B2 under the island at grid {gi}. Counter and cabinet load is within the {h.p['dead']['main_floor']} kPa main floor dead load." if gi else "7. Counter and cabinet load is within the main floor dead load.",
+        f"8. Walk-ins: factory panels, 5 in foamed polyurethane, brushed stainless outside, white-coated steel inside, insulated floor panels recessed into the slab (freezer: heated sub-floor). Freezer {wf['temp']:g} C, cooler {wc['temp']:g} C. Water-cooled condensing units in the plant room under them reject to the ground loop (M-101); line sets and drains run in the east gable's service layer; circuits on panel EP (E-101).",
+        f"9. Walk-in doors: heated-frame freezer door with a strip curtain and an inside release; alarms on temperature and door-ajar to the house system."]), .125, wrap=68)
+    # pantry plan and north wall (owner, 2026-12-20)
+    P = h.pantry; s3 = .1875; pr = room(h, "Pantry").rects; yN = h.D - h.fin
+    pv = View(sh, "Pantry and walk-ins plan", (1.2, 2.7), (18.5 * s3, 30.5 * s3), (97.5, 24.0), s3, '3/16" = 1\'-0"')
+    draw_walls(h, pv, "main", 4.0); draw_items(h, pv, "main"); draw_openings(h, pv, 4.0, tags=True); draw_doors(h, pv, "main")
+    cx0, cy0, cx1, cy1 = P["clear"]; pv.rect(cx0, cy0, cx1, cy1, "none", "hidden"); pv.text((cx0 + cx1) / 2, cy0 + 1.0, "KEEP CLEAR TO THE\nWINDOW HEAD", .065, bg=True, color="#1f4e79")
+    for n_, q in P["walkins"].items():
+        b = q["box"]; y_, w_ = q["door"]; pv.rect(b[0] + .42, b[1] + .42, b[2] - .42, b[3] - .42, "none", "light")
+        pv.line([(b[0], y_ - w_ / 2), (b[0] - w_, y_ - w_ / 2)], "edge"); pv.arc((b[0], y_ - w_ / 2), w_, 90, 180)
+        pv.text((b[0] + b[2]) / 2 + .2, (b[1] + b[3]) / 2, f"{q['name'].upper()}\n{ftin(b[2] - b[0])} x {ftin(b[3] - b[1])}\n{q['area']:.0f} SF INSIDE, {q['temp']:g} C", .06, bold=True, bg=True)
+    a_ = P["aisles"]["aisle"]; pv.dim((a_[0], 33.0), (a_[2], 33.0), 33.0, h=.06, text=ftin(a_[2] - a_[0])); w_ = P["aisles"]["work aisle"]; pv.dim((107.6, w_[1]), (107.6, w_[3]), 107.6, "y", h=.06, text=ftin(w_[3] - w_[1]))
+    from .. import services as SV
+    cp = SV.CHASES["CP"]["box"]; pv.rect(*cp, "white", "edge"); pv.text((cp[0] + cp[2]) / 2, (cp[1] + cp[3]) / 2, "CP", .06, bold=True)
+    pv.text(100.1, 35.3, "SHELVING", .055, rot=90); pv.text(101.5, 47.8, "NOOK", .06); pv.text(107.4, 48.5, "COUNTER", .06, bg=True)
+    pv.text(102.85, 26.5, "FROM KITCHEN", .055, bg=True)
+    s5 = .25; ev = View(sh, "Pantry north wall, looking north", (5.6, 2.7), (14.0 * s5, 13.2 * s5), (98.5, -.8), s5, '1/4" = 1\'-0"')
+    w31 = next(o for o in h.openings if o.id == P["window"]); ce = room(h, "Pantry").ceiling
+    ev.rect(103.0, 0, h.L - h.fin, ce, "grey", "edge"); ev.rect(w31.c - w31.w / 2, w31.z0, w31.c + w31.w / 2, w31.z1, "glass", "glass")
+    ev.rect(102.5, 0, 103.0, ce, "wood", "cut"); ev.rect(98.5, -.17, h.L + .2, 0, "granite", "cut"); ev.rect(h.L - h.fin, -.8, h.L + .2, ce + .3, "sandstone", "cut")
+    c_ = P["counter"]; ev.rect(c_[0], 0, c_[2], 2.83, "wood", "edge"); ev.rect(c_[0], 2.83, c_[2], 3.0, "counter", "edge")
+    for k in range(1, 4): xx = c_[0] + k * (c_[2] - c_[0]) / 4; ev.line([(xx, .33), (xx, 2.83)], "light")
+    sn = P["shelving"]["pantry shelving NE"]; ev.rect(sn[0], 0, sn[2], 8.0, "none", "hidden")
+    ev.dim((w31.c - w31.w / 2, w31.z1 + .4), (w31.c + w31.w / 2, w31.z1 + .4), w31.z1 + .6, h=.07); ev.dim((c_[0] + .4, 3.0), (c_[0] + .4, w31.z0), c_[0] + .2, "y", h=.06, metric=False)
+    ev.dim((h.L - h.fin - .5, 0), (h.L - h.fin - .5, w31.z0), h.L - h.fin - .9, "y", h=.06); ev.text(w31.c, (w31.z0 + w31.z1) / 2, f"{w31.id}\nNOTHING IN FRONT\nABOVE THE SILL", .065, bold=True, bg=True)
+    ev.text((c_[0] + c_[2]) / 2 - 2.0, 1.5, "BASE CABINETS,\nGRANITE TOP", .06, bg=True)
     return sh
 
 
@@ -137,7 +163,7 @@ def straight_section(h, v, s, U=lambda u: u):
 def stairs_sheet(h, proj):
     from ..model import spiral_fins
     from .arch import spirals, rod_angles, spiral_elev, sector
-    sh = Sheet("A-402", "Spiral stairs and guards", proj); W, a, b, b2 = zones(h); D = h.D; st = spirals(h)[0]; sv = stair(h, "Service stair"); c = st["c"]; F = spiral_fins(st)
+    sh = Sheet("A-402", "Stairs, guards and areaway", proj); W, a, b, b2 = zones(h); D = h.D; st = spirals(h)[0]; c = st["c"]; F = spiral_fins(st)
     t = 1 if st["turn"] == "ccw" else -1; th = 360 / st["per_turn"]; mm = lambda ft: ft * 304.8; MM = 1 / 304.8; zl = {lv: st["z0"] + i * st["per_storey"] * st["rise"] for i, lv in enumerate(st["levels"])}
     pol = lambda r, a_: (c[0] + r * math.cos(math.radians(a_)), c[1] + r * math.sin(math.radians(a_)))
     run300 = math.radians(th) * (st["post"] + 300 * MM); runmid = math.radians(th) * (st["post"] + st["r"]) / 2; head = (st["per_turn"] - 1) * st["rise"] - st["fin"]; width = st["rail_r"] - .0625 - st["post"]
@@ -204,12 +230,26 @@ def stairs_sheet(h, proj):
     f_.rect(-st["post"], -.85, st["post"], .4, "steel", "steel", lw=.4); f_.rect(st["post"], -T, 1.25, 0, "granite", "cut"); f_.rect(-st["post"] - .04, -T - .23, st["post"] + .04, -T - .01, "steel", "edge", lw=.4)
     f_.rect(st["post"] + .02, -T - .23, .75, -T - .14, "steel", "steel", lw=.3); f_.rect(.55, -T - .14, .6, 0.0, "steel", "edge", lw=.2)
     f_.note((st["post"] + .04, -T - .12), (.65, -.7), "Split collar clamps each fin; stud through the fin", .07); f_.note((0, .3), (.4, .3), f"Newel {inch(2 * st['post'] * 12, 4)} brushed stainless tube", .07)
-    # service stair, section
-    s4 = S14; x0, y0, x1, y1 = sv["rect"]
-    r_ = View(sh, "Service stair, section looking east", (12.9, 1.2), (27 * s4, 19 * s4), (y0 - 2.5, h.lv["basement"] - 2.5), s4, '1/4" = 1\'-0"')
-    straight_section(h, r_, sv); r_.rect(y0 - 2.5, -.17, y0, 0, "wood", "cut"); r_.rect(y0 - 2.5, -2.0, y0, -.17, "steel", "steel", lw=.4); r_.rect(y0, h.lv["basement"] - .35, D, h.lv["basement"], "granite", "cut")
-    r_.rect(D, h.lv["basement"] - 2, D + h.ts, 2.4, "sandstone", "cut"); r_.dim((y0 - 1.5, h.lv["basement"]), (y0 - 1.5, 0), y0 - 1.9, "y", h=.085)
-    r_.dim((y0, h.lv["basement"] - 1.2), (y1, h.lv["basement"] - 1.2), h.lv["basement"] - 1.9, h=.085); r_.level(y0 - 2.4, 0, "MAIN"); r_.level(y0 - 2.4, h.lv["basement"], "BASEMENT")
+    # the areaway (owner, 2026-12-20: the service stair came out): plan and section
+    A = h.areaway; AS = A["stair"]; B_, g_ = A["z"], A["grade"]; s8 = .125; dd = next(o for o in h.openings if o.id == A["door"]); ax0, ay0, ax1, ay1 = A["landing"]
+    pa = View(sh, "Areaway, plan", (12.9, 1.2), (15 * s8, 38 * s8), (112.5, 26.0), s8, '1/8" = 1\'-0"')
+    draw_walls(h, pa, "basement", h.lv["basement"] + 4.0); draw_openings(h, pa, h.lv["basement"] + 4.0, tags=False)
+    from .arch import draw_areaway
+    draw_areaway(h, pa, "basement", tags=False); pa.text(ax0 + 4.5, (ay0 + ay1) / 2, "LANDING", .06, rot=90, bg=True); pa.text((AS["rect"][0] + AS["rect"][2]) / 2, AS["rect"][3] - 3, "UP", .06, bg=True)
+    pa.dim((ax0, ay0), (ax0, ay1), ax0 - 1.2, "y", h=.06); pa.dim((ax0, ay0 - 2.5), (ax1, ay0 - 2.5), ay0 - 3.2, h=.06)
+    sa_ = View(sh, "Areaway, section looking west at the gable", (15.2, 1.2), (38 * s8, 21 * s8), (26.0, -17.5), s8, '1/8" = 1\'-0"')
+    sa_.rect(26.0, B_, h.D + h.tw, A["cap"], "granite", "edge"); wW = A["walls"]["W"]["box"]; sa_.rect(wW[1], B_, wW[3], A["cap"], "granite", "edge"); sa_.rect(dd.c - dd.w / 2, dd.z0, dd.c + dd.w / 2, dd.z1, "steel", "steel", lw=.4)
+    sa_.line([(dd.c, dd.z0), (dd.c, dd.z1)], "edge")
+    sa_.rect(ay0, B_ - .5, ay1, B_, "granite", "cut")
+    for i in range(AS["n"] - 1): sa_.rect(ay1 + i * AS["run"], B_ - .5, ay1 + (i + 1) * AS["run"], AS["z0"] + (i + 1) * AS["rise"], "granite", "cut", lw=.4)
+    sa_.rect(ay1 + (AS["n"] - 1) * AS["run"], B_ - .5, A["outline"][3], g_, "granite", "cut", lw=.4)
+    for nm_ in ("S",): wb = A["walls"][nm_]["box"]; sa_.rect(wb[1], -15.75, wb[3], A["cap"], "granite", "cut"); sa_.rect(wb[1] - .25, -18.0, wb[3] + .25, -15.75, "granite", "cut", lw=.4)
+    sa_.rect(A["walls"]["N"]["box"][1], -15.75, A["walls"]["N"]["box"][3], A["cap"], "granite", "edge")
+    sa_.line([(20.0, g_), (ay0 - 2.0, g_)], "cut"); sa_.line([(A["outline"][3], g_), (66.0, g_)], "cut")
+    sa_.rect(ay0 - 2.0, A["cap"], ay0, A["rail"], "glass", "glass", lw=.4)
+    sa_.level(64.5, g_, f"GRADE {ftin(g_)}", side=-1); sa_.level(64.5, B_, f"BASEMENT {ftin(B_)}", side=-1)
+    sa_.dim((dd.c - dd.w / 2, dd.z1 + .6), (dd.c + dd.w / 2, dd.z1 + .6), dd.z1 + 1.0, h=.06); sa_.dim((ay0 + 1.0, B_), (ay0 + 1.0, g_), ay0 + .5, "y", h=.06)
+    sa_.text(dd.c, (dd.z0 + dd.z1) / 2, dd.id, .07, bold=True, bg=True); sa_.note((ay1 + 8 * AS["run"], AS["z0"] + 8 * AS["rise"]), (ay1 + 6, -12.5), f"{AS['n']} risers {inch(AS['rise'] * 12, 8)}, treads {inch(AS['run'] * 12, 8)}, {ftin(AS['rect'][2] - AS['rect'][0])} wide, solid granite", .06)
     # floor-edge guard
     g = View(sh, "Gallery glass guard, elevation and section", (21.0, 16.4), (9.0, 6.3), (-.5, -2.6), .75, '3/4" = 1\'-0"')
     g.rect(-.5, -2.0, 7.2, 0, "wood", "edge"); g.rect(-.5, 0, 7.2, .3, "steel", "steel", lw=.4); g.rect(-.5, 3.4, 7.2, 3.5, "steel", "steel", lw=.4)
@@ -232,7 +272,7 @@ def stairs_sheet(h, proj):
         f"5. Guard: frameless laminated glass helix (2 x 10 mm, SGP interlayer) just outside the fins, {ftin(st['guard'])} over the nosing line (900 mm), on brushed-stainless point fittings into the fin ends; brushed-stainless handrail on pins, 865-965 mm over the nosings. It opens only where you step off at each floor.",
         "6. Floor openings: glass guards 42 in (1070 mm) in brushed-stainless base shoes with cap channels ring the wells at the main floor and the attic and follow the gallery tip, open at the step-off. Every well is lined between the ceiling below and the floor above.",
         "7. All metal on the stairs and on every glass guard in the house is brushed stainless (no bronze or brass).",
-        f"8. Service stair: straight, {sv['n']} risers, the basement's second way out (a spiral may not be the only exit from a theater).",
+        f"8. Areaway (owner, 2026-12-20, in place of the service stair): the basement's second way out and the plant's way in. Landing {ftin(ax1 - ax0)} x {ftin(ay1 - ay0)} at the basement floor, trench drain at the door; {AS['n']}-riser solid granite stair to grade, {ftin(AS['rect'][2] - AS['rect'][0])} wide; lining walls of catalogue blocks on granite footings; glass guard {ftin(A['rail'] - g_)} over grade on the wall tops, its panels over the landing lift out so a boom truck can set a unit on the landing. Door {dd.id}: {ftin(dd.w)} insulated stainless pair, panic hardware, opening out; the gable's skin is carried down round it (flat arch, threshold stone).",
         "9. Guard design loads to OBC 4.1.5.14: 0.75 kN/m on the cap or handrail and a 1.0 kN point load. The glazier's engineer sizes the glass, shoes and fittings; a broken ply must still stand."]), .105, wrap=150)
     return sh
 
@@ -466,18 +506,17 @@ def framing(h, proj):
         f"6. Highest rock pressure with no steel is under a wing pier; see the calculation report. Assumed capacity {h.p['rock_bearing_kpa']} kPa."]); out.append(sh)
     # ---- S-102 main floor
     sh, v, ss, gr = base("S-102", "Main floor framing", "Main floor framing plan (B2 at -1'-2\")", 4.0)
-    SP = [x for x in h.stairs if x.get("style") == "fins"]; ser = S["Service stair"]; WL = lambda: [sg.Point(x["c"]).buffer(x["well"], 64) for x in SP]; H2 = sg.box(*ser["rect"]); HH = unary_union(WL() + [H2])
+    SP = [x for x in h.stairs if x.get("style") == "fins"]; WL = lambda: [sg.Point(x["c"]).buffer(x["well"], 64) for x in SP]; HH = unary_union(WL())
     xs = sorted(set([0, W_, a, b, L - W_, L] + F))
     for p, q in zip(xs[:-1], xs[1:]):
         if q - p > 1: joists(v, p, q, h.fin, D - h.fin, "x", hole=HH)
     v.poly(gr, "granite", "edge"); v.poly(ss, "sandstone", "cut")
     for g in F: beam(v, g, -.9, D + .9, "B2", D * .28); post(v, g, D / 2)
     for w_ in WL(): hole(v, w_, "SPIRAL\nSTAIR WELL")
-    hole(v, H2, "SERVICE\nSTAIR", ((ser["rect"][0] + ser["rect"][2]) / 2, ser["rect"][1] + 4))
     fin(v)
     sh.side_notes([f"1. B2 at every frame line, spanning wall to wall ({ftin(D + 1.8)}) with a C1 post at mid-depth in the basement, so each span is {ftin(D / 2)}.",
         "2. Deck between beams: 3 in granite flags on duplex trays in the hall, kitchen and wet rooms; joists at 16 in with subfloor elsewhere. Joists span frame to frame (east-west).",
-        "3. Ring each spiral stair well with a curved duplex curb hung from B2 (the B2 flange at grids 6 and 7 is coped round the well) and trim the service stair opening with duplex angles.", "4. Isolate every steel-to-stone bearing with a 1/8 in duplex shim pack. Leave 1 in expansion gap at beam ends.",
+        "3. Ring each spiral stair well with a curved duplex curb hung from B2 (the B2 flange at grids 6 and 7 is coped round the well). The service stair's opening is gone: the floor is whole over the pantry.", "4. Isolate every steel-to-stone bearing with a 1/8 in duplex shim pack. Leave 1 in expansion gap at beam ends.",
         "5. Posts and pads are in the basement partitions and the unfinished areas; keep them clear of the theater seating."]); out.append(sh)
     # ---- S-103 second floor
     sh, v, ss, gr = base("S-103", "Second floor framing", "Second floor framing plan (B1 and G1 at 12'-9\")", 18.0)
@@ -652,7 +691,7 @@ def schedules(h, proj):
           ["", "Roof planks and ribs overhead", f"Sandstone, exposed; {h.p['roof']['cg_in']:g} in cellular glass above the planks", "A-502"], ["Theater lobby", "West cross wall", "Sandstone, exposed", ""], ["Lower hall", "East cross wall", "Sandstone, exposed", ""],
           ["Other finished rooms", "Outer walls", f"{inch(h.fin * 12)} service layer, drywall", "A-302"]]
     sh.table(9.6, y - .5, ["Room", "Wall", "Finish", "Detail"], WF, [1.9, 2.8, 4.6, .8], h=.11, title="WALL FINISHES (owner, 2026-12-18)", rh=.24)
-    rows = [[d.id, LV[d.level], f"{ftin(d.w)} x {ftin(d.h)}"] for d in h.doors]; n = (len(rows) + 1) // 2
+    rows = [[d.id + (" (cased)" if d.cased else ""), LV[d.level], f"{ftin(d.w)} x {ftin(d.h)}"] for d in h.doors]; n = (len(rows) + 1) // 2
     sh.table(20.4, 22.9, ["Mark", "Level", "Size w x h"], rows[:n], [.9, 1.6, 2.0], h=.115, title="INTERIOR DOORS (solid oak)", rh=.25); sh.table(25.4, 22.9, ["Mark", "Level", "Size w x h"], rows[n:], [.9, 1.6, 2.0], h=.115, title=" ", rh=.25)
     G = {}                                                               # stones set by the model, by group: count, cu ft
     grp = {"granite_roof": "Roof granite bars", "granite_eave": "Roof granite bars", "granite_verge": "Roof granite bars", "granite_ridge": "Roof granite bars", "granite_plank": "Granite eave planks",

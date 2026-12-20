@@ -206,8 +206,8 @@ class Shell:
                 long = [k < 19 and self.own[w][e, k] for w, e in ends]; a, b = (18 * k - 348, 948 - 18 * k) if k >= 19 else (0 if long[0] else -24, D if long[1] else D + 24)
                 for u, q in zip((-24, D), long):
                     if q and k >= 0: self.put("SQ24", F.at(u, self.ns, 21 * k), (k, 0, f), part="sandstone_walls"); self.cover[f, k].append((u, u + 24))
-                self.leaf(F, k, a, b, self.lintels(F, ops, k, a, b), self.ns, WALL, "SC" if k < 0 else "SR")
-        self.tie_up()
+                self.leaf(F, k, a, b, self.lintels(F, ops, k, a, b), self.ns, WALL, "SC" if k < 0 and not (f == "E" and -8 <= k) else "SR")   # the areaway's skin ties into the east gable's basement courses
+        self.areaway(); self.tie_up()
 
     def lintels(self, F, ops, k, lo, hi):
         """Holes of course k of an outer leaf (lo..hi) at its openings, setting a lintel at each head: 12 in bearing each side, or on to the end of
@@ -306,7 +306,9 @@ class Shell:
         """Full courses to the eaves, then courses that end in a rake bar under the planks, up to the apex stone. The full courses run on 6 in past
         the v2 lattice at each end, to the corner piers' backs: closers of 42 and 24 in."""
         f = F.name; D = round(self.h.D * 12); x0 = round(self.nb - self.t); W = self.kit.W
-        for u, l in zip(itertools.accumulate([x0, 24] + [36] * 17), [24] + [36] * 17 + [24]): self.put(f"GP{l}", F.at(u, 0, -42), (-2, 1, f), (0, 0, 2.5), part="granite_wall")
+        aw = [round(v * 12) for v in self.h.areaway["landing"][1::2]] if f == "E" else (0, 0)             # the areaway: skin bars there instead (areaway())
+        for u, l in zip(itertools.accumulate([x0, 24] + [36] * 17), [24] + [36] * 17 + [24]):
+            if not aw[0] <= u < aw[1]: self.put(f"GP{l}", F.at(u, 0, -42), (-2, 1, f), (0, 0, 2.5), part="granite_wall")
         rake = lambda code, u, k: self.pending.extend((F, u + x - W.tie / 2, k) for x in {"WRL": (36,), "WRR": (12,), "WA60": (24, 36)}[code])     # ties where the rake leaves the back of the bar standing
         for k in range(-1, 36):
             us = 18 * k - 360; lo, hi = (x0, D - x0) if k <= 17 else (us + 48, D - us - 48); key = (k, 1, f)
@@ -324,6 +326,36 @@ class Shell:
                 if what == "sill": self.sill(F, a, b, k, False)
                 elif what == "head": self.flat_arch(F, a, b, k)
                 x = b; after_head = what == "head"
+
+    def areaway(self):
+        """The areaway at the east gable (model.House.areaway): the gable's skin carried down to the landing floor over the landing's width (bars on the
+        footing, a threshold stone under D22, a flat arch over it, tied into the sandstone's basement courses, which are rebated there), and the lining
+        walls of catalogue pier blocks, 24 in thick, on the rock from a course below the landing floor to z 0 (the cap course, 1 1/2 ft over grade)."""
+        h = self.h; A = h.areaway; F = self.F["E"]; ops = [o for o in self.openings("E") if o[4] == "door"]; lo, hi = round(A["landing"][1] * 12), round(A["landing"][3] * 12)
+        for k in range(-9, -2):
+            x = lo; after_head = False
+            for a, b, ks, kh, kind in [o for o in ops if o[2] <= k <= o[3]] + [(hi, hi, k, k, None)]:
+                what = None if kind is None else "sill" if k == ks else "head" if k == kh else "open"
+                if a > x: n = (a - x) // 36; r = [18] * ((a - x) % 36 == 18); self.bars(F, x, a, k, [36] * n + r if k % 2 == 0 else r + [36] * n, (after_head, what == "head"), (False, False))      # nothing stands beside the run's ends: no end baffles
+                if what == "sill": self.sill(F, a, b, k, True)
+                elif what == "head": self.flat_arch(F, a, b, k)
+                x = b; after_head = what == "head"
+        self.P = [p for p in self.P if not (p.code == "BF" and p.key[0] == -9 and p.key[2] == "E")]     # the first course stands on the footing: no wash under it to drain, no baffles
+        self.bars(F, lo, hi, -2, [36] * ((hi - lo) // 36), ends=(False, False))                         # bars in the plinth's place over the landing, so the bars below lap into a bar
+        G = self.F["HS"]; e = round((h.L + h.tw) * 12) + 6                       # the gable's footing runs 6 in past its skin: the lining walls' footings start there
+        for nm, w in A["walls"].items():                                           # footings (FT) on the rock under the lining walls, clear of each other at the corners
+            x0, y0, x1, y1 = [round(v * 12) for v in w["box"]]
+            if x1 - x0 > y1 - y0: [self.put("FT", G.at(u, y0 - 3, -216), (0, 0, "F"), (0, 0, 2.5), part="granite_areaway") for u in range(e, x1 - 18 - (24 if nm == "S" else 0), 36)]
+            else: [self.put("FT", G.at(x0 - 3, u, -216) @ quarter(30), (0, 0, "F"), (0, 0, 2.5), part="granite_areaway") for u in range(y0 + 3, y1 - 18, 36)]
+        for nm, w in A["walls"].items():
+            x0, y0, x1, y1 = [round(v * 12) for v in w["box"]]; along_x = x1 - x0 > y1 - y0; a, b = (x0, x1) if along_x else (y0, y1); th = (y1 - y0) if along_x else (x1 - x0)
+            for k in range(-9, 0):
+                lens = fill(a, b, self.J["A" + nm, k - 1], {36: 1.0, 24: 1.6}, lap=6, pref=0 if k % 2 == 0 else 18)
+                u = a
+                for l in lens:
+                    T = G.at(u, y0, 21 * k) if along_x else G.at(x0, u, 21 * k) @ quarter(th)
+                    self.put(f"G{max(l, th)}x{min(l, th)}", T if along_x or l >= th else G.at(x0, u, 21 * k), (k, 0, "A"), part="granite_areaway"); u += l
+                    if u < b: self.J["A" + nm, k].append(u)
 
     # ---- cross walls
     def cross_walls(self):
@@ -535,6 +567,7 @@ def ground_height():
 def rock(h):
     """The hole the house stands in: bedrock bench with the basement and the pier trenches cut out."""
     m = box(-17, -28, -24, h.L + 17, h.D + 25, -2.0) - box(-5, -5, -18, h.L + 5, h.D + 5, 5)
+    A = h.areaway; m -= union([box(*A["landing"][:2], -16.0, *A["landing"][2:], 5), box(*A["stair"]["rect"][:2], -16.0, A["stair"]["rect"][2], A["outline"][3], 5)] + [box(*w["box"][:2], -16.0, *w["box"][2:], 5) for w in A["walls"].values()])   # the areaway
     for x0, y0, x1, y1 in pier_footings(h): m -= box(x0 / 12 - .3, y0 / 12 - .3, -69 / 12, x1 / 12 + .3, y1 / 12 + .3, 5)
     return m
 

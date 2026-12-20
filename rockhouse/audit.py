@@ -36,7 +36,7 @@ LINING = ("cavity_insulation", "roof_insulation", "granite_ties", "granite_strut
 INTERIOR = {"drywall", "ceiling", "oak", "oak_floor", "flags", "theater_wall", "dark_panel", "carpet", "black_steel", "glass", "stainless", "lumber", "brushed_steel", "granite_tread", "carborundum"}
 FLOORS = {"flags", "oak_floor", "carpet"}
 CIRC = ("Great hall", "Entry", "Corridor", "Gallery", "Bridge", "Vestibule", "Theater lobby", "Lower hall", "Rec room")      # halls every room should open onto
-OWNED = {"Ensuite": ("bedroom",), "Walk-in closet": ("bedroom",), "Closet": ("bedroom",), "Pantry": ("kitchen",), "Service stair": ("pantry", "kitchen"), "AV": ("theater",)}   # child: parents it may open off
+OWNED = {"Ensuite": ("bedroom",), "Walk-in closet": ("bedroom",), "Closet": ("bedroom",), "Pantry": ("kitchen",), "AV": ("theater",)}   # child: parents it may open off
 MAY_FLOAT = ("rug", "island", "dining table", "breakfast table", "coffee table", "pool table", "tasting table", "sofa", "chair", "stool", "recliner", "riser", "mat")
 MUST_BACK = re.compile(r"\b(table|desk|bed|vanity|tub|wc|cabinet|shelv\w*|counter|range|refrigerator|washer|racks?|bar|screen|dresser|piano)\b")
 TALL = {"shower": 6.8}                                              # fixtures drawn taller than their model box: shower glass and walls
@@ -397,7 +397,8 @@ class Audit:
         for o in h.openings:
             if o.level != lv: continue
             if o.kind in ("xdoor", "arch"): x0 = W if o.wall == "CW" else b; out += [(o.id, sg.box(x0 - f - Dp, o.c - o.w / 2, x0 - f, o.c + o.w / 2)), (o.id, sg.box(x0 + 2 + f, o.c - o.w / 2, x0 + 2 + f + Dp, o.c + o.w / 2))]
-            elif o.kind == "door": out.append((o.id, {"N": sg.box(o.c - o.w / 2, h.D - f - Dp, o.c + o.w / 2, h.D - f), "S": sg.box(o.c - o.w / 2, f, o.c + o.w / 2, f + Dp)}.get(o.wall, sg.Polygon())))
+            elif o.kind == "door": out.append((o.id, {"N": sg.box(o.c - o.w / 2, h.D - f - Dp, o.c + o.w / 2, h.D - f), "S": sg.box(o.c - o.w / 2, f, o.c + o.w / 2, f + Dp),
+                                                      "W": sg.box(f, o.c - o.w / 2, f + Dp, o.c + o.w / 2), "E": sg.box(h.L - f - Dp, o.c - o.w / 2, h.L - f, o.c + o.w / 2)}.get(o.wall, sg.Polygon())))
         return tuple(out)
 
     # ------------------------------------------------------------ e: plan logic
@@ -778,6 +779,9 @@ def predicted_lights(h):
         for r in (gw, ge, br): grid(*r.rects[0], LV["second"] + r.ceiling, 8)
     for r in h.rooms:
         if id(r) in special: continue
+        if r.name == "Pantry":                                                      # over the aisles and the counter (House.pantry), not on the walk-in boxes
+            for x, y in h.pantry["lights"]: grid(x - .5, y - .5, x + .5, y + .5, LV[r.level] + r.ceiling)
+            continue
         for q in r.rects:
             if (q[2] - q[0]) * (q[3] - q[1]) < 4: continue
             bare = r.level == "basement" and r.finish == "unfinished"

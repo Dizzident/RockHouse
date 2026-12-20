@@ -92,11 +92,12 @@ def m201(h, proj, R):
         else: cx, cy, r = q["cyl"]; v.circle((cx, cy), r, "cut", "grey")
         x0, y0, x1, y1 = SV.plan(q); v.text((x0 + x1) / 2, (y0 + y1) / 2, q["id"], .085, bold=True); v.rect(*SV.svc_box(q), "none", "hidden")
     for x in (85, 94, 103): v.rect(x - .3, 24.7, x + .3, 25.3, "steel", "steel")
-    st = next(s for s in h.stairs if s["name"] == "Service stair"); v.rect(*st["rect"], "none", "edge"); v.text((st["rect"][0] + st["rect"][2]) / 2, 38, "SERVICE STAIR UP", .085, rot=90)
+    for k_, b_ in SV.ROUTE.items(): v.rect(*b_, "none", "center")                                # the equipment route: kept clear to 7 ft
+    v.text(108.0, 37.0, "D22 FROM\nTHE AREAWAY", .075, bold=True, bg=True); v.text(78.0, 46.5, "D14", .075, bold=True, bg=True); v.text(96.0, 39.6, "EQUIPMENT ROUTE (dash-dot): kept clear to 7 ft", .07, bg=True)
     fixed(h, v, "basement", R); runs(v, "basement"); runs(v, "main", ("drain", "vent", "water", "pipe", "duct"), label=False)
     v.text(94, 36.5, "Dashed: working space in front of each unit (3 ft; 1 m at the electrical frame).\nNothing fixed to the stone: frames stand 1 ft off the walls.", .085, bg=True)
     g, d, w, dh = R["gshp"], R["doas"], R["well"], R["dhw"]
-    rows = [[q["id"], q["name"][:70]] for q in SV.PLANT] + [["UH", "Hydronic unit heater, plant room and service stair (calc: " + next((f"{z['fancoil_n']} x {z['fancoil_size']:g} kW" for z in R["fancoils"] if z["zone"] == "0E1"), "-") + ")"]]
+    rows = [[q["id"], q["name"][:70]] for q in SV.PLANT] + [["UH", "Hydronic unit heater, plant room (calc: " + next((f"{z['fancoil_n']} x {z['fancoil_size']:g} kW" for z in R["fancoils"] if z["zone"] == "0E1"), "-") + ")"]]
     yb = sh.table(13.0, 22.9, ["Tag", "Equipment"], rows, [.8, 6.8], h=.09, title="EQUIPMENT")
     S = [["Heat pump", f"{g['modules']} x {g['module_kw']} kW modules (B0/W35), {g['cap_design']:.1f} kW at the design fluid; design load {R['heat']['design'] / 1000:.1f} kW at -30 C"],
          ["Bore field", f"{g['n']} x {g['depth']:.0f} m in granite, 6 m apart (needs {g['L']:.0f} m; k 3.0 W/mK ASSUMED, test it)"],
@@ -106,9 +107,13 @@ def m201(h, proj, R):
          ["Water", f"well {w['depth']:.0f} m (yield {w['yield_ls']} L/s ASSUMED), {w['day']:.0f} L/day, cisterns 2 x 2000 L"],
          ["Annual", f"heat {g['Q_heat'] / 1000:.0f} MWh, cool {g['Q_cool'] / 1000:.0f} MWh, heat pump electricity about {g['elec_kwh'] / 1000:.0f} MWh"]]
     sh.table(13.0, yb - .4, ["Item", "Size"], S, [1.3, 7.8], h=.09, title="SIZING (rockhouse.calcs.mep)")
-    sh.side_notes(["1. Plant in the unfinished east half of the basement. The service stair is its way in; equipment goes in and out by it (largest piece: the DOAS, in two sections).",
+    WI = R["walkins"]["boxes"]
+    sh.side_notes(["1. Plant in the unfinished east half of the basement (owner, 2026-12-20: the service stair came out). People come in from the lower hall by D14 (solid-core, self-closing, smoke-sealed); "
+                   "equipment by the areaway at the east gable (A-402): a boom truck sets it on the landing, it rolls through the 6 ft door D22 and along the dash-dot route (at least 4 ft wide, nothing below 7 ft) to every unit's working space. Largest piece: the DOAS, in two sections.",
                    "2. Two heat pump modules: one carries the house with the heater above freezing if the other fails.", "3. Ducts and pipes hang under the beams (1.97 ft below the floor); the drains run between the joists' undersides and the beams, through designed web openings.",
-                   "4. Basement fixtures (plant drains, condensate) go to the above-floor ejector: nothing is laid under the basement floor's glass.", "5. Every service is replaceable in its own life (25-50 years) without touching stone."]); return sh
+                   "4. Basement fixtures (plant drains, condensate) go to the above-floor ejector: nothing is laid under the basement floor's glass.", "5. Every service is replaceable in its own life (25-50 years) without touching stone.",
+                   f"6. CU: water-cooled condensing units of the walk-in freezer ({WI['walk-in freezer']['cu_kw']:g} kW) and cooler ({WI['walk-in cooler']['cu_kw']:g} kW) under the pantry, rejecting {R['walkins']['reject_kw']:.1f} kW to the ground-loop header (G-CU); line sets R-F, R-C down the east gable's service layer; defrost and condensate drains C-F, C-C to the ejector.",
+                   "7. No fuel-burning appliance in the plant room: the generator and the battery stand outdoors. Separation of the plant room from the finished basement to confirm with the building official."]); return sh
 
 
 def p101(h, proj, R):
@@ -137,7 +142,7 @@ def p101(h, proj, R):
                                             ["Peak demand", f"{R['peak_ls']:.2f} L/s (Hunter, {R['sfu']:.0f} WSFU)"], ["Well", f"{w['depth']:.0f} m drilled; {w['day']:.0f} L/day; cisterns 2 x 2000 L"],
                                             ["Septic flow", f"{s['Q']:,.0f} L/day (limit {s['limit']:,} without MECP)"], ["Tanks", f"{s['tank']:,.0f} L (2 days), treatment unit (Level IV)"],
                                             ["Bed", f"Type A: stone {s['stone']:.0f} m2, sand {s['sand']:.0f} m2, mantle {h.p['mep']['septic']['mantle_m']:g} m; fill about {s['fill']:.0f} m2"]], [1.4, 4.4], h=.085, title="WATER, DRAINAGE, SEPTIC")
-    sh.side_notes(["1. Stacks rise in drywall chases (CW in the laundry and ensuite; CE in the ensuite, dropping in the second-floor zone to CP in the pantry). No pipe in stone but through the sleeve stones.",
+    sh.side_notes(["1. Stacks rise in drywall chases (CW in the laundry and ensuite; CE in the ensuite, dropping in the second-floor zone to CP on the pantry's west wall). No pipe in stone but through the sleeve stones.",
                    "2. Stack vents end in air admittance valves (accessible, in the attic baths); the one open vent leaves below grade through SL-9 and rises in a granite vent pillar on the site. "
                    "Both need approval as an alternative solution (OBC 7.5); the roof stays unpierced.", "3. Drains fall 1% in the floor zones (11 in clear under the joists); crossings of the frame beams are designed web openings.",
                    "4. Nothing under the basement floor: the plant room drains and the bar sink are pumped.", f"5. Septic flow {s['Q']:,.0f} L/day is {100 * s['Q'] / s['limit']:.0f}% of the 10,000 L/day Part 8 limit: one more bedroom or 100 m2 more floor needs an MECP approval."]); return sh
@@ -163,7 +168,7 @@ def e101(h, proj, R):
     MDP = [["1-2", "Heat pump module 1", "2P", A(hp)], ["3-4", "Heat pump module 2", "2P", A(hp)], ["5-6", "Hot water heat pump", "2P", A(8 / 2.8)], ["7-8", "DOAS (fans, DX stage, reheat)", "2P", A(4.5)],
            ["9-10", "Loop and zone pumps", "2P", A(1.7)], ["11-12", "Panel W (feeder)", "2P", 100], ["13-14", "Panel E (feeder)", "2P", 125], ["15-16", "Panel EP (feeder)", "2P", 100],
            ["17", "Fan-coils and unit heater", "1P", 20], ["18", "Range hood", "1P", 20], ["19-20", "Dishwashers (2)", "1P", 20], ["21-22", "Spare", "2P", 60]]
-    EP = [["1-2", "Well pump", "2P", 20], ["3-4", "Booster pump", "2P", 20], ["5", "Septic treatment unit and effluent pump", "1P", 20], ["6", "Refrigerators and freezer", "1P", 20], ["7", "Essential lighting", "1P", 15],
+    EP = [["1-2", "Well pump", "2P", 20], ["3-4", "Booster pump", "2P", 20], ["5", "Septic treatment unit and effluent pump", "1P", 20], ["6", "Refrigerators", "1P", 20], ["13-14", "Walk-in freezer condensing unit", "2P", 20], ["15-16", "Walk-in cooler condensing unit", "2P", 15], ["17-18", "Walk-in evaporators, defrost, door heaters, lights", "2P", 20], ["7", "Essential lighting", "1P", 15],
           ["8", "Network, alarms, controls", "1P", 15], ["9", "ERV fans (on the DOAS)", "1P", 15], ["10", "Radiant circulators (one per wing)", "1P", 15], ["11", "Ejector and bar pump", "1P", 20], ["12", "Heater fan, sump", "1P", 15]]
     yb = sh.table(17.2, 22.9, ["Ckt", "Load", "Pole", "A"], MDP, [.7, 3.4, .5, .5], h=.09, title=f"MAIN PANEL MDP, {el['service']} A, 120/240 V")
     sh.table(22.8, 22.9, ["Ckt", "Load", "Pole", "A"], EP, [.6, 3.6, .5, .5], h=.09, title="PANEL EP, ESSENTIALS, 100 A")
@@ -181,7 +186,7 @@ def e101(h, proj, R):
     sh.table(17.2, yb3 - .4, ["Backup", "Demand", "Size"], BT, [1.9, 3.3, 3.8], h=.09, title="BATTERY AND GENERATOR (usable = nominal x 0.9 DoD x 0.95 x 0.8 end of life)")
     sh.side_notes(["1. Design-stage sizes for the electrical engineer; ESA permit required. The battery must be a listed system (UL 9540 / CSA C22.2 No. 340) with an outdoor enclosure 3 m from the house.",
                    f"2. A {b['whole_nominal']:.0f} kWh battery is utility-scale for a house: it needs the ESA's and the utility's review, and NFPA 855 / CSA C22.1 Section 64 limits apply.",
-                   "3. Panels W and E stand on drywall partitions in the storage closet and the pantry; the main panel, EP and the transfer equipment on the free-standing frame in the plant room.",
+                   "3. Panels W and E stand on drywall partitions in the storage closet and the pantry (on the wall at its north end, beside chase CP); the main panel, EP and the transfer equipment on the free-standing frame in the plant room.",
                    "4. Wiring runs in the drywall rooms' 2 1/2 in service layer and the floor zones; the bare-stone rooms get floor boxes and fittings fed from below."]); return sh
 
 

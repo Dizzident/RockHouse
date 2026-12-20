@@ -226,5 +226,21 @@ mep:
     base_load_kwh_day: 30.0         # lighting, plug loads, kitchen, laundry, AV on a winter day (ASSUMED)
     base_peak_kw: 6.0
   battery: {days: 3, dod: 0.90, eta: 0.95, eol: 0.80, pcs_margin: 1.25, module_kwh: 16.08}   # usable share, discharge efficiency, capacity left at end of life; a 51.2 V 314 Ah LFP rack module (ASSUMED)
+  walkin:                           # walk-in cooler and freezer (owner, 2026-12-20; model.House.pantry), ASSUMED planning values
+    panel_rsi: 5.6                  # m2K/W, 5 in foamed-in-place polyurethane panels (about R-32)
+    room_c: 21
+    openings_day: {cooler: 30, freezer: 15}
+    air_per_opening: 0.5            # share of the box volume exchanged at each door opening (strip curtain fitted)
+    dh_kj_kg: {cooler: 25, freezer: 60}   # enthalpy of the pantry air over the box air
+    product_kg_day: {cooler: 20, freezer: 10}
+    product_kj_kg: {cooler: 54, freezer: 315}   # cooler: 15 K at 3.6 kJ/kgK; freezer: to 0 C, freeze, on to -23 C
+    fan_w: {cooler: 60, freezer: 120}
+    defrost_kwh_day: {cooler: 0.0, freezer: 1.6}  # off-cycle defrost in the cooler; electric, four a day, in the freezer
+    defrost_w: {cooler: 0, freezer: 1200}         # the freezer's defrost heaters (four 20-minute defrosts a day: 1.6 kWh)
+    door_heater_w: {cooler: 0, freezer: 40}       # the freezer door's frame heater
+    cop: {cooler: 3.2, freezer: 1.8}  # water-cooled, condensing to the ground loop at about 15 C
+    run_hours: 16
+    margin: 1.2
+    cu_sizes_kw: [0.6, 0.9, 1.2, 1.5, 2.0, 2.6, 3.5]
   essentials_kw: {well_pump: [1.1, 2.0], booster: [0.75, 1.5], septic_unit: [0.25, 24.0], fridges: [0.3, 9.0], lights: [0.5, 6.0], network: [0.15, 24.0], erv_fans: [0.35, 24.0], circulators: [0.3, 24.0]}   # kW running, hours a day (ASSUMED)
   generator: {sizes_kw: [22, 26, 30, 38, 48, 60, 80, 100], margin: 1.25, charge_kw: 10.0, eff: 0.25, days: 7.0, tanks_usg: [500, 1000, 2000], fill: 0.80}

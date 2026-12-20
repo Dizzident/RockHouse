@@ -134,6 +134,8 @@ def draw_walls(h, v, level, zc):
 def draw_doors(h, v, level):
     for d in h.doors:
         if d.level != level: continue
+        if d.cased:                                                          # a cased opening: the head line, no leaf
+            v.line([(d.x - d.w / 2, d.y), (d.x + d.w / 2, d.y)] if d.axis == "x" else [(d.x, d.y - d.w / 2), (d.x, d.y + d.w / 2)], "hidden"); continue
         if d.axis == "x":
             hx = d.x - d.w / 2; s = -1 if d.y < h.D / 2 else 1
             v.line([(hx, d.y), (hx, d.y + s * d.w)], "edge"); v.arc((hx, d.y), d.w, 0, 90 * s)
@@ -158,6 +160,12 @@ def draw_openings(h, v, zc, tags=True):
                     v.line([(hx, y), (hx, y + s * dw)], "edge"); v.arc((hx, y), dw, 0 if a_ > 0 else 180, (s * 90) if a_ > 0 else 180 - s * 90)
             else: v.rect(o.c - o.w / 2, y - .175, o.c + o.w / 2, y + .175, "glass", "glass")
             if tags: v.text(o.c, y + s * h.win_d - s * (h.tw + 1.6), o.id, .1, color="#1f4e79", bg=True)
+        elif o.wall in "WE" and o.kind == "door":                            # the areaway door (D22): an insulated pair, opening out onto the landing
+            x = 0 if o.wall == "W" else h.L; s = 1 if o.wall == "W" else -1; xg = x - s * h.win_d; dw = o.w / 2
+            v.rect(xg - .1, o.c - o.w / 2, xg + .1, o.c + o.w / 2, "steel", "steel", lw=.4)
+            for hy, a_ in ((o.c - o.w / 2, 1), (o.c + o.w / 2, -1)):
+                v.line([(xg, hy), (xg - s * dw, hy)], "edge"); v.arc((xg, hy), dw, 0 if s < 0 else 180, (90 * a_) if s < 0 else 180 - 90 * a_)
+            if tags: v.text(x - s * (h.tw + 1.6), o.c, o.id, .1, rot=90, color="#1f4e79", bg=True)
         elif o.wall in "WE":
             x = 0 if o.wall == "W" else h.L; s = 1 if o.wall == "W" else -1; xg = x - s * h.win_d
             v.rect(xg - .175, o.c - o.w / 2, xg + .175, o.c + o.w / 2, "glass", "glass")
@@ -404,10 +412,25 @@ def plan(h, sh, level, furniture=True, tags=True):
         draw_guards(h, v, guard_edges(h, "attic"))
         for g_ in h.frames: v.line([(g_, 5), (g_, D - 5)], "hidden", lw=.4)
         v.text(h.frames[0] + .6, D * .72, f"TR TIE BARS AT {ftin(h.p['steel_tie_z'])}, TYP.", .07, rot=90, bg=True)
-    draw_stairs(h, v, level)
+    draw_stairs(h, v, level); draw_areaway(h, v, level)
     if tags: room_tags(h, v, level)
     plan_dims(h, v, level)
     return v
+
+
+def draw_areaway(h, v, level, tags=True):
+    """The areaway at the east gable (model.House.areaway): its granite lining walls, the landing and the stair up to grade (basement), or the walls'
+    tops with the glass guard and the line of the landing (main floor)."""
+    if level not in ("basement", "main"): return
+    A = h.areaway; S = A["stair"]; x0, y0, x1, y1 = S["rect"]
+    for w in A["walls"].values(): v.rect(*w["box"], "granite", "cut" if level == "basement" else "edge", lw=.8 if level == "basement" else .5)
+    if level == "basement":
+        for i in range(S["n"]): y = y0 + i * S["run"]; v.line([(x0, y), (x1, y)], "edge", lw=.4)
+        v.line([((x0 + x1) / 2, y0 + .5), ((x0 + x1) / 2, y1 - .5)], "edge", lw=.6); v.line([((x0 + x1) / 2 - .4, y1 - 1.3), ((x0 + x1) / 2, y1 - .5), ((x0 + x1) / 2 + .4, y1 - 1.3)], "edge", lw=.6)
+        d = A["drain"]; v.rect(*d, "steel", "steel", lw=.3)
+        if tags: v.text(A["landing"][0] + 2.2, (A["landing"][1] + A["landing"][3]) / 2, f"AREAWAY (A-402)\nEQUIPMENT, 2ND EXIT", .07, rot=90, bg=True)
+    else:
+        v.rect(*A["landing"], "none", "hidden"); v.rect(x0, y0, x1, y1, "none", "hidden")
 
 
 NORTH = "Plan north is up. The big window faces south."
@@ -431,19 +454,19 @@ def area(h, level, fin=True): return sum(r.area for r in h.rooms if r.level == l
 
 def plans(h, proj):
     out = []; bed = next(r for r in h.rooms if r.name == "Primary bedroom"); en = next(r for r in h.rooms if r.name == "Ensuite" and r.level == "second")
-    wic = next(r for r in h.rooms if r.name == "Walk-in closet"); S = {s["name"]: s for s in h.stairs}; ser, sw = S["Service stair"], spirals(h)[0]
+    wic = next(r for r in h.rooms if r.name == "Walk-in closet"); sw = spirals(h)[0]; A = h.areaway
     hx0, hx1, g, by0, by1, tip = gallery(h)
     notes = {
         "basement": ["1. Basement is cut into sound bedrock. Perimeter crushed-granite drain falls 1% to a rock-cut outlet that must daylight below " + ftin(-(h.lv["basement"] - h.p["footing"]["thickness"] - .5)) + " on the lot.",
                      "2. If the survey shows no point that low, the basement cannot drain by gravity. Raise it, or omit it. A pump is not a 10,000-year solution.",
                      "3. Theater, lobby, lower hall and wine cellar are finished. AV / storage, the storage room and the mechanical room are sandstone with granite flags.",
                      f"4. Theater seats 15 on three tiers, screen on the west wall. The wine cellar (glass front, kept at 13 C) opens to the theater and to the lobby.",
-                     f"5. Three ways up: the two spiral stairs ({ftin(2 * sw['r'])} diameter), which land in the theater lobby and in the lower hall open beside it, and the straight service stair in the east wing ({ser['n']} risers). A spiral may not be the only exit from a theater.",
+                     f"5. Three ways up: the two spiral stairs ({ftin(2 * sw['r'])} diameter), which land in the theater lobby and in the lower hall open beside it, and, as the second way out (a spiral may not be the only exit from a theater), the plant room: lower hall, door D14, the plant aisle, door D22 and the areaway stair to grade ({A['stair']['n']} risers). D14: solid-core, self-closing, smoke-sealed; the plant room holds no fuel-burning appliance (battery and generator outdoors). Exit and separation to confirm with the building official.",
                      f"6. C1 posts at mid-depth (y = {ftin(h.D / 2)}) under every floor beam, on granite pads.", "7. Radon is common on Shield granite: vent the drain layer to a north recess.",
                      "8. Under the great hall's heater pit: a stone ring beam on eight 2 ft sandstone piers and a solid hearth pier, all on rock, standing in the lobby and the storage room (A-503)."],
         "main": ["1. Enter from the north between the two spiral stairs. Facing the big window, the kitchen, dining and family rooms are to the left (east) and open to the great hall through arch A01.",
                  f"2. Great hall and entry: {ftin(h.lv['hall_ceiling'])} ceiling. The spiral stairs ({ftin(2 * sw['r'])} diameter, {sw['per_storey']} risers a storey) stand free in the hall and run from the basement to the attic; glass guards ring the floor openings. See A-402.",
-                 "3. West wing: den, library, mudroom, powder, laundry, storage and the music room. East wing: kitchen, dining, breakfast / family room, pantry and the service stair down to the mechanical room.",
+                 "3. West wing: den, library, mudroom, powder, laundry, storage and the music room. East wing: kitchen, dining, breakfast / family room, and the open walk-in pantry with the walk-in cooler and freezer (A-401). The plant room is reached from the lower hall.",
                  "4. All windows and outer doors sit in the plane of the cellular glass, with deep sandstone reveals inside. Jambs are on the half-block grid, sills and heads on course joints. See A-501, A-502 and ST-104.",
                  "5. Interior framing, finishes and glazing are replaceable from inside without disturbing stone.",
                  "6. The masonry heater stands in a sunken pit in the middle of the great hall: a fluted soapstone column, four quadrant sofas, 3 ft aisles on the axes (A-503).", "7. " + NORTH],
