@@ -29,7 +29,8 @@ def test_heater_parts_in_the_scene(scene):
     P = scene.parts
     for n in ("heater_column", "heater_firebox", "heater_core", "heater_rec_shell", "heater_yoke", "heater_basin", "heater_ring_beam", "heater_piers", "heater_hearth_pier", "heater_landing_floor", "heater_oculus_ring"):
         assert n in P and P[n][1].volume() > .5, n
-    assert P["heater_column"][0] == "soapstone" and P["heater_door_glass"][0] == "glass"
+    assert P["heater_column"][0] == "soapstone" and P["heater_door_glass"][0] == "glass" and P["heater_riser"][0] == "firebrick"
+    g = P["heater_door_glass"][1].bounding_box(); assert g[3] - g[0] > 4.0 and g[4] - g[1] > 4.0                    # glass E and W as well as N and S
     b = P["heater_column"][1].bounding_box(); assert b[2] == pytest.approx(HT.FL, abs=.01) and b[5] == pytest.approx(HT.CEIL, abs=.01)
 
 
@@ -57,10 +58,43 @@ def test_guards_round_the_oculus_and_the_landing(h):
 
 
 def test_pit_layout():
-    """Four quadrant sofas round the hearth, 3 ft aisles on the axes, the doors' 4 ft clear of upholstery."""
+    """Four quadrant sofas round the hearth, 3 ft aisles on the axes, a light looking down each aisle."""
     P = HT.PIT; assert P["gap"] >= 3.0 and P["r_front"] - max(HT.FORM["a0"], HT.FORM["b0"]) >= 3.0
     for mat, poly, z0, z1, bev in HT.sofa_parts():
         for x, y in poly: assert math.hypot(x - HT.C[0], y - HT.C[1]) >= P["r_front"] - .05 and math.hypot(x - HT.C[0], y - HT.C[1]) <= P["r_back"] + .05
+    assert {math.degrees(math.atan2(n[1], n[0])) % 360 for n in HT.FACES.values()} == set(map(float, HT.GAPS))
+
+
+def test_four_lights():
+    """Owner 2026-12-20: the fire seen from all four sides, the lights as wide as the code and the stone allow."""
+    O = HT.openings(); assert len(O) == 4 and {o["face"] for o in O} == {"N", "S", "E", "W"}
+    for o in O:
+        assert o["glass_hw"] * 2 >= 2.2 and o["z"][1] - o["z"][0] >= 2.0                                           # was 1.4 x 1.5 ft, N and S only
+        assert o["hw"] < HT.FB["w"] / 2 and o["hw"] < HT.FB["d"] / 2                                               # each light inside the firebox's width: the posts stand clear
+        assert np.isclose(HT.JOINTS, o["z"][0]).any() and np.isclose(HT.JOINTS, o["z"][1]).any()                    # sill and head on bed joints: posts and a lintel course
+    assert set(HT.DOORS) <= set(HT.FACES) and len(HT.DOORS) >= 1
+    assert HT.FORM["a0"] == HT.FORM["b0"]                                                                          # a soft square: the same light every way
+
+
+def test_hearth_and_clearances():
+    """The hearth in front of and beside every light, the 48 in zone in front of the glass and 36 in from it in any direction."""
+    import shapely.geometry as sg
+    x = HT.hearth_ext(); assert x["front_mm"] >= 575 and x["side_mm"] >= 300 and x["obc_front_mm"] == 575          # 400 mm + 175 mm: the fire chamber floor 21 in above the hearth
+    ring = sg.Point(HT.C).buffer(HT.PIT["hearth_r"], 256); S = CH.sofas()
+    for f in HT.FACES:
+        assert ring.contains(sg.box(*HT.hearth_need(f))), f
+        assert sg.box(*HT.view_zone(f)).intersection(S).area < 1e-6, f
+        assert sg.LineString(HT.glass_line(f)).distance(S) >= HT.CODE["any"], f
+    c = CH.clearances()
+    for f, r in c.items(): assert r["front_ft"] >= r["front_req_ft"] and r["side_ft"] >= r["side_req_ft"] and r["covered"] and r["zone_clear"] and r["upholstery_ft"] >= 3.0
+
+
+def test_the_lights_in_the_skin():
+    """The fluted skin has a hole for each light and its head joints fall in the openings beside them, on the posts over them."""
+    cl = HT.Column(nth=120, dz=.12); P = cl.sk.P(); X, Y = P[..., 0] - HT.C[0], P[..., 1] - HT.C[1]
+    for f, (nx, ny) in HT.FACES.items(): assert (cl.cut & (X * nx + Y * ny > 1.5)).sum() > 20, f
+    zb, zt = HT.FB["zf"] + HT.FB["dz"], HT.FB["zf"] + HT.FB["dz"] + HT.FB["door"][1]
+    i = int(np.argmin(np.abs(cl.Z - (zb + zt) / 2))); j = int(np.argmin(np.abs(cl.Z - (zt + .5)))); assert cl.splits(i)[0] == 0.0 and cl.splits(j)[0] == .125
 
 
 def test_the_pool_table_moved_and_the_chandelier_came_down(h):
@@ -80,10 +114,12 @@ def test_stack_is_stone_and_clears_the_ridge(h):
 
 def test_heater_calcs(h):
     R = CH.run(h); o = R["output"]
-    assert o["fuel_kg"] <= o["fuel_max_kg"] and o["path_m"] >= o["path_min_m"] and 5.5 <= o["kw_12h"] <= 8 and o["t_hot"] <= 80 and o["t_body"] < o["t_hot"]
+    assert o["fuel_kg"] <= o["fuel_max_kg"] and o["eta"] >= CH.ETA and o["t_flue"] >= CH.T_MIN and 5.5 <= o["kw_12h"] <= 8 and o["t_hot"] <= 80 and o["t_body"] < o["t_hot"]
     assert R["column_stone_only"]["capacity_g"] > R["column_stone_only"]["demand_g"] and R["stack"]["capacity_g"] > R["stack"]["demand_g"]
     assert R["yoke"]["stress_MPa"] < R["yoke"]["limit_MPa"] and R["bearing"]["hearth_pier_kPa"] < R["bearing"]["rock_kPa"] and R["basin"]["stress_MPa"] < R["basin"]["limit_MPa"]
-    assert 12 < R["soapstone_t"] < 19
+    assert R["posts"]["stress_MPa"] < R["posts"]["limit_MPa"] and R["posts"]["rocking_g"] > R["posts"]["demand_g"]
+    assert R["lintel"]["arching_MPa"] < R["lintel"]["limit_MPa"] and R["lintel"]["stress_MPa"] < R["lintel"]["short_MPa"]
+    assert R["air"]["duct_m2"] >= R["air"]["min_m2"] and 12 < R["soapstone_t"] < 19
 
 
 def test_blender_reads_the_heater_without_manifold():

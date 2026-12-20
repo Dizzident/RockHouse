@@ -51,7 +51,7 @@ def plan(h, v, level, labels=True):
         fb = HT.FB; v.rect(CX - fb["w"] / 2, CY - fb["d"] / 2, CX + fb["w"] / 2, CY + fb["d"] / 2, "none", "hidden", lw=.5, z=3.5)
         if labels:
             v.text(CX, CY - P["r_rim"] - 1.0, f"SUNKEN PIT {ftin(-HT.FL)} DOWN: FOUR QUADRANT SOFAS, 3 FT AISLES", .075, bg=True)
-            v.note((CX + 1.6, CY + .8), (CX + 10.5, CY + 6.5), "Soapstone heater, see-through firebox,\nglass doors N and S (A-503)", .075)
+            v.note((CX + 1.6, CY + .8), (CX + 10.5, CY + 6.5), "Soapstone heater, firebox glazed\non all four faces (A-503)", .075)
     elif level == "second":
         for n, m_, g in cuts("z", L["deck"][2] - .05):
             if n == "heater_landing_floor": v.poly(g, "none", "light", lw=.4, z=2.8)
@@ -120,7 +120,7 @@ def sheet(h, proj):
     v.note((HT.REC["ridge_y"], st["top_z"] - .5), (34, 78), f"Granite stack, top {ftin(st['top_z'])}", .08); v.note((CY + 7, -3.5), (36, -8), "Basin on ring beam and\n8 stone piers; hearth pier", .08)
     # 2 the column from the south
     v = View(sh, "The column from the south", (12.4, 2.2), (11 * s12, 29 * s12), (CX - 5.6, -3.0), s12, '1/2" = 1\'-0"'); elevation(v)
-    v.dim((CX - 2.5, -2.6), (CX + 2.5, -2.6), -2.6, h=.08); v.dim((CX + 4.0, HT.FL), (CX + 4.0, HT.CEIL), CX + 4.0, "y", h=.08)
+    v.dim((CX - HT.FORM["a0"], -2.6), (CX + HT.FORM["a0"], -2.6), -2.6, h=.08); v.dim((CX + 4.0, HT.FL), (CX + 4.0, HT.CEIL), CX + 4.0, "y", h=.08)
     v.note((CX + 1.45, 14), (CX + 3.0, 17.5), f"{HT.FLUTES['n']} flutes, {HT.FLUTES['depth'] * 12:.1f} in deep,\ntwist {HT.TWIST:g} deg/ft", .07)
     v.note((CX + 1.6, 2.5), (CX + 3.0, 5.5), f"Smooth below {ftin(HT.FLUTES['stop'])}", .07); v.note((CX + 2.0, HT.CEIL - .3), (CX + 2.4, HT.CEIL + 1.6), "Flat collar, 1/4 in\nshadow gap to the ceiling", .07)
     # 3, 4, 5 plans
@@ -130,27 +130,48 @@ def sheet(h, proj):
         if lv == "main":
             v.dim((CX - HT.PIT["r_rim"], CY - 10.2), (CX + HT.PIT["r_rim"], CY - 10.2), CY - 10.2, h=.07); v.text(CX + 6.5, CY + 9.6, "AISLE 3'-0\"", .07, bg=True)
         if lv == "second": v.dim((CX - HT.LANDING["r"], CY - 10.2), (CX + HT.LANDING["r"], CY - 10.2), CY - 10.2, h=.07)
-    # 6 the firebox, enlarged
-    v = View(sh, "Firebox, section N-S", (25.4, 9.6), (5.0, 5.4), (CY - 5.0, -3.4), s12 * 1.0, '1/2" = 1\'-0"'); section(h, v, "x", CX + .01)
+    # 6 the firebox and bell, enlarged
+    s38_ = 3 / 8; v = View(sh, "Firebox and bell, section N-S", (25.4, 9.6), (5.0, 5.4), (CY - 6.7, -3.4), s38_, '3/8" = 1\'-0"'); section(h, v, "x", CX + .01)
     for n, m_, g in cuts("x", CX + .01):
-        if n in ("heater_column", "heater_firebox", "heater_door_frame", "heater_door_glass", "heater_hearth_ring", "heater_basin", "heater_hearth_pier"): v.poly(g, m_, "cut", lw=.8, z=3.3)
-    v.note((CY, HT.FB["zf"] + 1.2), (CY + 3.0, 4.2), "Firebrick firebox, glass doors N and S", .07); v.note((CY - .6, -2.5), (CY - 3.6, -3.1), "Air from the hearth pier", .07)
+        if n in ("heater_column", "heater_firebox", "heater_riser", "heater_door_frame", "heater_door_glass", "heater_hearth_ring", "heater_basin", "heater_hearth_pier"): v.poly(g, m_, "cut", lw=.8, z=3.3)
+    g_ = HT.GAS; v.note((CY, HT.FB["zf"] + 1.2), (CY + 3.2, 3.2), "Firebrick firebox, a light\non every face", .07); v.note((CY - .6, -2.5), (CY - 4.6, -3.0), "Air from the hearth pier", .07)
+    v.note((CY - HT.bell_half(5.0) + .2, 5.0), (CY - 6.4, 7.2), "Bell, 6 in soapstone walls:\nthe gas falls along them", .07); v.note((CY, 6.5), (CY + 2.6, 9.2), "Firebrick riser, ports at\nits foot; 12 x 16 in flue", .07)
+    for z in (HT.FB["zf"] + HT.FB["h"] - .3,):
+        for s_ in (-1, 1): v.line([(CY + s_ * .6, z), (CY + s_ * .9, g_["slab"] + .6), (CY + s_ * (HT.bell_half(g_["bell_top"] - .5) - .15), g_["bell_top"] - .4)], "center", lw=.5)
+        for s_ in (-1, 1): v.line([(CY + s_ * (HT.bell_half(4.5) - .15), g_["bell_top"] - .8), (CY + s_ * (HT.bell_half(4.0) - .2), g_["slab"] + .25), (CY + s_ * (HT.riser_half()[1] + .05), g_["slab"] + .25)], "center", lw=.5)
+    # 6a the firebox in plan: the posts, the four lights, the hearth each needs and the 48 in zones
+    x_ = HT.hearth_ext(); v = View(sh, f"Firebox plan at {ftin(1.25)}: lights, hearth, clearances", (12.4, 17.5), (5.5, 4.9), (CX - 7.33, CY - 6.53), 3 / 8, '3/8" = 1\'-0"')
+    v.poly(sg.Point(HT.C).buffer(HT.PIT["hearth_r"], 96), "counter", "light", lw=.4, z=2.0, hatch=False)
+    for mat, poly, z0, z1, bev in HT.sofa_parts():
+        if z1 > HT.PIT["seat"] - .05: v.poly(sg.Polygon(poly).buffer(0), "none", "furn", lw=.3, z=2.1)
+    for n, m_, g in cuts("z", 1.25):
+        if n in ("heater_column", "heater_firebox", "heater_door_frame", "heater_door_glass"): v.poly(g, m_, "cut", lw=.8, z=3)
+    for f in HT.FACES:
+        v.rect(*HT.hearth_need(f)[:2], *HT.hearth_need(f)[2:], "none", "hidden", lw=.45, z=3.2); v.rect(*HT.view_zone(f)[:2], *HT.view_zone(f)[2:], "none", "center", lw=.4, z=3.1)
+    v.note((CX + 2.1, CY + 3.9), (CX + 3.6, CY + 6.0), f"Hearth needed: {x_['front_mm']} mm in front, {x_['side_mm']} mm\neach side (dashed); black granite to r {ftin(HT.PIT['hearth_r'])}", .065)
+    v.note((CX - .8, CY - 5.5), (CX - 7.0, CY - 6.2), "48 in clear in front of the glass (chain)", .065)
+    v.note((CX + 1.9, CY + 1.9), (CX + 3.2, CY + 3.0), "Soapstone corner post", .065)
+    v.dim((CX - HT.FB["door"][0] / 2, CY - 2.8), (CX + HT.FB["door"][0] / 2, CY - 2.8), CY - 2.8, h=.06)
     # 7 table, 8 notes
-    rows = [["Fuel a firing", f"{o['fuel_kg']} kg (firebox allows {o['fuel_max_kg']})"], ["Heat", f"{o['heat_kwh']} kWh: {o['kw_12h']} kW / 12 h"], ["Gas path", f"{o['path_m']} m (min {o['path_min_m']})"],
-            ["Surfaces at peak", f"body {o['t_body']:.0f} C, doors {o['t_hot']:.0f} C, column {o['t_column']:.0f} C"], ["Soapstone", f"{R['soapstone_t']} t, about 100 blocks, 1 ft courses"],
-            ["All heater stone", f"{R['mass_t']} t"], ["Column, no steel", f"{ct['capacity_g']:.2f} g vs {ct['demand_g']:.2f} g"], ["Stone yoke", f"{y_['stress_MPa']:.2f} MPa (limit {y_['limit_MPa']:.1f})"],
-            ["Stack rocking", f"{st['capacity_g']:.2f} g vs {st['demand_g']:.2f} g"], ["Hearth pier on rock", f"{b_['hearth_pier_kPa']} kPa (limit {b_['rock_kPa']})"], ["Ring piers on rock", f"{b_['ring_pier_kPa']} kPa"],
-            ["Basin slab", f"{bs['stress_MPa']:.2f} MPa (limit {bs['limit_MPa']:.1f})"]]
+    po, li = R["posts"], R["lintel"]; gw, gh = HT.FB["door"]
+    rows = [["Lights", f"4, glass {ftin(gw)} x {ftin(gh)}; doors {' and '.join(HT.DOORS)}, E and W fixed"], ["Fuel a firing", f"{o['fuel_kg']} kg (firebox allows {o['fuel_max_kg']})"],
+            ["Heat", f"{o['heat_kwh']} kWh: {o['kw_12h']} kW / 12 h ({o['glass_kwh']} through the glass)"], ["Bell", f"{o['bell_m2']} m2, gas out {o['t_flue']} C, eff. {o['eta']:.0%}"],
+            ["Surfaces at peak", f"body {o['t_body']:.0f} C, lights {o['t_hot']:.0f} C, column {o['t_column']:.0f} C"], ["Hearth, each light", f"{x_['front_mm']} mm in front, {x_['side_mm']} mm each side"],
+            ["Upholstery", f"{min(c['upholstery_ft'] for c in R['clearances'].values()) * 12:.0f} in from any glass (36); 48 in zone in the aisle"],
+            ["Corner posts", f"{po['stress_MPa']:.2f} MPa (limit {po['limit_MPa']:.1f}); sway {po['rocking_g']:.2f} g"], ["Lintels", f"{li['arching_MPa']:.2f} MPa arching; {li['stress_MPa']:.1f} MPa if none"],
+            ["Soapstone", f"{R['soapstone_t']} t, about 100 blocks, 1 ft courses"], ["All heater stone", f"{R['mass_t']} t"], ["Column, no steel", f"{ct['capacity_g']:.2f} g vs {ct['demand_g']:.2f} g"],
+            ["Stone yoke", f"{y_['stress_MPa']:.2f} MPa (limit {y_['limit_MPa']:.1f})"], ["Stack rocking", f"{st['capacity_g']:.2f} g vs {st['demand_g']:.2f} g"],
+            ["Hearth pier on rock", f"{b_['hearth_pier_kPa']} kPa (limit {b_['rock_kPa']})"], ["Basin slab", f"{bs['stress_MPa']:.2f} MPa (limit {bs['limit_MPa']:.1f})"]]
     sh.table(19.0, 8.0, ["Heater", "Value (rockhouse.calcs.heater)"], rows, [2.0, 3.4], h=.095, title="KEY NUMBERS")
     sh.ptext(24.9, 8.0, "NOTES", .14, bold=True)
     sh.ptext(24.9, 7.7, "\n".join([
-        "1. Owner's choice 2026-12-19: one oiled soapstone column, 24 flutes twisting 7 deg/ft, smooth below 4'-3\" and round the doors; 1 ft courses of four blocks, the head joints turning with the twist.",
-        "2. Contraflow heater: firebox, bell in the flare, two down channels, a loop under the black hearth ring, riser to a 12 x 16 in flue up the core. Fire one load a day; two in the coldest weeks.",
-        "3. Soapstone set dry (no mortar): a firing heats it 35-40 K and the courses must move. The firebox and channels are firebrick in fireclay, free of the soapstone.",
-        "4. No steel holds stone. The attic floor's frame round the core bears laterally only. Without it the column and flue stand between the flare and the stone yoke.",
-        "5. The bridge never touches the column: 1 ft clear at the deck. Glass guards 42 in on the oculus and the landing arc.",
-        "6. Cleanouts: two lifting flags in the hearth ring, a soapstone plug on the flare, a plug at the flue's lower bend in the rec room, the stack top.",
-        "7. Combustion air in a stone duct from the basement through the hearth pier to the ash pit: the fire never draws on the hall.",
-        "8. Combustibles 4 in clear of the heater everywhere (audit check i). Nothing combustible within 48 in of a door: the sofas start 5.6 ft out.",
-        "9. RISKS: the stack is a stone thermal bridge through the roof's cellular glass (about 2.8 W/K); the surface temperatures use a simple release model; a certified heater mason must size and sign the core."]), .09, wrap=66)
+        "1. Owner's choice 2026-12-19: one oiled soapstone column, 24 flutes twisting 7 deg/ft, smooth below 4'-3\" and round the lights; 1 ft courses of four blocks, the head joints turning with the twist.",
+        "2. Owner 2026-12-20: the fire seen from all four sides. Gasketed ceramic glass in a light on each face; N and S are side-hinged loading doors, E and W fixed (cleaned from inside). Airwash from slots up the corner posts.",
+        "3. Bell heater: firebox, two throat slots, a bell filling the flare (6 in soapstone walls), the gas falls along them to ports at the foot of a firebrick riser, 12 x 16 in flue up the column. One load a day; two in the coldest weeks.",
+        "4. Soapstone set dry (no mortar): a firing heats it 25-40 K and the courses must move. The firebox and riser are firebrick in fireclay, free of the soapstone.",
+        "5. No steel holds stone. Over the firebox the column stands on four corner posts and a lintel course with its joints on the posts. The attic floor's frame bears laterally only; without it the column stands between the flare and the stone yoke.",
+        "6. The bridge never touches the column: 1 ft clear at the deck. Glass guards 42 in on the oculus and the landing arc. Cleanouts: lifting flags in the hearth ring, a soapstone plug on the flare, the flue's lower bend, the stack top.",
+        "7. Combustion air in a 6 x 8 in stone duct from the basement through the hearth pier to the ash pit (OBC 9.22.1.4): the fire never draws on the hall.",
+        "8. Hearth: OBC 9.22.5.1 400 mm in front + 175 mm (fire chamber floor 21 in above the hearth) = 575 mm, and 300 mm each side (MFeuV; CSA B365 450 mm for a door), in front of every light. Upholstery 48 in clear in front of the glass (CSA B365) and 36 in in any direction (IRC R1002.5). Combustibles 4 in from the stone (audit check i).",
+        "9. RISKS: no listed four-sided masonry heater core exists; it is an engineered, unlisted design (ASTM E1602 / CSA B365 route) for the heater mason and the building official. The stack is a stone thermal bridge (about 2.8 W/K); the temperatures use simple models."]), .09, wrap=66)
     return sh

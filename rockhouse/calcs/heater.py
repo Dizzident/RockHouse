@@ -1,41 +1,75 @@
-"""The masonry heater in the great hall (rockhouse.heater): what it weighs, its output and surface temperatures, and the stone-only checks.
+"""The masonry heater in the great hall (rockhouse.heater): what it weighs, its output and surface temperatures, its fire-code clearances and
+the stone-only checks.
 
-Sizing rules (contraflow practice, EN 15544 / ASTM E1602 form; ASSUMED until checked against the full texts):
-  firebox inner surface (walls, floor, ceiling, less the doors) >= 900 cm2 per kg of fuel; flue-gas path >= 1.3 sqrt(m) metres;
-  heat to the room 0.78 x 4.16 kWh per kg (78 %, wood at 15-20 % moisture), released over about a day from a heavy store.
-Surface temperatures: the release curve P(t) = E t / tau^2 exp(-t / tau) (tau 6 h for a store over 6 t) at its peak, 85 % of it through the
-lower body (the gas path: firebox, bell, down channels, floor loop) and 15 % through the column round the flue; a combined surface
-coefficient of 9 W/m2K (convection about 3.5, radiation about 5.5 at 50 C); the hot band at the door surround 1.5 x the body's mean rise.
-Stone only: no steel holds stone. The column stands on the hearth pier and is held at the top, in service, by the attic floor's frame round
-the core (lateral bearing only), and always by the stone yoke between the rib leaves at z 55-57.
+The firebox is glazed on all four faces (owner 2026-12-20). The smoke can no longer run down beside the firebox, so the heater is a bell
+("Kachelofen" / free gas movement) heater: firebox -> two throat slots -> a bell filling the flare above it (6 in soapstone walls) -> down
+along the bell's walls to ports at the foot of a firebrick riser up its middle -> the 12 x 16 in flue up the column.
+Sizing rules (ASSUMED until a certified heater mason sizes the core):
+  firebox inner surface (walls, floor, ceiling, less the four lights) >= 900 cm2 per kg of fuel (EN 15544 / contraflow practice);
+  the bell: a heat exchanger with NTU = h A / (m cp), h 15 W/m2K, gas in at 850 C, walls at 150 C during the burn, 12.4 kg of gas per kg of wood
+  (excess air 2), burnt over 2 h; the flue gas must leave the bell under the temperature that gives the 78 % assumed and over 110 C (draft,
+  no condensing in the flue);
+  heat to the room 0.78 x 4.16 kWh per kg; during the burn about 4 kW/m2 passes straight through the ceramic glass; the rest is stored.
+Surface temperatures: the release curve P(t) = E t / tau^2 exp(-t / tau) (tau 6 h) at its peak, 85 % of it through the lower body (firebox
+and bell, less the glass) and 15 % through the column round the flue; a combined surface coefficient of 9 W/m2K; the hot band round the
+lights 1.5 x the body's mean rise.
+Stone only: no steel holds stone. Over the firebox the column stands on four soapstone corner posts and a lintel course (the four lights
+between them); it is held at the top, in service, by the attic floor's frame round the core (lateral bearing only), and always by the stone
+yoke between the rib leaves at z 55-57.
 Units: feet in, SI out. x east, y north, z up; main floor z = 0."""
 import math
 from functools import lru_cache
+import shapely.geometry as sg
+from shapely.ops import unary_union
 from .. import heater as HT
 
 FT, G = 0.3048, 9.81; FT3 = FT ** 3
-KWH_KG, ETA, FUEL, PATH_FT, TAU_H, H_SURF, T_ROOM, HOT = 4.16, .78, 24, 36.0, 6.0, 9.0, 20.0, 1.5
+KWH_KG, ETA, FUEL, TAU_H, H_SURF, T_ROOM, HOT = 4.16, .78, 24, 6.0, 9.0, 20.0, 1.5
+BURN_H, Q_GLASS, GAS_KG, CP_GAS, H_GAS, T_IN, T_WALL, T_MIN, UNBURNT = 2.0, 4.0, 12.4, 1.15, 15.0, 850.0, 150.0, 110.0, .03   # ASSUMED, see above
 CP = dict(soapstone=.98, sandstone=.92, firebrick=1.0)                     # kJ/kgK
-VOIDS = dict(bell=2.5 * 1.8 * 3.5, down_channels=2 * 1.0 * 1.0 * 7.5, floor_loop=2 * 1.5 * 2.5 * .9, riser=1.33 * 1.0 * 7.5)   # ft3 inside the lower body (round 3's core)
+SOAP = dict(fc=25.0, mor=10.0, src="soapstone 25-33 MPa compressive (ASTM C170), 10-13 MPa flexural (ASTM C99 / EN 12372): Alberene, Tulikivi Juuka; ASSUMED low end")
 LIVE_PIT = 4.8                                                              # kPa on the pit: assembly use, ASSUMED (more than the 2.4 floor value)
+
+
+@lru_cache(maxsize=1)
+def solids(): return HT.solids()
 
 
 @lru_cache(maxsize=1)
 def volumes():
     """ft3 of each heater part, from the same solids as the scene (rockhouse.heater.solids)."""
-    return {n: (mat, m.volume()) for n, (mat, m) in HT.solids().items()}
+    return {n: (mat, m.volume()) for n, (mat, m) in solids().items()}
+
+
+def plan_area(m, z):
+    """ft2 of the solid's horizontal cut at z."""
+    return sum(sg.Polygon(p).area if sg.Polygon(p).exterior.is_ccw else -sg.Polygon(p).area for p in m.slice(z).to_polygons())
+
+
+def sofas(): return unary_union([sg.Polygon(q) for mat, q, z0, z1, bev in HT.sofa_parts()])
+
+
+def clearances():
+    """Per light: the hearth in front of and beside it (provided vs required), the 48 in zone in front of the glass, the nearest upholstery."""
+    x = HT.hearth_ext(); r = HT.PIT["hearth_r"]; S = sofas(); out = {}
+    for o in HT.openings():
+        f = o["face"]; hw = o["hw"]
+        front = math.sqrt(r * r - (hw + x["side"]) ** 2) - o["s"]                  # the hearth's depth in front of the face, at the side extension's edge
+        side = math.sqrt(r * r - (o["s"] + x["front"]) ** 2) - hw                  # its reach beside the opening, at the required depth
+        z = sg.box(*HT.view_zone(f)); gl = sg.LineString(HT.glass_line(f))
+        out[f] = dict(front_ft=round(front, 2), front_req_ft=round(x["front"], 2), side_ft=round(side, 2), side_req_ft=round(x["side"], 2),
+                      covered=sg.Point(HT.C).buffer(r, 256).contains(sg.box(*HT.hearth_need(f))), zone_clear=z.intersection(S).area < 1e-3,
+                      upholstery_ft=round(gl.distance(S), 2), aisle_ft=round(HT.PIT["r_rim"] - o["glass_s"], 2), glass_w=2 * o["glass_hw"], glass_h=o["z"][1] - o["z"][0], door=o["door"])
+    return out
 
 
 def kN(ft3, mat): return ft3 * FT3 * HT.RHO[mat if mat in HT.RHO else "sandstone"] * G / 1000
 
 
 def run(h):
-    V = volumes(); v = lambda n: V[n][1]; fb = HT.FB; R = {}
-    fl = (fb["w"] + .42) * (fb["d"] + .42) * (fb["h"] + .42); fw, fd = HT.STACK["flue"][0] / 12, HT.STACK["flue"][1] / 12
-    flue_col = fw * fd * (HT.CEIL - HT.FORM["zc"]); voids = sum(VOIDS.values())
-    lo = sum(HT.area_se(*HT.section(HT.FL + (i + .5) * .05)) * .05 for i in range(int((HT.FORM["zc"] - HT.FL) / .05)))      # the lower body, FL to the flare's top
-    col = v("heater_column") - voids - flue_col; lo_net = lo - fl - voids; up_net = col - lo_net
-    W = dict(column=kN(col, "soapstone"), firebox=kN(v("heater_firebox"), "firebrick"), core=kN(v("heater_core") - fw * fd * (HT.CORE["z"][1] - HT.CORE["z"][0]), "sandstone"),
+    V = volumes(); v = lambda n: V[n][1]; fb = HT.FB; R = {}; S_ = solids(); col_m = S_["heater_column"][1]
+    fw, fd = HT.STACK["flue"][0] / 12, HT.STACK["flue"][1] / 12; col = v("heater_column")                   # the column solid is net of the firebox, lights, bell and flue
+    W = dict(column=kN(col, "soapstone"), firebox=kN(v("heater_firebox"), "firebrick"), riser=kN(v("heater_riser"), "firebrick"), core=kN(v("heater_core") - fw * fd * (HT.CORE["z"][1] - HT.CORE["z"][0]), "sandstone"),
              rec_shell=kN(v("heater_rec_shell") + v("heater_cleanout"), "sandstone"), yoke=kN(v("heater_yoke"), "sandstone"))
     S = HT.STACK; x0, x1 = S["x"]; y0, y1 = S["y"]; top = HT.stack_top(h.ridge_top); zl = min(h.z_top(y0), h.z_top(y1)); Hs = top - zl + S["posts"] + S["cap"]
     A_st = (x1 - x0) * (y1 - y0) - fw * fd; W["stack"] = kN(A_st * (top - S["z0"]) + (x1 - x0 + 2 * S["cap_over"]) * (y1 - y0 + 2 * S["cap_over"]) * S["cap"] + 4 * .25 * S["posts"], "granite")
@@ -44,25 +78,52 @@ def run(h):
              hearth_pier=kN(v("heater_hearth_pier"), "sandstone"))
     R["weight_kN"] = {k: round(x, 1) for k, x in W.items()}; R["mass_t"] = round(sum(W.values()) / G, 1); R["soapstone_t"] = round(W["column"] / G, 1)
     R["soapstone_ft3"] = round(col + v("heater_cleanout"), 1)
-    # ---- output
-    A = (2 * fb["d"] * fb["h"] + 2 * fb["w"] * fb["h"] + 2 * fb["w"] * fb["d"] - 2 * fb["door"][0] * fb["door"][1]) * FT ** 2; m_fire = A / .09
-    L = PATH_FT * FT; E = ETA * KWH_KG * FUEL; act = lo_net * FT3 * HT.RHO["soapstone"]; rise = E * 3600 / (act * CP["soapstone"])
-    peak = E / (TAU_H * math.e)                                              # kW, at t = tau
+    from manifold3d import Manifold
+    lo_net = (col_m ^ Manifold.cube((20, 20, HT.FORM["zc"] - HT.FL)).translate((HT.C[0] - 10, HT.C[1] - 10, HT.FL))).volume()      # the soapstone of the lower body, FL to the flare's top
+    # ---- the four lights, the firebox and the output
+    O = HT.openings(); A_gl = sum(o["glass_m2"] for o in O)
+    A = (2 * fb["d"] * fb["h"] + 2 * fb["w"] * fb["h"] + 2 * fb["w"] * fb["d"]) * FT ** 2 - A_gl; m_fire = A / .09
+    E = ETA * KWH_KG * FUEL; E_gl = min(A_gl * Q_GLASS * BURN_H, .3 * E); E_st = E - E_gl
+    act = lo_net * FT3 * HT.RHO["soapstone"] + (v("heater_firebox") + v("heater_riser")) * FT3 * HT.RHO["firebrick"]; rise = E_st * 3600 / (act * CP["soapstone"])
+    peak = E_st / (TAU_H * math.e)                                           # kW, at t = tau
     per = lambda z: sum(math.hypot(*(a - b for a, b in zip(p, q))) for p, q in zip(HT.outline(z), HT.outline(z)[1:] + HT.outline(z)[:1]))
-    A_lo = sum(per(HT.FL + (i + .5) * .25) * .25 for i in range(int((HT.FORM["zc"] - HT.FL) / .25))) * FT ** 2
+    A_lo = sum(per(HT.FL + (i + .5) * .25) * .25 for i in range(int((HT.FORM["zc"] - HT.FL) / .25))) * FT ** 2 - A_gl
     A_up = sum(per(HT.FORM["zc"] + (i + .5) * .25) * .25 for i in range(int((HT.ZT - HT.FORM["zc"]) / .25))) * FT ** 2
     d_lo = .85 * peak * 1000 / (H_SURF * A_lo); d_up = .15 * peak * 1000 / (H_SURF * A_up)
-    R["output"] = dict(firebox_m2=round(A, 2), fuel_max_kg=round(m_fire, 1), fuel_kg=FUEL, heat_kwh=round(E, 1), kw_12h=round(E / 12, 2), kw_24h=round(E / 24, 2), peak_kw=round(peak, 2),
-                       path_m=round(L, 2), path_min_m=round(1.3 * math.sqrt(FUEL), 2), active_t=round(act / 1000, 1), mean_rise_K=round(rise, 1),
+    # the bell: inner walls, its ceiling and the riser's outside take the heat; the gas leaves through the riser's ports
+    g = HT.GAS; zs = [g["slab"] + (i + .5) * .05 for i in range(int((g["bell_top"] - g["slab"]) / .05))]; rx, ry = HT.riser_half()
+    A_bell = (sum(8 * HT.bell_half(z) * .05 for z in zs) + (2 * HT.bell_half(g["bell_top"])) ** 2 - 4 * rx * ry + 4 * (rx + ry) * (g["bell_top"] - g["slab"])) * FT ** 2
+    V_bell = (sum((2 * HT.bell_half(z)) ** 2 * .05 for z in zs) - 4 * rx * ry * (g["bell_top"] - g["slab"])) * FT3
+    mdot = FUEL / BURN_H / 3600 * GAS_KG; NTU = H_GAS * A_bell / (mdot * CP_GAS * 1000); T_out = T_WALL + (T_IN - T_WALL) * math.exp(-NTU)
+    eta = 1 - mdot * CP_GAS * (T_out - T_ROOM) / (FUEL / BURN_H * KWH_KG) - UNBURNT
+    path = (fb["h"] - .5) + (g["bell_top"] - g["slab"]) * 2 + HT.bell_half(g["slab"]) + (HT.CEIL - g["bell_top"])                     # ft: up the firebox, up and down the bell, to the riser, the flue to the ceiling
+    R["output"] = dict(firebox_m2=round(A, 2), fuel_max_kg=round(m_fire, 1), fuel_kg=FUEL, heat_kwh=round(E, 1), glass_kwh=round(E_gl, 1), stored_kwh=round(E_st, 1), kw_12h=round(E / 12, 2),
+                       kw_24h=round(E / 24, 2), peak_kw=round(peak, 2), glass_m2=round(A_gl, 2), bell_m2=round(A_bell, 1), bell_m3=round(V_bell, 2), ntu=round(NTU, 2), t_flue=round(T_out),
+                       eta=round(eta, 3), path_m=round(path * FT, 2), active_t=round(act / 1000, 1), mean_rise_K=round(rise, 1),
                        body_m2=round(A_lo, 1), column_m2=round(A_up, 1), t_body=round(T_ROOM + d_lo, 0), t_hot=round(T_ROOM + HOT * d_lo, 0), t_column=round(T_ROOM + d_up, 0),
-                       burn_h=2.0, firings="one a day; two in the coldest weeks")
+                       burn_h=BURN_H, firings="one a day; two in the coldest weeks")
+    # ---- the posts and the lintels over the lights
+    lim = h.p["materials"]["sandstone"]["mor"] * h.p["materials"]["long_term_stress_ratio"]; r_lt = h.p["materials"]["long_term_stress_ratio"]
+    zp = (O[0]["z"][0] + O[0]["z"][1]) / 2; A_pp = plan_area(col_m, zp) * FT ** 2; zl_ = O[0]["z"][1] + HT.COURSE / 2
+    above = W["column"] + W["riser"] + W["core"] + W["rec_shell"] + W["stack"]                                # all of the column counted (it is mostly above)
+    N_p = 1.25 * (above + W["firebox"]); hw = O[0]["hw"]; Lc = 2 * hw; Le = Lc + 1 / 3; b_l = O[0]["s"] - (fb["w"] / 2 + fb["liner"]); d_l = HT.COURSE
+    P_sh = 1.25 * above * Lc / per(HT.GAS["slab"]); M_l = P_sh * Le * FT / 8; S_l = (b_l * FT) * (d_l * FT) ** 2 / 6
+    tri = .5 * Le * (Le / 2 * math.tan(math.radians(60))) * b_l * FT3 * HT.RHO["soapstone"] * G / 1000; own = b_l * d_l * Le * FT3 * HT.RHO["soapstone"] * G / 1000
+    M_a = 1.25 * (tri + own) * Le * FT / 8                                                                      # arching: the 60 degree triangle of stone over the light, and its own weight
+    b_post = O[0]["s"] - hw; h_post = O[0]["z"][1] - O[0]["z"][0] + 2 * fb["frame"]
+    R["posts"] = dict(area_m2=round(A_pp, 3), load_kN=round(N_p), stress_MPa=round(N_p / A_pp / 1000, 2), limit_MPa=round(r_lt * SOAP["fc"], 2), b_ft=round(b_post, 2), h_ft=round(h_post, 2),
+                      rocking_g=round(b_post / h_post, 3), demand_g=round(h.p["climate"]["Sa02"] / 1.5, 3), sliding_fs=round(.6 / (h.p["climate"]["Sa02"] / 1.5), 1))
+    R["lintel"] = dict(clear_ft=round(Lc, 2), span_ft=round(Le, 2), b_ft=round(b_l, 2), d_ft=d_l, share_kN=round(P_sh, 1), stress_MPa=round(M_l / S_l / 1000, 2), arching_MPa=round(M_a / S_l / 1000, 3),
+                       limit_MPa=round(r_lt * SOAP["mor"], 2), short_MPa=round(SOAP["mor"] / 3, 2))
+    R["clearances"] = clearances(); R["hearth_ext"] = HT.hearth_ext()
+    a_d = HT.AIR["duct"][0] * HT.AIR["duct"][1] * FT ** 2; R["air"] = dict(duct_m2=round(a_d, 4), min_m2=round(math.pi * .05 ** 2, 4))
     # ---- stability, stone only
     sa = h.p["climate"]["Sa02"]; b = 2 * HT.FORM["ac"]
     zb0, zb1 = HT.REC["bend0"], HT.rake_top(); off = HT.REC["ridge_y"] - HT.C[1]; zy = sum(HT.YOKE["z"]) / 2
     f_r = (zb1 - zb0) / (S["z0"] - HT.REC["z0"]); f_u = (S["z0"] - zb1) / (S["z0"] - HT.REC["z0"])
     M_lean = W["rec_shell"] * f_r * off / 2 + (W["rec_shell"] * f_u + W["stack"]) * off               # kN ft: the rake puts the shell above it and the stack 5 ft north
     above_col = W["core"] + W["rec_shell"] + W["stack"]
-    Wc = W["column"] * up_net / col; hc = HT.REC["z0"] - HT.FORM["zc"]; lam_s = (1 + 2 * above_col / Wc) * b / hc
+    Wc = W["column"] * (col - lo_net) / col; hc = HT.REC["z0"] - HT.FORM["zc"]; lam_s = (1 + 2 * above_col / Wc) * b / hc
     R["column_service"] = dict(b_ft=b, h_ft=round(hc, 2), own_kN=round(Wc), carried_kN=round(above_col), capacity_g=round(lam_s, 3), demand_g=round(sa / 1.5, 3))
     Wt = Wc + W["core"] + W["rec_shell"] * (zy - HT.REC["z0"]) / (S["z0"] - HT.REC["z0"]); St = W["rec_shell"] * (S["z0"] - zy) / (S["z0"] - HT.REC["z0"]) + W["stack"]
     Ht = zy - HT.FORM["zc"]; lam_t = 4 * (1 + 2 * St / Wt) * b / Ht
@@ -78,11 +139,11 @@ def run(h):
                       capacity_g=round(lam, 3), sliding_fs=round(.6 / vp, 2), wind_kNm=round(Mw, 1), wind_resist_kNm=round(Rw, 1))
     # ---- bearing: the hearth pier carries the heater, the core, the rec-room shell and the stack; the eight ring piers the basin, the pit and the people
     hp = HT.HEARTH_PIER; A_hp = (hp[2] - hp[0]) * (hp[3] - hp[1]) * FT ** 2
-    N_hp = 1.25 * (W["column"] + W["firebox"] + W["core"] + W["rec_shell"] + W["stack"] + W["hearth_pier"] + pit.get("heater_hearth_ring", 0))
+    N_hp = 1.25 * (W["column"] + W["firebox"] + W["riser"] + W["core"] + W["rec_shell"] + W["stack"] + W["hearth_pier"] + pit.get("heater_hearth_ring", 0))
     pit_A = math.pi * (HT.PIT["r_rim"] * FT) ** 2; N_ring = 1.25 * (W["basin"] + W["ring_beam"] + W["piers"] + W["pit_stone"] - pit.get("heater_hearth_ring", 0)) + 1.5 * LIVE_PIT * pit_A
     A_p = len(HT.piers()) * (HT.PIERS["size"] * FT) ** 2
     R["bearing"] = dict(hearth_pier_kN=round(N_hp), hearth_pier_kPa=round(N_hp / A_hp), ring_piers_kN=round(N_ring), ring_pier_kPa=round(N_ring / A_p), rock_kPa=h.p["rock_bearing_kpa"],
-                        column_on_pier_MPa=round(1.25 * (W["column"] + W["core"] + W["rec_shell"] + W["stack"]) / (HT.area_se(*HT.section(HT.FL)) * FT ** 2) / 1000, 3))
+                        column_on_pier_MPa=round(1.25 * (W["column"] + W["firebox"] + W["riser"] + W["core"] + W["rec_shell"] + W["stack"]) / (HT.area_se(*HT.section(HT.FL)) * FT ** 2) / 1000, 3))
     # the basin slab: radial strips from the hearth pier to the ring beam, under the flags, the sofas and people
     t_ = (HT.BASIN["slab"][1] - HT.BASIN["slab"][0]) * FT; L_ = (HT.BASIN["ring"][0] - min(hp[2] - hp[0], hp[3] - hp[1]) / 2) * FT
     w_ = 1.25 * (t_ * 23.0 + .5 * FT * 23.0) + 1.5 * LIVE_PIT; Mb = w_ * L_ ** 2 / 8
@@ -92,10 +153,21 @@ def run(h):
 
 def checks(h, add):
     """The heater's rows for calcs.checks.run."""
-    R = run(h); o = R["output"]; cs, ct, y, st, br, bs = R["column_service"], R["column_stone_only"], R["yoke"], R["stack"], R["bearing"], R["basin"]
-    add("Heater", "Fuel a firing vs the firebox (900 cm2 a kg, two glass doors)", o["fuel_kg"], o["fuel_max_kg"], "kg", f"Firebox {HT.FB['w']:g} x {HT.FB['d']:g} x {HT.FB['h']:g} ft, inner surface {o['firebox_m2']} m2 less both doors")
-    add("Heater", "Flue-gas path vs the minimum for the fuel load", o["path_min_m"], o["path_m"], "m", "1.3 sqrt(m): firebox, bell, two down channels, the floor loop under the hearth ring, riser")
-    add("Heater", "Surface at the door surround (hot band), at the peak of release", o["t_hot"], 80.0, "C", f"Body mean {o['t_body']:.0f} C over {o['body_m2']} m2, x{HOT} at the doors; {o['heat_kwh']} kWh a firing, peak {o['peak_kw']} kW (ASSUMED 80 C touch limit)")
+    R = run(h); o = R["output"]; cs, ct, y, st, br, bs, po, li, cl, x = R["column_service"], R["column_stone_only"], R["yoke"], R["stack"], R["bearing"], R["basin"], R["posts"], R["lintel"], R["clearances"], R["hearth_ext"]
+    fb = HT.FB; gw, gh = fb["door"]
+    add("Heater", "Fuel a firing vs the firebox (900 cm2 a kg, four lights)", o["fuel_kg"], o["fuel_max_kg"], "kg", f"Firebox {fb['w']:g} x {fb['d']:g} x {fb['h']:g} ft, inner surface {o['firebox_m2']} m2 less four lights of {gw:g} x {gh:g} ft ({o['glass_m2']} m2)")
+    add("Heater", "Bell: efficiency from the flue gas leaving it vs the 78 % assumed", ETA, o["eta"], "-", f"Bell {o['bell_m2']} m2 inside (walls, crown, riser), NTU {o['ntu']}, gas out {o['t_flue']} C; h {H_GAS:g} W/m2K, gas in {T_IN:.0f} C, walls {T_WALL:.0f} C, {UNBURNT:.0%} unburnt (ASSUMED)")
+    add("Heater", "Bell: flue gas leaves warm enough to draw and not condense", T_MIN, o["t_flue"], "C", f"{T_MIN:.0f} C minimum (ASSUMED); the 12 x 16 in flue then rises {HT.CEIL - HT.GAS['bell_top']:g} ft inside the column")
+    add("Heater", "Surface at the light surrounds (hot band), at the peak of release", o["t_hot"], 80.0, "C", f"Body mean {o['t_body']:.0f} C over {o['body_m2']} m2, x{HOT} round the lights; {o['stored_kwh']} of {o['heat_kwh']} kWh stored ({o['glass_kwh']} through the glass while it burns), peak {o['peak_kw']} kW (ASSUMED 80 C touch limit)")
+    for f, c in cl.items():
+        add("Fire code", f"Hearth in front of the {f} light (OBC 9.22.5.1, CSA B365, MFeuV 4.(8))", c["front_req_ft"] * 12, c["front_ft"] * 12, "in", f"{x['front_mm']} mm: 400 mm + {x['obc_front_mm'] - 400} mm for the fire chamber floor {x['raise_mm']} mm above the hearth; black granite ring r {HT.PIT['hearth_r']:g} ft")
+        add("Fire code", f"Hearth beside the {f} light", c["side_req_ft"] * 12, c["side_ft"] * 12, "in", f"{x['side_mm']} mm each side (MFeuV; OBC 200 mm), measured at the full depth in front")
+        add("Fire code", f"Upholstery from the {f} glass, any direction (IRC R1002.5, 36 in)", 36.0, c["upholstery_ft"] * 12, "in", f"The 48 in zone in front of the glass (CSA B365 fuelling side) lies in the 3 ft aisle: {'clear' if c['zone_clear'] else 'NOT CLEAR'}, {c['aisle_ft']:.1f} ft to the pit rim")
+    add("Fire code", "Combustion air duct vs OBC 9.22.1.4 (100 mm diameter)", R["air"]["min_m2"] * 1e4, R["air"]["duct_m2"] * 1e4, "cm2", f"{HT.AIR['duct'][0] * 12:.0f} x {HT.AIR['duct'][1] * 12:.0f} in stone duct up the hearth pier to the ash pit and the airwash slots")
+    add("Heater", "Four corner posts beside the lights: compression", po["stress_MPa"], po["limit_MPa"], "MPa", f"{po['load_kN']} kN factored (everything above) on {po['area_m2']} m2 of soapstone; limit 0.2 f'c, f'c {SOAP['fc']:g} MPa (ASSUMED, {SOAP['src']})")
+    add("Heater", "Lintel over each light: perimeter share, no arching", li["stress_MPa"], li["short_MPa"], "MPa", f"{li['share_kN']} kN on {li['span_ft']} ft, {li['b_ft']} x {li['d_ft']:g} ft soapstone; MOR/3 (a bound: the stone above arches)")
+    add("Heater", "Lintel over each light: with the stone above arching (60 degree triangle)", li["arching_MPa"], li["limit_MPa"], "MPa", f"limit 20% MOR, MOR {SOAP['mor']:g} MPa (ASSUMED)")
+    add("Heater", "Corner posts: sway (each post rocks, the lintel course rigid)", po["demand_g"], po["rocking_g"], "g", f"b/h = {po['b_ft']} / {po['h_ft']} ft; sliding on the dry beds: friction 0.6, FS {po['sliding_fs']}")
     add("Heater", "Column, in service: rocking between the flare and the attic floor (stone)", cs["demand_g"], cs["capacity_g"], "g", f"(1 + 2S/W) b/h, b {cs['b_ft']:g} ft, h {cs['h_ft']} ft, carrying {cs['carried_kN']} kN; Sa(0.2)/1.5")
     add("Heater", "Column and flue, no steel: three-hinge rocking between the flare and the stone yoke", ct["demand_g"], ct["capacity_g"], "g", f"4 (b/H)(1 + 2S/W), H {ct['h_ft']} ft; the attic floor and its frame ignored")
     add("Heater", "Stone yoke: lean of the rake plus seismic, horizontal bending", y["stress_MPa"], y["limit_MPa"], "MPa", f"{y['load_kN']} kN at mid-span of {y['span_ft']:g} ft, one beam {y['section_ft'][0]:g} x {y['section_ft'][1]:g} ft; limit 20% MOR")

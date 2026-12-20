@@ -47,19 +47,25 @@ The owner's choice of 2026-12-19 (round 5's S1, "twisting flutes"). It stands in
 bridge. The model is `rockhouse/heater.py`, the checks `rockhouse/calcs/heater.py`, and the detail sheet A-503.
 
 - **The column:** one oiled soapstone column, 15.3 t in about 100 blocks on 1 ft courses, set dry.
-  - At the base it is a soft 5.0 x 3.4 ft rectangle round a see-through firebox, with glass doors N and S.
+  - At the base it is a soft 4.6 ft square round a firebox glazed on all four faces (owner, 2026-12-20: "if we can see it from all four
+    sides, even better"). Each face has a 2 ft 2 1/2 in x 2 ft light of gasketed ceramic glass looking down an aisle, between four soapstone
+    corner posts under a lintel course. N and S are the loading doors; E and W are fixed and cleaned from inside. Until then the base was a
+    5.0 x 3.4 ft rectangle with 1.4 x 1.5 ft doors N and S only.
   - It flares into a 3.0 ft rounded square that twists 7 degrees a foot.
   - 24 flutes, 0.6 in deep, run from 4 ft 3 in up. Below that, and round the doors, the stone is smooth.
   - At 23 ft 3 in a shallow, flat collar (9 in deep, 4.5 ft across) meets the 24 ft ceiling with a 1/4 in shadow gap. It replaces
     round 5's trumpet, which read as a bottle neck from the entry.
 - **The pit:** a sunken ring 18.2 ft across and 21 in deep.
-  - Four quadrant sofas sit on black honed toe plinths, round a flamed black granite hearth ring.
-  - 3 ft aisles run on the axes, with a tread half way down.
-  - The doors keep 4 ft clear of upholstery.
+  - Four quadrant sofas sit on black honed toe plinths, round a flamed black granite hearth ring 10 ft across (8 ft before the four lights).
+  - 3 ft aisles run on the axes, with a tread half way down. The sofas did not move.
+  - **Fire code, every light:** a hearth 575 mm in front (OBC 9.22.5.1: 400 mm, plus 175 mm because the firebox floor is 21 in above the
+    hearth) and 300 mm each side (MFeuV; the OBC asks 200, CSA B365 450 mm beyond a door side); 48 in clear of upholstery in front of the
+    glass (CSA B365, fuelling side), which falls in the aisle; 38 in to the nearest sofa in any direction (IRC R1002.5: 36 in).
 - **Below the pit:** a sandstone basin on a stone ring beam, carried by eight 2 ft stone piers to the basement floor on rock. Under the
   heater is a solid 5 x 3.5 ft hearth pier.
   - The main-floor beams at x 50 and 62 stop on the ring beam's ledge.
-  - Combustion air comes in a stone duct up the hearth pier to the ash pit.
+  - Combustion air comes in a 6 x 8 in stone duct up the hearth pier (now 5 x 5 ft) to the ash pit, and up a slot in each corner post to
+    wash the glass.
 - **The bridge:** widens into a round landing 11.5 ft across, with a 5.5 ft oculus round the column.
   - A black honed ring edges the oculus, with 42 in glass guards on it and on the landing's arc.
   - The deck stays 1 ft clear of the stone all round.
@@ -68,10 +74,15 @@ bridge. The model is `rockhouse/heater.py`, the checks `rockhouse/calcs/heater.p
   - A stone yoke between the twin rib leaves at z 55-57 holds the rake's lean.
   - A granite stack astride the ridge rises 3 ft above it, to a cap on four posts at z 75 ft 1 in.
   - No steel holds stone. The attic floor's frame round the core gives lateral bearing only.
-- **Output:** 24 kg of wood a firing gives 78 kWh: 6.5 kW over 12 h, from one firing a day (two in the coldest weeks). The gas path is
-  11 m, against a 6.4 m minimum.
-- **Surfaces at peak:** about 51 C on the body, 66 C at the door surround, 26 C on the column. Nothing combustible comes within 4 in
+- **Output:** 24 kg of wood a firing gives 78 kWh: 6.5 kW over 12 h, from one firing a day (two in the coldest weeks). About 13 kWh of it
+  comes straight through the glass while it burns.
+- **Gas path:** with glass all round, the smoke cannot run down beside the firebox, so it is a bell heater. Two throat slots lead into a bell
+  that fills the flare. The gas falls along the bell's 6 in soapstone walls to ports at the foot of a firebrick riser in its middle, then
+  goes up the 12 x 16 in flue. The bell has 8.2 m2 inside; on a simple model the gas leaves it at about 200 C (efficiency about 80 %).
+- **Surfaces at peak:** about 47 C on the body, 60 C round the lights, 25 C on the column. Nothing combustible comes within 4 in
   (audit check i).
+- **Posts and lintels:** everything above (about 50 t) stands on the four corner posts at 1.6 MPa (limit 5, soapstone f'c 25 MPa ASSUMED).
+  The lintels work at 0.1 MPa with the stone arching over them, 2.3 MPa if it did not (MOR 10 MPa ASSUMED).
 - **Stone-only checks:**
   - The column and flue, with no steel, rock at 0.68 g against 0.13 g.
   - The yoke works at 0.61 MPa (limit 1.2). The stack rocks at 0.48 g against 0.24 g.
@@ -86,6 +97,8 @@ bridge. The model is `rockhouse/heater.py`, the checks `rockhouse/calcs/heater.p
   - The stack is a stone thermal bridge through the roof's cellular glass, about 2.8 W/K.
   - The 31 roof stones round the stack are trimmed on site, the only field cuts in the kit.
   - The surface temperatures come from a simple release model. A certified heater mason must size and sign the core.
+  - No listed four-sided heater core exists. This is an engineered, unlisted design (ASTM E1602 / CSA B365 route) that the building
+    official must accept. The large glass makes the burn hotter at the glass and stores less; four lights need more cleaning.
   - The soapstone moves 35-40 K a firing, so it is set dry, free of the firebrick.
 
 ## Building services
