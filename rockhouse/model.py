@@ -692,7 +692,7 @@ class House:
         a("bar counter", 57.0, 42.6, 64.5, 45.29, B, B + 3.5, m="counter")                                    # soapstone body, black granite top and waterfall ends
         for k, x in enumerate((58.4, 60.75, 63.1)): a(f"bar stool {k + 1}", x - .65, 40.95, x + .65, 42.25, B, B + 2.6, m="leather")
         a("lounge sofa", 53.3, 29.8, 59.3, 32.6, B, B + 2.4, m="leather"); a("lounge chair 1", 53.8, 36.4, 56.1, 38.7, B, B + 2.5, m="fabric"); a("lounge chair 2", 56.7, 36.4, 59.0, 38.7, B, B + 2.5, m="fabric")
-        a("soapstone coffee table", 54.8, 33.3, 57.8, 35.3, B, B + 1.25, m="soapstone"); a("lounge rug", 53.1, 29.4, 59.6, 39.1, B, B + .05, m="rug")
+        a("soapstone coffee table", 54.8, 33.3, 57.8, 35.3, B, B + 1.25, m="soapstone"); a("lounge rug", 53.1, 29.75, 59.6, 39.1, B, B + .05, m="rug")        # starts under the sofa: the heater's piers stand just behind it
         return I
 
     # ---------- walls for drawing and 3D ----------

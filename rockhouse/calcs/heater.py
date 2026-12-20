@@ -140,8 +140,28 @@ def run(h):
     # ---- bearing: the hearth pier carries the heater, the core, the rec-room shell and the stack; the eight ring piers the basin, the pit and the people
     hp = HT.HEARTH_PIER; A_hp = (hp[2] - hp[0]) * (hp[3] - hp[1]) * FT ** 2
     N_hp = 1.25 * (W["column"] + W["firebox"] + W["riser"] + W["core"] + W["rec_shell"] + W["stack"] + W["hearth_pier"] + pit.get("heater_hearth_ring", 0))
-    pit_A = math.pi * (HT.PIT["r_rim"] * FT) ** 2; N_ring = 1.25 * (W["basin"] + W["ring_beam"] + W["piers"] + W["pit_stone"] - pit.get("heater_hearth_ring", 0)) + 1.5 * LIVE_PIT * pit_A
+    # the main floor round the pit: the hall B2 that stop on the ring beam's outer ledge (heater.beam_stops), the joists that stop on it (a 3 ft band of floor round the rim)
+    dl, ll = h.p["dead"]["main_floor"], h.p["live"]["floor"]; wb_, hb_ = h.bays; spans = []
+    for g in h.hall_lines:
+        st_ = HT.beam_stops(g)
+        if not st_: continue
+        cv = [s_["c"][1] - math.sqrt((s_["well"] + .6) ** 2 - (g - s_["c"][0]) ** 2) for s_ in h.stairs if s_.get("style") == "fins" and abs(g - s_["c"][0]) < s_["well"] + .6]
+        spans += [(g, "S", st_[0]), (g, "N", (min(cv) if cv else h.D) - st_[1])]                       # wall face to ledge; ledge to the spiral well's curb (or the wall)
+    trib = hb_                                                                                          # a hall beam carries half a bay each side
+    R_beams = sum((1.25 * dl + 1.5 * ll) * trib * FT * L_ * FT / 2 for g, side, L_ in spans)               # kN, every beam end on the ledge
+    band = math.pi * (((HT.PIT["r_rim"] + 3.0) * FT) ** 2 - (HT.PIT["r_rim"] * FT) ** 2); R_joists = (1.25 * dl + 1.5 * ll) * band
+    pit_A = math.pi * (HT.PIT["r_rim"] * FT) ** 2; N_on_ring = 1.25 * (W["basin"] + W["ring_beam"] + W["pit_stone"] - pit.get("heater_hearth_ring", 0)) + 1.5 * LIVE_PIT * pit_A + R_beams + R_joists
+    N_ring = N_on_ring + 1.25 * W["piers"]
     A_p = len(HT.piers()) * (HT.PIERS["size"] * FT) ** 2
+    R["floor_beams"] = dict(spans_ft=[(g, side, round(L_, 2)) for g, side, L_ in spans], reactions_kN=round(R_beams, 1), joists_kN=round(R_joists, 1), longest_ft=round(max(L_ for g, side, L_ in spans), 2) if spans else 0)
+    # the ring beam between the piers: the whole basin, pit, people and floor on it (none to the hearth pier), simply supported between pier faces along its middle,
+    # an L section: the ring (ring r0..r1, ring_z) and its outer ledge (r1..ledge, ring_z[0]..ledge_top); the basin and the pit wall above it ignored
+    B_ = HT.BASIN; A_ = sorted(a % 360 for a in HT.PIERS["angles"]); gap = max((b - a) % 360 for a, b in zip(A_, A_[1:] + A_[:1]))
+    Lr = HT.PIERS["r"] * math.radians(gap) - HT.PIERS["size"]; wr = N_on_ring / (2 * math.pi * HT.PIERS["r"] * FT)
+    parts = [(B_["ring"][1] - B_["ring"][0], B_["ring_z"][1] - B_["ring_z"][0]), (B_["ledge"][1] - B_["ledge"][0], B_["ledge_top"] - B_["ring_z"][0])]
+    Ar = sum(b * d for b, d in parts); zc = sum(b * d * d / 2 for b, d in parts) / Ar; Ir = sum(b * d ** 3 / 12 + b * d * (d / 2 - zc) ** 2 for b, d in parts)
+    Sr = Ir / max(zc, max(d for b, d in parts) - zc) * FT3; Mr = wr * (Lr * FT) ** 2 / 8
+    R["ring_beam"] = dict(gap_deg=round(gap, 1), clear_ft=round(Lr, 2), w_kNm=round(wr, 1), M_kNm=round(Mr, 1), stress_MPa=round(Mr / Sr / 1000, 3), limit_MPa=lim, load_kN=round(N_on_ring))
     R["bearing"] = dict(hearth_pier_kN=round(N_hp), hearth_pier_kPa=round(N_hp / A_hp), ring_piers_kN=round(N_ring), ring_pier_kPa=round(N_ring / A_p), rock_kPa=h.p["rock_bearing_kpa"],
                         column_on_pier_MPa=round(1.25 * (W["column"] + W["firebox"] + W["riser"] + W["core"] + W["rec_shell"] + W["stack"]) / (HT.area_se(*HT.section(HT.FL)) * FT ** 2) / 1000, 3))
     # the basin slab: radial strips from the hearth pier to the ring beam, under the flags, the sofas and people
@@ -174,6 +194,8 @@ def checks(h, add):
     add("Heater", "Stack on the ridge: rocking, stone only", st["demand_g"], st["capacity_g"], "g", f"Rigid block {HT.STACK['x'][1] - HT.STACK['x'][0]:g} x {HT.STACK['y'][1] - HT.STACK['y'][0]:g} ft, {st['free_h_ft']} ft free; 0.3 Sa Sp, Sp 4 (roof element)")
     add("Heater", "Stack on the ridge: 1/50 wind overturning", st["wind_kNm"], st["wind_resist_kNm"] / 1.5, "kNm", "Restoring moment of its own weight / 1.5")
     add("Foundation", "Heater: hearth pier on rock (heater, core, rec-room shell, stack)", br["hearth_pier_kPa"], br["rock_kPa"], "kPa", f"{br['hearth_pier_kN']} kN factored on {HT.HEARTH_PIER[2] - HT.HEARTH_PIER[0]:g} x {HT.HEARTH_PIER[3] - HT.HEARTH_PIER[1]:g} ft")
-    add("Foundation", "Heater: eight ring piers on rock (basin, pit, people)", br["ring_pier_kPa"], br["rock_kPa"], "kPa", f"{br['ring_piers_kN']} kN factored; pit live load {LIVE_PIT} kPa (ASSUMED)")
+    rb, fb_ = R["ring_beam"], R["floor_beams"]
+    add("Foundation", f"Heater: {len(HT.piers())} ring piers on rock (basin, pit, people, the floor round it)", br["ring_pier_kPa"], br["rock_kPa"], "kPa", f"{br['ring_piers_kN']} kN factored, {fb_['reactions_kN']} kN of it from the hall beams on the ledge and {fb_['joists_kN']} kN from the joists; pit live load {LIVE_PIT} kPa (ASSUMED)")
+    add("Heater", "Pit ring beam between piers: bending, stone", rb["stress_MPa"], rb["limit_MPa"], "MPa", f"{rb['clear_ft']} ft clear between piers {rb['gap_deg']:g} deg apart, {rb['w_kNm']} kN/m factored (all of the pit on the ring); ring and ledge as one L section, the basin over it ignored; simple span; limit 20% MOR")
     add("Foundation", "Heater: soapstone base on the basin over the hearth pier", br["column_on_pier_MPa"], .25 * 70, "MPa", "0.25 f'c of the sandstone below")
     add("Heater", "Pit basin slab: radial span, hearth pier to ring beam", bs["stress_MPa"], bs["limit_MPa"], "MPa", f"{bs['span_m']} m span, {bs['t_m'] * 1000:.0f} mm sandstone, {bs['w_kPa']} kPa factored; limit 20% MOR")

@@ -266,7 +266,8 @@ def build():
     from .calcs import heater as CH; HR = CH.run(h); o, b_, y_, st_, bs_ = HR["output"], HR["bearing"], HR["yoke"], HR["stack"], HR["basin"]; n += 1
     E += [CondPageBreak(3 * inch), P(f"{n}. The masonry heater", H1),
           P(f"The owner's choice of 2026-12-19: one oiled soapstone column with 24 twisting flutes in the middle of the great hall, in a sunken pit of four quadrant sofas; "
-            f"see A-503. The firebox ({HT.FB['w']:g} x {HT.FB['d']:g} x {HT.FB['h']:g} ft) is glazed on all four faces (owner 2026-12-20), a light of {HT.FB['door'][0]:g} x {HT.FB['door'][1]:g} ft looking down each aisle, "
+            f"see A-503. The pit is {2 * HT.PIT['r_rim']:.1f} ft across (owner 2026-12-20: the sofas 1 ft farther from the heater, the pit 2 ft wider, {HT.seats()['seats']} seats at {HT.SEAT_W * 12:.0f} in "
+            f"along the cushions' mid-depth instead of 12), its stone ring beam on {len(HT.piers())} piers {HR['ring_beam']['gap_deg']:g} degrees apart at most. The firebox ({HT.FB['w']:g} x {HT.FB['d']:g} x {HT.FB['h']:g} ft) is glazed on all four faces (owner 2026-12-20), a light of {HT.FB['door'][0]:g} x {HT.FB['door'][1]:g} ft looking down each aisle, "
             f"between four soapstone corner posts under a lintel course; N and S are the loading doors. With glass all round, the smoke can no longer run down beside the firebox, so it is a bell heater: "
             f"two throat slots into a bell filling the flare, the gas falling along its 6 in soapstone walls to ports at the foot of a firebrick riser, a 12 x 16 in flue up the column, the rec-room shell and a granite stack on the ridge. "
             f"Every light has a black granite hearth {HR['hearth_ext']['front_mm']} mm in front and {HR['hearth_ext']['side_mm']} mm each side (OBC 9.22.5.1 with its raised-firebox increase; CSA B365; MFeuV), "
@@ -278,7 +279,9 @@ def build():
                    ["Active mass", f"{o['active_t']} t of soapstone and firebrick, mean rise {o['mean_rise_K']} K a firing", "lower body, FL to the flare's top"],
                    ["Surface, peak", f"body {o['t_body']:.0f} C, light surrounds {o['t_hot']:.0f} C, column {o['t_column']:.0f} C (room 20 C)", f"peak release {o['peak_kw']} kW, h 9 W/m2K"],
                    ["Weight", f"soapstone {HR['soapstone_t']} t ({HR['soapstone_ft3']} ft3); all heater stone {HR['mass_t']} t", "pit, basin, ring beam, piers, core, shell, yoke, stack"],
-                   ["Hearth pier on rock", f"{b_['hearth_pier_kPa']} kPa ({b_['hearth_pier_kN']} kN factored)", f"limit {b_['rock_kPa']} kPa"], ["Ring piers on rock", f"{b_['ring_pier_kPa']} kPa", f"pit live load {CH.LIVE_PIT} kPa, ASSUMED"],
+                   ["Hearth pier on rock", f"{b_['hearth_pier_kPa']} kPa ({b_['hearth_pier_kN']} kN factored)", f"limit {b_['rock_kPa']} kPa"], ["Ring piers on rock", f"{b_['ring_pier_kPa']} kPa ({b_['ring_piers_kN']} kN factored)", f"pit live load {CH.LIVE_PIT} kPa, ASSUMED; the hall beams and joists round the pit"],
+                   ["Ring beam", f"{HR['ring_beam']['stress_MPa']:.2f} MPa (limit {HR['ring_beam']['limit_MPa']:.1f}) over {HR['ring_beam']['clear_ft']} ft between piers", "stone, simple span, all of the pit on the ring"],
+                   ["Hall beams at the pit", f"B2 stop on the ring's ledge: spans {', '.join(f'{L_:.1f}' for g_, sd, L_ in HR['floor_beams']['spans_ft'][:2])} ft", "wall to ledge; ledge to the spiral's curb"],
                    ["Column, no steel", f"{HR['column_stone_only']['capacity_g']:.2f} g against {HR['column_stone_only']['demand_g']:.3f} g", "three-hinge rocking, flare to yoke"],
                    ["Stone yoke", f"{y_['stress_MPa']:.2f} MPa (limit {y_['limit_MPa']:.1f}); lean {y_['lean_thrust_kN']} kN + seismic {y_['seismic_kN']} kN", "horizontal bending, one beam"],
                    ["Stack", f"rocking {st_['capacity_g']:.2f} g against {st_['demand_g']:.2f} g; top z {st_['top_z']:g}", "stone only, 3 ft above the ridge"],

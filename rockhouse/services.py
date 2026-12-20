@@ -137,7 +137,7 @@ FANCOIL_SPOTS = {
     "hall": dict(box=(44.0, 1.0, -1.85, 52.0, 3.5, -1.0), grille=None, where="main-floor zone under the big window, into the south floor slot"),
     "1E1": dict(box=(104.0, 1.0, -2.95, 108.0, 4.0, -2.1), grille=(104.0, 2.3, -0.06, 108.0, 2.65, -0.01), where="plant-room ceiling under the kitchen, toe-kick floor slot"),
     "0W1": dict(box=(27.0, 2.0, -1.85, 33.0, 6.0, -1.0), grille=(27.0, 1.0, -2.06, 33.0, 1.4, -2.0), where="main-floor zone over the theater's back, slot in its ceiling"),
-    "0H1": dict(box=(39.5, 11.0, -1.85, 45.5, 14.7, -1.0), grille=(45.1, 11.0, -2.06, 45.5, 14.7, -2.0), where="main-floor zone under the hall, ceiling slot in the lobby, west of the heater's piers"),
+    "0H1": dict(box=(39.0, 11.0, -1.85, 44.5, 14.7, -1.0), grille=(44.1, 11.0, -2.06, 44.5, 14.7, -2.0), where="main-floor zone under the hall, ceiling slot in the lobby, west of the heater's piers and 1 ft clear of its ring beam (2026-12-20: 1 ft west, the pit grew)"),
     "1W6": dict(box=(13.0, 44.0, 12.1, 17.0, 48.0, 12.95), grille=(13.0, 43.4, 11.94, 17.0, 43.8, 12.0), where="second-floor zone over the laundry, ceiling slot"),
     "2E11": dict(box=(88.0, 20.5, 26.1, 93.0, 24.5, 26.95), grille=(93.8, 21.0, 24.2, 93.84, 24.0, 25.0), where="over the walk-in closet's ceiling, high slot in the partition"),
     "2W11": dict(box=(19.0, 20.5, 26.1, 24.0, 24.5, 26.95), grille=(18.16, 21.0, 24.2, 18.2, 24.0, 25.0), where="over the walk-in closet's ceiling, high slot in the partition"),

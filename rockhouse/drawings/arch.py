@@ -25,7 +25,7 @@ def zones(h):
 def frame_posts(h, level):
     """Mid-depth C1 posts standing on this level: wing frames on the main and second floors, every frame in the basement."""
     a, b = h.hall_x
-    if level == "basement": return list(h.frames)
+    if level == "basement": return [g for g in h.frames if not HD.HT.under_ring(g, h.D / 2)]       # none under the heater's pit: the hall beams stop on its ring beam
     if level in ("main", "second"): return [g for g in h.frames if not a < g < b]
     return []
 

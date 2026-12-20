@@ -65,15 +65,23 @@ bridge. The model is `rockhouse/heater.py`, the checks `rockhouse/calcs/heater.p
   - 24 flutes, 0.6 in deep, run from 4 ft 3 in up. Below that, and round the doors, the stone is smooth.
   - At 23 ft 3 in a shallow, flat collar (9 in deep, 4.5 ft across) meets the 24 ft ceiling with a 1/4 in shadow gap. It replaces
     round 5's trumpet, which read as a bottle neck from the entry.
-- **The pit:** a sunken ring 18.2 ft across and 21 in deep.
+- **The pit:** a sunken ring 20.2 ft across and 21 in deep.
   - Four quadrant sofas sit on black honed toe plinths, round a flamed black granite hearth ring 10 ft across (8 ft before the four lights).
-  - 3 ft aisles run on the axes, with a tread half way down. The sofas did not move.
+  - Owner, 2026-12-20: the sofas moved 1 ft back from the heater to seat more people, and the pit grew with them (18.2 ft before).
+    Measured along the seat cushions' mid-depth inside the arms, each sofa has 7 ft 7 1/2 in of seat (6 ft 0 1/2 in before): 15 seats at
+    24 in, against 12.
+  - 3 ft aisles run on the axes, with a tread half way down.
+  - A 3 ft walk stays between the pit's curb and each spiral stair's well (4 ft before).
   - **Fire code, every light:** a hearth 575 mm in front (OBC 9.22.5.1: 400 mm, plus 175 mm because the firebox floor is 21 in above the
     hearth) and 300 mm each side (MFeuV; the OBC asks 200, CSA B365 450 mm beyond a door side); 48 in clear of upholstery in front of the
-    glass (CSA B365, fuelling side), which falls in the aisle; 38 in to the nearest sofa in any direction (IRC R1002.5: 36 in).
-- **Below the pit:** a sandstone basin on a stone ring beam, carried by eight 2 ft stone piers to the basement floor on rock. Under the
-  heater is a solid 5 x 3.5 ft hearth pier.
-  - The main-floor beams at x 50 and 62 stop on the ring beam's ledge.
+    glass (CSA B365, fuelling side), which falls in the aisle; 50 in to the nearest sofa in any direction (IRC R1002.5: 36 in).
+- **Below the pit:** a sandstone basin on a stone ring beam (2 ft deep, 22 ft across its ledge), carried by eight 2 ft stone piers to the
+  rock. Under the heater is a solid 5 x 5 ft hearth pier.
+  - The piers stand on an 18.7 ft circle, no two more than 60 degrees apart. In the basement, three are in the storage room, two stand
+    just behind the bar lounge sofa's back corners (the walks round its ends stay open), one between the tasting stools and the west
+    spiral, one south of the tasting plinth and one in the lobby. None is in a doorway, a stair well or the path to the plant room.
+  - The main-floor beams at x 50 and 62 stop on the ring beam's ledge: 11 ft 10 in from the south wall, 3 ft 11 in on to the spiral
+    wells' curbs. There is no basement post under the pit.
   - Combustion air comes in a 6 x 8 in stone duct up the hearth pier (now 5 x 5 ft) to the ash pit, and up a slot in each corner post to
     wash the glass.
 - **The bridge:** widens into a round landing 11.5 ft across, with a 5.5 ft oculus round the column.
@@ -96,7 +104,8 @@ bridge. The model is `rockhouse/heater.py`, the checks `rockhouse/calcs/heater.p
 - **Stone-only checks:**
   - The column and flue, with no steel, rock at 0.68 g against 0.13 g.
   - The yoke works at 0.61 MPa (limit 1.2). The stack rocks at 0.48 g against 0.24 g.
-  - The hearth pier bears 473 kPa and the ring piers 305 kPa, against 1000 kPa.
+  - The hearth pier bears 392 kPa and the ring piers 500 kPa (now with the hall beams and joists round the pit), against 1000 kPa.
+  - The ring beam works at 0.97 MPa between piers (limit 1.2), the basin slab at 0.90 MPa.
 - **What moved:** the great hall's sofas, rug, coffee table and ring chandelier are gone.
   - The rec room's pool table moved south to x 52-60, y 9-13.5, keeping 4.5 ft of cue room clear of the flue.
   - The rec sofa now stands against the north wall, facing the flue.

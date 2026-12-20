@@ -125,3 +125,20 @@ def test_heater_calcs(h):
 def test_blender_reads_the_heater_without_manifold():
     """Blender's Python imports rockhouse.heater: it must not need manifold3d at import time."""
     src = open(HT.__file__).read().split("def solids")[0]; assert "manifold3d" not in src.split('"""', 2)[-1]
+
+
+def test_the_pit_grew_for_more_seats(h):
+    """Owner 2026-12-20: the sofas 1 ft farther from the heater (about 12 -> 15 seats at 24 in); a 3 ft walk to each spiral well; the ring beam,
+    its piers and the hall beams grew with the pit, and the piers keep out of the basement's furniture, doorways and stairs."""
+    import shapely.geometry as sg
+    P = HT.PIT; assert (P["r_front"], P["r_back"], P["r_rim"]) == (6.6, 9.6, 10.1) and HT.seats()["seats"] >= 15
+    for s in [s for s in h.stairs if s["kind"] == "spiral"]: assert math.dist(s["c"], HT.C) - s["well"] - P["r_rim"] - P["curb_over"] >= 3.0 - 1e-6, s["name"]
+    B = HT.BASIN; assert B["ring"][1] == P["r_rim"] and B["ring"][0] < HT.PIERS["r"] < B["ring"][1] and B["ledge"][0] == B["ring"][1]
+    A = sorted(HT.PIERS["angles"]); assert max((b - a) % 360 for a, b in zip(A, A[1:] + A[:1])) <= 60
+    keep = [sg.box(i.x0, i.y0, i.x1, i.y1) for i in h.items if i.level == "basement"] + [sg.Point(s["c"]).buffer(s["well"], 64) for s in h.stairs if s["kind"] == "spiral"]
+    keep += [sg.box(d.x - 2.8, d.y - d.w / 2, d.x + 2.8, d.y + d.w / 2) if d.axis == "y" else sg.box(d.x - d.w / 2, d.y - 2.8, d.x + d.w / 2, d.y + 2.8) for d in h.doors if d.level == "basement"]
+    keep += [sg.box(p.x0, p.y0, p.x1, p.y1) for p in h.partitions if p.level == "basement"]
+    for q in HT.piers(): assert all(sg.box(*q).distance(k) > 0 for k in keep), q
+    for g in h.hall_lines: st = HT.beam_stops(g); assert st and math.hypot(g - HT.C[0], st[0] - HT.C[1]) < B["ledge"][1] and HT.under_ring(g, h.D / 2)
+    R = CH.run(h); assert R["ring_beam"]["stress_MPa"] < R["ring_beam"]["limit_MPa"] and R["bearing"]["ring_pier_kPa"] < R["bearing"]["rock_kPa"]
+    assert min(c["upholstery_ft"] for c in R["clearances"].values()) >= 4.0

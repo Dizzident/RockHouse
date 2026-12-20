@@ -5,8 +5,9 @@ Feet; x east, y north, z up; main floor z = 0.
 What it is, from the rock up:
   * a solid sandstone pier (5 x 5 ft) under the hearth, and eight 2 ft sandstone piers on a ring, from the basement floor (on rock) to a
     stone ring beam; the ring beam carries a sandstone basin, the pit floor; the main-floor beams at x 50 and 62 stop on its outer ledge;
-  * the sunken pit, 18.2 ft across and 21 in deep: a sandstone curb 12 in above the hall floor, sandstone flags, a black flamed granite
-    hearth ring 10 ft across round the heater, four quadrant sofas on black honed toe plinths, 3 ft aisles on the axes, a tread half way down;
+  * the sunken pit, 20.2 ft across and 21 in deep: a sandstone curb 12 in above the hall floor, sandstone flags, a black flamed granite
+    hearth ring 10 ft across round the heater, four quadrant sofas on black honed toe plinths, 3 ft aisles on the axes, a tread half way down
+    (owner 2026-12-20: the sofas pushed 1 ft back from the heater, the pit 18.2 -> 20.2 ft, about 15 seats at 24 in instead of 12: seats());
   * the heater and column in coursed, oiled soapstone: a soft 4.6 ft square round a firebox glazed on all four faces (owner 2026-12-20:
     "if we can see it from all four sides, even better"; it was a 5.0 x 3.4 ft rectangle with doors N and S), four corner posts and a
     lintel course carrying the column, a bell with a firebrick riser in the flare; flaring into a 3.0 ft rounded square that twists
@@ -37,9 +38,14 @@ FACES = {"N": (0, 1), "S": (0, -1), "E": (1, 0), "W": (-1, 0)}               # g
 DOORS = ("N", "S")                                                          # side-hinged, gasketed, for loading and cleaning; E and W are fixed lights cleaned from inside
 CODE = dict(front_base=400, front_bump=(150, 300, 50, 25), front_mfeuv=500, front_b365=450, side=(200, 300), view=48 / 12, any=36 / 12)   # mm / ft: see hearth_ext()
 GAS = dict(slab=3.25, bell_top=8.25, wall=.5, riser_wall=.21, port=.5, throat=(.33, 1.8))   # bell over the firebox; 6 in soapstone walls; a firebrick riser up its middle
-PIT = dict(r_front=5.6, r_back=8.6, r_rim=9.1, gap=3.0, seat=-.33, back_top=.9, rim_top=1.0, hearth_r=5.0, tread=-.875)   # hearth 4.0 -> 5.0 (2026-12-20): 23 in in front of every light
-BASIN = dict(slab=(-2.75, -2.0), ring=(7.6, 9.1), ring_z=(-4.25, -2.75), ledge=(9.1, 10.0), ledge_top=-2.07)   # under the flags: slab, ring beam, the beams' seat
-PIERS = dict(r=8.35, size=2.0, angles=(0, 50, 100, 145, 195, 240, 300, 335))   # clear of the lobby-storage door (D 0-sto at x 56, y 12) and the partitions
+PIT = dict(r_front=6.6, r_back=9.6, r_rim=10.1, gap=3.0, seat=-.33, back_top=.9, rim_top=1.0, hearth_r=5.0, tread=-.875, curb_over=.06)   # hearth 4.0 -> 5.0 (2026-12-20): 23 in
+                                                                            # in front of every light; the sofas 1 ft farther back (2026-12-20: r_front 5.6, r_back 8.6, r_rim 9.1)
+BASIN = dict(slab=(-2.75, -2.0), ring=(8.6, 10.1), ring_z=(-4.75, -2.75), ledge=(10.1, 11.0), ledge_top=-2.07)   # under the flags: slab, ring beam (2 ft deep since the
+                                                                            # pit grew, 2026-12-20: it spans 60 degrees between piers on a bigger circle), the beams' seat
+PIERS = dict(r=9.35, size=2.0, angles=(15, 69, 111, 143, 195, 240, 300, 345))   # under the ring beam's middle, no two more than 60 degrees apart (its span). In the basement
+                                                                            # (2026-12-20): 15, 300, 345 in the storage room; 69 and 111 behind the lounge sofa's back corners (the
+                                                                            # walks round its ends stay open); 143 between the tasting stools and the west spiral; 195 south of the
+                                                                            # tasting plinth; 240 in the lobby. Clear of door D 0-sto (x 56, y 12), the partitions and the spirals
 HEARTH_PIER = (53.5, 17.5, 58.5, 22.5)                                      # solid under the heater (the 4.6 ft square base), basement floor to the basin
 AIR = dict(duct=(.5, .67), wash=(.125, .25))                                # combustion air: a 6 x 8 in stone duct up the hearth pier; an airwash slot up each corner post
 PIER_FOOT = -16.0                                                           # the piers stand on the rock, through the basement floor's cellular glass (2026-12-19): no load on the glass
@@ -336,6 +342,13 @@ def sofa_parts():
 
 
 ARM_W, ARM_PROUD = .6, .03                                                  # arm width inside the base's end; how far the arm stands out past it (3/8 in)
+SEAT_W = 2.0                                                                # a seat, measured along the cushions' mid-depth inside the arms
+
+
+def seats():
+    """The pit's seating: the seat cushions' length along their mid-depth arc between the arms, a sofa and in all, and seats at SEAT_W each."""
+    rf, rb = PIT["r_front"], PIT["r_back"]; rm = (rf + rb - .8) / 2; g = (PIT["gap"] + .2 + 2 * ARM_W) / 2
+    L = rm * (math.pi / 2 - 2 * math.asin(g / rm)); return dict(r_mid=round(rm, 2), sofa_ft=round(L, 2), total_ft=round(4 * L, 2), seats=int(4 * L / SEAT_W + 1e-9), per_sofa=round(L / SEAT_W, 2))
 
 
 def pit_stone():
@@ -344,7 +357,7 @@ def pit_stone():
     out.append(("heater_pit_flags", "flags", circle(rb), FL - .25, FL))
     for k in range(4):
         out += [("heater_pit_wall", "ashlar", q, BASIN["slab"][1], rt - .3) for q in quadrant(rb, rr, k, 4)]
-        out += [("heater_pit_curb", "ashlar", q, rt - .3, rt) for q in quadrant(rb - .06, rr + .06, k, 3)]
+        out += [("heater_pit_curb", "ashlar", q, rt - .3, rt) for q in quadrant(rb - PIT["curb_over"], rr + PIT["curb_over"], k, 3)]
         out += [("heater_toe_plinths", "counter", q, FL, FL + .3) for q in quadrant(rf + .35, rb, k, 1, PIT["gap"] + .3)]
     for k in range(4):                                                      # one tread half way down each aisle: flamed granite on a sandstone block
         Q = aisle(k, rb - 1.3, rr + .02); out += [("heater_pit_treads", "ashlar", Q, FL, PIT["tread"] - .17), ("heater_pit_treads_top", "granite_tread", Q, PIT["tread"] - .17, PIT["tread"])]
@@ -355,6 +368,18 @@ def piers():
     """Plan squares of the eight ring piers."""
     s = PIERS["size"] / 2; return [(C[0] + PIERS["r"] * math.cos(math.radians(a)) - s, C[1] + PIERS["r"] * math.sin(math.radians(a)) - s,
                                     C[0] + PIERS["r"] * math.cos(math.radians(a)) + s, C[1] + PIERS["r"] * math.sin(math.radians(a)) + s) for a in PIERS["angles"]]
+
+
+def under_ring(x, y, pad=.1):
+    """True if plan point (x, y) lies under the pit's ring beam or inside it (no floor post there: the hall beams stop on the ledge)."""
+    return math.hypot(x - C[0], y - C[1]) < BASIN["ledge"][1] + pad
+
+
+def beam_stops(g):
+    """(y0, y1): where a main-floor beam on grid x = g stops on the ring beam's outer ledge, south and north of the pit; None if it misses the pit."""
+    rp = BASIN["ring"][1] + .05
+    if abs(g - C[0]) >= rp: return None
+    e = math.sqrt(rp ** 2 - (g - C[0]) ** 2); return C[1] - e, C[1] + e
 
 
 def rec_section(n=64):
@@ -456,5 +481,5 @@ def solids(by0=22.0):
 
 def info():
     """Key numbers for model.json, the drawings and the report."""
-    return dict(c=C, fl=FL, zt=ZT, ceil=CEIL, form=FORM, collar=COLLAR, twist=TWIST, flutes=FLUTES, firebox=FB, faces=list(FACES), doors=DOORS, hearth_ext=hearth_ext(), gas=GAS, pit=PIT, basin=BASIN, piers=piers(), hearth_pier=HEARTH_PIER,
+    return dict(c=C, fl=FL, zt=ZT, ceil=CEIL, form=FORM, collar=COLLAR, twist=TWIST, flutes=FLUTES, firebox=FB, faces=list(FACES), doors=DOORS, hearth_ext=hearth_ext(), gas=GAS, pit=PIT, seats=seats(), basin=BASIN, piers=piers(), hearth_pier=HEARTH_PIER,
                 landing=LANDING, ceil_hole=CEIL_HOLE, core=CORE, rec=dict(REC, bend1=rake_top()), yoke=YOKE, stack=STACK, attic_hole=ATTIC_HOLE)
