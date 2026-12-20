@@ -12,7 +12,7 @@ FT = 30.48; loc = lambda x, y, z: U.Vector(x * FT, -y * FT, z * FT); SMS = U.get
 TILE = {"soapstone": (2, 2), "sandstone": (2.2, 1.2), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "flags": (1.82, 1.22), "counter": (.8, .8), "weave": (.25, .25)}; ROUGH = {"granite": .5, "granite_roof": .55}; PH = OUT + "/textures_photo"; SHINE = dict(soapstone=1, lumber=1.3, flags=.55, counter=.35, oak=.8, oak_door=.8, wood=.75, oak_floor=.62, granite=1, granite_roof=1)
 # least roughness by glTF material: the finishes the photo scans (all polished, about .02) cannot give. Flamed fins, hearth and pit treads; honed plinths and oculus ring.
 # Mirror-black stone there read as steel plates and shimmered under the moving camera (2026-12-20)
-FINISH = {"V_granite_tread": .55, "V_counter_honed": .42}
+FINISH = {"V_granite_tread": .55, "V_counter_honed": .42, "V_flags": .32}        # honed floor flags: the polished-slab scan read as a mirror and shimmered
 # the heater's fire (2026-12-20): flame cards' brightness (M_Fire Intensity), the glow of the embers and logs (times their colour), the point light
 # in the flames (lumens, M_FireFlicker on it). Set against the baked hall at 4K HDR: the flames' cores stay below white
 FIRE = dict(flames=2.6, embers=2.6, logs=1.6, light=110, light_z=1.0)
