@@ -119,7 +119,19 @@ def mats():
     def em(n, c, s): g = N(n); g.set((0, 0, 0), 1); g.b.inputs["Emission Color"].default_value = (*c, 1); g.b.inputs["Emission Strength"].default_value = s; return g
     em("lamp", (1, .78, .52), 14); em("downlight", (1, .86, .68), 9); g = em("screen", (.25, .45, .8), .55); im = OUT / "stills" / "exterior_south.png"
     if im.exists(): t = g.n("ShaderNodeTexImage"); t.image = bpy.data.images.load(str(im)); t.image.pack(); g.l(t.outputs[0], g.b.inputs["Emission Color"])
-    em("flame", (.15, .35, 1.0), 6); em("fire", (1.0, .45, .12), 18)
+    em("flame", (.15, .35, 1.0), 6)
+    # the heater's fire (2026-12-20; rockhouse.textures.fire and embers_logs): flame cards showing a frame of the flipbook, their brightness as alpha;
+    # a bed of embers and charred logs whose colour is also their glow. Not in the light bake (bake_light.lamps_on): Unreal draws a live fire
+    def burn(name, img, es, rough, tile=None):
+        g = N(name); t = g.n("ShaderNodeTexImage"); f = OUT / "textures" / img
+        if f.exists(): t.image = bpy.data.images.load(str(f), check_existing=True)
+        if tile: t.projection = "BOX"; t.projection_blend = .3; g.l(g.coord((1 / tile,) * 3), t.inputs["Vector"])
+        else: g.l(g.n("ShaderNodeTexCoord").outputs["UV"], t.inputs["Vector"])
+        g.l(t.outputs["Color"], g.b.inputs["Emission Color"]); g.set((0, 0, 0) if not tile else t.outputs["Color"], rough, Emission_Strength=es); return g, t
+    g, t = burn("fire", "fire.png", 5.0, 1.0); bw = g.n("ShaderNodeRGBToBW"); g.l(t.outputs["Color"], bw.inputs[0]); a = g.n("ShaderNodeMath", operation="MULTIPLY", use_clamp=True, i_1=3.0)
+    g.l(bw.outputs[0], a.inputs[0]); g.l(a.outputs[0], g.b.inputs["Alpha"])
+    if hasattr(g.m, "surface_render_method"): g.m.surface_render_method = "BLENDED"
+    burn("embers", "embers.jpg", 3.0, .9, .6); burn("logs", "logs.jpg", 2.0, .85, .6)
     # the heater (rockhouse.heater): oiled soapstone, grey-green with pale talc veins, satin; darker in the joints (mesh attribute jt) and the flute bottoms (cav)
     g = N("soapstone"); tc = g.n("ShaderNodeTexCoord"); cl = g.n("ShaderNodeTexNoise", i_Scale=1.6, i_Detail=6.0, i_Roughness=.6); g.l(tc.outputs["Object"], cl.inputs["Vector"])
     vn = g.n("ShaderNodeTexNoise", i_Scale=2.5, i_Detail=8.0, i_Distortion=1.5); g.l(tc.outputs["Object"], vn.inputs["Vector"]); vr = g.n("ShaderNodeMath", operation="SUBTRACT", i_0=.5); g.l(vn.outputs["Fac"], vr.inputs[1])
@@ -127,7 +139,16 @@ def mats():
     base = g.mix(g.ramp(cl.outputs["Fac"], [(.25, (.085, .12, .13)), (.8, (.20, .26, .27))]), (.27, .33, .34), vm.outputs[0])
     jt = g.n("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="jt"); cv = g.n("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="cav")
     c = g.mix(g.mix(base, (.35, .35, .35), jt.outputs["Fac"], "MULTIPLY"), (.62, .64, .64), cv.outputs["Fac"], "MULTIPLY")
+    ph = OUT / "textures_photo" / "P_soapstone.jpg"; rough = None                    # the 4K stone the game uses (rockhouse.photo_textures.soapstone), box-mapped on a 2 m tile
+    if ph.exists():
+        mp = g.n("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (.5, .5, .5); g.l(tc.outputs["Object"], mp.inputs["Vector"])
+        def img(f, nc=False):
+            t = g.n("ShaderNodeTexImage"); t.image = bpy.data.images.load(str(f), check_existing=True); t.projection = "BOX"; t.projection_blend = .25; g.l(mp.outputs["Vector"], t.inputs["Vector"])
+            if nc: t.image.colorspace_settings.name = "Non-Color"
+            return t.outputs["Color"]
+        base = img(ph); rough = img(ph.with_name("P_soapstone_r.jpg"), True); c = g.mix(g.mix(base, (.35, .35, .35), jt.outputs["Fac"], "MULTIPLY"), (.62, .64, .64), cv.outputs["Fac"], "MULTIPLY")
     fn = g.n("ShaderNodeTexNoise", i_Scale=60.0, i_Detail=4.0); g.l(tc.outputs["Object"], fn.inputs["Vector"]); g.bump(fn.outputs["Fac"], .05, .002); g.set(c, .4, Coat_Weight=.22, Coat_Roughness=.18)
+    if rough: g.l(rough, g.b.inputs["Roughness"])
     N("firebrick").set((.42, .27, .17), .9); N("fabric_dk").set((.37, .31, .25), .95)
     # the basement bar and wine room (owner 2026-12-20): honed black granite, backlit onyx, bottles, the arcade's screens and marquees
     granite("honed_black", [(0, (.035, .035, .04)), (.6, (.07, .07, .075)), (1, (.11, .105, .11))], .3, island=False, spk=300)
@@ -313,9 +334,20 @@ def heater_column():
     o["grid_nt"] = int(cl.sk.rho.shape[1]); return o                     # rows of grid_nt vertices round the axis: export_viewer.grid_uv maps it without seams
 
 
+def heater_flames():
+    """The flame cards (rockhouse.heater.flame_cards) as quads with their flipbook cells as uv, in place of the scene's thin slabs, and the fire's light."""
+    sys.path.insert(0, str(ROOT)); from rockhouse import heater as HT
+    Q = HT.flame_cards(); V = [tuple(c * F for c in p) for P, _ in Q for p in P]; me = bpy.data.meshes.new("heater_fire"); me.from_pydata(V, [], [tuple(range(4 * k, 4 * k + 4)) for k in range(len(Q))])
+    uv = me.uv_layers.new(name="UVMap"); uv.data.foreach_set("uv", [c for _, U in Q for q in U for c in q]); me.materials.append(MAT["fire"]); me.update()
+    o = bpy.data.objects.new("heater_fire", me); col("house").objects.link(o)
+    d = bpy.data.lights.new("heater_fire_light", "POINT"); d.energy = 60; d.color = (1, .55, .24); d.shadow_soft_size = .25        # a warm point in the flames (off in the bake)
+    L = bpy.data.objects.new("heater_fire_light", d); L.location = (HT.C[0] * F, HT.C[1] * F, (HT.FB["zf"] + 1.0) * F); col("lights").objects.link(L); return o
+
+
 def house():
     for p in sorted((OUT / "scene").glob("*.npz")):
         if p.stem == "heater_column": heater_column(); continue
+        if p.stem == "heater_fire": heater_flames(); continue
         d = np.load(p, allow_pickle=False); c = "detail" if p.stem.startswith("detail") else ("site" if str(d["mat"]) == "flags_out" else "house"); mt = str(d["mat"]); mt = ("oak_z" if "trim" in p.stem else "oak_y" if "stringer" in p.stem else "oak_x") if mt == "oak" else mt; mesh(p.stem, *(grid_cut(d["v"], d["f"]) if p.stem.startswith(("drywall", "partitions", "theater_walls", "ceilings")) else (d["v"], d["f"])), mt, c)
     for s in "LR":                                                       # front door pulls move with the leaves
         o = bpy.data.objects.get("door_front_" + s)

@@ -39,3 +39,19 @@ Everything not listed here (geometry, needle and fern cards, birch bark, terrain
 | rock_moss_set_02 | mossy boulders | https://polyhaven.com/a/rock_moss_set_02 | CC0 1.0 |
 | dead_tree_trunk | fallen log | https://polyhaven.com/a/dead_tree_trunk | CC0 1.0 |
 | tree_stump_01 | stump | https://polyhaven.com/a/tree_stump_01 | CC0 1.0 |
+
+## The house's photographic surfaces (rockhouse/photo_textures.py)
+
+Fetched at 2K or 4K, whichever keeps each surface at about one texel per pixel on a 4K screen (README, "Texture detail at 4K"). Checked 2026-12-20.
+
+| Asset | Used for | Size | URL | Licence |
+|---|---|---|---|---|
+| sandstone_blocks_08 | sandstone walls, the exposed (joint-free) ashlar | 4K | https://polyhaven.com/a/sandstone_blocks_08 | CC0 1.0 |
+| oak_veneer_01 | oak, doors, dark wood, framing lumber | 4K | https://polyhaven.com/a/oak_veneer_01 | CC0 1.0 |
+| WoodFloor051 | oak floors | 4K | https://ambientcg.com/a/WoodFloor051 | CC0 1.0 |
+| Granite002A | granite skin a and d, flamed fins, floor flags | 4K | https://ambientcg.com/a/Granite002A | CC0 1.0 |
+| Granite003A | counters, black honed plinths | 4K | https://ambientcg.com/a/Granite003A | CC0 1.0 |
+| Granite001A | granite skin b | 2K | https://ambientcg.com/a/Granite001A | CC0 1.0 |
+| Granite005A | granite skin c | 2K | https://ambientcg.com/a/Granite005A | CC0 1.0 |
+| Fabric036 | upholstery, rugs, carpet | 2K | https://ambientcg.com/a/Fabric036 | CC0 1.0 |
+| Marble009 | the heater's soapstone: its pattern, recoloured to the approved grey-green | 4K | https://ambientcg.com/a/Marble009 | CC0 1.0 |

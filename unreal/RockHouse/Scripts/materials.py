@@ -37,7 +37,7 @@ def house(noise):
     c = g.custom(COMMON + """
 float2 u = UV * UVScale.xy; float3 A = Texture2DSample(Tex, TexSampler, u).rgb * Tint; float3 N; N.xy = (Texture2DSample(Nrm, NrmSampler, u).rg * 2 - 1) * Bump; N.z = sqrt(saturate(1 - dot(N.xy, N.xy)));
 float open = smoothstep(.36, .62, LUM(Sk)); float nz = Texture2DSample(Noise, NoiseSampler, WP.xy / 700).r, nf = Texture2DSample(Noise, NoiseSampler, WP.xy / 90 + WP.z / 130).r;
-float R = saturate(Rough * Texture2DSample(Rgh, RghSampler, u).r), M = Metal; R = max(R, .5 * open * Stone * (1 - M));
+float R = max(saturate(Rough * Texture2DSample(Rgh, RghSampler, u).r), MinRough), M = Metal; R = max(R, .5 * open * Stone * (1 - M));
 float wet = Wet * open * Stone; A *= lerp(1, .55, wet * .9); R = lerp(R, .16 + .25 * nf, wet * .85); N = lerp(N, float3(0, 0, 1), wet * .5 * saturate(WN.z));
 float snow = saturate((WN.z - .38 + (nz - .5) * .35) * 4) * open * smoothstep(0, .6, Snow * 1.5 - nz * .5); snow = max(snow, saturate((WN.z + .12) * 2) * (nf > .62) * .35 * open * Snow);
 A = lerp(A, float3(.80, .84, .90), snow); R = lerp(R, .8, snow); M *= 1 - snow; N = lerp(N, float3(0, 0, 1), snow);
@@ -45,7 +45,7 @@ float live = Live * Rays; float3 L = Lm * LampScale * LampC + Sk * SkyC * (1 - l
 float4 r = R * float4(-1, -.0275, -.572, .022) + float4(1, .0425, 1.04, -.04); float a4 = min(r.x * r.x, exp2(-9.28 * nv)) * r.x + r.y; float2 AB = float2(-1.04, 1.04) * a4 + r.zw;
 Em = Baked * (A * (1 - M) * L + (F0 * AB.x + AB.y) * L * lerp(1.0, .8, R) * lerp(1, smoothstep(.30, .45, R), Rays)) + Glow * lerp(1, Lamps, GlowLamps) * lerp(1, A, GlowTex);
 Ro = R; Me = M; No = N; AO = 1 - Baked * (1 - live); return A;
-""", F3, dict(Em=F3, Ro=F1, Me=F1, No=F3, AO=F1), Tex=g.texobj("Tex", white()), UV=g.uv(0), Tint=g.vector("Tint", (1, 1, 1)), Nrm=g.texobj("Nrm", flat(), "NORMAL"), Rgh=g.texobj("Rgh", white_mask(), "MASKS"), UVScale=g.vector("UVScale", (1, 1, 0)), Bump=g.scalar("Bump", 1), Rough=g.scalar("Rough", .5), Metal=g.scalar("Metal", 0), Stone=g.scalar("Outdoor", 1), Live=g.scalar("Live", 0), Noise=g.texobj("Noise", noise, "MASKS"),
+""", F3, dict(Em=F3, Ro=F1, Me=F1, No=F3, AO=F1), Tex=g.texobj("Tex", white()), UV=g.uv(0), Tint=g.vector("Tint", (1, 1, 1)), Nrm=g.texobj("Nrm", flat(), "NORMAL"), Rgh=g.texobj("Rgh", white_mask(), "MASKS"), UVScale=g.vector("UVScale", (1, 1, 0)), Bump=g.scalar("Bump", 1), Rough=g.scalar("Rough", .5), MinRough=g.scalar("MinRough", 0), Metal=g.scalar("Metal", 0), Stone=g.scalar("Outdoor", 1), Live=g.scalar("Live", 0), Noise=g.texobj("Noise", noise, "MASKS"),
         WN=wn, WP=wp, CV=cv, Lm=(lm, "RGB"), Sk=(sk, "RGB"), LampScale=g.scalar("LampScale", 1), LampC=(g.p("LampColor"), ""), SkyC=(g.p("SkyColor"), ""), Wet=g.p("Wet"), Snow=g.p("Snow"), Lamps=g.p("Lamps"), Baked=g.p("Baked"), Rays=g.p("RayTraced"), Glow=g.vector("Glow", (0, 0, 0)), GlowLamps=g.scalar("GlowLamps", 1), GlowTex=g.scalar("GlowTex", 0))
     g.out(BASE_COLOR=(c, "return"), EMISSIVE_COLOR=(c, "Em"), ROUGHNESS=(c, "Ro"), METALLIC=(c, "Me"), NORMAL=(c, "No"), AMBIENT_OCCLUSION=(c, "AO")); return g.done()
 
@@ -196,6 +196,25 @@ float fl = Flash * (.35 + .9 * Texture2DSample(Noise, NoiseSampler, p * .4 + .37
 return max(C, 0);
 """, F3, At=at, Disk=sd, WP=g.node("WorldPosition"), CP=g.node("CameraPositionWS"), Noise=g.texobj("Noise", noise, "MASKS"), Cloud=g.p("Cloud"), Day=g.p("Day"), Phase=g.p("WindPhase"), ToSun=(g.p("ToSun"), ""), ToMoon=(g.p("ToMoon"), ""), SunC=(g.p("SunColor"), ""), SkyC=(g.p("SkyColor"), ""), SunUp=g.p("SunUp"), Storm=g.p("Storm"), Flash=g.p("Flash"))
     g.out(EMISSIVE_COLOR=c); return g.done()
+
+
+@keep("M_Fire", "M_FireFlicker")
+def fire():
+    """The heater's flames (2026-12-20): additive, unlit, two-sided cards. Each card's uv is one cell of the 4 x 4 flipbook (rockhouse.textures.fire,
+    rockhouse.heater.flame_cards); the card plays the loop from that cell, Fps frames a second, cross-fading each frame into the next, and its
+    brightness wavers a little on two slow beats of its own. Tex holds colour times brightness (sRGB), no white in it: Intensity sets how bright
+    it burns on the HDR screen. M_FireFlicker is the light function that makes the fire's point light waver with it."""
+    g = Mat("M_Fire", blend_mode=U.BlendMode.BLEND_ADDITIVE, shading_model=U.MaterialShadingModel.MSM_UNLIT, two_sided=True)
+    c = g.custom("""
+float2 c = floor(UV * 4), l = frac(UV * 4); float id = (3 - c.y) * 4 + c.x; float t = T * Fps + id * 5.3; float f0 = floor(t), a = t - f0;
+float k0 = fmod(id + f0, 16), k1 = fmod(id + f0 + 1, 16);
+float2 u0 = (float2(fmod(k0, 4), 3 - floor(k0 / 4)) + l) / 4, u1 = (float2(fmod(k1, 4), 3 - floor(k1 / 4)) + l) / 4;
+float3 f = lerp(Texture2DSample(Tex, TexSampler, u0).rgb, Texture2DSample(Tex, TexSampler, u1).rgb, smoothstep(0, 1, a));
+float w = .86 + .09 * sin(T * 6.1 + id * 2.3) + .05 * sin(T * 13.7 + id * 1.1); return f * Intensity * w;
+""", F3, UV=g.uv(0), T=g.node("Time"), Tex=g.texobj("Tex", white()), Fps=g.scalar("Fps", 10), Intensity=g.scalar("Intensity", 6))
+    g.out(EMISSIVE_COLOR=c); g.done()
+    g = Mat("M_FireFlicker", material_domain=U.MaterialDomain.MD_LIGHT_FUNCTION)
+    g.out(EMISSIVE_COLOR=g.custom("float s = sin(T * 6.1) * .5 + sin(T * 9.7 + 1.3) * .3 + sin(T * 15.3 + 2.1) * .2; return (.82 + .18 * s).xxx;", F3, T=g.node("Time"))); g.done()
 
 
 @keep("M_Glass")
