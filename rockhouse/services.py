@@ -47,7 +47,7 @@ PLANT = [
     dict(id="WT", name="Water treatment: sediment, softener, UV (frame)", box=(92.0, 29.0, B, 99.0, 30.5, B + 6.0), svc="N"),
     dict(id="EJ", name="Above-floor sewage ejector (plant room drains, condensate)", box=(101.0, 30.0, B, 103.5, 32.0, B + 2.5), svc="N"),
     dict(id="ESW", name="Electrical service frame: main disconnect, transfer switches, main panel, panel EP, surge, battery and generator ties", box=(80.0, 45.5, B, 97.0, 46.5, B + 7.0), svc="S", clear=3.3),   # 2 ft east of D14 (2026-12-20)
-    dict(id="CU-W", name="Wine cooling: dual-circuit condensing unit for the cellar units WC-1 and WC-2 (2 x 1.2 kW at 13 C)", box=(98.0, 46.0, B, 101.0, 48.5, B + 3.0), svc="S"),   # north of the equipment route, beside ESW (2026-12-20)
+    dict(id="CU-W", name="Wine cooling: dual-circuit condensing unit for the cellar units WC-1 and WC-2 (2 x 1.2 kW at 13 C)", box=(98.0, 44.5, B, 101.0, 47.0, B + 3.0), svc="S"),   # its working space on the main aisle, beside ESW (2026-12-20)
     dict(id="CU", name="Walk-in condensing units, freezer and cooler: water-cooled, rejecting to the ground loop (frame)", box=(108.5, 26.0, B, 110.9, 31.0, B + 4.0), svc="W"),   # under the boxes
 ]
 # ---------------------------------------------------------------- wine cooling (owner 2026-12-20): the wine room is open to the stair wells, so the room stays at the house's
@@ -118,7 +118,7 @@ RUNS = [
     dict(id="G-CU", kind="pipe", size=1.5, pts=[(109.0, 11.0, B + 6.5), (109.0, 11.0, ZP), (109.0, 27.0, ZP), (109.0, 27.0, B + 4.0)], what="condenser water to the walk-in units, off the ground-loop header"),
     dict(id="P-R", kind="gas", size=0.75, pts=[(115.6, 16.65, -1.6), (110.8, 16.65, -1.6), (110.8, 15.0, -1.6), (110.8, 15.0, 0.0)], what="propane to the range"),
     # the wine room and the bar (owner 2026-12-20)
-    dict(id="R-W", kind="pipe", size=1.5, pts=[(99.5, 47.3, B + 3.0), (99.5, 47.3, -1.4), (29.5, 47.3, -1.4), (29.5, 47.8, -1.4)],
+    dict(id="R-W", kind="pipe", size=1.5, pts=[(99.5, 45.75, B + 3.0), (99.5, 45.75, -2.5), (99.5, 47.3, -2.5), (99.5, 47.3, -1.4), (29.5, 47.3, -1.4), (29.5, 47.8, -1.4)],
          what="refrigerant line sets from CU-W to the cellar units (through SL-10 and SL-11)"),
     dict(id="R-W1", kind="pipe", size=1.5, pts=[(46.0, 47.3, -1.4), (46.0, 47.8, -1.4)], what="refrigerant branch to WC-1, over the wine vaults"),
     dict(id="D-WC1", kind="duct", size=6, pts=[(45.0, 48.8, -1.85), (45.0, 48.8, -2.3)], what="WC-1 supply into the vault head"),
