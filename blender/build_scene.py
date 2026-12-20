@@ -340,7 +340,7 @@ def heater_flames():
     Q = HT.flame_cards(); V = [tuple(c * F for c in p) for P, _ in Q for p in P]; me = bpy.data.meshes.new("heater_fire"); me.from_pydata(V, [], [tuple(range(4 * k, 4 * k + 4)) for k in range(len(Q))])
     uv = me.uv_layers.new(name="UVMap"); uv.data.foreach_set("uv", [c for _, U in Q for q in U for c in q]); me.materials.append(MAT["fire"]); me.update()
     o = bpy.data.objects.new("heater_fire", me); col("house").objects.link(o)
-    d = bpy.data.lights.new("heater_fire_light", "POINT"); d.energy = 140; d.color = (1, .55, .24); d.shadow_soft_size = .25        # a warm point in the flames (off in the bake)
+    d = bpy.data.lights.new("heater_fire_light", "POINT"); d.energy = 60; d.color = (1, .55, .24); d.shadow_soft_size = .25        # a warm point in the flames (off in the bake)
     L = bpy.data.objects.new("heater_fire_light", d); L.location = (HT.C[0] * F, HT.C[1] * F, (HT.FB["zf"] + 1.0) * F); col("lights").objects.link(L); return o
 
 

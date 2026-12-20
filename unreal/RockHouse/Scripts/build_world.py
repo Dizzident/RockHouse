@@ -15,7 +15,7 @@ TILE = {"soapstone": (2, 2), "sandstone": (2.2, 1.2), "oak_floor": (4.2, 1.44), 
 FINISH = {"V_granite_tread": .55, "V_counter_honed": .42}
 # the heater's fire (2026-12-20): flame cards' brightness (M_Fire Intensity), the glow of the embers and logs (times their colour), the point light
 # in the flames (lumens, M_FireFlicker on it). Set against the baked hall at 4K HDR: the flames' cores stay below white
-FIRE = dict(flames=6.0, embers=5.0, logs=3.0, light=900, light_z=1.0)
+FIRE = dict(flames=2.6, embers=2.6, logs=1.6, light=110, light_z=1.0)
 
 
 def noise_tex():

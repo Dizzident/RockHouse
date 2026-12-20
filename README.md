@@ -307,10 +307,10 @@ The fire shows through all four lights, so it is drawn to be looked at from abou
   - `M_Fire` is additive and unlit. Each card plays the loop from its own frame at 10 frames a second, cross-fading between frames, and its
     brightness wavers on two slow beats.
   - The embers and logs glow in their own colour whether the lamps are on or off.
-  - A warm point light of 900 lm sits in the flames and wavers with them through the light function `M_FireFlicker`. It lights the
+  - A warm point light of 110 lm sits in the flames and wavers with them through the light function `M_FireFlicker`. It lights the
     firebrick, and the hall through the glass.
   - The brightness levels are the `FIRE` constants in `build_world.py`.
-- **Blender:** the cards show one frame, with their brightness as alpha. A 140 W point light sits in the flames.
+- **Blender:** the cards show one frame, with their brightness as alpha. A 60 W point light sits in the flames.
   - None of the fire is in the light bake: Unreal's fire is live.
 
 ### Flicker fixes (2026-12-20)
