@@ -551,7 +551,7 @@ class House:
             xc = (x0 + x1) / 2; nk = (xc + .95, yb - .01, A + 3.5, xc + 2.35, yb + .33, A + 4.6)                               # niche in the back wall, the glass side
             gl = (x1 - 3.4, x1)                                                                                                  # one fixed panel from the side the wc is on; the open side by the bench
             d = dict(name="attic shower" + (" E" if east else ""), east=east, z=A, top=round(T, 3), yf=yf, yb=yb, leaves=(xl, xr), shower=(x0, y0, x1, yb), backing=P + [W], lining=Ln,
-                     niche=nk, niche_t=.05, glass=(*gl, yf - t / 2), drain=(x0 + .1, yb - .35, x1 - .1, yb - .15), outlet=(88.9 if east else 22.0, round(yb - .25, 2)),   # outlet over its stack's head (services)
+                     niche=nk, niche_t=.05, glass=(*gl, yf - t / 2), drain=(x0 + .1, yb - .35, x1 - .1, yb - .15), outlet=(88.9 if east else 22.0, round(yb - .25, 2)),   # outlet: the shower drain, piped to its stack in the attic floor zone (services S-AW, S-AE)
                      valve=(x0 + 1.2, yb, A + 3.9), spray=(x0 + 1.9, yb), rain=(xc, yb, A + 7.35, 1.35), bench=(q[0], y0 - 3.75, q[0] + 1.6, y0), vanity=(q[0], 30.0, q[0] + 2.0, 36.0),
                      wc=(q[2] - 2.4, 38.95, q[2], 40.25), room=list(r.rects[0]))
             if east:                                                                                                             # mirror every x
@@ -656,8 +656,10 @@ class House:
         a("laundry cabinet, deep basin", "main", 20.5, L_["y0"], 23.0, L_["y1"], 0, L_["z1"], m="cabinet"); a("laundry cabinet, supplies", "main", 23.0, L_["y0"], 25.75, L_["y1"], 0, L_["z1"], m="cabinet")
         # the study: a partners' desk with its end on the north wall between W21 and W23 (daylight both sides), a chair each side and one at its end;
         # a wall of books on the cross wall; a reading chair by the west wall
-        a("study desk", "main", 25.6, 42.3, 28.4, D - self.fin, 2.3, 2.5, m="wood"); a("study rug", "main", 23.8, 38.6, 31.6, 48.0, 0, .05, m="rug")
-        for k, (x, y) in enumerate(((24.65, 44.6), (29.35, 44.6), (27.0, 41.25))): a(f"study chair {k + 1}", "main", x - .75, y - .75, x + .75, y + .75, 0, 3.1, m="leather")
+        # the desk is 3 ft wide: the solid stone between the two windows (W21 x 19.5-25.5, W23 x 28.5-34.5), so it stands in front of neither
+        a("study desk", "main", 25.52, 42.3, 28.48, D - self.fin, 2.3, 2.5, m="wood"); a("study rug", "main", 23.0, 38.6, 31.6, 48.0, 0, .05, m="rug")
+        a("study executive chair", "main", 23.3, 44.1, 25.4, 46.2, 0, 4.25, m="leather")                     # the working side, arms, swivel
+        for k, (x, y) in enumerate(((29.5, 45.15), (27.0, 41.3))): a(f"study chair {k + 1}", "main", x - .8, y - .8, x + .8, y + .8, 0, 3.1, m="leather")
         a("study shelves", "main", 34.1, 26.0, 35.3, 40.0, 0, 9, m="cabinet"); a("study reading chair", "main", 12.7, 35.6, 15.0, 37.9, 0, 2.5, m="leather")
         a("library shelves", "main", 34.1, 2, 35.3, 9.5, 0, 9, m="cabinet"); a("library shelves N", "main", 34.1, 14.5, 35.3, 18.75, 0, 9, m="cabinet"); a("den sofa", "main", 4, 10.5, 12, 13.5, 0, 1.4, m="fabric")
         # attic

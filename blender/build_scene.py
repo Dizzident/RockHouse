@@ -109,7 +109,7 @@ def mats():
     g.set((.62, .66, .72), .38, 1.0, Anisotropic=.55)      # a touch cool and more brushed: at .3 it mirrored the sandstone and read gold in the game (owner 2026-12-20: silver)
     granite("granite_tread", [(0, (.16, .16, .17)), (.5, (.22, .22, .23)), (.8, (.27, .25, .25)), (1, (.19, .19, .21))], .62, spk=260); N("carborundum").set((.05, .05, .055), .95)     # dark flamed granite fins; grit line
     N("stainless").set((.62, .63, .65), .27, 1.0); N("painted_steel").set((.34, .36, .37), .5); N("duct").set((.56, .57, .58), .38, 1.0); N("black_steel").set((.025, .025, .028), .38, .7); N("bronze").set((.06, .05, .045), .4, .8); N("brass").set((.75, .52, .22), .25, 1.0); N("black").set((.01, .01, .01), .35); N("white_ceramic").set((.84, .84, .83), .12); N("chrome").set((.80, .81, .83), .07, 1.0); N("mirror").set((.88, .89, .89), .02, 1.0); N("display").set((.03, .10, .12), .15); N("wine").set((.012, .035, .018), .05)
-    for n, c in (("fabric", (.46, .42, .36)), ("fabric_blue", (.10, .16, .24)), ("linen", (.80, .77, .71)), ("linen_green", (.20, .27, .22)), ("leather", (.16, .05, .03)), ("rug", (.24, .17, .12)), ("rug_grey", (.50, .49, .47)), ("bark", (.10, .07, .05)), ("book1", (.35, .08, .06)), ("book2", (.08, .15, .25)), ("book3", (.45, .36, .2)), ("food", (.6, .45, .2))): g = N(n); nz = g.n("ShaderNodeTexNoise", i_Scale=120.0); g.bump(nz.outputs["Fac"], .15, .003); g.set(c, .9 if n != "leather" else .4)
+    for n, c in (("fabric", (.46, .42, .36)), ("fabric_blue", (.10, .16, .24)), ("linen", (.80, .77, .71)), ("linen_green", (.20, .27, .22)), ("leather", (.16, .05, .03)), ("leather_green", (.025, .075, .05)), ("rug", (.24, .17, .12)), ("rug_grey", (.50, .49, .47)), ("bark", (.10, .07, .05)), ("book1", (.35, .08, .06)), ("book2", (.08, .15, .25)), ("book3", (.45, .36, .2)), ("food", (.6, .45, .2))): g = N(n); nz = g.n("ShaderNodeTexNoise", i_Scale=120.0); g.bump(nz.outputs["Fac"], .15, .003); g.set(c, .4 if n.startswith("leather") else .9)
     g = N("needles"); geo = g.n("ShaderNodeObjectInfo"); g.set(g.ramp(geo.outputs["Random"], [(0, (.012, .035, .014)), (1, (.035, .07, .022))]), .8)
     g = N("ground"); nz = g.n("ShaderNodeTexNoise", i_Scale=.12, i_Detail=10.0); g.l(g.coord(), nz.inputs["Vector"]); n2 = g.n("ShaderNodeTexNoise", i_Scale=6.0, i_Detail=8.0); g.l(g.coord(), n2.inputs["Vector"]); gr = g.ramp(n2.outputs["Fac"], [(.3, (.035, .06, .015)), (.7, (.10, .13, .04))]); rk = g.ramp(n2.outputs["Fac"], [(.3, (.16, .15, .145)), (.7, (.32, .29, .28))]); g.bump(n2.outputs["Fac"], .5, .06); g.set(g.mix(gr, rk, g.ramp(nz.outputs["Fac"], [(.55, (0, 0, 0)), (.60, (1, 1, 1))])), .95)
     g = N("water"); nz = g.n("ShaderNodeTexNoise", i_Scale=.6, i_Detail=5.0); g.l(g.coord(), nz.inputs["Vector"]); g.bump(nz.outputs["Fac"], .12, .1); g.set((.01, .03, .04), .05)
@@ -258,7 +258,10 @@ def stair_boxes(level):
     return out
 
 
-def solids(level): return [B(i) for i in M["items"] if i["level"] == level and i["z1"] - i["z0"] > .1 and "rug" not in i["name"]]
+def solids(level):
+    """Plan boxes of what stands on a level's floor: the model's items and the service chases (rockhouse.services), so nothing is set against a chase."""
+    sys.path.insert(0, str(ROOT)); from rockhouse import services as SV
+    return [B(i) for i in M["items"] if i["level"] == level and i["z1"] - i["z0"] > .1 and "rug" not in i["name"]] + [tuple(c["box"]) for c in SV.CHASES.values() if any(abs(z0 - LV[level]) < .5 for z0, _ in c["z"])]
 
 
 def clip(level, box, axis, keep=1.0, reach=3.0):
@@ -720,15 +723,51 @@ def study():
                     bx("joinery_shelf", "cabinet_light", a, y0, z + zz, b_, yf - .05, z + zz + .06, 0)
                     for u in np.arange(a + .1, b_ - .7, .85): bx("basket", "linen" if (k_ + int(u)) % 2 else "fabric", u, y0 + .3, z + zz + .06, u + .75, y0 + 1.7, z + zz + .7, .06, seg=3)
     dk = item("study desk")
-    if dk:                                                                                                               # the partners' desk: legs, a lamp at the window end, books
-        x0, y0, x1, y1 = B(dk); table(x0, y0, x1, y1, dk["z1"], z, t=.15); lamp(x0 + .6, y1 - .7, dk["z1"], 1.6)
-        for k, (u, v) in enumerate(((x1 - .9, y1 - 1.3), (x0 + .5, y0 + 2.4), (x1 - .8, y0 + .8))):
-            for j in range(3 - k % 2): bx("desk_book", ["book1", "book3", "linen"][(j + k) % 3], u, v, dk["z1"] + j * .1, u + .55, v + .8, dk["z1"] + j * .1 + .09, .01)
-        for k, ch in enumerate(items("study chair", lv)):
-            cx, cy = mid(ch); chair(cx, cy, "E" if cx < x0 else "W" if cx > x1 else "N", "leather", z)
+    if dk: partners_desk(dk, z)
+    ex = item("study executive chair")
+    if ex: exec_chair(ex, "E" if mid(ex)[0] < dk["x0"] else "W", z)
+    for ch in items("study chair", lv):
+        cx, cy = mid(ch); chair(cx, cy, "E" if cx < dk["x0"] else "W" if cx > dk["x1"] else "N", "leather", z)
     rc = item("study reading chair")
     if rc: club(rc, "W", "leather"); bx("side_table", "wood", rc["x0"] + .1, rc["y1"] + .15, z, rc["x0"] + 1.0, rc["y1"] + 1.05, z + 1.9, .02); lamp(rc["x0"] + .55, rc["y1"] + .6, z + 1.9, 1.9)
     q = r["rects"][0]; art_on(lv, q, "E", 4.0, 3.0, "linen_green", z=z + 4.4)
+
+
+def partners_desk(i, z):
+    """A partners' desk along y: oak top with a green leather inset, a drawer pedestal at each end on each side (three drawers a face, brass
+    pulls), a modesty panel down the middle of the kneehole, a banker's lamp at the window end, a few books and a blotter."""
+    x0, y0, x1, y1 = B(i); top = i["z1"]; t = .12; pd = 1.6; xm = (x0 + x1) / 2; o = .07
+    bx("desk_top", "oak", x0, y0, top - t, x1, y1, top, .02); bx("desk_leather", "leather_green", x0 + .3, y0 + .55, top, x1 - .3, y1 - .55, top + .012, .005)
+    for a, b_ in ((y0 + o, y0 + o + pd), (y1 - o - pd, y1 - o)):                                       # the two pedestals, each worked from both sides
+        bx("desk_plinth", "wood", x0 + o + .06, a + .06, z, x1 - o - .06, b_ - .06, z + .3, 0); bx("desk_pedestal", "oak", x0 + o, a, z + .3, x1 - o, b_, top - t, .01)
+        h = (top - t - z - .36) / 3
+        for k in range(3):
+            zz = z + .33 + k * h
+            for xf, s in ((x0 + o, -1), (x1 - o, 1)):
+                p, q = sorted((xf, xf + s * .04)); bx("desk_drawer", "oak", p, a + .04, zz + .02, q, b_ - .04, zz + h - .02, .008)
+                p, q = sorted((xf + s * .04, xf + s * .09)); bx("desk_pull", "brass", p, (a + b_) / 2 - .22, zz + h / 2 - .025, q, (a + b_) / 2 + .22, zz + h / 2 + .025, .01)
+    bx("desk_modesty", "oak", xm - .03, y0 + o + pd, z + 1.0, xm + .03, y1 - o - pd, top - t, 0)
+    bx("desk_rail", "oak", x0 + o, y0 + o + pd, top - t - .25, x1 - o, y1 - o - pd, top - t, 0)          # the apron over the kneehole (the centre drawer's carcass)
+    cyl("bankers_base", "brass", x0 + .55, y1 - .55, top, top + .08, .22); cyl("bankers_stem", "brass", x0 + .55, y1 - .55, top + .08, top + 1.05, .03, n=10)
+    bx("bankers_shade", "linen_green", x0 + .3, y1 - 1.15, top + 1.0, x0 + .8, y1 - .1, top + 1.22, .08, seg=3); bx("bankers_bulb", "lamp", x0 + .38, y1 - 1.05, top + .98, x0 + .72, y1 - .2, top + 1.0, 0)
+    for k, (u, v) in enumerate(((x1 - .9, y1 - 1.5), (x1 - .85, y0 + .7))):
+        for j in range(3 - k): bx("desk_book", ["book1", "book3", "linen"][(j + k) % 3], u, v, top + j * .1, u + .55, v + .8, top + j * .1 + .09, .01)
+    bx("desk_blotter", "black", x0 + .45, (y0 + y1) / 2 - 1.0, top + .012, x0 + 1.5, (y0 + y1) / 2 + .2, top + .02, 0)
+
+
+def exec_chair(i, face, z):
+    """Executive desk chair with arms in its item box: five-star base on casters, gas column, a deep leather seat, a tall buttoned back with a
+    headrest, padded arms. face: the way the sitter looks."""
+    x0, y0, x1, y1 = B(i); cx, cy = mid(i); s = {"E": (1, 0), "W": (-1, 0), "N": (0, 1), "S": (0, -1)}[face]
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + .3; ex, ey = cx + .95 * math.cos(a), cy + .95 * math.sin(a); tube([(cx, cy, z + .3), (ex, ey, z + .22)], .05, "black_steel"); cyl("caster", "black", ex, ey, z, z + .2, .09, n=12)
+    cyl("chair_column", "black_steel", cx, cy, z + .3, z + 1.3, .09, n=16)
+    P = lambda u, v: (cx + s[0] * u - s[1] * v, cy + s[1] * u + s[0] * v)                                # u toward the desk, v across
+    def bxu(n, m, u0, v0, z0, u1, v1, z1, bev):
+        a, b = P(u0, v0), P(u1, v1); bx(n, m, min(a[0], b[0]), min(a[1], b[1]), z + z0, max(a[0], b[0]), max(a[1], b[1]), z + z1, bev, seg=4)
+    bxu("chair_seat", "leather", -.85, -.85, 1.3, .9, .85, 1.75, .14); bxu("chair_back", "leather", -1.05, -.8, 1.6, -.75, .8, 4.0, .16)
+    bxu("chair_head", "leather", -1.0, -.55, 3.7, -.7, .55, 4.25, .12)
+    for v in (-.95, .8): bxu("chair_arm", "leather", -.6, v, 2.25, .55, v + .15, 2.45, .05); bxu("chair_arm_post", "black_steel", -.1, v + .04, 1.7, .05, v + .11, 2.25, .01)
 
 
 def east_wing():
