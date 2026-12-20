@@ -67,10 +67,10 @@ def quantities(h):
     roofA = sum((b - a) * ((D / 2 - ys) + (yn - D / 2)) / cs for a, b, ys, yn in Z); run_ = sum(b - a for a, b, *_ in Z)
     rg = roofA * r["granite_in"] / 12 * gw["roof_factor"] + run_ * (gw["ridge"] + 2 * gw["eave"]) + 4 * (D / 2 - Z[0][2]) / cs * gw["verge"] + eave_pl
     W = h.p["stone_unit"]["wall"]; skin = W["t"] / 12 * gw["wall_factor"]; zk = 18 * c                                       # the skin stops under the eave planks, 18 courses up
-    hole_g = {k: sum(o.w * (o.h + 2 * c) for o in h.openings if o.wall == k) for k in "SNWE"}
+    hole_g = {k: sum(o.w * (o.h + c) + (o.w + 2 * o.inset) * c for o in h.openings if o.wall == k) for k in "SNWE"}       # the head spans pier to pier over an inset window's stubs
     wall_g = sum(((L + 2 * t) - sum(q[3] - q[2] for q in h.piers if q[1] == k)) * (zk + c) * skin - hole_g[k] * skin for k in "SN")
     wall_g += sum((D + 2 * s) * (z0 - step + c) + (D + 2 * s) ** 2 / 4 * h.tan - hole_g[k] for k in "WE") * skin
-    wall_g += sum(o.w * c * (1.0 + 1.25) for o in h.openings if o.wall in "SNWE")                   # heads 12 in and sills 15 in deep, to the frame in the glass
+    wall_g += sum(((o.w + 2 * o.inset) * 1.0 + o.w * 1.25) * c for o in h.openings if o.wall in "SNWE")      # heads 12 in and sills 15 in deep, to the frame in the glass
     pier = 0
     for g, side, a, b, yi, yo in h.piers:
         o = abs(yo - yi); pier += (b - a) * ((o + h.tg) * (h.z_plank(-(t + o)) - g0) + (o + h.tg) ** 2 / 2 * h.tan - (o + h.tg) * step)
@@ -110,20 +110,21 @@ def flat_arches(h):
     Returns the arches (dicts, kN and m) and, for the south and north walls, the worst pier (ratio, where) in sliding on the
     bed under the heads and in overturning along the wall. Equal arches either side of a pier balance; the last pier of a
     row and a pier between unequal arches take the difference. Between two rows of windows the wall is solid from pier to
-    pier, so a pier can only turn over the height of the openings beside it."""
+    pier, so a pier can only turn over the height of the openings beside it. An inset window's arch springs from the pier faces, over its stubs."""
     m = h.p["materials"]; gs, gg = m["sandstone"]["gamma"], m["granite"]["gamma"]; W = h.p["stone_unit"]["wall"]; gw = granite_weights(h); mu = h.p["friction"]["stone_stone"]
     c = h.course * FT; face = h.ts * FT * gs + W["t"] * IN * gw["wall_factor"] * gg; t60 = math.tan(math.radians(60)); al = math.atan(SKEW / W["course"]); A = []
     for o in h.openings:
         if o.wall not in "SNWE": continue
-        L = o.w * FT; top = (18.5 * h.course if o.wall in "SN" else h.z_plank(min(o.c, h.D - o.c)) - h.course / 2) * FT; hf = L / 2 * t60; ht = max(min(hf, top - o.z1 * FT - c), 0.0)
+        L = (o.w + 2 * o.inset) * FT; top = (18.5 * h.course if o.wall in "SN" else h.z_plank(min(o.c, h.D - o.c)) - h.course / 2) * FT; hf = L / 2 * t60; ht = max(min(hf, top - o.z1 * FT - c), 0.0)
         Wf = L * hf / 2 * face; cut = hf - ht; W2 = cut * cut / t60 * face; b2 = 2 * cut / t60; Wh = L * c * h.tw * FT * gg
         M0 = Wf * L / 6 - W2 * (L / 4 - b2 / 12) + Wh * L / 8; H = M0 / (.8 * c); V = (Wf - W2 + Wh) / 2; N = H * math.cos(al) + V * math.sin(al); S = abs(V * math.cos(al) - H * math.sin(al))
         nose = h.tg * FT * (W["course"] - W["lap"] - W["gap"]) * IN / math.cos(al)                    # skewback: the granite zone, above the upstand of the course below
         A.append(dict(o=o, H=H, V=V, k=round(o.z1 / h.course), n=round(o.h / h.course), stress=N / nose / 1000, slide=S / N))
     slide = over = (0.0, "")
+    j0, j1 = (lambda o: o.c - o.w / 2 - o.inset), (lambda o: o.c + o.w / 2 + o.inset)                 # the arch's springings: the pier faces (an inset window's stubs stand under it)
     for wall in "SN":
         for g, _, x0, x1, yi, yo in sorted(q for q in h.piers if q[1] == wall):
-            ev = [(a["k"], -a["H"] if abs(a["o"].c - a["o"].w / 2 - x1) < .01 else a["H"], a["V"], a["n"]) for a in A if a["o"].wall == wall and (abs(a["o"].c - a["o"].w / 2 - x1) < .01 or abs(a["o"].c + a["o"].w / 2 - x0) < .01)]
+            ev = [(a["k"], -a["H"] if abs(j0(a["o"]) - x1) < .01 else a["H"], a["V"], a["n"]) for a in A if a["o"].wall == wall and (abs(j0(a["o"]) - x1) < .01 or abs(j1(a["o"]) - x0) < .01)]
             nose = -(h.tw + abs(yo - yi)) * 12; wt = lambda k: sum((x1 - x0) * (-h.ts * 12 - pier_edge(nose, q)) / 12 * h.course for q in range(k, 18)) * FT ** 3 * gg
             for k in sorted({e[0] for e in ev}, reverse=True):                  # heads within one course of each other act together
                 grp = [e for e in ev if abs(e[0] - k) <= 1]; up = [e for e in ev if e[0] >= k - 1]; kb = k - max(e[3] for e in grp); nm = f"{'south' if wall == 'S' else 'north'} pier at {g:g} ft, heads at course {k}"
@@ -421,9 +422,46 @@ def run(h=None):
     # ---- rain reach on the big window
     r = p["roof"]; drip_y = h.tw + p["pier"]["hall_depth"] + r["overhang"]; zd = h.z_plank(-drip_y)
     g = h.lv["grade"]; add("Water", "Big window: rain at 45 degrees, highest wet point vs sill (above grade)", h.wet_height(1, 6.5) - g, h.glass["z0"] - g, "ft", "Straight-line rain past the drip edge")
+    # ---- bedrooms: an egress window and natural light (the wing windows went to 5 ft between the ribs, owner 2026-12-20)
+    for r, W in bedroom_windows(h):
+        e = max(W, key=lambda o: casement(o)[0]); a_, cw, ch, zs = casement(e); gl = sum(glass_area(o) for o in W); sn = [o for o in W if o.wall in "SN"]; lo = min(sn, key=lambda o: casement(o)[0]) if sn else None
+        also = "" if not sn else "; each long-wall window ({}) also qualifies alone: {:.0f} x {:.0f} mm, {:.2f} m2".format(", ".join(o.id for o in sn), *(v * 304.8 for v in casement(lo)[1:3]), casement(lo)[0]) if all(casement(o)[0] >= .35 for o in sn) else "; the long-wall windows do not qualify alone"
+        add("Code", f"{r.name}: egress casement, clear opening (OBC 9.9.10.1)", max(a_, 1e-6), .35, "m2", f"{e.id}: one casement {cw * 304.8:.0f} x {ch * 304.8:.0f} mm clear (no side under 380 mm), over the fixed light, its sill {(zs - h.lv[e.level]) * 12:.0f} in above the floor (sill height to confirm against the current OBC text), opens without tools{also}", kind="min")
+        add("Code", f"{r.name}: unobstructed glass, 5% of the floor (OBC 9.7.2.3)", gl, .05 * r.area, "ft2", f"{', '.join(o.id for o in W)}: {gl:.0f} ft2 of glass for {r.area:.0f} ft2", kind="min")
     from .heater import checks as heater_checks; heater_checks(h, add)                     # the masonry heater (rockhouse.calcs.heater)
     from .mep import checks as mep_checks; mep_checks(h, add)                              # building services (rockhouse.calcs.mep)
     return C
+
+
+FRAME, SASH, MULL = .2, .15, .2          # ft: outer frame, casement sash, centre mullion (scene.windows draws the frame and mullion)
+
+
+def transom(o): return o.kind == "window" and (o.level == "second" or o.wall in "WE")       # scene.windows: a transom 2 ft 4.8 in over the sill; under it a fixed light
+
+
+def casement(o):
+    """(clear opening m2, width ft, height ft, sill z) of one casement of a window with a centre mullion: two lights, each opening clear of its frame
+    and sash. Under a transom the low light is fixed (A-601 "Fixed + casement"): the casement is the light above it."""
+    t = 2.6 if transom(o) else 0.0; cw = o.w / 2 - MULL / 2 - FRAME - 2 * SASH; ch = o.h - t - (FRAME if t else 2 * FRAME) - 2 * SASH
+    return (cw * ch * FT * FT if min(cw, ch) * 304.8 >= 380 else 0.0), cw, ch, o.z0 + t
+
+
+def glass_area(o): return (o.w - 2 * FRAME - MULL) * (o.h - 2 * FRAME - (.2 if transom(o) else 0))
+
+
+def bedroom_windows(h):
+    """(room, [outer windows on its walls]) for every bedroom."""
+    out = []
+    for r in h.rooms:
+        if "bedroom" not in r.name.lower(): continue
+        W = []
+        for o in h.openings:
+            if o.kind != "window" or o.level != r.level or o.wall not in "SNWE": continue
+            for q in r.rects:
+                on = {"S": q[1] < 1, "N": q[3] > h.D - 1, "W": q[0] < 1, "E": q[2] > h.L - 1}[o.wall]; a, b = (q[0], q[2]) if o.wall in "SN" else (q[1], q[3])
+                if on and a - .01 <= o.c - o.w / 2 and o.c + o.w / 2 <= b + .01: W.append(o); break
+        out.append((r, W))
+    return out
 
 
 def rain_reach(h):

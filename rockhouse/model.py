@@ -17,6 +17,7 @@ class Opening:
     id: str; kind: str; wall: str; level: str
     c: float; w: float; z0: float; z1: float       # centre along wall, width, sill, head
     note: str = ""
+    inset: float = 0.0                              # outer walls: granite jamb stub between each pier and the opening (ft); 0 = the opening fills its skin panel
     @property
     def h(self): return self.z1 - self.z0
 
@@ -199,6 +200,10 @@ class House:
         east = [(self.L - c, w) for c, w in reversed(bays)]
         hall = [(44, 9), (56, 9), (68, 9)]
         kitchen = (98.5, 107.5)
+        # Second-floor wing windows (owner, 2026-12-20): the drywall casings round the rib haunches stood in front of the 6 ft windows. Each is now 5 ft wide,
+        # a 6 in granite jamb stub between it and each pier (inset), so 6 in of sandstone shows between a rib and the reveal and the casings stand beside
+        # the windows like pilasters. Sills and heads as before.
+        ib = "Between ribs: 5 ft, 6 in granite jamb stubs beside the rib casings"
         n = 0
         for side in "SN":
             for c, w in bays + east:
@@ -208,7 +213,7 @@ class House:
                 else: o.append(Opening(f"W{n:02d}", "window", side, "main", c, w, main_sill, 10))
                 n += 1
                 bath = 18 < c < 36 or 76 < c < 94
-                o.append(Opening(f"W{n:02d}", "window", side, "second", c, w, 17.5 if bath else 15, 24, "Ensuite: obscured glass, sill 3 ft 6 in" if bath else ""))
+                o.append(Opening(f"W{n:02d}", "window", side, "second", c, w, 17.5 if bath else 15, 24, ("Ensuite: obscured glass, sill 3 ft 6 in. " if bath else "") + ib, inset=.5))
         for i, (c, w) in enumerate(hall):
             o.append(Opening(f"W5{i+1}", "bigwindow", "S", "main", c, w, 0.5, 22.5, "Bay of two-storey window"))
             o.append(Opening(f"W6{i+1}", "window", "N", "second", c, w, 15, 23, "Gallery window over the entry: head on the course joint below the 24 ft hall ceiling"))
@@ -249,8 +254,8 @@ class House:
             m = next(m for a, b, m in self.bays_x if a <= o.c <= b)
         else: m = self.D / 2
         q = lambda x: m + math.copysign(math.floor(abs(x - m) / hb + .5), x - m) * hb
-        a, b = q(o.c - o.w / 2), q(o.c + o.w / 2)
-        return Opening(o.id, o.kind, o.wall, o.level, (a + b) / 2, b - a, zs(o.z0), zs(o.z1), o.note)
+        a, b = q(o.c - o.w / 2) + o.inset, q(o.c + o.w / 2) - o.inset                # an inset opening: its panel snaps, then the stubs come off each side
+        return Opening(o.id, o.kind, o.wall, o.level, (a + b) / 2, b - a, zs(o.z0), zs(o.z1), o.note, o.inset)
 
     @property
     def bays_x(self):
