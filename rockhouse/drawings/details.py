@@ -568,6 +568,7 @@ def iso(sh, mesh, at, size, title, az=-35, el=25):
 
 # ------------------------------------------------------------ structure
 def framing(h, proj):
+    from .. import heater as HT_
     out = []; a, b = h.hall_x; D, L = h.D, h.L; W_ = h.p["plan"]["wing"]; F = h.frames; HL = h.hall_lines; WG = [g for g in F if g not in HL]
     hx0, hx1, gw, by0, by1, tip = gallery(h); S = {s["name"]: s for s in h.stairs}; f = h.p["footing"]; INK = "#0b5c74"
     def base(no, title, vt, zc):
@@ -597,29 +598,44 @@ def framing(h, proj):
     for p in h.piers:
         y0, y1 = sorted((p[4], p[5])); v.rect(p[2] - 1, y0 - (1 if p[1] == "S" else 0), p[3] + 1, y1 + (1 if p[1] == "N" else 0), "grey", "hidden"); v.rect(p[2], y0, p[3], y1, "granite", "cut")
     for g in F:
-        v.rect(g - 1.5, D / 2 - 1.5, g + 1.5, D / 2 + 1.5, "grey", "hidden"); post(v, g, D / 2)
+        if not HT_.under_ring(g, D / 2): v.rect(g - 1.5, D / 2 - 1.5, g + 1.5, D / 2 + 1.5, "grey", "hidden"); post(v, g, D / 2)
         for y in (-1.29, D + 1.29): v.rect(g - .75, y - .75, g + .75, y + .75, "steel", "steel")
+    hc = sg.Point(HT_.C)                                                  # the heater: its ring beam (dashed) on eight stone piers and the hearth pier, all on the rock
+    for r_ in (HT_.BASIN["ring"][0], HT_.BASIN["ledge"][1]): v.line(list(hc.buffer(r_, 96).exterior.coords), "hidden", lw=.5)
+    for q in HT_.piers() + [HT_.HEARTH_PIER]: v.rect(*q, "sandstone", "cut")
+    v.text(HT_.C[0], HT_.C[1] - HT_.BASIN["ledge"][1] - .9, f"HEATER: RING BEAM ON {len(HT_.piers())} STONE PIERS + HEARTH PIER, ON ROCK AT {ftin(HT_.PIER_FOOT)} (A-503)", .085, bold=True, bg=True)
     yd0, yd1 = -19.0, D + 11.6
     v.line([(-5.6, yd1), (-5.6, yd0), (L + 5.6, yd0), (L + 5.6, yd1), (-5.6, yd1)], "water", ls="--"); v.text(L / 2 - 20, yd0 - .9, "PERIMETER DRAIN, 1% TO OUTLET", .1, color="#1668c7", bg=True)
     v.dim((-3.75, D * .3), (1.25, D * .3), D * .3 + 1.6, h=.09, metric=False); v.dim((W_ - 1.5, D * .3), (W_ + 3.5, D * .3), D * .3 + 1.6, h=.09, metric=False); v.dim((F[0] - 1.5, D / 2 + 2.4), (F[0] + 1.5, D / 2 + 2.4), D / 2 + 3.2, h=.085, metric=False)
     for x in (W_ / 2, L - W_ / 2): v.text(x, D * .72, f"STRIP FOOTING UNDERSIDE {ftin(-18)}\nON SOUND ROCK", .11, bold=True, bg=True)
-    hp = [p for p in h.piers if p[1] == "S"]; gx = max(zip(hp[:-1], hp[1:]), key=lambda q: q[1][2] - q[0][3]); v.text((gx[0][3] + gx[1][2]) / 2, -t_(h) - 8, f"PIER FOOTINGS\nON ROCK BENCH\nAT {ftin(-4.5)}", .09, bold=True, bg=True); v.text(L / 2, D / 2 + 4.5, "GRANITE PADS UNDER MID-DEPTH POSTS", .09, bg=True)
+    hp = [p for p in h.piers if p[1] == "S"]; gx = max(zip(hp[:-1], hp[1:]), key=lambda q: q[1][2] - q[0][3]); v.text((gx[0][3] + gx[1][2]) / 2, -t_(h) - 8, f"PIER FOOTINGS\nON ROCK BENCH\nAT {ftin(-4.5)}", .09, bold=True, bg=True); v.text((F[0] + F[2]) / 2, D / 2 + 3.2, "GRANITE PADS UNDER MID-DEPTH POSTS", .09, bg=True)
     fin(v, False)
     sh.side_notes([f"1. Strip footings: granite blocks {ftin(f['thickness'])} thick, {ftin(f['wall_width'])} wide, underside {ftin(-18)} on sound rock cleaned and levelled with lean mortar. They run under all four outside walls and both cross walls.",
         f"2. Pier footings: {ftin(-4.5)} to {ftin(-2.52)}, 1 ft wider than the pier each side and 1 ft past the nose.", "3. Pier footings sit beside the basement cut. Keep the rock bench intact. If joints dip toward the cut, take piers down to basement level.",
         f"4. Frame columns C1 stand in the wall chases at y = {ftin(-1.29)} and {ftin(D + 1.29)} and bear on duplex plates on the strip footing at {ftin(-16)}.", f"5. Mid-depth C1 posts (y = {ftin(D / 2)}) bear on 3 ft square granite pads.",
-        f"6. Highest rock pressure with no steel is under a wing pier; see the calculation report. Assumed capacity {h.p['rock_bearing_kpa']} kPa."]); out.append(sh)
+        f"6. Highest rock pressure with no steel is under a wing pier; see the calculation report. Assumed capacity {h.p['rock_bearing_kpa']} kPa.",
+        f"7. Heater (A-503): a {ftin(HT_.HEARTH_PIER[2] - HT_.HEARTH_PIER[0])} square sandstone hearth pier and {len(HT_.piers())} {ftin(HT_.PIERS['size'])} sandstone piers on a {ftin(2 * HT_.PIERS['r'])} circle, through the basement floor to the rock at {ftin(HT_.PIER_FOOT)}, carry the pit's stone ring beam ({ftin(2 * HT_.BASIN['ring'][0])} to {ftin(2 * HT_.BASIN['ledge'][1])} across, dashed). No C1 post under the pit."]); out.append(sh)
     # ---- S-102 main floor
     sh, v, ss, gr = base("S-102", "Main floor framing", "Main floor framing plan (B2 at -1'-2\")", 4.0)
-    SP = [x for x in h.stairs if x.get("style") == "fins"]; WL = lambda: [sg.Point(x["c"]).buffer(x["well"], 64) for x in SP]; HH = unary_union(WL())
+    SP = [x for x in h.stairs if x.get("style") == "fins"]; WL = lambda: [sg.Point(x["c"]).buffer(x["well"], 64) for x in SP]; HH = unary_union(WL() + [sg.Point(HT_.C).buffer(HT_.PIT["r_rim"], 96)])   # and the heater's pit
     xs = sorted(set([0, W_, a, b, L - W_, L] + F))
     for p, q in zip(xs[:-1], xs[1:]):
         if q - p > 1: joists(v, p, q, h.fin, D - h.fin, "x", hole=HH)
     v.poly(gr, "granite", "edge"); v.poly(ss, "sandstone", "cut")
-    for g in F: beam(v, g, -.9, D + .9, "B2", D * .28); post(v, g, D / 2)
+    for g in F:
+        st_ = HT_.beam_stops(g)
+        if st_: beam(v, g, -.9, st_[0], "B2", D * .12); v.line([(g, st_[1]), (g, D + .9)], "steel", lw=3.0)      # the hall beams at the pit stop on the ring beam's ledge
+        else: beam(v, g, -.9, D + .9, "B2", D * .28)
+        if not HT_.under_ring(g, D / 2): post(v, g, D / 2)
+    hc = sg.Point(HT_.C); v.poly(hc.buffer(HT_.PIT["r_rim"], 96), "white", "cut", lw=.8); v.line(list(hc.buffer(HT_.BASIN["ledge"][1], 96).exterior.coords), "hidden", lw=.5)
+    v.text(HT_.C[0], HT_.C[1], f"HEATER PIT\n{ftin(2 * HT_.PIT['r_rim'])} ACROSS\n(A-503)", .085, bold=True, bg=True)
     for w_ in WL(): hole(v, w_, "SPIRAL\nSTAIR WELL")
     fin(v)
-    sh.side_notes([f"1. B2 at every frame line, spanning wall to wall ({ftin(D + 1.8)}) with a C1 post at mid-depth in the basement, so each span is {ftin(D / 2)}.",
+    bs_ = {g: HT_.beam_stops(g) for g in HL if HT_.beam_stops(g)}; ys_ = min(b[0] for b in bs_.values()) if bs_ else 0; yn_ = max(b[1] for b in bs_.values()) if bs_ else 0
+    yc_ = min([s_["c"][1] - math.sqrt((s_["well"] + .6) ** 2 - (g - s_["c"][0]) ** 2) for s_ in SP for g in bs_ if abs(g - s_["c"][0]) < s_["well"] + .6] or [D])
+    sh.side_notes([f"1. B2 at every frame line, spanning wall to wall ({ftin(D + 1.8)}) with a C1 post at mid-depth in the basement, so each span is {ftin(D / 2)}. "
+        + (f"At the heater's pit (grids {', '.join(str(h.grid.index(g) + 1) for g in bs_)}) the B2 stop on the outer ledge of its stone ring beam ({ftin(HT_.BASIN['ledge'][1] - HT_.BASIN['ring'][1])} wide) at y = {ftin(ys_)} and {ftin(yn_)}, "
+           f"on 1/8 in duplex shims, and need no post: wall face to ledge {ftin(ys_)}, ledge to the spiral well's curb {ftin(yc_ - yn_)}. The joists stop on the ledge round the pit." if bs_ else ""),
         "2. Deck between beams: 3 in granite flags on duplex trays in the hall, kitchen and wet rooms; joists at 16 in with subfloor elsewhere. Joists span frame to frame (east-west).",
         "3. Ring each spiral stair well with a curved duplex curb hung from B2 (the B2 flange at grids 6 and 7 is coped round the well). The service stair's opening is gone: the floor is whole over the pantry.", "4. Isolate every steel-to-stone bearing with a 1/8 in duplex shim pack. Leave 1 in expansion gap at beam ends.",
         "5. Posts and pads are in the basement partitions and the unfinished areas; keep them clear of the theater seating."]); out.append(sh)

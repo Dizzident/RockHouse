@@ -686,14 +686,15 @@ class Audit:
         PR = shapely.union_all([sg.box(*q) for q in HT.piers()] + [sg.box(*HT.HEARTH_PIER)])
         for nm, Z in self._clear_zones("basement"):
             if Z.intersection(PR).area > .01: self.add("i", "error", "basement", self.room_at(*Z.centroid.coords[0], "basement").name if self.room_at(*Z.centroid.coords[0], "basement") else None, f"a heater pier stands in the clear path of door {nm}", [*Z.bounds], f"pier door {nm}")
-        # 9. the pool table keeps 4 1/2 ft of cue room clear of stone and the flue; the spiral wells keep 4 ft from the pit's rim
+        # 9. the pool table keeps 4 1/2 ft of cue room clear of stone and the flue; a 3 ft walk between each spiral well and the pit's curb (owner 2026-12-20: the
+        #    pit grew 1 ft all round for more seats, 4 ft -> 3.0 ft)
         pt = next((i for i in h.items if i.name == "pool table"), None)
         if pt:
             q = box(pt.x0 - 4.5, pt.y0 - 4.5, pt.z0 + 2.4, pt.x1 + 4.5, pt.y1 + 4.5, pt.z0 + 3.4); X = union([q ^ m for n, mat, m, pb in H if bhit(pb, q.bounding_box())] + [q ^ m for m in self.stones(q.bounding_box())])
             if vol(X) > .01: self.add("i", "error", "attic", "Rec room", f"the pool table's cue room runs into stone ({self.stone_names(X) if vol(X) else ''})", bb(X), "pool table cue room")
         for s_ in [s_ for s_ in h.stairs if s_["kind"] == "spiral"]:
-            d = math.dist(s_["c"], c) - s_["well"] - HT.PIT["r_rim"]
-            if d < 4.0: self.add("i", "error", "main", "Great hall", f"{s_['name']}: its well is {d:.2f} ft from the pit's rim (keep 4 ft)", [*s_["c"], 0], f"spiral {s_['name']}")
+            d = math.dist(s_["c"], c) - s_["well"] - HT.PIT["r_rim"] - HT.PIT["curb_over"]
+            if d < 3.0 - 1e-6: self.add("i", "error", "main", "Great hall", f"{s_['name']}: its well is {d:.2f} ft from the pit's curb (keep 3 ft)", [*s_["c"], 0], f"spiral {s_['name']}")
         self.add("i", "info", "main", "Great hall", f"{len(H)} heater parts checked; column to deck {min(poly2d(col.slice(z)).distance(shapely.union_all([poly2d(m.slice(z)) for m in deck])) for z in (12.75, 13.9)):.2f} ft at the deck", [cx, cy, 0], "summary")
 
     def j_services(self):

@@ -39,7 +39,7 @@ def plan(h, v, level, labels=True):
         v.line(circ(B["ledge"][1]), "hidden", lw=.5); v.line(circ(B["ring"][0]), "hidden", lw=.5); v.line(circ(P["r_rim"]), "hidden", lw=.4)
         for n, m_, g in cuts("z", zc): v.poly(g, m_, "cut", lw=.9)
         if labels:
-            v.text(CX, CY + 5.6, "HEATER BASIN ABOVE\nring beam on 8 stone piers", .075, bg=True); v.text(CX, CY, "HEARTH\nPIER", .07, bg=True)
+            v.text(CX, CY + 5.6, f"HEATER BASIN ABOVE\nring beam on {len(HT.piers())} stone piers", .075, bg=True); v.text(CX, CY, "HEARTH\nPIER", .07, bg=True)
             v.note((HT.HEARTH_PIER[0], CY), (CX - 13.5, CY - 7.5), "Combustion air grille: stone duct\nup the hearth pier to the ash pit", .07)
     elif level == "main":
         v.poly(sg.Point(HT.C).buffer(P["r_rim"], 96), "white", "edge", lw=.4, z=2.5)
@@ -124,11 +124,11 @@ def sheet(h, proj):
     v.note((CX + 1.45, 14), (CX + 3.0, 17.5), f"{HT.FLUTES['n']} flutes, {HT.FLUTES['depth'] * 12:.1f} in deep,\ntwist {HT.TWIST:g} deg/ft", .07)
     v.note((CX + 1.6, 2.5), (CX + 3.0, 5.5), f"Smooth below {ftin(HT.FLUTES['stop'])}", .07); v.note((CX + 2.0, HT.CEIL - .3), (CX + 2.4, HT.CEIL + 1.6), "Flat collar, 1/4 in\nshadow gap to the ceiling", .07)
     # 3, 4, 5 plans
-    win = (CX - 11, CY - 11); sz = (22 * s14, 22 * s14)
+    win = (CX - 12, CY - 12); sz = (24 * s14, 24 * s14)                     # the pit is 20'-2" across, its ring beam 22 ft (2026-12-20)
     for k, (lv, t) in enumerate((("main", "Plan at the pit"), ("second", "Plan at the landing"), ("basement", "Plan of the piers"))):
         v = View(sh, t, ((19.0, 25.4, 19.0)[k], (16.4, 16.4, 9.6)[k]), sz, win, s14, '1/4" = 1\'-0"'); plan(h, v, lv, labels=False)
         if lv == "main":
-            v.dim((CX - HT.PIT["r_rim"], CY - 10.2), (CX + HT.PIT["r_rim"], CY - 10.2), CY - 10.2, h=.07); v.text(CX + 6.5, CY + 9.6, "AISLE 3'-0\"", .07, bg=True)
+            yd = CY - HT.PIT["r_rim"] - .9; v.dim((CX - HT.PIT["r_rim"], yd), (CX + HT.PIT["r_rim"], yd), yd, h=.07); v.text(CX + 6.5, CY + HT.PIT["r_rim"] + .6, "AISLE 3'-0\"", .07, bg=True)
         if lv == "second": v.dim((CX - HT.LANDING["r"], CY - 10.2), (CX + HT.LANDING["r"], CY - 10.2), CY - 10.2, h=.07)
     # 6 the firebox and bell, enlarged
     s38_ = 3 / 8; v = View(sh, "Firebox and bell, section N-S", (25.4, 9.6), (5.0, 5.4), (CY - 6.7, -3.4), s38_, '3/8" = 1\'-0"'); section(h, v, "x", CX + .01)
@@ -161,7 +161,9 @@ def sheet(h, proj):
             ["Corner posts", f"{po['stress_MPa']:.2f} MPa (limit {po['limit_MPa']:.1f}); sway {po['rocking_g']:.2f} g"], ["Lintels", f"{li['arching_MPa']:.2f} MPa arching; {li['stress_MPa']:.1f} MPa if none"],
             ["Soapstone", f"{R['soapstone_t']} t, about 100 blocks, 1 ft courses"], ["All heater stone", f"{R['mass_t']} t"], ["Column, no steel", f"{ct['capacity_g']:.2f} g vs {ct['demand_g']:.2f} g"],
             ["Stone yoke", f"{y_['stress_MPa']:.2f} MPa (limit {y_['limit_MPa']:.1f})"], ["Stack rocking", f"{st['capacity_g']:.2f} g vs {st['demand_g']:.2f} g"],
-            ["Hearth pier on rock", f"{b_['hearth_pier_kPa']} kPa (limit {b_['rock_kPa']})"], ["Basin slab", f"{bs['stress_MPa']:.2f} MPa (limit {bs['limit_MPa']:.1f})"]]
+            ["Hearth pier on rock", f"{b_['hearth_pier_kPa']} kPa (limit {b_['rock_kPa']})"], ["Ring piers on rock", f"{b_['ring_pier_kPa']} kPa, {len(HT.piers())} piers (limit {b_['rock_kPa']})"],
+            ["Ring beam", f"{R['ring_beam']['stress_MPa']:.2f} MPa over {ftin(R['ring_beam']['clear_ft'])} (limit {R['ring_beam']['limit_MPa']:.1f})"], ["Basin slab", f"{bs['stress_MPa']:.2f} MPa (limit {bs['limit_MPa']:.1f})"],
+            ["Pit", f"{ftin(2 * HT.PIT['r_rim'])} across, {ftin(-HT.FL)} deep; {HT.seats()['seats']} seats at {HT.SEAT_W * 12:.0f} in"]]
     sh.table(19.0, 8.0, ["Heater", "Value (rockhouse.calcs.heater)"], rows, [2.0, 3.4], h=.095, title="KEY NUMBERS")
     sh.ptext(24.9, 8.0, "NOTES", .14, bold=True)
     sh.ptext(24.9, 7.7, "\n".join([

@@ -151,10 +151,10 @@ class Shell:
             for j, (z_, sec) in enumerate(((-1.15, "B2"), (h.lv["attic"] - .9, "T1"))):
                 d_ = S[sec]["d"] / 304.8; m = Manifold.cylinder(d_, rw(s_), quality=96) - Manifold.cylinder(d_ + 1, s_["well"], quality=96).translate((0, 0, -.5))
                 self.add(m.translate((*s_["c"], z_ - d_ / 2)), "steel", "stainless", (1, 93, 2 * k + j), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "s", (0, 0, 4), yard="N")
-        rp = HT.BASIN["ring"][1] + .05                                           # main floor: the heater's pit; its stone ring beam carries the beam ends on its outer ledge
+        # main floor: the heater's pit; its stone ring beam carries the beam ends on its outer ledge (heater.beam_stops)
         def runs(g, pit=False):                                                   # a hall beam on grid g stops at the ring curbs it meets
             cut = sorted([(s_["c"][1] - math.sqrt(rw(s_) ** 2 - (g - s_["c"][0]) ** 2), s_["c"][1] + math.sqrt(rw(s_) ** 2 - (g - s_["c"][0]) ** 2)) for s_ in wells if abs(g - s_["c"][0]) < rw(s_)]
-                         + ([(HT.C[1] - math.sqrt(rp ** 2 - (g - HT.C[0]) ** 2), HT.C[1] + math.sqrt(rp ** 2 - (g - HT.C[0]) ** 2))] if pit and abs(g - HT.C[0]) < rp else []))
+                         + ([HT.beam_stops(g)] if pit and HT.beam_stops(g) else []))
             out, y = [], -.9
             for a_, b_ in cut: out.append((y, a_ + .05)); y = b_ - .05
             return out + [(y, h.D + .9)]
@@ -168,7 +168,8 @@ class Shell:
             else:                                                                 # wings: second and attic floors on B1, posts at mid-depth in the suite party wall
                 self.beam((g, -.9, 12.75), (g, D + .9, 12.75), "B1", (1, i, 1)); self.beam((g, -.9, h.lv["attic"] - 1.25), (g, D + .9, h.lv["attic"] - 1.25), "B1", (1, i, 3))
                 for z0_, z1_ in ((0, 12.3), (14, h.lv["attic"] - 1.7)): self.beam((g, D / 2, z0_), (g, D / 2, z1_), "C1", (1, i, 4), up=(0, 1, 0), slide=(0, 0, 6))
-            [self.beam((g, y0_, -1.15), (g, y1_, -1.15), "B2", (1, i, 10 * q)) for q, (y0_, y1_) in enumerate(runs(g, True))]; self.beam((g, D / 2, B), (g, D / 2, -1.6), "C1", (1, i, 5), up=(0, 1, 0), slide=(0, 0, 6))
+            [self.beam((g, y0_, -1.15), (g, y1_, -1.15), "B2", (1, i, 10 * q)) for q, (y0_, y1_) in enumerate(runs(g, True))]
+            if not HT.under_ring(g, D / 2): self.beam((g, D / 2, B), (g, D / 2, -1.6), "C1", (1, i, 5), up=(0, 1, 0), slide=(0, 0, 6))   # none under the pit: the beams stop on its ring
             for dx in (-.2, .2):                                                  # ties run rafter to rafter, below the planks
                 self.add(Manifold.cylinder(h.D - 1.2, S["TR"]["bar_d"] / 609.6, quality=12).transform(np.array([[1, 0, 0, g + dx], [0, 0, 1, .6], [0, 1, 0, h.p["steel_tie_z"]]], float)), "steel", "stainless", (3, i, 0), ((0, 1, 0), (0, 0, 1), (1, 0, 0)), "s", (0, 0, 4), yard="N")
         a, b = h.hall_x; f = h.fin; D = h.D; by = (D / 2 - 2.75, D / 2 + 2.75); gx = (a + f + 6, b - f - 6); ye = h.gallery_girder_end
