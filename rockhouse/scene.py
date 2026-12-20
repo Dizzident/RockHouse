@@ -81,7 +81,7 @@ class Scene:
 
     # ---------------------------------------------------------------- interior
     FLAGS = ("Great hall", "Entry", "Kitchen", "Mudroom", "Pantry", "Powder", "Corridor", "Ensuite", "Attic bath", "Wine cellar",
-             "Storage", "Vestibule", "Wine room", "Bar")       # the basement's wine room and bar: granite flags (owner 2026-12-20)
+             "Storage", "Vestibule", "Lounge, bar and wine wall")       # the basement lounge: granite flags (owner 2026-12-20)
 
     def _grown(self, r, level):
         """A room rectangle grown to the stone faces it stands within a finish of, and halfway across the partitions it shares
@@ -295,12 +295,12 @@ class Scene:
     def bare_air(self, g=0.0):
         """Room air the sandstone is left bare to, grown g: {room: [solids]}. The cross walls of the great hall and entry (floor to the 24 ft ceiling, the
         galleries' back walls included) and of the attic rec room the spiral stairs rise into (to the roof), with the hall ribs; in the basement the cross
-        walls the two stairs come down beside (the west wall of the theater lobby and wine room, the bar's east wall); with every doorway through those faces, so
+        walls the two stairs come down beside (the west wall of the theater lobby and lounge, the lounge's east wall behind the bar); with every doorway through those faces, so
         its reveals are stone too. With the insulation outside the stone (owner, 2026-12-18) the outer walls of the hall and rec room are bare as well,
         and every outer opening of the house has a deep sandstone reveal to its frame ("Reveals")."""
         h = self.h; a, b = h.hall_x; D, f, lv = h.D, h.fin, h.lv; B = lv["basement"]
         R = {"Great hall": [box(a - g, -g, lv["main"] - g, b + g, D + g, lv["hall_ceiling"] + g)], "Rec room": [box(a - g, -g, lv["attic"] - g, b + g, D + g, lv["attic"] + 40)],
-             "Lobby and wine room": [box(a - g, f - g, B - g, a + f, D - f + g, B + h.p["levels"]["ceiling"] + g)], "Bar": [box(b - f, 25.25 - g, B - g, b + g, D - f + g, B + h.p["levels"]["ceiling"] + g)]}
+             "Lobby and lounge": [box(a - g, f - g, B - g, a + f, D - f + g, B + h.p["levels"]["ceiling"] + g)], "Lounge east": [box(b - f, 25.25 - g, B - g, b + g, D - f + g, B + h.p["levels"]["ceiling"] + g)]}
         for o, r in [(o, r) for o in h.openings if o.wall in ("CW", "CE") for r, M in R.items() if not (self.cut(o, .05) ^ M[0]).is_empty()]: R[r].append(self.cut(o, g))
         R["Reveals"] = self.reveals(g)
         return R

@@ -110,7 +110,7 @@ def m201(h, proj, R):
          ["Annual", f"heat {g['Q_heat'] / 1000:.0f} MWh, cool {g['Q_cool'] / 1000:.0f} MWh, heat pump electricity about {g['elec_kwh'] / 1000:.0f} MWh"]]
     sh.table(13.0, yb - .4, ["Item", "Size"], S, [1.3, 7.8], h=.09, title="SIZING (rockhouse.calcs.mep)")
     WI = R["walkins"]["boxes"]
-    sh.side_notes(["1. Plant in the unfinished east half of the basement (owner, 2026-12-20: the service stair came out). People come in from the lower hall by D14 (solid-core, self-closing, smoke-sealed); "
+    sh.side_notes(["1. Plant in the unfinished east half of the basement (owner, 2026-12-20: the service stair came out). People come in from the basement lounge by D14 (solid-core, self-closing, smoke-sealed), past the bar's south end; "
                    "equipment by the areaway at the east gable (A-402): a boom truck sets it on the landing, it rolls through the 6 ft door D22 and along the dash-dot route (at least 4 ft wide, nothing below 7 ft) to every unit's working space. Largest piece: the DOAS, in two sections.",
                    "2. Two heat pump modules: one carries the house with the heater above freezing if the other fails.", "3. Ducts and pipes hang under the beams (1.97 ft below the floor); the drains run between the joists' undersides and the beams, through designed web openings.",
                    "4. Basement fixtures (plant drains, condensate) go to the above-floor ejector: nothing is laid under the basement floor's glass.", "5. Every service is replaceable in its own life (25-50 years) without touching stone.",
@@ -119,7 +119,7 @@ def m201(h, proj, R):
 
 
 def basement_inset(h, sh, at, s, title, R, kinds):
-    """The basement's wine room and bar (owner 2026-12-20) with the runs that serve them: the bar sink's pumped drain and water (P-101), its power,
+    """The basement's lounge, bar and wine walls (owner 2026-12-20; H walkway) with the runs that serve them: the bar sink's pumped drain and water (P-101), its power,
     the wine cooling's condensing unit, line sets and cellar units (E-102). Plan from the west cross wall to the plant room."""
     v = View(sh, title, at, (64 * s, 52 * s), (36.0, -1.5), s, {.12: 'about 1/8" = 1\'-0"', .15: 'about 5/32" = 1\'-0"'}.get(s))
     draw_walls(h, v, "basement", -10.0); draw_items(h, v, "basement"); draw_stairs(h, v, "basement", labels=False); rooms(h, v, "basement")
@@ -233,11 +233,11 @@ def e102(h, proj, R):
                                     "  no box, conduit or fitting on the sandstone. The heater's ring chandelier was removed (A-503).",
                                     "Wiring: in the drywall rooms' 2 1/2 in service layer and in the floor zones; vertical runs in the chases.",
                                     "Feeders: main panel (plant room) to panel W through SL-10 and SL-11 in the main-floor zone; to panel E up CP."]), .11)
-    basement_inset(h, sh, (17.4, 9.2), .15, "Basement: bar, wine room and arcade power; wine cooling", R, ("conduit", "pipe"))
-    sh.ptext(17.4, 8.6, "\n".join(["E-B: bar and wine room circuits from the main panel through SL-10, down the north wall's service layer: two refrigerators, ice maker,",
+    basement_inset(h, sh, (17.4, 9.2), .15, "Basement: lounge, bar and arcade power; wine cooling", R, ("conduit", "pipe"))
+    sh.ptext(17.4, 8.6, "\n".join(["E-B: bar and lounge circuits from the main panel, under the plant room's beams and through SL-10, down inside the back bar: two refrigerators, ice maker,",
                                     "  the sink's drain pump, the back bar's onyx and shelf lighting, the vaults' LED, four arcade cabinets and the popcorn cart.",
-                                    "R-W: refrigerant line sets from the condensing unit CU-W (plant room) to the cellar units WC-1 (wine room vaults) and WC-2 (reserve cellar),",
-                                    "  in the main-floor zone through SL-10 and SL-11. CU-W and the cellar units on their own 240 V circuit from the main panel (backed by",
+                                    "R-W: refrigerant line sets from the condensing unit CU-W (plant room) to the cellar units WC-1 (north wine wall), WC-3 (west) and WC-2 (reserve cellar),",
+                                    "  in the main-floor zone through SL-10 and SL-11, between the spiral wells and the heater's basin. CU-W and the cellar units on their own 240 V circuit from the main panel (backed by",
                                     "  the whole-house battery and the generator)."]), .1)
     sh.side_notes(["1. Lighting design (scenes, fixtures) is fit-out; this sheet fixes circuits and routes only.", "2. Lightning protection: duplex down conductors at each gable (S-001)."]); return sh
 

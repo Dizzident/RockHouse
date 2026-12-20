@@ -879,7 +879,7 @@ def basement():
         x0, y0, x1, y1 = B(i); z = i["z0"]; back = "E" if sc is None or mid(sc)[0] < x0 else "W"; s = 1 if back == "E" else -1; xa, xb = (x0, x1) if s > 0 else (x1, x0)
         bx("seat", "leather", *sorted((xa, xa + s * 2.4))[:1], y0 + .35, z + .3, sorted((xa, xa + s * 2.4))[1], y1 - .35, z + 1.5, .18, seg=4); bx("sback", "leather", *sorted((xa + s * 2.1, xa + s * 2.9))[:1], y0 + .3, z + .8, sorted((xa + s * 2.1, xa + s * 2.9))[1], y1 - .3, z + 3.5, .22, seg=4)
         for qy in (y0, y1 - .4): bx("sarm", "leather", *sorted((xa - s * .1, xa + s * 2.8))[:1], qy, z + .1, sorted((xa - s * .1, xa + s * 2.8))[1], qy + .4, z + 2.0, .12, seg=3)
-    lobby(); wine_room(); bar()
+    lobby(); wine_room(); bar(); lounge()
     wine_cellar(); storage(); mechanical()
 
 
@@ -928,22 +928,9 @@ def vault(i):
 
 
 def wine_room():
-    """The west spiral lands in the middle of the wine room (owner 2026-12-20): glass-fronted vaults on the north wall and either side of the reserve
-    cellar's door on the bare sandstone cross wall, and a standing-height sandstone tasting plinth under three pendants, south of the stair."""
-    Bz = LV["basement"]
+    """The lounge's glass wine walls (owner 2026-12-20; H walkway, 2026-12-20): glass-fronted vaults on the north wall between the stairs and on the
+    west cross wall either side of the reserve cellar's door (the lobby's south of it), in dressed sandstone frames."""
     for i in items("wine vault", "basement"): vault(i)
-    tt = item("tasting table")
-    if tt:
-        x0, y0, x1, y1 = B(tt); z = tt["z0"]; h = tt["z1"] - z; cx, cy = mid(tt)
-        bx("tasting_plinth", "ashlar", x0 + .3, y0 + .3, z + .3, x1 - .3, y1 - .3, z + h - .17, .02); bx("tasting_toe", "black", x0 + .45, y0 + .45, z, x1 - .45, y1 - .45, z + .3, 0)
-        bx("tasting_top", "honed_black", x0, y0, z + h - .17, x1, y1, z + h, .02); reeds("tasting_reeds", "ashlar", x0 + .3, x1 - .3, y0 + .3, z + .3, z + h - .2, "x", .3, .08)
-        for i in items("tasting stool", "basement"): stool(*mid(i), z, "N", 2.6)
-        H = M.get("heater")
-        for x in (cx - 1.5, cx, cx + 1.5):                               # one under the heater's ring beam hangs from its soffit (rockhouse.heater BASIN)
-            under = H and math.hypot(x - H["c"][0], cy - H["c"][1]) < H["basin"]["ledge"][1] + .1; pendant(x, cy, H["basin"]["ring_z"][0] if under else z + 12.0, z + h + 2.9, "black_steel", .38)
-        for k, x in enumerate((x0 + 1.0, x0 + 1.5, cx + .3, x1 - 1.6)): cyl("wglass", "glass", x, cy + .35 * (k % 2 - .5), z + h, z + h + .55, .12, .16, n=14)
-        rods("tbottle", "wine", [((x1 - .9, cy, z + h), (x1 - .9, cy, z + h + .9), .13, (1, 0, 0), (0, 1, 0)), ((x1 - .9, cy, z + h + .9), (x1 - .9, cy, z + h + 1.25), .045, (1, 0, 0), (0, 1, 0))], 10)
-        cyl("decanter", "glass", cx - .8, cy, z + h, z + h + .5, .35, .1, n=24)
 
 
 def club(i, back, mat="fabric"):
@@ -959,10 +946,33 @@ def club(i, back, mat="fabric"):
 
 
 def bar():
-    """The east spiral lands in the middle of the bar (owner 2026-12-20): a monolithic bar of fluted oiled soapstone under a honed black granite top with
-    waterfall ends, a brushed stainless foot rail and an LED line under the overhang; the back bar on the north wall: base cabinets with two glass-door
+    """The bar on the lounge's east cross wall (owner 2026-12-20; H walkway, 2026-12-20). It is drawn as if its back bar stood on a north wall (_bar)
+    and turned onto the wall it stands on: every object it makes is rotated about the back bar's middle."""
+    bb = item("back bar")
+    if not bb: return
+    z = bb["z0"]; r, q = room_at(*mid(bb), "basement"); side = backs(bb, q, True); px, py = mid(bb); f = face(q, side, z)
+    ang = math.pi / 2 * {"N": 0, "E": 1, "S": 2, "W": -1}[side]                             # turns the world so this wall lies north
+    def turn(x, y, a):
+        c, s_ = math.cos(a), math.sin(a); return px + c * (x - px) - s_ * (y - py), py + s_ * (x - px) + c * (y - py)
+    def rot(i):
+        if i is None: return None
+        P = [turn(x, y, ang) for x in (i["x0"], i["x1"]) for y in (i["y0"], i["y1"])]; j = dict(i)
+        j.update(x0=min(p[0] for p in P), x1=max(p[0] for p in P), y0=min(p[1] for p in P), y1=max(p[1] for p in P)); return j
+    fx_, fy_ = {"N": (px, f), "S": (px, f), "E": (f, py), "W": (f, py)}[side]; fN = turn(fx_, fy_, ang)[1]
+    before = set(bpy.data.objects)
+    _bar(lambda n: rot(item(n)), lambda pre: [rot(i) for i in items(pre, "basement")], fN)
+    R = mathutils.Matrix.Translation((px * F, py * F, 0)) @ mathutils.Matrix.Rotation(-ang, 4, "Z") @ mathutils.Matrix.Translation((-px * F, -py * F, 0))
+    for o in set(bpy.data.objects) - before:
+        if o.type == "MESH" and o.matrix_basis == mathutils.Matrix.Identity(4) and o.data.users == 1: o.data.transform(R)
+        else: o.matrix_basis = R @ o.matrix_basis
+
+
+def _bar(item, items, f):
+    """The bar drawn with its back bar on a north wall whose face is at y f: a monolithic bar of fluted oiled soapstone under a honed black granite top
+    with waterfall ends, a brushed stainless foot rail and an LED line under the overhang, three stools; the back bar: base cabinets with two glass-door
     refrigerators and an ice maker, a black granite top with an integral soapstone sink, backlit onyx between fluted soapstone pilasters, floating
-    black granite shelves of bottles, a soapstone cornice. A lounge between the stairs: leather sofa, club chairs, a fluted soapstone table."""
+    black granite shelves of bottles, a soapstone cornice. item / items: the model's items, turned to match."""
+    items_ = items; items = lambda pre, lv=None: items_(pre)
     Bz = LV["basement"]; bc = item("bar counter")
     if bc:
         x0, y0, x1, y1 = B(bc); z = bc["z0"]; h = bc["z1"] - z; t = .17; fy = y0 + .8
@@ -978,7 +988,7 @@ def bar():
         for k, x in enumerate((x0 + 1.5, x0 + 2.0, x1 - 2.2)): cyl("bglass", "glass", x, y0 + .45 + .2 * k, z + h, z + h + .45, .11, .14, n=14)
     bb = item("back bar")
     if bb:
-        x0, y0, x1, y1 = B(bb); z = bb["z0"]; top = bb["z1"] - z; r, q = room_at(*mid(bb), "basement"); f = face(q, "N", z); w = wall_at(q, "N", (x0 + x1) / 2, z); hw = (x1 - x0) / 2; dp = f - y0
+        x0, y0, x1, y1 = B(bb); z = bb["z0"]; top = bb["z1"] - z; hw = (x1 - x0) / 2; dp = f - y0
         sk = item("bar sink, integral soapstone"); ap = [B(i) for i in items("under-counter refrigerator", "basement") + items("ice maker", "basement")]
         bx("bb_toe", "black", x0, y0 + .25, z, x1, f, z + .3, 0); xs = sorted([x0] + [v for a in ap for v in (a[0], a[2])] + [x1])
         for a, b_ in zip(xs[::2], xs[1::2]):
@@ -1010,6 +1020,10 @@ def bar():
                 bx("bb_shelf", "honed_black", b_, f - 1.0, z + zz - .15, a, f - .09, z + zz, 0); wsh = fx.Wall((b_ + a) / 2, f, z, "S")
                 bottles_standing("bb_bottles", wsh, -(a - b_) / 2 + .05, (a - b_) / 2 - .05, .5, zz, .34, ("amber", "amber", "bottle_clear", "wine", "amber", "bottle_clear"))
             light((b_ + a) / 2, f - .6, z + hd - .1, a - b_ - .2, .6, 12, (1, .78, .55))
+
+
+def lounge():
+    """A seating group between the stairs, on the front door's axis (H walkway, 2026-12-20): leather sofa, club chairs, a fluted soapstone table."""
     ls = item("lounge sofa")
     if ls:
         z = ls["z0"]; sofa(*B(ls)[:2], *B(ls)[2:], z, "S", "leather", 3); bx("side_table", "soapstone", ls["x1"] + .15, ls["y0"] + .3, z, ls["x1"] + 1.15, ls["y0"] + 1.3, z + 1.8, .03); lamp(ls["x1"] + .65, ls["y0"] + .8, z + 1.8, 1.9)
@@ -1290,7 +1304,7 @@ def site():
 
 
 # ------------------------------------------------------------ light
-DENS = {"Great hall": 1.2, "Entry": 1.0, "Kitchen": .8, "Movie theater": .22, "Wine cellar": .4, "Theater lobby": .4, "Wine room": .3, "Bar": .35, "Ensuite": .6, "Powder": .6, "Attic bath": .6, "Pantry": .7}
+DENS = {"Great hall": 1.2, "Entry": 1.0, "Kitchen": .8, "Movie theater": .22, "Wine cellar": .4, "Theater lobby": .4, "Lounge, bar and wine wall": .35, "Ensuite": .6, "Powder": .6, "Attic bath": .6, "Pantry": .7}
 
 
 def lighting():

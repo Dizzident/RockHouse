@@ -146,7 +146,7 @@ def kitchen(h, proj):
     return sh
 
 
-# ------------------------------------------------------------ the basement bar and wine room (owner 2026-12-20)
+# ------------------------------------------------------------ the basement lounge, bar and wine walls (owner 2026-12-20; H walkway, 2026-12-20)
 def bottles(h):
     """Bottles the wine vaults hold: bays between 0.8 ft piers about 4.2 ft apart, a bottle every 0.29 ft along a rail, rails every 0.3 ft up, less the
     eye-level display shelf (as blender/build_scene.py vault draws them)."""
@@ -158,11 +158,12 @@ def bottles(h):
 
 
 def bar_wine(h, proj):
-    """A-403: the basement's open floor where the spirals land: the wine room (west), the bar and lounge (east), the theater lobby's arcade."""
+    """A-403: the basement's lounge where the spirals land in its north corners: the bar on the east cross wall, the glass wine walls on the north and
+    west walls, the seating group between the stairs, the theater lobby's arcade."""
     from .. import services as SV
-    sh = Sheet("A-403", "Basement bar and wine room", proj); B = h.lv["basement"]; D = h.D; f = h.fin; S1 = 1.0
+    sh = Sheet("A-403", "Basement lounge, bar and wine walls", proj); B = h.lv["basement"]; D = h.D; f = h.fin; S1 = 1.0
     R = {r.name: r for r in h.rooms if r.level == "basement"}; I = {i.name: i for i in h.items if i.level == "basement"}; sp = spirals(h, "basement")
-    v = View(sh, "Basement wine room, bar and lobby, plan", (.9, 1.3), (40 * S14, 52.5 * S14), (36.5, -1.5), S14, '1/4" = 1\'-0"')
+    v = View(sh, "Basement lounge, bar, wine walls and lobby, plan", (.9, 1.3), (40 * S14, 52.5 * S14), (36.5, -1.5), S14, '1/4" = 1\'-0"')
     draw_walls(h, v, "basement", -10.0); draw_items(h, v, "basement"); draw_openings(h, v, -10.0); draw_doors(h, v, "basement"); draw_stairs(h, v, "basement"); room_tags(h, v, "basement")
     from ..audit import LANDING
     from .. import heater as HT_
@@ -172,24 +173,25 @@ def bar_wine(h, proj):
         c, a = st["c"], math.radians(st["exits"]["basement"]); u, w_ = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a)); m = (c[0] + (st["glass_r"] + LANDING / 2) * u[0], c[1] + (st["glass_r"] + LANDING / 2) * u[1])
         v.poly(sg.Polygon([(m[0] + i * LANDING / 2 * u[0] + j * LANDING / 2 * w_[0], m[1] + i * LANDING / 2 * u[1] + j * LANDING / 2 * w_[1]) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]), "none", "hidden")
         v.text(m[0] + 2.6 * u[0], m[1] + 2.6 * u[1], "LANDING\nCLEAR", .07, bg=True)
-    b = h.hall_x[1] - h.fin_x; v.rect(b - 4.0, 25.25, b, D - f, "open", "hidden"); v.text(b - 2.0, 31.0, "4'-0\" CLEAR TO PLANT ROOM", .085, rot=90, bg=True)
-    bc, bb, tt = I["bar counter"], I["back bar"], I["tasting table"]
-    v.dim((bc.x0, bc.y0), (bc.x1, bc.y0), bc.y0 - 2.6, h=.08); v.dim((bc.x1, bc.y1), (bc.x1, bb.y0), bc.x1 + 1.2, "y", h=.08); v.dim((bb.x0, bb.y1), (bb.x1, bb.y1), bb.y1 + 1.3, h=.08)
-    v.dim((tt.x0, tt.y0), (tt.x1, tt.y0), tt.y0 - 1.4, h=.08); v.text((bc.x0 + bc.x1) / 2, (bc.y0 + bc.y1) / 2, "BAR", .1, bold=True, bg=True)
-    v.note(((bb.x0 + bb.x1) / 2, (bb.y0 + bb.y1) / 2), (58.0, 38.6), "Back bar: onyx, fluted soapstone, black granite", .085)
-    v.note(((tt.x0 + tt.x1) / 2, (tt.y0 + tt.y1) / 2), (40.0, 14.6), "Tasting plinth: sandstone, black granite top", .085)
+    b = h.hall_x[1] - h.fin_x; d14 = next(o for o in h.openings if o.id == "D14")                 # the 3 ft clear path from the seating to the plant room (test_lounge_paths_3ft)
+    v.line([(61.6, 41.0), (62.9, 31.6), (66.6, 27.9), (b, d14.c)], "hidden"); v.text(64.2, 29.0, "3'-0\" CLEAR\nTO D14", .075, bg=True)
+    bc, bb, ct = I["bar counter"], I["back bar"], I["soapstone coffee table"]
+    v.dim((bc.x0, bc.y0), (bc.x0, bc.y1), bc.x0 - 2.4, "y", h=.08); v.dim((bc.x1, bc.y0), (bb.x0, bc.y0), bc.y0 - 1.2, h=.08); v.dim((bb.x0, bb.y0), (bb.x0, bb.y1), h.hall_x[1] + 1.6, "y", h=.08)
+    v.text((bc.x0 + bc.x1) / 2, (bc.y0 + bc.y1) / 2, "BAR", .1, bold=True, rot=90, bg=True)
+    v.note(((bb.x0 + bb.x1) / 2, (bb.y0 + bb.y1) / 2), (64.0, 46.6), "Back bar on the east wall: onyx,\nfluted soapstone, black granite", .085)
+    v.note(((ct.x0 + ct.x1) / 2, (ct.y0 + ct.y1) / 2), (49.2, 33.4), "Seating group: leather sofa,\nclub chairs, soapstone table", .085)
     for k in ("wine vault N", "wine vault W", "wine vault SW"): i = I[k]; v.text((i.x0 + i.x1) / 2, (i.y0 + i.y1) / 2, "VAULT", .075, bold=True, rot=0 if i.x1 - i.x0 > i.y1 - i.y0 else 90, bg=True)
     v.note((47.0, 1.6), (44.0, 6.2), "Four arcade cabinets", .085); pm = I["popcorn machine"]; v.note(((pm.x0 + pm.x1) / 2, (pm.y0 + pm.y1) / 2), (41.6, 9.2), "Popcorn cart", .085)
     for k, u in SV.CELLAR["units"].items():
         q = u["box"]
         if q[0] > 36.5: v.rect(q[0], q[1], q[3], q[4], "none", "hidden"); v.text((q[0] + q[3]) / 2, q[1] - .6, f"{k} over", .07, bg=True)
-    # back bar elevation, looking north
-    e = View(sh, "Back bar and bar counter, elevation looking north", (12.0, 16.6), (22 * S38, 13.6 * S38), (53.0, -14.8), S38, '3/8" = 1\'-0"')
-    e.line([(53.0, B), (75.0, B)], "cut"); e.line([(53.0, B + 12), (75.0, B + 12)], "cut"); e.rect(h.hall_x[1] - h.fin_x, B, h.hall_x[1], B + 12, "sandstone", "cut")
-    x0, x1, z, top = bb.x0, bb.x1, B, bb.z1 - B; xm = (x0 + x1) / 2; hd = top - 1.0
+    # back bar elevation, looking east (horizontal: y, south to north)
+    e0 = bb.y0 - 6.0; e = View(sh, "Back bar and bar counter, elevation looking east", (12.0, 16.6), (22 * S38, 13.6 * S38), (e0, -14.8), S38, '3/8" = 1\'-0"')
+    e.line([(e0, B), (e0 + 22.0, B)], "cut"); e.line([(e0, B + 12), (e0 + 22.0, B + 12)], "cut"); e.rect(24.75, B, 25.25, B + 12, "sandstone", "cut")
+    x0, x1, z, top = bb.y0, bb.y1, B, bb.z1 - B; xm = (x0 + x1) / 2; hd = top - 1.0
     e.rect(x0, z, x1, z + 2.85, "wood", "edge"); e.rect(x0, z + 2.85, x1, z + 3.0, "void", "edge"); e.rect(x0, z + 3.0, x1, z + 3.6, "void", "light")
-    for i in [I[k] for k in I if k.startswith(("under-counter", "ice maker"))]: e.rect(i.x0, z, i.x1, z + 2.83, "white", "edge"); e.text((i.x0 + i.x1) / 2, z + 1.4, "ICE" if "ice" in i.name else "FRIDGE", .065, bg=True)
-    sk = I["bar sink, integral soapstone"]; e.rect(sk.x0, sk.z0, sk.x1, z + 3.0, "soapstone", "hidden")
+    for i in [I[k] for k in I if k.startswith(("under-counter", "ice maker"))]: e.rect(i.y0, z, i.y1, z + 2.83, "white", "edge"); e.text((i.y0 + i.y1) / 2, z + 1.4, "ICE" if "ice" in i.name else "FRIDGE", .065, bg=True)
+    sk = I["bar sink, integral soapstone"]; e.rect(sk.y0, sk.z0, sk.y1, z + 3.0, "soapstone", "hidden")
     pil = [(x0, x0 + .85), (xm - .42, xm + .42), (x1 - .85, x1)]
     for a, c_ in pil:
         e.rect(a, z + 3.0, c_, z + hd, "soapstone", "edge")
@@ -199,12 +201,12 @@ def bar_wine(h, proj):
         for zz in (4.7, 6.0, 7.3, 8.6, 9.85): e.rect(a, z + zz - .15, c_, z + zz, "void", "edge")
         e.text((a + c_) / 2, z + 3.95, "BACKLIT ONYX", .065, bg=True)
     e.rect(x0 - .1, z + hd, x1 + .1, z + top, "soapstone", "edge")
-    e.rect(bc.x0, z, bc.x1, z + 3.5, "none", "hidden"); e.text((bc.x0 + bc.x1) / 2, z + 3.75, "BAR COUNTER IN FRONT (DASHED), SEE 4", .06, bg=True)
-    e.dim((bc.x0, z), (bc.x0, z + 3.5), bc.x0 - 1.0, "y", h=.075, metric=False); e.dim((x1, z), (x1, z + top), x1 + 1.0, "y", h=.075, metric=False)
-    e.text(bc.x1 + 2.6, z + 1.7, "Bar: fluted oiled soapstone,\nhoned black granite top\nand waterfall ends", .07, ha="left", bg=True)
-    # wine room north wall elevation
-    vn = I["wine vault N"]; ew = View(sh, "Wine room, north wall elevation", (21.0, 16.6), (15.5 * S38, 13.6 * S38), (37.5, -14.8), S38, '3/8" = 1\'-0"')
-    ew.line([(37.5, B), (53.0, B)], "cut"); ew.line([(37.5, B + 12), (53.0, B + 12)], "cut"); ew.rect(h.hall_x[0], B, h.hall_x[0] + h.fin_x, B + 12, "sandstone", "cut")
+    e.rect(bc.y0, z, bc.y1, z + 3.5, "none", "hidden"); e.text((bc.y0 + bc.y1) / 2, z + 3.75, "BAR COUNTER IN FRONT (DASHED), SEE 4", .06, bg=True)
+    e.dim((bc.y0, z), (bc.y0, z + 3.5), bc.y0 - 1.0, "y", h=.075, metric=False); e.dim((x1, z), (x1, z + top), x1 + 1.0, "y", h=.075, metric=False)
+    e.text(e0 + .4, z + 1.7, "Bar: fluted oiled soapstone,\nhoned black granite top\nand waterfall ends", .07, ha="left", bg=True)
+    # lounge north wall elevation: the wine wall between the stairs
+    vn = I["wine vault N"]; n0 = vn.x0 - 2.75; ew = View(sh, "Lounge, north wine wall elevation", (21.0, 16.6), (15.5 * S38, 13.6 * S38), (n0, -14.8), S38, '3/8" = 1\'-0"')
+    ew.line([(n0, B), (n0 + 15.5, B)], "cut"); ew.line([(n0, B + 12), (n0 + 15.5, B + 12)], "cut")
     h_ = vn.x1 - vn.x0; nb = max(1, round((h_ - .8) / 4.2)); bw = (h_ - (nb + 1) * .8) / nb; ze = vn.z1
     ew.rect(vn.x0, B, vn.x1, B + .55, "sandstone", "edge"); ew.rect(vn.x0, ze - 1.0, vn.x1, ze, "sandstone", "edge")
     for k in range(nb + 1): xx = vn.x0 + k * (.8 + bw); ew.rect(xx, B + .55, xx + .8, ze - 1.0, "sandstone", "edge")
@@ -214,13 +216,13 @@ def bar_wine(h, proj):
         ew.rect(xx, B + 4.35, xx + bw, B + 4.5, "void", "edge")
     ew.dim((vn.x0, B), (vn.x0, ze), vn.x0 - .6, "y", h=.075, metric=False); ew.text((vn.x0 + vn.x1) / 2, B + 2.4, "WINE VAULT: 13 C, 60-70% RH", .075, bold=True, bg=True)
     # bar counter section
-    sx = View(sh, "Bar counter, section", (12.0, 9.4), (6.5, 5.0), (39.6, -14.6), S1 * .9, '7/8" = 1\'-0"')
-    y0, y1 = bc.y0, bc.y1; t = .17; fy = y0 + .8
-    sx.line([(39.6, B), (46.5, B)], "cut"); sx.rect(y0, B + 3.33, y1, B + 3.5, "granite", "cut"); sx.rect(fy, B + .4, y1 - .06, B + 3.33, "soapstone", "cut"); sx.rect(fy + .3, B, y1 - .3, B + .4, "void", "edge")
+    y0, y1 = bc.x0, bc.x1; t = .17; fy = y0 + .8; s0 = y0 - .9                                  # across the counter, west (front) to east
+    sx = View(sh, "Bar counter, section looking north", (12.0, 9.4), (6.5, 5.0), (s0, -14.6), S1 * .9, '7/8" = 1\'-0"')
+    sx.line([(s0, B), (s0 + 6.9, B)], "cut"); sx.rect(y0, B + 3.33, y1, B + 3.5, "granite", "cut"); sx.rect(fy, B + .4, y1 - .06, B + 3.33, "soapstone", "cut"); sx.rect(fy + .3, B, y1 - .3, B + .4, "void", "edge")
     sx.circle((y0 + .42, B + .62), .06, "steel"); sx.line([(y0 + .42, B + .62), (fy - .1, B + .62)], "steel"); sx.rect(fy - .16, B + 3.27, fy - .1, B + 3.33, "white", "edge")
     sx.dim((y0, B + 3.5), (fy, B + 3.5), B + 4.1, h=.075, metric=False); sx.dim((y0, B + 3.5), (y1, B + 3.5), B + 4.5, h=.075); sx.dim((y1 + .3, B), (y1 + .3, B + 3.5), y1 + .6, "y", h=.075, metric=False)
-    sx.note((y0 + .1, B + 3.42), (40.0, B + 4.3), "2 in honed black granite,\nwaterfall ends", .075); sx.note((fy + .05, B + 2.0), (40.0, B + 2.6), "Fluted soapstone, oiled", .075)
-    sx.note((fy - .13, B + 3.29), (44.4, B + 4.7), "LED line", .07); sx.note((y0 + .42, B + .62), (40.2, B + .2), "Brushed stainless foot rail", .07)
+    sx.note((y0 + .1, B + 3.42), (s0 + .4, B + 4.3), "2 in honed black granite,\nwaterfall ends", .075); sx.note((fy + .05, B + 2.0), (s0 + .4, B + 2.6), "Fluted soapstone, oiled", .075)
+    sx.note((fy - .13, B + 3.29), (s0 + 4.8, B + 4.7), "LED line", .07); sx.note((y0 + .42, B + .62), (s0 + .6, B + .2), "Brushed stainless foot rail", .07)
     # vault section
     vs = View(sh, "Wine vault, section", (19.4, 9.0), (4.6, 6.6), (46.7, -14.6), S12, '1/2" = 1\'-0"')
     y0 = vn.y0; yb = D - f; vs.line([(46.7, B), (52.5, B)], "cut"); vs.rect(yb, B - .5, D, B + 12.5, "sandstone", "cut"); vs.line([(46.7, B + 12), (yb, B + 12)], "cut")
@@ -234,14 +236,14 @@ def bar_wine(h, proj):
             ["Back bar", "Backlit onyx between fluted soapstone pilasters, black granite shelves, soapstone cornice"], ["Bar sink", "Integral soapstone, milled from one block, drain pump to the building drain"],
             ["Bar equipment", "Two glass-door under-counter refrigerators, ice maker, stainless foot rail"], ["Wine vaults", "Dressed sandstone frame, stainless rails, insulated low-iron glass doors, LED"],
             ["Wine capacity", f"about {round(bottles(h) / 100) * 100:,} bottles in the vaults, the reserve cellar beyond"],
-            ["Tasting plinth", "Sandstone block, black granite top, standing height 3'-6\""], ["Lounge", "Leather sofa, two club chairs, fluted soapstone table"],
-            ["Lobby", "Popcorn cart by the theater door, four upright arcade cabinets"], ["Cooling", f"{cu['id']} in the plant room; cellar units WC-1 (vaults), WC-2 (reserve cellar)"]]
+            ["Seating group", "Leather sofa, two club chairs, fluted soapstone table, on a rug between the stairs"],
+            ["Lobby", "Popcorn cart by the theater door, four upright arcade cabinets"], ["Cooling", f"{cu['id']} in the plant room; cellar units WC-1 (north wine wall), WC-3 (west), WC-2 (reserve cellar)"]]
     yt = sh.table(24.6, 15.4, ["Element", "Material / equipment"], rows, [1.6, 5.4], h=.085, title="FINISHES AND EQUIPMENT")
-    sh.side_notes(["1. Owner, 2026-12-20: the west spiral lands in the middle of the wine room, the east spiral in the middle of the bar. The lobby, wine room and bar are one open floor.",
+    sh.side_notes(["1. Owner, 2026-12-20 (H walkway): the basement's north half is one lounge, open to the theater lobby. The spirals land in its north corners; the bar stands on the east cross wall, the glass wine walls on the north and west walls.",
                    "2. The room stays at the house's 22-24 C. The wine is kept in the vaults, each one insulated enclosure behind sealed glass doors at 13 C and 60-70% RH.",
-                   "3. Ducted cellar units in the floor zone over each vault (WC-1) and over the reserve cellar (WC-2) blow into the vault head and draw back from it; humidifier on the cold water; condensate to the drain. CU-W rejects the heat in the plant room.",
+                   "3. Ducted cellar units in the floor zone over the north wine wall (WC-1), the west one (WC-3) and the reserve cellar (WC-2) blow into the vault head and draw back from it; humidifier on the cold water; condensate to the drain. CU-W rejects the heat in the plant room.",
                    "4. An 860 mm square at the foot of each spiral stays clear (audit f). Furniture stands clear of doors, the stairs, the heater's piers and the services.",
-                   "5. A 4 ft path along the east cross wall stays clear from the bar to the plant room door.",
+                   "5. 3 ft clear paths join the seating, the plant room door D14 (past the bar's south end) and the round room's two arches.",
                    "6. Stone: soapstone, black granite and sandstone fit-out pieces are cut from the heater's and the shell's blocks where they can be; quantities in the bill."])
     return sh
 
@@ -269,7 +271,7 @@ def stairs_sheet(h, proj):
     pol = lambda r, a_: (c[0] + r * math.cos(math.radians(a_)), c[1] + r * math.sin(math.radians(a_)))
     run300 = math.radians(th) * (st["post"] + 300 * MM); runmid = math.radians(th) * (st["post"] + st["r"]) / 2; head = (st["per_turn"] - 1) * st["rise"] - st["fin"]; width = st["rail_r"] - .0625 - st["post"]
     # (a) plan of the west stair at the second floor, with the step-offs of every floor
-    s = .75; v = View(sh, f"Spiral stair west (east mirrored), plan at the second floor", (.9, 11.3), (11.4, 11.4), (c[0] - 7.4, c[1] - 7.7), s, '3/4" = 1\'-0"')
+    s = .75; v = View(sh, f"Spiral stair west (east mirrored), plan at the second floor", (.9, 11.3), (11.4, 11.4), (c[0] - 7.4, c[1] - 9.6), s, '3/4" = 1\'-0"')
     draw_walls(h, v, "second", 18.0); tip = sg.box(*h.gallery_tip(0)[:4]).difference(sg.Point(c).buffer(st["well"], 96)); v.poly(tip, "wood", "edge")
     gal = sg.box(h.hall_x[0] + h.fin, h.fin, h.hall_x[0] + h.fin + 6, D / 2 + 3).difference(sg.Point(c).buffer(st["well"], 96)); v.poly(gal, "wood", "edge")
     v.circle(c, st["well"], "cut"); v.circle(c, st["glass_r"], "glass"); v.circle(c, st["rail_r"], "steel")
@@ -287,7 +289,7 @@ def stairs_sheet(h, proj):
     v.note(pol(st["rod_r"], rod_angles(st)[5]), (c[0] + 5.6, c[1] + 4.6), f"{st['per_turn']} rods, 5/8 in brushed stainless,\non the fin joint lines, R {ftin(st['rod_r'])}", .075)
     v.note(pol(st["glass_r"], 20), (c[0] + 5.6, c[1] + 2.4), f"Glass helix R {ftin(st['glass_r'])}, handrail R {ftin(st['rail_r'])}", .075)
     v.note(pol(st["post"], 200), (c[0] + 5.7, c[1] - 5.2), f"Newel {inch(2 * st['post'] * 12, 4)} brushed stainless", .075)
-    v.text(c[0] - 4.6, c[1] - 4.9, "GALLERY TIP\n(cut round the well)", .075, bg=True)
+    v.text(c[0] - 4.0, c[1] - 7.4, "STAIR LANDING\n(cut round the well)", .075, bg=True)
     # (b) section through the newel, looking west
     s2 = .25; z_lo, z_hi = st["z0"] - 2.4, st["ring_z"] + 2.0; ya, yb = c[1] - 12.0, c[1] + 12.4
     q = View(sh, "Spiral stair west, section through the newel (looking west)", (12.9, 8.9), ((yb - ya) * s2, (z_hi - z_lo) * s2), (ya, z_lo), s2, '1/4" = 1\'-0"')
@@ -657,9 +659,12 @@ def framing(h, proj):
         v.line([(l["bay"][0], l["header"]), (l["bay"][1], l["header"])], "steel", lw=2.6); v.line([(l["wall"], l["beam"]), (l["edge"], l["beam"])], "steel", lw=2.6); v.line([(l["edge"], l["header"]), (l["edge"], l["beam"])], "steel", lw=2.6)
         s_ = 1 if l["side"] == 0 else -1; v.text(sum(l["bay"]) / 2, l["header"] - 1.9, "G1 HEADER", .075, color=INK, bold=True, bg=True)
         v.text((l["wall"] + l["edge"]) / 2 + s_ * 1.5, l["beam"] + .75, "G1 LANDING BEAM", .07, color=INK, bold=True, bg=True)
-    for x0_, x1_ in ((a - .6, hx0 + gw), (hx1 - gw, b + .6)): v.line([(x0_, ge), (x1_, ge)], "steel", lw=2.2)
+    for l in h.stair_landings:                                            # the stair landings (H walkway, 2026-12-20): two landing beams off the cross wall, over the
+        x0_, x1_ = sorted((l["leg"], l["edge"])); joists(v, x0_, x1_, l["y0"], l["meet"], "y", hole=unary_union(WL()))   # girder, cantilevered to the edge member
+        for y in l["beams"]: v.line([(l["wall"], y), (l["member"], y)], "steel", lw=2.4)
+        v.line([(l["member"], l["beams"][0]), (l["member"], l["beams"][1])], "steel", lw=2.4)
+        v.text((l["wall"] + l["member"]) / 2, l["y0"] - .8, "G1 STAIR LANDING BEAMS", .07, color=INK, bold=True, bg=True)
     for w_ in WL(): v.poly(w_, "white", "cut", lw=.8)
-    v.text(hx0 + 1.2, ge - .7, "G1 TRIMMER", .07, color=INK, bold=True, bg=True)
     v.poly(open_to_below(h), "open", "light", hatch=True); v.text(L / 2, 12, "OPEN TO HALL BELOW", .14, bold=True, bg=True); v.text(L / 2, by1 + 12, "OPEN TO ENTRY BELOW", .11, bold=True, bg=True)
     for x_ in SP: v.text(*x_["c"], "SPIRAL\nSTAIR WELL", .09, bold=True, color=INK)
     A01 = next(o for o in h.openings if o.id == "A01"); xl = b + 1.0
@@ -670,7 +675,7 @@ def framing(h, proj):
         f"2. H gallery: two G1 edge girders run from the window-landing headers to the bridge, {ftin(gw)} from the cross walls; two G1 bridge girders span wall to wall at y = {ftin(by0)} and {ftin(by1)}. Galleries and bridge are joisted between girder and wall.",
         f"2a. Window landings ({ftin(h.WINDOW_LANDING)} deep, each the full width of its glass bay, open edge on the face of the rib pier): a G1 header spans the reveal jamb to jamb on the frame line (y = {ftin(WLs[0]['header'])}), on duplex seat angles fixed to the sandstone jambs with two undercut anchors each; it carries the gallery girder and the edge member. "
         f"A G1 landing beam at y = {ftin(WLs[0]['beam'])} runs from a seat angle on the cross wall over the gallery girder (moment splice) and cantilevers {ftin(abs(WLs[0]['edge'] - (hx0 + gw - h.EDGE_IN)))} to the edge member. The steel only bears on the stone; no stone relies on it (calculation report). The big window's glass is the guard where the floor meets it: laminated, designed for guard loads (ASSUMED, to confirm).",
-        f"3. The gallery edge girders stop at y = {ftin(h.gallery_girder_end)}, clear of the spiral wells; a G1 trimmer from the cross wall carries the gallery tip, cut round the well. The glass guard shoes bolt through the deck edges.", f"4. L1 pair carries the stone over arch A01 ({ftin(A01.w)} wide) between the great hall and the kitchen.",
+        f"3. H walkway (2026-12-20): the gallery edge girders run on, continuous over the north bridge girder, and cantilever {ftin(h.gallery_girder_end - by1)} to y = {ftin(h.gallery_girder_end)}, clear of the spiral wells. Each stair landing: two G1 landing beams (y = {ftin(h.stair_landings[0]['beams'][0])} and {ftin(h.stair_landings[0]['beams'][1])}) from seat angles on the cross wall over the girder (the north one on its end), cantilevered {ftin(h.stair_landings[0]['member'] - (hx0 + gw - h.EDGE_IN))} to a G1 edge member under the rib-plane edge; the deck round the well and to the leg's tip cantilevers on its joists past the north beam. No post: the view from the front door to the heater stays open. The glass guard shoes bolt through the deck edges (calculation report).", f"4. L1 pair carries the stone over arch A01 ({ftin(A01.w)} wide) between the great hall and the kitchen.",
         "5. Joists at 16 in, replaceable, hung between beam flanges.", "6. Hall frames (grids " + ", ".join(str(h.grid.index(g) + 1) for g in HL) + ") have no second floor beam: the hall is open to " + ftin(h.lv["hall_ceiling"]) + "."]); out.append(sh)
     # ---- S-104 attic floor
     sh, v, ss, gr = base("S-104", "Attic floor framing", "Attic floor framing plan", h.lv["attic"] + 4)
@@ -801,13 +806,13 @@ def ribs(h, proj):
 def schedules(h, proj):
     sh = Sheet("A-601", "Schedules", proj)
     order = {"basement": 0, "main": 1, "second": 2, "attic": 3}; R = sorted(h.rooms, key=lambda r: (order[r.level], r.id))
-    fl = {"Great hall": "Granite flags", "Kitchen": "Granite flags", "Entry": "Granite flags", "Dining": "Oak", "Movie theater": "Carpet", "Ensuite": "Granite tile", "Powder": "Granite tile", "Mudroom": "Granite flags", "Study / laundry": "Oak", "Breakfast / family room": "Oak", "Pantry": "Granite flags", "Attic bath": "Granite tile", "Wine cellar": "Granite flags", "Wine room": "Granite flags", "Bar": "Granite flags", "Gym": "Rubber on oak"}
+    fl = {"Great hall": "Granite flags", "Kitchen": "Granite flags", "Entry": "Granite flags", "Dining": "Oak", "Movie theater": "Carpet", "Ensuite": "Granite tile", "Powder": "Granite tile", "Mudroom": "Granite flags", "Study / laundry": "Oak", "Breakfast / family room": "Oak", "Pantry": "Granite flags", "Attic bath": "Granite tile", "Wine cellar": "Granite flags", "Lounge, bar and wine wall": "Granite flags", "Gym": "Rubber on oak"}
     wl = lambda r: "Sandstone" if r.finish != "finished" else ("Acoustic panel" if r.name == "Movie theater" else ("Sandstone, exposed" if r.name in ("Great hall", "Entry", "Rec room") else
-        "W stone, drywall" if r.name in ("Theater lobby", "Wine room") else "E stone, drywall" if r.name == "Bar" else "Drywall"))
+        "W stone, drywall" if r.name == "Theater lobby" else "E and W stone, drywall" if r.name == h.LOUNGE else "Drywall"))
     yr = sh.table(.9, 22.9, ["No.", "Room", "Area sf", "Ceiling", "Floor", "Walls"], [[r.id, r.name, f"{r.area:.0f}", ftin(r.ceiling), "Granite flags" if r.finish != "finished" else fl.get(r.name, "Oak"), wl(r)] for r in R], [.7, 2.7, .85, .95, 1.5, 1.6], h=.115, title="ROOMS", rh=.235)
     from ..calcs.envelope import envelope; xs = envelope(h)
     sh.ptext(.9, yr - .25, "EXPOSED SANDSTONE (owner, 2026-12-18). Great hall and entry (floor to the 24 ft ceiling, gallery walls and frame chases included), attic rec room (to the roof), "
-             "the west cross wall of the theater lobby and wine room and the bar's east cross wall: dressed sandstone left bare, no drywall, paint or trim, on every wall, the outer walls included: the cellular glass "
+             "the west cross wall of the theater lobby and the lounge and the lounge's east cross wall behind the bar: dressed sandstone left bare, no drywall, paint or trim, on every wall, the outer walls included: the cellular glass "
              "is outside the sandstone, behind the granite skin (A-502). Joints follow the stone kit (21 in courses, 36/24/18/12 in stones in running bond), raked back in lime mortar. Every outer "
              "opening has a deep sandstone reveal to its frame. No switch, outlet, box or fixing in these faces: keypads in the frame chases, floor boxes, ceiling and stair lighting only; "
              f"art hangs on bronze pins in the bed joints. Outer walls: U {xs['wall']['U']:.2f} W/m2K, stone face {xs['wall']['t_si']:.0f} C at {xs['t_out']} C; see the calculation report (section 8) and M-101 note 8.", .1, wrap=125)
@@ -818,7 +823,7 @@ def schedules(h, proj):
     y = sh.table(9.6, y - .5, ["Mark", "Size w x h", "Type", "Note"], [[o.id, f"{ftin(o.w)} x {ftin(o.h)}", kd[o.kind], o.note] for o in D], [.7, 2.1, 3.1, 4.2], h=.115, title="DOORS AND OPENINGS IN STONE", rh=.25)
     WF = [["Great hall, entry", "Outer walls, S and N", "Sandstone, exposed; deep reveals", "A-502"], ["", "Cross walls, E and W", "Sandstone, exposed", ""],
           ["Rec room", "Outer walls, S and N, to the roof", "Sandstone, exposed; deep reveals", "A-502"], ["", "Cross walls, E and W", "Sandstone, exposed", ""],
-          ["", "Roof planks and ribs overhead", f"Sandstone, exposed; {h.p['roof']['cg_in']:g} in cellular glass above the planks", "A-502"], ["Lobby, wine room", "West cross wall", "Sandstone, exposed; wine vaults stand on it", "A-403"], ["Bar", "East cross wall", "Sandstone, exposed", "A-403"],
+          ["", "Roof planks and ribs overhead", f"Sandstone, exposed; {h.p['roof']['cg_in']:g} in cellular glass above the planks", "A-502"], ["Lobby, lounge", "West cross wall", "Sandstone, exposed; wine vaults stand on it", "A-403"], ["Lounge", "East cross wall", "Sandstone, exposed; the back bar stands on it", "A-403"],
           ["Other finished rooms", "Outer walls", f"{inch(h.fin * 12)} service layer, drywall", "A-302"]]
     sh.table(9.6, y - .5, ["Room", "Wall", "Finish", "Detail"], WF, [1.9, 2.8, 4.6, .8], h=.11, title="WALL FINISHES (owner, 2026-12-18)", rh=.24)
     rows = [[d.id + (" (cased)" if d.cased else ""), LV[d.level], f"{ftin(d.w)} x {ftin(d.h)}"] for d in h.doors]; n = (len(rows) + 1) // 2

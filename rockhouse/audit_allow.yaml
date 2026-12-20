@@ -26,17 +26,13 @@
   reason: "owner: exposed sandstone in hall (2026-12-18)"
 
 # e: plan logic the owner asked for or accepted
-# The basement is one open entertainment floor (owner 2026-12-20): the two spirals come down into the middle of a wine room (west) and a bar (east),
-# and the partition between the theater lobby and the old lower hall is gone. The wine room and the bar run into each other between the stairs, and
-# the plant room's door D14 opens off the bar (the 4 ft path along the east cross wall is kept clear to it).
-- key: "e:basement:Wine room:pass-through Bar@*"
-  reason: "owner 2026-12-20: the spirals land in the middle of a wine room and a bar, one open basement floor with the theater lobby"
-- key: "e:basement:Bar:pass-through Wine room@*"
-  reason: "owner 2026-12-20: the spirals land in the middle of a wine room and a bar, one open basement floor with the theater lobby"
-- key: "e:basement:Bar:pass-through Mechanical / unfinished@*"
-  reason: "owner 2026-12-20: the plant room door opens off the bar's clear path along the east cross wall, as it opened off the lower hall"
+# The basement is one open entertainment floor (owner 2026-12-20; H walkway, 2026-12-20): the north half is one lounge with the bar and the wine
+# walls, the spirals landing in its corners, open to the theater lobby. The plant room's door D14 opens off the lounge's south-east corner, past the
+# bar's south end, on a 3 ft clear path (tests: test_lounge_paths_3ft), as it opened off the lower hall.
+- key: "e:basement:Lounge, bar and wine wall:pass-through Mechanical / unfinished@*"
+  reason: "owner 2026-12-20 (H walkway): the plant room door opens off the open lounge's clear path, as it opened off the lower hall"
 - key: "e:basement:Mechanical / unfinished:enfilade@*"
-  reason: "owner 2026-12-20: the plant room is reached from the open basement (the bar's clear path along the east cross wall); the bar replaced the lower hall"
+  reason: "owner 2026-12-20: the plant room is reached from the open basement (the lounge, which replaced the lower hall)"
 - key: "e:basement:Movie theater:pass-through Wine cellar@*"
   reason: "Owner asked for the basement route to pass through a large wine fridge into the theater"
 - key: "e:basement:Wine cellar:pass-through Movie theater@*"

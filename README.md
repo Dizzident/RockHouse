@@ -30,8 +30,9 @@ This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at 
 The insulation moved out of the rooms into the walls (2026-12-18), which gave back 512 sq ft.
 
 - **Roof:** one 49.4 degree gable with a single straight ridge. No valleys, dormers or skylights. One penetration: the masonry heater's granite stack astride the ridge (see "The masonry heater").
-- **Entry:** you come in from the north. Two spiral stairs stand free either side of the entry and run the full height, basement to attic: dark flamed-granite fins on a brushed-stainless newel, their tips hung from 13 stainless rods, inside a frameless glass helix. All their metal, and the hardware of every glass guard, is brushed stainless.
-- **Gallery:** shaped like an H. A gallery runs along each side of the great hall, joined by a bridge across the middle. The spiral stairs step off onto the north tips of the H, cut round their wells.
+- **Entry:** you come in from the north. Two spiral stairs stand free in the entry's front corners, off to the sides, so the heater is what you see straight ahead with the walkway overhead (H walkway, owner 2026-12-20). They run the full height, basement to attic, 24 risers of 7 in a storey, so at every floor you step on or off facing open floor: dark flamed-granite fins on a brushed-stainless newel, their tips hung from 13 stainless rods, inside a frameless glass helix. All their metal, and the hardware of every glass guard, is brushed stainless.
+- **Gallery:** shaped like an H. A gallery runs along each side of the great hall, from the south glass to the spiral stairs at the north, joined by a bridge across the middle. You step off a spiral south onto a stair landing that widens the leg to the rib plane, cut round the well. The stairs stand in front of the north windows W61 / W63 and W71 / W73 (owner-accepted).
+  - **Steel** (S-103): each gallery girder runs on, continuous over the north bridge girder, and cantilevers 7 ft 2 in to the stair landing; two G1 landing beams per side come off seat angles on the cross wall, over the girder, and cantilever to an edge member. No post stands in the view from the front door to the fire. The girder works at 7% in bending, its tip deflects 0.5 mm under live load.
   - **Window landings** (owner, 2026-12-20): at the big window each 6 ft gallery widens across its whole glass bay for its last 6 ft, out to the face of the stone pier the hall rib springs from. The landing's open edge and its glass guard stand in the plane of that stone face, and the oak floor runs on through the reveal to a slim stainless spandrel panel at the foot of the glass, 4 in high.
   - 6 ft is the width of the galleries and the bridge, and the landing's north edge falls on a joint of the bare cross wall's first course above the floor. The rest of each gallery stays 6 ft wide, so the hall round the heater keeps its size.
   - Steel: a G1 header spans each reveal on seat angles anchored to the two sandstone jambs, and it also carries the gallery girder's south end. A G1 landing beam runs from the cross wall over the gallery girder and cantilevers 3 ft 10 in to an edge member. The steel bears on the stone; no stone relies on it (S-103, calculation report).
@@ -44,11 +45,12 @@ The insulation moved out of the rooms into the walls (2026-12-18), which gave ba
     Stud piers fill under the rib haunches, and the lining stands 1/4 in clear of the stone. The shower has a linear drain, a niche and one glass panel.
     South of it are a granite bench by the shower's open side, a double vanity and the wc.
 - **Basement:**
-  - The spiral stairs come down into the middle of a wine room (west) and a bar (east) (owner, 2026-12-20). The theater lobby, wine room and bar are one open floor.
-    - Wine room: glass-fronted wine vaults at 13 C in dressed sandstone frames, about 1,800 bottles, and a sandstone tasting plinth. The old wine cellar is kept as the 13 C reserve.
-    - Bar: fluted soapstone under a honed black granite top with waterfall ends, a backlit onyx back bar with an integral soapstone sink, and a lounge between the stairs.
-    - Lobby: a popcorn cart by the theater door and four arcade cabinets. A 4 ft path along the east cross wall stays clear to the plant room. Sheet A-403.
-  - The 351 sq ft reserve wine cellar, with racks on three walls, opens off the wine room by a glass door and to a 15-seat theater.
+  - The north half is one lounge, bar and wine wall (H walkway, owner 2026-12-20), open to the theater lobby; the spirals come down in its north corners.
+    - Glass-fronted wine vaults at 13 C in dressed sandstone frames on the north wall between the stairs and on the west wall (and the lobby's), about 1,600 bottles. The old wine cellar is kept as the 13 C reserve.
+    - Bar on the east cross wall: fluted soapstone under a honed black granite top with waterfall ends, three stools, a backlit onyx back bar with an integral soapstone sink.
+    - A seating group between the stairs: a leather sofa, two club chairs, a fluted soapstone table.
+    - Lobby: a popcorn cart by the theater door and four arcade cabinets. 3 ft clear paths join the seating, the plant room door D14 (past the bar's south end) and the round room's arches. Sheet A-403.
+  - The 351 sq ft reserve wine cellar, with racks on three walls, opens off the lounge by a glass door and to a 15-seat theater.
   - There is a storage room, a mechanical room and unfinished space. The west wing's main floor has a study where the cellar stair was, one room with the old laundry since 2026-12-20: the washer, a heat-pump dryer, a deep basin and a hanging rail stand behind full-height oak doors on its south wall.
 
 ## The masonry heater
@@ -71,7 +73,7 @@ bridge. The model is `rockhouse/heater.py`, the checks `rockhouse/calcs/heater.p
     Measured along the seat cushions' mid-depth inside the arms, each sofa has 7 ft 7 1/2 in of seat (6 ft 0 1/2 in before): 15 seats at
     24 in, against 12.
   - 3 ft aisles run on the axes, with a tread half way down.
-  - A 3 ft walk stays between the pit's curb and each spiral stair's well (4 ft before).
+  - An 8 ft walk stays between the pit's curb and each spiral stair's well (3 ft before the stairs moved to the front corners).
   - **Fire code, every light:** a hearth 575 mm in front (OBC 9.22.5.1: 400 mm, plus 175 mm because the firebox floor is 21 in above the
     hearth) and 300 mm each side (MFeuV; the OBC asks 200, CSA B365 450 mm beyond a door side); 48 in clear of upholstery in front of the
     glass (CSA B365, fuelling side), which falls in the aisle; 50 in to the nearest sofa in any direction (IRC R1002.5: 36 in).
@@ -80,8 +82,8 @@ bridge. The model is `rockhouse/heater.py`, the checks `rockhouse/calcs/heater.p
   - The piers stand on an 18.7 ft circle, no two more than 60 degrees apart. In the basement, three are in the storage room, two stand
     just behind the bar lounge sofa's back corners (the walks round its ends stay open), one between the tasting stools and the west
     spiral, one south of the tasting plinth and one in the lobby. None is in a doorway, a stair well or the path to the plant room.
-  - The main-floor beams at x 50 and 62 stop on the ring beam's ledge: 11 ft 10 in from the south wall, 3 ft 11 in on to the spiral
-    wells' curbs. There is no basement post under the pit.
+  - The main-floor beams at x 50 and 62 stop on the ring beam's ledge and on the spiral wells' curbs; a short beam runs on from each curb
+    to the north wall. There is no basement post under the pit.
   - Combustion air comes in a 6 x 8 in stone duct up the hearth pier (now 5 x 5 ft) to the ash pit, and up a slot in each corner post to
     wash the glass.
 - **The bridge:** widens into a round landing 11.5 ft across, with a 5.5 ft oculus round the column.

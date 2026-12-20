@@ -171,24 +171,39 @@ def test_basement_partly_unfinished_with_theater(h):
     b = [r for r in h.rooms if r.level == "basement"]; assert any("theater" in r.name.lower() for r in b) and any(r.finish == "unfinished" for r in b) and any(r.finish == "finished" for r in b)
 
 
-def test_spirals_land_in_the_wine_room_and_the_bar(h):
-    """Owner, 2026-12-20: the west spiral comes down into the middle of a wine room, the east one into the middle of a bar; the lobby, wine room and
-    bar are one open floor (no partition between them) with a popcorn machine and arcade cabinets; the old wine cellar stays as the reserve."""
-    R = {r.name: r for r in h.rooms if r.level == "basement"}; I = [i for i in h.items if i.level == "basement"]
+def test_lounge_bar_and_wine_wall(h):
+    """H walkway (owner, 2026-12-20): the basement's north half is one open lounge. The spirals land in its north corners, their wells clear of its
+    edges; the bar stands on the east cross wall (back bar against it, counter facing west, three stools), glass wine walls on the north wall between
+    the stairs and on the west wall; a seating group between the stairs. No partition between it and the lobby; the reserve cellar stays."""
+    R = {r.name: r for r in h.rooms if r.level == "basement"}; I = [i for i in h.items if i.level == "basement"]; Lg = House.LOUNGE
     has = lambda r, *ks: [i for i in I if all(k in i.name for k in ks) and sg.MultiPolygon([sg.box(*q) for q in R[r].rects]).buffer(.02).contains(sg.box(i.x0, i.y0, i.x1, i.y1))]
-    for st, room in (("Spiral stair west", "Wine room"), ("Spiral stair east", "Bar")):
-        c = next(s for s in h.stairs if s["name"] == st)["c"]; P = sg.MultiPolygon([sg.box(*q) for q in R[room].rects]).buffer(0)
-        s_ = next(s for s in h.stairs if s["name"] == st); assert P.contains(sg.Point(c)) and P.boundary.distance(sg.Point(c)) >= s_["well"], room   # inside, its well clear of every edge
-    assert len(has("Wine room", "wine vault")) == 3 and has("Wine room", "tasting table") and sum(1 for i in I if "wine vault" in i.name and i.z1 >= h.lv["basement"] + 11.9) == 3
-    for k in ("bar counter", "back bar", "bar sink, integral soapstone", "under-counter refrigerator", "ice maker", "bar stool", "lounge sofa", "lounge chair", "soapstone coffee table"): assert has("Bar", k), k
-    assert len(has("Bar", "bar stool")) >= 3 and len(has("Theater lobby", "arcade cabinet")) >= 3 and has("Theater lobby", "popcorn machine")
-    assert {"Wine cellar", "Theater lobby", "Wine room", "Bar"} <= set(R) and has("Wine cellar", "wine racks")
-    parts = [sg.box(p.x0, p.y0, p.x1, p.y1) for p in h.partitions if p.level == "basement"]                       # open between the lobby, wine room and bar
-    for a, b in (("Theater lobby", "Wine room"), ("Wine room", "Bar")):
-        A_, B_ = (sg.MultiPolygon([sg.box(*q) for q in R[n].rects]).buffer(.3, join_style=2) for n in (a, b)); edge = A_.intersection(B_)
-        assert edge.length > 8 and not any(edge.intersection(p).area > .2 * edge.area for p in parts), (a, b)
-    ce = sg.box(h.hall_x[1] - h.fin_x - 4.0, 25.25, h.hall_x[1] - h.fin_x, h.D - h.fin)                             # a 4 ft path along the east cross wall to the plant room
-    assert not any(sg.box(i.x0, i.y0, i.x1, i.y1).intersects(ce) for i in I if "rug" not in i.name)
+    P = sg.MultiPolygon([sg.box(*q) for q in R[Lg].rects]).buffer(0); hx0, hx1 = h.hall_x[0] + h.fin_x, h.hall_x[1] - h.fin_x; y1 = h.D - h.fin
+    for s_ in (s for s in h.stairs if s["kind"] == "spiral"):
+        assert P.contains(sg.Point(s_["c"])) and P.boundary.distance(sg.Point(s_["c"])) >= s_["glass_r"] and s_["c"][1] > h.D / 2 + 10, s_["name"]   # a north corner
+    V = has(Lg, "wine vault"); assert any(v.y1 >= y1 - .01 for v in V) and any(v.x0 <= hx0 + .01 for v in V) and all(v.z1 >= h.lv["basement"] + 11.9 for v in V)
+    bb = has(Lg, "back bar"); assert bb and bb[0].x1 >= hx1 - .01 and has(Lg, "bar counter")[0].x1 <= bb[0].x0 - 2.0   # on the east wall; a 2 ft+ aisle behind the counter
+    for k in ("bar sink, integral soapstone", "under-counter refrigerator", "ice maker", "lounge sofa", "lounge chair", "soapstone coffee table"): assert has(Lg, k), k
+    assert len(has(Lg, "bar stool")) >= 3 and len(has("Theater lobby", "arcade cabinet")) >= 3 and has("Theater lobby", "popcorn machine")
+    assert {"Wine cellar", "Theater lobby", Lg} <= set(R) and has("Wine cellar", "wine racks") and not {"Wine room", "Bar"} & set(R)
+    parts = [sg.box(p.x0, p.y0, p.x1, p.y1) for p in h.partitions if p.level == "basement"]                       # open between the lobby and the lounge
+    A_, B_ = (sg.MultiPolygon([sg.box(*q) for q in R[n].rects]).buffer(.3, join_style=2) for n in ("Theater lobby", Lg)); edge = A_.intersection(B_)
+    assert edge.length > 8 and not any(edge.intersection(p).area > .2 * edge.area for p in parts)
+    assert not [p for p in h.partitions if p.level == "basement" and sg.box(p.x0, p.y0, p.x1, p.y1).intersection(P).area > .01]
+
+
+def test_lounge_paths_3ft(h):
+    """A 3 ft wide clear path joins the lounge's seating, the plant room's door D14 and the fronts of the round room's two arches (its wall: r 8.35 to
+    10.35 round the heater's centre, arches north and west; the round room's own branch): nothing standing in it but rugs, not the stairs' glass."""
+    from rockhouse import heater as HT
+    import shapely.ops as so
+    B = [r for r in h.rooms if r.level == "basement"]; fl = so.unary_union([sg.box(*q) for r in B if r.name in ("Theater lobby", House.LOUNGE) for q in r.rects])
+    ob = [sg.box(i.x0, i.y0, i.x1, i.y1) for i in h.items if i.level == "basement" and "rug" not in i.name] + [sg.Point(s["c"]).buffer(s["glass_r"]) for s in h.stairs if s["kind"] == "spiral"]
+    cx, cy = HT.C; wall = sg.Point(cx, cy).buffer(10.35).difference(sg.Point(cx, cy).buffer(8.35))
+    arches = [sg.box(cx - 2.2, cy + 7.5, cx + 2.2, cy + 11), sg.box(cx - 11, cy - 2.2, cx - 7.5, cy + 2.2)]; ob.append(wall.difference(so.unary_union(arches)))
+    E = fl.difference(so.unary_union(ob)).buffer(-1.5); d14 = next(o for o in h.openings if o.id == "D14"); hx1 = h.hall_x[1] - h.fin_x
+    pts = [(hx1 - 1.51, d14.c), (cx, cy + 10.35 + 1.6), (cx - 10.35 - 1.6, cy), (cx, h.D - h.fin - 3.6)]
+    G = [g for g in getattr(E, "geoms", [E]) if g.distance(sg.Point(pts[0])) < .05]; assert G, "D14"
+    assert all(G[0].distance(sg.Point(p)) < .05 for p in pts), [p for p in pts if G[0].distance(sg.Point(p)) >= .05]
 
 
 def test_rooms_do_not_overlap(h):
@@ -228,7 +243,7 @@ def test_stair_geometry(h, i):
         assert s["n"] % s["per_storey"] == 0 and all(abs(s["z0"] + s["levels"].index(lv) * s["per_storey"] * s["rise"] - h.lv[lv]) < 1e-6 for lv in s["levels"])
         foot = sg.Point(s["c"]).buffer(s["well"] - .3)                                 # stands in the open hall: no room with a door holds it
         for r in h.rooms:
-            if any(sg.box(*b).intersects(foot) for b in r.rects): assert r.name in ("Great hall", "Entry", "Gallery west", "Gallery east", "Rec room", "Theater lobby", "Wine room", "Bar"), r.name
+            if any(sg.box(*b).intersects(foot) for b in r.rects): assert r.name in ("Great hall", "Entry", "Gallery west", "Gallery east", "Rec room", House.LOUNGE), r.name
         return
     assert mm(s["rise"]) <= 200 and s["guard"] >= 3
     x0, y0, x1, y1 = s["rect"]; assert 255 <= mm(s["run"]) <= 355 and mm(min(x1 - x0, y1 - y0)) >= 860 and abs(max(x1 - x0, y1 - y0) - (s["n"] - 1) * s["run"]) < .01
@@ -249,6 +264,100 @@ def test_spiral_steps_off_at_every_floor(h, scene):
             assert (P["bannister_glass"][1] ^ col).is_empty() and (P[nm + "_glass"][1] ^ col).is_empty(), (s["name"], lv)   # open there
         L = P["well_linings"][1]
         for z in (-1.0, 26.0): assert not (L ^ box(c[0] - s["well"] - .1, c[1] - .2, z, c[0] - s["well"] + .1, c[1] + .2, z + .1)).is_empty()
+
+
+def hall_rib_z(h, x, y):
+    """Underside of the roof over the hall at (x, y): the stone rib's intrados where a leaf of a hall frame's twin rib stands, else the planks."""
+    rb = h.p["rib"]; sl, lf = rb["slot_in"] / 24, rb["leaf_in"] / 12
+    on = any(g - sl - lf <= x <= g - sl or g + sl <= x <= g + sl + lf for g in h.frames if h.hall_x[0] < g < h.hall_x[1])
+    return min(h.rib_intrados(y), h.z_plank(y)) if on else h.z_plank(y)
+
+
+def test_spirals_clear_the_hall_ribs(h):
+    """H walkway (2026-12-20): the spirals moved north toward the front corners only as far as the hall's rib leaves allow over the top flight: full
+    headroom (1980 mm) over every tread of it, newel to fin tip, to the rib intrados or the planks; the crown ring that hangs the fin tips, the attic
+    well's rim and curb ring, and the guard round it all stand below the rib leaves (at x 48.5-49.5 and 62.5-63.5 the west and east ones reach)."""
+    from rockhouse.model import spiral_fins
+    rf = lambda s, r, a: (s["c"][0] + r * math.cos(math.radians(a)), s["c"][1] + r * math.sin(math.radians(a)))
+    for s in (s for s in h.stairs if s["kind"] == "spiral"):
+        F = [f for f in spiral_fins(s) if f["z"] > h.lv["second"]]
+        head = min(hall_rib_z(h, *rf(s, r, a)) - f["z"] for f in F for r in np.linspace(s["post"], s["r"], 16) for a in np.linspace(f["a0"], f["a1"], 7))
+        assert head * 304.8 >= 1980, (s["name"], head)
+        ring = min(hall_rib_z(h, *rf(s, r, a)) for a in np.arange(0, 360, 1.0) for r in (s["rod_r"] - .1, s["rod_r"] + .1)) - s["ring_z"]
+        rim = min(hall_rib_z(h, *rf(s, r, a)) for a in np.arange(0, 360, 1.0) for r in (s["well"], s["well"] + .6)) - h.lv["attic"]
+        G = [p for g in h.floor_guards["attic"] for p in g if math.dist(p, s["c"]) < s["well"] + 1]; assert G
+        guard = min(hall_rib_z(h, *p) for p in G) - (h.lv["attic"] + h.GUARD)
+        assert ring > .25 and rim > 3.0 and guard > .5, (s["name"], ring, rim, guard)
+    assert any(s["c"][1] > h.D / 2 + 15 for s in h.stairs if s["kind"] == "spiral")                                     # toward the front corners
+
+
+def spiral_landing(h, s, lv, a, depth, w=860 / 304.8):
+    """Plan of the floor you step onto from a spiral at a level: a rectangle 860 mm wide, depth ft deep, out from the well's edge along the plan angle a."""
+    u = (math.cos(math.radians(a)), math.sin(math.radians(a))); v = (-u[1], u[0]); c = s["c"]; r0 = s["well"]
+    P = lambda r, t: (c[0] + r * u[0] + t * v[0], c[1] + r * u[1] + t * v[1])
+    return sg.Polygon([P(r0, -w / 2), P(r0 + depth, -w / 2), P(r0 + depth, w / 2), P(r0, w / 2)])
+
+
+def test_spiral_landings_3ft_onto_open_floor(h):
+    """At every level you step on and off a spiral facing open floor: inside the open arc of its well guard (the basement: within 30 deg of the
+    step-on) a landing 860 mm wide and 3 ft deep lies on that level's floor, in the open hall rooms, clear of furniture, partitions, guards and
+    both wells (the second floor: on the stair landing at the end of the H's leg)."""
+    import shapely.ops as so
+    SP = [s for s in h.stairs if s["kind"] == "spiral"]; open_rooms = ("Entry", "Great hall", "Gallery west", "Gallery east", "Rec room", House.LOUNGE)
+    for s in SP:
+        for lv in s["levels"]:
+            z = h.lv[lv]; fl = so.unary_union([sg.box(*q) for r in h.rooms if r.level == lv and r.name in open_rooms for q in r.rects]).buffer(1e-6)
+            fl = fl.difference(so.unary_union([sg.Point(t["c"]).buffer(t["glass_r"] if lv == "basement" else t["well"]) for t in SP if t is not s or lv == "basement"]))
+            ob = [sg.box(i.x0, i.y0, i.x1, i.y1) for i in h.items if i.level == lv and "rug" not in i.name and i.z0 < z + 7] + [sg.LineString(g) for g in h.floor_guards.get(lv, [])]
+            ob += [sg.box(p.x0, p.y0, p.x1, p.y1) for p in h.partitions if p.level == lv]
+            lo, hi = s["gaps"][lv] if lv in s["gaps"] else (s["exits"][lv] - 30, s["exits"][lv] + 30)
+            ok = [a for a in np.arange(lo, hi + .01, 1.0) if fl.contains(L_ := spiral_landing(h, s, lv, a, 3.0)) and not any(o.intersects(L_.buffer(-.01)) for o in ob)]
+            assert ok, (s["name"], lv)
+    W, E = SP; assert all(abs(W["exits"][lv] + E["exits"][lv] - 180) % 360 < 1e-6 or abs((W["exits"][lv] + E["exits"][lv]) % 360 - 180) < 1e-6 for lv in W["levels"])   # mirror images
+
+
+def test_doors_clear_of_the_spirals(h):
+    """No door within 3 ft of a spiral's glass (D16 and D14 moved for the H walkway, 2026-12-20): cross-wall doors measured from the wall's hall face,
+    the rooms' doors from their centre less half the leaf."""
+    SP = [s for s in h.stairs if s["kind"] == "spiral"]
+    for o in h.openings:
+        if o.kind not in ("door", "xdoor", "arch"): continue
+        for s in SP:
+            if o.level not in s["levels"]: continue
+            cx, cy = s["c"]; y0, y1 = o.c - o.w / 2, o.c + o.w / 2
+            if o.wall in ("CW", "CE"): seg = sg.LineString([(h.hall_x[0] if o.wall == "CW" else h.hall_x[1], y0), (h.hall_x[0] if o.wall == "CW" else h.hall_x[1], y1)])
+            elif o.wall in ("N", "S"): yw = h.D if o.wall == "N" else 0.0; seg = sg.LineString([(y0, yw), (y1, yw)])
+            else: continue
+            assert seg.distance(sg.Point(cx, cy)) - s["glass_r"] >= 3.0, (o.id, s["name"])
+    for d in h.doors:
+        for s in SP:
+            if d.level in s["levels"]: assert math.hypot(d.x - s["c"][0], d.y - s["c"][1]) - d.w / 2 - s["glass_r"] >= 3.0, (d.id, s["name"])
+
+
+def test_front_door_sees_the_fire(h, scene):
+    """Owner, 2026-12-20: "they walk in and the stairs are off to the side and the fire place is front and center is what they see, with the walkway
+    overhead". From the front door D01 to the heater's column, a 2 ft band at eye height (3-6 ft over the main floor) holds nothing: no stair, glass,
+    guard, post, furniture or partition; the stairs stand off to the sides and the gallery's bridge crosses overhead (its underside above 8 ft)."""
+    from rockhouse import heater as HT
+    d = next(o for o in h.openings if o.id == "D01"); assert d.wall == "N" and abs(d.c - HT.C[0]) < .5
+    z = h.lv["main"]; band = box(HT.C[0] - 1, HT.C[1] + HT.LANDING["r"] + 3, z + 3, HT.C[0] + 1, h.D - .1, z + 6)
+    hit = [n for n, (mat, m) in scene.parts.items() if not n.startswith("heater_") and not (m ^ band).is_empty() and (m ^ band).volume() > 1e-4]
+    assert not hit, hit
+    for s in (s for s in h.stairs if s["kind"] == "spiral"): assert abs(s["c"][0] - HT.C[0]) - s["glass_r"] >= 5.0
+    bb = [i.name for i in h.items if i.level == "main" and i.x0 < HT.C[0] + 1 and i.x1 > HT.C[0] - 1 and i.y0 < h.D and i.y1 > HT.C[1] + HT.LANDING["r"] + 3 and i.z0 < z + 6 and i.z1 > z + 3]
+    assert not bb, bb
+
+
+def test_no_service_in_a_spiral_well(h):
+    """Services (rockhouse.services): no run, sleeve, slot, chase, cellar unit or fan-coil inside a spiral's well, its lining or the steel curb ring
+    round it (r well + 0.6 ft), at any height from the basement floor to the attic."""
+    from rockhouse import services as SV
+    SP = [s for s in h.stairs if s["kind"] == "spiral"]
+    B = [(r["id"], b[:6]) for r in SV.RUNS for b in SV.segments(r)] + [(q["id"], q["box"]) for q in SV.SLEEVES] + [(f"slot {k}", (q[0], q[1], q[4] - .25, q[2], q[3], q[4])) for k, q in enumerate(SV.SLOTS)]
+    B += [(k, (c["box"][0], c["box"][1], z0, c["box"][2], c["box"][3], z1)) for k, c in SV.CHASES.items() for z0, z1 in c["z"]] + [(k, u["box"]) for k, u in SV.CELLAR["units"].items()]
+    B += [(z, f["box"]) for z, f in SV.FANCOIL_SPOTS.items()]
+    bad = [(n, s["name"]) for n, b in B for s in SP if b[5] > h.lv["basement"] and sg.box(b[0], b[1], b[3], b[4]).distance(sg.Point(s["c"])) < s["well"] + .6]
+    assert not bad, bad
 
 
 def test_glass_guards(h, scene):
@@ -400,7 +509,7 @@ def test_hall_and_rec_room_bare_on_every_wall(h, bare):
     assert not any(n in P for n in ("sandstone_slips", "slip_joints", "lining_insulation"))
     A = s.bare_areas()
     for r in ("Great hall", "Rec room"): assert all(A[r].get(k, 0) > 150 for k in ("N", "S", "CW", "CE")), (r, A[r])
-    assert A["Lobby and wine room"]["CW"] > 300 and A["Bar"]["CE"] > 200
+    assert A["Lobby and lounge"]["CW"] > 300 and A["Lounge east"]["CE"] > 200
     assert len(__import__("rockhouse.audit", fromlist=["split"]).split(P["sandstone_ashlar"][1])) > 1000 and P["sandstone_joints"][0] == "mortar" and P["sandstone_ashlar"][0] == "ashlar"
     lined = {"Primary bedroom W": box(0, 1, 14.5, f, 24, 23), "Bedroom 2 N": box(1, D - f, 14.5, 20, D, 23), "Den W": box(0, 1, .5, f, 24, 11)}
     for k, F in lined.items(): assert (P["drywall_shell"][1] ^ F).volume() > .5, k

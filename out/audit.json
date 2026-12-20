@@ -48,21 +48,21 @@
   "j": {
    "error": 0,
    "warning": 0,
-   "info": 41
+   "info": 38
   }
  },
- "seconds": 24.84100317955017,
+ "seconds": 25.91039514541626,
  "check_seconds": {
-  "a": 3.41,
-  "b": 1.96,
-  "c": 0.94,
+  "a": 3.67,
+  "b": 1.86,
+  "c": 0.98,
   "d": 0.05,
   "e": 0.03,
-  "f": 0.63,
-  "g": 7.28,
-  "h": 0.05,
+  "f": 0.72,
+  "g": 7.35,
+  "h": 0.06,
   "i": 0.82,
-  "j": 0.77
+  "j": 0.94
  },
  "light_source": "out/viewer/layout.json",
  "rationale": {
@@ -644,7 +644,7 @@
    "sev": "error",
    "level": "main",
    "room": "Kitchen",
-   "msg": "reached only through Dining (open), Breakfast / family room (open), Pantry (door 1-pan): open it off a hall, corridor, gallery or vestibule",
+   "msg": "reached only through Pantry (door 1-pan), Breakfast / family room (open), Dining (open): open it off a hall, corridor, gallery or vestibule",
    "at": [
     94.0,
     0.21,
@@ -655,23 +655,6 @@
    ],
    "key": "e:main:Kitchen:enfilade@103,13",
    "allowed": "owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall"
-  },
-  {
-   "check": "e",
-   "sev": "warning",
-   "level": "main",
-   "room": "Dining",
-   "msg": "also opens straight into Breakfast / family room (open): rooms of different use in a row",
-   "at": [
-    76.7,
-    0.21,
-    0.0,
-    94.0,
-    25.0,
-    12.0
-   ],
-   "key": "e:main:Dining:pass-through Breakfast / family room@85,13",
-   "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {
    "check": "e",
@@ -694,17 +677,17 @@
    "check": "e",
    "sev": "warning",
    "level": "main",
-   "room": "Breakfast / family room",
-   "msg": "also opens straight into Dining (open): rooms of different use in a row",
+   "room": "Dining",
+   "msg": "also opens straight into Breakfast / family room (open): rooms of different use in a row",
    "at": [
     76.7,
-    25.0,
+    0.21,
     0.0,
-    99.0,
-    49.79,
+    94.0,
+    25.0,
     12.0
    ],
-   "key": "e:main:Breakfast / family room:pass-through Dining@88,37",
+   "key": "e:main:Dining:pass-through Breakfast / family room@85,13",
    "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {
@@ -722,6 +705,23 @@
     12.0
    ],
    "key": "e:main:Breakfast / family room:pass-through Kitchen@88,37",
+   "allowed": "owner: one open living area, no doors between (2026-12-18)"
+  },
+  {
+   "check": "e",
+   "sev": "warning",
+   "level": "main",
+   "room": "Breakfast / family room",
+   "msg": "also opens straight into Dining (open): rooms of different use in a row",
+   "at": [
+    76.7,
+    25.0,
+    0.0,
+    99.0,
+    49.79,
+    12.0
+   ],
+   "key": "e:main:Breakfast / family room:pass-through Dining@88,37",
    "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {
@@ -779,59 +779,25 @@
    "check": "e",
    "sev": "warning",
    "level": "basement",
-   "room": "Wine room",
-   "msg": "also opens straight into Bar (open): rooms of different use in a row",
-   "at": [
-    38.7,
-    18.0,
-    -14.0,
-    55.75,
-    25.25,
-    -2.0
-   ],
-   "key": "e:basement:Wine room:pass-through Bar@47,22",
-   "allowed": "owner 2026-12-20: the spirals land in the middle of a wine room and a bar, one open basement floor with the theater lobby"
-  },
-  {
-   "check": "e",
-   "sev": "warning",
-   "level": "basement",
-   "room": "Bar",
+   "room": "Lounge, bar and wine wall",
    "msg": "also opens straight into Mechanical / unfinished (xdoor D14): rooms of different use in a row",
    "at": [
-    53.0,
+    38.7,
     25.25,
     -14.0,
     73.3,
     49.79,
     -2.0
    ],
-   "key": "e:basement:Bar:pass-through Mechanical / unfinished@63,38",
-   "allowed": "owner 2026-12-20: the plant room door opens off the bar's clear path along the east cross wall, as it opened off the lower hall"
-  },
-  {
-   "check": "e",
-   "sev": "warning",
-   "level": "basement",
-   "room": "Bar",
-   "msg": "also opens straight into Wine room (open): rooms of different use in a row",
-   "at": [
-    53.0,
-    25.25,
-    -14.0,
-    73.3,
-    49.79,
-    -2.0
-   ],
-   "key": "e:basement:Bar:pass-through Wine room@63,38",
-   "allowed": "owner 2026-12-20: the spirals land in the middle of a wine room and a bar, one open basement floor with the theater lobby"
+   "key": "e:basement:Lounge, bar and wine wall:pass-through Mechanical / unfinished@56,38",
+   "allowed": "owner 2026-12-20 (H walkway): the plant room door opens off the open lounge's clear path, as it opened off the lower hall"
   },
   {
    "check": "e",
    "sev": "error",
    "level": "basement",
    "room": "Mechanical / unfinished",
-   "msg": "reached only through Bar (xdoor D14): open it off a hall, corridor, gallery or vestibule",
+   "msg": "reached only through Lounge, bar and wine wall (xdoor D14): open it off a hall, corridor, gallery or vestibule",
    "at": [
     76.0,
     0.0,
@@ -841,7 +807,7 @@
     -2.0
    ],
    "key": "e:basement:Mechanical / unfinished:enfilade@94,25",
-   "allowed": "owner 2026-12-20: the plant room is reached from the open basement (the bar's clear path along the east cross wall); the bar replaced the lower hall"
+   "allowed": "owner 2026-12-20: the plant room is reached from the open basement (the lounge, which replaced the lower hall)"
   },
   {
    "check": "i",
@@ -1042,57 +1008,6 @@
     7.4
    ],
    "key": "j:main:-:C-C|drywall_shell@112,30",
-   "allowed": ""
-  },
-  {
-   "check": "j",
-   "sev": "info",
-   "level": "basement",
-   "room": "-",
-   "msg": "S-B passes through drywall_shell (sleeved and fire-stopped)",
-   "at": [
-    63.53,
-    49.82,
-    -13.0,
-    63.67,
-    49.96,
-    -2.0
-   ],
-   "key": "j:basement:-:S-B|drywall_shell@64,50",
-   "allowed": ""
-  },
-  {
-   "check": "j",
-   "sev": "info",
-   "level": "basement",
-   "room": "-",
-   "msg": "W-B passes through drywall_shell (sleeved and fire-stopped)",
-   "at": [
-    64.14,
-    49.83,
-    -12.0,
-    64.26,
-    49.95,
-    -2.0
-   ],
-   "key": "j:basement:-:W-B|drywall_shell@64,50",
-   "allowed": ""
-  },
-  {
-   "check": "j",
-   "sev": "info",
-   "level": "basement",
-   "room": "-",
-   "msg": "E-B passes through drywall_shell (sleeved and fire-stopped)",
-   "at": [
-    66.73,
-    49.82,
-    -12.5,
-    66.87,
-    49.96,
-    -2.0
-   ],
-   "key": "j:basement:-:E-B|drywall_shell@67,50",
    "allowed": ""
   },
   {
@@ -1455,7 +1370,7 @@
    "sev": "info",
    "level": "-",
    "room": "-",
-   "msg": "13 sleeve stones; 37 crossings of frame lines by E-W runs in the floor zones (web openings; 9 of them drawn in the plant room and storage)",
+   "msg": "13 sleeve stones; 35 crossings of frame lines by E-W runs in the floor zones (web openings; 8 of them drawn in the plant room and storage)",
    "at": [
     0.0,
     0.0

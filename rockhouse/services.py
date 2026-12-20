@@ -52,22 +52,26 @@ PLANT = [
     dict(id="PT", name="Pressure tank and booster pump", cyl=(90.2, 30.0, 1.0), z=(B, B + 5.0), svc="N"),
     dict(id="WT", name="Water treatment: sediment, softener, UV (frame)", box=(92.0, 29.0, B, 99.0, 30.5, B + 6.0), svc="N"),
     dict(id="EJ", name="Above-floor sewage ejector (plant room drains, condensate)", box=(101.0, 30.0, B, 103.5, 32.0, B + 2.5), svc="N"),
-    dict(id="ESW", name="Electrical service frame: main disconnect, transfer switches, main panel, panel EP, surge, battery and generator ties", box=(80.0, 45.5, B, 97.0, 46.5, B + 7.0), svc="S", clear=3.3),   # 2 ft east of D14 (2026-12-20)
-    dict(id="CU-W", name="Wine cooling: dual-circuit condensing unit for the cellar units WC-1 and WC-2 (2 x 1.2 kW at 13 C)", box=(98.0, 44.5, B, 101.0, 47.0, B + 3.0), svc="S"),   # its working space on the main aisle, beside ESW (2026-12-20)
+    dict(id="ESW", name="Electrical service frame: main disconnect, transfer switches, main panel, panel EP, surge, battery and generator ties", box=(80.0, 45.5, B, 97.0, 46.5, B + 7.0), svc="S", clear=3.3),
+    dict(id="CU-W", name="Wine cooling: three-circuit condensing unit for the cellar units WC-1, WC-2 and WC-3 (1.2, 1.2 and 0.6 kW at 13 C)", box=(98.0, 44.5, B, 101.0, 47.0, B + 3.0), svc="S"),   # its working space on the main aisle, beside ESW (2026-12-20)
     dict(id="CU", name="Walk-in condensing units, freezer and cooler: water-cooled, rejecting to the ground loop (frame)", box=(108.5, 26.0, B, 110.9, 31.0, B + 4.0), svc="W"),   # under the boxes
 ]
-# ---------------------------------------------------------------- wine cooling (owner 2026-12-20): the wine room is open to the stair wells, so the room stays at the house's
-# 22-24 C and the wine lives in glass-fronted vaults, one insulated enclosure (north wall, west wall, a double-sided east leg) at 13 C and 60-70% RH; the
-# reserve cellar 0W3 is a closed room at the same. Each has a ducted split cellar unit (evaporator, fans, humidifier on the cold water, its own controls)
-# in the main-floor zone over it, supply and return dropping through the ceiling into the vault's head plenum or the cellar; the dual-circuit condensing
-# unit CU-W stands in the plant room, its line sets in the floor zone (R-W) and through SL-10 and SL-11. Their heat goes to the plant room, not the rooms.
+# ---------------------------------------------------------------- wine cooling (owner 2026-12-20): the lounge is open to the stair wells, so the room stays at the house's
+# 22-24 C and the wine lives in glass-fronted vaults, insulated enclosures (the north wall's between the stairs, the west wall's north of D21, the lobby's
+# south of it) at 13 C and 60-70% RH; the reserve cellar 0W3 is a closed room at the same. Each has a ducted split cellar unit (evaporator, fans,
+# humidifier on the cold water, its own controls) in the main-floor zone over it, supply and return dropping through the ceiling into the vault's head
+# plenum or the cellar; the condensing unit CU-W stands in the plant room, its line sets in the floor zone (R-W) and through SL-10 and SL-11. Their heat
+# goes to the plant room, not the rooms. H walkway (2026-12-20): the vaults moved with the lounge; WC-1 over the north wall's, WC-3 over the west wall's.
 CELLAR = dict(t=13.0, rh=(.60, .70), units={
-    "WC-1": dict(box=(44.0, 47.6, -1.85, 48.0, 49.6, -1.0), serves="Wine room vaults (0H4): north wall, west wall and the double-sided east leg", kw=1.2),
+    "WC-1": dict(box=(54.0, 47.6, -1.85, 58.0, 49.6, -1.0), serves="Lounge vaults (0H4): the north wall's, between the stairs", kw=1.2),
+    "WC-3": dict(box=(38.2, 34.8, -1.85, 40.4, 36.4, -1.0), serves="Lounge vaults (0H4): the west wall's, north of D21 (compact unit beside the west well)", kw=.6),
     "WC-2": dict(box=(27.5, 47.6, -1.85, 31.5, 49.6, -1.0), serves="Wine cellar 0W3, the reserve: the whole room", kw=1.2)})
 # the route the heavy plant comes in by (2026-12-20): the areaway (model.House.areaway), D22, then level floor to every unit. (x0, y0, x1, y1) clear
-# floor bands, nothing standing in them below 7 ft; the narrowest is ROUTE_W. D14 joins the lower hall to the same aisle.
+# floor bands, nothing standing in them below 7 ft; the narrowest is ROUTE_W. D14 joins the lounge to the mid aisle (H walkway, 2026-12-20: D14 in the
+# lounge's south-east corner, past the bar, 3 ft and more from the east stair's glass).
 ROUTE = {"door aisle": (104.0, 34.0, 112.0, 40.0), "main aisle": (76.0, 33.5, 104.0, 41.5), "spine": (104.0, 7.0, 108.0, 40.0), "south aisle": (79.0, 7.0, 104.0, 11.0),
-         "mid aisle": (79.0, 19.0, 104.0, 23.0), "D14 landing": (76.0, 41.5, 80.0, 48.0)}
+         "mid aisle": (79.0, 19.0, 104.0, 23.0), "D14 landing": (76.0, 22.5, 80.0, 28.7),
+         "frame bay": (76.0, 41.5, 80.0, 48.0)}                                 # the old D14 landing, kept: the electrical frame's working space opens onto it
 ROUTE_W = 4.0
 PANELS = [dict(id="W", name="Panel W (west wing)", box=(18.5, 27.5, 3.0, 18.7, 29.1, 6.5), room="1W7", level="main"),   # on partitions, never on stone
           dict(id="E", name="Panel E (east wing)", box=(101.3, 44.8, 3.0, 102.9, 45.0, 6.5), room="1E4", level="main")]       # on the pantry's jog wall, beside CP
@@ -82,27 +86,35 @@ SLEEVES = [
     dict(id="SL-7", wall="N wall", box=(97.9, 49.9, -3.6, 99.1, 53.6, -2.4), holds="building sewer (4 in) to the septic tank, insulated, below frost"),
     dict(id="SL-8", wall="N wall", box=(76.6, 49.9, -7.1, 77.4, 53.6, -6.3), holds="water line from the well (1 1/4 in), below frost"),
     dict(id="SL-9", wall="N wall", box=(99.6, 49.9, -3.6, 100.4, 53.6, -2.8), holds="main vent (3 in), buried to the vent pillar"),
-    dict(id="SL-10", wall="E cross wall", box=(73.9, 44.6, -1.9, 76.1, 47.4, -1.0), holds="hall and west trunks: DOAS, radiant mains, drain W, conduits"),
-    dict(id="SL-11", wall="W cross wall", box=(35.9, 44.6, -1.9, 38.1, 47.4, -1.0), holds="west wing trunks: DOAS, radiant mains, drain W, conduits"),
-    dict(id="SL-12", wall="E cross wall", box=(73.9, 43.3, 26.15, 76.1, 44.7, 26.95), holds="rec room DOAS supply and radiant, from chase CE"),
+    # H walkway (2026-12-20): the spirals' wells now stand where the trunks crossed the hall (y 44-47.4). The trunks cross between the wells and the
+    # heater's basin instead (main-floor zone, y 32-34.5), and the sleeves moved with them
+    dict(id="SL-10", wall="E cross wall", box=(73.9, 29.9, -1.9, 76.1, 34.8, -1.0), holds="hall and west trunks: DOAS, radiant mains, drain W, the cellar line sets; the bar's water and circuits"),
+    dict(id="SL-11", wall="W cross wall", box=(35.9, 31.9, -1.9, 38.1, 34.8, -1.0), holds="west wing trunks: DOAS, radiant mains, drain W, the cellar line set"),
+    dict(id="SL-12", wall="E cross wall", box=(73.9, 32.9, 26.15, 76.1, 34.3, 26.95), holds="rec room DOAS supply, from chase CE (south of the east well)"),
     dict(id="SL-13", wall="E cross wall", box=(73.9, 16.3, -3.0, 76.1, 17.7, -2.1), holds="hall supply duct (12 x 7 in) into the basement storage, under its beams"),
 ]
 # ---------------------------------------------------------------- trunk runs: size in inches (round) or (w, h) rectangular; level centre lines (drains fall in the zone)
 RUNS = [
-    dict(id="D-S", kind="duct", size=(16, 7), pts=[(82.5, 16.0, B + 5.0), (82.5, 16.0, ZD), (82.5, 46.0, ZD), (82.5, 46.0, Z1), (17.2, 46.0, Z1)], what="DOAS supply west: entry slots, west wing, CW"),
+    # H walkway (2026-12-20): the hall trunks keep their lines in the wings (y 44-47.3) and jog south just inside each cross wall to cross the hall
+    # between the spirals' wells and the heater's basin (y 32-34.5, the wells' ring curbs 5.96 ft round): in the same order, so no two cross
+    dict(id="D-S", kind="duct", size=(16, 7), pts=[(82.5, 16.0, B + 5.0), (82.5, 16.0, ZD), (82.5, 46.0, ZD), (82.5, 46.0, Z1), (79.0, 46.0, Z1), (79.0, 33.15, Z1), (33.0, 33.15, Z1),
+                                                   (33.0, 46.0, Z1), (17.2, 46.0, Z1)], what="DOAS supply west: entry slots, west wing, CW"),
     dict(id="D-CW", kind="duct", size=8, pts=[(17.2, 46.0, Z1), (17.2, 46.0, Z3)], what="riser in CW and CW2: second floor and west attic"),
     dict(id="D-H", kind="duct", size=(12, 7), pts=[(82.5, 17.0, ZD), (70.8, 17.0, ZD), (70.8, 2.0, ZD), (70.8, 2.0, Z1), (52.2, 2.0, Z1)], what="hall: through the storage to the south slot and the hall fan-coil"),
     dict(id="D-E", kind="duct", size=10, pts=[(84.5, 16.0, B + 5.0), (84.5, 16.0, ZD), (84.5, 26.7, ZD), (100.55, 26.7, ZD), (100.55, 43.0, ZD), (100.55, 43.0, Z2), (94.9, 43.0, Z2), (94.9, 44.9, Z2), (94.9, 44.9, Z3)],
          what="DOAS supply east: up CP, the second floor east, CE to the attic"),
-    dict(id="D-R", kind="duct", size=(12, 7), pts=[(94.9, 44.9, Z3), (94.9, 44.0, Z3), (60.5, 44.0, Z3), (60.5, 6.0, Z3), (42.0, 6.0, Z3)], what="rec room: south floor slot (through SL-12, between the spiral wells and the heater)"),
-    dict(id="D-R2", kind="duct", size=(12, 7), pts=[(60.5, 44.0, Z3), (42.0, 44.0, Z3)], what="rec room: north floor slot"),
+    dict(id="D-R", kind="duct", size=(12, 7), pts=[(94.9, 44.9, Z3), (94.9, 44.0, Z3), (77.5, 44.0, Z3), (77.5, 33.6, Z3), (60.5, 33.6, Z3), (60.5, 6.0, Z3), (42.0, 6.0, Z3)],
+         what="rec room: south floor slot (through SL-12, south of the east spiral's well, then between the wells and the heater)"),
+    dict(id="D-R2", kind="duct", size=(12, 7), pts=[(60.5, 33.6, Z3), (60.5, 44.0, Z3), (52.0, 44.0, Z3)], what="rec room: north floor slot (between the two wells)"),
     dict(id="D-I", kind="duct", size=12, pts=[(85.5, 13.0, B + 5.0), (85.5, 13.0, ZX), (111.0, 13.0, ZX), (111.0, 13.0, -1.55), (115.6, 13.0, -1.55)], what="DOAS outdoor air from the intake snorkel"),
     dict(id="D-X", kind="duct", size=12, pts=[(80.0, 15.5, B + 5.0), (80.0, 15.5, ZX), (80.0, 23.2, ZX), (111.0, 23.2, ZX), (111.0, 23.2, -1.55), (115.6, 23.2, -1.55)], what="DOAS exhaust to its snorkel"),
     dict(id="D-K", kind="duct", size=12, pts=[(110.8, 13.0, 8.6), (110.8, 13.0, 10.8), (115.6, 13.0, 10.8)], what="range hood exhaust (in the hood's chimney cover)"),
-    dict(id="H-M", kind="pipe", size=3, pts=[(95.0, 14.0, B + 6.5), (95.0, 14.0, ZP), (95.0, 45.0, ZP), (95.0, 45.0, -1.2), (30.0, 45.0, -1.2), (30.0, 44.6, -1.2), (16.95, 44.6, -1.2), (16.95, 44.6, Z3)], what="radiant mains west: hall, west wing, CW"),
+    dict(id="H-M", kind="pipe", size=3, pts=[(95.0, 14.0, B + 6.5), (95.0, 14.0, ZP), (95.0, 45.0, ZP), (95.0, 45.0, -1.2), (80.0, 45.0, -1.2), (80.0, 32.2, -1.2), (31.9, 32.2, -1.2),
+                                             (31.9, 44.6, -1.2), (16.95, 44.6, -1.2), (16.95, 44.6, Z3)], what="radiant mains west: hall, west wing, CW"),
     dict(id="H-E", kind="pipe", size=2, pts=[(97.0, 14.0, B + 6.5), (97.0, 14.0, ZP), (97.0, 25.85, ZP), (99.8, 25.85, ZP), (99.8, 43.75, ZP), (99.8, 43.75, Z2)], what="radiant mains east (CP)"),
     dict(id="G-L", kind="pipe", size=3, pts=[(115.6, 8.0, -6.9), (109.0, 8.0, -6.9)], what="ground loop to the header"),
-    dict(id="S-W", kind="drain", size=4, pts=[(16.85, 46.85, Z3), (16.85, 46.85, -1.7), (16.85, 47.0, -1.7), (98.5, 47.0, -1.7), (98.5, 47.0, -3.0), (98.5, 53.6, -3.0)], what="stack W and the building drain to the sewer"),
+    dict(id="S-W", kind="drain", size=4, pts=[(16.85, 46.85, Z3), (16.85, 46.85, -1.7), (16.85, 47.0, -1.7), (34.0, 47.0, -1.7), (34.0, 34.35, -1.7), (77.8, 34.35, -1.7), (77.8, 47.0, -1.7),
+                                              (98.5, 47.0, -1.7), (98.5, 47.0, -3.0), (98.5, 53.6, -3.0)], what="stack W and the building drain to the sewer"),
     dict(id="S-AW", kind="drain", size=2, pts=[(22.0, 49.04, Z3), (22.0, 46.85, Z3), (16.85, 46.85, Z3)], what="west attic bath: the shower's linear drain (trap under it) to the head of stack W"),
     dict(id="S-AE", kind="drain", size=2, pts=[(88.9, 49.04, Z3), (88.9, 46.85, Z3), (95.15, 46.85, Z3)], what="east attic bath: the shower's linear drain to the head of stack E"),
     dict(id="V-AW", kind="vent", size=1.5, pts=[(22.0, 49.04, Z3), (22.0, 49.59, Z3), (22.0, 49.59, 34.5)], what="vent of stack W up the west attic shower's wet wall to its air admittance valve, behind the removable top flag of the back lining"),
@@ -127,20 +139,25 @@ RUNS = [
     dict(id="E-L", kind="conduit", size=1.0, pts=[(18.6, 28.3, 3.0), (18.6, 28.3, -1.1), (18.6, 31.4, -1.1), (18.6, 31.4, 1.0)],
          what="washer, heat-pump dryer and basin-bay circuits from panel W, up into the joinery's washer bay"),
     dict(id="P-R", kind="gas", size=0.75, pts=[(115.6, 16.65, -1.6), (110.8, 16.65, -1.6), (110.8, 15.0, -1.6), (110.8, 15.0, 0.0)], what="propane to the range"),
-    # the wine room and the bar (owner 2026-12-20)
-    dict(id="R-W", kind="pipe", size=1.5, pts=[(99.5, 45.75, B + 3.0), (99.5, 45.75, -2.5), (99.5, 47.3, -2.5), (99.5, 47.3, -1.4), (29.5, 47.3, -1.4), (29.5, 47.8, -1.4)],
-         what="refrigerant line sets from CU-W to the cellar units (through SL-10 and SL-11)"),
-    dict(id="R-W1", kind="pipe", size=1.5, pts=[(46.0, 47.3, -1.4), (46.0, 47.8, -1.4)], what="refrigerant branch to WC-1, over the wine vaults"),
-    dict(id="D-WC1", kind="duct", size=6, pts=[(45.0, 48.8, -1.85), (45.0, 48.8, -2.3)], what="WC-1 supply into the vault head"),
-    dict(id="D-WC1R", kind="duct", size=6, pts=[(47.0, 48.8, -1.85), (47.0, 48.8, -2.3)], what="WC-1 return from the vault head"),
+    # the lounge's wine walls and bar (owner 2026-12-20; H walkway, 2026-12-20)
+    dict(id="R-W", kind="pipe", size=1.5, pts=[(99.5, 45.75, B + 3.0), (99.5, 45.75, -2.5), (99.5, 47.3, -2.5), (99.5, 47.3, -1.4), (77.2, 47.3, -1.4), (77.2, 34.35, -1.4), (34.6, 34.35, -1.4),
+                                               (34.6, 47.3, -1.4), (29.5, 47.3, -1.4), (29.5, 47.8, -1.4)], what="refrigerant line sets from CU-W to the cellar units (through SL-10 and SL-11, over the drain)"),
+    dict(id="R-W1", kind="pipe", size=1.5, pts=[(56.0, 34.35, -1.4), (56.0, 47.6, -1.4)], what="refrigerant branch to WC-1, between the wells, over the north wine wall"),
+    dict(id="R-W3", kind="pipe", size=1.5, pts=[(39.0, 34.35, -1.4), (39.0, 34.8, -1.4)], what="refrigerant branch to WC-3, over the west wine wall"),
+    dict(id="D-WC1", kind="duct", size=6, pts=[(55.0, 48.8, -1.85), (55.0, 48.8, -2.3)], what="WC-1 supply into the vault head"),
+    dict(id="D-WC1R", kind="duct", size=6, pts=[(57.0, 48.8, -1.85), (57.0, 48.8, -2.3)], what="WC-1 return from the vault head"),
+    dict(id="D-WC3", kind="duct", size=6, pts=[(39.1, 35.25, -1.85), (39.1, 35.25, -2.3)], what="WC-3 supply into the west vault's head"),
+    dict(id="D-WC3R", kind="duct", size=6, pts=[(39.85, 35.95, -1.85), (39.85, 35.95, -2.3)], what="WC-3 return from the west vault's head"),
     dict(id="D-WC2", kind="duct", size=6, pts=[(28.5, 48.0, -1.85), (28.5, 48.0, -2.1)], what="WC-2 supply grille, the reserve cellar's ceiling"),
     dict(id="D-WC2R", kind="duct", size=6, pts=[(30.5, 48.0, -1.85), (30.5, 48.0, -2.1)], what="WC-2 return grille"),
-    dict(id="S-B", kind="drain", size=1.25, pts=[(63.6, 49.89, B + 1.0), (63.6, 49.89, -1.7), (63.6, 47.0, -1.7)],
-         what="bar sink: drain pump under the back bar, its discharge up the north wall's service layer to the building drain (S-W)"),
-    dict(id="W-B", kind="water", size=1.0, pts=[(96.0, 29.75, B + 6.0), (96.0, 29.75, -1.25), (96.0, 47.0, -1.25), (64.2, 47.0, -1.25), (64.2, 49.89, -1.25), (64.2, 49.89, B + 2.0)],
-         what="hot and cold water to the bar sink and the ice maker, from the treatment frame (through SL-10, down the north wall)"),
-    dict(id="E-B", kind="conduit", size=1.25, pts=[(90.0, 46.3, B + 7.0), (90.0, 46.3, -1.1), (90.0, 47.3, -1.1), (66.8, 47.3, -1.1), (66.8, 49.89, -1.1), (66.8, 49.89, B + 1.5)],
-         what="bar and wine room circuits from the main panel: refrigerators, ice maker, sink pump, back bar and vault lighting, arcade"),
+    # the bar stands on the east cross wall (H walkway, 2026-12-20): its services come through SL-10 and drop through the lounge ceiling into the back
+    # bar, which meets the ceiling and stands in front of the bare stone (the runs never touch it)
+    dict(id="S-B", kind="drain", size=1.25, pts=[(72.6, 34.35, B + 1.0), (72.6, 34.35, -1.7)],
+         what="bar sink: drain pump under the back bar, its discharge up inside the back bar to the building drain (S-W) overhead"),
+    dict(id="W-B", kind="water", size=1.0, pts=[(96.0, 29.75, B + 6.0), (96.0, 29.75, -1.45), (96.0, 30.2, -1.45), (72.6, 30.2, -1.45), (72.6, 30.2, B + 2.0)],
+         what="hot and cold water to the bar sink and the ice maker, from the treatment frame (through SL-10, down inside the back bar)"),
+    dict(id="E-B", kind="conduit", size=1.25, pts=[(90.0, 46.3, B + 7.0), (90.0, 46.3, -3.6), (90.0, 30.6, -3.6), (76.8, 30.6, -3.6), (76.8, 30.6, -1.1), (72.9, 30.6, -1.1), (72.9, 30.6, B + 1.5)],
+         what="bar and lounge circuits from the main panel (under the plant room's beams, then through SL-10): refrigerators, ice maker, sink pump, back bar and vault lighting, arcade"),
 ]
 # ---------------------------------------------------------------- concealed fan-coils: candidate places by load zone; the calcs say which are fitted
 FANCOIL_SPOTS = {

@@ -13,8 +13,8 @@ SHOTS = {
     "05_suite": (13, [(4, "Bedroom 4", "421 sq ft, 12 ft ceiling, with ensuite and walk-in closet. One of four suites")]),
     "06_attic": (15, [(.5, "East spiral stair", "22 risers up under the roof, past the crown ring"), (10, "Rec room", "The finished attic, under the sandstone ribs")]),
     "07_down": (12, [(1, "West spiral stair", "Back down two storeys to the entry")]),
-    "08_cellar": (18, [(3, "West spiral stair", "Down into the wine room"), (14, "Wine cellar", "The 13 C reserve, racks on three walls")]),
-    "09_theater": (15, [(4, "Theater lobby", "Popcorn and arcade, open to the wine room and bar"), (10, "Movie theater", "Basement, seats on three levels")]),
+    "08_cellar": (18, [(3, "West spiral stair", "Down into the lounge"), (14, "Wine cellar", "The 13 C reserve, racks on three walls")]),
+    "09_theater": (15, [(4, "Theater lobby", "Popcorn and arcade, open to the lounge and bar"), (10, "Movie theater", "Basement, seats on three levels")]),
     "10_great_hall": (16, [(1, "Great hall", "24 ft ceiling. Three 9 ft x 22 ft 9 in panels set between stone piers")]),
     "11_interlock": (18, [(.5, "Granite interlock: wall", "Each bar's hooked tail lies in the sandstone bed joint. No sealant"), (5, "Granite interlock: wall", "A loose granite baffle drops into the kerfs of every vertical joint"), (9.5, "Granite interlock: roof", "Bars lap sideways and up the slope, heels seated in the sandstone planks")]),
 }

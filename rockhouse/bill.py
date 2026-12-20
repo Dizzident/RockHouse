@@ -128,8 +128,8 @@ def heater(h):
 
 
 def fitout(h):
-    """The basement wine room and bar (owner 2026-12-20, A-403): their stone in ft3 by material, and the counts the fit-out is priced by.
-    From the model's items; the pieces follow blender/build_scene.py (bar, back bar, vaults, tasting plinth, coffee table)."""
+    """The basement lounge, bar and wine walls (owner 2026-12-20; H walkway, A-403): their stone in ft3 by material, and the counts the fit-out is priced by.
+    From the model's items; the pieces follow blender/build_scene.py (bar, back bar, vaults, coffee table; a tasting plinth if the model has one)."""
     I = {i.name: i for i in h.items if i.level == "basement"}; V = lambda x0, y0, z0, x1, y1, z1: (x1 - x0) * (y1 - y0) * (z1 - z0); soap = gran = sand = 0.0; t = .17
     if "bar counter" in I:
         b = I["bar counter"]; h_ = b.z1 - b.z0; gran += V(b.x0, b.y0, 0, b.x1, b.y1, t) + 2 * V(0, b.y0, 0, t, b.y1, h_ - t); soap += V(b.x0 + t, b.y0 + .8, .4, b.x1 - t, b.y1 - .06, h_ - t)

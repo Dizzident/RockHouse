@@ -186,12 +186,16 @@ class Shell:
         for k, y in enumerate((cy - hw, cy + hw)): self.beam((h.frames[3] + .1, y, h.lv["attic"] - .9), (h.frames[4] - .1, y, h.lv["attic"] - .9), "T1", (1, 96, k))
         WL = h.window_landings                                                    # the window landings (2026-12-20): a header across each reveal on seat angles bolted
         for j, l in enumerate(WL): self.beam((l["bay"][0] + .01, l["header"], 12.75), (l["bay"][1] - .01, l["header"], 12.75), "G1", (1, 97, j))   # to its jambs, on the frame line
-        for j, x in enumerate(gx): self.beam((x, WL[j]["header"], 12.75), (x, ye, 12.75), "G1", (1, 91, j))               # gallery edge girders, from the header past the bridge, stopping short of the spiral wells
+        for j, x in enumerate(gx): self.beam((x, WL[j]["header"], 12.75), (x, ye, 12.75), "G1", (1, 91, j))               # gallery edge girders, from the header past the bridge to the stair landing's north beam
         for j, l in enumerate(WL):                                                # the landing beam: seat angle on the cross wall, over the gallery girder (moment splice
             for k, (x0_, x1_) in enumerate(((l["wall"] + (.01 if j == 0 else -.01), gx[j]), (gx[j], l["edge"]))):           # both sides of its web), cantilevered to the open
                 self.beam((x0_, l["beam"], 12.75), (x1_, l["beam"], 12.75), "G1", (1, 98, 2 * j + k))                       # edge; the edge member spans from the header
             self.beam((l["edge"], l["header"], 12.75), (l["edge"], l["beam"], 12.75), "G1", (1, 99, j))                       # to the cantilever's tip
-        for j, (x0_, x1_) in enumerate(((a + .01, gx[0]), (gx[1], b - .01))): self.beam((x0_, ye, 12.75), (x1_, ye, 12.75), "G1", (1, 92, j))   # tip trimmers: on a seat angle bolted to the cross wall, to the girder end; the deck tip cantilevers round the well
+        for j, l in enumerate(h.stair_landings):                                  # the stair landings (H walkway, 2026-12-20): two landing beams each, as the window landing's,
+            for i, y in enumerate(l["beams"]):                                    # seat angle on the cross wall, over the gallery girder (the north one at its end), cantilevered
+                for k, (x0_, x1_) in enumerate(((l["wall"] + (.01 if j == 0 else -.01), gx[j]), (gx[j], l["member"]))):       # to the edge member under the open edge
+                    self.beam((x0_, y, 12.75), (x1_, y, 12.75), "G1", (1, 92, 4 * j + 2 * i + k))
+            self.beam((l["member"], l["beams"][0], 12.75), (l["member"], l["beams"][1], 12.75), "G1", (1, 100, j))                 # the edge member, tip to tip; the deck past it and round the well cantilevers on its joists
         # steel is fabricated to fit: where two members meet, the one set later is coped round the other
         S = [p for p in self.P if p.kind == "steel"]; B = [p.m.bounding_box() for p in S]
         for i, p in enumerate(S):

@@ -3,7 +3,7 @@ import copy
 import pytest
 import yaml
 from rockhouse import audit as au
-from rockhouse.model import Item
+from rockhouse.model import House, Item
 
 
 @pytest.fixture(scope="module")
@@ -32,7 +32,8 @@ def test_audit_fast(A):
 
 # ---- the audit catches what the owner found: each case is put into the house and must come back as an error
 def test_catches_floating_light_in_a_well():
-    a = fresh(); s = next(x for x in a.stairs if x["st"]["kind"] == "spiral"); st = s["st"]; r = st["glass_r"]; z = st["z1"] - 2.02     # in the well over the flight, west of the newel, clear of the fins and the lining (the straight stair it used came out)
+    a = fresh(); s = next(x for x in a.stairs if x["st"]["kind"] == "spiral"); st = s["st"]; r = st["glass_r"]; x, y = st["c"][0] - r, st["c"][1]
+    z = next(st["z1"] - d for d in [2.02 + .25 * k for k in range(16)] if not a.hits(au.box(x - .12, y - .12, st["z1"] - d - .03, x + .12, y + .12, st["z1"] - d + .37)))   # clear of the glass helix (H walkway re-clocking)     # in the well over the flight, west of the newel, clear of the fins and the lining (the straight stair it used came out)
     a.lights = lambda: [dict(x=st["c"][0] - r, y=st["c"][1], z=z, top=z + .02, mount=z + .02, kind="downlight")]; a.c_lights()
     assert any(f.check == "c" and f.sev == "error" and ("well" in f.msg or "headroom" in f.msg) for f in a.f)
     assert any(f.check == "c" and f.sev == "error" and "floats" in f.msg for f in a.f)
@@ -98,10 +99,10 @@ def test_no_errors(A):
 
 
 def test_spiral_bottom_landings_clear(A):
-    """The spirals stand in the middle of the wine room and the bar (owner 2026-12-20): an 860 mm square outside the glass at the step-on, and round the
+    """The spirals land in the north corners of the lounge (H walkway, 2026-12-20): an 860 mm square outside the glass at the step-on, and round the
     first step, stays clear of furniture; a stool set down on it is an error."""
     sp = [S["st"] for S in A.stairs if S["st"]["kind"] == "spiral"]; assert len(sp) == 2
-    for st, room in zip(sp, ("Wine room", "Bar")):
+    for st, room in zip(sp, (House.LOUNGE, House.LOUNGE)):
         lv, z, P = A.spiral_landing(st); assert lv == "basement" and P.area > .9 * au.LANDING ** 2        # the square, less the stair's own first tread
         r = A.room_at(*P.centroid.coords[0], lv); assert r is not None and r.name == room, (st["name"], r and r.name)
         assert not [i.name for i in A.h.items if i.level == lv and "rug" not in i.name and au.sg.box(i.x0, i.y0, i.x1, i.y1).intersects(P)]

@@ -38,7 +38,7 @@ INTERIOR = {"drywall", "ceiling", "oak", "oak_floor", "flags", "theater_wall", "
 FLOORS = {"flags", "oak_floor", "carpet"}
 CIRC = ("Great hall", "Entry", "Corridor", "Gallery", "Bridge", "Vestibule", "Theater lobby", "Rec room")      # halls every room should open onto
 OWNED = {"Ensuite": ("bedroom",), "Walk-in closet": ("bedroom",), "Closet": ("bedroom",), "Pantry": ("kitchen",), "AV": ("theater",),
-         "Wine cellar": ("wine room",)}   # the reserve cellar belongs to the wine room (owner 2026-12-20)   # child: parents it may open off
+         "Wine cellar": ("lounge",)}   # the reserve cellar belongs to the lounge's wine wall (owner 2026-12-20; H walkway)   # child: parents it may open off
 MAY_FLOAT = ("rug", "island", "dining table", "breakfast table", "coffee table", "pool table", "tasting table", "bar counter", "sofa", "chair", "stool", "recliner", "riser", "mat")
 MUST_BACK = re.compile(r"\b(table|desk|bed|vanity|tub|wc|cabinet|shelv\w*|counter|range|refrigerator|washer|racks?|bar|screen|dresser|piano)\b")
 TALL = {"shower": 6.8}                                              # fixtures drawn taller than their model box: shower glass and walls
@@ -761,7 +761,7 @@ class Audit:
         for k, c in SV.CHASES.items():
             for z0, z1 in c["z"]:
                 l_ = self.level_at(z0 + 1); r_ = self.room_of_box(c["box"], l_)
-                if r_ is None or r_.finish != "finished" or r_.name in ("Great hall", "Entry", "Rec room", "Theater lobby", "Wine room", "Bar"): self.add("j", "error", l_, r_.name if r_ else None, f"chase {k} is not in a finished drywall room", [*c["box"][:2], z0, *c["box"][2:], z1], f"chase {k} room")
+                if r_ is None or r_.finish != "finished" or r_.name in ("Great hall", "Entry", "Rec room", "Theater lobby", House.LOUNGE): self.add("j", "error", l_, r_.name if r_ else None, f"chase {k} is not in a finished drywall room", [*c["box"][:2], z0, *c["box"][2:], z1], f"chase {k} room")
                 else: self.add("j", "info", l_, r_.name, f"chase {k}: access panel in the {r_.name.lower()} ({c['holds']})", [*c["box"][:2], z0, *c["box"][2:], z1], f"chase {k} access")
         for a, b_, d, req in SV.separations(h):
             self.add("j", "error" if d < req else "info", "-", "site", f"{a} to {b_}: {d:.1f} m ({'under' if d < req else 'over'} the {req:g} m required)", [0, 0], f"sep {a}|{b_}")
