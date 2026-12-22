@@ -18,10 +18,19 @@ levels: {grade: -1.5, rock: -3.5, basement: -14.0, main: 0.0, second: 14.0, atti
 # Water that passes the granite (owner, 2026-12-22): the outer layer of the roof's glass boards (boards.top thick) is lapped like the granite, its cuts falling outward: lap up the slope, side
 # across it with a slot x slot gutter; a channel, chan wide and chan_d deep, is cut in its face round the uphill side of each strut. ridge_strip: loose
 # granite strips stand on the glass between the two top courses and close the cavity from slope to slope, so wind cannot blow through it.
-roof: {pitch_deg: 49.398705355, plank_z0: 35.0833333, plank_in: 14.0, plank_hall_in: 15.0, cavity_in: 1.0, cg_in: 13.0, strut_in: 1.25, ridge_strip: 2.25, boards: {top: 6.5, lap: 4.0, side: 3.0, slot: 0.5, chan: 0.75, chan_d: 1.5}, eave_break_in: 4.0, eave_break_hall_in: 1.0, granite_in: 18.0, overhang: 1.5, wing_overhang: 1.5,
+# strut_*: under each roof bar two granite plates, strut_in thick and strut_w wide along the bar, strut_at either side of its middle, both feet in the plank's one
+# rebate, one leaning up the slope and one down (plan y of the middle of foot and head from the bar's lower nose): they hold the bar in an earthquake
+# with no glass and no steel (concepts/allstone/shake.py). Under the ridge the plates stand plumb in the ridge plank's channel.
+roof: {pitch_deg: 49.398705355, plank_z0: 35.0833333, plank_in: 14.0, plank_hall_in: 15.0, cavity_in: 1.0, cg_in: 13.0, strut_in: 0.75, strut_w: 6.0, strut_lean: {foot: [36.8125, 37.25], head: [42.3, 34.0]}, strut_at: 8.0, ridge_strip: 2.25, boards: {top: 6.5, lap: 4.0, side: 3.0, slot: 0.5, chan: 0.75, chan_d: 1.5}, eave_break_in: 4.0, eave_break_hall_in: 1.0, granite_in: 18.0, overhang: 1.5, wing_overhang: 1.5,
   verge: 1.25, hall_past: 0.25, course: 2.3048861, seat_in: 6.0, seat_rise_in: 7.0}
 steel_tie_z: 35.25                  # 7 ft 3 in clear above the finished attic floor
-rib: {leaf_in: 12.0, slot_in: 12.0, spring_z: 20.0, apex_depth: 12.0, control: [12.0, 54.0]}   # control: bezier point (y, z). Shape from rockhouse.study
+# deck (owner, 2026-12-22: no steel): loose granite pieces, driven tight, make each roof slope one plate from gable to gable. key: a dovetail wedge dropped in grooves
+# sawn plumb through the beds of two planks, two a joint, just clear of the bearings, where a plank bends least (clear: from the seat to the key's middle): waist and end widths, depth into each plank, taper a side, z range over the
+# upper plank's lower bed (it stays inside both sloping planks). tongue: a level wedge in the ends of two planks over a rib or a cross wall: height, depth into each, length, taper, z
+deck: {key: {waist: 4.0, end: 5.5, d: 3.0, taper: 0.025, z: [4.25, 17.0], clear: 3.25}, tongue: {h: 4.0, d: 2.0, y0: 8.625, taper: 0.05, z: 23.5}}
+# one solid sandstone rib 36 in wide (owner, 2026-12-22: no steel roof frame): two halves of leaf_in, no slot between them. pocket: seats of the floor beams
+# in the jambs and the rib springers: width, depth from the face, bearing kept clear of the edge, and the height of the pad stone they land on
+rib: {leaf_in: 18.0, slot_in: 0.0, pocket: {w: 12.0, d: 10.0, edge: 1.0, pad: 15.625, attic: 308.5}, spring_z: 20.0, apex_depth: 12.0, control: [12.0, 54.0]}   # control: bezier point (y, z). Shape from rockhouse.study
 
 footing: {wall_width: 5.0, pier_width: 5.0, thickness: 2.25}
 
