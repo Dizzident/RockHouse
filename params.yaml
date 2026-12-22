@@ -69,6 +69,20 @@ climate:                            # PROVISIONAL: confirm every value against O
   t_max: 35
   rain_24h_mm: 110
   verified: false
+hail:                               # owner, 2026-12-22. Design stone: the US record (Vivian SD, 2010, 0.88 kg, 8 in across but lobed), as a sphere of the same weight
+  mass_kg: 0.88
+  rho: 900
+  cd: 0.55                          # ASSUMED drag of a rough sphere
+  p_ice_mpa: 20                     # ASSUMED crushing pressure of hard ice in a fast impact
+  depth_mm: 100                     # ASSUMED layer of hail on roof and ground
+  rho_layer: 600                    # ASSUMED
+  rain_mm_h: 100                    # with the hail, at rain_c
+  rain_c: 15
+  burst_mm_h: 200                   # ASSUMED five-minute cloudburst, both drains open
+  chip_mm: 10                       # ASSUMED loss at the granite's edges from 10,000 years of hail, on top of weathering
+  glass: {gable_j: 1220, other_j: 476}   # laminated outer pane, large-missile level E (9 lb at 80 ft/s) in the gables, D (50 ft/s) elsewhere: ASTM E1886 / E1996
+  lid_mm: 3.0                       # galvanized steel lid on the generator, battery and service cabinets
+drain: {size_in: 10.0, fall: 0.01, n: 0.017}   # each of the two outlet drains: a square channel of granite rejects with cover slabs, in the stone-filled trench
 thermal: {k_granite: 2.8, k_sandstone: 2.3, k_ground: 2.0, Rsi: 0.13, Rsi_still: 0.25, Rsi_up: 0.10, Rse: 0.04, R_vent: 0.13, R_finish: 0.18, t_in: 21, rh_winter: 0.40,
   t_deep: 6.0, mu_sandstone: 30, R_cavity: 0.16, moisture_build: 0.02, rho_sandstone: 2350,
   cg: {k: 0.041, sd_m: 1500, dU_gaps: 0.04, since: 1942, fc_mpa: 0.6, gamma: 1.65, fc_hd_mpa: 1.6, creep_factor: 3.0}, window: {U: 0.8, depth_m: 0.07}, door_U: 1.6, p_lat_kpa: 2.0,

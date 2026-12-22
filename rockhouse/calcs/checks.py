@@ -465,6 +465,7 @@ def run(h=None):
             ar_ = J_.width * J_.course * .0254 ** 2 * 100; K_ = SP["joint"]["cases"]; g_ = min((q for q in K_["new"] if float(q) >= sh_[True] * L["gust"] * 1000 - 5), key=float); cs_ = {n_: 100 * K_[n_][g_]["total"] / ar_ for n_ in ("new", "worn 220", "slid 0.3 in", "gutter blocked")}
             add("Water", "Roof side joint in a gust, the drip kerf given no credit: water passing into the drained cavity, share of the rain on the bar", max(cs_.values()), 5.0, "%", f"At {g_} Pa and 100 mm/h, the whole time: " + ", ".join(f"{n_} {v:.2f}" for n_, v in cs_.items()) + ". Limit 5% is a CHOICE; the splash share is ASSUMED. The cavity drains; the glass boards behind it are not watertight. To be proved by a spray test")
             add("Water", "Roof bed joint: a gust's pull along the bed vs its length from the kerf to the inner joint", SP["wash"]["1400"]["captured_within_mm"], u["drip_x"] * 25.4, "mm", "Film model at 1,400 Pa, the whole gust. The kerfs either side of the inner joint drain what gets nearer")
+    hail_checks(h, add, L)
     u = p["stone_unit"]["wall"]
     add("Durability", "Wall lip at upper rate, reduced by sheltering", 0.5 * 250, (u["side_lip"] - u["rib"] - u["gap"]) * 25.4, "mm", "ASSUMES vertical sheltered faces lose half the horizontal rate")
     dT = p["climate"]["t_max"] + 30 - p["climate"]["t_min"]
@@ -557,6 +558,27 @@ def casement(o):
     and sash. Under a transom the low light is fixed (A-601 "Fixed + casement"): the casement is the light above it."""
     t = 2.6 if transom(o) else 0.0; cw = o.w / 2 - MULL / 2 - FRAME - 2 * SASH; ch = o.h - t - (FRAME if t else 2 * FRAME) - 2 * SASH
     return (cw * ch * FT * FT if min(cw, ch) * 304.8 >= 380 else 0.0), cw, ch, o.z0 + t
+
+
+def hail_checks(h, add, L):
+    """The record hailstone on stone, glass and cabinets; hail and rain together on the drains (owner, 2026-12-22)."""
+    p = h.p; H = p["hail"]; g = p["materials"]["granite"]; u = p["stone_unit"]["roof"]; ky = p["weathering"]["years"] / 1000
+    m = H["mass_kg"]; D = (6 * m / (math.pi * H["rho"])) ** (1 / 3); v = math.sqrt(4 * H["rho"] * 9.81 * D / (3 * 1.2 * H["cd"])); E = m * v * v / 2
+    F = math.sqrt(2 * E * H["p_ice_mpa"] * 1e6 * math.pi * D) / 1000                      # kN: ice crushing at constant pressure on a growing cap
+    add("Hail", "Roof: a layer of hail vs the design snow", H["depth_mm"] / 1000 * H["rho_layer"] * 9.81 / 1000, L["snow"], "kPa", f"{H['depth_mm']} mm at {H['rho_layer']} kg/m3 (ASSUMED)")
+    a = (u["lap"] + u["gap"]) * .0254; b = 2 * a + D / 2
+    for lab in ("design", "upper"):
+        t = u["lip"] * .0254 - (p["weathering"][lab] * ky + H["chip_mm"]) / 1000; s = 6 * F * a / (b * t * t) / 1000
+        nt = f"{m} kg at {v:.0f} m/s, {E:.0f} J, about {F:.0f} kN on the lip's tip, {a * 1000:.0f} mm out, spread at 45 degrees; {t * 1000:.0f} mm of lip left. One blow, so the full MOR"
+        if lab == "design": add("Hail", "Roof bar lip, worn 10,000 years at the design rate: bending from the record hailstone", s, g["mor"], "MPa", nt + f". At the upper rate only {u['lip'] * 25.4 - p['weathering']['upper'] * ky - H['chip_mm']:.0f} mm is left and such a stone would break the lip")
+    add("Hail", "Roof edges: weathering at the upper rate plus hail chips", p["weathering"]["upper"] * ky + H["chip_mm"], (u["side_lip"] - u["gap"]) * 25.4, "mm", f"{H['chip_mm']} mm of chipping is ASSUMED: no published rate found for hail on granite")
+    w = math.sqrt(2 * p["climate"]["q50"] * 1000 / 1.29); Eh = m * w * w / 2
+    for lab, k in (("gable windows", "gable_j"), ("other windows", "other_j")): add("Hail", f"Laminated outer pane, {lab}: sideways energy of the record hailstone", Eh, H["glass"][k], "J", f"Carried by the 1/50 hourly wind, {w:.0f} m/s. The rating is a timber missile test: the pane may crack but must not open. Ice to be tested on a sample unit")
+    add("Hail", "Outdoor cabinets: steel lid needed to stop the record hailstone", (E / (1.4e9 * D ** 1.5)) ** (2 / 3) * 1000, H["lid_mm"], "mm", "BRL perforation formula, from memory, for a hard steel missile: ice is softer. The lid will dent")
+    d = p["drain"]; s = d["size_in"] * .0254; q = s * s * (s / 4) ** (2 / 3) * math.sqrt(d["fall"]) / d["n"] * 1000
+    A = (h.L + 2 * h.tw + 24) * (h.D + 2 * h.tw + p["pier"]["hall_depth"] + p["pier"]["depth"] + 10) * .3048 ** 2; melt = H["rain_mm_h"] * 4.19 * H["rain_c"] / 334
+    add("Water", "Outlet drain: hail storm with one drain blocked", A * (H["rain_mm_h"] + melt) / 3600, q, "L/s", f"All {A:.0f} m2 inside the drain line, nothing soaking in: {H['rain_mm_h']} mm/h of rain and the {melt:.0f} mm/h of hail it melts. {d['size_in']:g} x {d['size_in']:g} in channel at {100 * d['fall']:g}%, Manning n {d['n']}")
+    add("Water", "Outlet drains: cloudburst with both open", A * H["burst_mm_h"] / 3600, 2 * q, "L/s", f"{H['burst_mm_h']} mm/h, ASSUMED: take the rate from the site's IDF curve")
 
 
 def glass_area(o): return (o.w - 2 * FRAME - MULL) * (o.h - 2 * FRAME - (.2 if transom(o) else 0))

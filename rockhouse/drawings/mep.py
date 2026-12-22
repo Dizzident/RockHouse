@@ -264,7 +264,8 @@ def c101(h, proj, R):
     sh.side_notes(["1. The lot is bare rock: the septic system is a treatment unit (Level IV) and a raised Type A bed on imported fill with its mantle; no in-ground bed.",
                    "2. All lines are buried below frost in trenches blasted in the rock, insulated where shallow; they enter the house only through the sleeve stones SL-1 to SL-9.",
                    "3. The DOAS intake and exhaust rise in two granite snorkels at the east gable, 10 ft apart; the main vent rises in a granite pillar.",
-                   "4. Bores: thermal response test before the field is fixed; grouted full depth.", "5. Survey, a hydrogeologist's well location and the septic designer's percolation work are needed."]); return sh
+                   "4. Bores: thermal response test before the field is fixed; grouted full depth.", "5. Survey, a hydrogeologist's well location and the septic designer's percolation work are needed.",
+                   f"6. Hail: the generator, battery and service cabinets have {h.p['hail']['lid_mm']:g} mm galvanized steel lids that overhang the louvres; the makers must accept them."]); return sh
 
 
 def sheets(h, proj):
