@@ -334,9 +334,9 @@ The menu's **House** row shows v2, v1 or both side by side. Places, number keys 
 
 | Key | Gamepad | |
 |---|---|---|
-| WASD, mouse, Shift | Sticks, left shoulder | Walk (1.4 m/s, a real stroll), look, hurry |
+| WASD, mouse, Shift | Sticks, left shoulder | Walk (1.4 m/s at true size), look, hurry |
 | B | Right face button | Take the house apart into piles of stone and steel, or build it again |
-| Tab | Menu | Season, weather, time of day, house (v2, v1, side by side), places, build speed, view width (60 to 110 degrees, kept between runs), HDR peak |
+| Tab | Menu | Season, weather, time of day, house (v2, v1, side by side), places, build speed, house size (1.5 times as the owner likes it, 1.25, or true size), view width (60 to 110 degrees; both kept between runs), HDR peak |
 | L | Left face button | Lightning |
 | F | Top face button | Torch |
 | 1 to 9, 0 | | Jump to a place in the house in use |

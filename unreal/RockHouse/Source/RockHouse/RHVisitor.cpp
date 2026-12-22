@@ -22,6 +22,8 @@
 #include "Misc/FileHelper.h"
 #include "MotionControllerComponent.h"
 #include "ProceduralMeshComponent.h"
+#include "GameFramework/WorldSettings.h"
+#include "Engine/Engine.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
@@ -49,7 +51,7 @@ ARHVisitor::ARHVisitor()
 	}
 	Pointer = CreateDefaultSubobject<UWidgetInteractionComponent>(TEXT("Pointer")); Pointer->SetupAttachment(Hand[1]); Pointer->InteractionDistance = 600; Pointer->bShowDebug = false; Pointer->InteractionSource = EWidgetInteractionSource::World;
 	Laser = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Laser")); Laser->SetupAttachment(Hand[1]); Laser->SetStaticMesh(Cyl.Object); Laser->SetRelativeScale3D(FVector(.003f, .003f, 1.2f)); Laser->SetRelativeRotation(FRotator(90, 0, 0)); Laser->SetRelativeLocation(FVector(60, 0, 0)); Laser->SetCollisionEnabled(ECollisionEnabled::NoCollision); Laser->SetCastShadow(false); Laser->SetVisibility(false); Laser->SetMaterial(0, GlowMaterial);
-	Panel = CreateDefaultSubobject<UWidgetComponent>(TEXT("Panel")); Panel->SetupAttachment(GetCapsuleComponent()); Panel->SetUsingAbsoluteLocation(true); Panel->SetUsingAbsoluteRotation(true); Panel->SetDrawSize(FVector2D(1000, 830)); Panel->SetRelativeScale3D(FVector(.11f)); Panel->SetVisibility(false); Panel->SetCollisionEnabled(ECollisionEnabled::NoCollision); Panel->SetTwoSided(true); Panel->SetCastShadow(false);
+	Panel = CreateDefaultSubobject<UWidgetComponent>(TEXT("Panel")); Panel->SetupAttachment(GetCapsuleComponent()); Panel->SetUsingAbsoluteLocation(true); Panel->SetUsingAbsoluteRotation(true); Panel->SetDrawSize(FVector2D(1000, 910)); Panel->SetRelativeScale3D(FVector(.11f)); Panel->SetVisibility(false); Panel->SetCollisionEnabled(ECollisionEnabled::NoCollision); Panel->SetTwoSided(true); Panel->SetCastShadow(false);
 	Torch = CreateDefaultSubobject<USpotLightComponent>(TEXT("Torch")); Torch->SetupAttachment(Camera); Torch->SetIntensityUnits(ELightUnits::Unitless); Torch->SetIntensity(9000); Torch->SetAttenuationRadius(2500); Torch->SetOuterConeAngle(28); Torch->SetInnerConeAngle(10); Torch->SetCastShadows(false); Torch->SetVisibility(false);
 	Arc = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Arc")); Arc->SetupAttachment(GetCapsuleComponent()); Arc->SetUsingAbsoluteLocation(true); Arc->SetUsingAbsoluteRotation(true); Arc->SetUsingAbsoluteScale(true); Arc->SetCollisionEnabled(ECollisionEnabled::NoCollision); Arc->SetCastShadow(false);
 }
@@ -58,12 +60,14 @@ void ARHVisitor::BeginPlay()
 {
 	Super::BeginPlay();
 	bVR = UHeadMountedDisplayFunctionLibrary::IsHeadMountedDisplayEnabled() && !FParse::Param(FCommandLine::Get(), TEXT("nohmd"));
+	FString ShotFile; const bool bShots = FParse::Value(FCommandLine::Get(), TEXT("RHShots="), ShotFile);
 	if (bVR)
 	{
-		UHeadMountedDisplayFunctionLibrary::SetTrackingOrigin(EHMDTrackingOrigin::LocalFloor); Camera->bLockToHmd = true; GetCharacterMovement()->MaxWalkSpeed = WALK;
+		UHeadMountedDisplayFunctionLibrary::SetTrackingOrigin(EHMDTrackingOrigin::LocalFloor); Camera->bLockToHmd = true; 
 		for (UStaticMeshComponent* M : { HandMesh[0].Get(), HandMesh[1].Get() }) M->SetVisibility(true); Torch->AttachToComponent(Hand[1], FAttachmentTransformRules::SnapToTargetNotIncludingScale);
 	}
-	else { Camera->bLockToHmd = false; Camera->SetRelativeLocation(FVector(0, 0, 171)); float D = FOV0; FString Shots; if (!FParse::Value(FCommandLine::Get(), TEXT("RHShots="), Shots)) GConfig->GetFloat(TEXT("RockHouse"), TEXT("FieldOfView"), D, GGameUserSettingsIni); SetFOV(D); }	// photographs always use the standard view
+	else { Camera->bLockToHmd = false; float D = FOV0; if (!bShots) GConfig->GetFloat(TEXT("RockHouse"), TEXT("FieldOfView"), D, GGameUserSettingsIni); SetFOV(D); }	// photographs always use the standard view and true size
+	float Times = bShots ? 1 : Roomy0; if (!bShots) GConfig->GetFloat(TEXT("RockHouse"), TEXT("HouseScale"), Times, GGameUserSettingsIni); SetRoomy(Times); if (GEngine) GEngine->Exec(GetWorld(), TEXT("r.SetNearClipPlane 5"));	// a smaller body gets closer to the walls
 	SAssignNew(Menu, SRHMenu, this); GoTo(0);
 }
 
@@ -75,7 +79,7 @@ void ARHVisitor::PutAt(FVector Floor, float Yaw, float Pitch)
 {
 	GetCharacterMovement()->StopMovementImmediately();
 	if (bVR) { const float Head = Camera->GetRelativeRotation().Yaw; SetActorRotation(FRotator(0, Yaw - Head, 0)); } else if (Controller) Controller->SetControlRotation(FRotator(Pitch, Yaw, 0));
-	SetActorLocation(Floor + FVector(0, 0, HALF + 3), false, nullptr, ETeleportType::ResetPhysics);
+	SetActorLocation(Floor + FVector(0, 0, HalfHeight() + 3), false, nullptr, ETeleportType::ResetPhysics);
 }
 
 void ARHVisitor::GoTo(int32 I) { if (const ARHBuilder* B = ARHBuilder::Get(this)) { const TArray<FRHPlace> P = B->Places(); if (P.IsValidIndex(I)) PutAt(Ft(P[I].Feet), -P[I].Yaw); } }
@@ -87,6 +91,14 @@ void ARHVisitor::ShowHouse(int32 Which)
 }
 void ARHVisitor::ToggleTorch() { Torch->SetVisibility(!Torch->IsVisible()); }
 bool ARHVisitor::TorchOn() const { return Torch->IsVisible(); }
+void ARHVisitor::SetRoomy(float Times, bool bSave)
+{
+	const float Was = HalfHeight(); Roomy = FMath::Clamp(Times, 1.f, 2.f);
+	GetCapsuleComponent()->SetCapsuleSize(24 / Roomy, HalfHeight()); GetCharacterMovement()->PerchRadiusThreshold = 12 / Roomy; AddActorWorldOffset(FVector(0, 0, HalfHeight() - Was), false, nullptr, ETeleportType::TeleportPhysics);	// the feet stay where they are; stairs keep their 40 cm step
+	VROrigin->SetRelativeLocation(FVector(VROrigin->GetRelativeLocation().X, VROrigin->GetRelativeLocation().Y, -HalfHeight()));
+	if (bVR) { if (AWorldSettings* WS = GetWorldSettings()) WS->WorldToMeters = 100 / Roomy; Panel->SetRelativeScale3D(FVector(.11f / Roomy)); } else Camera->SetRelativeLocation(FVector(0, 0, EyeHeight()));
+	if (bSave) { GConfig->SetFloat(TEXT("RockHouse"), TEXT("HouseScale"), Roomy, GGameUserSettingsIni); GConfig->Flush(false, GGameUserSettingsIni); }
+}
 float ARHVisitor::GetFOV() const { return Camera->FieldOfView; }
 void ARHVisitor::SetFOV(float Degrees, bool bSave)
 {
@@ -100,7 +112,7 @@ void ARHVisitor::ShowMenu(bool bShow)
 	bMenu = bShow; APlayerController* PC = Cast<APlayerController>(GetController()); if (!PC || !Menu) return;
 	if (bVR)
 	{
-		if (bShow) { FVector F = Camera->GetForwardVector(); F.Z = 0; F.Normalize(); const FVector At = Camera->GetComponentLocation() + F * 125 - FVector(0, 0, 12); Panel->SetSlateWidget(Menu); Panel->SetWorldLocationAndRotation(At, (-F).Rotation()); }
+		if (bShow) { FVector F = Camera->GetForwardVector(); F.Z = 0; F.Normalize(); const FVector At = Camera->GetComponentLocation() + (F * 125 - FVector(0, 0, 12)) / Roomy; Panel->SetSlateWidget(Menu); Panel->SetWorldLocationAndRotation(At, (-F).Rotation()); }
 		Panel->SetVisibility(bShow); Panel->SetCollisionEnabled(bShow ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision); Panel->SetCollisionResponseToAllChannels(ECR_Ignore); Panel->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block); Laser->SetVisibility(bShow); return;
 	}
 	UGameViewportClient* G = GetWorld()->GetGameViewport(); if (!G) return;
@@ -132,7 +144,7 @@ void ARHVisitor::TickDesktop(float Dt)
 		float X = 0, Y = 0; PC->GetInputMouseDelta(X, Y); X = X * 1.4f + Axis({ EKeys::Gamepad_RightX }) * 110 * Dt; Y = Y * 1.4f + Axis({ EKeys::Gamepad_RightY }) * 80 * Dt;
 		FRotator R = PC->GetControlRotation(); R.Yaw += X; R.Pitch = FMath::Clamp(FRotator::NormalizeAxis(R.Pitch) + Y, -85.f, 85.f); PC->SetControlRotation(R);
 		const FRotator Flat(0, R.Yaw, 0); const float Fwd = Down({ EKeys::W, EKeys::Up }) - Down({ EKeys::S, EKeys::Down }) + Axis({ EKeys::Gamepad_LeftY }), Side = Down({ EKeys::D, EKeys::Right }) - Down({ EKeys::A, EKeys::Left }) + Axis({ EKeys::Gamepad_LeftX });
-		GetCharacterMovement()->MaxWalkSpeed = Down({ EKeys::LeftShift, EKeys::Gamepad_LeftShoulder }) ? 620 : WALK;
+		GetCharacterMovement()->MaxWalkSpeed = Down({ EKeys::LeftShift, EKeys::Gamepad_LeftShoulder }) ? 620 / Roomy : WALK / Roomy;
 		AddMovementInput(Flat.Vector(), Fwd); AddMovementInput(FRotationMatrix(Flat).GetUnitAxis(EAxis::Y), Side);
 	}
 	Camera->SetWorldRotation(PC->GetControlRotation());
@@ -153,7 +165,7 @@ void ARHVisitor::TickVR(float Dt)
 	const float X = Axis({ EKeys::OculusTouch_Left_Thumbstick_X, EKeys::ValveIndex_Left_Thumbstick_X }), Y = Axis({ EKeys::OculusTouch_Left_Thumbstick_Y, EKeys::ValveIndex_Left_Thumbstick_Y });
 	const float TX = Axis({ EKeys::OculusTouch_Right_Thumbstick_X, EKeys::ValveIndex_Right_Thumbstick_X }), TY = Axis({ EKeys::OculusTouch_Right_Thumbstick_Y, EKeys::ValveIndex_Right_Thumbstick_Y });
 	const FRotator Flat(0, Camera->GetComponentRotation().Yaw, 0);
-	GetCharacterMovement()->MaxWalkSpeed = Down({ EKeys::OculusTouch_Left_Thumbstick_Click, EKeys::OculusTouch_Left_Grip_Click }) ? 380 : WALK;
+	GetCharacterMovement()->MaxWalkSpeed = Down({ EKeys::OculusTouch_Left_Thumbstick_Click, EKeys::OculusTouch_Left_Grip_Click }) ? 380 / Roomy : WALK / Roomy;
 	if (!bTeleport) { AddMovementInput(Flat.Vector(), Y); AddMovementInput(FRotationMatrix(Flat).GetUnitAxis(EAxis::Y), X); }
 	if (bSnapTurn) { if (FMath::Abs(TX) > .65f) { if (!bTurned) AddActorWorldRotation(FRotator(0, TX > 0 ? 30 : -30, 0)); bTurned = true; } else if (FMath::Abs(TX) < .35f) bTurned = false; }
 	else if (TX != 0) AddActorWorldRotation(FRotator(0, TX * 90 * Dt, 0));
@@ -162,10 +174,10 @@ void ARHVisitor::TickVR(float Dt)
 
 void ARHVisitor::AimTeleport(bool bAiming)
 {
-	if (!bAiming) { if (bAim && bAimOK) SetActorLocation(AimAt + FVector(0, 0, HALF + 3), false, nullptr, ETeleportType::TeleportPhysics); bAim = bAimOK = false; Arc->SetVisibility(false); return; }
+	if (!bAiming) { if (bAim && bAimOK) SetActorLocation(AimAt + FVector(0, 0, HalfHeight() + 3), false, nullptr, ETeleportType::TeleportPhysics); bAim = bAimOK = false; Arc->SetVisibility(false); return; }
 	bAim = true; FPredictProjectilePathParams P(4, Hand[1]->GetComponentLocation(), Hand[1]->GetForwardVector() * 800, 2.5f, ECC_Pawn, this); P.SimFrequency = 20; FPredictProjectilePathResult R;
 	bAimOK = UGameplayStatics::PredictProjectilePath(this, P, R) && R.HitResult.ImpactNormal.Z > .7f;
-	if (bAimOK) { AimAt = R.HitResult.ImpactPoint; FCollisionQueryParams Q; Q.AddIgnoredActor(this); bAimOK = !GetWorld()->OverlapBlockingTestByChannel(AimAt + FVector(0, 0, HALF + 12), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(22, HALF - 8), Q); }
+	if (bAimOK) { AimAt = R.HitResult.ImpactPoint; FCollisionQueryParams Q; Q.AddIgnoredActor(this); bAimOK = !GetWorld()->OverlapBlockingTestByChannel(AimAt + FVector(0, 0, HalfHeight() + 12), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(22 / Roomy, HalfHeight() - 8), Q); }
 	TArray<FVector> V, N; TArray<int32> T; TArray<FVector2D> U; TArray<FColor> C; TArray<FProcMeshTangent> G; const FVector Right = Hand[1]->GetRightVector();
 	for (int32 I = 0; I < R.PathData.Num(); ++I) { V.Add(R.PathData[I].Location - Right * .8f); V.Add(R.PathData[I].Location + Right * .8f); if (I) { const int32 K = I * 2; T.Append({ K - 2, K - 1, K, K - 1, K + 1, K, K - 2, K, K - 1, K - 1, K, K + 1 }); } }
 	if (bAimOK) for (int32 I = 0; I < 32; ++I) { const int32 K = V.Num(); for (int32 J : { I, I + 1 }) { const float A = J * UE_TWO_PI / 32; const FVector D(FMath::Cos(A), FMath::Sin(A), 0); V.Add(AimAt + D * 26 + FVector(0, 0, 2)); V.Add(AimAt + D * 30 + FVector(0, 0, 2)); } T.Append({ K, K + 1, K + 2, K + 1, K + 3, K + 2, K, K + 2, K + 1, K + 1, K + 2, K + 3 }); }
@@ -180,7 +192,7 @@ void ARHGameMode::BeginPlay()
 	if (!FParse::Value(FCommandLine::Get(), TEXT("RHOut="), OutDir)) OutDir = FPaths::ProjectSavedDir() / TEXT("Shots");
 	TArray<TSharedPtr<FJsonValue>> L; if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), L)) return;
 	auto Vec = [](const TSharedPtr<FJsonObject>& O, const TCHAR* K) { const TArray<TSharedPtr<FJsonValue>>& A = O->GetArrayField(K); return FVector(A[0]->AsNumber(), A[1]->AsNumber(), A[2]->AsNumber()); };
-	for (const TSharedPtr<FJsonValue>& J : L) { const TSharedPtr<FJsonObject> O = J->AsObject(); FShot S; S.Name = O->GetStringField(TEXT("name")); S.Eye = Vec(O, TEXT("eye")); S.Target = Vec(O, TEXT("target")); O->TryGetNumberField(TEXT("season"), S.Season); O->TryGetNumberField(TEXT("weather"), S.Weather); O->TryGetNumberField(TEXT("hour"), S.Hour); O->TryGetNumberField(TEXT("lamps"), S.Lamps); O->TryGetNumberField(TEXT("flash"), S.Flash); O->TryGetNumberField(TEXT("build"), S.Build); O->TryGetNumberField(TEXT("toggle"), S.Toggle); O->TryGetNumberField(TEXT("menu"), S.Menu); O->TryGetNumberField(TEXT("fov"), S.Fov); O->TryGetNumberField(TEXT("house"), S.House); const TArray<TSharedPtr<FJsonValue>>* WK; if (O->TryGetArrayField(TEXT("walk"), WK)) for (const TSharedPtr<FJsonValue>& P : *WK) { const TArray<TSharedPtr<FJsonValue>>& A = P->AsArray(); S.Walk.Add(FVector(A[0]->AsNumber(), A[1]->AsNumber(), A[2]->AsNumber())); } Shots.Add(S); }
+	for (const TSharedPtr<FJsonValue>& J : L) { const TSharedPtr<FJsonObject> O = J->AsObject(); FShot S; S.Name = O->GetStringField(TEXT("name")); S.Eye = Vec(O, TEXT("eye")); S.Target = Vec(O, TEXT("target")); O->TryGetNumberField(TEXT("season"), S.Season); O->TryGetNumberField(TEXT("weather"), S.Weather); O->TryGetNumberField(TEXT("hour"), S.Hour); O->TryGetNumberField(TEXT("lamps"), S.Lamps); O->TryGetNumberField(TEXT("flash"), S.Flash); O->TryGetNumberField(TEXT("build"), S.Build); O->TryGetNumberField(TEXT("toggle"), S.Toggle); O->TryGetNumberField(TEXT("menu"), S.Menu); O->TryGetNumberField(TEXT("fov"), S.Fov); O->TryGetNumberField(TEXT("scale"), S.Scale); O->TryGetNumberField(TEXT("house"), S.House); const TArray<TSharedPtr<FJsonValue>>* WK; if (O->TryGetArrayField(TEXT("walk"), WK)) for (const TSharedPtr<FJsonValue>& P : *WK) { const TArray<TSharedPtr<FJsonValue>>& A = P->AsArray(); S.Walk.Add(FVector(A[0]->AsNumber(), A[1]->AsNumber(), A[2]->AsNumber())); } Shots.Add(S); }
 	Wait = 6;
 }
 
@@ -199,15 +211,15 @@ void ARHGameMode::Tick(float Dt)
 			{
 				FVector D = Ft(S.Walk[WalkI]) - P; D.Z = 0;
 				if (D.Size() < 30) ++WalkI; else { V->AddMovementInput(D.GetSafeNormal(), 1); if (V->GetController()) V->GetController()->SetControlRotation(FRotator(-15, D.Rotation().Yaw, 0)); }
-				WalkStill = FVector::Dist(P, WalkLast) < 20 * Dt ? WalkStill + Dt : 0; WalkLast = P; WalkLog += Dt;
-				if (WalkLog > 1) { WalkLog = 0; const FVector F = Feet(P); UE_LOG(LogTemp, Display, TEXT("RHWALK %s at %.1f %.1f %.1f (feet, floor %.1f) heading for point %d"), *S.Name, F.X, F.Y, F.Z, F.Z - 89 / FT, WalkI); }
+				WalkStill = FVector::Dist(P, WalkLast) < 20 / V->GetRoomy() * Dt ? WalkStill + Dt : 0; WalkLast = P; WalkLog += Dt;
+				if (WalkLog > 1) { WalkLog = 0; const FVector F = Feet(P); UE_LOG(LogTemp, Display, TEXT("RHWALK %s at %.1f %.1f %.1f (feet, floor %.1f) heading for point %d"), *S.Name, F.X, F.Y, F.Z, F.Z - (V->HalfHeight() + 3) / FT, WalkI); }
 				if (WalkStill > 2.5f) { const FVector F = Feet(P); { FHitResult H; FCollisionQueryParams Q; Q.AddIgnoredActor(V); const FVector Dir = (Ft(S.Walk[WalkI]) - P).GetSafeNormal2D();
-					if (GetWorld()->SweepSingleByChannel(H, P, P + Dir * 60, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(24, 86), Q)) { const FVector I = Feet(H.ImpactPoint); UE_LOG(LogTemp, Display, TEXT("RHWALK %s blocked by %s / %s at %.2f %.2f %.2f"), *S.Name, *GetNameSafe(H.GetActor()), *GetNameSafe(H.GetComponent()), I.X, I.Y, I.Z); } } UE_LOG(LogTemp, Display, TEXT("RHWALK %s STUCK at %.1f %.1f, floor %.2f ft, heading for point %d (%.1f %.1f %.1f)"), *S.Name, F.X, F.Y, F.Z - 89 / FT, WalkI, S.Walk[WalkI].X, S.Walk[WalkI].Y, S.Walk[WalkI].Z); WalkI = S.Walk.Num() + 1; Wait = .3f; }
-				else if (WalkI >= S.Walk.Num()) { const FVector F = Feet(P); UE_LOG(LogTemp, Display, TEXT("RHWALK %s OK, ended at %.1f %.1f, floor %.2f ft"), *S.Name, F.X, F.Y, F.Z - 89 / FT); Wait = .3f; }
+					if (GetWorld()->SweepSingleByChannel(H, P, P + Dir * 60, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(24 / V->GetRoomy(), V->HalfHeight()), Q)) { const FVector I = Feet(H.ImpactPoint); UE_LOG(LogTemp, Display, TEXT("RHWALK %s blocked by %s / %s at %.2f %.2f %.2f"), *S.Name, *GetNameSafe(H.GetActor()), *GetNameSafe(H.GetComponent()), I.X, I.Y, I.Z); } } UE_LOG(LogTemp, Display, TEXT("RHWALK %s STUCK at %.1f %.1f, floor %.2f ft, heading for point %d (%.1f %.1f %.1f)"), *S.Name, F.X, F.Y, F.Z - (V->HalfHeight() + 3) / FT, WalkI, S.Walk[WalkI].X, S.Walk[WalkI].Y, S.Walk[WalkI].Z); WalkI = S.Walk.Num() + 1; Wait = .3f; }
+				else if (WalkI >= S.Walk.Num()) { const FVector F = Feet(P); UE_LOG(LogTemp, Display, TEXT("RHWALK %s OK, ended at %.1f %.1f, floor %.2f ft"), *S.Name, F.X, F.Y, F.Z - (V->HalfHeight() + 3) / FT); Wait = .3f; }
 			}
 		}
 		else {
-		const FVector A = Ft(S.Eye), B = Ft(S.Target); V->SetActorEnableCollision(false); V->GetCharacterMovement()->DisableMovement(); V->SetActorLocation(A - FVector(0, 0, 171 - HALF)); if (V->GetController()) V->GetController()->SetControlRotation((B - A).Rotation());
+		const FVector A = Ft(S.Eye), B = Ft(S.Target); V->SetActorEnableCollision(false); V->GetCharacterMovement()->DisableMovement(); V->SetActorLocation(A - FVector(0, 0, V->EyeHeight() - V->HalfHeight())); if (V->GetController()) V->GetController()->SetControlRotation((B - A).Rotation());
 		if (Wait < 1 && Frames >= 0) { ++Frames; FrameSum += Dt * 1000; GpuSum += FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()); }
 		if (S.Flash > 0 && Wait < .15f && !bTaken) { if (E) E->Strike(S.Flash); bTaken = true; Wait = .10f; }
 		}
@@ -215,6 +227,6 @@ void ARHGameMode::Tick(float Dt)
 	Wait -= Dt; if (Wait > 0) return;
 	if (Shots.IsValidIndex(Shot) && Frames >= 0) { UE_LOG(LogTemp, Display, TEXT("RHSHOT %s frame %.2f ms gpu %.2f ms"), *Shots[Shot].Name, FrameSum / FMath::Max(Frames, 1), GpuSum / FMath::Max(Frames, 1)); GEngine->Exec(GetWorld(), TEXT("DumpTextureStreamingStats")); FScreenshotRequest::RequestScreenshot(OutDir / Shots[Shot].Name + TEXT(".png"), Shots[Shot].Menu > 0, false); Frames = -1; Wait = .4f; return; }
 	if (++Shot >= Shots.Num()) { UE_LOG(LogTemp, Display, TEXT("RHSHOT done")); FPlatformMisc::RequestExit(false); Shots.Empty(); return; }
-	if (E) { const FShot& S = Shots[Shot]; E->SetSeason((ERHSeason)S.Season); E->SetWeather((ERHWeather)S.Weather); E->SetHour(S.Hour); E->SetLamps(S.Lamps != 0); E->Settle(); ARHBuilder::Show(this, S.House); ARHBuilder* B = nullptr; float Near = MAX_flt; for (ARHBuilder* C : ARHBuilder::All(this)) { const float D = FVector::Dist2D(Ft(S.Eye), Ft(C->Origin + C->Size / 2)); if (C->IsShown() && D < Near) { Near = D; B = C; } } if (B) { B->Jump(S.Build); if (S.Toggle) { B->Seconds = S.Toggle; B->Toggle(); } } if (ARHVisitor* Who = Cast<ARHVisitor>(UGameplayStatics::GetPlayerPawn(this, 0))) { Who->SetFOV(S.Fov); if (Who->bMenu != (S.Menu > 0)) Who->ShowMenu(S.Menu > 0); } }
+	if (E) { const FShot& S = Shots[Shot]; E->SetSeason((ERHSeason)S.Season); E->SetWeather((ERHWeather)S.Weather); E->SetHour(S.Hour); E->SetLamps(S.Lamps != 0); E->Settle(); ARHBuilder::Show(this, S.House); ARHBuilder* B = nullptr; float Near = MAX_flt; for (ARHBuilder* C : ARHBuilder::All(this)) { const float D = FVector::Dist2D(Ft(S.Eye), Ft(C->Origin + C->Size / 2)); if (C->IsShown() && D < Near) { Near = D; B = C; } } if (B) { B->Jump(S.Build); if (S.Toggle) { B->Seconds = S.Toggle; B->Toggle(); } } if (ARHVisitor* Who = Cast<ARHVisitor>(UGameplayStatics::GetPlayerPawn(this, 0))) { Who->SetFOV(S.Fov); Who->SetRoomy(S.Scale); if (Who->bMenu != (S.Menu > 0)) Who->ShowMenu(S.Menu > 0); } }
 	Frames = 0; FrameSum = GpuSum = 0; bTaken = false; Wait = 2.5f; WalkI = -1;
 }

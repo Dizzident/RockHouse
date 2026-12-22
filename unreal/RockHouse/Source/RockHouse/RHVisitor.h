@@ -25,6 +25,11 @@ public:
 	void Quit();
 	/** Width of the view on a monitor, degrees. Kept between runs; a headset sets its own. */
 	static constexpr float FOV0 = 85, FOVMin = 60, FOVMax = 110;
+	/** How much bigger than life the house feels (owner, 2026-12-22: 1.5). The model, its light and its build mode stay at true size: the visitor is
+	 *  made smaller by the same factor (eyes, body, pace, headset scale), which looks and walks exactly like a bigger house. Kept between runs. */
+	static constexpr float Roomy0 = 1.5f;
+	float GetRoomy() const { return Roomy; } void SetRoomy(float Times, bool bSave = false);
+	float HalfHeight() const { return 86 / Roomy; } float EyeHeight() const { return 171 / Roomy; }
 	float GetFOV() const; void SetFOV(float Degrees, bool bSave = false); bool IsVR() const { return bVR; }
 	bool bTeleport = false, bSnapTurn = true, bMenu = false;
 
@@ -40,6 +45,7 @@ public:
 	UPROPERTY() TObjectPtr<UMaterialInterface> GlowMaterial;
 
 private:
+	float Roomy = 1;
 	void TickVR(float Dt); void TickDesktop(float Dt); void AimTeleport(bool bAiming);
 	bool bVR = false, bTurned = false, bAim = false, bAimOK = false; FVector AimAt = FVector::ZeroVector; TMap<FName, bool> Held;
 	bool Pressed(std::initializer_list<FKey> Keys, FName Id); bool Down(std::initializer_list<FKey> Keys) const; float Axis(std::initializer_list<FKey> Keys) const;
@@ -56,7 +62,7 @@ public:
 	virtual void Tick(float Dt) override;
 private:
 	/** -RHShots=file.json -RHOut=folder: photograph a list of views, report frame times and quit. */
-	struct FShot { FString Name; FVector Eye, Target; TArray<FVector> Walk; int32 Season = 1, Weather = 0, House = -1; float Hour = 10.5f; int32 Lamps = 1; float Flash = 0, Build = 1, Toggle = 0, Menu = 0, Fov = 85; };
+	struct FShot { FString Name; FVector Eye, Target; TArray<FVector> Walk; int32 Season = 1, Weather = 0, House = -1; float Hour = 10.5f; int32 Lamps = 1; float Flash = 0, Build = 1, Toggle = 0, Menu = 0, Fov = 85, Scale = 1; };
 	/** A shot with "walk" (points in feet) walks the visitor through them with collision, logs RHWALK ok or stuck, then photographs where it ended. */
 	int32 WalkI = -1; float WalkStill = 0, WalkLog = 0; FVector WalkLast = FVector::ZeroVector;
 	TArray<FShot> Shots; int32 Shot = -1; float Wait = 0; FString OutDir; double FrameSum = 0, GpuSum = 0; int32 Frames = 0; bool bTaken = false;

@@ -78,6 +78,9 @@ void SRHMenu::Construct(const FArguments& Args, ARHVisitor* Visitor)
 	TArray<TSharedRef<SWidget>> Screen;
 	for (int32 N : { 840, 1000, 1500, 2000 }) Screen.Add(Button(FString::Printf(TEXT("%d nits"), N), [N]() { RHSetHDRPeak(N); }, [N]() { return RHGetHDRPeak() == N; }));
 	static const FSliderStyle Slide = [] { const FSlateRoundedBoxBrush Bar(FLinearColor::White, 3.f, FVector2D(6, 6)), Knob(FLinearColor::White, 13.f, FVector2D(26, 26)); FSliderStyle Z; Z.SetNormalBarImage(Bar).SetHoveredBarImage(Bar).SetDisabledBarImage(Bar).SetNormalThumbImage(Knob).SetHoveredThumbImage(Knob).SetDisabledThumbImage(Knob).SetBarThickness(6.f); return Z; }();
+	TArray<TSharedRef<SWidget>> Sizes;
+	for (const TPair<const TCHAR*, float>& T : { TPair<const TCHAR*, float>(TEXT("True size"), 1.f), TPair<const TCHAR*, float>(TEXT("1.25 times"), 1.25f), TPair<const TCHAR*, float>(TEXT("1.5 times"), 1.5f) })
+		Sizes.Add(Button(T.Key, [W, S = T.Value]() { if (W.IsValid()) W->SetRoomy(S, true); }, [W, S = T.Value]() { return W.IsValid() && FMath::IsNearlyEqual(W->GetRoomy(), S); }));
 	TArray<TSharedRef<SWidget>> View; auto Fov = [W]() { return W.IsValid() ? W->GetFOV() : ARHVisitor::FOV0; };
 	View.Add(SNew(SBox).Padding(4).WidthOverride(430).HeightOverride(58).VAlign(VAlign_Center)[SNew(SSlider).Style(&Slide).MinValue(ARHVisitor::FOVMin).MaxValue(ARHVisitor::FOVMax).StepSize(1).IsFocusable(false).SliderBarColor(FLinearColor(.35f, .34f, .32f)).SliderHandleColor(FLinearColor(.95f, .45f, .12f))
 		.Value_Lambda(Fov).OnValueChanged_Lambda([W](float X) { if (W.IsValid()) W->SetFOV(X); }).OnMouseCaptureEnd_Lambda([W, Fov]() { if (W.IsValid()) W->SetFOV(Fov(), true); })]);
@@ -96,6 +99,7 @@ void SRHMenu::Construct(const FArguments& Args, ARHVisitor* Visitor)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Go to"), Places)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Build"), Site)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Options"), Comfort)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("House size"), Sizes)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[SNew(SBox).Visibility(Visitor->IsVR() ? EVisibility::Collapsed : EVisibility::Visible)[Row(TEXT("View width"), View)]]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[SNew(SBox).Visibility(RHIsHDR() ? EVisibility::Visible : EVisibility::Collapsed)[Row(TEXT("HDR peak"), Screen)]]
 		]
