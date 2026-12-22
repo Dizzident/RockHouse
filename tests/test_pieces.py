@@ -45,7 +45,7 @@ def test_every_piece_comes_from_the_catalogue(shell):
         assert p.code in K.types, p.kind; t = K.types[p.code]; used.add(p.code); assert (t["kind"], t["mat"]) == (p.kind, p.mat)
         R = np.asarray(p.T)[:, :3] * 12; assert np.allclose(R @ R.T, np.eye(3), atol=1e-9) and np.linalg.det(R) > 0, p.code
         m = K.solid(p.code).transform(p.T); v = m.volume(); assert abs(p.m.volume() - v) < 1e-6 * v and (m ^ p.m).volume() > v * (1 - 1e-6), p.code
-    assert len(used) < 200                                                  # the kit stays a kit: one kerfed pier block for both hands (2026-12-22)
+    assert len(used) <= 200                                                 # 200 since the top-course baffle BFc (2026-12-22): the kit stays a kit: one kerfed pier block for both hands (2026-12-22)
 
 
 def test_every_stone_rests_on_something(shell):

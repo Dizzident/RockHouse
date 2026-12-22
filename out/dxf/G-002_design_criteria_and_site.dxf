@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461397.5033796295
+2461397.667650463
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461397.5045949076
+2461397.668912037
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{78ADAB10-0E41-4BE5-BD77-F6EA1F930FE0}
+{F3C5988C-145C-4BFD-8491-A6188399D6AB}
   9
 $VERSIONGUID
   2
-{3CAF4459-31A8-4225-ADB4-63D73C108DED}
+{1229352B-9CBB-4A65-937A-51F3F0721793}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -7133,7 +7133,7 @@ AcDbMText
  71
 4
   1
-Two gravity drains, each for the whole flow, in stone-filled rock-cut\Ptrenches, 1% minimum. Outlets apart, below the basement drain, rock-armoured
+Two gravity drains, each for the whole flow: 10 x 10 in granite channels with\Pcover slabs in stone-filled rock-cut trenches, 1% minimum.\POutlets apart, below the basement drain, rock-armoured
   7
 Arial
   0
@@ -8509,7 +8509,7 @@ AcDbMText
  71
 4
   1
-0.2 g
+0.123 g
   7
 Arial
   0
@@ -8537,7 +8537,7 @@ AcDbMText
  71
 4
   1
-PROVISIONAL; SB-1 gives 0.116 to 0.129 g in Muskoka
+NBC hazard tool, Muskoka, hard rock XA; confirm at the lot
   7
 Arial
   0
@@ -8729,7 +8729,7 @@ AcDbMText
  71
 4
   1
-44.4 kPa
+44.3 kPa
   7
 Arial
   0
@@ -10699,9 +10699,9 @@ led perimeter methods. Loose or cracked rock under piers must be removed to\P   
   3
 se stone, over the drains too: it is also\P   the fire break.\P6. Map every joint in the rock ledge between the pier footings (-3'-6") and the basement cut. Where\P   one dips toward the cut, take those piers down to basement level.\P7. The site's of
   3
-ficial earthquake hazard curve is needed out to 1 in 10,000 years. The stone alone\P   has little to spare beyond the usual design level.\P8. Designed for Muskoka only. Any other site needs its own loads and a full recheck; in strong\P   earthquake r
+ficial earthquake hazard curve is needed out to 1 in 10,000 years. The stone alone\P   is not yet shown to hold the usual design level (README, calculation review).\P8. Designed for Muskoka only. Any other site needs its own loads and a full recheck;
   1
-egions (California, Japan, central Italy) the stone is not expected to stand without\P   steel (README, Where this design applies).
+ in strong\P   earthquake regions (California, Japan, central Italy) the stone is not expected to stand without\P   steel (README, Where this design applies).
   7
 Arial
   0
@@ -10759,9 +10759,9 @@ AcDbMText
   3
 1. Structure is outside Part 9 prescriptive limits, so Part 4 design by a P.Eng. applies.\P2. Confirm building area and classification with the municipality. Ring-wall footprint is 6,783 sf\P   (630 m2); roof projection is much larger. Four storeys i
   3
-ncluding the finished attic.\P3. Height and zoning variance. Septic, well, gas (propane) and fire access approvals.\P4. Energy compliance (SB-12). Walls U 0.320 W/m2K meet the prescriptive 0.325 and the roof's 0.175\P   the 0.20; the basement floor a
+ncluding the finished attic.\P3. Height and zoning variance. Septic, well, gas (propane) and fire access approvals.\P4. Energy compliance (SB-12). Walls U 0.320 W/m2K meet the prescriptive 0.325 and the roof's 0.199\P   the 0.20; the basement floor a
   3
-nd walls are insulated, the footings stone on rock. Design-stage\P   trade-off (A-502, calc report 8): 944 W/K against a reference 1205 W/K, bridges counted; design\P   heat load about 59 kW at -30 C. Not a certified model: an energy advisor's SB-12 
+nd walls are insulated, the footings stone on rock. Design-stage\P   trade-off (A-502, calc report 8): 957 W/K against a reference 1205 W/K, bridges counted; design\P   heat load about 60 kW at -30 C. Not a certified model: an energy advisor's SB-12 
   3
 model is needed.\P5. Bedroom egress windows, smoke and CO alarms, radon rough-in. Exits from the basement theater and\P   from the finished attic.\P6. CSA S16 does not cover stainless design directly. Engineer to select the governing standard, for\P 
   1
@@ -11875,7 +11875,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T17:04:52.182110+00:00
+1.4.5 @ 2026-12-22T21:01:25.869099+00:00
   0
 VISUALSTYLE
   5
@@ -18437,7 +18437,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T17:06:37.261856+00:00
+1.4.5 @ 2026-12-22T21:03:14.537499+00:00
   0
 ENDSEC
   0

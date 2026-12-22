@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461397.5036805556
+2461397.6679976853
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461397.5046527777
+2461397.6689699073
   9
 $TDUUPDATE
  40
@@ -553,7 +553,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-3C0
+3CA
   9
 $SURFTAB1
  70
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{73525B63-028A-4757-8EDA-8929BF93FB75}
+{D60D0A23-9B22-486E-B51D-D6D97613B367}
   9
 $VERSIONGUID
   2
-{730B3058-83FA-41A4-96BC-94213C29796F}
+{B81EB3EA-3409-442E-AE09-C395D72B894D}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -3477,7 +3477,7 @@ ACAD
   0
 APPID
   5
-3BD
+3C7
 330
 3
 100
@@ -3491,7 +3491,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-3BE
+3C8
 330
 3
 100
@@ -16623,13 +16623,13 @@ AcDbMText
  71
 1
   3
-EXPOSED SANDSTONE (owner, 2026-12-18). Great hall and entry (floor to the 24 ft ceiling, gallery walls and frame chases\Pincluded), attic rec room (to the roof), the west cross wall of the theater lobby and the lounge and the lounge's east cross\Pwal
+EXPOSED SANDSTONE (owner, 2026-12-18). Great hall and entry (floor to the 24 ft ceiling, gallery walls included), attic rec\Proom (to the roof), the west cross wall of the theater lobby and the lounge and the lounge's east cross wall behind the bar:\
   3
-l behind the bar: dressed sandstone left bare, no drywall, paint or trim, on every wall, the outer walls included: the\Pcellular glass is outside the sandstone, behind the granite skin (A-502). Joints follow the stone kit (21 in courses,\P36/24/18/12
+Pdressed sandstone left bare, no drywall, paint or trim, on every wall, the outer walls included: the cellular glass is\Poutside the sandstone, behind the granite skin (A-502). Joints follow the stone kit (21 in courses, 36/24/18/12 in stones in\Prun
   3
- in stones in running bond), raked back in lime mortar. Every outer opening has a deep sandstone reveal to its\Pframe. No switch, outlet, box or fixing in these faces: keypads in the frame chases, floor boxes, ceiling and stair lighting\Ponly; art ha
+ning bond), raked back in lime mortar. Every outer opening has a deep sandstone reveal to its frame. No switch, outlet,\Pbox or fixing in these faces: keypads by the doors (wires in the bed joints), floor boxes, ceiling and stair lighting only;\Part 
   1
-ngs on bronze pins in the bed joints. Outer walls: U 0.32 W/m2K, stone face 19 C at -35 C; see the calculation\Preport (section 8) and M-101 note 8.
+hangs on bronze pins in the bed joints. Outer walls: U 0.32 W/m2K, stone face 19 C at -35 C; see the calculation report\P(section 8) and M-101 note 8.
   7
 Arial
   0
@@ -26373,7 +26373,7 @@ AcDbMText
  71
 4
   1
-2,318
+2,319
   7
 Arial
   0
@@ -26455,7 +26455,7 @@ AcDbMText
  71
 4
   1
-3,276
+3,275
   7
 Arial
   0
@@ -26483,7 +26483,7 @@ AcDbMText
  71
 4
   1
-13
+10
   7
 Arial
   0
@@ -26511,7 +26511,7 @@ AcDbMText
  71
 4
   1
-30
+24
   7
 Arial
   0
@@ -26621,7 +26621,7 @@ AcDbMText
  71
 4
   1
-254
+252
   7
 Arial
   0
@@ -26649,7 +26649,7 @@ AcDbMText
  71
 4
   1
-578
+574
   7
 Arial
   0
@@ -26869,7 +26869,7 @@ AcDbMText
  71
 4
   1
-3,332
+3,162
   7
 Arial
   0
@@ -26897,7 +26897,7 @@ AcDbMText
  71
 4
   1
-1,434
+1,475
   7
 Arial
   0
@@ -26925,7 +26925,7 @@ AcDbMText
  71
 4
   1
-2,834
+2,916
   7
 Arial
   0
@@ -27007,7 +27007,7 @@ AcDbMText
  71
 4
   1
-896
+448
   7
 Arial
   0
@@ -27035,7 +27035,7 @@ AcDbMText
  71
 4
   1
-239
+352
   7
 Arial
   0
@@ -27063,7 +27063,7 @@ AcDbMText
  71
 4
   1
-473
+696
   7
 Arial
   0
@@ -27173,7 +27173,7 @@ AcDbMText
  71
 4
   1
-37
+36
   7
 Arial
   0
@@ -27201,7 +27201,7 @@ AcDbMText
  71
 4
   1
-84
+82
   7
 Arial
   0
@@ -27255,7 +27255,7 @@ AcDbMText
  71
 4
   1
-Sandstone roof planks
+Granite deck keys and tongues
   7
 Arial
   0
@@ -27283,7 +27283,7 @@ AcDbMText
  71
 4
   1
-522
+1,532
   7
 Arial
   0
@@ -27311,7 +27311,7 @@ AcDbMText
  71
 4
   1
-543
+10
   7
 Arial
   0
@@ -27339,7 +27339,7 @@ AcDbMText
  71
 4
   1
-1,073
+22
   7
 Arial
   0
@@ -27393,7 +27393,7 @@ AcDbMText
  71
 4
   1
-Roof granite bars
+Sandstone roof planks
   7
 Arial
   0
@@ -27421,7 +27421,7 @@ AcDbMText
  71
 4
   1
-2,085
+522
   7
 Arial
   0
@@ -27449,7 +27449,7 @@ AcDbMText
  71
 4
   1
-823
+555
   7
 Arial
   0
@@ -27477,7 +27477,7 @@ AcDbMText
  71
 4
   1
-1,875
+1,096
   7
 Arial
   0
@@ -27531,7 +27531,7 @@ AcDbMText
  71
 4
   1
-Granite roof struts
+Roof granite bars
   7
 Arial
   0
@@ -27559,7 +27559,7 @@ AcDbMText
  71
 4
   1
-4,281
+2,032
   7
 Arial
   0
@@ -27587,7 +27587,7 @@ AcDbMText
  71
 4
   1
-6
+821
   7
 Arial
   0
@@ -27615,7 +27615,7 @@ AcDbMText
  71
 4
   1
-13
+1,870
   7
 Arial
   0
@@ -27645,7 +27645,7 @@ AcDbPolyline
  20
 14.389999999999997
   0
-LWPOLYLINE
+MTEXT
   5
 3B6
 330
@@ -27655,23 +27655,25 @@ AcDbEntity
  67
 1
   8
-edge
+text
 100
-AcDbPolyline
- 90
-2
- 70
-0
+AcDbMText
  10
-20.4
+20.459999999999997
  20
-14.129999999999995
- 10
-28.299999999999997
- 20
-14.129999999999995
+13.999999999999995
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Granite roof plates
+  7
+Arial
   0
-LWPOLYLINE
+MTEXT
   5
 3B7
 330
@@ -27681,23 +27683,25 @@ AcDbEntity
  67
 1
   8
-edge
+text
 100
-AcDbPolyline
- 90
-2
- 70
-0
+AcDbMText
  10
-20.4
+24.659999999999997
  20
-17.249999999999996
- 10
-20.4
- 20
-14.129999999999995
+13.999999999999995
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+4,166
+  7
+Arial
   0
-LWPOLYLINE
+MTEXT
   5
 3B8
 330
@@ -27707,23 +27711,25 @@ AcDbEntity
  67
 1
   8
-edge
+text
 100
-AcDbPolyline
- 90
-2
- 70
-0
+AcDbMText
  10
-24.599999999999998
+25.859999999999996
  20
-17.249999999999996
- 10
-24.599999999999998
- 20
-14.129999999999995
+13.999999999999995
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+10
+  7
+Arial
   0
-LWPOLYLINE
+MTEXT
   5
 3B9
 330
@@ -27733,21 +27739,23 @@ AcDbEntity
  67
 1
   8
-edge
+text
 100
-AcDbPolyline
- 90
-2
- 70
-0
+AcDbMText
  10
-25.799999999999997
+26.959999999999997
  20
-17.249999999999996
- 10
-25.799999999999997
- 20
-14.129999999999995
+13.999999999999995
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+23
+  7
+Arial
   0
 LWPOLYLINE
   5
@@ -27767,17 +27775,285 @@ AcDbPolyline
  70
 0
  10
+20.4
+ 20
+14.129999999999995
+ 10
+28.299999999999997
+ 20
+14.129999999999995
+  0
+MTEXT
+  5
+3BB
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+20.459999999999997
+ 20
+13.739999999999997
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+Granite strips in the roof side joints
+  7
+Arial
+  0
+MTEXT
+  5
+3BC
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+24.659999999999997
+ 20
+13.739999999999997
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+1,934
+  7
+Arial
+  0
+MTEXT
+  5
+3BD
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+25.859999999999996
+ 20
+13.739999999999997
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+1
+  7
+Arial
+  0
+MTEXT
+  5
+3BE
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+26.959999999999997
+ 20
+13.739999999999997
+ 30
+0.0
+ 40
+0.07919999999999999
+ 71
+4
+  1
+3
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+3BF
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+20.4
+ 20
+13.869999999999997
+ 10
+28.299999999999997
+ 20
+13.869999999999997
+  0
+LWPOLYLINE
+  5
+3C0
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+20.4
+ 20
+13.609999999999996
+ 10
+28.299999999999997
+ 20
+13.609999999999996
+  0
+LWPOLYLINE
+  5
+3C1
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+20.4
+ 20
+17.249999999999996
+ 10
+20.4
+ 20
+13.609999999999996
+  0
+LWPOLYLINE
+  5
+3C2
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+24.599999999999998
+ 20
+17.249999999999996
+ 10
+24.599999999999998
+ 20
+13.609999999999996
+  0
+LWPOLYLINE
+  5
+3C3
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+25.799999999999997
+ 20
+17.249999999999996
+ 10
+25.799999999999997
+ 20
+13.609999999999996
+  0
+LWPOLYLINE
+  5
+3C4
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
 26.9
  20
 17.249999999999996
  10
 26.9
  20
-14.129999999999995
+13.609999999999996
   0
 LWPOLYLINE
   5
-3BB
+3C5
 330
 1B
 100
@@ -27799,11 +28075,11 @@ AcDbPolyline
  10
 28.299999999999997
  20
-14.129999999999995
+13.609999999999996
   0
 MTEXT
   5
-3BC
+3C6
 330
 1B
 100
@@ -27817,7 +28093,7 @@ AcDbMText
  10
 20.4
  20
-13.929999999999996
+13.409999999999997
  30
 0.0
  40
@@ -27825,7 +28101,7 @@ AcDbMText
  71
 1
   1
-Counts and volumes of the stones the model sets (20,874 in all); the catalogue is on ST-106.\PAdd spares and paving. Wall finish behind cabinets and in wet rooms: cement board.
+Counts and volumes of the stones the model sets (23,553 in all); the catalogue is on ST-106.\PAdd spares and paving. Wall finish behind cabinets and in wet rooms: cement board.
   7
 Arial
   0
@@ -28923,7 +29199,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-3BF
+3C9
   0
 DICTIONARYVAR
   5
@@ -28935,7 +29211,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T17:05:18.593807+00:00
+1.4.5 @ 2026-12-22T21:01:55.248999+00:00
   0
 VISUALSTYLE
   5
@@ -35489,7 +35765,7 @@ strokes_ogs.tif
   0
 DICTIONARYVAR
   5
-3BF
+3C9
 330
 2D
 100
@@ -35497,7 +35773,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T17:06:42.322739+00:00
+1.4.5 @ 2026-12-22T21:03:19.855923+00:00
   0
 ENDSEC
   0

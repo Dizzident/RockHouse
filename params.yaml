@@ -21,16 +21,15 @@ levels: {grade: -1.5, rock: -3.5, basement: -14.0, main: 0.0, second: 14.0, atti
 # strut_*: under each roof bar two granite plates, strut_in thick and strut_w wide along the bar, strut_at either side of its middle, both feet in the plank's one
 # rebate, one leaning up the slope and one down (plan y of the middle of foot and head from the bar's lower nose): they hold the bar in an earthquake
 # with no glass and no steel (concepts/allstone/shake.py). Under the ridge the plates stand plumb in the ridge plank's channel.
-roof: {pitch_deg: 49.398705355, plank_z0: 35.0833333, plank_in: 14.0, plank_hall_in: 15.0, cavity_in: 1.0, cg_in: 13.0, strut_in: 0.75, strut_w: 6.0, strut_lean: {foot: [36.8125, 37.25], head: [42.3, 34.0]}, strut_at: 8.0, ridge_strip: 2.25, boards: {top: 6.5, lap: 4.0, side: 3.0, slot: 0.5, chan: 0.75, chan_d: 1.5}, eave_break_in: 4.0, eave_break_hall_in: 1.0, granite_in: 18.0, overhang: 1.5, wing_overhang: 1.5,
+roof: {pitch_deg: 49.398705355, plank_z0: 35.0833333, plank_in: 14.0, plank_hall_in: 17.5, cavity_in: 1.0, cg_in: 13.0, strut_in: 0.75, strut_w: 4.5, strut_lean: {foot: [36.8125, 37.25], head: [42.3, 34.0]}, strut_at: 8.0, ridge_strip: 2.25, boards: {top: 6.5, lap: 4.0, side: 3.0, slot: 0.5, chan: 1.5, chan_d: 0.75}, eave_break_in: 4.0, eave_break_hall_in: 1.0, granite_in: 18.0, overhang: 1.5, wing_overhang: 1.5,
   verge: 1.25, hall_past: 0.25, course: 2.3048861, seat_in: 6.0, seat_rise_in: 7.0}
-steel_tie_z: 35.25                  # 7 ft 3 in clear above the finished attic floor
 # deck (owner, 2026-12-22: no steel): loose granite pieces, driven tight, make each roof slope one plate from gable to gable. key: a dovetail wedge dropped in grooves
 # sawn plumb through the beds of two planks, two a joint, just clear of the bearings, where a plank bends least (clear: from the seat to the key's middle): waist and end widths, depth into each plank, taper a side, z range over the
 # upper plank's lower bed (it stays inside both sloping planks). tongue: a level wedge in the ends of two planks over a rib or a cross wall: height, depth into each, length, taper, z
 deck: {key: {waist: 4.0, end: 5.5, d: 3.0, taper: 0.025, z: [4.25, 17.0], clear: 3.25}, tongue: {h: 4.0, d: 2.0, y0: 8.625, taper: 0.05, z: 23.5}}
 # one solid sandstone rib 36 in wide (owner, 2026-12-22: no steel roof frame): two halves of leaf_in, no slot between them. pocket: seats of the floor beams
 # in the jambs and the rib springers: width, depth from the face, bearing kept clear of the edge, and the height of the pad stone they land on
-rib: {leaf_in: 18.0, slot_in: 0.0, pocket: {w: 12.0, d: 10.0, edge: 1.0, pad: 15.625, attic: 308.5}, spring_z: 20.0, apex_depth: 12.0, control: [12.0, 54.0]}   # control: bezier point (y, z). Shape from rockhouse.study
+rib: {leaf_in: 18.0, slot_in: 0.0, pocket: {w: 12.0, d: 10.0, edge: 1.0, pad: 15.5, attic: 308.375}, spring_z: 20.0, apex_depth: 12.0, control: [12.0, 54.0]}   # control: bezier point (y, z). Shape from rockhouse.study
 
 footing: {wall_width: 5.0, pier_width: 5.0, thickness: 2.25}
 
@@ -44,7 +43,8 @@ stone_unit:                         # sawn bar profiles (inches). Kit: 36 in blo
   # leg_lap, leg_out: the legs of the verge bars meet in a half lap: the outer leg_out in of each leg hangs leg_lap in down over the inner part of the leg below
   roof: {t: 18.0, course: 27.658633, width: 36.0, lip: 13.75, tongue: 3.875, gap: 0.375, lap: 10.0, side_lip: 11.5, rib: 0.0, side_lap: 8.0,
          groove_d: 1.0, groove_w: 2.5, drip_w: 0.5, drip_d: 0.75, drip_x: 1.25, tip_w: 0.5, tip_d: 0.5, leg_lap: 3.0, leg_out: 4.0, nose: 2.0, fall_deg: 10.0, land: 2.25, heel: 2.0, heel_stop: 2.0, ridge_gap: 1.4,
-         key_d: 4.0, key_w: 8.0, key_flare: 1.0, key_h: 10.0}
+         key_d: 4.0, key_w: 8.0, key_flare: 1.0, key_h: 10.0,
+         strip: {n: 13.75, kerf: 0.375, d: 1.5, t: 0.25, play: 0.07}}     # loose granite strip across every side joint, in a kerf of each bar behind the lap: a second line against water and the bars' stop in an earthquake (2026-12-22)
   # wall bar (concept A, owner 2026-12-18; 2026-12-19 the bar 5/8 in thicker for the upper erosion rate, the drained gap 3/8 in and the glass 6 1/2 in, so the
   # wall keeps its depth): 11 1/8 in body, then `cavity` (3/8 in drained gap + 6 1/2 in cellular glass) to the 24 in sandstone: 18 in. land = level bearing
   # strip behind the wash (from `land` to lip + gap); the bar stands on it with no tail, its centre of gravity 5.5 in from the face, over the land (5 3/8 to
@@ -57,7 +57,7 @@ stone_unit:                         # sawn bar profiles (inches). Kit: 36 in blo
   # both ends: its head behind the sandstone's nib and on the course below, its foot under the pier. It bonds the rib leaf to the pier in tension and compression.
   wall: {t: 11.125, course: 21.0, width: 36.0, lip: 7.0, tongue: 3.125, gap: 0.375, lap: 7.0, side_lip: 5.3125, rib: 0.0, side_lap: 3.0,
          groove_d: 1.5, groove_w: 0.375, nose: 0.0, fall_deg: 10.0, land: 5.375, cavity: 6.875, drain: 0.375, rake_gap: 0.5, pier_back: 12.0,
-         tie: 1.625, play: 0.375, toe: 3.5, foot: 2.5, foot_h: 3.5, web: 4.0, rise: 2, kerf_d: 1.125, tie_in: 4.0, lug: 1.5, lug_h: 1.5, strut_w: 5.0, zstrut_w: 6.0,
+         tie: 1.5625, play: 0.375, toe: 3.5, foot: 2.5, foot_h: 3.5, web: 4.0, rise: 2, kerf_d: 1.125, tie_in: 4.0, lug: 1.5, lug_h: 1.5, strut_w: 5.0, zstrut_w: 4.5,
          key_d: 4.0, key_w: 8.0, key_flare: 1.0, key_h: 10.0}
 
 materials:
@@ -132,16 +132,13 @@ weathering:                         # mm per 1000 years
   years: 10000
 
 steel_sections:                     # welded duplex I sections: depth, flange width, flange t, web t (mm)
-  R1: {use: "Roof rafter, wings", d: 600, b: 250, tf: 25, tw: 12}
-  R2: {use: "Roof rafter, hall", d: 650, b: 260, tf: 27, tw: 12}
   T1: {use: "Attic floor beam over the great hall, full depth", d: 800, b: 300, tf: 30, tw: 14}
   B1: {use: "Second and attic floor beam, wings, posts at mid-depth", d: 530, b: 210, tf: 25, tw: 12}
   B2: {use: "Main floor beam, posts at mid-depth in the basement", d: 550, b: 230, tf: 30, tw: 12}
   G1: {use: "Gallery and bridge edge girder", d: 500, b: 200, tf: 25, tw: 12}
   L1: {use: "Lintel over kitchen arch (pair)", d: 450, b: 200, tf: 20, tw: 10}
-  TR: {use: "Rafter tie at z = 34.5 ft, two round bars", bar_d: 45, n: 2}
   M1: {use: "Big-window mullion (T on tube)", d: 200, b: 75, tf: 12, tw: 10}
-  C1: {use: "Frame column", d: 240, b: 210, tf: 20, tw: 12}
+  C1: {use: "Floor post at mid-depth", d: 240, b: 210, tf: 20, tw: 12}
 
 # ---------------------------------------------------------------- building services (rockhouse.calcs.mep, rockhouse.services), 2026-12-19
 # Owner: ground-source heat pump on vertical bores in the rock; radiant floors heat and cool (above the dew point); a dedicated outdoor-air

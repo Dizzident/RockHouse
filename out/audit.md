@@ -1,6 +1,6 @@
 # RockHouse pre-delivery audit
 
-Run time 40.0 s. Lights: predicted from blender/build_scene.py lighting() (304). Allowlist: rockhouse/audit_allow.yaml.
+Run time 34.3 s. Lights: predicted from blender/build_scene.py lighting() (304). Allowlist: rockhouse/audit_allow.yaml.
 
 | check | errors | warnings | info | what it guards |
 |---|---|---|---|---|
@@ -49,31 +49,31 @@ Run time 40.0 s. Lights: predicted from blender/build_scene.py lighting() (304).
 - **j** no service rises above z 34.50 (eave 35.08): no roof penetration, the heater's stack is the only one  `at [0.0, 0.0, 34.5]`  `j:attic:-:roof@0,0`
 
 ### attic / Attic bath
-- **a** 2 pieces of exposed stone in the room (by design: no flat ceiling)  `at [18.5, 28.5, 28.0, 26.75, 49.79, 59.5]`  `a:attic:Attic bath:exposed@23,39`
+- **a** 2 pieces of exposed stone in the room (by design: no flat ceiling)  `at [18.25, 28.5, 28.0, 26.75, 49.79, 59.5]`  `a:attic:Attic bath:exposed@22,39`
 - **a** 2 pieces of exposed stone in the room (by design: no flat ceiling)  `at [85.25, 28.5, 28.0, 93.75, 49.79, 59.5]`  `a:attic:Attic bath:exposed@90,39`
 - **j** V-AW passes through attic_shower_backing (sleeved and fire-stopped)  `at [21.92, 49.51, 28.0, 22.08, 49.67, 34.5]`  `j:attic:Attic bath:V-AW|attic_shower_backing@22,50`
 - **j** V-AE passes through attic_shower_backing (sleeved and fire-stopped)  `at [88.82, 49.51, 28.0, 88.98, 49.67, 34.5]`  `j:attic:Attic bath:V-AE|attic_shower_backing@89,50`
 
 ### attic / Attic bedroom east
-- **a** 2 pieces of exposed stone in the room (by design: no flat ceiling)  `at [94.25, 0.21, 28.0, 111.79, 49.79, 64.25]`  `a:attic:Attic bedroom east:exposed@103,25`
+- **a** 1 pieces of exposed stone in the room (by design: no flat ceiling)  `at [94.25, 0.21, 28.0, 111.79, 49.79, 64.25]`  `a:attic:Attic bedroom east:exposed@103,25`
 
 ### attic / Attic bedroom west
-- **a** 2 pieces of exposed stone in the room (by design: no flat ceiling)  `at [0.21, 0.21, 28.0, 17.75, 49.79, 64.25]`  `a:attic:Attic bedroom west:exposed@9,25`
+- **a** 1 pieces of exposed stone in the room (by design: no flat ceiling)  `at [0.21, 0.21, 28.0, 17.75, 49.79, 64.25]`  `a:attic:Attic bedroom west:exposed@9,25`
 
 ### attic / Gym
-- **a** 3 pieces of exposed stone in the room (by design: no flat ceiling)  `at [18.5, 0.21, 28.0, 28.5, 21.5, 59.5]`  `a:attic:Gym:exposed@24,11`
+- **a** 2 pieces of exposed stone in the room (by design: no flat ceiling)  `at [18.25, 0.21, 28.0, 29.66, 21.5, 59.5]`  `a:attic:Gym:exposed@24,11`
 
 ### attic / Linen closet
 - **a** 1 pieces of exposed stone in the room (by design: no flat ceiling)  `at [27.25, 28.5, 28.0, 35.3, 49.79, 59.5]`  `a:attic:Linen closet:exposed@31,39`
 
 ### attic / Office
-- **a** 1 pieces of exposed stone in the room (by design: no flat ceiling)  `at [83.5, 28.5, 28.0, 84.5, 49.79, 59.5]`  `a:attic:Office:exposed@84,39`
+- **a** 1 pieces of exposed stone in the room (by design: no flat ceiling)  `at [83.5, 28.5, 28.0, 84.75, 49.79, 59.5]`  `a:attic:Office:exposed@84,39`
 
 ### attic / Rec room
-- **a** 293 pieces of exposed stone in the room (by design: no flat ceiling)  `at [38.7, 0.0, 28.01, 73.3, 50.0, 64.25]`  `a:attic:Rec room:exposed@56,25`
+- **a** 201 pieces of exposed stone in the room (by design: no flat ceiling)  `at [38.7, 0.0, 28.01, 73.3, 50.0, 64.25]`  `a:attic:Rec room:exposed@56,25`
 
 ### attic / Studio
-- **a** 3 pieces of exposed stone in the room (by design: no flat ceiling)  `at [83.5, 0.21, 28.0, 93.75, 21.5, 59.5]`  `a:attic:Studio:exposed@89,11`
+- **a** 2 pieces of exposed stone in the room (by design: no flat ceiling)  `at [82.34, 0.21, 28.0, 93.75, 21.5, 59.5]`  `a:attic:Studio:exposed@88,11`
 
 ### - / -
 - **j** 13 sleeve stones; 35 crossings of frame lines by E-W runs in the floor zones (web openings; 8 of them drawn in the plant room and storage)  `at [0.0, 0.0]`  `j:-:-:summary@0,0`
@@ -101,35 +101,23 @@ Run time 40.0 s. Lights: predicted from blender/build_scene.py lighting() (304).
 - **j** bore field to septic tank: 34.4 m (over the 5 m required)  `at [0.0, 0.0]`  `j:-:site:sep bore field|septic tank@0,0`
 - **j** bore field to lot line: 30.8 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep bore field|lot line@0,0`
 
-## Allowed (34)
+## Allowed (22)
 
-- **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Great hall:stone in room@49,0`: Exposed by design: the rib springs from the bare stone pier between glass bays W51 and W52; ceiling and drywall cut clean round it
-- **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Great hall:stone in room@49,0`: Exposed by design: the rib springs from the bare stone pier between glass bays W51 and W52; ceiling and drywall cut clean round it
-- **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Great hall:stone in room@51,0`: Exposed by design: the rib springs from the bare stone pier between glass bays W51 and W52; ceiling and drywall cut clean round it
-- **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Great hall:stone in room@51,0`: Exposed by design: the rib springs from the bare stone pier between glass bays W51 and W52; ceiling and drywall cut clean round it
-- **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Great hall:stone in room@49,1`: Exposed by design: the rib springs from the bare stone pier between glass bays W51 and W52; ceiling and drywall cut clean round it
-- **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Great hall:stone in room@51,1`: Exposed by design: the rib springs from the bare stone pier between glass bays W51 and W52; ceiling and drywall cut clean round it
-- **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Great hall:stone in room@61,0`: Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it
-- **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Great hall:stone in room@61,0`: Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it
-- **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Great hall:stone in room@63,0`: Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it
-- **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Great hall:stone in room@63,0`: Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it
-- **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Great hall:stone in room@61,1`: Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it
-- **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Great hall:stone in room@63,1`: Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it
-- **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Entry:stone in room@49,50`: owner: exposed sandstone in hall (2026-12-18)
-- **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Entry:stone in room@49,49`: owner: exposed sandstone in hall (2026-12-18)
-- **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Entry:stone in room@51,50`: owner: exposed sandstone in hall (2026-12-18)
-- **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Entry:stone in room@51,49`: owner: exposed sandstone in hall (2026-12-18)
-- **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@49,50`: owner: exposed sandstone in hall (2026-12-18)
-- **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@51,50`: owner: exposed sandstone in hall (2026-12-18)
-- **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Entry:stone in room@61,50`: owner: exposed sandstone in hall (2026-12-18)
-- **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Entry:stone in room@61,49`: owner: exposed sandstone in hall (2026-12-18)
-- **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Entry:stone in room@63,50`: owner: exposed sandstone in hall (2026-12-18)
-- **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Entry:stone in room@63,49`: owner: exposed sandstone in hall (2026-12-18)
-- **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@61,50`: owner: exposed sandstone in hall (2026-12-18)
-- **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@63,50`: owner: exposed sandstone in hall (2026-12-18)
-- **e** reached only through Breakfast / family room (open), Dining (open), Pantry (door 1-pan): open it off a hall, corridor, gallery or vestibule `e:main:Kitchen:enfilade@103,13`: owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall
-- **e** also opens straight into Breakfast / family room (open): rooms of different use in a row `e:main:Dining:pass-through Breakfast / family room@85,13`: owner: one open living area, no doors between (2026-12-18)
+- **a** sandstone_ribs protrudes 0.34 ft into the room (0.48 cu ft) `a:main:Great hall:stone in room@50,0`: Exposed by design: the rib springs from the bare stone pier between glass bays W51 and W52; ceiling and drywall cut clean round it
+- **a** sandstone_ribs protrudes 0.98 ft into the room (3.39 cu ft) `a:main:Great hall:stone in room@50,0`: Exposed by design: the rib springs from the bare stone pier between glass bays W51 and W52; ceiling and drywall cut clean round it
+- **a** sandstone_ribs protrudes 1.46 ft into the room (4.43 cu ft) `a:main:Great hall:stone in room@50,1`: Exposed by design: the rib springs from the bare stone pier between glass bays W51 and W52; ceiling and drywall cut clean round it
+- **a** sandstone_ribs protrudes 0.34 ft into the room (0.48 cu ft) `a:main:Great hall:stone in room@62,0`: Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it
+- **a** sandstone_ribs protrudes 0.98 ft into the room (3.39 cu ft) `a:main:Great hall:stone in room@62,0`: Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it
+- **a** sandstone_ribs protrudes 1.46 ft into the room (4.43 cu ft) `a:main:Great hall:stone in room@62,1`: Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it
+- **a** sandstone_ribs protrudes 0.98 ft into the room (3.39 cu ft) `a:main:Entry:stone in room@50,50`: owner: exposed sandstone in hall (2026-12-18)
+- **a** sandstone_ribs protrudes 1.46 ft into the room (4.43 cu ft) `a:main:Entry:stone in room@50,49`: owner: exposed sandstone in hall (2026-12-18)
+- **a** sandstone_ribs protrudes 0.34 ft into the room (0.48 cu ft) `a:main:Entry:stone in room@50,50`: owner: exposed sandstone in hall (2026-12-18)
+- **a** sandstone_ribs protrudes 0.98 ft into the room (3.39 cu ft) `a:main:Entry:stone in room@62,50`: owner: exposed sandstone in hall (2026-12-18)
+- **a** sandstone_ribs protrudes 1.46 ft into the room (4.43 cu ft) `a:main:Entry:stone in room@62,49`: owner: exposed sandstone in hall (2026-12-18)
+- **a** sandstone_ribs protrudes 0.34 ft into the room (0.48 cu ft) `a:main:Entry:stone in room@62,50`: owner: exposed sandstone in hall (2026-12-18)
+- **e** reached only through Dining (open), Pantry (door 1-pan), Breakfast / family room (open): open it off a hall, corridor, gallery or vestibule `e:main:Kitchen:enfilade@103,13`: owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall
 - **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Dining:pass-through Kitchen@85,13`: owner: one open living area, no doors between (2026-12-18)
+- **e** also opens straight into Breakfast / family room (open): rooms of different use in a row `e:main:Dining:pass-through Breakfast / family room@85,13`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Dining (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Dining@88,37`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Kitchen@88,37`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Study / laundry (door 1-lau): rooms of different use in a row `e:main:Mudroom:pass-through Study / laundry@6,38`: owner chose the mudroom-to-laundry route (2026-12-18)

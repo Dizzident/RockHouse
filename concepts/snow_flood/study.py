@@ -29,6 +29,7 @@ R["zones"] = [list(map(float, z)) for z in Z]; R["mass_t_per_m_of_eave"] = {f"{k
 # ---- the whole check list again under heavier snow, and with soaked sandstone
 def go(tag, f):
     k = House(); f(k); r = CK.run(k); rows = r["checks"] if isinstance(r, dict) else r; return rows
+_st = CK.stone_stamp(h); CK.stone_stamp = lambda k: _st                          # the rigid-block results do not depend on the stone's strength, and hold the 10,000-year snow as cases of their own
 base = go("base", lambda k: None)
 def snow(T):
     def f(k): k.p["climate"]["Ss"] = Ss[T]

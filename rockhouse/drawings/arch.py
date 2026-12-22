@@ -2,6 +2,7 @@
 import math
 import shapely.geometry as sg
 import shapely.affinity as sa
+from .. import stone as ST
 from shapely.ops import unary_union
 from .engine import Sheet, View, ftin, LAYERS
 from . import kitdraw as KD
@@ -118,10 +119,7 @@ def draw_walls(h, v, level, zc):
     P = unary_union([sg.box(p.x0, p.y0, p.x1, p.y1) for p in h.partitions if p.level == level] or [sg.Polygon()])
     cuts = [sg.box(d.x - d.w / 2, d.y - .4, d.x + d.w / 2, d.y + .4) if d.axis == "x" else sg.box(d.x - .4, d.y - d.w / 2, d.x + .4, d.y + d.w / 2) for d in h.doors if d.level == level]
     v.poly(P.difference(unary_union(cuts)) if cuts else P, "grey", "edge")
-    # C1 columns in their chases in the long walls, and the mid-depth posts
-    for g in h.frames:
-        for y, c0, c1 in ((-1.29, -2.05, .2), (h.D + 1.29, h.D - .2, h.D + 2.05)):     # chase as cut in pieces.Shell.steel
-            v.rect(g - .46, c0, g + .46, c1, "white", "light"); isec(v, g, y)
+    # the mid-depth posts (no columns in the walls since 2026-12-22)
     for g in frame_posts(h, level): isec(v, g, h.D / 2)
     if level == "attic":                                                    # the attic showers' built-in walls (model.attic_baths): stud piers and wet wall, granite lining
         for b in h.attic_baths:
@@ -426,7 +424,6 @@ def plan(h, sh, level, furniture=True, tags=True):
     if level == "attic":
         draw_guards(h, v, guard_edges(h, "attic"))
         for g_ in h.frames: v.line([(g_, 5), (g_, D - 5)], "hidden", lw=.4)
-        v.text(h.frames[0] + .6, D * .72, f"TR TIE BARS AT {ftin(h.p['steel_tie_z'])}, TYP.", .07, rot=90, bg=True)
     draw_stairs(h, v, level); draw_areaway(h, v, level)
     if tags: room_tags(h, v, level)
     plan_dims(h, v, level)
@@ -496,8 +493,8 @@ def plans(h, proj):
                   "2. West: gym, attic bath and storage. Middle: rec room over the great hall. East: studio and office.",
                   "3. Attic floor over the hall: T1 beams spanning the full depth. Wings: B1 beams on mid-depth posts.",
                   "4. Gable windows in each wing. No roof windows. The roof's one penetration is the heater's flue: a stone shell rises through the rec room to a granite stack on the ridge (A-503).",
-                  f"5. Steel rafter ties (TR) cross the rooms at {ftin(h.p['steel_tie_z'])}, {ftin(h.p['steel_tie_z'] - h.lv['attic'])} above the floor.",
-                  f"6. The spiral stairs arrive in the rec room inside 42 in glass guards, open at the step-off (south-west, south-east); their rods rise to a crown ring at {ftin(sw['ring_z'])}, under the hall ribs' leaves.", "7. " + NORTH]}
+                  "5. No steel in the roof: solid 36 in sandstone ribs carry the planks, and no tie bars cross the rooms (S-105, S-106). SPRINKLERS in every attic room, on the battery: planks may crack in 15 to 30 minutes of a full fire, and the spiral stairs are the only stairs up here. Building official to accept.",
+                  f"6. The spiral stairs arrive in the rec room inside 42 in glass guards, open at the step-off (south-west, south-east); their rods rise to a crown ring at {ftin(sw['ring_z'])}, under the hall ribs.", "7. " + NORTH]}
     for no, lv in (("A-101", "basement"), ("A-102", "main"), ("A-103", "second"), ("A-104", "attic")):
         sh = Sheet(no, f"{LV[lv]} plan", proj); plan(h, sh, lv); north(sh, 31.2, 1.05); N = list(notes[lv])
         N.append(f"{len(N) + 1}. Finished area {area(h, lv):,.0f} sf" + (f". Unfinished area {area(h, lv, False):,.0f} sf." if area(h, lv, False) else "."))
@@ -530,7 +527,7 @@ def roof_plan(h, proj):
     sh.ptext(1.1, 4.75, "NOTES", .13, bold=True)
     sh.ptext(1.1, 4.45, "\n".join(["1. One ridge, two planes. No valleys, dormers, skylights or vents. One penetration: the heater's granite stack astride the ridge (A-503), no flashing, a skirt course lapping the roof bars. Pitch " + f"{math.degrees(h.pitch):.1f} deg (21 in rise in 18 in run).",
         "2. The range hood, bath fans, plumbing vents and combustion flues leave through the north recess walls below the eave.",
-        f"3. Roof build-up, outside in: {r['granite_in']:.0f} in lapped granite bars, {r['cavity_in']:.0f} in drained cavity, {r.get('cg_in', 0):g} in cellular glass, {r['plank_in']:.0f} in sandstone planks ({r.get('plank_hall_in', r['plank_in']):.0f} in over the hall) on level seats, steel rafters between the twin leaves of the stone ribs.",
+        f"3. Roof build-up, outside in: {r['granite_in']:.0f} in lapped granite bars, {r['cavity_in']:.0f} in drained cavity, {r.get('cg_in', 0):g} in cellular glass, {r['plank_in']:.0f} in sandstone planks ({r.get('plank_hall_in', r['plank_in']):.0f} in over the hall) on level seats, on solid 36 in stone ribs, no steel.",
         f"4. Roof granite bars {J['width']:.0f} in long, {J['course']:.2f} in courses up the slope ({h.course * 12 * 18 / 21:.0f} in on plan, one wall course of rise), running bond with an {J['width'] / 2:.0f} in half bar at alternate verges. Every bar drawn is placed by the model.",
         "5. No gutters. Water falls from the drip edge to a granite splash apron falling 5% away from the building.",
         "6. The attic is finished: the sandstone planks are its ceiling. Ice dams are the main way water could rise above the laps; keep the attic side of the planks dry and the cavity vented."]), .115, wrap=150)
@@ -778,18 +775,14 @@ def ns_section(h, v, x, look=-1, labels=True):
         a_, b_ = (y0_, D / 2) if side == "S" else (D / 2, y0_)
         v.poly(sg.Polygon([(a_, z(a_) + c0), (b_, z(b_) + c0), (b_, z(b_) + c1), (a_, z(a_) + c1)]), "insul", "edge", lw=.3)
         if frame is not None:
-            y0, y1 = sorted((Y(-1.29 - .39), Y(-1.29 + .39))); v.rect(y0, -16, y1, z(-1.29) - 1.4, "steel", "steel", lw=.4)
+            pass
     # basement slab
     v.rect(0, B - .35, D, B, "granite", "edge"); v.rect(0, B - 1.2, D, B - .35, "gravel", "light")
     # steel frame (cut at a frame line)
     if frame is not None:
-        R = "R2" if hall else "R1"; rd = steel_d(h, R)[0] / 2 + .04
-        for sd in (1, -1):
-            Y = (lambda y: y) if sd > 0 else (lambda y: D - y)
-            v.line([(Y(-1.89), z(-1.89) - rd / cs), (Y(D / 2 - .03), z(D / 2 - .03) - rd / cs)], "steel", lw=2.6)
-        tz = h.p["steel_tie_z"]; v.rect(-.8, tz - .08, D + .8, tz + .08, "steel", "steel", lw=.4)
-        beam_elev(v, -.9, D + .9, -1.15, h, "B2"); v.rect(D / 2 - .39, B, D / 2 + .39, -1.6, "steel", "steel", lw=.4)
-        if hall: beam_elev(v, -.9, D + .9, h.lv["attic"] - .9, h, "T1")
+        e_ = (h.p["rib"]["pocket"]["d"] - 1) / 12; a_ = ST.attic_seat(h)[1] / 12
+        beam_elev(v, -e_, D + e_, -1.15, h, "B2"); v.rect(D / 2 - .39, B, D / 2 + .39, -1.6, "steel", "steel", lw=.4)
+        if hall: beam_elev(v, a_, D - a_, h.lv["attic"] - .9, h, "T1")
         else:
             beam_elev(v, -.9, D + .9, 12.75, h, "B1"); beam_elev(v, -.9, D + .9, h.lv["attic"] - 1.25, h, "B1")
             for z0_, z1_ in ((0, 12.3), (14, h.lv["attic"] - 1.7)): v.rect(D / 2 - .39, z0_, D / 2 + .39, z1_, "steel", "steel", lw=.4)
@@ -846,9 +839,7 @@ def ew_section(h, v, yc, look=1):
     v.rect(-t - 1, B - 4.6, L + t + 1, B - 2, "rock", "light", z=1)
     model_section(h, v, "y", yc)
     for gl in h.frames:
-        d, bf = steel_d(h, "R2" if gl in h.hall_lines else "R1"); v.rect(gl - bf / 2, zp - .1 - d, gl + bf / 2, zp - .1, "steel", "steel", lw=.4)
-        tz = h.p["steel_tie_z"]
-        if tz < zp: v.circle((gl - .2, tz), .1, "steel", "steel"); v.circle((gl + .2, tz), .1, "steel", "steel")
+        pass
     for lv in ("main", "second", "attic"):
         zf = h.lv[lv]; iv = merge([(q[0], q[2]) for r in h.rooms if r.level == lv for q in r.rects if q[1] <= yc <= q[3]])
         for x0, x1 in iv:
@@ -902,24 +893,24 @@ def sections(h, proj):
     v.dim((6, 0), (6, h.lv["hall_ceiling"]), 6, "y", h=.09); v.dim((D - 4, h.lv["basement"]), (D - 4, h.lv["basement"] + 12), D - 4, "y", h=.09)
     v.dim((0, -20), (D, -20), -19.4, h=.09)
     v.note((2, 15), (-22, 30), "Two-storey window in the plane of the cellular glass", .09); v.note((-12, 8), (-22, 24), "Hall pier beyond, solid granite", .09)
-    v.note((7, h.rib_intrados(7) + 1.5), (-22, 46), "Twin-leaf sandstone rib beyond (grid " + str(gi(max(f for f in h.frames if f < xm))) + ")", .09)
+    v.note((7, h.rib_intrados(7) + 1.5), (-22, 46), "Solid sandstone rib, 36 in, beyond (grid " + str(gi(max(f for f in h.frames if f < xm))) + ")", .09)
     v.note((5, h.z_top(5) - .8), (-22, 54), "18 in lapped granite over 1 in drained cavity", .09)
     v.note((D / 2, 13.2), (D / 2 - 9, 19.5), "Bridge on two G1 girders, wall to wall", .09)
     g6 = h.hall_lines[0]
     v2 = View(A, f"Section A2 at grid {gi(g6)}, the hall frame (looking west)", (20.1, 2.2), size2, win2, s2, '1/8" = 1\'-0"'); ns_section(h, v2, g6, labels=False)
     v2.note((D / 2, h.lv["attic"] - .9), (D / 2 + 3, h.lv["attic"] + 4), "T1 attic floor beam, full depth", .085); v2.note((D / 2 - 2.75, 12.75), (6, 6), "G1 bridge girders", .085)
-    v2.note((-1.3, 6), (-18, 2), "C1 column in wall chase", .085); v2.note((D / 2, -8), (D / 2 + 4, -10), "C1 post, basement", .085)
+    v2.note((-1.3, 6), (-18, 2), "Solid 36 in jamb, no column", .085); v2.note((D / 2, -8), (D / 2 + 4, -10), "C1 post, basement", .085)
     A.ptext(19.3, 22.6, "SECTION NOTES", .14, bold=True)
     from ..calcs.envelope import envelope; _xs = envelope(h)
     A.ptext(19.3, 22.25, "\n".join([
-        "1. Gravity load path in service: granite, sandstone planks, steel rafters, C1 columns in the wall chases, footings on rock.",
-        "2. Rafter shoes stand 10 mm proud of the stone rib. If the steel is ever lost, planks settle 10 mm onto the ribs, which then work as pointed arches springing at " + ftin(h.p["rib"]["spring_z"]) + ". Piers resist their thrust.",
+        "1. Gravity load path: granite bars, granite plates, sandstone planks, solid sandstone ribs, walls and piers, footings on rock. Stone only: no steel in the roof or the walls (owner, 2026-12-22).",
+        "2. The ribs are pointed arches springing at " + ftin(h.p["rib"]["spring_z"]) + ", at work from the day the support frame is struck. The granite piers resist their thrust. Loose keys and tongues make each roof slope one plate that hands an earthquake's push to the cross walls and gables (S-106).",
         f"3. The great hall rises {ftin(h.lv['hall_ceiling'])} to a flat ceiling under the attic floor. The attic floor spans the full {ftin(D)} depth on T1 beams at grids {gi(h.hall_lines[0])} and {gi(h.hall_lines[1])}.",
         f"4. The bridge of the H gallery ({ftin(by1 - by0)} wide) crosses the hall at mid-depth on two G1 girders. The two spiral stairs pass the gallery tips over the entry, basement to attic.",
         "5. Rain falling at 45 degrees past the porch drip edge reaches the floor before it reaches the glass. Stronger wind-driven rain can wet the bottom of the glass. See the calculation report.",
-        "6. Steel floor beams would be lost with the steel. The roof and walls do not rely on them.",
+        "6. The floors are steel and can be replaced; their beam ends sit in pockets of the stone. The roof and walls do not rely on them. Straps from each floor hold the gables.",
         "7. EXPOSED SANDSTONE (owner, 2026-12-18): the cross walls of the great hall and entry and of the attic rec room, and the basement cross walls beside the spiral stairs, are dressed sandstone left bare, "
-        "floor to ceiling, joints raked in lime mortar; services move to the frame chases, floor boxes and ceilings (M-101). Their outer walls are bare too: "
+        "floor to ceiling, joints raked in lime mortar; services move to the floor zones, floor boxes and ceilings (M-101). Their outer walls are bare too: "
         f"{_xs['wall']['cg_in']:g} in of cellular glass lies outside the sandstone, behind the granite skin (A-502), wall U {_xs['wall']['U']:.2f} W/m2K, the stone's face {_xs['wall']['t_si']:.0f} C at {_xs['t_out']} C. "
         f"The roof planks carry {h.p['roof']['cg_in']:g} in of it under the granite (U {_xs['roof']['U']:.3f}), and the basement floor {h.p['thermal']['base']['slab_cg_in']:g} in. Accepted risk: the glass has an 84-year record, not 10,000 years (A-502 note 1)."]), .11, wrap=110)
     out.append(A)
@@ -936,7 +927,7 @@ def sections(h, proj):
     v2.note((-1.5, 6), (-18, 3), "Window cut", .085)
     B_.ptext(19.3, 22.6, "SECTION NOTES", .14, bold=True)
     B_.ptext(19.3, 22.25, "\n".join([
-        "1. Section B is cut on a frame line, through the rib, the steel frame and the piers. Section B2 is cut between frames, through the windows.",
+        "1. Section B is cut on a frame line, through the rib, the floor beams and the piers. Section B2 is cut between frames, through the windows.",
         f"2. Outside wall, outside in: {h.p['stone_unit']['wall']['t']:g} in granite skin, {h.p['stone_unit']['wall']['drain']:g} in drained gap, {h.p['stone_unit']['wall']['cavity'] - h.p['stone_unit']['wall']['drain']:g} in cellular glass, {h.ts * 12:.0f} in sandstone, then a service layer and drywall ({h.fin * 12:.1f} in) in the finished rooms; bare sandstone in the hall, entry and rec room (A-502).",
         f"3. Floors in the wings: B2 (main), B1 (second and attic) span to C1 posts at mid-depth, {ftin(D / 2)} from each wall. The posts stand inside the party wall between the north and south suites and on granite pads in the basement.",
         "4. The rib haunches stand in the attic rooms between the floor and the roof planks, finished as exposed sandstone.",

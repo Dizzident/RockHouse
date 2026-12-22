@@ -88,7 +88,7 @@ def pieces(h):
     S = Shell(h); TRIM[0] = S.trimmed; K = S.kit; n = defaultdict(int); types = defaultdict(lambda: dict(n=0, hands=set())); steel_ft3 = floor_ft3 = 0; out = []
     for p in S.P:
         if p.code: n[p.code] += 1; continue
-        v, a, f, I, s, dims = shape(p.m); floor = p.kind == "steel" and p.key[0] == 1       # pieces.Shell.steel: 1 = floors, posts and curbs; 0, 2, 3 = the roof frame
+        v, a, f, I, s, dims = shape(p.m); floor = p.kind == "steel" and p.key[0] == 1       # pieces.Shell.steel: 1 = floors, posts and curbs; the roof has none since 2026-12-22
         steel_ft3 += v if p.kind != "granite_stack" else 0; floor_ft3 += v if floor else 0; k = (p.kind, p.mat, round(v, 2), round(a, 1), tuple(np.round(I / max(I.max(), 1e-9), 3)), floor)
         t = types[k]; t.update(kind=p.kind, mat=p.mat, ft3=v, ft2=a, faces=f, dims=dims, grade="floor" if floor else "frame"); t["n"] += 1
         if s: t["hands"].add(s)
@@ -128,7 +128,7 @@ def rest(h):
         hp = math.pi * (HT_.ROUND["r1"] ** 2 - HT_.ROUND["r0"] ** 2) + (HT_.HEARTH_PIER[2] - HT_.HEARTH_PIER[0]) * (HT_.HEARTH_PIER[3] - HT_.HEARTH_PIER[1])   # the round wall and the hearth pier
         out["floor"] = round((h.L * h.D - hp) * B["slab_cg_in"] / 12, 1)
     if r.get("eave_break_in"): out["eave_break"] = round(2 * (h.roof_zones[-1][1] - h.roof_zones[0][1] + h.roof_zones[0][1] - h.roof_zones[0][0]) * (r["eave_break_in"] + .375) / 12 * r["plank_in"] / 12 / c, 1)
-    return dict(floor_ft2=dict(area), glazing_ft2=glaze, ext_doors=ext_doors, int_doors=int_doors,
+    return dict(stone_roof=dict(frame=1, gable_ties=72) if h.p.get("deck") else {}, floor_ft2=dict(area), glazing_ft2=glaze, ext_doors=ext_doors, int_doors=int_doors,
                 soil_ft3=soil, rock_ft3=rock_cut, footprint_ft2=out_w * out_d, cg_ft3=out,
                 outlet_drain_m=round((2 * (h.L + h.D + 4 * h.tw + 34 + h.p["pier"]["hall_depth"] + h.p["pier"]["depth"]) + 2 * math.hypot(36, 34)) * .3048, 1))   # the loop, and two outlets as far as G-002 draws them: the run to the low point is unknown
 

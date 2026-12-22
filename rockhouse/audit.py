@@ -33,7 +33,7 @@ from . import heater as HT, services as SV
 OUT = ROOT / "out"; ALLOW = ROOT / "rockhouse" / "audit_allow.yaml"
 LEVELS = ("basement", "main", "second", "attic")
 STONE = {"sandstone", "granite", "granite_roof", "granite_hidden", "ashlar", "mortar", "insulation"}  # ashlar, mortar: dressed faces and joints of the bare sandstone; insulation: the cellular glass
-LINING = ("cavity_insulation", "roof_insulation", "granite_ties", "granite_struts")   # the envelope (Scene.envelope): cellular glass, and the stone that crosses it
+LINING = ("cavity_insulation", "roof_insulation", "granite_ties", "granite_struts", "roof_keys")   # the envelope (Scene.envelope): cellular glass, and the stone that crosses it
 INTERIOR = {"drywall", "ceiling", "oak", "oak_floor", "flags", "theater_wall", "dark_panel", "carpet", "black_steel", "glass", "stainless", "lumber", "brushed_steel", "granite_tread", "carborundum"}
 FLOORS = {"flags", "oak_floor", "carpet"}
 CIRC = ("Great hall", "Entry", "Corridor", "Gallery", "Bridge", "Vestibule", "Theater lobby", "Rec room")      # halls every room should open onto

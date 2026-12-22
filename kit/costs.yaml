@@ -28,6 +28,8 @@ stone_handling:
               src: "ASSUMED; low = shared over a production run of houses"}
   temporary: {v: [0.08, 0.15], unit: "share of stone work: scaffold, cranes standing, protection", src: ASSUMED}
 
+support_frame: {v: [150000, 300000], unit: "$: one rolling steel frame that carries a rib until its ring closes, with jacks, rails, side bracing, and raking shores for the gables; reusable on the next house", src: "ASSUMED (concepts/allstone/frame.py: about 8 t, 403 kN a ring)"}
+gable_tie: {v: [170, 400], unit: "$ each: stainless strap and anchors from a floor to a gable, renewable from the room", src: ASSUMED}
 steel_t:     {v: [12000, 30000], unit: "$/t duplex 2205, fabricated and erected",
               src: "plate US$3,500-10,000/t (MW Alloys 2025) plus fabrication about equal to material; ASSUMED"}
 steel_floor_t: {v: [6000, 15000], unit: "$/t hot-dip galvanized structural steel, fabricated and erected: floor beams, posts and curbs, replaceable, on duplex shims where it meets stone",

@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461397.504548611
+2461397.6688657408
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461397.5046875
+2461397.669016204
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{7B43706E-C3AA-4051-888B-45A02E7CFE8B}
+{D99CC986-8AA0-4741-BB0F-C799E96CAA16}
   9
 $VERSIONGUID
   2
-{8648AB8A-C98E-4E21-A93A-7FC77BA1183D}
+{70B1EB27-80ED-4DE6-8ACF-B4D82BF43D01}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -27286,8 +27286,10 @@ AcDbMText
 1. The lot is bare rock: the septic system is a\P   treatment unit (Level IV) and a raised Type A\P   bed on imported fill with its mantle; no in-\P   ground bed.\P2. All lines are buried below frost in trenches\P   blasted in the rock, insulated whe
   3
 re shallow;\P   they enter the house only through the sleeve\P   stones SL-1 to SL-9.\P3. The DOAS intake and exhaust rise in two\P   granite snorkels at the east gable, 10 ft\P   apart; the main vent rises in a granite\P   pillar.\P4. Bores: thermal
+  3
+ response test before the field\P   is fixed; grouted full depth.\P5. Survey, a hydrogeologist's well location and\P   the septic designer's percolation work are\P   needed.\P6. Hail: the generator, battery and service\P   cabinets have 3 mm galvaniz
   1
- response test before the field\P   is fixed; grouted full depth.\P5. Survey, a hydrogeologist's well location and\P   the septic designer's percolation work are\P   needed.
+ed steel lids that\P   overhang the louvres; the makers must accept\P   them.
   7
 Arial
   0
@@ -28397,7 +28399,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T17:06:33.436745+00:00
+1.4.5 @ 2026-12-22T21:03:10.491706+00:00
   0
 VISUALSTYLE
   5
@@ -34959,7 +34961,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T17:06:45.763010+00:00
+1.4.5 @ 2026-12-22T21:03:23.739174+00:00
   0
 ENDSEC
   0

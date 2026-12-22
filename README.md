@@ -90,7 +90,7 @@ bridge. The model is `rockhouse/heater.py`, the checks `rockhouse/calcs/heater.p
   - The deck stays 1 ft clear of the stone all round.
 - **Above the ceiling:** a sandstone core runs to the attic floor. In the rec room the flue rises in a 3 ft rounded-square sandstone
   shell: plumb to z 45, raked 30 degrees north for 5 ft, then plumb on the ridge line.
-  - A stone yoke between the twin rib leaves at z 55-57 holds the rake's lean.
+  - A stone yoke between the two hall ribs at z 55-57 holds the rake's lean.
   - A granite stack astride the ridge rises 3 ft above it, to a cap on four posts at z 75 ft 1 in.
   - No steel holds stone. The attic floor's frame round the core gives lateral bearing only.
 - **Output:** 24 kg of wood a firing gives 78 kWh: 6.5 kW over 12 h, from one firing a day (two in the coldest weeks). About 13 kWh of it
@@ -168,18 +168,19 @@ A design-stage sizing for the engineers, not a stamped design.
   - The sandstone is warm (19 C on its room face at -35 C outside) and bare in the hall, entry and rec room. Other rooms get a 2 1/2 in service layer and drywall.
 - **Roof:**
   - 18 in of lapped granite bars, one course per 21 in of rise.
-  - Under them is a 1 in drained cavity, 13 in of cellular glass (roof U 0.175, under the code's prescriptive 0.20), then 14 in sandstone planks (15 in over the hall).
+  - Under them is a 1 in drained cavity, 13 in of cellular glass (roof U 0.199, just under the code's prescriptive 0.1992, water channels counted), then 14 in sandstone planks (17 1/2 in over the hall).
   - At each long wall the warm plank row is cut back 4 in (1 in over the hall) at the line of the wall glass and the joint filled with glass: the eave bridge is broken, stone only.
-  - The roof bars stand on short granite struts through the glass, so the glass carries no roof load. Only the loose ridge strips stand on it.
+  - Each roof bar stands on two granite plates, 3/4 x 4 1/2 in, through the glass, one leaning up the slope and one down, so the glass carries no roof load. Only the loose ridge strips stand on it.
   - The planks sit on level seats cut in the ribs.
 - **Structure:**
-  - Duplex stainless frames carry the roof in service; galvanized steel carries the floors.
-  - If the steel is ever lost, the planks settle about 10 mm onto sandstone ribs. Each rib is one ring of wedges, standing as an arch braced by granite piers. The piers stand outside the cellular glass; the rib's thrust crosses the glass on granite struts at the frame piers.
+  - **No steel in the roof or the walls** (owner, 2026-12-22). Solid 36 in sandstone ribs, one ring of wedges each, carry the roof as arches braced by granite piers. Galvanized steel carries the floors only.
+  - Loose granite keys across the plank joints and tongues across the plank ends turn each roof slope into one plate. In an earthquake it hands the ribs' push to the cross walls and gables (sheet S-106).
+  - The piers stand outside the cellular glass; the rib's thrust crosses the glass on granite struts at the frame piers.
 - **Water:** every joint falls outward 10 degrees. In the wall and roof bed joints the upstand is taller than the full design gust can push water (143 mm). The whole roof joint model leaks sooner:
-  it takes 48 mm of wind head in the field, 33 at the gables and 12.5 at the hall step, whose path starts outside the wall and drains out. Anything that gets past drains out through the cavity.
+  it takes 78 mm of wind head in the field (38 with its gutters blocked), 48 at a corner, 33 at the gables and 12.5 at the hall step, whose path starts outside the wall and drains out. Anything that gets past drains out through the cavity.
   - Studied in `concepts/roof_water` (2026-12-22): each roof side joint has a 2 1/2 x 1 in gutter, a 1/2 in drip kerf under the lip above it and two kerfs in the wash beside the inner joint;
-    loose granite strips under the ridge saddle stop wind blowing from slope to slope through the cavity.
-  - The second line is the outer layer of the roof's glass boards: lapped like the granite, with a channel round the uphill side of each strut. It raises the wind needed to push water
+    a loose granite strip stands in a kerf behind each side lap (it also stops the bars sliding off their plates); loose granite strips under the ridge saddle stop wind blowing from slope to slope through the cavity.
+  - The second line is the outer layer of the roof's glass boards: lapped like the granite, with a channel, 1 1/2 in wide and 3/4 in deep, round the uphill side of each plate. It raises the wind needed to push water
     in, but **is not watertight**: water on a strut can run down it (sheet ST-103). The planks' own joints are open and stop nothing.
 - **Flood:** two separate gravity drains; loose lids over nine relief shafts let rising water into the basement before it can lift the floor (12 in of stone over 8 in of glass, so the floor
   also stays down when flooded); the outside stair has a landing half way and starts 6 in above grade; the main panel is outdoors.
@@ -191,12 +192,12 @@ The owner's brief of 2026-12-22: the lowest cost that keeps the 10,000-year shel
 
 - **Rule:** stone that is only squeezed may come from rejected blocks: walls, skin bars, piers, footings and flat arches
   that fit a 1.5 x 1.0 x 0.8 m block. Stone that bends or sheds the roof's water stays prime (planks, lintels, sills, ties, roof bars), and so do the ribs, which
-  hold the whole roof once the steel is gone. That leaves about 63% of the stone.
+  hold the whole roof. That leaves about 63% of the stone.
   Every reject piece is sounded for cracks. Sheet ST-106 marks each type `reject` or `prime`; the rule is `reject` in `kit/stones.yaml`.
 - **Split faces:** faces nobody sees and no load crosses are split, not sawn, with a sawn margin at visible joints: about 29% of the faces of the footings,
   piers and sandstone walls. Beds are always sawn.
 - **Floors:** beams, posts and curbs are galvanized 350W steel (about 70 t), a replaceable part on duplex shims, 1 in clear of the stone.
-  The roof frame stays duplex (about 52 t): it carries the ribs and planks while they are set, and it is closed inside the stone, where rust would split it.
+  The duplex roof frame (about 52 t) is gone since 2026-12-22 (below).
 - **Cost, mid:** $64.0M to $56.7M (low $28.6M to $25.1M, high $110.9M to $98.1M). About $1.0M of that corrects an error: the curbs round the stair wells
   and the heater's oculus were modelled as solid steel rings.
 - **Fewer stones (2026-12-22):** a 54 in sandstone block and a 54 in footing take the house from 21,912 stones to 20,871, and leave no vertical joint within
@@ -227,19 +228,17 @@ Earthquakes change the design most. **The figures in this section are withdrawn 
 
 Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`). **The 236 checks pass, but the review shows some of them are wrong and that important ones are missing. Nothing below is fixed yet.**
 
-- **Stone with no steel, earthquake.** No stiff stone path carries east-west shaking: rocking starts at about 0.09 g for the best connected system, 0.026 g for a free gable, below Muskoka's 0.116 to 0.129 g.
-  North-south, the hall holds 0.143 g static when pushed north (only the south push, 0.173, was run), and an unchecked sideways pull of the pier planks could cut both ribs to about 0.06 g. Rocking is not collapse, but **no earthquake figure in this file should be relied on** until this is settled.
-- **Roof frame sag:** the rafters go down about 52 mm under the stone, not a few, so the planks land on the ribs during construction. The ribs would then carry about half the roof from day one, bunched 9 to 15 ft in from the wall. The last reviewer ran that pattern: factor 2.04 (wing) and 1.93 (hall) if both slopes are loaded together, but the rib fails with one side bare, so the roof must be set evenly from both sides.
-  Camber fixes it but puts the full load on the hall columns, so it must come with their mid-height shims. Hall planks and 9 ft outer lintels need stone tested to about 6.3 and 7 MPa (6.0 used).
-- **Stone-only earthquake package: designed, not adopted** (`docs/review_2026-12-22/quake_design.md`, look in `quake_design_look.jpg`). One-piece slotted stones join the twin rib legs and jambs, about 1,060 granite keys lock the roof planks, and the roof struts lean.
-  Rocking would start at about 0.12 to 0.16 g, against a code Sa(0.2) of 0.116 to 0.129: about code level, no margin, amplification up the building not counted. About 41 m3 more stone; roughly $0.5M low, $1.4M mid, $2.7M high (ESTIMATE, centring ASSUMED). The ribs would go up before the rafters. A rocking time-history analysis is still needed.
-- **All-stone roof (no rafters, ties or columns; floor steel kept): studied, not adopted** (`docs/review_2026-12-22/allstone_design.md`, `allstone_build.md`, `concepts/allstone`). Passes dead load, snow and wind (thrust safety factor 1.95 or more).
-  With the shaking taken 1.5 times stronger at the roof it holds about 0.09 g, against 0.123 g for hard rock in Muskoka (NBC hazard tool, 2026-12-22): **it does not pass**. An engineer must confirm the 1.5. **With loose granite tongues across the plank ends as well, the roof acts as one plate and the force check passes in stone alone** (`docs/review_2026-12-22/rods_and_tongues.md`); replaceable ties from the floors to the gables cover the gables while the floors last. Rods in the stone (3.7 t) also work but are worse. A second reviewer is testing this; not adopted.
-  In 16 synthetic earthquakes the large stones rocked at most 29 mm at code level and 167 mm at 2.1 times it, and overturn at 430 mm or more. **Today's plumb roof struts are the weak link:** without the glass they fell in 4 of 16 at code level and in all 16 at 2.1 times. They need changing even if the steel stays, and leaning ones still need a stop that limits movement.
-  With tongues and gable ties, about the cost of today's design, and about $1.5M less than today's design with the earthquake package (mid, ESTIMATE; strut stops not priced). One 8 t rolling frame on the attic floor builds all eight ribs.
-- **Granite roof struts:** plumb, 1.25 in thick and 27.3 in tall, they tip together at about 0.046 g in any direction once the cellular glass perishes; sound glass does brace them. Without it the 1 in 50 year wind alone is about 1.24 times what they hold, before any relief from the open cavity. Leaning them about 18 degrees may reach 0.15 to 0.18 g (ESTIMATE).
+- **Stone-only earthquake package** (`docs/review_2026-12-22/quake_design.md`): replaced by the all-stone roof.
+- **All-stone roof: ADOPTED 2026-12-22** (no rafters, ties or wall columns; floor steel kept). Design in `docs/review_2026-12-22/allstone_design.md` and `rods_and_tongues.md`, the second reviewer's attack in `allstone_refutation.md`, calculations in `concepts/allstone`, sheet S-106.
+  - **Gravity:** the ribs, walls and piers stand down to a friction of 0.38 (0.6 assumed), under 10,000-year snow too; geometric safety 2.04 or more at friction 0.6 in the rigid-block model, 1.90 in the thrust-line model with snow on one side of the hall.
+  - **Earthquake (0.123 g, 1.5 times that at the roof, no ductility credit):** ribs alone start to rock at about 0.10 g, so the keyed roof plate must carry the rest. The weakest wall is the east cross wall pushed south: 1.31 times the demand at friction 0.6, 1.11 at 0.5, its pier helping (0.81 without it).
+  - **Roof bars:** shaken in 3-D with 16 records at code level and at 2.1 times it, friction 0.5: no plate fell in 32 runs; the bars moved 23 and 53 mm at most. One-way shaking, none vertical.
+  - **Snow and weak stone:** the hall planks went from 15 to 17 1/2 in. All checks pass under 10,000-year snow and with sandstone 20% weaker (the steel roof failed that by 15%). With it 45% weaker the planks bend up to 1.43 times their limit (1.68 before; the wing planks got worse, 1.06 to 1.43).
+  - **It depends on:** friction measured at 0.6 or more on the real stone; every key and tongue driven tight; the upright joints beside the rib jambs packed; the level pier struts behind the east cross wall packed; every ring stone sounded for seams; gables strapped to the floors (72 straps; without them they rock but do not fall); attic sprinklers; and a structural engineer accepting dry stone with no ductility and the factor of 1.5.
+  - **Building it:** one 8 t rolling support frame builds all eight ribs. Springers from RS14 up lean inward and need props until the ring closes. Never brace the first rib to a gable; shore the gables; never strip a whole roof slope at once.
+  - **Costs:** about the same as with the steel roof: $27.3M low, $63.1M mid, $109.9M high, against $27.0M, $62.0M and $107.7M. The steel saved is spent on small granite parts. (An earlier study of the same roof guessed about equal.) The wider plates cost about 12% more heat through the roof.
 - **Skin plinth over the basement cut:** a real conflict. The plinth needs rock from y -2.54 ft; the cut is at -4.0 ft on the drawing and -5.0 in the model. A rock joint dipping about 46 to 63 degrees under a pier, if one exists there, would slide (factor about 0.6).
-- **Life safety with the steel in place:** the spiral stairs' crown ring spokes, the flue shell over the rec room, the hall columns (unbraced for 27 ft, checked at 14) and the oculus girder. The heater takes its air from indoors.
+- **Life safety:** the spiral stairs' crown ring spokes, the flue shell over the rec room, and the oculus girder. The heater takes its air from indoors.
 - **Code:** the attic has no legal way out but spiral stairs; bedroom window openings start 1.33 m over the floor (limit 1.0); the building area, 630 m2, is probably past Part 9's limit.
 - **Services:** peak heating is about 106 kW as drawn, not 59; the bore, septic and battery checks leave out loads.
 - **Water:** the drains are now sized (hail, below); the basement wall has no water pressure check; the wall bars leave their land after about 77 mm of wear (about 8,800 years at the design rate) and then lean lightly on their ties, which hold them.
@@ -255,10 +254,9 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
 1. **Snow, wind and earthquake values are placeholders.** Replace them in `params.yaml` with the official values for the site.
 2. Sandstone strength, rock bearing, friction and joint pressure equalization are assumed. They need tests.
 3. **The loose strips in the wall joints and the roof's sawn side laps are not proven.** Build and spray-test a full-size panel before ordering stone, and check every strip as it is set. The fallback is in `docs/kit_research.md`, section 4.1.
-4. **With no steel, the ribs standing alone hold 0.151 g (wing) and 0.143 g (hall)** against 0.123 g, pushed equally at every height and with the pier planks' pull reaching the rib. With 1.5 times the push at the roof, or without that path, they do not hold (calculation review). The pier and the sandstone are two leaves with the glass between;
-   granite climbing struts on 14 courses (all but those under a lintel), hooked at both ends, bond them (about 13 kN of tension each, set by the foot; 0.149 g if every hook were lost). Fully
-   composite they would reach about 0.19 g, which stone hooks cannot give. The wing piers stay at 7.5 ft: at 6.5 ft the rib holds only 0.125 g. Gables and cross walls do not brace the rest (calculation review of 2026-12-22).
-5. Stone-only safety factors of the ribs are 1.75 to 2.02 without earthquake; the usual target is 2.
+4. **The house stands on dry stone with no steel in the roof or walls.** Ribs alone do not pass the earthquake check; the keyed roof plate and the cross walls do it together, if the conditions listed under *All-stone roof* are met. The pier and the sandstone are two leaves with the glass between;
+   granite climbing struts on 14 courses (all but those under a lintel), hooked at both ends, bond them (about 13 kN of tension each, set by the foot).
+5. The ribs' geometric safety factors are 1.83 to 2.05 without earthquake (thrust line, worn cases included); the usual target is 2.
 6. **Needs design by the engineer:**
    - the springers where the ribs meet the walls, which must take a sliding force of 0.9 times what friction holds
    - the straight joint between the piers and the sandstone

@@ -1,5 +1,7 @@
 # All-stone roof study (no rafters, ties or C1 wall columns)
 
+> Status: ADOPTED 2026-12-22 with tongues, keys, side-joint strips and 17 1/2 in hall planks. Current numbers: README, *All-stone roof*, and `concepts/allstone/results.json`. The text below is the study as written.
+
 **Verdict.** Gravity, snow and wind pass in stone alone. The CODE earthquake does not, if the roof is amplified 1.5. Taking the steel out takes away the only thing that covers that case on day one. Nothing in the repo was changed.
 
 Method: rigid blocks with friction (linear program) north-south; hinge mechanisms (upper bounds) east-west. No engineer has checked it. fc 70 MPa, tension strengths and friction are ASSUMED.

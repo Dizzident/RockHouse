@@ -147,20 +147,20 @@
  },
  "checks": {
   "base": {
-   "n": 235,
+   "n": 257,
    "failing": [],
    "stone_max": [
-    0.92,
-    "Roof plank cut back 1 in for the eave break, hall: bending over 11.5 ft"
+    0.96,
+    "Wing rib, wall and pier: least friction at which they stand, no steel"
    ]
   }
  },
  "floor": {
-  "glass_lift_kPa": 2.07,
-  "stone_over_it_dry_kPa": 6.1,
-  "stone_over_it_submerged_kPa": 3.6,
-  "hold_down_ratio_all_submerged": 1.74,
-  "head_under_floor_that_lifts_it_with_the_room_pumped_dry_m": 0.66
+  "glass_lift_kPa": 1.66,
+  "stone_over_it_dry_kPa": 7.32,
+  "stone_over_it_submerged_kPa": 4.33,
+  "hold_down_ratio_all_submerged": 2.61,
+  "head_under_floor_that_lifts_it_with_the_room_pumped_dry_m": 0.78
  },
  "wall": {
   "water_depth_grade_to_floor_m": 3.81,

@@ -81,13 +81,13 @@ def block_types(h, proj):
          ("HVLe", "Flat-arch end voussoir", lambda: kit("HVLe"), "Through the wall, one course deep. Its nose sits in the skewback of the pier; keys HK24 or HK12 close the arch.", -38),
          ("SR36", "Sandstone bar SR36", lambda: kit("SR36"), f"{h.ts * 12:.0f} in deep behind the cellular glass. The rebate in its bed takes the tails and lugs of the ties below. Lengths 36, 24, 18 and 12 in.", -38),
          ("PH144", "Hall plank PH144", lambda: kit("PH144"), f"Sandstone bar {R.plank_hall:g} in thick over the hall ({R.plank_t:g} in in the wings), plumb beds, one rebate for the bar heels, a level sawn seat at each end.", -38),
-         ("RT", "Roof strut RT", lambda: kit("RT"), f"Plumb granite, {inch(R.strut)} square, two under each roof bar: foot in the plank rebate, head in a slot under the bar, through {R.cg:g} in of cellular glass. {n['RT']:,} set.", -38)]
+         ("RTu", "Leaning plate RTu", lambda: kit("RTu"), f"Granite, {inch(R.strut)} x {inch(R.plate_w)}: one RTu and one RTd under each roof bar, leaning opposite ways. Foot in the plank rebate, head in a slot under the bar, through {R.cg:g} in of cellular glass. {n['RTu'] + n['RTd']:,} set.", -38)]
     for i, (code, name, mk, txt, az) in enumerate(T):
         m = mk(); c, r = i % 4, i // 4; x, y = .9 + c * 7.6, 17.4 - r * 6.15
-        if code in ("WT", "RT"): m.apply_scale(3.0)                     # small pieces drawn three times larger
+        if code in ("WT", "RTu"): m.apply_scale(3.0)                     # small pieces drawn three times larger
         if code in ("R4", "W3"): mm = m.copy(); mm.vertices = np.c_[m.vertices[:, 2], m.vertices[:, 1], m.vertices[:, 0]]; mm.invert(); m = mm
-        iso(sh, m, (x, y + .9), (7.0, 4.7), f"{code}  {name.upper()}" + ("  (x3)" if code in ("WT", "RT") else ""), az=az, el=28)
-        w = abs(m.volume) / 1728 / (27 if code in ("WT", "RT") else 1); g = SAND if code in ("SR36", "PH144", "RW25") else GRAN
+        iso(sh, m, (x, y + .9), (7.0, 4.7), f"{code}  {name.upper()}" + ("  (x3)" if code in ("WT", "RTu") else ""), az=az, el=28)
+        w = abs(m.volume) / 1728 / (27 if code in ("WT", "RTu") else 1); g = SAND if code in ("SR36", "PH144", "RW25") else GRAN
         sh.ptext(x + 3.5, y + .55, f"{txt}\nVolume {w:.2f} cu ft, {w * g:,.0f} lb", .1, ha="center", wrap=82)
     sh.ptext(.9, 4.85, "SHOP NOTES", .16, bold=True)
     sh.ptext(.9, 4.5, "\n".join(["1. Drawn from the catalogue solids (rockhouse.stone.Kit) that the model sets and that are exported as STL in out/stl, true size in inches. The full catalogue is on ST-106.",
@@ -131,10 +131,10 @@ def bars(h, proj):
     r.poly(sg.Polygon([(y, h.z_plank(y / 12) * 12 + t0) for y in Y] + [(y, h.z_plank(y / 12) * 12 + t1) for y in Y[::-1]]).intersection(sg.box(*w3)), "insul", "edge", lw=.3); stones(r, h, M3, w3)
     cs, sn = R.cs, R.sn; zt = lambda y: (h.z_top(y / 12)) * 12; zpk = lambda y: h.z_plank(y / 12) * 12
     yy = yc * 12; zz = zc * 12; r.note((yy - 12, zt(yy - 12) - 4), (w3[0] + 2, zz + 36), f"{R.t:g} in granite bar, {R.course:.2f} in course on the slope,\n{h.course * 12 * 18 / 21:.0f} in on plan and {h.course * 12:.0f} in of rise", .1)
-    r.note((yy - 2, zpk(yy - 2) + t1 + .5), (w3[0] + 2, zz + 26), "The bar bears on the land of the bar below and\non two plumb granite struts through the glass", .1)
+    r.note((yy - 2, zpk(yy - 2) + t1 + .5), (w3[0] + 2, zz + 26), "The bar bears on the land of the bar below and\non two leaning granite plates through the glass", .1)
     r.note((yy + 16, zpk(yy + 16) - 6), (w3[2] - 2, zz - 30), f"{R.plank_t:g} in sandstone plank, rebated;\n{R.plank_hall:g} in over the hall", .1, ha="right")
     r.note((yy - 14, zpk(yy - 14) + t1 + .5), (w3[2] - 2, zz - 20), f"{R.cavity:g} in cavity drains down the slope\nto the eave", .1, ha="right")
-    r.note((yy + 4, zpk(yy + 4) + (t0 + t1) / 2), (w3[2] - 2, zz - 10), f"{R.cg:g} in cellular glass on the planks; two {inch(R.strut)} granite\nstruts carry each bar through it (A-502)", .1, ha="right")
+    r.note((yy + 4, zpk(yy + 4) + (t0 + t1) / 2), (w3[2] - 2, zz - 10), f"{R.cg:g} in cellular glass on the planks; two granite plates,\n{inch(R.strut)} x {inch(R.plate_w)}, carry each bar through it (A-502)", .1, ha="right")
     # 4. roof side lap: two field bars from the catalogue, cut square to the slope at mid-course
     K = Mo.K; A = K.solid("RF"); Bm = A.translate((R.width, 0, 0)); zm = R.course / 2 + 2; Mk = np.array([[1, 0, 0, 0], [0, -1, 0, 0], [0, 0, -1, zm]], float)
     s4 = .1875; w4 = (R.width - 22, -R.t - 3, R.width + 26, 4)
@@ -220,8 +220,8 @@ def edges(h, proj):
     # the lapped outer layer of glass boards
     b_ = h.p["roof"]["boards"]; tp, k = b_["top"], R.slope; c_ = R.course; cg = h.p["roof"]["cg_in"]
     f = View(sh, "Outer glass board, from above", (19.3, 1.9), (41 * .11, 40 * .11), (-2, -6), .11, '1 5/16" = 1\'-0"', unit="in"); f.rect(0, 0, 36, c_, "glass", "edge")
-    f.line([(36 - b_["side"], 0), (36 - b_["side"], c_)], "dim"); f.line([(0, b_["lap"]), (36, b_["lap"])], "dim"); a_ = h.p["roof"]["strut_in"] / 2
-    for x in (9, 27): f.rect(x - a_, c_ / 2 - a_, x + a_, c_ / 2 + a_, "granite", "edge"); f.line([(x - 4, c_ / 2 + 1), (x, c_ / 2 + 5), (x + 4, c_ / 2 + 1)], "cut", lw=2.2)
+    f.line([(36 - b_["side"], 0), (36 - b_["side"], c_)], "dim"); f.line([(0, b_["lap"]), (36, b_["lap"])], "dim"); a_ = h.p["roof"]["strut_in"] / 2; w_ = R.plate_w / 2 + 3.25; q_ = R.plate_w / 2
+    for x in (9, 27): f.rect(x - q_, c_ / 2 - a_, x + q_, c_ / 2 + a_, "granite", "edge"); f.line([(x - w_, c_ / 2 + 1), (x, c_ / 2 + w_ + 1), (x + w_, c_ / 2 + 1)], "cut", lw=4.0)
     f.note((29, c_ / 2 + 3), (12, c_ + 3.5), f"Channel {b_['chan']:g} wide x {b_['chan_d']:g} deep round the uphill side of each strut", .09); f.text(18, -3, "DOWN THE SLOPE", .08); f.text(18, 5.6, "LAP LINES (HIDDEN)", .07)
     q = View(sh, "Board laps: side (left), up the slope (right)", (25.2, 1.9), (36 * .16, 18 * .16), (-7, -15), .16, '1 15/16" = 1\'-0"', unit="in"); m_ = tp / 2; sd, sl = b_["side"], b_["slot"]; g_ = .15
     q.poly([(-6, 0), (-g_, 0), (-g_, -m_ + g_), (-sd - g_, -m_ + g_), (-sd - g_, -tp), (-6, -tp)], "glass", "edge"); q.poly([(0, 0), (6, 0), (6, -tp), (-sd, -tp), (-sd, -m_), (-sd / 2 - sl / 2, -m_), (-sd / 2 - sl / 2, -m_ - sl), (-sd / 2 + sl / 2, -m_ - sl), (-sd / 2 + sl / 2, -m_), (0, -m_)], "glass", "edge")
@@ -288,7 +288,7 @@ def kitgrid(h, proj):
 def rib_pier_head(h, proj):
     sh = Sheet("ST-105", "Rib, plank seats, piers and heads", proj); W, R = J(h); Mo = KD.model(h); K = Mo.K; s = 3 / 16; D = h.D
     gf = h.hall_lines[0]; x0 = gf - .45; M = KD.view(h, "x", x0); rib = lambda p: p.kind in ("sandstone_rib", "granite_pier")
-    w = (-18, 14, D / 2 + 1, 71); v = View(sh, f"Hall rib at grid {h.grid.index(gf) + 1}, one leaf in elevation", (.9, 9.2), ((w[2] - w[0]) * s, (w[3] - w[1]) * s), w[:2], s, '3/16" = 1\'-0"')
+    w = (-18, 14, D / 2 + 1, 71); v = View(sh, f"Hall rib at grid {h.grid.index(gf) + 1}, in elevation", (.9, 9.2), ((w[2] - w[0]) * s, (w[3] - w[1]) * s), w[:2], s, '3/16" = 1\'-0"')
     B = KD.seen(h, M, rib, w, near=0.0, far=-1.2); KD.draw(v, B, lambda p: "sandstone" if p.kind == "sandstone_rib" else "granite", "edge", lw=.4)
     KD.draw(v, KD.cut(h, M, win=w), None, "edge", lw=.5)
     label_codes(v, B, .065, only=lambda p, g: p.kind == "sandstone_rib" and g.area > 2.2)
@@ -318,9 +318,9 @@ def rib_pier_head(h, proj):
     G = {x.item: x for x in checks.run(h)}; fa = [x for x in G.values() if "lat arch" in x.item]
     sh.ptext(19.0, 8.0, "NOTES", .16, bold=True)
     sh.ptext(19.0, 7.65, "\n".join([
-        f"1. Rib: each leaf is {h.p['rib']['leaf_in']:.0f} in sandstone, one ring of {sum(1 for d in K.rib if d['code'].startswith('RW')) + 1} wedges and {sum(1 for d in K.rib if d['code'].startswith('RC'))} crown pieces per half on the v2 soffit, joints square to it. Below plank level the rib is {sum(1 for d in K.rib if d['code'].startswith('RS'))} level-bedded springers in the sandstone wall (tas-de-charge). Springers are assumed, not designed: structural engineer to confirm.",
-        f"2. Rib sliding where it meets the wall: use {max(G[x].ratio for x in G if 'sliding where it meets the wall' in x):.2f} of friction 0.6 at the worst level bed (calculation report). The v2 vertical joint would not hold; the springer courses are what make it work.",
-        f"3. Planks: {R.plank_t:g} in in the wings, {R.plank_hall:g} in over the hall, plumb beds, one rebate. Each end sits on a level seat cut in the rib wedge, wall or pier step below it.",
+        f"1. Rib: solid sandstone {2 * h.p['rib']['leaf_in']:.0f} in wide, one ring of {sum(1 for d in K.rib if d['code'].startswith('RW')) + 1} wedges and {sum(1 for d in K.rib if d['code'].startswith('RC'))} crown pieces per half on the v2 soffit, joints square to it. Below plank level the rib is {sum(1 for d in K.rib if d['code'].startswith('RS'))} level-bedded springers in the sandstone wall (tas-de-charge). Springers are assumed, not designed: structural engineer to confirm.",
+        f"2. Rib, wall and pier stand with stone sliding on stone down to a friction of {max(v['friction'] for k in checks.allstone(h)['gravity'].values() for v in k.values()):.2f} (0.6 assumed; to be measured). The springer courses are what make it work.",
+        f"3. Planks: {R.plank_t:g} in in the wings, {R.plank_hall:g} in over the hall, plumb beds, one rebate, two key grooves in each bed and a tongue groove in each end (S-106). Each end sits on a level seat cut in the rib wedge, wall or pier step below it.",
         f"4. Piers are plain granite blocks standing outside the cellular glass, their backs {inch(h.p['stone_unit']['wall']['pier_back'])} from the skin face; the glass runs on behind them. The end pier forms the corner: there are no corner stones. Where a skin panel ends against a pier, the pier block carries the baffle kerfs (a, b); at a corner the gable skin meets its back face (ca, cb).",
         "5. Pier and sandstone wall are two leaves with the cellular glass between them. A frame pier takes the rib's thrust on granite struts across the glass (level PS and climbing PZ, A-502); the climbing struts, on most courses and hooked at both ends, bond the two leaves in tension as well. Engineer to confirm. These sheets show stone only: the glass is on A-502.",
         f"6. Heads: a flat arch one course deep through the wall over every opening, 3 pieces over 6 ft and 5 over 9 ft. The end voussoirs sit in skewbacks cut in the pier blocks (na, nb), inside the piers. Over a 5 ft second-floor wing window the 6 ft arch still runs pier to pier: its end voussoirs also bear on the level tops of the 6 in granite jamb stubs (WJ6, on WB6 stubs) that stand between the piers and the window. Worst use in the flat-arch checks: {max(x.ratio for x in fa):.2f}.",

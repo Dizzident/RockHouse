@@ -60,7 +60,7 @@ def point_chi(p, a, k_tie, d_ins, gap, outer, k_out, A_trib, h=.0025):
     """Point transmittance (W/K) of one stone tie or strut of equivalent radius a crossing d_ins of cellular glass (and gap, open to the drained
     cavity) from the sandstone to an outer leaf `outer` m thick of conductivity k_out: axisymmetric finite volumes over its tributary area.
     Returns (chi, U clear, coldest room face C)."""
-    Rc = math.sqrt(A_trib / math.pi); nr = int(math.ceil(Rc / h)); rf = np.linspace(0, Rc, nr + 1); rc = (rf[:-1] + rf[1:]) / 2; dr = np.diff(rf)
+    Rc = math.sqrt(A_trib / math.pi); rf = np.r_[np.linspace(0, a, max(2, int(round(a / h))) + 1), np.linspace(a, Rc, int(math.ceil((Rc - a) / h)) + 1)[1:]]; nr = len(rf) - 1; rc = (rf[:-1] + rf[1:]) / 2; dr = np.diff(rf)
     L = [("s", p.ts, p.ks), ("i", d_ins, p.kc)] + ([("g", gap, 0.0)] if gap > 0 else []) + [("o", outer, k_out)]; zf = [0.0]
     for _, t, _ in L: zf += list(np.linspace(zf[-1], zf[-1] + t, max(2, int(round(t / h))) + 1)[1:])
     zf = np.array(zf); zc = (zf[:-1] + zf[1:]) / 2; dz = np.diff(zf); E = np.cumsum([0] + [t for _, t, _ in L]); Rv, Rsi, Rse = p.c["R_vent"], p.c["Rsi"], p.c["R_vent"] if gap > 0 else p.c["Rse"]
@@ -94,6 +94,18 @@ def wall_U(p):
 def roof_U(p, hall=False):
     """Rsi up | sandstone plank | cellular glass | ventilated cavity (granite ignored). Returns R_T, U0, dU air gaps."""
     R_ins = p.cg_r / p.kc; RT = p.c["Rsi_up"] + (p.plank_hall if hall else p.plank) / p.ks + R_ins + p.c["R_vent"]; return RT, 1 / RT, p.c["cg"]["dU_gaps"] * (R_ins / RT) ** 2
+
+
+@lru_cache(maxsize=None)
+def channel_psi(w, d, cg, res=8):
+    """Extra conductance per length of a drained channel w wide and d deep (in) cut in the outer face of the cellular glass, over its conductivity:
+    2-D finite volumes, the channel's faces at the outdoor temperature."""
+    n, m = int(12 * res), int(round(cg * res)); s = np.ones((n, m), bool); s[:int(round(w / 2 * res)), :int(round(d * res))] = False; ix = -np.ones((n, m), int); N = int(s.sum()); ix[s] = np.arange(N); D = np.zeros(N); b = np.zeros(N); R, C = [], []
+    for a, c in (((slice(0, -1), slice(None)), (slice(1, None), slice(None))), ((slice(None), slice(0, -1)), (slice(None), slice(1, None)))):
+        q = s[a] & s[c]; i, j = ix[a][q], ix[c][q]; R += [i, j]; C += [j, i]; np.add.at(D, i, 1); np.add.at(D, j, 1)
+        for u, v in ((a, c), (c, a)): np.add.at(D, ix[u][s[u] & ~s[v]], 2)
+    np.add.at(D, ix[:, 0][ix[:, 0] >= 0], 2); np.add.at(D, ix[:, -1], 2); np.add.at(b, ix[:, -1], 2.0)
+    T = sl.spsolve((sp.csr_matrix((-np.ones(sum(map(len, R))), (np.concatenate(R), np.concatenate(C))), shape=(N, N)) + sp.diags(D)).tocsc(), b); return 2 * (float((2 * (1 - T[ix[:, -1]])).sum()) - n / m)
 
 
 def tsi(p, U, rsi, Rsi=None):
@@ -245,8 +257,8 @@ def compute(h):
     # ---- roof
     for nm, hall in (("roof", False), ("roof_hall", True)):
         RTr, U0r, dUgr = roof_U(p, hall); a_s = math.sqrt(p.strut_A / math.pi); chi_s, _, _ = point_chi(p, a_s, p.kg, p.cg_r, h.p["roof"]["cavity_in"] * IN, h.p["roof"]["granite_in"] * IN, p.kg, p.rbar / 2) if not hall else (out["roof"]["chi_strut"], 0, 0)
-        n_s = 2 / p.rbar; Ur = U0r + dUgr + n_s * chi_s; tr, trs = tsi(p, Ur, c["Rsi_up"], c["Rsi_up"]), tsi(p, Ur, c["Rsi_still"], c["Rsi_up"])
-        out[nm] = dict(R_T=RTr, U0=U0r, dU_gaps=dUgr, chi_strut=chi_s, struts_m2=n_s, dU_struts=n_s * chi_s, U=Ur, t_si=tr, t_si_still=trs, rh_max=rh(p, tr), rh_max_still=rh(p, trs), U_before=None, U_nbc=1 / 5.02)
+        n_s = 2 / p.rbar; b_ = h.p["roof"]["boards"]; dUc = n_s * channel_psi(b_["chan"], b_["chan_d"], p.cg_r / IN) * p.kc * 2 * 2 ** .5 * (h.p["roof"]["strut_w"] / 2 + 3.25) * IN; Ur = U0r + dUgr + n_s * chi_s + dUc; tr, trs = tsi(p, Ur, c["Rsi_up"], c["Rsi_up"]), tsi(p, Ur, c["Rsi_still"], c["Rsi_up"])
+        out[nm] = dict(R_T=RTr, U0=U0r, dU_gaps=dUgr, chi_strut=chi_s, struts_m2=n_s, dU_struts=n_s * chi_s, dU_channels=dUc, U=Ur, t_si=tr, t_si_still=trs, rh_max=rh(p, tr), rh_max_still=rh(p, trs), U_before=None, U_nbc=1 / 5.02)
     Rr0 = p.c["Rsi_up"] + p.plank / p.ks + c["R_cavity"] + h.p["roof"]["granite_in"] * IN / p.kg + c["Rse"]; out["roof"]["U_before"] = 1 / Rr0
     # ---- linear bridges
     rv = reveal(p); pr = pier(p, h.p["pier"]["depth"] * FT + p.tg + p.gap + p.cg - p.pb, h.p["pier"]["width"] * FT); co = corner(p); gr = grade(p); gs = grade(p, stop=True)

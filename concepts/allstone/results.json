@@ -1,0 +1,315 @@
+{
+ "stamp": "975960e14f14",
+ "demand": 0.123,
+ "roof_factor": 1.5,
+ "rib": {
+  "wing 0.6": {
+   "starts": [
+    0.107,
+    0.107
+   ],
+   "hand_over": [
+    [
+     50,
+     27,
+     4
+    ],
+    [
+     50,
+     27,
+     4
+    ]
+   ]
+  },
+  "wing 0.5": {
+   "starts": [
+    0.097,
+    0.097
+   ],
+   "hand_over": [
+    [
+     71,
+     31,
+     4
+    ],
+    [
+     71,
+     31,
+     4
+    ]
+   ]
+  },
+  "hall 0.6": {
+   "starts": [
+    0.106,
+    0.1
+   ],
+   "hand_over": [
+    [
+     60,
+     31,
+     4
+    ],
+    [
+     88,
+     43,
+     9
+    ]
+   ]
+  },
+  "hall 0.5": {
+   "starts": [
+    0.089,
+    0.094
+   ],
+   "hand_over": [
+    [
+     124,
+     40,
+     4
+    ],
+    [
+     102,
+     39,
+     4
+    ]
+   ]
+  }
+ },
+ "gravity": {
+  "wing": {
+   "dead": {
+    "friction": 0.371,
+    "safety": 1.32,
+    "safety_06": 2.17
+   },
+   "dead and full snow": {
+    "friction": 0.371,
+    "safety": 1.35,
+    "safety_06": 2.16
+   },
+   "1.25D + 1.5S, south": {
+    "friction": 0.379,
+    "safety": 1.22,
+    "safety_06": 2.15
+   },
+   "1.25D + 1.5S, north": {
+    "friction": 0.379,
+    "safety": 1.22,
+    "safety_06": 2.15
+   },
+   "dead and 10,000-year snow, south": {
+    "friction": 0.383,
+    "safety": 1.19,
+    "safety_06": 2.15
+   },
+   "dead and 10,000-year snow, both": {
+    "friction": 0.367,
+    "safety": 1.37,
+    "safety_06": 2.15
+   },
+   "1.25D + 1.5S, both": {
+    "friction": 0.371,
+    "safety": 1.36,
+    "safety_06": 2.15
+   }
+  },
+  "hall": {
+   "dead": {
+    "friction": 0.371,
+    "safety": 1.37,
+    "safety_06": 2.13
+   },
+   "dead and full snow": {
+    "friction": 0.367,
+    "safety": 1.4,
+    "safety_06": 2.12
+   },
+   "1.25D + 1.5S, south": {
+    "friction": 0.379,
+    "safety": 1.26,
+    "safety_06": 2.07
+   },
+   "1.25D + 1.5S, north": {
+    "friction": 0.379,
+    "safety": 1.26,
+    "safety_06": 2.12
+   },
+   "dead and 10,000-year snow, south": {
+    "friction": 0.383,
+    "safety": 1.22,
+    "safety_06": 2.04
+   },
+   "dead and 10,000-year snow, both": {
+    "friction": 0.367,
+    "safety": 1.41,
+    "safety_06": 2.11
+   },
+   "1.25D + 1.5S, both": {
+    "friction": 0.367,
+    "safety": 1.4,
+    "safety_06": 2.12
+   }
+  }
+ },
+ "wall": {
+  "CW": {
+   "0.6": {
+    "hand_over": 161,
+    "alone": [
+     1.568,
+     1.743
+    ],
+    "with_pier": [
+     1.728,
+     1.891
+    ]
+   },
+   "0.5": {
+    "hand_over": 228,
+    "alone": [
+     1.355,
+     1.513
+    ],
+    "with_pier": [
+     1.476,
+     1.586
+    ]
+   }
+  },
+  "CE": {
+   "0.6": {
+    "hand_over": 161,
+    "alone": [
+     1.067,
+     1.635
+    ],
+    "with_pier": [
+     1.315,
+     1.792
+    ]
+   },
+   "0.5": {
+    "hand_over": 228,
+    "alone": [
+     0.805,
+     1.426
+    ],
+    "with_pier": [
+     1.109,
+     1.476
+    ]
+   }
+  },
+  "W": {
+   "0.6": {
+    "hand_over": 77,
+    "alone": [
+     1.952,
+     1.853
+    ]
+   },
+   "0.5": {
+    "hand_over": 109,
+    "alone": [
+     1.641,
+     1.525
+    ]
+   }
+  },
+  "E": {
+   "0.6": {
+    "hand_over": 77,
+    "alone": [
+     1.917,
+     1.943
+    ]
+   },
+   "0.5": {
+    "hand_over": 109,
+    "alone": [
+     1.525,
+     1.641
+    ]
+   }
+  }
+ },
+ "long": {
+  "S": {
+   "0.6 packed": [
+    0.174,
+    0.178
+   ],
+   "0.5 packed": [
+    0.16,
+    0.16
+   ],
+   "0.5 packed, a quarter of the roof on the piers": [
+    0.129,
+    0.129
+   ],
+   "0.6 open": [
+    0.119,
+    0.117
+   ],
+   "0.5 open": [
+    0.116,
+    0.114
+   ],
+   "0.5 open, a quarter of the roof on the piers": [
+    0.095,
+    0.094
+   ]
+  },
+  "N": {
+   "0.6 packed": [
+    0.199,
+    0.2
+   ],
+   "0.5 packed": [
+    0.18,
+    0.18
+   ],
+   "0.5 packed, a quarter of the roof on the piers": [
+    0.144,
+    0.144
+   ],
+   "0.6 open": [
+    0.13,
+    0.129
+   ],
+   "0.5 open": [
+    0.127,
+    0.126
+   ],
+   "0.5 open, a quarter of the roof on the piers": [
+    0.103,
+    0.103
+   ]
+  }
+ },
+ "gable_strip": {
+  "free": 0.091,
+  "tied": 0.344
+ },
+ "shake": {
+  "1.0": {
+   "runs": 16,
+   "fallen": 0,
+   "max_mm": 23.1,
+   "median_mm": 16.4
+  },
+  "2.1": {
+   "runs": 16,
+   "fallen": 0,
+   "max_mm": 52.5,
+   "median_mm": 33.4
+  },
+  "layout": "w45",
+  "plate_in": [
+   0.75,
+   4.5
+  ],
+  "note": "One-way records, no vertical shaking; the loose strip in each side joint leaves the bars 0.14 in of play along the house"
+ }
+}

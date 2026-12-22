@@ -1,7 +1,7 @@
 """Roof water study (owner, 2026-12-22): can rain, wind, wear, blockage or ice get water past the granite roof skin?
 The real stones of rockhouse.pieces are cut into 3/16 in cells in six places; core.c finds where rain strikes, what drains, and how much head wind must supply to lift
 water before it reaches the drained cavity over the insulation. Nothing in rockhouse/ uses this.
-  uv run python concepts/roof_water/water.py ZONE OPTION STUDY      zones: zones(); options: A today, A2 today with a 1 in gutter, B one loose strip, D is A2 with a loose strip behind the lap; studies: leak, age, ice; results to out/roof_water/*.json"""
+  uv run python concepts/roof_water/water.py ZONE OPTION STUDY      zones: zones(); options: A today, A2 today with a 1 in gutter, B one loose strip, D is A2 with a loose strip behind the lap, H the house as built since 2026-12-22 (all-stone roof: the kit's own strips behind the lap, 54 in verge bars, plate struts); studies: leak, age, ice; results to out/roof_water/*.json"""
 import ctypes, json, math, subprocess, sys, tempfile, os
 from pathlib import Path
 import numpy as np
@@ -48,6 +48,14 @@ def zones(h):
                 hallstep=(Z[1][0] - 22, Z[1][0] + 26, e - 22, e + 22), stack=(S["x"][0] * 12 - 24, S["x"][0] * 12 + 24, S["y"][0] * 12 - 24, S["y"][0] * 12 + 20))
 
 
+def fat_strip(S, p):
+    """A kit strip drawn filling its kerf across (1/4 in is thinner than the cells hold): it leans on one face of the kerf in fact, and its ends keep their play."""
+    J = S.kit.R; q = J.u["strip"]; t = q["t"]; q["t"] = q["kerf"] - .015
+    try: m = stone.side_strip(J, "ridge" if p.code == "RBr" else "field")
+    finally: q["t"] = t
+    return m.transform(np.asarray(p.T))
+
+
 class Zone:
     def __init__(self, S, name, opt="A"):
         h = S.h; self.h, self.name, self.opt = h, name, opt; x0, x1, y0, y1 = zones(h)[name]; f = lambda y: h.z_top(min(max(y / 12, -99), h.D / 2)) * 12
@@ -57,6 +65,9 @@ class Zone:
         lo, hi = self.o / 12, np.array([x1, y1, z1]) / 12
         for p in S.P:
             b = p.m.bounding_box()
+            if p.kind == "granite_strip":
+                if opt != "H": continue
+                p.m = fat_strip(S, p)
             if p.kind != "steel" and all(b[i] < hi[i] and b[i + 3] > lo[i] for i in range(3)): self.put(p.m, p.kind, p.code, p.key)
         if opt in "BD": self.strips(S)
         self.hinge(); gl = np.broadcast_to((self.depth >= 19) & (self.depth < 32) & self.inroof, self.n); self.g[gl & (self.g == 0)] = -1        # cellular glass: a solid here (its dry board joints are not a barrier: water in the cavity is judged by where it runs)

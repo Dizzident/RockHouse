@@ -28,7 +28,8 @@ def test_split_faces_leave_the_beds_sawn(bill):
 
 
 def test_floor_steel_is_the_floors_only(bill):
-    t_ = lambda f: f * FT ** 3 * 7.8; assert 40 < t_(bill["steel_ft3"] - bill["steel_floor_ft3"]) < 65 and 55 < t_(bill["steel_floor_ft3"]) < 85
+    t_ = lambda f: f * FT ** 3 * 7.8; assert t_(bill["steel_ft3"] - bill["steel_floor_ft3"]) < 1e-6          # none in the roof or the walls (2026-12-22)
+    assert 55 < t_(bill["steel_floor_ft3"]) < 85
 
 
 def test_floor_steel_keeps_an_inch_off_the_stone():
@@ -46,7 +47,7 @@ def test_hall_beams_run_on_past_the_wells():
     h = House(); S = Shell(h)
     for g in h.hall_lines:
         T = [p for p in S.P if p.kind == "steel" and p.key[0] == 1 and p.key[1] == h.frames.index(g) and p.m.bounding_box()[2] > 20]; assert len(T) == 1 and len(T[0].m.decompose()) == 1
-        b = T[0].m.bounding_box(); assert b[4] - b[1] > h.D + 1.5
+        b = T[0].m.bounding_box(); assert h.D - 3.5 < b[4] - b[1] < h.D                      # their ends sit in pockets of the solid ribs, which stand in from the walls at that height (2026-12-22)
 
 
 def test_ring_curbs_are_sections_not_solid_rings():

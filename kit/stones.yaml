@@ -30,7 +30,7 @@ stones:
 # Which stone each slot uses by default, and what a stone must meet to fill it.
 # skin: faces the weather for 10,000 years. backing: sheltered structure (walls, ribs, planks).
 slots:
-  skin:    {default: grey_granite, kinds: [granite_wall, granite_pier, granite_roof, granite_eave, granite_verge, granite_ridge, granite_sill, granite_head, granite_baffle, granite_plank, granite_tie, granite_strut, granite_stack]}
+  skin:    {default: grey_granite, kinds: [granite_wall, granite_pier, granite_roof, granite_eave, granite_verge, granite_ridge, granite_sill, granite_head, granite_baffle, granite_plank, granite_tie, granite_key, granite_strip, granite_strut, granite_stack]}
   backing: {default: quartz_sandstone, kinds: [sandstone_wall, sandstone_rib, sandstone_plank, footing]}
 # Quarry waste (owner, 2026-12-22). A bill made by rockhouse.bill marks the types that follow these rules; v1's frozen bill has no marks.
 reject:                       # stone in compression comes from rejected blocks; stone that bends, hangs or sheds the roof's water stays prime

@@ -312,7 +312,7 @@ class Scene:
         (roof_insulation). The ties, the pier struts and the roof struts (granite_ties, granite_struts) are the only stone that crosses them.
         All of it lies inside the walls and the roof: in the audit and the drawings, not rendered."""
         h = self.h; L, D = h.L, h.D; i0, i1 = h.ins; B = h.p["thermal"].get("base", {}); zb = -15.75 if B else h.lv["rock"]; zt = h.z_plank(-i1) + 1   # down to the footings
-        T = self.pieces("granite_ties"); RS = self.pieces("granite_struts"); G = self.pieces("granite_piers", "granite_wall", "granite_sills")
+        T = self.pieces("granite_ties"); RS = self.pieces("granite_struts"); self.add("roof_keys", "granite_hidden", self.pieces("deck_keys", "roof_strips")); G = self.pieces("granite_piers", "granite_wall", "granite_sills")
         shell = (box(-i1, -i1, zb, L + i1, D + i1, zt + 30) - box(-i0, -i0, zb - 1, L + i0, D + i0, zt + 31)) ^ (self.under + box(-20, -20, zb - 1, L + 20, D + 20, h.lv["grade"]))
         if B:                                                                            # 2026-12-19: thicker below the rock bench, wrapped over the footings' outer toes and down their faces
             it = i0 + B["wall_cg_in"] / 12; zk = B["thick_below"]; fo = h.tw + .5; ft = B["wall_cg_in"] / 12      # footing toe 6 in past the skin face
@@ -320,7 +320,7 @@ class Scene:
             shell += (ring(it, zb, zk) - ring(i0, zb - 1, zk + 1))
             if B.get("foot_wrap"): shell += (ring(fo, -15.75, -15.75 + ft) - ring(it, -16, -14)) + (ring(fo + ft, -18.0, -15.75 + ft) - ring(fo, -19, -14))
         big = union([self.cut(o, .3) for o in h.openings if o.kind == "bigwindow"])        # the glass wall's frames are let into the piers and sit below the sill line
-        if B: G = G + union([p.m for p in self._shell.P if p.kind == "steel" or (p.kind == "footing" and p.m.bounding_box()[2] < h.lv["rock"])]) + self.pieces("sandstone_planks", "granite_ridge")   # the footings, the steel (the rafters' heels reach 2 in into the glass at the wall head), the planks
+        if B: G = G + union([p.m for p in self._shell.P if p.kind == "steel" or (p.kind == "footing" and p.m.bounding_box()[2] < h.lv["rock"])]) + self.pieces("sandstone_planks", "granite_ridge")   # the footings, the steel (the floors'), the planks
         cg = settle(shell - self.cuts - big - G - T); self.add("cavity_insulation", "insulation", cg)
         r = h.p["roof"]; c = math.cos(h.pitch); t0, t1 = r["plank_in"] / 12 / c, (r["plank_in"] + r["cg_in"]) / 12 / c; R = []        # roof: on the planks, under the bars' cavity
         for x0, x1, ys, yn in h.roof_zones:                                              # eave to eave over each roof, the verges past the gables

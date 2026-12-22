@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461397.5037037036
+2461397.6680208333
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461397.5046527777
+2461397.6689814813
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{FDD28B4C-9DAE-4483-81EA-8025B3CABD10}
+{EF26D7E3-7DE3-4C73-8674-19F6FC7AC10D}
   9
 $VERSIONGUID
   2
-{F120B84D-0392-401A-84CA-51EA60CF5048}
+{1780AF0A-FF0E-4F1C-A507-BC468667006D}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -40621,15 +40621,15 @@ AcDbMText
  71
 1
   3
-1. B2 at every frame line, spanning wall to wall\P   (51'-9 1/2") with a C1 post at mid-depth in\P   the basement, so each span is 25'-0". At the\P   heater's pit (grids 6, 7) the B2 stop on the\P   outer ledge of its stone ring beam (0'-11"\P   wide
+1. B2 at every frame line, its ends in pockets\P   of the stone jambs, with a C1 post at mid-\P   depth in the basement, so each span is\P   25'-0". At the heater's pit (grids 6, 7) the\P   B2 stop on the outer ledge of its stone ring\P   beam (0'-11
   3
-) at y = 11'-10" and 28'-2", on 1/8 in\P   duplex shims, and need no post: wall face to\P   ledge 11'-10", ledge to the north wall\P   21'-10". The joists stop on the ledge round\P   the pit.\P2. Deck between beams: 3 in granite flags on\P   duplex t
+" wide) at y = 11'-10" and 28'-2",\P   on 1/8 in duplex shims, and need no post:\P   wall face to ledge 11'-10", ledge to the\P   north wall 21'-10". The joists stop on the\P   ledge round the pit.\P2. Deck between beams: 3 in granite flags on\P   du
   3
-rays in the hall, kitchen and wet\P   rooms; joists at 16 in with subfloor\P   elsewhere. Joists span frame to frame (east-\P   west).\P3. Ring each spiral stair well with a curved\P   galvanized I curb (B2 section) hung from B2\P   (at grids 6 and 7
+plex trays in the hall, kitchen and wet\P   rooms; joists at 16 in with subfloor\P   elsewhere. Joists span frame to frame (east-\P   west).\P3. Ring each spiral stair well with a curved\P   galvanized I curb (B2 section) hung from B2\P   (at grids 6
   3
- the B2 web runs on past the\P   well, its flange on that side coped to it:\P   never cut the web). The service stair's\P   opening is gone: the floor is whole over the\P   pantry.\P4. Isolate every steel-to-stone bearing with a\P   1/8 in duplex shi
+ and 7 the B2 web runs on past the\P   well, its flange on that side coped to it:\P   never cut the web). The service stair's\P   opening is gone: the floor is whole over the\P   pantry.\P4. Isolate every steel-to-stone bearing with a\P   1/8 in dupl
   1
-m pack. Leave 1 in expansion\P   gap at beam ends.\P5. Posts and pads are in the basement partitions\P   and the unfinished areas; keep them clear of\P   the theater seating.
+ex shim pack. Leave 1 in expansion\P   gap at beam ends.\P5. Posts and pads are in the basement partitions\P   and the unfinished areas; keep them clear of\P   the theater seating.
   7
 Arial
   0
@@ -41739,7 +41739,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T17:05:20.756840+00:00
+1.4.5 @ 2026-12-22T21:01:57.828477+00:00
   0
 VISUALSTYLE
   5
@@ -48301,7 +48301,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T17:06:42.501329+00:00
+1.4.5 @ 2026-12-22T21:03:20.041688+00:00
   0
 ENDSEC
   0

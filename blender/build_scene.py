@@ -642,8 +642,8 @@ def great_hall():
             d = bpy.data.lights.new("heater_up", "SPOT"); d.energy = 22; d.spot_size = math.radians(26); d.spot_blend = .6; d.shadow_soft_size = .02; d.color = (1, .86, .7)
             o = bpy.data.objects.new("heater_up", d); o.location = (x * F, y * F, (zt + .02) * F); col("lights").objects.link(o)
             t = mathutils.Vector(((cx + 1.7 * math.cos(a)) * F, (cy + 1.7 * math.sin(a)) * F, 23.0 * F)); o.rotation_euler = (t - o.location).to_track_quat("-Z", "Y").to_euler()
-    if BARE:                                                             # services off the bare stone: scene keypads on bronze plates over the frame chases each side
-        for g_ in [x for x in M["frames"] if q[0] < x < q[2]]:           # of the front door (wires run up the chase), brass floor boxes in the flags for the lamps
+    if BARE:                                                             # services off the bare stone: scene keypads on bronze plates on the stone each side
+        for g_ in [x for x in M["frames"] if q[0] < x < q[2]]:           # of the front door (wires run in a bed joint from the floor zone), brass floor boxes in the flags for the lamps
             bx("keypad_plate", "bronze", g_ - .55, D - .05, 3.7, g_ + .55, D + .005, 4.5, .01); bx("keypad", "black", g_ - .12, D - .07, 3.85, g_ + .12, D - .05, 4.35, .005)
         for i in [i for i in M["items"] if i["level"] == "main" and i["name"].startswith("sofa") and i["x1"] - i["x0"] > 7]:
             for x in (i["x0"] - 1.75, i["x1"] + 1.75): bx("floor_box", "brass", x - .22, i["y1"] - .6, -.01, x + .22, i["y1"] - .16, .012, .01)

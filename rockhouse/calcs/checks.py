@@ -98,6 +98,17 @@ def bend(P, M):
     return max(held, free)
 
 
+def stone_stamp(h):
+    """Fingerprint of everything the stone-only results (concepts/allstone/results.json) depend on in params.yaml."""
+    import hashlib
+    p = h.p; pick = {k: p.get(k) for k in ("plan", "wall", "levels", "rib", "roof", "pier", "deck", "stone_unit", "openings", "footing", "materials")}; return hashlib.sha1(json.dumps(pick, sort_keys=True, default=str).encode()).hexdigest()[:12]
+
+
+def allstone(h):
+    """Results of concepts/allstone/calc.py (rigid blocks, no steel); refuses another geometry."""
+    A = json.loads((Path(__file__).resolve().parents[2] / "concepts/allstone/results.json").read_text()); assert A["stamp"] == stone_stamp(h), "concepts/allstone/results.json is for another geometry: rerun concepts/allstone/calc.py"; return A
+
+
 def plank_spans(h):
     """Largest plank span, centre to centre of its bearings (ft), in the wings and in the hall. A plank ends on a frame line
     and bears on the rib leaf beside it; at a cross wall it bears on half the wall; in the end bay on the gable's sandstone."""
@@ -224,25 +235,7 @@ def run(h=None):
     add = lambda *a, **k: C.append(Check(*a, **k))
     L = loads(h); st = p["steel_sections"]; mt = p["materials"]["steel"]; Fy, E = mt["Fy"] * 1e3, mt["E"] * 1e3; phi = 0.9   # kPa
     cb = "CSA S16 / AISC 370 form, 2205, phi 0.9, laterally restrained"
-    # ---- roof rafters
-    a = (h.D / 2 + h.ts / 2) * FT; rise = a * h.tan
-    wb, hb = h.bays; wd = nd = p["pier"]["depth"]
-    for nm, trib, sec in (("Wing", wb, "R1"), ("Hall", hb, "R2")):
-        s = section(st[sec]); w = L["roof_factored"] * trib * FT; M = w * a * a / 8; Pr = 1.25 * L["ridge_line"] * trib * FT / 2; V = w * a + Pr     # Pr: half the ridge saddle
-        H = (w * a * a / 2 + Pr * a) / rise; N = H * math.cos(h.pitch) + V * math.sin(h.pitch)
-        Nr = phi * s["A"] * Fy * 0.95
-        add("Steel", f"{nm} rafter {sec}: axial + bending", N / Nr + M / (phi * s["Z"] * Fy), 1.0, "-", f"M={M:.0f} kNm, N={N:.0f} kN; " + cb)
-        sl = a / math.cos(h.pitch); wn = (L["snow"]) * trib * FT * math.cos(h.pitch) ** 2
-        add("Steel", f"{nm} rafter {sec}: snow deflection", 5 * wn * sl ** 4 / (384 * E * s["I"]) * 1000, sl / 360 * 1000, "mm", "L/360 along slope")
-        t = st["TR"]; Ab = t["n"] * math.pi * (t["bar_d"] / 1000) ** 2 / 4
-        add("Steel", f"{nm} rafter tie (2 bars)", H, phi * Ab * Fy * .75, "kN", "0.75 thread factor")
-        flo = {"Wing": (1.25 * (p["dead"]["floor"] + 1) + 1.5 * p["live"]["bedroom"]) , "Hall": 0}[nm] * trib * FT * h.D / 2 * FT
-        att = (1.25 * p["dead"]["attic"] + 1.5 * p["live"]["attic"]) * trib * FT * h.D / 2 * FT
-        mn = (1.25 * p["dead"]["main_floor"] + 1.5 * p["live"]["floor"]) * trib * FT * h.D / 2 * FT
-        P = V + flo + att + mn; c = section(st["C1"]); KL = 14 * FT
-        lam = KL / c["ry"] * math.sqrt(Fy / (math.pi ** 2 * E)); Cr = phi * c["A"] * Fy * (1 + lam ** (2 * 1.34)) ** (-1 / 1.34)
-        add("Steel", f"{nm} column C1", P, Cr, "kN", "KL = one storey, weak axis; chase gives further restraint")
-        add("Steel", f"{nm} bearing on stone below column", P / (0.45 * 0.45) / 1000, 0.25 * p["materials"]["sandstone"]["fc"], "MPa", "450 mm base plate, 0.25 f'c")
+    wb, hb = h.bays; wd = nd = p["pier"]["depth"]                              # no steel in the roof or the walls (owner, 2026-12-22): the floors' steel only
     Fyf = p["materials"]["steel_floor"]["Fy"] * 1e3; cbf = cb.replace("2205", "350W galvanized")      # the floors are ordinary galvanized steel (owner, 2026-12-22)
     c = section(st["C1"]); lam = 14 * FT / c["ry"] * math.sqrt(Fyf / (math.pi ** 2 * E)); q_ = p["dead"], p["live"]
     Pp = ((1.25 * (q_[0]["floor"] + q_[0]["partitions"]) + 1.5 * q_[1]["bedroom"]) + (1.25 * (q_[0]["floor"] + q_[0]["partitions"]) + 1.5 * q_[1]["floor"]) + (1.25 * q_[0]["main_floor"] + 1.5 * q_[1]["floor"])) * wb * FT * (h.D + 1) / 2 * FT * 1.25
@@ -263,7 +256,7 @@ def run(h=None):
     sT = st["T1"]; b_, d_, tf_, tw_ = (sT[q] / 1000 for q in ("b", "d", "tf", "tw")); IT = section(sT)["I"]; wl = next(q for q in h.stairs if q.get("style") == "fins"); g_ = min(h.hall_lines, key=lambda g: abs(g - wl["c"][0])); off = abs(g_ - wl["c"][0]) * FT
     def I_at(y):
         e = y - (wl["c"][1] + .5) * FT; r = wl["well"] * FT; cut = min(max(b_ / 2 - (off - math.sqrt(r * r - e * e)), 0), b_ / 2 - tw_ / 2) if abs(e) < r else 0
-        if min(y, span - y) < 7.0 * FT: cut = max(cut, b_ - 10 * .0254)                      # flanges cut to 10 in between the rib leaves (pieces.HAUNCH)
+        if min(y, span - y) < 7.0 * FT: cut = max(cut, b_ - 10 * .0254)                      # flanges cut to 10 in in the notches of the rib springers (pieces.HAUNCH)
         return (2 * (b_ - cut) * tf_ * ((d_ - tf_) / 2) ** 2 + tw_ * (d_ - 2 * tf_) ** 3 / 12) / (2 * b_ * tf_ * ((d_ - tf_) / 2) ** 2 + tw_ * (d_ - 2 * tf_) ** 3 / 12)
     Y = [(i_ + .5) * span / 2000 for i_ in range(2000)]; mm = lambda y: y * (span - y) / 2 * min(y, span - y); kd = sum(mm(y) / I_at(y) for y in Y) / sum(map(mm, Y)); dt = d["floor"] + d["partitions"]; tb = hb * FT
     add("Steel", "Attic floor beam T1, coped at the stair well: vibration", 18 / math.sqrt(5 * (dt + .2 * l["floor"]) * tb * span ** 4 / (384 * E * IT) * 1000 * kd), 4.0, "Hz", f"One flange coped to the well over about {2 * math.sqrt(max(wl['well'] ** 2 - (off / FT - b_ / 2 / FT) ** 2, 0)):.1f} ft; both cut to 10 in between the rib leaves; the web runs on; deflection x {kd:.3f}", kind="min")
@@ -275,6 +268,10 @@ def run(h=None):
     for nm, sec, a_, dd in (("Stair well curb, attic", "T1", wl["well"] + .3, d["floor"]), ("Stair well curb, main floor", "B2", wl["well"] + .3, d["main_floor"]), ("Oculus curb", "G1", LD["well"] + .3, d["floor"]), ("Bridge landing edge girder", "G1", LD["r"] - .26, d["floor"])):
         q_ = st[sec]; s_ = section(q_); r_ = a_ * FT; w_ = (1.25 * (dd + d["partitions"]) + 1.5 * l["floor"]) * 6 * FT + 1.25 * s_["kg_m"] * 9.81 / 1000; M_ = w_ * r_ * r_; hf = (q_["d"] - q_["tf"]) / 1000
         lat = M_ * (math.pi * r_ / 2) ** 2 / (12 * r_ * hf); add("Steel", f"{nm} {sec}: bending and twist", M_ / (phi * s_["Z"] * Fyf) + lat / (phi * q_["tf"] * q_["b"] ** 2 / 4e9 * Fyf), 1.0, "-", f"Radius {a_:.1f} ft, 6 ft of floor on it, {w_:.0f} kN/m: M {M_:.0f} kNm, {lat:.0f} kNm sideways in each flange; no help from the joists")
+    pk = p["rib"]["pocket"]; dt_ = d["floor"] + d["partitions"]
+    for nm_, sec_, q_, sp_, tr_ in (("attic floor over the hall (T1)", "T1", 1.25 * dt_ + 1.5 * l["floor"], span, hb), ("second floor, wings (B1)", "B1", 1.25 * dt_ + 1.5 * l["bedroom"], half, wb), ("attic floor, wings (B1)", "B1", 1.25 * dt_ + 1.5 * l["floor"], half, wb), ("main floor, hall (B2)", "B2", 1.25 * d["main_floor"] + 1.5 * l["floor"], half, hb)):
+        s_ = st[sec_]; R_ = (q_ * tr_ * FT + 1.25 * section(s_)["kg_m"] * 9.81 / 1000) * sp_ / 2; bw_ = min(s_["b"] / 1000, (pk["w"] - 1) * IN); A_ = bw_ * (pk["d"] - pk["edge"] - 1) * IN
+        add("Steel", f"Beam end in its pocket, {nm_}: bearing on the stone", R_ / A_ / 1000, 0.25 * p["materials"]["sandstone"]["fc"], "MPa", f"{R_:.0f} kN on {bw_ * 1000:.0f} x {A_ / bw_ * 1000:.0f} mm of the pocket's sill, set {pk['edge']:g} in back from the face; no wall columns (2026-12-22). 0.25 f'c")
     beam("Attic floor beam, wings", "B1", wb * FT, d["floor"] + d["partitions"], l["floor"], sp=half)
     beam("Main floor beam (hall)", "B2", hb * FT, d["main_floor"], l["floor"], sp=half)
     # H gallery: edge girders run from the south wall to the bridge and cantilever past it to the spiral wells; a trimmer from the cross wall to each
@@ -339,8 +336,13 @@ def run(h=None):
         import shapely.geometry as sg_
         Pc = [tuple(q) for q in sg_.Polygon(plank_section(R, R.plank_hall)).intersection(sg_.box(bk, -100, 100, 100)).exterior.coords[:-1]]; wc = props(Pc)[0] * IN ** 2 * ss["gamma"] + (L["granite"] + L["snow"]) * strip
         add("Stone", f"Roof plank cut back {bk:g} in for the eave break, hall: bending over {spans[1]:g} ft", bend(Pc, wc * (spans[1] * FT) ** 2 / 8), lim, "MPa", f"{R.plank_hall:g} in plank less the rebate and the {bk:g} in cut at its lower bed, carrying a full course of granite and snow, {wc:.1f} kN/m")
+    import shapely.geometry as sg_k
+    D_ = p["deck"]["key"]
+    for nm, t, sp in (("wings", R.plank_t, spans[0]), ("hall", R.plank_hall, spans[1])):      # at the grooves of the deck keys, both beds cut
+        P, w = plank_w(t); y1_ = max(q[0] for q in P); Pk = sg_k.Polygon(P).buffer(0).intersection(sg_k.box(D_["d"], -100, y1_ - D_["d"], 100)); Pk = max(getattr(Pk, "geoms", [Pk]), key=lambda q: q.area); x_ = (max(p["pier"]["cross_width"] * 6 - 6, rb["leaf_in"] / 2) + D_["clear"]) * IN      # a plank that also serves beside a cross wall, whose 5 ft pier it clears: 27 in from the bearing's centre
+        add("Stone", f"Roof plank at the grooves of the deck keys, {nm}", bend([tuple(q) for q in Pk.exterior.coords[:-1]], w * x_ * (sp * FT - x_) / 2), lim, "MPa", f"Both beds grooved {D_['d']:g} in deep, {x_ / IN:.0f} in from the bearing's centre, where the plank bends least; 20% of MOR")
     P, w = plank_w(R.plank_hall); Lp = (h.bay("hall") * 12 - R.gap) * IN; Rr = w * Lp / 2; sw = (R.seat[1] + R.drop) / Kp - R.seat[0]; A_, cy = props(P)[:2]
-    add("Stone", "Plank seat on a rib leaf, hall: bearing", Rr / (rb["leaf_in"] * IN * sw * IN) / 1000, 0.25 * ss["fc"], "MPa", f"Half a {h.bay('hall'):g} ft plank with granite and snow, {Rr:.0f} kN, on a level sawn seat {sw:.1f} x {rb['leaf_in']:g} in; 0.25 f'c")
+    add("Stone", "Plank seat on a rib, hall: bearing", Rr / (rb["leaf_in"] * IN * sw * IN) / 1000, 0.25 * ss["fc"], "MPa", f"Half a {h.bay('hall'):g} ft plank with granite and snow, {Rr:.0f} kN, on a level sawn seat {sw:.1f} x {rb['leaf_in']:g} in; 0.25 f'c")
     yr = (A_ * IN ** 2 * ss["gamma"] * cy + (L["granite"] + L["snow"]) * strip * (R.seat[0] + R.heel / 2)) / w                                      # line of the load: own weight at the centroid, the granite on the heel
     add("Stone", "Plank seat, hall: line of load from the middle of the seat", abs(yr - R.seat[0] - sw / 2), sw / 2, "in", "Level seat with a plumb stop: the plank neither slides nor tips; no load on its neighbours")
     # end-bay plank: runs over the gable to the verge in one piece. Hogging over the gable puts the rebate in tension
@@ -391,16 +393,10 @@ def run(h=None):
     for cut, q_ in zip(a_.cuts["S"], ln):
         Ls = math.dist(cut[2], cut[3]) * FT; e = min(q_[4], 1 - q_[4]); F = math.hypot(q_[2], q_[3]); worst = max(worst, F / (2 * e * Ls * a_.width(cut)) / 1000)
     add("Stone", "Peak compression in rib and pier, no steel", worst, 0.1 * ss["fc"], "MPa", "Uniform block about thrust line; limit 10% of f'c")
-    # sliding where the rib meets the wall: level beds of the springers, ring joints square to the soffit
-    for nm, trib, sd, wn_ in (("Wing", wb, wd, .35), ("Hall", hb, p["pier"]["hall_depth"], .6)):
-        a_ = Arch(h, trib, sd, nd, win=wn_, snow=(L["snow"], L["snow"]))
-        if not a_.kit: continue
-        m_ = a_.solve(1.0); worst = (0.0, "")
-        for cut, q_ in zip(a_.cuts["S"], a_.line(m_.x)["S"]):
-            if a_.width(cut) > 2 * p["rib"]["leaf_in"] * IN + 1e-9: continue
-            d_ = (cut[3][0] - cut[2][0], cut[3][1] - cut[2][1]); n_ = math.hypot(*d_); T_ = abs(q_[2] * d_[0] + q_[3] * d_[1]) / n_; N_ = abs(q_[2] * d_[1] - q_[3] * d_[0]) / n_
-            worst = max(worst, (T_ / N_, f"bed under course {cut[1]}" if cut[0] == "h" else "ring joint"))
-        add("Stone", f"{nm} rib: sliding where it meets the wall, no steel", worst[0], mu / 1.5, "-", f"Shear over normal force at the {worst[1]}, the worst of the level springer beds and ring joints, on the line of least thrust ({m_.x[0]:.0f} kN) with full snow; friction {mu}, factor 1.5")
+    # friction: is there a safe line of force at all beds at once with the friction divided by 1.5? (until 2026-12-22 this looked at one line only, the one of least thrust)
+    AS = allstone(h); mu5 = "0.5"
+    for nm in ("wing", "hall"):
+        g_ = AS["gravity"][nm]; wc = max(g_, key=lambda k: g_[k]["friction"]); add("Stone", f"{nm.capitalize()} rib, wall and pier: least friction at which they stand, no steel", g_[wc]["friction"], mu / 1.5, "-", f"Every bed and ring joint at once, rigid blocks, worst case {wc}; friction {mu}, factor 1.5. Narrowing every joint instead, safety {min(v['safety_06'] for v in g_.values()):.2f}")
     # ---- foundation
     for nm, trib, sd, wn_, base in (("Wing pier", wb, wd, .35, h.tw + wd), ("Hall pier", hb, p["pier"]["hall_depth"], .6, h.tw + p["pier"]["hall_depth"])):
         a_ = Arch(h, trib, sd, nd, win=wn_, snow=(L["snow"], L["snow"])); g, sol = a_.gsf(); b_ = a_.line(sol.x)["S"][-1]
@@ -428,23 +424,26 @@ def run(h=None):
     add("Seismic", "N-S wall shear stress", V / An / 1000, 0.5, "MPa", "Two gables + two cross walls; precompressed stone")
     add("Seismic", "E-W wall shear stress", V / Ae / 1000, 0.5, "MPa", "North and south piers, full section")
     add("Seismic", "E-W pier rocking (acceleration)", p["climate"]["Sa02"], mu_rock, "g", "Rigid blocks between openings, 0.9 b/h, weight by tributary length; elastic demand")
-    for nm, trib, sd, wn_ in (("wing", wb, wd, .35), ("hall", hb, p["pier"]["hall_depth"], .6)):
-        def hold(**k):                                                          # least of the two directions: pushed south, pushed north (review 2026-12-22: only south was run)
-            out = []
-            for sg_ in (1, -1):
-                lo_, hi_ = 0.0, 0.6
-                for _ in range(9):
-                    m = (lo_ + hi_) / 2
-                    if Arch(h, trib, sd, nd, win=wn_, ah=sg_ * m, **k).solve(1.0).status == 0: lo_ = m
-                    else: hi_ = m
-                out.append(lo_)
-            return out
-        both = hold(); lo = min(both); c0 = min(hold(hooked=False))
-        add("Seismic", f"N-S, {nm} rib alone, no steel (acceleration)", p["climate"]["Sa02"], lo, "g", f"Static push at which the thrust line leaves the stone, {both[0]:.3f} south and {both[1]:.3f} north; gables and cross walls ignored; full Sa, no ductility credit (unreinforced masonry). The same push at every height: with 1.5 times at the roof it does NOT pass (README, calculation review), and the pier planks' pull is assumed to reach the rib. "
-            f"The two leaves (rib and pier) are bonded by the climbing struts, hooked at both ends, one pair a course on {len(p['pier']['struts']['PZ'])} courses from {min(p['pier']['struts']['PZ'])} to {max(p['pier']['struts']['PZ'])}, not where a lintel sits over the course above (granite, no steel)")
-        zt = zstrut_tension(Joint(h, "wall"), p["materials"])
-        add("Seismic", f"N-S, {nm} rib alone, climbing struts in compression only (hooks ignored)", p["climate"]["Sa02"], c0, "g", f"As above with no tension across the glass. Each hook holds {zt['T']:.1f} kN "
-            f"(the least of the granite neck {zt['neck']:.0f}, the foot under the pier block {zt['foot']:.1f} and the sandstone nib {zt['nib']:.0f} kN at 0.2 MOR); the LP holds each strut within it")
+    Ah, Kr = AS["demand"], AS["roof_factor"]; src_ = f"Rigid blocks with friction, no steel (concepts/allstone/calc.py); {Ah} g, times {Kr} above the wall head, undivided (no ductility). An engineer must accept the {Kr}"
+    assert Ah >= p["climate"]["Sa02"] - 1e-9, "concepts/allstone/results.json is for a weaker earthquake: rerun calc.py"
+    HO = {(n, m): max(q[0] for q in AS["rib"][f"{n} {m}"]["hand_over"]) for n in ("wing", "hall") for m in (.6, .5)}
+    for m in (.6, .5):
+        tag = "" if m == .6 else ", poor friction 0.5"; al = {n: min(AS["rib"][f"{n} {m}"]["starts"]) for n in ("wing", "hall")}
+        for n, T_, F_ in (("wing", wb, 1.54 * HO["wing", m]), ("hall", hb, HO["hall", m])):
+            Wd = L["roof_dead"] * T_ / 2 * FT * h.D * FT; add("Seismic", f"N-S, {n}: push the ribs hand to the roof deck, against friction at the plank seats{tag}", F_, (m - Ah * Kr) * Wd, "kN", f"Alone a {n} rib starts to rock at {al[n]:.3f} g; the deck, keyed and tongued, takes the rest, {HO[n, m]:.0f} kN a rib, to the cross walls and gables. {src_}")
+        for w_, n_ in (("CW", "Cross wall CW"), ("CE", "Cross wall CE"), ("W", "West gable"), ("E", "East gable")):
+            v_ = AS["wall"][w_][str(m)]; k_ = "with_pier" if "with_pier" in v_ else "alone"; add("Seismic", f"N-S, {n_} in its plane, with its share of the roof{tag}", min(v_[k_]), 1.0, "x", f"Multiple of the earthquake it stands, the worse way, {v_['hand_over']} kN handed over by the deck. " + (f"Counts 200 kN from the granite pier behind it, whose level struts must be packed tight; without it {min(v_['alone']):.2f}. " if k_ == "with_pier" else "") + src_, kind="min")
+        for f_, n_ in (("S", "South"), ("N", "North")):
+            v_ = AS["long"][f_]; k_ = f"{m} packed" if m == .6 else "0.5 packed, a quarter of the roof on the piers"; add("Seismic", f"E-W, {n_.lower()} long wall swaying in its plane{tag}", Ah, min(v_[k_]), "g", f"Every stone, upright joints near the jambs PACKED; left open it stands only {min(v_[f'{m} open']):.3f} g, so packing is part of the structure. {src_}")
+    gs_ = AS["gable_strip"]; add("Seismic", "Gable strip rocking out of its plane, tied at the floors", Ah, gs_["tied"], "g", f"Between the floor ties, 24 ft free at the top; with the ties gone {gs_['free']:.3f} g to start rocking, then 22 mm of movement at code level and 116 mm at 2.1 times, of 500 mm")
+    # deck: the wedges and the planks they cut
+    from ..stone import plank as _pl
+    K_ = p["deck"]["key"]; kh = (K_["z"][1] - K_["z"][0]) * IN; q_ = 90.0 / 2; gw_ = K_["waist"] * IN
+    add("Seismic", "Deck key: bending across its waist", q_ * (K_["d"] / 2 * IN + Joint(h, "roof").gap * IN / 2) / (kh * gw_ ** 2 / 6) / 1000, gr["mor"] / 2, "MPa", f"90 kN along the worst joint (low courses, whole roof pushed along the house, review 2026-12-22) on two keys, each {K_['waist']:g} x {kh / IN:.3g} in at the waist; half the MOR for a short load")
+    add("Seismic", "Deck key: bearing on the side of its groove", q_ / (K_["d"] * IN * kh) / 1000, 0.25 * ss["fc"], "MPa", "Same force on one flank in the sandstone; 0.25 f'c")
+    sk_ = AS["shake"]
+    for sc in ("1.0", "2.1"):
+        v_ = sk_[sc]; add("Seismic", f"Roof bars shaken, {'design earthquake' if sc == '1.0' else 'about the 1 in 10,000 year one (2.1 times, estimate)'}: struts fallen", v_["fallen"], 0.5, "of 16", f"3-D rigid-body run of 6 courses x 5 bars on their granite plates (concepts/allstone/shake.py), {v_['runs']} synthetic records matched to the site, x 1.5 at the roof, friction 0.5, stops in the joints; bars move {v_['max_mm']:g} mm at most. {sk_['note']}")
     # ---- envelope
     for nm, k, sn in (("Roof", "roof", math.sin(h.pitch)), ("Wall", "wall", 1.0)):
         u = p["stone_unit"][k]
@@ -475,7 +474,7 @@ def run(h=None):
     E = envelope(h); t = E; w, rf, wi, pr, gd, co, ev, tz, sk, rs, st_, dr = (E[k] for k in ("wall", "roof", "window", "pier", "grade", "corner", "eave", "ties", "skin", "roof_struts", "struts", "drying"))
     c_ = p["thermal"]; cgk = c_["cg"]["k"]; to_ = t["t_out"]; rhp = 100 * t["rh_in"]
     add("Thermal", f"Outer wall U: {w['cg_in']:g} in cellular glass, two granite ties a bar, air gaps between the boards", w["U"], w["U_nbc"], "W/m2K", f"ISO 6946: U0 {w['U0']:.3f} (granite skin beyond the drained gap ignored, R {c_['R_vent']}) + boards dry-laid, Annex F level 2, {w['dU_gaps']:.3f} + ties {w['ties_m2']:.1f}/m2 x chi {w['chi_tie']:.4f} W/K (axisymmetric finite volumes; closed form {w['chi_tie_closed']:.4f}) = {w['dU_ties']:.3f}. Limit: NBC 9.36.2.6 zone 7A, RSI 3.08; cellular glass k {cgk} W/mK")
-    add("Thermal", f"Roof U: {p['roof']['cg_in']:g} in cellular glass on the planks, two granite plates a bar", rf["U"], rf["U_nbc"], "W/m2K", f"U0 {rf['U0']:.3f} + air gaps {rf['dU_gaps']:.3f} (ISO 6946 Annex F level 2, kept though the boards are laid in staggered layers) + struts {rf['struts_m2']:.1f}/m2 x {rf['chi_strut']:.4f} W/K = {rf['dU_struts']:.3f}; it was {rf['U_before']:.2f} with bare planks and 0.33 with 5 1/2 in of glass. Meets NBC's prescriptive cathedral roof (RSI 5.02) outright (2026-12-19)")
+    add("Thermal", f"Roof U: {p['roof']['cg_in']:g} in cellular glass on the planks, two granite plates a bar", rf["U"], rf["U_nbc"], "W/m2K", f"U0 {rf['U0']:.3f} + air gaps {rf['dU_gaps']:.3f} (ISO 6946 Annex F level 2, kept though the boards are laid in staggered layers) + struts {rf['struts_m2']:.1f}/m2 x {rf['chi_strut']:.4f} W/K = {rf['dU_struts']:.3f} + the water channels cut in the glass above them {rf['dU_channels']:.4f}; it was {rf['U_before']:.2f} with bare planks and 0.33 with 5 1/2 in of glass. Meets NBC's prescriptive cathedral roof (RSI 5.02) outright (2026-12-19)")
     add("Thermal", f"Wall face at {to_} C where air is still (Rsi {t['Rsi_still']}): indoor RH vs condensation", rhp, 100 * w["rh_max_still"], "%", f"Face {w['t_si_still']:.1f} C ({w['t_si']:.1f} C at Rsi {t['Rsi']}); the sandstone's outer face stays at {w['t_sand_out']:.1f} C. The bare sandstone of the hall, entry and rec room is the warm inner leaf")
     add("Thermal", f"Wall: indoor RH vs interstitial condensation (Glaser) at {to_} C", rhp, 100 * w["rh_glaser"], "%", f"Highest indoor RH with none anywhere in the build-up, outdoor 90% RH; cellular glass sd {c_['cg']['sd_m']} m is the vapour control, on the cold side of the sandstone")
     add("Thermal", f"Window jamb: frame in the cellular glass plane, deep sandstone reveal (2-D plan) at {to_} C: indoor RH vs condensation", rhp, 100 * wi["rh_max"], "%", f"psi {wi['psi']:.3f} W/mK; coldest jamb face {wi['t_jamb']:.1f} C. At the inner sandstone face (v2's rule) psi was 1.85 and the jamb -5.7 C")

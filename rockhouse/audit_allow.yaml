@@ -6,23 +6,15 @@
 # runs to the bare stone face since the insulation moved outside it, owner 2026-12-18, so the key's y is 0 or 1). The drywall
 # band and the hall ceiling stop clean against them (checked: no volume shared). If a finish ever cuts one, the finding's key becomes
 # "stone in room cut" and these entries no longer cover it.
-- key: "a:main:Great hall:stone in room@49,[01]"
+- key: "a:main:Great hall:stone in room@50,[01]"
   reason: "Exposed by design: the rib springs from the bare stone pier between glass bays W51 and W52; ceiling and drywall cut clean round it"
-- key: "a:main:Great hall:stone in room@51,[01]"
-  reason: "Exposed by design: the rib springs from the bare stone pier between glass bays W51 and W52; ceiling and drywall cut clean round it"
-- key: "a:main:Great hall:stone in room@61,[01]"
+- key: "a:main:Great hall:stone in room@62,[01]"
   reason: "Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it"
-- key: "a:main:Great hall:stone in room@63,[01]"
-  reason: "Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it"
-# a: the entry's north wall ribs (frames 50 and 62, two leaves each) now spring bare from the exposed sandstone of the north wall, like the
+# a: the entry's north wall ribs (frames 50 and 62) now spring bare from the exposed sandstone of the north wall, like the
 # south ribs: their drywall casings are gone (Scene.rib_casings skips the hall frames). The ceiling stops clean round them.
-- key: "a:main:Entry:stone in room@49,[45][09]"
+- key: "a:main:Entry:stone in room@50,[45][09]"
   reason: "owner: exposed sandstone in hall (2026-12-18)"
-- key: "a:main:Entry:stone in room@51,[45][09]"
-  reason: "owner: exposed sandstone in hall (2026-12-18)"
-- key: "a:main:Entry:stone in room@61,[45][09]"
-  reason: "owner: exposed sandstone in hall (2026-12-18)"
-- key: "a:main:Entry:stone in room@63,[45][09]"
+- key: "a:main:Entry:stone in room@62,[45][09]"
   reason: "owner: exposed sandstone in hall (2026-12-18)"
 
 # e: plan logic the owner asked for or accepted

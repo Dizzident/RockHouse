@@ -146,7 +146,7 @@ def plants():
     U.log(f"RH plants {len(I)}")
 
 
-ENVELOPE = ("cavity_insulation", "roof_insulation", "granite_ties", "granite_struts")   # concept A (2026-12-18): the cellular glass and the stone ties and struts through it. In build mode the ties and struts come as granite pieces (out/pieces), drawn by material slot
+ENVELOPE = ("cavity_insulation", "roof_insulation", "granite_ties", "granite_struts", "roof_keys")   # concept A (2026-12-18): the cellular glass and the stone ties and struts through it. In build mode the ties and struts come as granite pieces (out/pieces), drawn by material slot
 
 
 def level():

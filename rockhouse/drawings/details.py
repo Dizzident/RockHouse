@@ -485,11 +485,11 @@ def envelope_sheet(h, proj):
                          ((xj + .4, -(i0 + i1) / 2), (xj + 1.0, -3.0), "Glass stops at the jamb line")):
         v.note(tip, at, txt, .085)
     # 5. roof section through its struts, mid-slope in a wing
-    RT = min((p for p in P if p.code == "RT" and p.key[2] == "HS" and 12 < ctr(p)[0] < 30 and 6 < ctr(p)[1] < 12), key=lambda p: (abs(ctr(p)[1] - 9), ctr(p)[0])); xr, yr, zr = ctr(RT)
+    RT = min((p for p in P if p.code == "RTu" and p.key[2] == "HS" and 12 < ctr(p)[0] < 30 and 6 < ctr(p)[1] < 12), key=lambda p: (abs(ctr(p)[1] - 9), ctr(p)[0])); xr, yr, zr = ctr(RT)
     s5 = .75; v = View(sh, "Roof section through the struts", (.9, 1.5), (8.4, 9.9), (yr - 5.0, zr - 6.0), s5, '3/4" = 1\'-0"'); u1 = yr - 5.0 + 8.4 / s5; z1 = zr - 6.0 + 9.9 / s5
     c0, c1 = R_["plank_in"] / 12 / cs, (R_["plank_in"] + R_["cg_in"]) / 12 / cs; zp_ = h.z_plank
     ins(v, sg.Polygon([(yr - 6, zp_(yr - 6) + c0), (u1 + 1, zp_(u1 + 1) + c0), (u1 + 1, zp_(u1 + 1) + c1), (yr - 6, zp_(yr - 6) + c1)])); cutv(v, "x", xr, (yr - 5.1, zr - 6.1, u1, z1))
-    for tip, at, txt in (((yr, zr), (yr - 4.8, zr + 6.0), f"Granite strut RT, {inch(R_['strut_in'])} square, two a bar:\nfrom the plank's rebate into the bar's slot"), ((yr + 1.2, zp_(yr + 1.2) + (c0 + c1) / 2), (yr + 1.8, zr - 4.0), f"Cellular glass {R_['cg_in']:g} in on the planks"),
+    for tip, at, txt in (((yr, zr), (yr - 4.8, zr + 6.0), f"Granite plates RTu and RTd, {inch(R_['strut_in'])} x {inch(R_['strut_w'])}, one of each a bar:\none leans up the slope, one down, from the plank's rebate"), ((yr + 1.2, zp_(yr + 1.2) + (c0 + c1) / 2), (yr + 1.8, zr - 4.0), f"Cellular glass {R_['cg_in']:g} in on the planks"),
                          ((yr - 1.0, zp_(yr - 1.0) + c0 / 2), (yr - 4.8, zr - 4.6), f"Sandstone plank {R_['plank_in']:g} in, bare below"), ((yr + .5, zp_(yr + .5) + c1 + .9), (yr - 4.8, zr + 4.6), f"Granite roof bar {R_['granite_in']:g} in over a {R_['cavity_in']:g} in drained cavity")):
         v.note(tip, at, txt, .085)
     # 6. grade line: the glass runs down to the footing (west gable, looking north)
@@ -617,7 +617,7 @@ def framing(h, proj):
     fin(v, False)
     sh.side_notes([f"1. Strip footings: granite blocks {ftin(f['thickness'])} thick, {ftin(f['wall_width'])} wide, underside {ftin(-18)} on sound rock cleaned and levelled with lean mortar. They run under all four outside walls and both cross walls.",
         f"2. Pier footings: {ftin(-4.5)} to {ftin(-2.52)}, 1 ft wider than the pier each side and 1 ft past the nose.", "3. Pier footings sit beside the basement cut. Keep the rock bench intact. If joints dip toward the cut, take piers down to basement level.",
-        f"4. Frame columns C1 stand in the wall chases at y = {ftin(-1.29)} and {ftin(D + 1.29)} and bear on duplex plates on the strip footing at {ftin(-16)}.", f"5. Mid-depth C1 posts (y = {ftin(D / 2)}) bear on 3 ft square granite pads.",
+        "4. No columns in the walls (2026-12-22): the jambs at every frame are solid 36 in stone from the footing to the rib, and the floor beams sit in pockets in them.", f"5. Mid-depth C1 posts (y = {ftin(D / 2)}) bear on 3 ft square granite pads.",
         f"6. Highest rock pressure with no steel is under a wing pier; see the calculation report. Assumed capacity {h.p['rock_bearing_kpa']} kPa.",
         f"7. Heater (A-503): a {ftin(HT_.HEARTH_PIER[2] - HT_.HEARTH_PIER[0])} square sandstone hearth pier and a round sandstone wall {ftin(HT_.ROUND['r1'] - HT_.ROUND['r0'])} thick ({ftin(2 * HT_.ROUND['r0'])} inside, two {ftin(2 * HT_.ROUND['R'])} voussoir arches), through the basement floor to the rock at {ftin(HT_.PIER_FOOT)}, carry the pit's stone ring beam ({ftin(2 * HT_.BASIN['ring'][0])} to {ftin(2 * HT_.BASIN['ledge'][1])} across, dashed). No C1 post under the pit."]); out.append(sh)
     # ---- S-102 main floor
@@ -637,7 +637,7 @@ def framing(h, proj):
     for w_ in WL(): hole(v, w_, "SPIRAL\nSTAIR WELL")
     fin(v)
     bs_ = {g: HT_.beam_stops(g) for g in HL if HT_.beam_stops(g)}; ys_ = min(b[0] for b in bs_.values()) if bs_ else 0; yn_ = max(b[1] for b in bs_.values()) if bs_ else 0
-    sh.side_notes([f"1. B2 at every frame line, spanning wall to wall ({ftin(D + 1.8)}) with a C1 post at mid-depth in the basement, so each span is {ftin(D / 2)}. "
+    sh.side_notes([f"1. B2 at every frame line, its ends in pockets of the stone jambs, with a C1 post at mid-depth in the basement, so each span is {ftin(D / 2)}. "
         + (f"At the heater's pit (grids {', '.join(str(h.grid.index(g) + 1) for g in bs_)}) the B2 stop on the outer ledge of its stone ring beam ({ftin(HT_.BASIN['ledge'][1] - HT_.BASIN['ring'][1])} wide) at y = {ftin(ys_)} and {ftin(yn_)}, "
            f"on 1/8 in duplex shims, and need no post: wall face to ledge {ftin(ys_)}, ledge to the north wall {ftin(D - yn_)}. The joists stop on the ledge round the pit." if bs_ else ""),
         "2. Deck between beams: 3 in granite flags on duplex trays in the hall, kitchen and wet rooms; joists at 16 in with subfloor elsewhere. Joists span frame to frame (east-west).",
@@ -678,7 +678,7 @@ def framing(h, proj):
         f"2a. Window landings ({ftin(h.WINDOW_LANDING)} deep, each the full width of its glass bay, open edge on the face of the rib pier): a G1 header spans the reveal jamb to jamb on the frame line (y = {ftin(WLs[0]['header'])}), on duplex seat angles fixed to the sandstone jambs with two undercut anchors each; it carries the gallery girder and the edge member. "
         f"A G1 landing beam at y = {ftin(WLs[0]['beam'])} runs from a seat angle on the cross wall over the gallery girder (moment splice) and cantilevers {ftin(abs(WLs[0]['edge'] - (hx0 + gw - h.EDGE_IN)))} to the edge member. The steel only bears on the stone; no stone relies on it (calculation report). The big window's glass is the guard where the floor meets it: laminated, designed for guard loads (ASSUMED, to confirm).",
         f"3. H walkway (2026-12-20): the gallery edge girders run on, continuous over the north bridge girder, and cantilever {ftin(h.gallery_girder_end - by1)} to y = {ftin(h.gallery_girder_end)}, clear of the spiral wells. Each stair landing: two G1 landing beams (y = {ftin(h.stair_landings[0]['beams'][0])} and {ftin(h.stair_landings[0]['beams'][1])}) from seat angles on the cross wall over the girder (the north one on its end), cantilevered {ftin(h.stair_landings[0]['member'] - (hx0 + gw - h.EDGE_IN))} to a G1 edge member under the rib-plane edge; the deck round the well and to the leg's tip cantilevers on its joists past the north beam. No post: the view from the front door to the heater stays open. The glass guard shoes bolt through the deck edges (calculation report).", f"4. L1 pair carries the stone over arch A01 ({ftin(A01.w)} wide) between the great hall and the kitchen.",
-        "5. Joists at 16 in, replaceable, hung between beam flanges.", "6. Hall frames (grids " + ", ".join(str(h.grid.index(g) + 1) for g in HL) + ") have no second floor beam: the hall is open to " + ftin(h.lv["hall_ceiling"]) + "."]); out.append(sh)
+        "5. Joists at 16 in, replaceable, hung between beam flanges. Each wing and hall floor is strapped to the gables and cross walls it meets (about 72 stainless straps in all, S-106).", "6. Hall frames (grids " + ", ".join(str(h.grid.index(g) + 1) for g in HL) + ") have no second floor beam: the hall is open to " + ftin(h.lv["hall_ceiling"]) + "."]); out.append(sh)
     # ---- S-104 attic floor
     sh, v, ss, gr = base("S-104", "Attic floor framing", "Attic floor framing plan", h.lv["attic"] + 4)
     H3 = unary_union(WL())
@@ -686,30 +686,69 @@ def framing(h, proj):
     for p, q in zip([L - W_] + WG[3:], WG[3:] + [L]): joists(v, p, q, h.fin, D - h.fin, "x")
     for p, q in zip([a] + HL, HL + [b]): joists(v, p, q, h.fin, D - h.fin, "x", hole=H3)
     v.poly(gr, "granite", "edge"); v.poly(ss, "sandstone", "cut")
-    for g in WG: beam(v, g, -.9, D + .9, "B1", D * .28); post(v, g, D / 2)
-    for g in HL: beam(v, g, -.9, D + .9, "T1", D * .28, lw=4.0)
+    a_ = ST.attic_seat(h)[1] / 12
+    for g in WG: beam(v, g, a_, D - a_, "B1", D * .28); post(v, g, D / 2)
+    for g in HL: beam(v, g, a_, D - a_, "T1", D * .28, lw=4.0)
     for w_ in WL(): hole(v, w_, "SPIRAL\nSTAIR WELL")
-    for g in F: v.line([(g, -1.9), (g, D + 1.9)], "hidden", lw=.4)
-    v.text(F[0] + .7, D * .75, f"TR TIE BARS AT {ftin(h.p['steel_tie_z'])}", .075, rot=90, color=INK, bg=True)
     fin(v)
-    sh.side_notes([f"1. Hall: T1 at grids " + ", ".join(str(h.grid.index(g) + 1) for g in HL) + f", full depth ({ftin(D + 1.8)}) with no intermediate support, at {ftin(h.lv['attic'] - .9)}.",
+    sh.side_notes([f"1. Hall: T1 at grids " + ", ".join(str(h.grid.index(g) + 1) for g in HL) + f", rib to rib ({ftin(D - 2 * a_)}) with no intermediate support, at {ftin(h.lv['attic'] - .9)}, its ends in notches of the rib springers (RS14 to RS16), 1 in clear all round on duplex seat plates.",
         f"2. Wings: B1 at {ftin(h.lv['attic'] - 1.25)} on C1 posts at mid-depth, as on the second floor.", "3. Each spiral stair well is ringed by a curved galvanized I curb (T1 section) hung from the hall T1 (the T1 web runs on past the well, one flange coped to it: never cut the web) and from trimmers off the cross wall.",
-        f"4. TR: two {h.p['steel_sections']['TR']['bar_d']} mm duplex tie bars at each frame, at {ftin(h.p['steel_tie_z'])}, tie the rafter feet. They cross the attic rooms {ftin(h.p['steel_tie_z'] - h.lv['attic'])} above the floor.",
+        "4. No steel above this floor: the rafters, their columns and the tie bars that crossed the attic rooms are gone (owner, 2026-12-22).",
         "5. Rib haunches stand in the attic rooms between floor and roof planks; floor framing stops 1/2 in clear of the rib faces."]); out.append(sh)
     # ---- S-105 roof
-    sh, v, ss, gr = base("S-105", "Roof framing", "Roof framing plan: ribs, rafters and planks", 30.0); v.poly(roof_outline(h), "none", "hidden")
+    sh, v, ss, gr = base("S-105", "Roof framing", "Roof framing plan: ribs and planks", 30.0); v.poly(roof_outline(h), "none", "hidden")
     plank = lambda p: p.kind in ("sandstone_plank", "granite_plank")      # the planks as the model sets them, seen from above
     KD.draw(v, KD.seen(h, KD.view(h, "z"), plank), "beyond", "joint", lw=.3, z=1, hatch=False)
     S_, G_ = stone_polys(h, 30); v.poly(S_, "sandstone", "cut")
     for p in h.piers: v.rect(p[2], p[4], p[3], p[5], "granite", "light", hatch=False)
-    for g in F: v.rect(g - 1.5, 0, g + 1.5, D, "sandstone", "edge"); v.line([(g, -1.89), (g, D + 1.89)], "steel", lw=2.6); v.text(g - .6, D * .3, "R2" if g in HL else "R1", .1, rot=90, color=INK, bold=True, bg=True)
+    for g in F: v.rect(g - 1.5, 0, g + 1.5, D, "sandstone", "edge"); v.text(g - .3, D * .3, "RIB 36 IN", .08, rot=90, color=INK, bold=True, bg=True)
     v.line([(-5.5, D / 2), (L + 5.5, D / 2)], "cut", lw=1.6); v.text(L / 2, D / 2 + .8, "RIDGE", .1, bold=True, bg=True)
     fin(v)
-    sh.side_notes([f"1. At every frame: a pair of rafters (R1 in the wings, R2 in the hall) from the column cap to the ridge, in a {h.p['rib']['slot_in']:.0f} in slot between two {h.p['rib']['leaf_in']:.0f} in sandstone rib leaves.",
-        f"2. Sandstone roof planks (drawn as set by the model), {h.p['roof']['plank_in']:.0f} in thick ({ST.Joint(h, 'roof').plank_hall:g} in over the hall), one roof course ({ST.Joint(h, 'roof').course:.2f} in) wide up the slope, span rib to rib (wing bays {ftin(h.bays[0])}, hall bays {ftin(h.bays[1])}). The first plank of each bay is granite (eave). Joints break over the slot.",
+    sh.side_notes([f"1. At every frame: one solid sandstone rib, {2 * h.p['rib']['leaf_in']:.0f} in wide, a pointed arch from wall to wall. It carries the roof on its own: no rafters, ties or columns (owner, 2026-12-22). How the roof locks together, and the order of work: S-106.",
+        f"2. Sandstone roof planks (drawn as set by the model), {h.p['roof']['plank_in']:.0f} in thick ({ST.Joint(h, 'roof').plank_hall:g} in over the hall), one roof course ({ST.Joint(h, 'roof').course:.2f} in) wide up the slope, span rib to rib (wing bays {ftin(h.bays[0])}, hall bays {ftin(h.bays[1])}). The first plank of each bay is granite (eave). Ends meet on the middle of the rib.",
         f"3. Each plank end sits on a level seat sawn in a rib wedge ({ST.Joint(h, 'roof').seat[0]:g} in deep), so nothing relies on friction to stay on the slope. See ST-105.",
         "4. Gables and cross walls carry planks directly.", f"5. Granite roof bars over the planks: {Rj_w(h)} in long, {ST.Joint(h, 'roof').course:.2f} in courses on the slope, sawn side lap. See ST-101 to ST-103."]); out.append(sh)
-    return out
+    out.append(stone_roof(h, proj)); return out
+
+
+def stone_roof(h, proj):
+    """S-106: the parts that lock the stone roof together, from the kit, and the order of building it."""
+    sh = Sheet("S-106", "Stone roof: how it locks together", proj); K = KD.model(h).K; R = K.R; n = KD.counts(h); D_ = h.p["deck"]; A = checks.allstone(h); q = R.u["strip"]
+    kit = lambda c: ST.to_trimesh(K.solid(c).transform(ST.SWAP)); c_ = lambda *k: sum(n[i] for i in k if i in n)
+    T = [("P108", "Plank with its grooves", 1, f"Two grooves in each bed for the keys, just clear of the ribs where a plank bends least; one in each end for a tongue. All sawn straight through."),
+         ("DK", "Deck key", 3, f"Granite dovetail wedge, {D_['key']['end']:g} in at the ends, {D_['key']['waist']:g} at the waist, {D_['key']['z'][1] - D_['key']['z'][0]:g} high. Dropped in from above and driven tight. {c_('DK', 'DK4', 'DK1'):,} set."),
+         ("DT", "Deck tongue", 3, f"Level granite wedge in the ends of two planks on one rib, {D_['tongue']['h']:g} in high. Slid in from the uphill side before the next course. {c_('DT'):,} set."),
+         ("RTu", "Leaning plate RTu", 2, f"Granite, {inch(R.strut)} x {inch(R.plate_w)}, leaning up the slope. Its partner RTd leans down. Every bar stands on one of each, so no shaking tips both. {c_('RTu', 'RTd', 'RTr'):,} set."),
+         ("RB", "Side-joint strip", 2, f"Loose granite, {inch(q['t'])} thick, in a kerf of each bar behind the lap: a second line against rain, and the stop that keeps the bars on their plates. {c_('RB', 'RBr'):,} set."),
+         ("RJLv", "Verge bar, 54 in", .6, "One and a half bars in one piece with its leg over the plank ends. It replaces the half bar at the gables, which had one plate to stand on.")]
+    for i, (code, name, sc, txt) in enumerate(T):
+        m = kit(code); m.apply_scale(sc); x, y = .9 + (i % 3) * 6.4, 17.2 - (i // 3) * 6.4; iso(sh, m, (x, y + 1.1), (6.0, 4.6), f"{code}  {name.upper()}" + (f"  (x{sc:g})" if sc > 1 else ""), az=-38, el=28)
+        sh.ptext(x + 3.0, y + .75, f"{txt}\n{K.solid(code).volume() * .0254 ** 3 * (2700 if K.types[code]['mat'].startswith('granite') else 2345):,.0f} kg", .13, ha="center", wrap=62)
+    w = A["wall"]; g = A["gravity"]; mu = h.p["friction"]["stone_stone"]
+    sh.ptext(20.6, 22.9, "HOW IT WORKS", .16, bold=True)
+    y = sh.ptext(20.6, 22.5, "\n".join([
+        f"1. Gravity needs no key: every plank sits on level seats and every rib is an arch. The stone stands down to a friction of {max(v['friction'] for k in g.values() for v in k.values()):.2f}; {mu:g} is assumed.",
+        f"2. In an earthquake along the ribs (north-south) a rib alone would start to rock. The planks, keyed along their beds and tongued at their ends, act as one plate a slope and carry the push, up to {max(q[0] for v in A['rib'].values() for q in v['hand_over'])} kN a rib, to the cross walls and gables.",
+        f"3. The weakest wall is the east cross wall pushed south: it stands {min(w['CE']['0.6']['with_pier']):.2f} times the design earthquake, {min(w['CE']['0.5']['with_pier']):.2f} if friction is only 0.5, and both count the granite pier behind it.",
+        f"4. The roof bars were shaken with 16 earthquakes in a 3-D model: no plate fell at the design level or at {2.1:g} times it. They moved {A['shake']['1.0']['max_mm']:.0f} and {A['shake']['2.1']['max_mm']:.0f} mm at most."]), .155, wrap=78)
+    sh.ptext(20.6, 15.6, "THE STONE DEPENDS ON THESE", .16, bold=True)
+    sh.ptext(20.6, 15.2, "\n".join([
+        f"A. Friction of the sawn stone MEASURED, wet and dusty, at {mu:g} or more.", "B. Every key and tongue driven tight. Loose ones do nothing until the roof has already moved an inch.",
+        "C. Upright joints beside the rib jambs, both long walls, packed solid with lime mortar.", "D. The level pier struts (PS) behind the east cross wall packed tight, so its south pier helps it.",
+        "E. Every ring stone sounded for seams before it is set: there is no steel to catch a rib that loses one.", "F. Gables strapped to each floor (S-201). When the straps are gone the gables rock but do not fall.",
+        "G. Sprinklers in the attic.", "H. A structural engineer accepts dry stone with no ductility, and the factor of 1.5 on the roof."]), .155, wrap=78)
+    sh.ptext(.9, 9.9, "ORDER OF WORK", .16, bold=True)
+    sh.ptext(.9, 9.5, "\n".join([
+        "1. Walls, piers and floors up to the attic. Floor beams go into their pockets as the jambs rise. Attic floor boarded: it is the working deck.",
+        "2. Springers RS11 to RS19 on every frame. FROM RS14 UP THEY LEAN INTO THE ROOM: prop each stack to the attic floor until its ring is closed.",
+        "3. Set the rolling support frame under the first rib, on rails over the hall and wing floor beams. Jack it to line. Brace it to the attic floor, NOT to the gable.",
+        "4. Lay the ring stones from both sides at once, crown last. Close the crown, pack the joints, lower the jacks a quarter turn at a time, both sides together. Leave the rib braced sideways.",
+        "5. Roll the frame to the next rib. When two ribs stand, lay the planks between them from the eave up: plank, tongue in its end, two keys in its bed, next plank. The planks brace the ribs: only then take the side bracing off.",
+        "6. Gables rise with the planks. A free gable has raking shores on both sides: in a strong wind it stands only 15 to 22 ft above its last tie.",
+        "7. When all planks of a slope are keyed: glass boards, then from the eave up and from right to left: two plates, the bar, the strip in its side joint. Ridge last."]), .155, wrap=190)
+    sh.ptext(.9, 3.9, "LATER", .16, bold=True)
+    sh.ptext(.9, 3.5, "Re-roof by small patches, never a whole slope at once: with both bays beside a rib stripped on one side the rib is close to falling. A roof bar, plate, strip or glass board can be changed alone; a plank comes out upward after the bars and keys above it.", .155, wrap=190)
+    return sh
 
 
 def t_(h): return h.tw
@@ -722,44 +761,37 @@ def steel_rows(h):
     """Members, counts and lengths, laid out as pieces.Shell.steel."""
     P = h.p["steel_sections"]; cs = math.cos(h.pitch); D = h.D; F = h.frames; HL = h.hall_lines; WG = [g for g in F if g not in HL]; a, b = h.hall_x
     hx0, hx1, gw, by0, by1, tip = gallery(h)
-    def col(g):
-        R = "R2" if g in HL else "R1"; rd = P[R]["d"] / 304.8 / 2 + .04; z = h.z_plank(-1.29) - rd / cs - .9; return z + 16
-    rl = lambda: (D / 2 - .03 + 1.89) / cs
+    e_ = 2 * (h.p["rib"]["pocket"]["d"] - 1) / 12; a_ = 2 * ST.attic_seat(h)[1] / 12
     A01 = next(o for o in h.openings if o.id == "A01")
-    M = {"C1": [(2, col(g)) for g in F] + [(2, 12.3) for g in WG] + [(1, h.lv["basement"] * -1 - 1.6) for g in F],
-         "R1": [(2 * len(WG), rl())], "R2": [(2 * len(HL), rl())], "T1": [(len(HL), D + 1.8)], "B1": [(2 * len(WG), D + 1.8)], "B2": [(len(F), D + 1.8)],
+    M = {"C1": [(2, 12.3) for g in WG] + [(1, h.lv["basement"] * -1 - 1.6) for g in F],
+         "T1": [(len(HL), D - a_)], "B1": [(len(WG), D + e_), (len(WG), D - a_)], "B2": [(len(F), D + e_)],
          "G1": [(2, b - a + 1.2), (2, tip - h.window_landings[0]["header"])] + [(1, l["bay"][1] - l["bay"][0]) for l in h.window_landings] + [(1, abs(l["edge"] - l["wall"])) for l in h.window_landings] + [(1, l["beam"] - l["header"]) for l in h.window_landings], "L1": [(2, A01.w + 3)], "M1": [(2 * len(h.glass_bays), h.glass["z1"] - h.glass["z0"])]}
     rows = []; tot = 0
     for k, lst in M.items():
         v = P[k]; s = checks.section(v); n = sum(q for q, _ in lst); w = sum(q * l for q, l in lst) * .3048 * s["kg_m"] / 1000; tot += w
         ls = sorted(set(round(l, 1) for _, l in lst)); lt = ", ".join(ftin(l) for l in ls[:3]) + (" ..." if len(ls) > 3 else "")
         rows.append([k, v["use"], f"{v['d']} x {v['b']} x {v['tf']} x {v['tw']}", f"{s['kg_m']:.0f}", f"{s['I'] * 1e12 / 1e6:,.0f}", str(n), lt, f"{w:.1f}"])
-    tr = P["TR"]; kg = math.pi / 4 * (tr["bar_d"] / 1000) ** 2 * 7800; n = tr["n"] * len(F); w = n * (D + 1.6) * .3048 * kg / 1000; tot += w
-    rows.append(["TR", tr["use"].replace("34.5", f"{h.p['steel_tie_z']:g}"), f"{tr['n']} x {tr['bar_d']} mm round, upset ends", f"{kg:.0f}", "-", str(n), ftin(D + 1.6), f"{w:.1f}"])
     return rows, tot
 
 
 def steel(h, proj):
     sh = Sheet("S-201", "Steel schedule and connections", proj); P = h.p["steel_sections"]
     rows, tot = steel_rows(h)
-    y = sh.table(1.1, 22.8, ["Mark", "Use", "d x b x tf x tw (mm)", "kg/m", "I (10^6 mm4)", "No.", "Length", "Tonnes"], rows, [.8, 5.2, 3.2, .8, 1.4, .7, 2.2, 1.0], h=.115, title="STEEL SCHEDULE (duplex 2205: R1, R2, TR, L1, M1 and C1 in the wall chases; galvanized 350W: T1, B1, B2, G1, C1 at mid-depth)", rh=.28)
+    y = sh.table(1.1, 22.8, ["Mark", "Use", "d x b x tf x tw (mm)", "kg/m", "I (10^6 mm4)", "No.", "Length", "Tonnes"], rows, [.8, 5.2, 3.2, .8, 1.4, .7, 2.2, 1.0], h=.115, title="STEEL SCHEDULE (floors only since 2026-12-22. Galvanized 350W: T1, B1, B2, G1, C1 at mid-depth; duplex 2205: L1, M1)", rh=.28)
     sh.ptext(1.1, y - .15, f"Total about {tot:.0f} tonnes before connections, stair stringers, guards and trays.", .13, bold=True)
     s = .085
-    a = View(sh, "Eave node: rafter, column, tie", (16.9, 12.4), (7.0, 9.6), (-40, -70), s, "about 1\" = 1'-0\"", unit="in"); t = h.tan
-    a.poly([(-14, -70), (-5, -70), (-5, -27), (-14, -37.5)], "steel", "steel"); rf = lambda x, d: (x, (x + 9.5) * t - 2 - d / math.cos(h.pitch)); a.poly([rf(-16, 0), rf(34, 0), rf(34, 20), rf(-16, 20)], "steel", "steel"); a.rect(-4, -14, 42, -12.2, "steel", "steel"); a.circle((-9.5, -13), 4.5, "cut", "grey"); a.circle((-9.5, -13), 2, "cut", "white")
-    a.poly([(-24, -70), (-15.5, -70), (-15.5, -42), (-24, -52)], "sandstone", "edge"); a.rect(-3.5, -70, 12, -30, "sandstone", "edge"); a.note((-9.5, -13), (-39, 22), "75 mm duplex pin, double gusset", .105); a.note((25, -13), (4, -22), "Rafter tie TR", .105); a.note((-9.5, -50), (14, -50), "Column C1 in chase", .105)
-    b = View(sh, "Rib, rafter and plank seat, section along roof", (24.7, 12.4), (6.8, 9.6), (-24, -38), s * 1.55, "about 1 1/2\" = 1'-0\"", unit="in")
-    lf, sl = h.p["rib"]["leaf_in"], h.p["rib"]["slot_in"] / 2
-    b.rect(-sl - lf, -38, -sl, 0, "sandstone", "cut"); b.rect(sl, -38, sl + lf, 0, "sandstone", "cut"); P1 = P["R1"]; d_, b_ = P1["d"] / 25.4, P1["b"] / 25.4
-    b.rect(-b_ / 2, -.4, b_ / 2, .4, "steel", "steel"); b.rect(-b_ / 2, .4 - d_, b_ / 2, 1.2 - d_, "steel", "steel"); b.rect(-.25, 1.2 - d_, .25, -.4, "steel", "steel"); b.rect(-24, .4, -.2, 14.4, "sandstone", "cut"); b.rect(.2, .4, 24, 14.4, "sandstone", "cut"); b.rect(-24, 15.4, 24, 24, "granite", "cut")
-    b.dim((-sl - lf, -30), (-sl, -30), -33, h=.1, metric=False); b.dim((-sl, -30), (sl, -30), -33, h=.1, metric=False); b.dim((sl, -30), (sl + lf, -30), -33, h=.1, metric=False); b.note((12, .2), (-23, -26), "10 mm gap: planks rest on steel now,\non stone if the steel is ever lost", .105)
+    a = View(sh, "Beam end in its pocket, plan", (16.9, 12.4), (7.0, 7.6), (-14, -28), .2, "about 2 3/8\" = 1'-0\"", unit="in"); k_ = h.p["rib"]["pocket"]; w_ = k_["w"]; bw = P["B1"]["b"] / 25.4
+    a.poly([(-14, 0), (-w_ / 2, 0), (-w_ / 2, -k_["d"]), (w_ / 2, -k_["d"]), (w_ / 2, 0), (18, 0), (18, -24), (-14, -24)], "sandstone", "cut"); a.rect(-bw / 2, -k_["d"] + 1, bw / 2, 9, "steel", "steel"); a.rect(-bw / 2 - .4, -k_["d"] + 1, bw / 2 + .4, -k_["edge"], "none", "hidden")
+    a.dim((-w_ / 2, -k_["d"]), (w_ / 2, -k_["d"]), -k_["d"] - 3, h=.1, metric=False); a.note((bw / 2 + .8, -5), (8, 5), "1 in clear all round:\nrust cannot jack the stone", .105); a.note((0, -k_["edge"] - 2), (-13, 6), "Duplex seat plate,\n1/8 in shims", .105); a.note((-10, -12), (-13, -26), "Solid 36 in jamb or rib springer", .105)
+    b = View(sh, "Gable strap at a floor, section", (24.7, 12.4), (6.8, 7.6), (-26, -14), .16, "about 1 15/16\" = 1'-0\"", unit="in")
+    b.rect(-24, -14, 0, 30, "sandstone", "cut"); b.rect(0, -1, 16, 0, "wood", "cut"); b.rect(0, -9, 1.5, -1, "wood", "edge"); b.rect(-10, -4.3, 16, -3.9, "steel", "steel"); b.circle((-10, -4.1), .8, "steel", "steel"); b.note((-9, -4.1), (-22, 12), "Undercut anchor in the\ngable's sandstone", .105); b.note((10, -4.1), (2, 14), "Stainless strap to three\njoists, about 72 in the\nhouse, renewable", .105)
     c = View(sh, "Floor beam on mid-depth post", (1.1, 4.4), (9.0, 7.4), (-34, -40), .11, "about 1 1/4\" = 1'-0\"", unit="in"); pass
     d2 = P["B1"]["d"] / 25.4; c.rect(-34, -2 - d2, 46, -2 - d2 + 1, "steel", "steel"); c.rect(-34, -3, 46, -2, "steel", "steel"); c.rect(-.25, -2 - d2 + 1, .25, -3, "steel", "steel")
     pc = P["C1"]["d"] / 25.4; c.rect(-pc / 2, -40, pc / 2, -2 - d2, "steel", "steel"); c.rect(-6, -2 - d2 - .8, 6, -2 - d2, "steel", "steel"); c.rect(-34, -2, 46, 0, "wood", "edge")
     for xx in (-3.5, 3.5): c.circle((xx, -2 - d2 - .4), .5, "cut", "white")
     c.note((3.5, -2 - d2 - .4), (10, -33), "Cap plate, four M24 galvanized bolts,\nslotted for movement", .11); c.note((0, -36), (10, -38.5), "C1 post at mid-depth", .11); c.text(20, -2 - d2 / 2, "B1 / B2", .12, color=INK2, bold=True)
-    sh.ptext(11.3, 11.4, "STEEL NOTES", .16, bold=True); sh.ptext(11.3, 11.0, "\n".join(["1. Roof frame, and every bolt, pin, seat angle and shim that meets stone: duplex 2205 (UNS S32205), 2209 filler. Floors (T1, B1, B2, G1, mid-depth posts, curbs): CSA G40.21 350W, hot-dip galvanized, replaceable. The floor steel never touches stone or duplex: shims and 1 in clear round every beam end, so rust cannot jack a stone (T1 flanges are cut to 10 in for the 6 ft 6 in at each end that runs between the rib leaves); insulating washers and sleeves at every joint to duplex.", "2. Fabricate the duplex in a shop used only for stainless. Pickle and passivate after welding. Reject any iron contamination.", "3. Chases are drained, ventilated and open to the attic so steel stays dry and can be inspected.", "4. Connections shown are concepts. Engineer to design welds, gussets, bolts and erection bracing.",
-        "5. Fire protection: Part 9 houses do not normally need rated steel, but the engineer must confirm. Stone and drywall cover all members except attic steel.", "6. Evidence for stainless in clean rural air covers decades, not millennia. 2205 pitting is negligible at that scale, but the 10,000-year figure is not proven. That is why the ribs exist.",
+    sh.ptext(11.3, 11.4, "STEEL NOTES", .16, bold=True); sh.ptext(11.3, 11.0, "\n".join(["1. Every bolt, pin, strap, seat plate and shim that meets stone: duplex 2205 (UNS S32205), 2209 filler. Floors (T1, B1, B2, G1, mid-depth posts, curbs): CSA G40.21 350W, hot-dip galvanized, replaceable. The floor steel never touches stone or duplex: shims and 1 in clear round every beam end, so rust cannot jack a stone (the T1 flanges are cut to 10 in at each end, where they enter the notches of the rib springers); insulating washers and sleeves at every joint to duplex.", "2. Fabricate the duplex in a shop used only for stainless. Pickle and passivate after welding. Reject any iron contamination.", "3. No steel in the roof or inside the walls: everything here can be seen and changed from the rooms.", "4. Connections shown are concepts. Engineer to design welds, gussets, bolts and erection bracing.",
+        "5. Fire protection: Part 9 houses do not normally need rated steel, but the engineer must confirm. Stone and drywall cover the members.", "6. Evidence for stainless in clean rural air covers decades, not millennia. 2205 pitting is negligible at that scale, but the 10,000-year figure is not proven. That is why the stone does not need it.",
         "7. Section sizes are governed by vibration and stiffness, so strength use is mostly below 70%. Counts and lengths above are taken from the model; add connections and waste."]), .13, wrap=150)
     return sh
 
@@ -769,8 +801,8 @@ INK2 = "#0b5c74"
 
 def ribs(h, proj):
     from ..calcs.thrust import Arch, run as trun
-    sh = Sheet("S-301", "Stone rib and pier, steel removed", proj); L = checks.loads(h); s = S18; D = h.D; t = h.tw; ts = h.ts; o = h.p["roof"]["overhang"]
-    res = trun(h); G = {c.item: c for c in checks.run(h)}; glim = next(c for c in G.values() if "wing rib alone" in c.item).capacity
+    sh = Sheet("S-301", "Stone rib and pier", proj); L = checks.loads(h); s = S18; D = h.D; t = h.tw; ts = h.ts; o = h.p["roof"]["overhang"]
+    res = trun(h); G = {c.item: c for c in checks.run(h)}
     tw_, th_ = h.bays
     for i, (nm, trib, sd, win, x) in enumerate(((f"Wing rib, grids " + ", ".join(str(h.grid.index(g) + 1) for g in h.frames if g not in h.hall_lines), tw_, h.p["pier"]["depth"], .35, 1.0),
                                                 (f"Great hall rib, grids " + ", ".join(str(h.grid.index(g) + 1) for g in h.hall_lines), th_, h.p["pier"]["hall_depth"], .6, 16.4))):
@@ -795,12 +827,12 @@ def ribs(h, proj):
     sh.table(1.1, 9.3, ["Rib", "Load case", "Safety factor", "Crown thrust kN", "Base load kN"], R[:n], [1.3, 3.4, 1.5, 1.7, 1.5], h=.105, rh=.235); sh.table(11.0, 9.3, ["Rib", "Load case", "Safety factor", "Crown thrust kN", "Base load kN"], R[n:], [1.3, 3.4, 1.5, 1.7, 1.5], h=.105, rh=.235)
     sw = [d["gsf"] for d in res if d["case"] == "Self-weight"]; lo = min(d["gsf"] for d in res if d["gsf"])
     sh.ptext(1.1, 6.6, "\n".join(["1. Method: thrust line (limit analysis) with no tension and no steel. If one line fits inside the stone, the arch stands. The safety factor is how much every section could shrink before no line fits.",
-        f"2. Under self-weight the factors are {sw[0]:.2f} (wing) and {sw[1]:.2f} (hall), above the usual target of 2 for permanent arches. The lowest factor among the cases that fit is {lo:.2f}. This is the backup state, not the service state.",
-        f"3. Earthquake with no steel: a wing rib standing alone holds up to about {glim:.3f} g. Demand is taken as {h.p['climate']['Sa02']:.3f} g, the same at every height; with the shaking 1.5 times stronger at the roof it does not hold. OPEN. Confirm the site value.",
-        f"4. Ribs: two {h.p['rib']['leaf_in']:.0f} in leaves, each a ring of sandstone wedges with joints sawn square to the soffit, on level-bedded springers in the sandstone wall; no mortar needed for stability. The haunches stand in the attic rooms. Stones on ST-105. "
+        f"2. Under self-weight the factors are {sw[0]:.2f} (wing) and {sw[1]:.2f} (hall), above the usual target of 2 for permanent arches. The lowest factor among the cases that fit is {lo:.2f}. This is how the roof works from the first day: there is no steel in it.",
+        f"3. Earthquake: a rib alone starts to rock at about {min(min(v['starts']) for k, v in checks.allstone(h)['rib'].items() if '0.6' in k):.3f} g with the roof shaken 1.5 times as hard, against {h.p['climate']['Sa02']:.3f} g asked. The deck, keyed and tongued (S-106), carries the rest to the cross walls and gables, which stand it. Friction 0.6 must be measured on the real stone.",
+        f"4. Ribs: one solid ring, {2 * h.p['rib']['leaf_in']:.0f} in wide, of sandstone wedges with joints sawn square to the soffit, on level-bedded springers in the sandstone wall; no mortar needed for stability. The haunches stand in the attic rooms. Stones on ST-105. "
         f"Two leaves (concept A, 2026-12-18): rib and sandstone wall, and the granite pier outside {ftin(h.pier_back - ts)} of cellular glass (pink). The thrust crosses the glass on granite struts at every frame pier (A-502): level struts PS and climbing struts PZ, one pair a course on most courses, hooked at both ends so they bond the leaves in tension too. The glass carries nothing; no steel crosses it.",
         f"5. Drawn thrust lines use the frame spacing of the model ({ftin(tw_)} wing, {ftin(th_)} hall). The table is from the calculation report (thrust.run), which still uses 9 ft and 12 ft; the safety factors differ by less than 0.01.",
-        "6. Planks settle about 10 mm when load transfers from steel to stone. The granite laps allow this movement, but expect some chipped arrises."]), .125, wrap=215)
+        "6. Take the support frame down slowly and evenly: each ring settles a few millimetres as its joints close (S-106)."]), .125, wrap=215)
     return sh
 
 
@@ -813,10 +845,10 @@ def schedules(h, proj):
         "W stone, drywall" if r.name == "Theater lobby" else "E and W stone, drywall" if r.name == h.LOUNGE else "Drywall"))
     yr = sh.table(.9, 22.9, ["No.", "Room", "Area sf", "Ceiling", "Floor", "Walls"], [[r.id, r.name, f"{r.area:.0f}", ftin(r.ceiling), "Granite flags" if r.finish != "finished" else fl.get(r.name, "Oak"), wl(r)] for r in R], [.7, 2.7, .85, .95, 1.5, 1.6], h=.115, title="ROOMS", rh=.235)
     from ..calcs.envelope import envelope; xs = envelope(h)
-    sh.ptext(.9, yr - .25, "EXPOSED SANDSTONE (owner, 2026-12-18). Great hall and entry (floor to the 24 ft ceiling, gallery walls and frame chases included), attic rec room (to the roof), "
+    sh.ptext(.9, yr - .25, "EXPOSED SANDSTONE (owner, 2026-12-18). Great hall and entry (floor to the 24 ft ceiling, gallery walls included), attic rec room (to the roof), "
              "the west cross wall of the theater lobby and the lounge and the lounge's east cross wall behind the bar: dressed sandstone left bare, no drywall, paint or trim, on every wall, the outer walls included: the cellular glass "
              "is outside the sandstone, behind the granite skin (A-502). Joints follow the stone kit (21 in courses, 36/24/18/12 in stones in running bond), raked back in lime mortar. Every outer "
-             "opening has a deep sandstone reveal to its frame. No switch, outlet, box or fixing in these faces: keypads in the frame chases, floor boxes, ceiling and stair lighting only; "
+             "opening has a deep sandstone reveal to its frame. No switch, outlet, box or fixing in these faces: keypads by the doors (wires in the bed joints), floor boxes, ceiling and stair lighting only; "
              f"art hangs on bronze pins in the bed joints. Outer walls: U {xs['wall']['U']:.2f} W/m2K, stone face {xs['wall']['t_si']:.0f} C at {xs['t_out']} C; see the calculation report (section 8) and M-101 note 8.", .1, wrap=125)
     O = [o for o in h.openings if o.kind in ("window", "bigwindow")]; grp = {}
     for o in O: grp.setdefault((o.w, o.h, o.kind, round(o.z0 - h.lv[o.level], 2)), []).append(o.id)
@@ -833,7 +865,7 @@ def schedules(h, proj):
     G = {}                                                               # stones set by the model, by group: count, cu ft
     grp = {"granite_roof": "Roof granite bars", "granite_eave": "Roof granite bars", "granite_verge": "Roof granite bars", "granite_ridge": "Roof granite bars", "granite_plank": "Granite eave planks",
            "granite_wall": "Wall granite skin bars, heads, sills", "granite_head": "Wall granite skin bars, heads, sills", "granite_sill": "Wall granite skin bars, heads, sills", "granite_baffle": "Granite baffle strips",
-           "granite_pier": "Granite pier and plinth blocks", "footing": "Granite footing blocks", "granite_tie": "Granite wall ties and pier struts", "granite_strut": "Granite roof struts", "sandstone_wall": "Sandstone walls", "sandstone_rib": "Sandstone ribs", "sandstone_plank": "Sandstone roof planks"}
+           "granite_pier": "Granite pier and plinth blocks", "footing": "Granite footing blocks", "granite_tie": "Granite wall ties and pier struts", "granite_strut": "Granite roof plates", "granite_key": "Granite deck keys and tongues", "granite_strip": "Granite strips in the roof side joints", "sandstone_wall": "Sandstone walls", "sandstone_rib": "Sandstone ribs", "sandstone_plank": "Sandstone roof planks"}
     for p in KD.model(h).P:
         if p.kind in grp: c_, v_ = G.get(grp[p.kind], (0, 0.0)); G[grp[p.kind]] = (c_ + 1, v_ + p.m.volume())
     yq = 22.9 - .3 - (n + 1) * .25 - .8

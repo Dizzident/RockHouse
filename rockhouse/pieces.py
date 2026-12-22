@@ -285,11 +285,12 @@ class Shell:
 
     def leaf(self, F, k, a, b, holes, n0, stock, pre, part="sandstone_walls"):
         """Fill course k of a sandstone leaf from a to b, leaving the holes open, with stock lengths in bond with the course below."""
-        x = a; f = F.name
+        x = a; f = F.name; C_ = self.cover.get((f, k - 1)) if k > 18 else None                 # a stepped course that runs out past the one below ends on a stone of 24 in or more, never on a sliver half off its bed (2026-12-22)
+        hang = [q for q, o in ((a + 12, C_ and a < min(c[0] for c in C_) - .1), (b - 12, C_ and b > max(c[1] for c in C_) + .1)) if o]
         for h0, h1 in sorted(holes) + [(b, b)]:
             h0, h1 = max(h0, a), min(h1, b)
             if h0 > x:
-                r = fill(x, h0, self.J[f, k - 1], stock, pref=0 if k % 2 == 0 else 18)
+                r = fill(x, h0, self.J[f, k - 1] + hang, stock, pref=0 if k % 2 == 0 else 18)
                 if r is None: raise ValueError(f"wall {f} course {k}: {x}..{h0} cannot be filled from stock")
                 u = x
                 for l in r:
@@ -331,7 +332,7 @@ class Shell:
                 for k in S["PS"]: self.put("PS", F.at(l + xs, 0, 21 * k), (k - 1, 3, f), (0, 0, 1.6), part="granite_ties")
                 for k in S["PZ"]: self.put("PZ", F.at(l + xz, 0, 21 * k), (k - 1, 3, f), (0, 0, 1.6), part="granite_ties")
 
-    def baffle(self, F, u, k): self.put("BF", F.at(u, 0, 21 * k) @ self.BF, (k, 2, F.name), (0, 0, 2.4), part="granite_wall")
+    def baffle(self, F, u, k): self.put("BFc" if k == 17 and F.name in "SN" else "BF", F.at(u, 0, 21 * k) @ self.BF, (k, 2, F.name), (0, 0, 2.4), part="granite_wall")
 
     def bars(self, F, a, b, k, lens=None, skew=(False, False), ends=(True, True)):
         """One run of wall bars on course k, in running bond unless the lengths are given, with a baffle in every joint
@@ -476,7 +477,7 @@ class Shell:
                     end = "L" if a == B[0][0] else "R" if b == B[-1][1] else ""; first = j == (13 + hall0 if hall and side == "HS" else 13); a, b = (p0 if low and a == c0 else a), (p1 if low and b == c1 else b); n = b - a
                     hand = end or ("L" if low and a == p0 else "R" if low and b == p1 else "")
                     gran = first or (low and bool(hand))                               # granite where a plank is the eave soffit or ends at the side of the lower hall roof
-                    code = f"E{n}{hand}" + ("k" if not first else "") if gran else f"P{'H' if hall else ''}{n}" + (("p" if j <= 18 else "g") + end if end else hand) + ("c" if j == jb else "")
+                    code = f"E{n}{hand}" + ("k" if n == 183 else "") if gran else f"P{'H' if hall else ''}{n}" + (("p" if j <= 18 else "g") + end if end else hand) + ("c" if j == jb else "")
                     self.put(code, F.at(a + g / 2, y, zu(y)), (j, a, side), (0, 0, 3.0), part="granite_roof_" + side[1] if gran else "sandstone_planks")
                     kx = [a + g / 2 + x for x in K.keys[code.rstrip("k") if gran else code.rstrip("c")]]; row.setdefault(j, []).append((a, b))
                     if not first:                                              # the wedges across its lower bed; those in its ends come with its neighbour
@@ -517,6 +518,7 @@ class Shell:
                         for q, yf, _, fl in strut_rows(R, kind):                                # two plates under each bar, a row more under an eave bar
                             self.put("RTr" if kind == "ridge" else "RTu" if q < 0 else "RTd", F.at(x + strut_x(R, n, sq, bool(leg))[(q + 1) // 2], y + yf - R.strut / 2, z + fl), (j, -x, side), (0, 0, 2.0), part="granite_struts")
                         x += n
+                        if not (sq == "R"): self.put("RBr" if kind == "ridge" or j + 1 < top and x < x1 and (x - x0 - 18 * ((j + 1) % 2)) % 36 == 0 else "RB", F.at(x, y, z) @ ROOF, (j, -x, side, 2), (0, 0, 2.4), part="roof_strips")
         SAD = M4([[0, 0, 1], [1, 0, 0], [0, 1, 0]]); x = x0
         if getattr(K, "ridge_strip", None):
             w_, z0_, _ = K.ridge_strip; u = x0 + 63; ue = x1 - 63                 # between the bars at the gables, which meet on the ridge line themselves
@@ -529,7 +531,7 @@ class Shell:
         laps over the cut roof bars like a verge leg, four posts and a cap. Stone only: no steel holds it. The roof stones it displaces are trimmed
         round it on site (they keep their codes; `trimmed` counts them) and their cut ends bear on the stack's corbel course."""
         h = self.h; S = HT.STACK; x0, x1 = S["x"]; y0, y1 = S["y"]; rt = max(p.m.bounding_box()[5] for p in self.P if p.part == "granite_ridge"); top = HT.stack_top(rt); O = box(x0 - .02, y0 - .02, S["z0"] - .01, x1 + .02, y1 + .02, top + 5)
-        roof = ("sandstone_planks", "granite_roof_S", "granite_roof_N", "granite_ridge", "granite_struts"); keep = []; self.trimmed = 0; self.cut_on_site = []
+        roof = ("sandstone_planks", "granite_roof_S", "granite_roof_N", "granite_ridge", "granite_struts", "roof_strips", "deck_keys"); keep = []; self.trimmed = 0; self.cut_on_site = []
         jt = max(p.key[0] for p in self.P if p.part in ("granite_roof_S", "granite_roof_N")); yt = min(p.m.bounding_box()[1] for p in self.P if p.part == "granite_roof_S" and p.key[0] == jt) - .05
         OT = box(x0 - .02, yt, S["z0"] - .01, x1 + .02, h.D - yt, top + 5)          # the top course stops at the stack's sides: a closer stone fills the 12 in left in front of the stack (2026-12-22)
         for p in self.P:
@@ -569,11 +571,11 @@ class Shell:
 
 # ---------------------------------------------------------------- order, yards, export
 PHASE = {"footing": (.0, .05, .030), "steel": (.045, .185, .045), "wall": (.18, .60, .034), "sandstone_rib": (.585, .69, .036), "roof": (.675, .92, .034), "granite_ridge": (.915, .95, .035), "granite_stack": (.95, .965, .04), "granite_sill": (.945, .985, .030)}   # start, end, flight time of one piece
-GROUP = dict.fromkeys(("sandstone_wall", "granite_wall", "granite_pier", "granite_head", "granite_baffle", "granite_tie"), "wall") | dict.fromkeys(("sandstone_plank", "granite_plank", "granite_key", "granite_strut", "granite_roof", "granite_eave", "granite_verge"), "roof")
+GROUP = dict.fromkeys(("sandstone_wall", "granite_wall", "granite_pier", "granite_head", "granite_baffle", "granite_tie"), "wall") | dict.fromkeys(("sandstone_plank", "granite_plank", "granite_key", "granite_strut", "granite_strip", "granite_roof", "granite_eave", "granite_verge"), "roof")
 # within one course: sandstone, pier blocks, granite bars and flat arches, baffles, then the ties (and the boards) before the next course of sandstone traps them.
 # A roof bar follows the plank that holds its struts, 14 courses up; its struts just before it
-STEP = {"granite_key": .3, "granite_pier": .2, "granite_wall": .5, "granite_head": .5, "granite_baffle": .7, "granite_tie": .8, "granite_strut": 14.4, "granite_roof": 14.5, "granite_eave": 14.5, "granite_verge": 14.5}
-KINDS = ("steel", "granite_stack", "granite_ridge", "granite_sill", "granite_head", "granite_baffle", "granite_tie", "granite_strut", "granite_key", "granite_eave", "granite_verge", "granite_roof", "granite_plank", "sandstone_plank", "granite_wall", "granite_pier", "sandstone_wall", "sandstone_rib", "footing")
+STEP = {"granite_key": .3, "granite_pier": .2, "granite_wall": .5, "granite_head": .5, "granite_baffle": .7, "granite_tie": .8, "granite_strut": 14.4, "granite_strip": 14.45, "granite_roof": 14.5, "granite_eave": 14.5, "granite_verge": 14.5}
+KINDS = ("steel", "granite_stack", "granite_ridge", "granite_sill", "granite_head", "granite_baffle", "granite_tie", "granite_strut", "granite_strip", "granite_key", "granite_eave", "granite_verge", "granite_roof", "granite_plank", "sandstone_plank", "granite_wall", "granite_pier", "sandstone_wall", "sandstone_rib", "footing")
 
 
 def schedule(P):
@@ -601,7 +603,7 @@ def lay(P, t0, c, ground):
     pos = np.zeros((len(P), 3)); Rs = np.zeros((len(P), 3, 3)); ext = np.zeros((len(P), 3)); mid = np.zeros((len(P), 3)); V = [np.asarray(p.m.to_mesh().vert_properties)[:, :3] for p in P]
     for i, p in enumerate(P):
         A = dict(zip("usn", (np.array(a, float) for a in p.axes))); sg = -1 if p.lie[0] == "-" else 1; up = p.lie[-1]; z = A[up] * sg; x = A["u"]; y = np.cross(z, x); R = np.array([x, y, z]); Rs[i] = R; q = (V[i] - c[i]) @ R.T; ext[i] = np.ptp(q, 0); mid[i] = (q.min(0) + q.max(0)) / 2
-    tall = {"granite_stack": 6, "granite_tie": 2.5, "granite_strut": 5, "granite_key": 5, "sandstone_wall": 12.4, "granite_wall": 11, "granite_pier": 12.4, "granite_roof": 11.5, "granite_eave": 9, "granite_verge": 9, "sandstone_plank": 11, "granite_plank": 9, "sandstone_rib": 7, "steel": 5, "footing": 8.2, "granite_ridge": 6, "granite_sill": 5, "granite_head": 9, "granite_baffle": 2.5}
+    tall = {"granite_stack": 6, "granite_tie": 2.5, "granite_strut": 5, "granite_strip": 2.5, "granite_key": 5, "sandstone_wall": 12.4, "granite_wall": 11, "granite_pier": 12.4, "granite_roof": 11.5, "granite_eave": 9, "granite_verge": 9, "sandstone_plank": 11, "granite_plank": 9, "sandstone_rib": 7, "steel": 5, "footing": 8.2, "granite_ridge": 6, "granite_sill": 5, "granite_head": 9, "granite_baffle": 2.5}
     Y = {k: [[r, r[0], r[1], 0] for r in v] for k, v in YARDS.items()}; full = 0
     def cell(yard, w, d):
         for s in Y[yard]:

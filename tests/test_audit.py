@@ -58,9 +58,9 @@ def test_rib_casings_hide_the_stone_they_box_in(A):
     rooms = {r.name for r in A.h.rooms if r.level == "second"}
     assert not [f for f in A.f if f.check == "a" and f.room in rooms and "sandstone_ribs" in f.msg]
     hall = [f for f in A.f if f.check == "a" and f.room == "Great hall" and "protrudes" in f.msg]
-    assert {f.key.split("@")[1].split(",")[0] for f in hall} == {"49", "51", "61", "63"} and all(f.allowed and f.key.endswith((",1", ",0")) for f in hall)     # each bare rib's two leaves, as their voussoirs
+    assert {f.key.split("@")[1].split(",")[0] for f in hall} == {"50", "62"} and all(f.allowed and f.key.endswith((",1", ",0")) for f in hall)     # the bare ribs, as their voussoirs
     entry = [f for f in A.f if f.check == "a" and f.room == "Entry" and "protrudes" in f.msg]
-    assert {f.key.split("@")[1].split(",")[0] for f in entry} == {"49", "51", "61", "63"} and all(f.allowed.startswith("owner: exposed sandstone") and f.key.endswith((",49", ",50")) for f in entry)
+    assert {f.key.split("@")[1].split(",")[0] for f in entry} == {"50", "62"} and all(f.allowed.startswith("owner: exposed sandstone") and f.key.endswith((",49", ",50")) for f in entry)
 
 
 def test_a_finish_cutting_an_allowed_rib_is_still_an_error():

@@ -1,5 +1,7 @@
 # All-stone roof plus replaceable stainless rods
 
+> Status: ADOPTED 2026-12-22 with tongues, keys, side-joint strips and 17 1/2 in hall planks. Current numbers: README, *All-stone roof*, and `concepts/allstone/results.json`. The text below is the study as written.
+
 **Verdict.** Rods can be made to work north-south, but they are not the best answer. Stone tongues in the plank ends, so the deck shares load along the house, pass the same force check with no steel in the roof. The one place steel is worth having is ties from the floors to the gables, while the floors last.
 
 Demand used: 0.123 g undivided, forces above the wall head x 1.5 (0.185 g). No ductility credit. North-south and the wall sway are rigid-block models with friction. The roof lean and the gable strip are hinge mechanisms, which are upper bounds. Strengths and friction are ASSUMED. No engineer has checked this. Nothing in the repo was changed.
