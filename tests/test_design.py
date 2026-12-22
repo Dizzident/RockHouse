@@ -594,7 +594,7 @@ def test_climbing_struts_bond_the_leaves(h):
     """Hooked climbing struts carry tension, and the wing rib still stands at the demand with every hook lost (compression only)."""
     from rockhouse.stone import zstrut_tension, Joint
     zt = zstrut_tension(Joint(h, "wall"), h.p["materials"]); assert 5 < zt["T"] <= min(zt["neck"], zt["nib"], zt["foot"]) + 1e-9
-    a = thrust.Arch(h, h.bay("wing"), h.p["pier"]["depth"], h.p["pier"]["depth"], win=.35, ah=h.p["climate"]["Sa02"] / 1.5, hooked=False); assert a.solve(1.0).status == 0
+    a = thrust.Arch(h, h.bay("wing"), h.p["pier"]["depth"], h.p["pier"]["depth"], win=.35, ah=h.p["climate"]["Sa02"], hooked=False); assert a.solve(1.0).status == 0
     assert all(lo == -2 * zt["T"] for (k, kind), lo in zip(a.struts, thrust.Arch(h, h.bay("wing"), 7.5, 7.5, win=.35).lo) if kind == "PZ")
 
 

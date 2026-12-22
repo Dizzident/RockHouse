@@ -429,20 +429,21 @@ def run(h=None):
     add("Seismic", "E-W wall shear stress", V / Ae / 1000, 0.5, "MPa", "North and south piers, full section")
     add("Seismic", "E-W pier rocking (acceleration)", p["climate"]["Sa02"], mu_rock, "g", "Rigid blocks between openings, 0.9 b/h, weight by tributary length; elastic demand")
     for nm, trib, sd, wn_ in (("wing", wb, wd, .35), ("hall", hb, p["pier"]["hall_depth"], .6)):
-        lo, hi = 0.0, 0.6
-        for _ in range(9):
-            m = (lo + hi) / 2
-            if Arch(h, trib, sd, nd, win=wn_, ah=m).solve(1.0).status == 0: lo = m
-            else: hi = m
-        add("Seismic", f"N-S, {nm} rib alone, no steel (acceleration)", p["climate"]["Sa02"] / 1.5, lo, "g", "Static push at which the thrust line leaves the stone; gables and cross walls ignored; demand Sa/1.5. "
+        def hold(**k):                                                          # least of the two directions: pushed south, pushed north (review 2026-12-22: only south was run)
+            out = []
+            for sg_ in (1, -1):
+                lo_, hi_ = 0.0, 0.6
+                for _ in range(9):
+                    m = (lo_ + hi_) / 2
+                    if Arch(h, trib, sd, nd, win=wn_, ah=sg_ * m, **k).solve(1.0).status == 0: lo_ = m
+                    else: hi_ = m
+                out.append(lo_)
+            return out
+        both = hold(); lo = min(both); c0 = min(hold(hooked=False))
+        add("Seismic", f"N-S, {nm} rib alone, no steel (acceleration)", p["climate"]["Sa02"], lo, "g", f"Static push at which the thrust line leaves the stone, {both[0]:.3f} south and {both[1]:.3f} north; gables and cross walls ignored; full Sa, no ductility credit (unreinforced masonry). The same push at every height: with 1.5 times at the roof it does NOT pass (README, calculation review), and the pier planks' pull is assumed to reach the rib. "
             f"The two leaves (rib and pier) are bonded by the climbing struts, hooked at both ends, one pair a course on {len(p['pier']['struts']['PZ'])} courses from {min(p['pier']['struts']['PZ'])} to {max(p['pier']['struts']['PZ'])}, not where a lintel sits over the course above (granite, no steel)")
-        c0, c1 = 0.0, 0.6
-        for _ in range(9):
-            m = (c0 + c1) / 2
-            if Arch(h, trib, sd, nd, win=wn_, ah=m, hooked=False).solve(1.0).status == 0: c0 = m
-            else: c1 = m
         zt = zstrut_tension(Joint(h, "wall"), p["materials"])
-        add("Seismic", f"N-S, {nm} rib alone, climbing struts in compression only (hooks ignored)", p["climate"]["Sa02"] / 1.5, c0, "g", f"As above with no tension across the glass. Each hook holds {zt['T']:.1f} kN "
+        add("Seismic", f"N-S, {nm} rib alone, climbing struts in compression only (hooks ignored)", p["climate"]["Sa02"], c0, "g", f"As above with no tension across the glass. Each hook holds {zt['T']:.1f} kN "
             f"(the least of the granite neck {zt['neck']:.0f}, the foot under the pier block {zt['foot']:.1f} and the sandstone nib {zt['nib']:.0f} kN at 0.2 MOR); the LP holds each strut within it")
     # ---- envelope
     for nm, k, sn in (("Roof", "roof", math.sin(h.pitch)), ("Wall", "wall", 1.0)):

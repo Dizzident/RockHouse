@@ -113,7 +113,7 @@ def run(h):
     M_a = 1.25 * (tri + own) * Le * FT / 8                                                                      # arching: the 60 degree triangle of stone over the light, and its own weight
     b_post = O[0]["s"] - hw; h_post = O[0]["z"][1] - O[0]["z"][0] + 2 * fb["frame"]
     R["posts"] = dict(area_m2=round(A_pp, 3), load_kN=round(N_p), stress_MPa=round(N_p / A_pp / 1000, 2), limit_MPa=round(r_lt * SOAP["fc"], 2), b_ft=round(b_post, 2), h_ft=round(h_post, 2),
-                      rocking_g=round(b_post / h_post, 3), demand_g=round(h.p["climate"]["Sa02"] / 1.5, 3), sliding_fs=round(.6 / (h.p["climate"]["Sa02"] / 1.5), 1))
+                      rocking_g=round(b_post / h_post, 3), demand_g=round(h.p["climate"]["Sa02"], 3), sliding_fs=round(.6 / h.p["climate"]["Sa02"], 1))
     R["lintel"] = dict(clear_ft=round(Lc, 2), span_ft=round(Le, 2), b_ft=round(b_l, 2), d_ft=d_l, share_kN=round(P_sh, 1), stress_MPa=round(M_l / S_l / 1000, 2), arching_MPa=round(M_a / S_l / 1000, 3),
                        limit_MPa=round(r_lt * SOAP["mor"], 2), short_MPa=round(SOAP["mor"] / 3, 2))
     R["clearances"] = clearances(); R["hearth_ext"] = HT.hearth_ext()
@@ -125,10 +125,10 @@ def run(h):
     M_lean = W["rec_shell"] * f_r * off / 2 + (W["rec_shell"] * f_u + W["stack"]) * off               # kN ft: the rake puts the shell above it and the stack 5 ft north
     above_col = W["core"] + W["rec_shell"] + W["stack"]
     Wc = W["column"] * (col - lo_net) / col; hc = HT.REC["z0"] - HT.FORM["zc"]; lam_s = (1 + 2 * above_col / Wc) * b / hc
-    R["column_service"] = dict(b_ft=b, h_ft=round(hc, 2), own_kN=round(Wc), carried_kN=round(above_col), capacity_g=round(lam_s, 3), demand_g=round(sa / 1.5, 3))
+    R["column_service"] = dict(b_ft=b, h_ft=round(hc, 2), own_kN=round(Wc), carried_kN=round(above_col), capacity_g=round(lam_s, 3), demand_g=round(sa, 3))
     Wt = Wc + W["core"] + W["rec_shell"] * (zy - HT.REC["z0"]) / (S["z0"] - HT.REC["z0"]); St = W["rec_shell"] * (S["z0"] - zy) / (S["z0"] - HT.REC["z0"]) + W["stack"]
     Ht = zy - HT.FORM["zc"]; lam_t = 4 * (1 + 2 * St / Wt) * b / Ht
-    R["column_stone_only"] = dict(b_ft=b, h_ft=round(Ht, 2), own_kN=round(Wt), carried_kN=round(St), capacity_g=round(lam_t, 3), demand_g=round(sa / 1.5, 3),
+    R["column_stone_only"] = dict(b_ft=b, h_ft=round(Ht, 2), own_kN=round(Wt), carried_kN=round(St), capacity_g=round(lam_t, 3), demand_g=round(sa, 3),
                                   rule="three-hinge mechanism between the flare's top and the stone yoke: 4 (b / H) (1 + 2 S / W)")
     H_serv = M_lean / (zy - HT.REC["z0"]); H_stone = M_lean / (zy - HT.FL); He = .625 * sa * (W["rec_shell"] + W["stack"])
     span = HT.YOKE["x"][1] - HT.YOKE["x"][0]; yb = HT.YOKE["y"][0][1] - HT.YOKE["y"][0][0]; yd = HT.YOKE["z"][1] - HT.YOKE["z"][0]

@@ -218,6 +218,7 @@ Earthquakes change the design most. **The figures in this section are withdrawn 
 | Central Italy (L'Aquila) | about 3 to 4 times over (UNCONFIRMED) | 10 to 20% |
 | California, Japan | about 5 to 9 times over (UNCONFIRMED) | 15 to 30% |
 
+- **Muskoka, hard rock (XA), 2% in 50 years, 45.109 N 79.588 W:** Sa(0.2) 0.123 g, Sa(0.5) 0.0809, Sa(1.0) 0.0461, Sa(2.0) 0.0227, PGA 0.0713 (NBC Seismic Hazard Tool, read by the owner). The checks use it. On stiff soil the same place gives 0.276 g: **build only on bedrock.** 1 in 10,000 years is about 2.1 times (ESTIMATE from the soil curve).
 - In the last two rows the money buys bearings under the house and steel through the stone: safety for an ordinary building life, **not 10,000 years**. Deeper piers alone do not reach it.
 - Muskoka: the stone needs changes for the reasons in the next section. Also get the lot's hazard curve out to 1 in 10,000 years and an engineer's dynamic (rocking) analysis with the gables and cross walls in.
   Deeper wing piers are not the answer the first study suggested: with sliding counted they give about 0.16 g, not 0.183.
@@ -233,7 +234,7 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
 - **Stone-only earthquake package: designed, not adopted** (`docs/review_2026-12-22/quake_design.md`, look in `quake_design_look.jpg`). One-piece slotted stones join the twin rib legs and jambs, about 1,060 granite keys lock the roof planks, and the roof struts lean.
   Rocking would start at about 0.12 to 0.16 g, against a code Sa(0.2) of 0.116 to 0.129: about code level, no margin, amplification up the building not counted. About 41 m3 more stone; roughly $0.5M low, $1.4M mid, $2.7M high (ESTIMATE, centring ASSUMED). The ribs would go up before the rafters. A rocking time-history analysis is still needed.
 - **All-stone roof (no rafters, ties or columns; floor steel kept): studied, not adopted** (`docs/review_2026-12-22/allstone_design.md`, `allstone_build.md`, `concepts/allstone`). Passes dead load, snow and wind (thrust safety factor 1.95 or more).
-  With the shaking taken 1.5 times stronger at the roof it needs Sa(0.2) of about 0.09 g or less; the SB-1 table gives 0.116 to 0.129 g, so **it does not pass on those values**. The house stands on hard rock, whose own value has not been looked up: read it from the NBC 2020 Seismic Hazard Tool for the lot, hard-rock site designation. An engineer must confirm the 1.5.
+  With the shaking taken 1.5 times stronger at the roof it holds about 0.09 g, against 0.123 g for hard rock in Muskoka (NBC hazard tool, 2026-12-22): **it does not pass**. An engineer must confirm the 1.5. A version with a few replaceable stainless rods is being studied.
   About $0.4M less than today's design, $1.8M less than today's design with the earthquake package (mid, ESTIMATE). One 8 t rolling frame on the attic floor builds all eight ribs.
 - **Granite roof struts:** plumb, 1.25 in thick and 27.3 in tall, they tip together at about 0.046 g in any direction once the cellular glass perishes; sound glass does brace them. Without it the 1 in 50 year wind alone is about 1.24 times what they hold, before any relief from the open cavity. Leaning them about 18 degrees may reach 0.15 to 0.18 g (ESTIMATE).
 - **Skin plinth over the basement cut:** a real conflict. The plinth needs rock from y -2.54 ft; the cut is at -4.0 ft on the drawing and -5.0 in the model. A rock joint dipping about 46 to 63 degrees under a pier, if one exists there, would slide (factor about 0.6).
@@ -253,7 +254,7 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
 1. **Snow, wind and earthquake values are placeholders.** Replace them in `params.yaml` with the official values for the site.
 2. Sandstone strength, rock bearing, friction and joint pressure equalization are assumed. They need tests.
 3. **The loose strips in the wall joints and the roof's sawn side laps are not proven.** Build and spray-test a full-size panel before ordering stone, and check every strip as it is set. The fallback is in `docs/kit_research.md`, section 4.1.
-4. **With no steel, a wing rib standing alone holds to 0.152 g** against a demand of 0.133 g (ratio 0.88). The pier and the sandstone are two leaves with the glass between;
+4. **With no steel, the ribs standing alone hold 0.151 g (wing) and 0.143 g (hall)** against 0.123 g, pushed equally at every height and with the pier planks' pull reaching the rib. With 1.5 times the push at the roof, or without that path, they do not hold (calculation review). The pier and the sandstone are two leaves with the glass between;
    granite climbing struts on 14 courses (all but those under a lintel), hooked at both ends, bond them (about 13 kN of tension each, set by the foot; 0.149 g if every hook were lost). Fully
    composite they would reach about 0.19 g, which stone hooks cannot give. The wing piers stay at 7.5 ft: at 6.5 ft the rib holds only 0.125 g. Gables and cross walls do not brace the rest (calculation review of 2026-12-22).
 5. Stone-only safety factors of the ribs are 1.75 to 2.02 without earthquake; the usual target is 2.
