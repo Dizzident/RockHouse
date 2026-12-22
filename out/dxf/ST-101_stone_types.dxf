@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461395.6546412036
+2461397.416145833
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461395.6552199074
+2461397.41875
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{7FC6E741-4BFF-4A18-AFF6-00694278D50A}
+{84DDBD9A-15AA-4A8E-B450-AA5E5D62971D}
   9
 $VERSIONGUID
   2
-{3295DA15-6646-4394-927E-08D4A6BA3392}
+{613BC546-309E-47CB-B243-BD18953C7E16}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -6081,7 +6081,7 @@ AcDbMText
  71
 1
   1
-Dimensions: feet-inches [millimetres].\PDo not scale drawings.\PDatum 0'-0" = finished main floor.\PStone sizes are finished sizes.\PAll metal in or touching stone: duplex 2205.
+Dimensions: feet-inches [millimetres].\PDo not scale drawings.\PDatum 0'-0" = finished main floor.\PStone sizes are finished sizes.\PMetal in or touching stone: duplex 2205.
   7
 Arial
   0
@@ -8177,7 +8177,7 @@ AcDbMText
  71
 2
   1
-Loose granite, 1 5/8" square, two to a bar: dovetail nose in the bar's kerf,\Pacross the 0.375 in gap and 6.5 in of cellular glass, tail and lug in the\Psandstone bed rebate. 3/8" play. 2,586 set.\PVolume 0.02 cu ft, 3 lb
+Loose granite, 1 5/8" square, two to a bar: dovetail nose in the bar's kerf,\Pacross the 0.375 in gap and 6.5 in of cellular glass, tail and lug in the\Psandstone bed rebate. 3/8" play. 2,624 set.\PVolume 0.02 cu ft, 3 lb
   7
 Arial
   0
@@ -19089,7 +19089,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:42:41.666128+00:00
+1.4.5 @ 2026-12-22T14:59:15.938123+00:00
   0
 VISUALSTYLE
   5
@@ -25651,7 +25651,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:43:31.211494+00:00
+1.4.5 @ 2026-12-22T15:03:00.462454+00:00
   0
 ENDSEC
   0

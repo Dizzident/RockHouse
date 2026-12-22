@@ -454,7 +454,7 @@ def legend(sh, x, y):
     from matplotlib.patches import Rectangle
     from .engine import MATS
     sh.ptext(x, y, "LEGEND", .13, bold=True)
-    for k, (m, t) in enumerate([("granite", "Granite: cladding and piers"), ("sandstone", "Sandstone: main structural wall"), ("wood", "Service layer and drywall"), ("insul", "Cellular glass between skin and sandstone (A-502)"), ("steel", "Duplex 2205 stainless steel")]):
+    for k, (m, t) in enumerate([("granite", "Granite: cladding and piers"), ("sandstone", "Sandstone: main structural wall"), ("wood", "Service layer and drywall"), ("insul", "Cellular glass between skin and sandstone (A-502)"), ("steel", "Steel: duplex 2205 frame, galvanized floors")]):
         yy = y - .42 - k * .26; f, hp, *_ = MATS[m]
         sh.ax.add_patch(Rectangle((x, yy - .16), .4, .2, fc=f, ec="#777", hatch=hp, lw=.5)); sh.ptext(x + .55, yy + .02, t, .1)
 

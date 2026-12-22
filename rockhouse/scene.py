@@ -536,7 +536,16 @@ class Scene:
         S = SV.SITE; g = self.h.lv["grade"]; st = S["snorkels"]
         eq = [box(*S[k]["box"][:2], g - .5 if k != "pedestal" else g, *S[k]["box"][2:], g + S[k]["h"]) for k in ("generator", "ess", "pedestal")]
         t = S["propane"]["box"]; rr = (t[3] - t[1]) / 2; eq.append(Manifold.cylinder(t[2] - t[0], rr, quality=24).rotate((0, 90, 0)).translate((t[0], (t[1] + t[3]) / 2, g + .6 + rr)))
-        eq.append(cyl(*S["well"]["c"], S["well"]["r"], g, g + 1.0)); self.add("site_equipment", "painted_steel", union(eq))
+        eq.append(cyl(*S["well"]["c"], S["well"]["r"], g, g + 1.0)); trim = []
+        for k in ("generator", "ess"):                                        # louvres, door seams and a lid: they read as machines, not as white boxes
+            x0, y0, x1, y1 = S[k]["box"]; z1 = g + S[k]["h"]; n = round((x1 - x0) / 2.5); w = (x1 - x0) / n; eq.append(box(x0 - .12, y0 - .12, z1, x1 + .12, y1 + .12, z1 + .12)); trim.append(box(x0 - .02, y0 - .02, g, x1 + .02, y1 + .02, g + .3))
+            for i in range(n):
+                a = x0 + i * w
+                for y, s in ((y0, -1), (y1, 1)):
+                    f = lambda u0, u1, v0, v1, d: box(u0, min(y, y + s * d), v0, u1, max(y, y + s * d), v1)
+                    if i: trim.append(f(a - .02, a + .02, g + .3, z1 - .05, .015))
+                    trim += [f(a + .35, a + w - .35, z, z + .07, .05) for z in np.arange(z1 - min(2.2, S[k]["h"] * .5), z1 - .35, .17)]; trim.append(f(a + .12, a + .2, g + S[k]["h"] * .32, g + S[k]["h"] * .42, .08))
+        self.add("site_equipment", "painted_steel", union(eq)); self.add("site_equipment_trim", "black_steel", union(trim))
         self.add("site_pads", "flags_out", union([box(*S[k]["pad"][:2], g - .5, *S[k]["pad"][2:], g) for k in ("generator", "ess")] + [box(t[0] + 1, t[1] - .2, g - .5, t[0] + 3, t[3] + .2, g + .6), box(t[2] - 3, t[1] - .2, g - .5, t[2] - 1, t[3] + .2, g + .6)]))
         self.add("site_granite", "granite_smooth", union([box(*q["box"][:2], g, *q["box"][2:], q["top"]) - box(q["box"][0] + .4, q["box"][1] + .4, g - 1, q["box"][2] - .4, q["box"][3] - .4, q["top"] - .8) for q in st] + [box(*S["vent"]["box"][:2], g, *S["vent"]["box"][2:], g + S["vent"]["h"])]))
 

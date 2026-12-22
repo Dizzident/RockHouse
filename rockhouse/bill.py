@@ -17,9 +17,25 @@ import sys
 from collections import defaultdict
 import numpy as np
 import trimesh
+import yaml
 from .model import House, ROOT, FT
 
 M3 = FT ** 3
+REJECT = yaml.safe_load((ROOT / "kit/stones.yaml").read_text())["reject"]
+
+
+def waste_rules(t):
+    """What the quarry-waste rules (kit/stones.yaml: reject) let this type do: `reject` if it can be cut from a rejected block (it works in
+    compression only and fits the block), `split_ft2` the area of its faces nobody sees and nothing bears on, left as split."""
+    out = {}; d = sorted(t["dims"]); env = sorted(v / FT for v in REJECT["block_m"]); k = t["kind"]
+    if any(w in t["name"].lower() for w in REJECT["not"]): return out                      # a lintel bends
+    if k in REJECT["kinds"] and all(a <= e for a, e in zip(d, env)): out["reject"] = True
+    r = REJECT["split"].get(k)
+    if r:
+        z = r["course"]; z = min(d) if z == "least" else min(d, key=lambda q: abs(q - z / 12)); p = list(d); p.remove(z)
+        if "depth" in r: p = [r["depth"] / 12]                                                 # the two ends of a wall block: course x wall thickness
+        out["split_ft2"] = round(2 * z * sum(p) * r["share"], 2)
+    return out
 
 
 def shape(m):
@@ -69,16 +85,17 @@ TRIM = [31]                                                                 # ro
 
 def pieces(h):
     from .pieces import Shell
-    S = Shell(h); TRIM[0] = S.trimmed; K = S.kit; n = defaultdict(int); types = defaultdict(lambda: dict(n=0, hands=set())); steel_ft3 = 0; out = []
+    S = Shell(h); TRIM[0] = S.trimmed; K = S.kit; n = defaultdict(int); types = defaultdict(lambda: dict(n=0, hands=set())); steel_ft3 = floor_ft3 = 0; out = []
     for p in S.P:
         if p.code: n[p.code] += 1; continue
-        v, a, f, I, s, dims = shape(p.m); steel_ft3 += v if p.kind != "granite_stack" else 0; k = (p.kind, p.mat, round(v, 2), round(a, 1), tuple(np.round(I / max(I.max(), 1e-9), 3)))
-        t = types[k]; t.update(kind=p.kind, mat=p.mat, ft3=v, ft2=a, faces=f, dims=dims); t["n"] += 1
+        v, a, f, I, s, dims = shape(p.m); floor = p.kind == "steel" and p.key[0] == 1       # pieces.Shell.steel: 1 = floors, posts and curbs; 0, 2, 3 = the roof frame
+        steel_ft3 += v if p.kind != "granite_stack" else 0; floor_ft3 += v if floor else 0; k = (p.kind, p.mat, round(v, 2), round(a, 1), tuple(np.round(I / max(I.max(), 1e-9), 3)), floor)
+        t = types[k]; t.update(kind=p.kind, mat=p.mat, ft3=v, ft2=a, faces=f, dims=dims, grade="floor" if floor else "frame"); t["n"] += 1
         if s: t["hands"].add(s)
     for code in sorted(n, key=lambda c: (K.types[c]["kind"], -n[c], c)):
         t = K.types[code]; m = K.solid(code).scale((1 / 12,) * 3); v, a, f, I, s, dims = shape(m); thru, pos = cuts(m)
         out.append(dict(id=code, code=code, name=t["name"], kind=t["kind"], mat=t["mat"], count=n[code], ft3=round(v, 3), ft2=round(a, 2), faces=f, passes=int(thru), positioned=int(pos),
-                        dims=[round(d, 2) for d in dims], chiral=False))
+                        dims=[round(d, 2) for d in dims], chiral=False)); out[-1].update(waste_rules(out[-1]))
     for i, q in enumerate(out):                                           # the other hand in the same stone; the same shape in the other stone
         for r in out[:i]:
             if q["mat"] == r["mat"] and "mirror" not in r and same(K.solid(q["code"]), K.solid(r["code"]), True) and not same(K.solid(q["code"]), K.solid(q["code"]), True): q["mirror"], r["mirror"] = r["code"], q["code"]
@@ -86,8 +103,8 @@ def pieces(h):
     hs = 0
     for i, (k, t) in enumerate(sorted(types.items(), key=lambda kv: -kv[1]["n"])):
         if t["kind"] == "granite_stack": hs += 1                                     # the heater's stack: bespoke granite, named for the catalogue
-        out.append(dict(id=f"S{i:03d}", kind=t["kind"], **({"code": f"HS{hs}", "name": f"Heater stack piece, {' x '.join(f'{d:.1f}' for d in t['dims'])} ft"} if t["kind"] == "granite_stack" else {}), mat=t["mat"], count=t["n"], ft3=round(t["ft3"], 3), ft2=round(t["ft2"], 2), faces=t["faces"], dims=[round(d, 2) for d in t["dims"]], chiral=len(t["hands"]) > 1))
-    return out, steel_ft3
+        out.append(dict(id=f"S{i:03d}", kind=t["kind"], **(dict(grade=t["grade"]) if t["kind"] == "steel" else {}), **({"code": f"HS{hs}", "name": f"Heater stack piece, {' x '.join(f'{d:.1f}' for d in t['dims'])} ft"} if t["kind"] == "granite_stack" else {}), mat=t["mat"], count=t["n"], ft3=round(t["ft3"], 3), ft2=round(t["ft2"], 2), faces=t["faces"], dims=[round(d, 2) for d in t["dims"]], chiral=len(t["hands"]) > 1))
+    return out, steel_ft3, floor_ft3
 
 
 def rest(h):
@@ -163,8 +180,8 @@ def services(h):
 
 
 def build(h=None):
-    h = h or House(); P, steel = pieces(h)
-    return dict(version=h.p["project"].get("version", "v1"), pieces=P, steel_ft3=steel, heater=heater(h), services=services(h), fitout=fitout(h), **rest(h))
+    h = h or House(); P, steel, floor = pieces(h)
+    return dict(version=h.p["project"].get("version", "v1"), pieces=P, steel_ft3=steel, steel_floor_ft3=floor, heater=heater(h), services=services(h), fitout=fitout(h), **rest(h))
 
 
 if __name__ == "__main__":

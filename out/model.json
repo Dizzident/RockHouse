@@ -205,6 +205,14 @@
     "alpha": 1.3e-05,
     "src": "Duplex 2205 (UNS S32205) plate minimums"
    },
+   "steel_floor": {
+    "gamma": 77.0,
+    "E": 200000,
+    "Fy": 345,
+    "Fu": 450,
+    "alpha": 1.2e-05,
+    "src": "CSA G40.21 350W class, hot-dip galvanized; Fy taken at 345. Floors only (T1, B1, B2, G1, mid-depth posts, curbs): replaceable, on duplex shims where it meets stone (owner, 2026-12-22)"
+   },
    "long_term_stress_ratio": 0.2
   },
   "climate": {

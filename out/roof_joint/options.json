@@ -1,0 +1,105 @@
+{
+ "A": {
+  "bars": {
+   "RF": {
+    "ft3": 10.46,
+    "positioned": 24,
+    "box_in": [
+     44.0,
+     20.0,
+     56.9
+    ]
+   },
+   "REF": {
+    "ft3": 14.67,
+    "positioned": 21,
+    "box_in": [
+     44.0,
+     18.0,
+     54.9
+    ]
+   }
+  },
+  "total_musd": [
+   25.2,
+   56.91,
+   98.59
+  ],
+  "cover_mm": 292,
+  "upper_loss_mm": 250.0,
+  "fits_reject": false,
+  "barriers": 1
+ },
+ "B": {
+  "bars": {
+   "RF": {
+    "ft3": 10.53,
+    "positioned": 6,
+    "box_in": [
+     35.6,
+     20.0,
+     56.9
+    ]
+   },
+   "REF": {
+    "ft3": 14.77,
+    "positioned": 6,
+    "box_in": [
+     35.6,
+     18.0,
+     54.9
+    ]
+   }
+  },
+  "total_musd": [
+   23.45,
+   52.22,
+   90.15
+  ],
+  "cover_mm": 279,
+  "upper_loss_mm": 250.0,
+  "fits_reject": true,
+  "barriers": 1,
+  "saving": [
+   1.75,
+   4.69,
+   8.44
+  ]
+ },
+ "C": {
+  "bars": {
+   "RF": {
+    "ft3": 10.51,
+    "positioned": 23,
+    "box_in": [
+     35.6,
+     20.0,
+     56.9
+    ]
+   },
+   "REF": {
+    "ft3": 14.74,
+    "positioned": 23,
+    "box_in": [
+     35.6,
+     18.0,
+     54.9
+    ]
+   }
+  },
+  "total_musd": [
+   25.26,
+   57.12,
+   98.98
+  ],
+  "cover_mm": 279,
+  "upper_loss_mm": 250.0,
+  "fits_reject": true,
+  "barriers": 2,
+  "saving": [
+   -0.06,
+   -0.21,
+   -0.39
+  ]
+ }
+}

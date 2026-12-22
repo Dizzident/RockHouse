@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461395.655104167
+2461397.4185185186
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461395.6552314814
+2461397.418784722
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{7092C2B1-1074-4F29-BE47-3C21367759CB}
+{E94E0329-E890-4E1A-B9D3-0A06560FAB58}
   9
 $VERSIONGUID
   2
-{38BBB312-746F-436A-8FCC-C1A6DEF92EEB}
+{F75A8EB8-AA30-400C-A01F-0FB1DF972DCD}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -129747,7 +129747,7 @@ AcDbMText
  71
 1
   1
-Dimensions: feet-inches [millimetres].\PDo not scale drawings.\PDatum 0'-0" = finished main floor.\PStone sizes are finished sizes.\PAll metal in or touching stone: duplex 2205.
+Dimensions: feet-inches [millimetres].\PDo not scale drawings.\PDatum 0'-0" = finished main floor.\PStone sizes are finished sizes.\PMetal in or touching stone: duplex 2205.
   7
 Arial
   0
@@ -136175,7 +136175,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:43:21.262042+00:00
+1.4.5 @ 2026-12-22T15:02:40.912179+00:00
   0
 VISUALSTYLE
   5
@@ -142737,7 +142737,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:43:32.956968+00:00
+1.4.5 @ 2026-12-22T15:03:03.824657+00:00
   0
 ENDSEC
   0

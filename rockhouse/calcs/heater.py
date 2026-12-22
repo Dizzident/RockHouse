@@ -146,8 +146,7 @@ def run(h):
     for g in h.hall_lines:
         st_ = HT.beam_stops(g)
         if not st_: continue
-        cv = [s_["c"][1] - math.sqrt((s_["well"] + .6) ** 2 - (g - s_["c"][0]) ** 2) for s_ in h.stairs if s_.get("style") == "fins" and abs(g - s_["c"][0]) < s_["well"] + .6]
-        spans += [(g, "S", st_[0]), (g, "N", (min(cv) if cv else h.D) - st_[1])]                       # wall face to ledge; ledge to the spiral well's curb (or the wall)
+        spans += [(g, "S", st_[0]), (g, "N", h.D - st_[1])]                       # wall face to ledge; ledge to the north wall, past the spiral well (the web runs on, one flange coped)
     trib = hb_                                                                                          # a hall beam carries half a bay each side
     R_beams = sum((1.25 * dl + 1.5 * ll) * trib * FT * L_ * FT / 2 for g, side, L_ in spans)               # kN, every beam end on the ledge
     band = math.pi * (((HT.PIT["r_rim"] + 3.0) * FT) ** 2 - (HT.PIT["r_rim"] * FT) ** 2); R_joists = (1.25 * dl + 1.5 * ll) * band

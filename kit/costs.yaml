@@ -10,6 +10,8 @@ stone_handling:
   sawn_m2:   {v: {granite: [90, 220], sandstone: [35, 100], limestone: [30, 90], basalt: [110, 260], quartzite: [110, 260]},
               unit: "$/m2 of sawn face (all faces of every piece)",
               src: "ASSUMED; scaled from automatic bridge-saw cost of $2-2.50/lineal ft for thin slab (Stone World) to full-depth block faces"}
+  split_m2:  {v: {granite: [25, 70], sandstone: [12, 35], limestone: [10, 32], basalt: [30, 85], quartzite: [30, 85]},
+              unit: "$/m2 of hidden face split on a hydraulic guillotine, with its 1 in sawn margin", src: ASSUMED}
   pass:      {v: {granite: [6, 30], sandstone: [2, 12], limestone: [2, 11], basalt: [7, 34], quartzite: [7, 34]},
               unit: "$ per piece per through pass beyond the six of a plain block (the profile of a bar: set the blade once for a run of pieces)",
               src: "ASSUMED: 2 to 5 minutes of set-up per pass at shop rates of $120-250/h, shared by about three pieces of a bar in granite; the sawn area is in sawn_m2"}
@@ -28,6 +30,8 @@ stone_handling:
 
 steel_t:     {v: [12000, 30000], unit: "$/t duplex 2205, fabricated and erected",
               src: "plate US$3,500-10,000/t (MW Alloys 2025) plus fabrication about equal to material; ASSUMED"}
+steel_floor_t: {v: [6000, 15000], unit: "$/t hot-dip galvanized structural steel, fabricated and erected: floor beams, posts and curbs, replaceable, on duplex shims where it meets stone",
+              src: "ASSUMED; half the duplex rate (owner, 2026-12-22)"}
 excavation:
   soil_m3:   {v: [25, 60], src: ASSUMED}
   rock_m3:   {v: [70, 200], unit: "$/m3 controlled blasting near a house, trim, haul",

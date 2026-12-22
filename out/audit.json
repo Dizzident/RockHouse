@@ -51,18 +51,18 @@
    "info": 38
   }
  },
- "seconds": 26.62858557701111,
+ "seconds": 54.27190709114075,
  "check_seconds": {
-  "a": 3.42,
-  "b": 1.75,
-  "c": 1.09,
-  "d": 0.12,
-  "e": 0.04,
-  "f": 0.76,
-  "g": 7.42,
-  "h": 0.07,
-  "i": 1.07,
-  "j": 0.94
+  "a": 7.68,
+  "b": 3.72,
+  "c": 1.96,
+  "d": 0.2,
+  "e": 0.06,
+  "f": 1.32,
+  "g": 11.91,
+  "h": 0.13,
+  "i": 2.37,
+  "j": 1.9
  },
  "light_source": "out/viewer/layout.json",
  "rationale": {
@@ -644,7 +644,7 @@
    "sev": "error",
    "level": "main",
    "room": "Kitchen",
-   "msg": "reached only through Breakfast / family room (open), Dining (open), Pantry (door 1-pan): open it off a hall, corridor, gallery or vestibule",
+   "msg": "reached only through Pantry (door 1-pan), Breakfast / family room (open), Dining (open): open it off a hall, corridor, gallery or vestibule",
    "at": [
     94.0,
     0.21,

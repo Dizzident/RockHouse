@@ -217,7 +217,7 @@ class Sheet:
         self.pline([(x, H - 4.6), (W - .5, H - 4.6)])
         self.ptext(x + .12, H - 4.7, "PROFESSIONAL SEAL", .09); self.pline([(x, H - 7.8), (W - .5, H - 7.8)])
         self.ptext(x + .12, H - 7.9, "GENERAL", .09, bold=True)
-        self.ptext(x + .12, H - 8.1, "Dimensions: feet-inches [millimetres].\nDo not scale drawings.\nDatum 0'-0\" = finished main floor.\nStone sizes are finished sizes.\nAll metal in or touching stone: duplex 2205.", .1)
+        self.ptext(x + .12, H - 8.1, "Dimensions: feet-inches [millimetres].\nDo not scale drawings.\nDatum 0'-0\" = finished main floor.\nStone sizes are finished sizes.\nMetal in or touching stone: duplex 2205.", .1)
         self.pline([(x, 4.0), (W - .5, 4.0)])
         self.ptext(x + .12, 3.9, "SHEET TITLE", .085); self.ptext(x + .12, 3.68, self.title.upper(), .17, bold=True, wrap=26)
         self.pline([(x, 2.35), (W - .5, 2.35)])

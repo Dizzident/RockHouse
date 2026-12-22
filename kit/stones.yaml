@@ -32,4 +32,15 @@ stones:
 slots:
   skin:    {default: grey_granite, kinds: [granite_wall, granite_pier, granite_roof, granite_eave, granite_verge, granite_ridge, granite_sill, granite_head, granite_baffle, granite_plank, granite_tie, granite_strut, granite_stack]}
   backing: {default: quartz_sandstone, kinds: [sandstone_wall, sandstone_rib, sandstone_plank, footing]}
+# Quarry waste (owner, 2026-12-22). A bill made by rockhouse.bill marks the types that follow these rules; v1's frozen bill has no marks.
+reject:                       # stone in compression comes from rejected blocks; stone that bends, hangs or sheds the roof's water stays prime
+  block_m: [1.5, 1.0, 0.8]    # a sound rejected block, m (docs/kit_research.md 5.3)
+  kinds: [footing, sandstone_wall, granite_pier, granite_wall, granite_head]      # not the ribs: they are the whole roof once the steel is gone, at 86% of their stress limit and a safety factor of 1.75 to 2
+  not: [lintel]               # words in a type's name that keep it prime
+  suffix: _reclaimed          # the stone above to price it with: each piece is sounded for cracks (inspect)
+  # blocks beside an arch, a flat arch or a rib springer are sawn on every face: thrust crosses their ends
+  split:                      # faces nobody sees and no load crosses, split and not sawn, with a sawn margin where they meet a visible joint. Beds are always sawn.
+    footing:        {course: least, share: 1.0}               # four sides, all buried; course: the height, in
+    granite_pier:   {course: 21, share: 0.45}                 # sides against the next block and the glass: a 3 x 7.5 ft course in three blocks hides 15 of its 33 ft of sides
+    sandstone_wall: {course: 21, depth: 24, share: 0.8}       # the two ends; ASSUMED one in five shows at a corner or a jamb, or carries thrust
 freeze_ok: {skin: [A], backing: [A, B]}     # A: frost-proof for exposed use, B: frost-resistant when sheltered, C: needs shelter and drainage

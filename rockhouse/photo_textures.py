@@ -40,7 +40,7 @@ def ambientcg(a):
 
 
 # slot: (asset, tile size in metres (u, v), quarter turns, sRGB tint, joints copied from the generated texture)
-SLOTS = {"sandstone": ("sandstone_blocks_08", (3, 3), 0, (1.16, 1.10, 1.00), None), "granite_a": ("Granite002A", (1.1, 1.1), 0, (.80, .80, .82), None), "granite_b": ("Granite001A", (1.1, 1.1), 0, (.92, .86, .84), None), "granite_c": ("Granite005A", (1.3, 1.3), 0, (.86, .86, .86), None), "granite_d": ("Granite002A", (.8, .8), 1, (.62, .63, .66), None),
+SLOTS = {"sandstone": ("sandstone_blocks_08", (3, 3), 0, (1.16, 1.10, 1.00), None), "granite_a": ("Granite002A", (1.1, 1.1), 0, (.80, .80, .82), None), "granite_b": ("Granite001A", (1.1, 1.1), 0, (.86, .89, .93), None), "granite_c": ("Granite005A", (1.3, 1.3), 0, (.88, .89, .87), None), "granite_d": ("Granite002A", (.8, .8), 1, (.69, .68, .68), None),
          "oak": ("oak_veneer_01", (1.8, 1.8), 1, (1.12, 1.05, .98), None), "oak_door": ("oak_veneer_01", (1.8, 1.8), 1, (1.0, .92, .84), None), "wood": ("oak_veneer_01", (1.6, 1.6), 1, (.66, .55, .47), None), "oak_floor": ("WoodFloor051", (2.6, 2.6), 0, (1.22, 1.12, 1.0), None), "flags": ("Granite002A", (1.82, 1.22), 0, (.98, .96, .93), "flags"), "counter": ("Granite003A", (1.4, 1.4), 0, (.62, .62, .64), None), "weave": ("Fabric036", (.5, .5), 0, (1.18, 1.18, 1.18), None),
          "lumber": ("oak_veneer_01", (1.6, 1.6), 1, (1.28, 1.42, 1.5), None),   # pale framing lumber (it had only the 1K procedural)
          "soapstone": ("Marble009", (2, 2), 0, None, None)}                # the heater; colour and roughness made by soapstone()
@@ -66,6 +66,23 @@ def soapstone(c, r, n):
     return a, rr[..., None].astype(np.float32), m
 
 
+def bedding(c, seed=7):
+    """Sandstone as it comes from the quarry: the scan is nearly one flat colour (sd .01), so a wall of it read as painted board (2026-12-22). Adds what a
+    3 m tile of bed has: broad paler and rustier clouds, thin laminae along the bed (rows), and grain; a little less yellow. The mean lightness is kept.
+    Every stone shows its own part of the tile (export_viewer), so the clouds are what tells one stone from the next."""
+    import numpy as np
+    from PIL import Image
+    from scipy.ndimage import gaussian_filter
+    r = np.random.default_rng(seed); H, W = c.shape[:2]
+    def noise(n, s):                                                        # periodic, sd 1: made on an n x n grid, blurred s cells (rows, columns), enlarged with its wrap
+        a = gaussian_filter(r.standard_normal((n, n)), s, mode="wrap"); a = (a - a.mean()) / a.std(); k = 4; b = np.pad(a, k, mode="wrap").astype(np.float32); m = W // n
+        return np.asarray(Image.fromarray(b).resize((b.shape[1] * m, b.shape[0] * m), Image.BICUBIC))[k * m:k * m + H, k * m:k * m + W]
+    cloud = noise(256, (17, 22)); rust = noise(256, (12, 20)); lam = (noise(1024, (1.6, 26)) * .5 + noise(1024, (5, 44)) * .5) * np.clip(.5 + .6 * noise(256, (16, 30)), 0, 1.4); grain = noise(2048, .7) if W >= 2048 else 0
+    g = c @ np.float32([.3, .59, .11]); c = c + (g[..., None] - c) * np.float32(.16)
+    v = 1 + .042 * cloud + .013 * lam + .030 * grain; t = np.clip(rust * .5 + .3, 0, 1.4)[..., None]
+    return c * v[..., None] * (1 + t * np.float32([.006, -.024, -.070]))
+
+
 def convert():
     import numpy as np
     from PIL import Image
@@ -77,6 +94,7 @@ def convert():
         for _ in range(turn): c, r, n = np.rot90(c), np.rot90(r), np.rot90(n); n = np.stack([n[..., 1], -n[..., 0], n[..., 2]], -1)     # turning the picture turns the bumps (DirectX green)
         if slot == "soapstone": c, r, n = soapstone(c, r, n)
         else: c = c * np.float32(tint)
+        if slot == "sandstone": c = bedding(c)
         if joints:
             g = np.asarray(Image.open(ROOT / f"out/textures/{joints}.jpg").convert("L").resize(c.shape[1::-1], Image.LANCZOS), np.float32) / 255; line = np.zeros(g.shape, np.float32); ok = g < .62 * np.median(g); rows = ok.mean(1) > .55; h, w = g.shape; line[rows] = 1
             for y0, y1 in ((0, h // 2), (h // 2, h)): line[y0:y1][:, ok[y0:y1].mean(0) > .55] = 1
@@ -136,7 +154,7 @@ def ashlar(asset="sandstone_blocks_08", tint=(1.16, 1.10, 1.00), hw=34, flat=.45
     for yc in beds:
         for A, f in ((c, None), (n, 1), (r, None)): fill(A, yc, 0, xs, f)
     Lb = np.stack([gaussian_filter(c[..., i], 24 * sc, mode="wrap") for i in range(3)], -1); c *= (Lb.mean((0, 1), dtype=np.float64).astype(np.float32) / Lb) ** flat           # soften the grey arris bands and seams the fill leaves
-    c = c * tint; n /= np.linalg.norm(n, axis=-1, keepdims=True); sv = lambda x, f: Image.fromarray((x.clip(0, 1) * 255 + .5).astype("u1")).save(DST / f, quality=94)
+    c = bedding(c * np.float32(tint)); n /= np.linalg.norm(n, axis=-1, keepdims=True); sv = lambda x, f: Image.fromarray((x.clip(0, 1) * 255 + .5).astype("u1")).save(DST / f, quality=94)
     sv(c, "P_ashlar.jpg"); sv(n * .5 + .5, "P_ashlar_n.png"); sv(r, "P_ashlar_r.jpg")
     J = json.load(open(DST / "slots.json")) if (DST / "slots.json").exists() else {}; J["ashlar"] = list(SLOTS["sandstone"][1]); json.dump(J, open(DST / "slots.json", "w"), indent=1)
     return len(Y), sum(len(P) for *_, P in X)

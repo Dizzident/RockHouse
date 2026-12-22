@@ -243,21 +243,21 @@ def kitgrid(h, proj):
     b.text(-2, y + R.course + 3, "ROOF BAR, ON THE SLOPE", .08, ha="left", bold=True); x = R.width + 10
     for L in (36, 24, 18): b.rect(x, y, x + L, y + W.course, "pier", "edge"); b.text(x + L / 2, y + W.course / 2, f"G{L}", .09, bold=True); x += L + 2
     b.text(R.width + 10, y + R.course + 3, "PIER BLOCKS, 36 / 24 / 18 EACH WAY", .08, ha="left", bold=True); x = 0; y = -68
-    for L in (36, 30, 24, 18, 12): b.rect(x, y, x + L, y + W.course, "sandstone", "edge"); b.text(x + L / 2, y + W.course / 2, str(L), .1, bold=True, bg=True); x += L + 2
-    b.text(-2, y + W.course + 3, "SANDSTONE: 36, 18 AND 24 in; CLOSERS 12 AND 30 in", .08, ha="left", bold=True)
+    for L in (54, 36, 30, 24, 18, 12): b.rect(x, y, x + L, y + W.course, "sandstone", "edge"); b.text(x + L / 2, y + W.course / 2, str(L), .1, bold=True, bg=True); x += L + 2
+    b.text(-2, y + W.course + 3, "SANDSTONE: 54, 36, 24 AND 18 in; CLOSERS 12 AND 30 in", .08, ha="left", bold=True)
     # stock counts from the model
-    n = KD.counts(h); fam = [("Granite skin bars", "WB", (36, 18)), ("Sandstone bars behind the skin", "SR", (36, 24, 18, 12)), ("Sandstone blocks", "SC", (36, 30, 24, 18, 12))]
-    rows = [[nm] + [f"{sum(v for k, v in n.items() if k.startswith(pre) and k[len(pre):].rstrip('sLR').isdigit() and int(k[len(pre):].rstrip('sLR')) == L):,}" if L in Ls else "-" for L in (36, 30, 24, 18, 12)] for nm, pre, Ls in fam]
+    n = KD.counts(h); fam = [("Granite skin bars", "WB", (36, 18)), ("Sandstone bars behind the skin", "SR", (54, 36, 24, 18, 12)), ("Sandstone blocks", "SC", (54, 36, 30, 24, 18, 12))]
+    rows = [[nm] + [f"{sum(v for k, v in n.items() if k.startswith(pre) and k[len(pre):].rstrip('sLR').isdigit() and int(k[len(pre):].rstrip('sLR')) == L):,}" if L in Ls else "-" for L in (54, 36, 30, 24, 18, 12)] for nm, pre, Ls in fam]
     pb = Counter()
     for k, q in n.items():
         if k[:1] == "G" and "x" in k: a_, b_ = k[1:].split("x"); pb[int(a_)] += q
-    rows.append(["Pier blocks, by width along the wall"] + [f"{pb[L]:,}" if L in pb else "-" for L in (36, 30, 24, 18, 12)])
-    y = sh.table(21.4, 11.3, ["Stones set, by length (in)", "36", "30", "24", "18", "12"], rows, [3.9, 1.1, 1.1, 1.1, 1.1, 1.1], h=.1, title="STOCK LENGTHS IN THE MODEL", rh=.26)
+    rows.append(["Pier blocks, by width along the wall"] + [f"{pb[L]:,}" if L in pb else "-" for L in (54, 36, 30, 24, 18, 12)])
+    y = sh.table(21.4, 11.3, ["Stones set, by length (in)", "54", "36", "30", "24", "18", "12"], rows, [3.9, .95, .95, .95, .95, .95, .95], h=.1, title="STOCK LENGTHS IN THE MODEL", rh=.26)
     sh.ptext(.9, 6.4, "KIT RULES", .16, bold=True)
     sh.ptext(.9, 6.05, "\n".join([
         f"1. Lattice: {W.width / 2:.0f} in along every wall from the inner face of the west gable (south and north walls) or of the south wall (gables), and {c * 12:.0f} in courses up from the first joint at {ftin(h.wall_z0)}. {round(14 / c)} courses to a {ftin(14)} storey; every floor is a course joint.",
         f"2. The roof is on the same lattice: one roof course of {R.course:.2f} in on the slope is {h.course * 12 * 18 / 21:.0f} in on plan and {c * 12:.0f} in of rise, so a gable rake steps one half bar per course and every rake stone is the same (WRL, WRR).",
-        f"3. Stock lengths only. Granite skin: {W.width:.0f} and {W.width / 2:.0f} in. Sandstone: 36, 18 and a 24 in closer; the cross walls also need a 30 in closer where a door jamb is off the half-bar lattice. Pier blocks: 36, 24 or 18 in each way.",
+        f"3. Stock lengths only. Granite skin: {W.width:.0f} and {W.width / 2:.0f} in. Sandstone: 54 and 36 in, closers 24 and 18 in; the cross walls also need a 30 in closer where a door jamb is off the half-bar lattice. Pier blocks: 36, 24 or 18 in each way.",
         "4. Every pier, jamb and opening falls on the lattice; each window fills the skin panel between two piers. Sills and heads sit on course joints. Cross-wall door jambs are on the 6 in module with heads 8'-9\" above the floor, so each lintel is one of two lengths.",
         f"5. Cross-line piers are {ftin(h.p['pier'].get('cross_width', 5))} wide so the skin panels beside them are whole bars; the hall roof runs {inch(h.p['roof'].get('hall_past', 0) * 12)} past them. plank_z0 {ftin(h.p['roof']['plank_z0'])} puts the roof line through the lattice.",
         "6. Running bond: perpends of one course stand at least 9 in from those below; the model fills every run from stock with no cut piece."]), .12, wrap=160)
@@ -322,16 +322,17 @@ def catalogue(h, proj):
     rows = []
     for k, nm in KINDS + [(k, k) for k in by if k not in dict(KINDS)]:
         if k not in by: continue
-        L = sorted(by[k], key=lambda p: (-p["count"], p["code"])); rows.append(["", f"{nm.upper()}  ({len(L)} types)", f"{sum(p['count'] for p in L):,}", "", "", "", ""])
+        L = sorted(by[k], key=lambda p: (-p["count"], p["code"])); rows.append(["", f"{nm.upper()}  ({len(L)} types)", f"{sum(p['count'] for p in L):,}", "", "", "", "", ""])
         for p in L:
             nmx = p["name"].replace("Granite ", "").replace("Sandstone ", "")
-            rows.append([p["code"], nmx if len(nmx) < 58 else nmx[:56] + "..", f"{p['count']:,}", str(p["faces"]), str(p.get("positioned", "")), f"{p['ft3']:.1f}", ("cut by " + p["shape_of"]) if p.get("shape_of") else ("mirror " + p["mirror"]) if p.get("mirror") else ""])
-    n = len(rows); per = math.ceil(n / 3); cols = ["Code", "Name", "Set", "Faces", "Posn", "cu ft", "Program"]; wd = [1.1, 4.8, .7, .6, .6, .7, 1.4]
+            rows.append([p["code"], nmx if len(nmx) < 52 else nmx[:50] + "..", f"{p['count']:,}", str(p["faces"]), str(p.get("positioned", "")), f"{p['ft3']:.1f}", "reject" if p.get("reject") else "prime", ("cut by " + p["shape_of"]) if p.get("shape_of") else ("mirror " + p["mirror"]) if p.get("mirror") else ""])
+    n = len(rows); per = math.ceil(n / 3); cols = ["Code", "Name", "Set", "Faces", "Posn", "cu ft", "Block", "Program"]; wd = [1.1, 4.3, .7, .6, .6, .7, .6, 1.3]
     for i in range(3):
         part = rows[i * per:(i + 1) * per]
         sh.table(.8 + i * 10.35, 23.1, cols, part, wd, h=.095, rh=min(.34, 21.2 / (per + 1)), hl=lambda r: r[0] == "")
     st = sum(p["count"] for p in P); prog = sum("shape_of" not in p for p in P); pairs = sum("mirror" in p for p in P) // 2; ft3 = sum(p["count"] * p["ft3"] for p in P)
     sh.ptext(.8, 23.45, f"{st:,} STONES OF {len(P)} TYPES, {prog} PROGRAMS ({pairs} LEFT AND RIGHT PAIRS), {ft3:,.0f} CU FT, FROM {f.relative_to(ROOT)}", .15, bold=True)
     sh.ptext(.8, 1.05, "Set: pieces in the model. Faces: plane faces of the solid. Posn: faces that need a positioned cut (kerf, skewback, seat, notch); the rest are through saw passes. "
+             "Block: reject = may be cut from a rejected quarry block (compression only, fits 1.5 x 1.0 x 0.8 m, sounded for cracks); prime = bends, hangs or sheds the roof's water. "
              "Program: a type cut by another type's program (same shape), or the other hand of a left/right pair. Shaded rows are group totals. Sizes are in the STL files and rockhouse.stone.Kit.", .1, wrap=300)
     return sh

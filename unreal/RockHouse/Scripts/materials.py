@@ -44,10 +44,10 @@ A = lerp(A, float3(.80, .84, .90), snow); R = lerp(R, .8, snow); M *= 1 - snow; 
 float live = Live * Rays; float3 L = Lm * LampScale * LampC + Sk * SkyC * (1 - live); float3 F0 = lerp(.04, A, M); float nv = saturate(dot(WN, CV));
 float4 r = R * float4(-1, -.0275, -.572, .022) + float4(1, .0425, 1.04, -.04); float a4 = min(r.x * r.x, exp2(-9.28 * nv)) * r.x + r.y; float2 AB = float2(-1.04, 1.04) * a4 + r.zw;
 Em = Baked * (A * (1 - M) * L + (F0 * AB.x + AB.y) * L * lerp(1.0, .8, R) * lerp(1, smoothstep(.30, .45, R), Rays)) + Glow * lerp(1, Lamps, GlowLamps) * lerp(1, A, GlowTex);
-Ro = R; Me = M; No = N; AO = 1 - Baked * (1 - live); return A;
-""", F3, dict(Em=F3, Ro=F1, Me=F1, No=F3, AO=F1), Tex=g.texobj("Tex", white()), UV=g.uv(0), Tint=g.vector("Tint", (1, 1, 1)), Nrm=g.texobj("Nrm", flat(), "NORMAL"), Rgh=g.texobj("Rgh", white_mask(), "MASKS"), UVScale=g.vector("UVScale", (1, 1, 0)), Bump=g.scalar("Bump", 1), Rough=g.scalar("Rough", .5), MinRough=g.scalar("MinRough", 0), Metal=g.scalar("Metal", 0), Stone=g.scalar("Outdoor", 1), Live=g.scalar("Live", 0), Noise=g.texobj("Noise", noise, "MASKS"),
+Ro = R; Me = M; No = N; AO = 1 - Baked * (1 - live); Sp = lerp(.5, .12, saturate((MinRough - .6) * 8) * (1 - .8 * wet)); return A;     // rough-sawn granite: its pits shade the grazing sun (2026-12-22: the roof shone white)
+""", F3, dict(Em=F3, Ro=F1, Me=F1, No=F3, AO=F1, Sp=F1), Tex=g.texobj("Tex", white()), UV=g.uv(0), Tint=g.vector("Tint", (1, 1, 1)), Nrm=g.texobj("Nrm", flat(), "NORMAL"), Rgh=g.texobj("Rgh", white_mask(), "MASKS"), UVScale=g.vector("UVScale", (1, 1, 0)), Bump=g.scalar("Bump", 1), Rough=g.scalar("Rough", .5), MinRough=g.scalar("MinRough", 0), Metal=g.scalar("Metal", 0), Stone=g.scalar("Outdoor", 1), Live=g.scalar("Live", 0), Noise=g.texobj("Noise", noise, "MASKS"),
         WN=wn, WP=wp, CV=cv, Lm=(lm, "RGB"), Sk=(sk, "RGB"), LampScale=g.scalar("LampScale", 1), LampC=(g.p("LampColor"), ""), SkyC=(g.p("SkyColor"), ""), Wet=g.p("Wet"), Snow=g.p("Snow"), Lamps=g.p("Lamps"), Baked=g.p("Baked"), Rays=g.p("RayTraced"), Glow=g.vector("Glow", (0, 0, 0)), GlowLamps=g.scalar("GlowLamps", 1), GlowTex=g.scalar("GlowTex", 0))
-    g.out(BASE_COLOR=(c, "return"), EMISSIVE_COLOR=(c, "Em"), ROUGHNESS=(c, "Ro"), METALLIC=(c, "Me"), NORMAL=(c, "No"), AMBIENT_OCCLUSION=(c, "AO")); return g.done()
+    g.out(BASE_COLOR=(c, "return"), EMISSIVE_COLOR=(c, "Em"), ROUGHNESS=(c, "Ro"), METALLIC=(c, "Me"), NORMAL=(c, "No"), AMBIENT_OCCLUSION=(c, "AO"), SPECULAR=(c, "Sp")); return g.done()
 
 
 def black_hdr(): return texture(OUT + "/lightmaps/lm_lamps_exterior.exr", "Bake", "hdr", False)
@@ -162,9 +162,9 @@ def terrain(noise, tx):
     for i, (k, ch) in enumerate((("rock", "x"), ("forest", "y"), ("gravel", "z"), ("grass", "w"))):
         a, n, r, m = tx[k]; inp[f"A{i}"] = g.texobj(f"A{i}", a); inp[f"N{i}"] = g.texobj(f"N{i}", n, "NORMAL"); inp[f"Q{i}"] = g.texobj(f"Q{i}", r, "MASKS")
         code += f"{{ float2 u = WP.xy / {m * 100:.1f}; float2 u2 = u * .23 + br * .07; float3 c = lerp(Texture2DSample(A{i}, A{i}Sampler, u).rgb, Texture2DSample(A{i}, A{i}Sampler, u2).rgb, .42); C += c * w.{ch}; float3 n; n.xy = Texture2DSample(N{i}, N{i}Sampler, u).xy * 2 - 1; n.z = sqrt(saturate(1 - dot(n.xy, n.xy))); N += n * w.{ch}; R += Texture2DSample(Q{i}, Q{i}Sampler, u).r * w.{ch}; }}\n"
-    code += "C *= lerp(.82, 1.18, br); float3 dry = LUM(C) * float3(1.55, 1.18, .55); C = lerp(C, dry, w.w * (Autumn * .55 + Snow * .6)); C = lerp(C, C * float3(.85, 1.12, .7), w.w * Spring * .5); C = lerp(C, float3(.36, .13, .03) * (.4 + bs), w.y * Autumn * smoothstep(.45, .62, bs) * .75); N = normalize(N);\n" + SNOWTOP + "Ro = R; No = N; return C;"
+    code += "C *= lerp(.82, 1.18, br); float3 dry = LUM(C) * float3(1.55, 1.18, .55); C = lerp(C, dry, w.w * (Autumn * .55 + Snow * .6)); C = lerp(C, C * float3(.85, 1.12, .7), w.w * Spring * .5); C = lerp(C, float3(.36, .13, .03) * (.4 + bs), w.y * Autumn * smoothstep(.45, .62, bs) * .75); N = normalize(N); R = lerp(R, max(R, .92), w.w); C *= lerp(1, float3(.62, .74, .50), w.w * (1 - Snow));\n" + SNOWTOP + "Ro = R; No = N; return C;"
     c = g.custom(COMMON + code, F3, dict(Ro=F1, No=F3), VC=(g.node("VertexColor"), ""), WP=wp, WN=g.node("VertexNormalWS"), Noise=g.texobj("Noise", noise, "MASKS"), Puddles=g.scalar("Puddles", .35), Melt=g.scalar("Melt", 0), Wet=g.p("Wet"), Snow=g.p("Snow"), Autumn=g.p("Autumn"), Spring=g.p("Spring"), **inp)
-    g.out(BASE_COLOR=(c, "return"), ROUGHNESS=(c, "Ro"), NORMAL=(c, "No"), SPECULAR=g.scalar("Spec", .3)); g.m.set_editor_property("tangent_space_normal", True); return g.done()
+    g.out(BASE_COLOR=(c, "return"), ROUGHNESS=(c, "Ro"), NORMAL=(c, "No"), SPECULAR=g.scalar("Spec", .15)); g.m.set_editor_property("tangent_space_normal", True); return g.done()
 
 
 @keep("M_Lake")

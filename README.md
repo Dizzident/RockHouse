@@ -6,7 +6,7 @@ A granite, sandstone and stainless steel house for bedrock in Muskoka, Ontario. 
 
 > **Not for construction.** These are unsealed design documents. An Ontario professional engineer must check, correct and seal the structure, and an architect or qualified designer must confirm code compliance, before a permit application or any building work.
 
-This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at the git tag `v1`. v2 aims for the most finished floor per dollar. It is 50 ft deep, has a finished attic, and is built from a kit of 155 sawn stone shapes, down from 577 shapes in v2 rev B and 613 in v1.
+This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at the git tag `v1`. v2 aims for the most finished floor per dollar. It is 50 ft deep, has a finished attic, and is built from a kit of 200 sawn stone shapes, down from 577 shapes in v2 rev B and 613 in v1.
 
 ## What is here
 
@@ -173,10 +173,31 @@ A design-stage sizing for the engineers, not a stamped design.
   - The roof bars stand on short granite struts through the glass, so the glass carries no load.
   - The planks sit on level seats cut in the ribs.
 - **Structure:**
-  - Duplex stainless frames carry the house in service.
+  - Duplex stainless frames carry the roof in service; galvanized steel carries the floors.
   - If the steel is ever lost, the planks settle about 10 mm onto sandstone ribs. Each rib is one ring of wedges, standing as an arch braced by granite piers. The piers stand outside the cellular glass; the rib's thrust crosses the glass on granite struts at the frame piers.
 - **Water:** every joint falls outward 10 degrees and has an upstand taller than a design gust can push water. Anything that gets past drains out through the cavity.
 - **Wear:** granite outcrops lose about 87 mm in 10,000 years on average. The roof bars still keep their cover with 250 mm gone.
+
+## Built from quarry waste
+
+The owner's brief of 2026-12-22: the lowest cost that keeps the 10,000-year shell, sold as a way for quarries to turn rejected blocks into a building.
+
+- **Rule:** stone that is only squeezed may come from rejected blocks: walls, skin bars, piers, footings and flat arches
+  that fit a 1.5 x 1.0 x 0.8 m block. Stone that bends or sheds the roof's water stays prime (planks, lintels, sills, ties, roof bars), and so do the ribs, which
+  hold the whole roof once the steel is gone. That leaves about 63% of the stone.
+  Every reject piece is sounded for cracks. Sheet ST-106 marks each type `reject` or `prime`; the rule is `reject` in `kit/stones.yaml`.
+- **Split faces:** faces nobody sees and no load crosses are split, not sawn, with a sawn margin at visible joints: about 29% of the faces of the footings,
+  piers and sandstone walls. Beds are always sawn.
+- **Floors:** beams, posts and curbs are galvanized 350W steel (about 70 t), a replaceable part on duplex shims, 1 in clear of the stone.
+  The roof frame stays duplex (about 52 t): it carries the ribs and planks while they are set, and it is closed inside the stone, where rust would split it.
+- **Cost, mid:** $64.0M to $56.7M (low $28.6M to $25.1M, high $110.9M to $98.1M). About $1.0M of that corrects an error: the curbs round the stair wells
+  and the heater's oculus were modelled as solid steel rings.
+- **Fewer stones (2026-12-22):** a 54 in sandstone block and a 54 in footing take the house from 21,912 stones to 20,871, and leave no vertical joint within
+  9 in of the one below (31 were). One pier block with a kerf on both sides serves both hands: 208 types to 200. The largest group left is
+  4,242 roof struts, two a bar: one shared by two bars would stand under an open joint and take its drips. A new roof joint (`concepts/roof_joint/`, not
+  adopted) would remove most of the 14 verge types.
+- **Raw stone is only about a tenth of the direct cost.** Cutting and setting are most of the rest, so simpler cuts matter more than free stone.
+- **Not proven:** the reject prices, yields and splitting rates are ASSUMED, and no accept / reject threshold for sounding a block was found.
 
 ## Known limits
 
@@ -190,7 +211,7 @@ A design-stage sizing for the engineers, not a stamped design.
 6. **Needs design by the engineer:**
    - the springers where the ribs meet the walls, which must take a sliding force of 0.9 times what friction holds
    - the straight joint between the piers and the sandstone
-7. The floors depend on the steel. Nobody has evidence for stainless steel beyond about a century.
+7. The floors depend on galvanized steel, a replaceable part. Nobody has evidence for the stainless roof frame beyond about a century.
 8. Glass, framing, drywall, wiring, appliances and the building services have ordinary lives (25-50 years). They are replaceable from inside: see Building services.
 9. The big window stays dry in rain at 45 degrees. Stronger wind can wet the bottom of the glass.
 10. The basement drains by gravity, so the lot needs a point lower than about 16.5 ft below the main floor.
@@ -253,7 +274,7 @@ The menu's **House** row shows v2, v1 or both side by side. Places, number keys 
 | 1 to 9, 0 | | Jump to a place in the house in use |
 
 **Build mode** moves 21,218 separate pieces in the order they would be set: every footing, steel member, sandstone bar, rib wedge, granite bar, joint strip, wall tie and strut (v1: 7,171).
-Every stone comes from the 185 types on sheet ST-106. The steel has no bolts or plates.
+Every stone comes from the 200 types on sheet ST-106. The steel has no bolts or plates.
 
 Photo textures are CC0 scans from Poly Haven and ambientCG, listed in `landscape/SOURCES.md` and `rockhouse/photo_textures.py`. The weather sounds are synthesised.
 

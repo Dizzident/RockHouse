@@ -124,6 +124,16 @@ def understorey(G, tk):
     dw = lambda x, y: smooth(.5, .9, canopy(x, y)) * (yard_dist(x, y) > 3) * (drive_edge(x, y) > 11) * (path_edge(x, y) > 11) * near(x, y, 90); Q = scatter(64, big, dw, 9, None, 60); Q = Q[tk.query(Q)[0] > 3.5]; put("log_A", Q[::2], rng.uniform(.6, 1.15, len(Q[::2])), sink=.15); put("stump_A", Q[1::2], rng.uniform(.8, 1.5, len(Q[1::2])), sink=.15)
 
 
+def lawn(step=2.75):
+    """Mown turf on the stone yards and round the houses (they were a bare picture of grass). Its own random numbers: nothing else moves."""
+    r = np.random.default_rng(97); x0, y0, x1, y1 = min(q[0] for q in YARDS) - 25, min(q[1] for q in YARDS) - 15, max(q[2] for q in YARDS) + 25, max(q[3] for q in YARDS) + 40
+    x, y = (q.ravel() for q in np.meshgrid(np.arange(x0, x1, step), np.arange(y0, y1, step))); x, y = x + r.uniform(-.35, .35, x.size), y + r.uniform(-.35, .35, x.size)
+    ok = (rect_dist(APRON, x, y) > .9) & (rect_dist(WALK, x, y) > .9) & (drive_edge(x, y) > 1.6) & (path_edge(x, y) > 1.) & (cover(x, y).sum(-1) < .45) & (height(x, y) > WATER + 1); x, y = x[ok], y[ok]; w = r.random(len(x)) < .5
+    for k, q in (("lawn_A", w), ("lawn_B", ~w)):
+        P_ = np.c_[x[q], y[q]]; OUTP[k] = [[round(float(a), 2), round(float(b), 2), round(float(z), 2), round(float(t), 1), round(float(s), 3)] for (a, b), z, t, s in zip(P_, Z(P_), r.integers(0, 4, len(P_)) * 90 + r.uniform(-8, 8, len(P_)), r.uniform(.9, 1.15, len(P_)))]
+    print("lawn squares", len(x))
+
+
 def check():
     T = {k: np.array(v) for k, v in OUTP.items() if k.rsplit("_", 1)[0] in {"whitepine", "hemlock", "whitespruce", "sugarmaple", "redmaple", "paperbirch", "redoak"}}; A = np.concatenate(list(T.values())); x, y = A.T[:2]; r = np.hypot(x - HC[0], y - HC[1]); d, _ = cKDTree(A[:, :2]).query(A[:, :2], k=2)
     S = np.concatenate([np.array(v) for k, v in OUTP.items() if k.startswith("sapling")]); print("trees", len(A), "within 700 ft", int((r < 700).sum()), "| min trunk to wall ft", rect_dist(WALLS, x, y).min().round(1), "| saplings", len(S), "min to wall", rect_dist(WALLS, *S.T[:2]).min().round(1), "| min trunk to drive edge", drive_edge(x, y).min().round(1), "| to path edge", path_edge(x, y).min().round(1), "| min trunk spacing", d[:, 1].min().round(1), "| in water", int((A[:, 2] < WATER).sum()))
@@ -131,4 +141,4 @@ def check():
 
 
 if __name__ == "__main__":
-    tk = trees(); G = beds(); understorey(G, tk); far(tk); check(); json.dump({k: OUTP[k] for k in sorted(OUTP)}, open(OUT / "placement.json", "w"), separators=(",", ":"))
+    tk = trees(); G = beds(); understorey(G, tk); far(tk); check(); lawn(); json.dump({k: OUTP[k] for k in sorted(OUTP)}, open(OUT / "placement.json", "w"), separators=(",", ":"))

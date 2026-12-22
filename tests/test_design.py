@@ -406,7 +406,7 @@ def test_window_landings_reach_the_rib(h, scene):
     St = [p for p in scene._shell.P if p.kind == "steel"]; stone = S + P["granite_piers"][1]
     for l in WL:                                                                                                    # the header spans the bay on seats at both jambs
         hd = [p.m.bounding_box() for p in St if abs((p.m.bounding_box()[1] + p.m.bounding_box()[4]) / 2 - l["header"]) < .01 and p.m.bounding_box()[3] - p.m.bounding_box()[0] > 8 and l["bay"][0] - 1 < p.m.bounding_box()[0] < l["bay"][1]]
-        assert len(hd) == 1 and abs(hd[0][0] - l["bay"][0]) < .02 and abs(hd[0][3] - l["bay"][1]) < .02
+        assert len(hd) == 1 and hd[0][0] - l["bay"][0] == pytest.approx(1 / 12, abs=.01) and l["bay"][1] - hd[0][3] == pytest.approx(1 / 12, abs=.01)   # 1 in clear, on seat angles
     assert all((p.m ^ stone).volume() < 1e-4 for p in St if p.key[1] in (91, 97, 98, 99))                          # it bears on the stone, never in it
     assert all(c.ok for c in checks.run(h) if "Window landing" in c.item) and len([c for c in checks.run(h) if "Window landing" in c.item]) >= 8
 

@@ -523,15 +523,15 @@ class Kit:
             for f in PIER_FLAGS:
                 add(f"G36x{b}" + "".join(f) + "z", f"Pier block 36 x {b}" + ("".join(", " + q for q in f)) + ", pocketed for two climbing struts", "granite_pier", "granite",
                     lambda b=b, f=f: pier_block(W, 36, b, f) - sum((zstrut_pocket(W, l + ZX[i][0]).translate((0, b - W.pier_back, 0)) for i, l in enumerate((0, 24))), Manifold()))
-        add("FT", "Footing block", "footing", "granite_smooth", lambda: cuboid(36, 30, 27))
+        add("FT", "Footing block", "footing", "granite_smooth", lambda: cuboid(36, 30, 27)); add("FT54", "Footing block, 54 in", "footing", "granite_smooth", lambda: cuboid(54, 30, 27))
         # sandstone walls
-        for L in (36, 24, 18, 12):
+        for L in (54, 36, 24, 18, 12):
             add(f"SR{L}", f"Sandstone bar behind the skin, {L} in", *S, lambda L=L: sand_bar(W, L)); add(f"ST{L}", f"Sandstone wall-head bar, {L} in", *S, lambda L=L: sand_bar(W, L, cope=True))
         add("SR6", "Sandstone bar behind the skin, 6 in: between a rib springer and the jamb of an inset window", *S, lambda: sand_bar(W, 6))
         add("SQ24", "Sandstone corner bar, 36 deep", *S, lambda: sand_bar(W, 24, 36.0))
         for i, sfx in enumerate(("", "b")): add("SB18" + sfx, f"Sandstone bar on the {('left', 'right')[i]} rib leaf behind a frame pier, run on 6 in to the jamb of an inset window, 18 in, pocketed for a climbing pier strut", *S, lambda i=i: sand_bar(W, 18) - zstrut_pocket(W, ZX[i][0] + (6 if i == 0 else 0)).translate((0, -W.sand, -c)))
         for i, sfx in enumerate(("", "b")): add("SB12" + sfx, f"Sandstone bar on the {('left', 'right')[i]} rib leaf behind a frame pier, 12 in, pocketed for a climbing pier strut", *S, lambda i=i: sand_bar(W, 12) - zstrut_pocket(W, ZX[i][0]).translate((0, -W.sand, -c)))
-        for L in (36, 30, 24, 18, 12): add(f"SC{L}", f"Sandstone block, {L} in", *S, lambda L=L: cuboid(L, 24, c))
+        for L in (54, 36, 30, 24, 18, 12): add(f"SC{L}", f"Sandstone block, {L} in", *S, lambda L=L: cuboid(L, 24, c))
         for L in (48, 54): add(f"LT{L}", f"Sandstone lintel, {L} in", *S, lambda L=L: cuboid(L, 24, c))
         for L in (96, 102, 132): add(f"LR{L}", f"Sandstone lintel over an outer opening, {L} in (12 in bearing each side, 18 in at a corner), rebated like the bars for the ties", *S, lambda L=L: sand_bar(W, L))
         add("SP18", "Sandstone block behind a girder pocket", *S, lambda: cuboid(18, 12, c))

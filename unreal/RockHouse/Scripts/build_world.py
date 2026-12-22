@@ -12,7 +12,8 @@ FT = 30.48; loc = lambda x, y, z: U.Vector(x * FT, -y * FT, z * FT); SMS = U.get
 TILE = {"soapstone": (2, 2), "sandstone": (2.2, 1.2), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "flags": (1.82, 1.22), "counter": (.8, .8), "weave": (.25, .25)}; ROUGH = {"granite": .5, "granite_roof": .55}; PH = OUT + "/textures_photo"; SHINE = dict(soapstone=1, lumber=1.3, flags=.55, counter=.35, oak=.8, oak_door=.8, wood=.75, oak_floor=.62, granite=1, granite_roof=1)
 # least roughness by glTF material: the finishes the photo scans (all polished, about .02) cannot give. Flamed fins, hearth and pit treads; honed plinths and oculus ring.
 # Mirror-black stone there read as steel plates and shimmered under the moving camera (2026-12-20)
-FINISH = {"V_granite_tread": .55, "V_counter_honed": .42, "V_flags": .32}        # honed floor flags: the polished-slab scan read as a mirror and shimmered
+FINISH = {**{f"V_granite_{k}": .74 for k in "abcd"}, **{f"V_granite_roof_{k}": .80 for k in "abcd"}, "V_granite_smooth": .42,      # sawn, split and flamed skin: the scans are polished slabs, and at .5 the roof mirrored the sun as a white sheet (2026-12-22)
+          "V_granite_tread": .55, "V_counter_honed": .42, "V_flags": .32}        # honed floor flags: the polished-slab scan read as a mirror and shimmered
 # the heater's fire (2026-12-20): flame cards' brightness (M_Fire Intensity), the glow of the embers and logs (times their colour), the point light
 # in the flames (lumens, M_FireFlicker on it). Set against the baked hall at 4K HDR: the flames' cores stay below white
 FIRE = dict(flames=2.6, embers=2.6, logs=1.6, light=110, light_z=1.0)
@@ -105,7 +106,7 @@ def pieces(h):
     for nm, me in meshes(D + "/pieces.glb", "Pieces" + n, prune=True).items():
         k = nm[2:]; t = {"granite_smooth": "granite_d"}.get(k, k); name = f"piece{n}_{k}"
         if t == "sandstone": i = instance(name, M, dict(Data=data, Tex=texture(D + "/P_sawn.jpg", "Tex" + n), Nrm=texture(D + "/P_sawn_n.png", "Tex" + n, kind="normal"), Rgh=texture(D + "/P_sawn_r.jpg", "Tex" + n, kind="mask")), dict(Rough=1, **own), dict(UVScale=(1 / 1.6, 1 / 1.6, 0, 0), **at))
-        elif t in ph: i = instance(name, M, dict(Data=data, Tex=texture(f"{PH}/P_{t}.jpg", kind="color_hq"), Nrm=texture(f"{PH}/P_{t}_n.png", kind="normal_dx"), Rgh=texture(f"{PH}/P_{t}_r.jpg", kind="mask")), dict(Rough=SHINE.get(k[:-2], 1), MinRough=.5 if "roof" in k else .3, **own), dict(UVScale=(1 / ph[t][0], 1 / ph[t][1], 0, 0), **at))
+        elif t in ph: i = instance(name, M, dict(Data=data, Tex=texture(f"{PH}/P_{t}.jpg", kind="color_hq"), Nrm=texture(f"{PH}/P_{t}_n.png", kind="normal_dx"), Rgh=texture(f"{PH}/P_{t}_r.jpg", kind="mask")), dict(Rough=SHINE.get(k[:-2], 1), MinRough=.80 if "roof" in k else .74, **own), dict(UVScale=(1 / ph[t][0], 1 / ph[t][1], 0, 0), **at))
         else: i = instance(name, M, dict(Data=data), dict(Rough=.32, Metal=1, **own), dict(Tint=tint[k], **at))
         [me.set_material(j, i) for j in range(len(me.get_editor_property("static_materials")))]; me.set_editor_property("positive_bounds_extension", U.Vector(9000, 9000, 3000)); me.set_editor_property("negative_bounds_extension", U.Vector(9000, 9000, 3000)); EAL.save_loaded_asset(me)
     G = info()["ground"]["bedrock"]; R = instance("rock_cut", materials.ground(noise_tex()), tset(G), dict(Puddles=0, Tile=G["metre_uv_scale"]))
@@ -124,13 +125,13 @@ def apron(h):
 def plants():
     F, B, IM = materials.foliage(), materials.bark(), materials.impostor(); S = json.load(open(L + "/seasons.json")); I = info()["meshes"]; R = materials.ground(noise_tex()); cache = {}
     def mat(name, slot):
-        d = I[name]["slots"][slot]; sp = I[name].get("species"); key = os.path.basename(d["albedo"])[2:-4].replace("_albedo", "")
+        d = I[name]["slots"][slot]; sp = I[name].get("species"); key = ("lawn_" if name.startswith("lawn") else "") + os.path.basename(d["albedo"])[2:-4].replace("_albedo", "")
         if key in cache: return cache[key]
         if slot in ("leaf", "needle"):
             s = S[sp]; v = s["autumn"].get("variants"); v = list(v.values()) if v else None; m = s["atlas_mean_linear"]
             t3 = lambda q: [tuple(x) + (1,) for x in (q.get("targets_linear") or [[c * n for c, n in zip(t, m)] for t in q["tints"]])]; a, b = (t3(v[0]), t3(v[1 if len(v) > 1 else 0])) if v else ([tuple(m) + (1,)] * 3,) * 2; small = I[name]["height_m"] < 2.5
             vec = dict(Mean=(*m, 1), A0=a[0], A1=a[1], A2=a[2], B0=b[0], B1=b[1], B2=b[2], SpringTint=(*s["spring"]["tint"], 1), WinterTint=(*(s["winter"].get("tint") or [1, 1, 1]), 1))
-            cache[key] = instance(key, F, tset(d), dict(Turns=1 if v else 0, Drops=float(s["drops_leaves"]), Keep=s["winter"].get("winter_keep", 0), HoldsSnow=.62 if slot == "needle" else .5, ShareA=v[0]["share"] / (v[0]["share"] + v[1]["share"]) if v and len(v) > 1 else 1, Sway=.35 if small else 1), dict(vec, Hue=(1.22, 1.02, .55, 1) if slot == "needle" else (1.08, 1, .85, 1)))
+            cache[key] = instance(key, F, tset(d), dict(Turns=1 if v else 0, Drops=float(s["drops_leaves"]), Keep=s["winter"].get("winter_keep", 0), HoldsSnow=.62 if slot == "needle" else .5, ShareA=v[0]["share"] / (v[0]["share"] + v[1]["share"]) if v and len(v) > 1 else 1, Sway=.35 if small else 1), dict(vec, Hue=(1.22, 1.02, .55, 1) if slot == "needle" else (.80, 1.02, .55, 1) if name.startswith("lawn") else (1.08, 1, .85, 1)))
         elif slot == "impostor": cache[key] = instance(key, IM, dict(Tex=tset(d)["Tex"]), dict(Rows=2 if S[sp]["evergreen"] else 4))
         elif slot == "bark" and "species" in I[name]: cache[key] = instance(key, B, tset(d))
         else: cache[key] = instance(key, R, tset(d), dict(Puddles=0))

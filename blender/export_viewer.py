@@ -87,6 +87,18 @@ def islands(me):
     return [find(q.vertices[0]) for q in me.polygons]
 
 
+DRY = ("granite_piers", "granite_wall", "granite_gable", "granite_areaway", "granite_roof", "granite_ridge"); GAP = .25 * .0254      # m: the dry joint between two granite blocks
+
+
+def open_joints(me, isl):
+    """The skin is laid dry, but its stones are modelled touching, so a pier read as one painted slab (2026-12-22). Each stone (mesh island) is drawn
+    GAP smaller about its own centre: the joints open by that and show as the dark lines they are. The model, the drawings and the calculations keep the full stones."""
+    co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3); own = np.zeros(len(co), int)
+    for p in me.polygons: own[list(p.vertices)] = isl[p.index]
+    o = np.argsort(own, kind="stable"); at = np.flatnonzero(np.r_[True, np.diff(own[o]) > 0]); n = np.diff(np.r_[at, len(o)]); lo, hi = (np.repeat(f.reduceat(co[o], at), n, 0) for f in (np.minimum, np.maximum))
+    size = np.maximum(hi - lo, 4 * GAP); co[o] = (lo + hi) / 2 + (co[o] - (lo + hi) / 2) * (1 - GAP / size); me.vertices.foreach_set("co", co.ravel()); me.update()
+
+
 def process(o):
     """World-space box UVs in metres, new materials, per-block granite shade."""
     dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); me.transform(o.matrix_world)
@@ -106,6 +118,7 @@ def process(o):
         if ax: g = "xyz".index(ax); a, b = (g, a if b == g else b) if g in (a, b) else (a, b)
         off = ((isl[p.index] * .377) % 1,) * 2 if len(ms) > 1 else ((isl[p.index] * .377) % 1 * 3, (isl[p.index] * .619) % 1 * 3) if each[k] else (0, 0)
         for li in p.loop_indices: c = me.vertices[me.loops[li].vertex_index].co; uv.data[li].uv = (c[a] / tile[0] + off[0], c[b] / tile[1] + off[1])
+    if o.name.startswith(DRY): open_joints(me, isl)
     if "grid_nt" in o and not keep_uv: grid_uv(me, uv, int(o["grid_nt"]))
     return me
 

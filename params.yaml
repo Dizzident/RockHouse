@@ -48,6 +48,7 @@ materials:
   granite:   {gamma: 26.5, E: 50000, fc: 131, mor: 10.3, alpha: 8.0e-6, src: "ASTM C615 minimum strengths; unit weight 165-169 pcf"}
   sandstone: {gamma: 23.0, E: 15000, fc: 70, mor: 6.0, alpha: 11.0e-6, src: "ASSUMED dense quartz sandstone; quarry tests required"}
   steel:     {gamma: 77.0, E: 200000, Fy: 450, Fu: 620, alpha: 13.0e-6, src: "Duplex 2205 (UNS S32205) plate minimums"}
+  steel_floor: {gamma: 77.0, E: 200000, Fy: 345, Fu: 450, alpha: 12.0e-6, src: "CSA G40.21 350W class, hot-dip galvanized; Fy taken at 345. Floors only (T1, B1, B2, G1, mid-depth posts, curbs): replaceable, on duplex shims where it meets stone (owner, 2026-12-22)"}
   long_term_stress_ratio: 0.20      # stone tension limited to this fraction of MOR for 10,000-year static fatigue
 
 climate:                            # PROVISIONAL: confirm every value against OBC SB-1 for the actual municipality

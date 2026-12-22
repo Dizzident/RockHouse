@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461395.6542824074
+2461397.4150810186
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461395.6552083334
+2461397.4187268517
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{4C7DE8CF-673A-41CB-8B4E-B9990C4653B3}
+{6DD05331-F831-4455-BF4D-E5FCF43CD955}
   9
 $VERSIONGUID
   2
-{9774E6E8-67F8-4F69-BCCC-7A0108A4AD9E}
+{FF11A6FE-83BA-48A9-82AA-FBA1C23405CB}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -6081,7 +6081,7 @@ AcDbMText
  71
 1
   1
-Dimensions: feet-inches [millimetres].\PDo not scale drawings.\PDatum 0'-0" = finished main floor.\PStone sizes are finished sizes.\PAll metal in or touching stone: duplex 2205.
+Dimensions: feet-inches [millimetres].\PDo not scale drawings.\PDatum 0'-0" = finished main floor.\PStone sizes are finished sizes.\PMetal in or touching stone: duplex 2205.
   7
 Arial
   0
@@ -26179,7 +26179,7 @@ AcDbMText
  71
 4
   1
-652
+560
   7
 Arial
   0
@@ -26455,7 +26455,7 @@ AcDbMText
  71
 4
   1
-3,258
+3,296
   7
 Arial
   0
@@ -26869,7 +26869,7 @@ AcDbMText
  71
 4
   1
-4,324
+3,337
   7
 Arial
   0
@@ -27825,7 +27825,7 @@ AcDbMText
  71
 1
   1
-Counts and volumes of the stones the model sets (21,897 in all); the catalogue is on ST-106.\PAdd spares and paving. Wall finish behind cabinets and in wet rooms: cement board.
+Counts and volumes of the stones the model sets (20,856 in all); the catalogue is on ST-106.\PAdd spares and paving. Wall finish behind cabinets and in wet rooms: cement board.
   7
 Arial
   0
@@ -28935,7 +28935,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:42:10.634732+00:00
+1.4.5 @ 2026-12-22T14:57:43.137138+00:00
   0
 VISUALSTYLE
   5
@@ -35497,7 +35497,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:43:30.201394+00:00
+1.4.5 @ 2026-12-22T15:02:58.299008+00:00
   0
 ENDSEC
   0

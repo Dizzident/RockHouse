@@ -10,6 +10,7 @@ uv run python -m rockhouse.textures
 $B -P blender/build_scene.py > out/build.log 2>&1
 [ "${1:-}" = render ] && { $B out/rockhouse.blend -P blender/stills.py -- 100 256 exterior_south >> out/build.log 2>&1; $B -P blender/build_scene.py >> out/build.log 2>&1; $B out/rockhouse.blend -P blender/stills.py -- 100 256 >> out/build.log 2>&1; }
 $B out/rockhouse.blend -P blender/export_viewer.py >> out/build.log 2>&1
+uv run python -m rockhouse.bill out/v2/bill.json      # the drawings and the report read it
 uv run python -m rockhouse.drawings.build
 uv run python -m rockhouse.report
 uv run python -m rockhouse.audit || echo "audit: errors to fix, see out/audit.md"

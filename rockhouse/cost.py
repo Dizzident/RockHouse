@@ -44,13 +44,14 @@ def price(bill, scenario="low", choice=None, C=COST):
     sh = C["stone_handling"]; out = defaultdict(lambda: defaultdict(float)); stone_ft3 = defaultdict(float)
     for t in bill["pieces"]:
         if t["kind"] == "steel": continue
-        s = slot_of(t["kind"]); key = choice.get(t["kind"], choice[s]); st = S["stones"][key]; cls = st["class"]; n = t["count"]   # a kind may override its slot
+        s = slot_of(t["kind"]); key = choice.get(t["kind"], choice[s]); rk = key + S["reject"]["suffix"]; key = rk if t.get("reject") and rk in S["stones"] else key; st = S["stones"][key]; cls = st["class"]; n = t["count"]   # a kind may override its slot
         vol = t["ft3"] * M3 * n; area = t["ft2"] * FT ** 2 * n; tonnes_each = t["ft3"] * M3 * st["gamma"] / 9.81
         g = out[f"stone: {s} ({key})"]; stone_ft3[s] += t["ft3"] * n
         if "inspect" in st: g["inspection"] += n * st["inspect"][i]                      # reclaimed stone: every piece is sounded for cracks
         g["raw block"] += vol / st["yield"][i] * st["price"][i]
         g["freight"] += tonnes_each * n * v(sh["freight_t"])
-        g["sawing"] += area * sh["sawn_m2"]["v"][cls][i]
+        split = t.get("split_ft2", 0) * FT ** 2 * n; g["sawing"] += (area - split) * sh["sawn_m2"]["v"][cls][i]
+        if split: g["splitting"] += split * sh["split_m2"]["v"][cls][i]
         g["through passes"] += max(t.get("passes", 6) - 6, 0) * n * sh["pass"]["v"][cls][i]
         g["positioned faces"] += t.get("positioned", max(t["faces"] - 6, 0)) * n * sh["feature"]["v"][cls][i]
         if s == "skin": g["honed face"] += area * v(sh["exposed"]) * sh["finish_m2"]["v"][cls][i]
@@ -59,7 +60,8 @@ def price(bill, scenario="low", choice=None, C=COST):
         g["programs and jigs"] += (0 if "shape_of" in t else 2 if t["chiral"] else 1) * v(sh["per_type"])
     stone_work = sum(sum(g.values()) for k, g in out.items())
     out["stone: temporary works"]["scaffold, cranes"] = stone_work * v(sh["temporary"])
-    out["steel"]["duplex 2205"] = bill["steel_ft3"] * M3 * 7.8 * v(C["steel_t"])
+    fl = bill.get("steel_floor_ft3", 0); out["steel"]["duplex 2205"] = (bill["steel_ft3"] - fl) * M3 * 7.8 * v(C["steel_t"])
+    if fl: out["steel"]["galvanized floor steel"] = fl * M3 * 7.8 * v(C["steel_floor_t"])
     for k, f3 in bill.get("cg_ft3", {}).items(): out["insulation"][f"cellular glass, {k}"] = f3 * M3 * v(C["cellular_glass_m3"])
     out["excavation"]["soil"] = bill["soil_ft3"] * M3 * v(C["excavation"]["soil_m3"]); out["excavation"]["rock"] = bill["rock_ft3"] * M3 * v(C["excavation"]["rock_m3"])
     fin = sum(a for k, a in bill["floor_ft2"].items() if k.endswith(":finished")); unf = sum(a for k, a in bill["floor_ft2"].items() if k.endswith(":unfinished"))

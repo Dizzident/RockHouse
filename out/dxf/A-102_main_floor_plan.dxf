@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461395.6540509257
+2461397.4146875
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461395.655150463
+2461397.418634259
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{BB8306BA-B56F-4780-B0B8-930D08F9A1CB}
+{F9041714-266F-44C2-AF24-66DA44C7467C}
   9
 $VERSIONGUID
   2
-{6C1D0DBF-B689-41F9-9606-429DEEC8CF93}
+{690D659B-2626-43FF-B28D-510F3253836F}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -105615,7 +105615,7 @@ AcDbMText
  71
 1
   1
-Dimensions: feet-inches [millimetres].\PDo not scale drawings.\PDatum 0'-0" = finished main floor.\PStone sizes are finished sizes.\PAll metal in or touching stone: duplex 2205.
+Dimensions: feet-inches [millimetres].\PDo not scale drawings.\PDatum 0'-0" = finished main floor.\PStone sizes are finished sizes.\PMetal in or touching stone: duplex 2205.
   7
 Arial
   0
@@ -106243,7 +106243,7 @@ AcDbMText
  71
 1
   1
-Duplex 2205 stainless steel
+Steel: duplex 2205 frame, galvanized floors
   7
 Arial
   0
@@ -107421,7 +107421,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:41:50.859507+00:00
+1.4.5 @ 2026-12-22T14:57:09.644355+00:00
   0
 VISUALSTYLE
   5
@@ -113983,7 +113983,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:43:25.824270+00:00
+1.4.5 @ 2026-12-22T15:02:50.284697+00:00
   0
 ENDSEC
   0

@@ -240,18 +240,38 @@ def run(h=None):
         lam = KL / c["ry"] * math.sqrt(Fy / (math.pi ** 2 * E)); Cr = phi * c["A"] * Fy * (1 + lam ** (2 * 1.34)) ** (-1 / 1.34)
         add("Steel", f"{nm} column C1", P, Cr, "kN", "KL = one storey, weak axis; chase gives further restraint")
         add("Steel", f"{nm} bearing on stone below column", P / (0.45 * 0.45) / 1000, 0.25 * p["materials"]["sandstone"]["fc"], "MPa", "450 mm base plate, 0.25 f'c")
+    Fyf = p["materials"]["steel_floor"]["Fy"] * 1e3; cbf = cb.replace("2205", "350W galvanized")      # the floors are ordinary galvanized steel (owner, 2026-12-22)
+    c = section(st["C1"]); lam = 14 * FT / c["ry"] * math.sqrt(Fyf / (math.pi ** 2 * E)); q_ = p["dead"], p["live"]
+    Pp = ((1.25 * (q_[0]["floor"] + q_[0]["partitions"]) + 1.5 * q_[1]["bedroom"]) + (1.25 * (q_[0]["floor"] + q_[0]["partitions"]) + 1.5 * q_[1]["floor"]) + (1.25 * q_[0]["main_floor"] + 1.5 * q_[1]["floor"])) * wb * FT * (h.D + 1) / 2 * FT * 1.25
+    add("Steel", "Wing mid-depth post C1, basement", Pp, phi * c["A"] * Fyf * (1 + lam ** (2 * 1.34)) ** (-1 / 1.34), "kN", "Second, attic and main floors on half the depth, x 1.25 for the two-span beam's middle reaction; KL = one storey; " + cbf)
     # ---- floor beams. Wing floors and the main floor have a line of posts at mid-depth (inside the partition between
     # the north and south suites, and in the basement); the attic floor spans the full depth over the great hall.
     span = (h.D + 1) * FT; half = (h.D / 2 + .5) * FT
     def beam(nm, sec, trib, dead, live, sp=span, n=1):
         s = section(st[sec]); w = (1.25 * dead + 1.5 * live) * trib + 1.25 * s["kg_m"] * 9.81 / 1000 * n; M = w * sp ** 2 / 8
-        add("Steel", f"{nm} {sec}: bending", M, n * phi * s["Z"] * Fy, "kNm", cb)
+        add("Steel", f"{nm} {sec}: bending", M, n * phi * s["Z"] * Fyf, "kNm", cbf)
         add("Steel", f"{nm} {sec}: live deflection", 5 * live * trib * sp ** 4 / (384 * E * n * s["I"]) * 1000, sp / 480 * 1000, "mm", "L/480")
         f = 18 / math.sqrt(5 * (dead + .2 * live) * trib * sp ** 4 / (384 * E * n * s["I"]) * 1000)
         add("Steel", f"{nm} {sec}: vibration", f, 4.0, "Hz", "First mode, 4 Hz minimum", kind="min")
     d, l = p["dead"], p["live"]
     beam("Second floor beam", "B1", wb * FT, d["floor"] + d["partitions"], l["bedroom"], sp=half)
     beam("Attic floor beam", "T1", hb * FT, d["floor"] + d["partitions"], l["floor"])
+    # the hall T1 pass the spiral wells with one flange coped to the well: numerical deflection and bending at the cope
+    sT = st["T1"]; b_, d_, tf_, tw_ = (sT[q] / 1000 for q in ("b", "d", "tf", "tw")); IT = section(sT)["I"]; wl = next(q for q in h.stairs if q.get("style") == "fins"); g_ = min(h.hall_lines, key=lambda g: abs(g - wl["c"][0])); off = abs(g_ - wl["c"][0]) * FT
+    def I_at(y):
+        e = y - (wl["c"][1] + .5) * FT; r = wl["well"] * FT; cut = min(max(b_ / 2 - (off - math.sqrt(r * r - e * e)), 0), b_ / 2 - tw_ / 2) if abs(e) < r else 0
+        if min(y, span - y) < 7.0 * FT: cut = max(cut, b_ - 10 * .0254)                      # flanges cut to 10 in between the rib leaves (pieces.HAUNCH)
+        return (2 * (b_ - cut) * tf_ * ((d_ - tf_) / 2) ** 2 + tw_ * (d_ - 2 * tf_) ** 3 / 12) / (2 * b_ * tf_ * ((d_ - tf_) / 2) ** 2 + tw_ * (d_ - 2 * tf_) ** 3 / 12)
+    Y = [(i_ + .5) * span / 2000 for i_ in range(2000)]; mm = lambda y: y * (span - y) / 2 * min(y, span - y); kd = sum(mm(y) / I_at(y) for y in Y) / sum(map(mm, Y)); dt = d["floor"] + d["partitions"]; tb = hb * FT
+    add("Steel", "Attic floor beam T1, coped at the stair well: vibration", 18 / math.sqrt(5 * (dt + .2 * l["floor"]) * tb * span ** 4 / (384 * E * IT) * 1000 * kd), 4.0, "Hz", f"One flange coped to the well over about {2 * math.sqrt(max(wl['well'] ** 2 - (off / FT - b_ / 2 / FT) ** 2, 0)):.1f} ft; both cut to 10 in between the rib leaves; the web runs on; deflection x {kd:.3f}", kind="min")
+    ws_ = (1.25 * dt + 1.5 * l["floor"]) * tb + 1.25 * section(sT)["kg_m"] * 9.81 / 1000
+    add("Steel", "Attic floor beam T1, coped at the stair well: bending", max(ws_ * y * (span - y) / 2 / I_at(y) for y in Y), phi * section(sT)["Z"] * Fyf, "kNm", "Moment over the section left at each point, as an equivalent on the full section; " + cbf)
+    # the curved curbs (pieces.ring_beam) round the stair wells, the oculus and the bridge landing: half a ring between two supports, built in by the
+    # other half (end moment w a2 for a semicircle); its twist as sideways bending of the flanges, V-load method (AISI), unbraced over a quarter ring
+    from ..heater import LANDING as LD
+    for nm, sec, a_, dd in (("Stair well curb, attic", "T1", wl["well"] + .3, d["floor"]), ("Stair well curb, main floor", "B2", wl["well"] + .3, d["main_floor"]), ("Oculus curb", "G1", LD["well"] + .3, d["floor"]), ("Bridge landing edge girder", "G1", LD["r"] - .26, d["floor"])):
+        q_ = st[sec]; s_ = section(q_); r_ = a_ * FT; w_ = (1.25 * (dd + d["partitions"]) + 1.5 * l["floor"]) * 6 * FT + 1.25 * s_["kg_m"] * 9.81 / 1000; M_ = w_ * r_ * r_; hf = (q_["d"] - q_["tf"]) / 1000
+        lat = M_ * (math.pi * r_ / 2) ** 2 / (12 * r_ * hf); add("Steel", f"{nm} {sec}: bending and twist", M_ / (phi * s_["Z"] * Fyf) + lat / (phi * q_["tf"] * q_["b"] ** 2 / 4e9 * Fyf), 1.0, "-", f"Radius {a_:.1f} ft, 6 ft of floor on it, {w_:.0f} kN/m: M {M_:.0f} kNm, {lat:.0f} kNm sideways in each flange; no help from the joists")
     beam("Attic floor beam, wings", "B1", wb * FT, d["floor"] + d["partitions"], l["floor"], sp=half)
     beam("Main floor beam (hall)", "B2", hb * FT, d["main_floor"], l["floor"], sp=half)
     # H gallery: edge girders run from the south wall to the bridge and cantilever past it to the spiral wells; a trimmer from the cross wall to each
@@ -262,20 +282,20 @@ def run(h=None):
     WLc = window_landing(h); sG = section(st["G1"]); EI = E * sG["I"]; wf = 1.25 * d["floor"] + 1.5 * l["floor"]; sw = 1.25 * sG["kg_m"] * 9.81 / 1000; gd = 1.25 * .4
     GF = gallery_girder(h, wf, gd, sw, EI=EI); GL = gallery_girder(h, l["floor"], EI=EI); GV = gallery_girder(h, d["floor"] + .2 * l["floor"], .4, sG["kg_m"] * 9.81 / 1000, EI=EI)
     Mg = max(abs(GF["M"](x)) for x in GF["x"]); ovm = GF["ov"]; tipv = GL["v"][-1]
-    add("Steel", "Gallery girder G1: bending (continuous, over the north bridge girder)", Mg, phi * sG["Z"] * Fy, "kNm", f"Header to the stair landing's north beam, {GF['L'] / FT:.1f} ft over the two bridge girders, {ovm / FT:.1f} ft cantilever; " + cb)
+    add("Steel", "Gallery girder G1: bending (continuous, over the north bridge girder)", Mg, phi * sG["Z"] * Fyf, "kNm", f"Header to the stair landing's north beam, {GF['L'] / FT:.1f} ft over the two bridge girders, {ovm / FT:.1f} ft cantilever; " + cbf)
     add("Steel", "Gallery girder G1: live deflection at the cantilever's tip", tipv * 1000, 2 * ovm / 480 * 1000, "mm", "Cantilever with the rotation over the back span (continuous-beam solve); 2L/480")
     add("Steel", "Gallery girder G1: vibration of the cantilever", 18 / math.sqrt(max(GV["v"][-1] * 1000, 1e-6)), 4.0, "Hz", "First mode from the tip deflection under dead + 0.2 live, 4 Hz minimum", kind="min")
     SLF = GF["SL"]; SLL = GL["SL"]
     for i, (sf, sl_) in enumerate(zip(SLF, SLL)):
         nm = ("south", "north")[i]; r = sf["r"]; Ms = max(abs(r["M"](x)) for x in r["x"]); sl2 = sl_["r"]
-        add("Steel", f"Stair landing beam G1 ({nm}): bending", Ms, phi * sG["Z"] * Fy, "kNm", f"{sf['L1'] / FT:.1f} ft wall seat to the gallery girder, {sf['L2'] / FT:.1f} ft cantilever to the edge member; {sf['area']:.0f} ft2 of deck; " + cb)
+        add("Steel", f"Stair landing beam G1 ({nm}): bending", Ms, phi * sG["Z"] * Fyf, "kNm", f"{sf['L1'] / FT:.1f} ft wall seat to the gallery girder, {sf['L2'] / FT:.1f} ft cantilever to the edge member; {sf['area']:.0f} ft2 of deck; " + cbf)
         add("Steel", f"Stair landing beam G1 ({nm}): live deflection at the tip", max(abs(v) for v in sl2["v"]) * 1000, 2 * sf["L2"] / 480 * 1000, "mm", "Cantilever plus the rotation over the back span; 2L/480")
         lo = stair_landing(h, wf, gd, sw)[i]["r"]; dl = stair_landing(h, .9 * d["floor"], .9 * .4, .9 * sG["kg_m"] * 9.81 / 1000)[i]["r"]
         up = max(-lo["R"][0], 0.0)
         add("Steel", f"Stair landing beam ({nm}): uplift at the cross-wall seat", up, ANCHOR["n"] * ANCHOR["T"], "kN", "Full factored load (the cantilever's deck carries most of it); seat angle held down by its anchors; " + ANCHOR["src"])
         add("Steel", f"Stair landing beam ({nm}): seat on the cross wall in shear", max(lo["R"][0], dl["R"][0], 0.0), ANCHOR["n"] * ANCHOR["V"], "kN", "Seat angle in shear on its anchors; " + ANCHOR["src"])
     Le = (h.stair_landings[0]["beams"][1] - h.stair_landings[0]["beams"][0]) * FT; we = wf * (h.stair_landings[0]["edge"] - h.stair_landings[0]["member"] + .67) * FT + gd + sw
-    add("Steel", "Stair landing edge member G1: bending", we * Le ** 2 / 8, phi * sG["Z"] * Fy, "kNm", f"{Le / FT:.1f} ft, beam tip to beam tip under the rib-plane edge; deck edge and glass guard; " + cb)
+    add("Steel", "Stair landing edge member G1: bending", we * Le ** 2 / 8, phi * sG["Z"] * Fyf, "kNm", f"{Le / FT:.1f} ft, beam tip to beam tip under the rib-plane edge; deck edge and glass guard; " + cbf)
     R = max(GF["R"][1], GF["R"][2]) / wf / FT ** 2; sp = h.hall_x[1] - h.hall_x[0] + 1; a = h.hall_x[0] + h.fin + 6 - h.hall_x[0] + .5     # the worse bridge girder: the north one (the cantilever's back span)
     eq = 3.0 + 8 * R * a / sp ** 2                                       # two symmetric point loads as the UDL with the same mid-span moment
     beam("Bridge girder", "G1", eq * FT, d["floor"], l["floor"], sp=sp * FT)
@@ -283,16 +303,16 @@ def run(h=None):
     # which spans from the header; the header spans the reveal jamb to jamb on anchored seat angles. The steel bears on the stone; no stone relies on it.
     W_ = WLc; sG = section(st["G1"]); EI = E * sG["I"]; wf = 1.25 * d["floor"] + 1.5 * l["floor"]; f2 = FT ** 2; sw = 1.25 * sG["kg_m"] * 9.81 / 1000
     Mc = wf * W_["Mc"] * f2 * FT + sw * (W_["L2"] * FT) ** 2 / 2 + 1.25 * .4 * W_["jl"] * FT / 2 * W_["L2"] * FT      # with the glass guard on the edge (0.4 kN/m, ASSUMED)
-    add("Steel", "Window landing beam G1: cantilever bending", Mc, phi * sG["Z"] * Fy, "kNm", f"{W_['L2']:.1f} ft past the gallery girder, {W_['Ac']:.0f} ft2 of deck and the edge member's end; " + cb)
+    add("Steel", "Window landing beam G1: cantilever bending", Mc, phi * sG["Z"] * Fyf, "kNm", f"{W_['L2']:.1f} ft past the gallery girder, {W_['Ac']:.0f} ft2 of deck and the edge member's end; " + cbf)
     a1, a2 = W_["L1"] * FT, W_["L2"] * FT; Ml = l["floor"] * W_["Mc"] * f2 * FT; wl = l["floor"] * W_["tc"] * FT; Pl = l["floor"] * W_["Ae"] * f2
     add("Steel", "Window landing beam G1: live deflection at the tip", ((wl * a2 ** 4 / 8 + Pl * a2 ** 3 / 3) + Ml * a1 * a2 / 3) / EI * 1000, 2 * a2 / 480 * 1000, "mm", "Cantilever plus the rotation over the back span; 2L/480")
     up = -(.9 * d["floor"] * W_["Ab"] * W_["L1"] / 2 - wf * W_["Mc"]) * f2 / W_["L1"]      # least dead load on the back span, full load on the cantilever
     add("Steel", "Window landing beam: uplift at the cross-wall seat", max(up, 0.0), ANCHOR["n"] * ANCHOR["T"], "kN", "Seat angle held down by its anchors; " + ANCHOR["src"])
     Le = W_["jl"] * FT; we = wf * W_["te"] * FT + 1.25 * .4 + sw
-    add("Steel", "Window landing edge member G1: bending", we * Le ** 2 / 8, phi * sG["Z"] * Fy, "kNm", f"{W_['jl']:.1f} ft, header to the landing beam's tip; deck edge and glass guard; " + cb)
+    add("Steel", "Window landing edge member G1: bending", we * Le ** 2 / 8, phi * sG["Z"] * Fyf, "kNm", f"{W_['jl']:.1f} ft, header to the landing beam's tip; deck edge and glass guard; " + cbf)
     add("Steel", "Window landing edge member G1: live deflection", 5 * l["floor"] * W_["te"] * FT * Le ** 4 / (384 * EI) * 1000, Le / 480 * 1000, "mm", "L/480")
     Lh = W_["Lh"] * FT; Mh = wf * W_["Mh"] * f2 * FT + sw * Lh ** 2 / 8
-    add("Steel", "Window landing header G1: bending", Mh, phi * sG["Z"] * Fy, "kNm", f"{W_['Lh']:g} ft jamb to jamb; the gallery girder ({W_['Rg']:.0f} ft2) and the edge member as point loads; " + cb)
+    add("Steel", "Window landing header G1: bending", Mh, phi * sG["Z"] * Fyf, "kNm", f"{W_['Lh']:g} ft jamb to jamb; the gallery girder ({W_['Rg']:.0f} ft2) and the edge member as point loads; " + cbf)
     ws = d["floor"] + .2 * l["floor"]; Dh = 5 * ws * W_["th"] * FT * Lh ** 4 / (384 * EI) + ws * W_["Rg"] * f2 * Lh ** 3 / (48 * EI)
     add("Steel", "Window landing header G1: vibration", 18 / math.sqrt(Dh * 1000), 4.0, "Hz", "First mode, 4 Hz minimum (girder reaction taken at mid-span)", kind="min")
     for nm, R in (("west jamb", W_["Rw"]), ("east jamb, the rib pier", W_["Re"])):

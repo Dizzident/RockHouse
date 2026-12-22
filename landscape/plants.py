@@ -68,6 +68,16 @@ SP = dict(
     aster_A=("wildflowers", .8, .35, lambda p: tuft(p, 9, (0,), .80, .10), (.45, 1.1)), goldenrod_A=("wildflowers", .95, .35, lambda p: tuft(p, 9, (1,), .92, .10), (.45, 1.1)), daisy_A=("wildflowers", .6, .3, lambda p: tuft(p, 7, (2,), .58, .09), (.45, 1.1)), susan_A=("wildflowers", .65, .3, lambda p: tuft(p, 7, (3,), .64, .09), (.45, 1.1)))
 
 
+def lawn(p, n, half, h):
+    """A square of mown turf: short blade cards on a jittered grid, turned every way, so that squares set side by side show no edge."""
+    r = p.r; m = int(round(n ** .5)); s = 2 * half / m
+    for i in range(m):
+        for j in range(m): a = r.uniform(0, 6.283); b = np.array([-half + (i + r.random()) * s, -half + (j + r.random()) * s, -.012]); p.card(b, (r.normal(0, .28), r.normal(0, .28), 1.), (np.cos(a), np.sin(a), 0), h * r.uniform(.75, 1.25), (0, 0, 1)[r.integers(3)], r.normal(.25, .2), 1)
+
+
+SP.update({f"lawn_{q}": ("grass", .12, .7, lambda p: lawn(p, 196, .52, .105), (.5, 1.35)) for q in "AB"})
+
+
 def main():
     info = {}
     for k, (key, (sp, H, R, fn, (f1, g1))) in enumerate(SP.items()):

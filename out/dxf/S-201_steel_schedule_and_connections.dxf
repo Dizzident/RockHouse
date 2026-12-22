@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461395.6543171294
+2461397.4151157406
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461395.6552083334
+2461397.4187384257
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{69D9F6F4-4F1F-4BDB-AB12-55E101E2136F}
+{7F6D5B7F-6CCA-4CB1-9A80-86FBA11345D5}
   9
 $VERSIONGUID
   2
-{43B8263A-D5A8-4F7C-AB97-23063CEBE947}
+{353C1277-87CC-4B96-8D42-116A6ABDD20B}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -11271,7 +11271,7 @@ AcDbMText
  71
 4
   1
-Cap plate, four M24 duplex bolts,\Pslotted for movement
+Cap plate, four M24 galvanized bolts,\Pslotted for movement
   7
 Arial
   0
@@ -11831,7 +11831,7 @@ AcDbMText
  71
 1
   1
-Dimensions: feet-inches [millimetres].\PDo not scale drawings.\PDatum 0'-0" = finished main floor.\PStone sizes are finished sizes.\PAll metal in or touching stone: duplex 2205.
+Dimensions: feet-inches [millimetres].\PDo not scale drawings.\PDatum 0'-0" = finished main floor.\PStone sizes are finished sizes.\PMetal in or touching stone: duplex 2205.
   7
 Arial
   0
@@ -12049,7 +12049,7 @@ AcDbMText
  71
 1
   1
-STEEL SCHEDULE (welded duplex 2205 plate sections, counted from the model)
+STEEL SCHEDULE (duplex 2205: R1, R2, TR, L1, M1 and C1 in the wall chases; galvanized 350W: T1, B1, B2, G1, C1 at mid-depth)
   7
 Arial
   0
@@ -15701,15 +15701,17 @@ AcDbMText
  71
 1
   3
-1. All plate, bolts, pins, shims and weld metal: duplex 2205 (UNS S32205) or matching 2209 filler. No carbon steel, zinc, aluminium or copper may\P   touch it or the stone.\P2. Fabricate in a shop used only for stainless. Pickle and passivate after w
+1. Roof frame, and every bolt, pin, seat angle and shim that meets stone: duplex 2205 (UNS S32205), 2209 filler. Floors (T1, B1, B2, G1, mid-depth\P   posts, curbs): CSA G40.21 350W, hot-dip galvanized, replaceable. The floor steel never touches ston
   3
-elding. Reject any iron contamination.\P3. Chases are drained, ventilated and open to the attic so steel stays dry and can be inspected.\P4. Connections shown are concepts. Engineer to design welds, gussets, bolts and erection bracing.\P5. Fire prote
+e or duplex: shims and 1 in clear round every\P   beam end, so rust cannot jack a stone (T1 flanges are cut to 10 in for the 6 ft 6 in at each end that runs between the rib leaves); insulating\P   washers and sleeves at every joint to duplex.\P2. Fab
   3
-ction: Part 9 houses do not normally need rated steel, but the engineer must confirm. Stone and drywall cover all members except attic\P   steel.\P6. Evidence for stainless in clean rural air covers decades, not millennia. 2205 pitting is negligible 
+ricate the duplex in a shop used only for stainless. Pickle and passivate after welding. Reject any iron contamination.\P3. Chases are drained, ventilated and open to the attic so steel stays dry and can be inspected.\P4. Connections shown are concep
   3
-at that scale, but the 10,000-year figure is\P   not proven. That is why the ribs exist.\P7. Section sizes are governed by vibration and stiffness, so strength use is mostly below 70%. Counts and lengths above are taken from the model; add\P   connec
+ts. Engineer to design welds, gussets, bolts and erection bracing.\P5. Fire protection: Part 9 houses do not normally need rated steel, but the engineer must confirm. Stone and drywall cover all members except attic\P   steel.\P6. Evidence for stainl
+  3
+ess in clean rural air covers decades, not millennia. 2205 pitting is negligible at that scale, but the 10,000-year figure is\P   not proven. That is why the ribs exist.\P7. Section sizes are governed by vibration and stiffness, so strength use is mo
   1
-tions and waste.
+stly below 70%. Counts and lengths above are taken from the model; add\P   connections and waste.
   7
 Arial
   0
@@ -16819,7 +16821,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:42:13.301477+00:00
+1.4.5 @ 2026-12-22T14:57:46.963151+00:00
   0
 VISUALSTYLE
   5
@@ -23381,7 +23383,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:43:30.778764+00:00
+1.4.5 @ 2026-12-22T15:02:59.463492+00:00
   0
 ENDSEC
   0

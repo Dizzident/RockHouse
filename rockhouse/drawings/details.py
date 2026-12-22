@@ -44,7 +44,7 @@ def cover(h, proj, index, render=None):
     sh.ptext(1.1, 9.2, "\n".join([
         "1. This set is a coordinated design proposal with calculations. It is not sealed and must not be built from until an Ontario professional engineer has verified and sealed the structure, and the code review is complete.",
         "2. The 10,000-year target covers the shell: granite, sandstone, ribs, piers and rock foundations. Glass, framing, drywall, insulation, wiring, plumbing and appliances have ordinary lives. They are replaceable from inside.",
-        "3. Duplex stainless steel carries the roof and floors in service. Nobody has evidence of stainless performance beyond about a century, so the stone roof and walls are shaped to stand alone if it is lost. Floors would not survive that loss.",
+        "3. A duplex stainless frame carries the roof in service. Nobody has evidence of stainless performance beyond about a century, so the stone roof and walls are shaped to stand alone if it is lost. The floors are galvanized steel, a replaceable part like the glass; they would not survive losing it.",
         "4. The granite uses no sealant. It keeps water out by lapped joints, upstands and drained gutters. This is verified by geometry and calculation only. Build a full-size wall and roof panel and test it for wind-driven rain before ordering stone.",
         f"5. The stone is a kit of sawn bars: {h.p['stone_unit']['wall']['width']:.0f} and {h.p['stone_unit']['wall']['width'] / 2:.0f} in granite skin bars on a {h.course * 12:.0f} in course, {round(14 / h.course)} courses to a storey, every floor on a joint, every pier and opening on the 18 in lattice. {sum(p.kind != "steel" for p in KD.model(h).P):,} stones of {len({p.code for p in KD.model(h).P if p.kind != "steel"}):,} types; see ST-101 to ST-106.",
         "6. Snow, wind and earthquake values are conservative placeholders. Replace them with the OBC SB-1 values for the actual municipality. Sandstone properties are assumed; quarry testing is required."]), .135, wrap=170)
@@ -634,12 +634,11 @@ def framing(h, proj):
     for w_ in WL(): hole(v, w_, "SPIRAL\nSTAIR WELL")
     fin(v)
     bs_ = {g: HT_.beam_stops(g) for g in HL if HT_.beam_stops(g)}; ys_ = min(b[0] for b in bs_.values()) if bs_ else 0; yn_ = max(b[1] for b in bs_.values()) if bs_ else 0
-    yc_ = min([s_["c"][1] - math.sqrt((s_["well"] + .6) ** 2 - (g - s_["c"][0]) ** 2) for s_ in SP for g in bs_ if abs(g - s_["c"][0]) < s_["well"] + .6] or [D])
     sh.side_notes([f"1. B2 at every frame line, spanning wall to wall ({ftin(D + 1.8)}) with a C1 post at mid-depth in the basement, so each span is {ftin(D / 2)}. "
         + (f"At the heater's pit (grids {', '.join(str(h.grid.index(g) + 1) for g in bs_)}) the B2 stop on the outer ledge of its stone ring beam ({ftin(HT_.BASIN['ledge'][1] - HT_.BASIN['ring'][1])} wide) at y = {ftin(ys_)} and {ftin(yn_)}, "
-           f"on 1/8 in duplex shims, and need no post: wall face to ledge {ftin(ys_)}, ledge to the spiral well's curb {ftin(yc_ - yn_)}. The joists stop on the ledge round the pit." if bs_ else ""),
+           f"on 1/8 in duplex shims, and need no post: wall face to ledge {ftin(ys_)}, ledge to the north wall {ftin(D - yn_)}. The joists stop on the ledge round the pit." if bs_ else ""),
         "2. Deck between beams: 3 in granite flags on duplex trays in the hall, kitchen and wet rooms; joists at 16 in with subfloor elsewhere. Joists span frame to frame (east-west).",
-        "3. Ring each spiral stair well with a curved duplex curb hung from B2 (the B2 flange at grids 6 and 7 is coped round the well). The service stair's opening is gone: the floor is whole over the pantry.", "4. Isolate every steel-to-stone bearing with a 1/8 in duplex shim pack. Leave 1 in expansion gap at beam ends.",
+        "3. Ring each spiral stair well with a curved galvanized I curb (B2 section) hung from B2 (at grids 6 and 7 the B2 web runs on past the well, its flange on that side coped to it: never cut the web). The service stair's opening is gone: the floor is whole over the pantry.", "4. Isolate every steel-to-stone bearing with a 1/8 in duplex shim pack. Leave 1 in expansion gap at beam ends.",
         "5. Posts and pads are in the basement partitions and the unfinished areas; keep them clear of the theater seating."]); out.append(sh)
     # ---- S-103 second floor
     sh, v, ss, gr = base("S-103", "Second floor framing", "Second floor framing plan (B1 and G1 at 12'-9\")", 18.0)
@@ -691,7 +690,7 @@ def framing(h, proj):
     v.text(F[0] + .7, D * .75, f"TR TIE BARS AT {ftin(h.p['steel_tie_z'])}", .075, rot=90, color=INK, bg=True)
     fin(v)
     sh.side_notes([f"1. Hall: T1 at grids " + ", ".join(str(h.grid.index(g) + 1) for g in HL) + f", full depth ({ftin(D + 1.8)}) with no intermediate support, at {ftin(h.lv['attic'] - .9)}.",
-        f"2. Wings: B1 at {ftin(h.lv['attic'] - 1.25)} on C1 posts at mid-depth, as on the second floor.", "3. Each spiral stair well is ringed by a curved duplex curb hung from the hall T1 (its flange coped round the well) and from trimmers off the cross wall.",
+        f"2. Wings: B1 at {ftin(h.lv['attic'] - 1.25)} on C1 posts at mid-depth, as on the second floor.", "3. Each spiral stair well is ringed by a curved galvanized I curb (T1 section) hung from the hall T1 (the T1 web runs on past the well, one flange coped to it: never cut the web) and from trimmers off the cross wall.",
         f"4. TR: two {h.p['steel_sections']['TR']['bar_d']} mm duplex tie bars at each frame, at {ftin(h.p['steel_tie_z'])}, tie the rafter feet. They cross the attic rooms {ftin(h.p['steel_tie_z'] - h.lv['attic'])} above the floor.",
         "5. Rib haunches stand in the attic rooms between floor and roof planks; floor framing stops 1/2 in clear of the rib faces."]); out.append(sh)
     # ---- S-105 roof
@@ -740,7 +739,7 @@ def steel_rows(h):
 def steel(h, proj):
     sh = Sheet("S-201", "Steel schedule and connections", proj); P = h.p["steel_sections"]
     rows, tot = steel_rows(h)
-    y = sh.table(1.1, 22.8, ["Mark", "Use", "d x b x tf x tw (mm)", "kg/m", "I (10^6 mm4)", "No.", "Length", "Tonnes"], rows, [.8, 5.2, 3.2, .8, 1.4, .7, 2.2, 1.0], h=.115, title="STEEL SCHEDULE (welded duplex 2205 plate sections, counted from the model)", rh=.28)
+    y = sh.table(1.1, 22.8, ["Mark", "Use", "d x b x tf x tw (mm)", "kg/m", "I (10^6 mm4)", "No.", "Length", "Tonnes"], rows, [.8, 5.2, 3.2, .8, 1.4, .7, 2.2, 1.0], h=.115, title="STEEL SCHEDULE (duplex 2205: R1, R2, TR, L1, M1 and C1 in the wall chases; galvanized 350W: T1, B1, B2, G1, C1 at mid-depth)", rh=.28)
     sh.ptext(1.1, y - .15, f"Total about {tot:.0f} tonnes before connections, stair stringers, guards and trays.", .13, bold=True)
     s = .085
     a = View(sh, "Eave node: rafter, column, tie", (16.9, 12.4), (7.0, 9.6), (-40, -70), s, "about 1\" = 1'-0\"", unit="in"); t = h.tan
@@ -755,8 +754,8 @@ def steel(h, proj):
     d2 = P["B1"]["d"] / 25.4; c.rect(-34, -2 - d2, 46, -2 - d2 + 1, "steel", "steel"); c.rect(-34, -3, 46, -2, "steel", "steel"); c.rect(-.25, -2 - d2 + 1, .25, -3, "steel", "steel")
     pc = P["C1"]["d"] / 25.4; c.rect(-pc / 2, -40, pc / 2, -2 - d2, "steel", "steel"); c.rect(-6, -2 - d2 - .8, 6, -2 - d2, "steel", "steel"); c.rect(-34, -2, 46, 0, "wood", "edge")
     for xx in (-3.5, 3.5): c.circle((xx, -2 - d2 - .4), .5, "cut", "white")
-    c.note((3.5, -2 - d2 - .4), (10, -33), "Cap plate, four M24 duplex bolts,\nslotted for movement", .11); c.note((0, -36), (10, -38.5), "C1 post at mid-depth", .11); c.text(20, -2 - d2 / 2, "B1 / B2", .12, color=INK2, bold=True)
-    sh.ptext(11.3, 11.4, "STEEL NOTES", .16, bold=True); sh.ptext(11.3, 11.0, "\n".join(["1. All plate, bolts, pins, shims and weld metal: duplex 2205 (UNS S32205) or matching 2209 filler. No carbon steel, zinc, aluminium or copper may touch it or the stone.", "2. Fabricate in a shop used only for stainless. Pickle and passivate after welding. Reject any iron contamination.", "3. Chases are drained, ventilated and open to the attic so steel stays dry and can be inspected.", "4. Connections shown are concepts. Engineer to design welds, gussets, bolts and erection bracing.",
+    c.note((3.5, -2 - d2 - .4), (10, -33), "Cap plate, four M24 galvanized bolts,\nslotted for movement", .11); c.note((0, -36), (10, -38.5), "C1 post at mid-depth", .11); c.text(20, -2 - d2 / 2, "B1 / B2", .12, color=INK2, bold=True)
+    sh.ptext(11.3, 11.4, "STEEL NOTES", .16, bold=True); sh.ptext(11.3, 11.0, "\n".join(["1. Roof frame, and every bolt, pin, seat angle and shim that meets stone: duplex 2205 (UNS S32205), 2209 filler. Floors (T1, B1, B2, G1, mid-depth posts, curbs): CSA G40.21 350W, hot-dip galvanized, replaceable. The floor steel never touches stone or duplex: shims and 1 in clear round every beam end, so rust cannot jack a stone (T1 flanges are cut to 10 in for the 6 ft 6 in at each end that runs between the rib leaves); insulating washers and sleeves at every joint to duplex.", "2. Fabricate the duplex in a shop used only for stainless. Pickle and passivate after welding. Reject any iron contamination.", "3. Chases are drained, ventilated and open to the attic so steel stays dry and can be inspected.", "4. Connections shown are concepts. Engineer to design welds, gussets, bolts and erection bracing.",
         "5. Fire protection: Part 9 houses do not normally need rated steel, but the engineer must confirm. Stone and drywall cover all members except attic steel.", "6. Evidence for stainless in clean rural air covers decades, not millennia. 2205 pitting is negligible at that scale, but the 10,000-year figure is not proven. That is why the ribs exist.",
         "7. Section sizes are governed by vibration and stiffness, so strength use is mostly below 70%. Counts and lengths above are taken from the model; add connections and waste."]), .13, wrap=150)
     return sh
