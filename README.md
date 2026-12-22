@@ -209,18 +209,30 @@ The owner's brief of 2026-12-22: the lowest cost that keeps the 10,000-year shel
 ## Where this design applies
 
 **This design is for Muskoka, Ontario** (owner, 2026-12-22): flat bedrock on the Canadian Shield. Another site needs its own snow, wind, frost, flood and earthquake values and a fresh run of every check.
-Earthquakes change the design most. With no steel left, the stone holds to about Sa(0.2) = 0.22 g by a simple static check that leaves out the gables and cross walls.
+Earthquakes change the design most. **The figures in this section are withdrawn pending the review below.** They rest on a static check of the ribs in one direction only.
 
 | Place | Demand against what the stone alone holds | Extra cost (JUDGMENT, not a quote; on $27M low, $63M mid) |
 |---|---|---|
-| Muskoka | code 0.116 to 0.129 g ([SB-1, 2024](https://www.ontario.ca/document/2024-building-code-compendium/sb-1-climatic-and-seismic-data)): passes. 1 in 10,000 years about 0.23 to 0.26 g (ESTIMATE): at the limit | none now |
-| Sardinia | about as Muskoka | about none |
+| Muskoka | code 0.116 to 0.129 g ([SB-1, 2024](https://www.ontario.ca/document/2024-building-code-compendium/sb-1-climatic-and-seismic-data)): not shown to pass. 1 in 10,000 years about 0.23 to 0.26 g (ESTIMATE) | being worked out |
+| Sardinia | about as Muskoka | as Muskoka |
 | Central Italy (L'Aquila) | about 3 to 4 times over (UNCONFIRMED) | 10 to 20% |
 | California, Japan | about 5 to 9 times over (UNCONFIRMED) | 15 to 30% |
 
 - In the last two rows the money buys bearings under the house and steel through the stone: safety for an ordinary building life, **not 10,000 years**. Deeper piers alone do not reach it.
-- Muskoka: no change to the stone is recommended yet. First get the lot's hazard curve out to 1 in 10,000 years and an engineer's dynamic (rocking) analysis with the gables and cross walls in.
-  If it falls short, wing piers 9 ft deep instead of 7.5 take the wing ribs from 0.151 to 0.183 g static (Sa 0.23 to 0.27), leaving the hall ribs (0.173, Sa 0.26) as the limit; about $0.7M low, $1.7M mid.
+- Muskoka: the stone needs changes for the reasons in the next section. Also get the lot's hazard curve out to 1 in 10,000 years and an engineer's dynamic (rocking) analysis with the gables and cross walls in.
+  Deeper wing piers are not the answer the first study suggested: with sliding counted they give about 0.16 g, not 0.183.
+
+## Calculation review of 2026-12-22: open findings
+
+Nine reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`). **The 236 checks pass, but the review shows some of them are wrong and that important ones are missing. Nothing below is fixed yet.**
+
+- **Stone with no steel, earthquake.** No stiff stone path carries east-west shaking: rocking starts at about 0.09 g for the best connected system, 0.026 g for a free gable, below Muskoka's 0.116 to 0.129 g.
+  North-south, the hall holds 0.143 g static when pushed north (only the south push, 0.173, was run), and an unchecked sideways pull of the pier planks could cut both ribs to about 0.06 g. Rocking is not collapse, but **no earthquake figure in this file should be relied on** until this is settled.
+- **Life safety with the steel in place:** the spiral stairs' crown ring spokes, the flue shell over the rec room, the hall columns (unbraced for 27 ft, checked at 14) and the oculus girder. The heater takes its air from indoors.
+- **Code:** the attic has no legal way out but spiral stairs; bedroom window openings start 1.33 m over the floor (limit 1.0); the building area, 630 m2, is probably past Part 9's limit.
+- **Services:** peak heating is about 106 kW as drawn, not 59; the bore, septic and battery checks leave out loads.
+- **Water:** the drains are not sized; the basement wall has no water pressure check; the wall bars leave their land after about 74 mm of wear and then lean on their ties.
+- **Cost:** the kerfs' sliver faces are priced as cuts (too high), and sales tax, the spiral stairs and most guards are left out (too low).
 
 ## Known limits
 
@@ -229,7 +241,7 @@ Earthquakes change the design most. With no steel left, the stone holds to about
 3. **The loose strips in the wall joints and the roof's sawn side laps are not proven.** Build and spray-test a full-size panel before ordering stone, and check every strip as it is set. The fallback is in `docs/kit_research.md`, section 4.1.
 4. **With no steel, a wing rib standing alone holds to 0.152 g** against a demand of 0.133 g (ratio 0.88). The pier and the sandstone are two leaves with the glass between;
    granite climbing struts on 14 courses (all but those under a lintel), hooked at both ends, bond them (about 13 kN of tension each, set by the foot; 0.149 g if every hook were lost). Fully
-   composite they would reach about 0.19 g, which stone hooks cannot give. The wing piers stay at 7.5 ft: at 6.5 ft the rib holds only 0.125 g. Gables and cross walls help but are not counted.
+   composite they would reach about 0.19 g, which stone hooks cannot give. The wing piers stay at 7.5 ft: at 6.5 ft the rib holds only 0.125 g. Gables and cross walls do not brace the rest (calculation review of 2026-12-22).
 5. Stone-only safety factors of the ribs are 1.75 to 2.02 without earthquake; the usual target is 2.
 6. **Needs design by the engineer:**
    - the springers where the ribs meet the walls, which must take a sliding force of 0.9 times what friction holds
@@ -257,8 +269,8 @@ Earthquakes change the design most. With no steel left, the stone holds to about
 17. **The verges and the ridge** are still cold bridges: the planks run out under the granite at the gable heads. The eave break and the footings are 2-D results; the corners need a 3-D model.
 
 18. **Earthquake over 10,000 years.** Limit 4 is for the usual design earthquake, near 1 in 2,475 years: over 10,000 years the odds of a stronger one are about 98%. In Muskoka that is still modest shaking: the Ontario code (SB-1, 2024) gives
-    Sa(0.2) = 0.116 g at Bracebridge and 0.129 g at Huntsville against the 0.20 g placeholder used here, and the stone alone holds to about 0.22 g. A 1-in-10,000-year event may be about twice the code
-    value (ESTIMATE), right at that limit. Central Italy, California and Japan are several times past it: the 10,000-year aim holds only in quiet regions. The site's hazard curve
+    Sa(0.2) = 0.116 g at Bracebridge and 0.129 g at Huntsville against the 0.20 g placeholder used here, but the stone alone is not shown to hold it (calculation review above). A 1-in-10,000-year event may be about twice the code
+    value (ESTIMATE). Central Italy, California and Japan are several times past it: the 10,000-year aim holds only in quiet regions. The site's hazard curve
     out to 1 in 10,000 years is needed, and the steel-free ribs may need more than they have.
 19. **Roof water numbers are model results, not tests.** In a strong gust, drips off the lip blow over the gutter into the drained cavity; the stone tongue under the gutter is only 7/8 in thick for the bottom foot of each bar. How much water clings to a worn edge, real gust pressures, moss, grit and insect nests in the gutters can only be settled by a spray test on a full-size panel, new and
     with worn edges. Not modelled close up: the ridge, gable, hall step, chimney and ice.
