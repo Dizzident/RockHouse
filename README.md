@@ -265,7 +265,9 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
     run >= 190 mm at 300 mm from the narrow edge, width >= 860 mm, headroom >= 1980 mm). The spirals are not the only way out of the
     basement; the second is the plant room and the stone-lined areaway stair at the east gable (door D22), which is also the plant's
     way in. Confirm that exit route with the building official. The fins hang from steel (rods to a crown ring on the newel): an engineer must check it.
-14. The attic has windows only in the gables. Fire exit from the attic needs the designer's review.
+14. **Attic escape: the working plan is the two spirals plus sprinklers** (owner, 2026-12-22, "for now"). Not designed yet, and an alternative solution only the building official can accept: both spirals stand in one open entry. The fallback is an ordinary stair closed off from the entry.
+    The design must: use a wet system with every pipe inside the insulation; higher-temperature heads by the heater, the range and in the attic gables' sun; concealed heads, none fixed to bare stone; a flow alarm and an easy shut-off; draw on the two 2,000 L cisterns with a pump on the backup power.
+    If Part 3 governs, a larger standard (NFPA 13 or 13R) and more stored water may be needed.
 15. **The wall lip passes the upper weathering rate with almost nothing to spare** (125.4 mm of stone in front of the baffle against 125 mm, ratio 0.997).
     The bar was thickened to 11 1/8 in and the glass thinned to 6 1/2 in for it; the wall U is 0.320, just under the code's 0.325.
 16. **Heat loss (package of 2026-12-19).** Roof glass 13 in (U 0.175), 8 in of glass under the basement floor on drained gravel (12 until 2026-12-22; more stone holds it down in a flood), the basement wall's glass
