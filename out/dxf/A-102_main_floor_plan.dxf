@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461397.491886574
+2461397.503414352
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461397.4930555555
+2461397.5045949076
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{4EA268FD-4CB5-4DBC-A1B4-8FB3CC2F2271}
+{29CF4683-C64A-427E-91E3-71624218793E}
   9
 $VERSIONGUID
   2
-{7C877F8D-57A9-4BF5-9DB3-3D8373CAA0A3}
+{79EAA143-0831-41C9-99F8-B5A65FEF4176}
   9
 $EXTNAMES
 290
@@ -106987,9 +106987,9 @@ e plane\P   of the cellular glass, with deep sandstone\P   reveals inside. Jambs
   3
 side without disturbing\P   stone.\P5a. WINTER: the mudroom door (D02) is in the\Pwest gable, which sheds no snow. The front door\Pand the areaway stair face north, where one\Pslide off the roof can land about 5 ft deep, up\Pto about 20 ft out from t
   3
-he wall. Use D02 in a\Pthaw and keep the walk clear.\P6. The masonry heater stands in a sunken pit in\P   the middle of the great hall: a fluted\P   soapstone column, four quadrant sofas, 3 ft\P   aisles on the axes (A-503).\P7. Plan north is up. The
+he wall. Use D02 in a\Pthaw: its own walk runs 16 ft west of the gable,\Pthen north to the side drive, clear of the\Pslides.\P6. The masonry heater stands in a sunken pit in\P   the middle of the great hall: a fluted\P   soapstone column, four quadra
   1
- big window faces south.\P9. Finished area 5,122 sf.
+nt sofas, 3 ft\P   aisles on the axes (A-503).\P7. Plan north is up. The big window faces south.\P9. Finished area 5,122 sf.
   7
 Arial
   0
@@ -108099,7 +108099,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T16:48:19.833880+00:00
+1.4.5 @ 2026-12-22T17:04:55.736790+00:00
   0
 VISUALSTYLE
   5
@@ -114661,7 +114661,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T16:50:00.708851+00:00
+1.4.5 @ 2026-12-22T17:06:37.667238+00:00
   0
 ENDSEC
   0

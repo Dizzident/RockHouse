@@ -51,18 +51,18 @@
    "info": 38
   }
  },
- "seconds": 55.32924509048462,
+ "seconds": 39.99119186401367,
  "check_seconds": {
-  "a": 8.2,
-  "b": 2.93,
-  "c": 1.52,
-  "d": 0.18,
+  "a": 6.08,
+  "b": 2.28,
+  "c": 1.27,
+  "d": 0.14,
   "e": 0.05,
-  "f": 1.04,
-  "g": 10.92,
-  "h": 0.11,
-  "i": 1.9,
-  "j": 1.37
+  "f": 0.93,
+  "g": 8.38,
+  "h": 0.09,
+  "i": 1.5,
+  "j": 1.19
  },
  "light_source": "predicted from blender/build_scene.py lighting()",
  "rationale": {
@@ -644,7 +644,7 @@
    "sev": "error",
    "level": "main",
    "room": "Kitchen",
-   "msg": "reached only through Dining (open), Pantry (door 1-pan), Breakfast / family room (open): open it off a hall, corridor, gallery or vestibule",
+   "msg": "reached only through Breakfast / family room (open), Dining (open), Pantry (door 1-pan): open it off a hall, corridor, gallery or vestibule",
    "at": [
     94.0,
     0.21,

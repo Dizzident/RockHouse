@@ -617,7 +617,7 @@ class Scene:
         A = h.areaway; ao = A["outline"]
         outer = box(-16, -27, g - .6, h.L + 16, h.D + 24, g - .02) - box(-h.tw - .02, -h.tw - .02, g - 2, h.L + h.tw + .02, h.D + h.tw + .02, g + 2) - box(ao[0] - .02, ao[1] - .02, g - 2, ao[2] + .02, A["walls"]["N"]["box"][3] + .02, g + 2) - box(A["walls"]["W"]["box"][0] - .02, ao[1], g - 2, ao[2] + .02, ao[3] + .02, g + 2)      # paved beside the stair, up to the house
         self.areaway()
-        self.add("apron", "flags_out", outer); self.add("walk", "flags_out", box(49, h.D + 24, g - .6, 63, h.D + 120, g - .03))
+        self.add("apron", "flags_out", outer); self.add("walk", "flags_out", union([box(49, h.D + 24, g - .6, 63, h.D + 120, g - .03)] + [box(*r[:2], g - .6, *r[2:], g - .03) for r in h.winter_walk]))
         D = h.D; gx = h.glass; nose = h.tw + h.p["pier"]["hall_depth"]; self.add("porch", "flags_out", box(gx["x0"], -nose - .5, g - .3, gx["x1"], -h.tw - .5, g + .9))
         fd = next(o for o in h.openings if o.id == "D01"); md = next(o for o in h.openings if o.id == "D02"); y = D + 3.4
         self.add("entry_steps", "granite_smooth", union([box(fd.c - fd.w / 2, y, g - .3, fd.c + fd.w / 2, y + 3.6, g + 1.35), box(fd.c - fd.w / 2, y + 3.6, g - .3, fd.c + fd.w / 2, y + 4.8, g + .9),

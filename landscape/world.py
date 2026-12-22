@@ -12,7 +12,7 @@ GRADE, WATER = -1.5, -21.5
 V1_DX = 344.
 def _v1(*rs): return [(r[0] + V1_DX, r[1], r[2] + V1_DX, r[3]) for r in rs]
 APRON = [(-16., -27., 128., 74.)] + _v1((-16., -27., 128., 60.))           # stone apron (v2: house 50 ft deep, apron to D + 24), top z -1.52, underside -2.10
-WALK = [(49., 74., 63., 170.)] + _v1((49., 60., 63., 156.))               # existing stone walk, top z -1.53
+WALK = [(49., 74., 63., 170.), (-22., 34., -16., 104.), (-16., 98., 1., 104.)] + _v1((49., 60., 63., 156.))               # stone walks, top z -1.53: to the front door; from the mudroom door D02 to the side drive, clear of the roof snow (model.House.winter_walk)
 WALLS = [(-3.5, -3.5, 115.5, 53.5)] + _v1((-3.5, -3.5, 115.5, 39.5))      # granite skin + 0.5 ft; piers (north to y 60, south to -17) lie inside the apron
 YARDS = [(-130., -100., -22., 160.), (134., -100., 242., 160.), (68., 76., 150., 144.)] + _v1((-100., -84., -20., 140.), (132., -84., 212., 140.), (68., 64., 127., 118.))   # stone laydown yards W, E, N of each house (rockhouse/pieces.py YARDS): no planting, rocks or paths
 RING_C, RING_R, RING_W = np.array([56., 209.4]), 33., 14.

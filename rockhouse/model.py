@@ -637,6 +637,11 @@ class House:
                     walls=walls, cap=0.0, rail=g + self.GUARD, outline=[x0, y0 - 2, sx[1] + 2, yt], drain=[x0 + .4, d.c - d.w / 2, x0 + .9, d.c + d.w / 2],
                     lift=[x0 + .5, y0 + .5, sx[0], y1 - .5])
 
+    @property
+    def winter_walk(self):
+        """Paved walk (x0, y0, x1, y1) from the apron at the mudroom door D02 to the side drive, west of where the roof drops its snow (2026-12-22). landscape/world.py WALK has the same."""
+        return [(-22.0, 34.0, -16.0, 104.0), (-16.0, 98.0, 1.0, 104.0)]
+
     @cached_property
     def relief(self):
         """Flood relief shafts through the basement floor (2026-12-22): 10 in square, from the drained gravel up through the glass and the bedding, each under

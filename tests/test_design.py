@@ -660,6 +660,13 @@ def test_blender_scene_matches_model(h, tmp_path):
     assert np.allclose([r["glass_big"][0][0], r["glass_big"][0][2], r["glass_big"][1][0], r["glass_big"][1][2]], [g["x0"], g["z0"], g["x1"], g["z1"]], atol=.01) and abs(r["granite_roof_S"][0][1] - h.roof_zones[1][2]) < .3
 
 
+def test_winter_walk_reaches_the_mudroom_door_clear_of_the_snow(h):
+    """The walk meets the apron at D02 and stays clear of what slides off the north slope, and the landscape has the same one."""
+    import re; o = next(q for q in h.openings if q.id == "D02"); a, b = h.winter_walk; assert a[1] <= o.c - o.w / 2 and o.c + o.w / 2 <= a[3] and a[2] == -16 and b[0] <= a[2] and a[1] <= b[1] < a[3]
+    drop = sg.box(h.roof_zones[0][0], h.roof_zones[0][3], h.roof_zones[-1][1], h.roof_zones[0][3] + 20); assert all(not sg.box(*r).intersects(drop) or r[1] >= 82 for r in h.winter_walk)
+    w = re.search(r"^WALK = .*$", (ROOT / "landscape/world.py").read_text(), re.M).group(0); assert all(str(tuple(r))[1:-1].replace(".0", ".") in w for r in h.winter_walk)
+
+
 def test_water_flood_and_snow_changes(h):
     """Owner, 2026-12-22: what the water, snow and flood studies and their reviews changed."""
     from rockhouse import services as SV
