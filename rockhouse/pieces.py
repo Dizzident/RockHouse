@@ -508,6 +508,9 @@ class Shell:
                             for q in (.25, .75): self.put("RTr" if kind == "ridge" else "RT", F.at(x + min(max(n * q - R.strut / 2, lo_), hi_), y + y0, z + fl), (j, -x, side), (0, 0, 2.0), part="granite_struts")
                         x += n
         SAD = M4([[0, 0, 1], [1, 0, 0], [0, 1, 0]]); x = x0
+        if getattr(K, "ridge_strip", None):
+            w_, z0_, _ = K.ridge_strip; u = x0 + 36; ue = x1 - 36                 # between the bars at the gables, which meet on the ridge line themselves
+            while u < ue: l = min(36, ue - u); self.put(f"RZ{l}", self.F["HS"].at(u, h.D * 6 - w_ / 2, h.ridge * 12 + z0_), (top, -u, "HS"), (0, 0, 3.0), part="granite_struts"); u += l
         while x < x1: self.put("SDa" if x == x0 else "SD" if x1 - x > 18 else "SD18", self.F["HS"].at(x, h.D * 6, h.ridge * 12) @ SAD, (-x, 0, "R"), (0, 0, 3.5), part="granite_ridge"); x += 36
 
 
@@ -517,10 +520,12 @@ class Shell:
         round it on site (they keep their codes; `trimmed` counts them) and their cut ends bear on the stack's corbel course."""
         h = self.h; S = HT.STACK; x0, x1 = S["x"]; y0, y1 = S["y"]; rt = max(p.m.bounding_box()[5] for p in self.P if p.part == "granite_ridge"); top = HT.stack_top(rt); O = box(x0 - .02, y0 - .02, S["z0"] - .01, x1 + .02, y1 + .02, top + 5)
         roof = ("sandstone_planks", "granite_roof_S", "granite_roof_N", "granite_ridge", "granite_struts"); keep = []; self.trimmed = 0; self.cut_on_site = []
+        jt = max(p.key[0] for p in self.P if p.part in ("granite_roof_S", "granite_roof_N")); yt = min(p.m.bounding_box()[1] for p in self.P if p.part == "granite_roof_S" and p.key[0] == jt) - .05
+        OT = box(x0 - .02, yt, S["z0"] - .01, x1 + .02, h.D - yt, top + 5)          # the top course stops at the stack's sides: a closer stone fills the 12 in left in front of the stack (2026-12-22)
         for p in self.P:
-            b = p.m.bounding_box()
-            if p.part in roof and hits(b, O.bounding_box()) and (p.m ^ O).volume() > 1e-4:
-                p.m = p.m - O; self.trimmed += 1
+            b = p.m.bounding_box(); O_ = OT if p.part in ("granite_roof_S", "granite_roof_N") and p.key[0] == jt else O
+            if p.part in roof and hits(b, O_.bounding_box()) and (p.m ^ O_).volume() > 1e-4:
+                p.m = p.m - O_; self.trimmed += 1
                 if p.m.is_empty() or p.m.volume() < .05: continue
                 self.cut_on_site.append(p)
             keep.append(p)
@@ -528,11 +533,23 @@ class Shell:
         z = S["z0"]; k = 0
         while z < top - 1e-6:                                                     # 21 in courses, the last one cut to the top
             zz = min(z + c, top); self.add(box(x0, y0, z, x1, y1, zz) - flue, "granite_stack", "granite", (100 + k, 0, "R"), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "n", (0, 0, 3.5), yard="N", part="granite_stack"); z = zz; k += 1
-        D = h.D; Y = [y0 - .45, D / 2, y1 + .45]; sk = lambda dz: [(y, h.z_top(y) + dz) for y in Y]
+        D = h.D; e = .7; Y = [y0 - e, D / 2, y1 + e]; sk = lambda dz: [(y, h.z_top(y) + dz) for y in Y]
         from .scene import prism_x
-        skirt = (prism_x(sk(-.15) + sk(.55)[::-1], x0 - .4, x1 + .4) - box(x0, y0, 0, x1, y1, 99)); sb = skirt.bounding_box()
+        # closers (2026-12-22, concepts/roof_water): the stack takes the top course's upstand away, so its bed joint was open straight through to the cut round the
+        # stack. One stone each side, the stack's width, sits on the wash of the course below, its face in the plane of the roof and its back against the stack
+        K_ = self.kit.R
+        for sd in ("S", "N"):
+            tf = math.tan(math.radians(K_.fall_deg)); yn = yt + .05; zw = lambda y: h.z_top(yn) + (y - yn) * tf + .004; yb = yn + .22                # a wedge: its bed the 10 degree wash, its nose blunt
+            m = prism_x([(yb, zw(yb)), (yb, h.z_top(yb)), (y0 - .002, h.z_top(y0)), (y0 - .002, zw(y0))], x0 + .01, x1 - .01)
+            if sd == "N": m = m.mirror((0, 1, 0)).translate((0, D, 0))
+            for p in self.P:
+                if p.part in roof and hits(p.m.bounding_box(), m.bounding_box()): m = m - p.m
+            m = max(m.decompose(), key=lambda q: q.bounding_box()[5]); self.add(m, "granite_stack", "granite", (100 + k, 2 if sd == "S" else 3, "R"), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "n", (0, 0, 3.5), yard="N", part="granite_stack")
+        # the collar laps the closers and the cut bars by 8 in and rides over the cut end of the ridge saddle
+        lift = h.ridge_top - h.ridge; ys = 2.1; cap = [(D / 2 - ys, h.z_top(D / 2 - ys) + .2), (D / 2 - ys, h.z_top(D / 2 - ys) + lift + .45), (D / 2, h.ridge + lift + .45), (D / 2 + ys, h.z_top(D / 2 - ys) + lift + .45), (D / 2 + ys, h.z_top(D / 2 - ys) + .2), (D / 2, h.ridge + .2)]
+        skirt = (prism_x(sk(-.15) + sk(.55)[::-1], x0 - e, x1 + e) + prism_x(cap, x0 - e, x1 + e)) - box(x0, y0, 0, x1, y1, 99); sb = skirt.bounding_box()
         for p in self.P:                                                          # its underside sawn to the laps of the bars it covers, so it sits on them
-            if p.part in roof and hits(p.m.bounding_box(), sb): skirt = skirt - p.m
+            if (p.part in roof or p.part == "granite_stack") and hits(p.m.bounding_box(), sb): skirt = skirt - p.m
         self.add(skirt, "granite_stack", "granite", (100 + k, 1, "R"), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "n", (0, 0, 3.5), yard="N", part="granite_stack")
         for px in (x0 + .1, x1 - .6):
             for py in (y0 + .1, y1 - .6): self.add(box(px, py, top, px + .5, py + .5, top + S["posts"]), "granite_stack", "granite", (101 + k, 0, "R"), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "n", (0, 0, 3.5), yard="N", part="granite_stack")

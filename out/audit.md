@@ -1,6 +1,6 @@
 # RockHouse pre-delivery audit
 
-Run time 54.3 s. Lights: out/viewer/layout.json (304). Allowlist: rockhouse/audit_allow.yaml.
+Run time 55.3 s. Lights: predicted from blender/build_scene.py lighting() (304). Allowlist: rockhouse/audit_allow.yaml.
 
 | check | errors | warnings | info | what it guards |
 |---|---|---|---|---|
@@ -115,19 +115,19 @@ Run time 54.3 s. Lights: out/viewer/layout.json (304). Allowlist: rockhouse/audi
 - **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Great hall:stone in room@63,0`: Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it
 - **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Great hall:stone in room@61,1`: Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it
 - **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Great hall:stone in room@63,1`: Exposed by design: the rib springs from the bare stone pier between glass bays W52 and W53; ceiling and drywall cut clean round it
-- **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Entry:stone in room@49,49`: owner: exposed sandstone in hall (2026-12-18)
-- **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Entry:stone in room@51,49`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Entry:stone in room@49,50`: owner: exposed sandstone in hall (2026-12-18)
-- **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@49,50`: owner: exposed sandstone in hall (2026-12-18)
+- **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Entry:stone in room@49,49`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Entry:stone in room@51,50`: owner: exposed sandstone in hall (2026-12-18)
+- **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Entry:stone in room@51,49`: owner: exposed sandstone in hall (2026-12-18)
+- **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@49,50`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@51,50`: owner: exposed sandstone in hall (2026-12-18)
-- **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Entry:stone in room@61,49`: owner: exposed sandstone in hall (2026-12-18)
-- **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Entry:stone in room@63,49`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Entry:stone in room@61,50`: owner: exposed sandstone in hall (2026-12-18)
-- **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@61,50`: owner: exposed sandstone in hall (2026-12-18)
+- **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Entry:stone in room@61,49`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft) `a:main:Entry:stone in room@63,50`: owner: exposed sandstone in hall (2026-12-18)
+- **a** sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft) `a:main:Entry:stone in room@63,49`: owner: exposed sandstone in hall (2026-12-18)
+- **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@61,50`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft) `a:main:Entry:stone in room@63,50`: owner: exposed sandstone in hall (2026-12-18)
-- **e** reached only through Pantry (door 1-pan), Breakfast / family room (open), Dining (open): open it off a hall, corridor, gallery or vestibule `e:main:Kitchen:enfilade@103,13`: owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall
+- **e** reached only through Dining (open), Pantry (door 1-pan), Breakfast / family room (open): open it off a hall, corridor, gallery or vestibule `e:main:Kitchen:enfilade@103,13`: owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall
 - **e** also opens straight into Breakfast / family room (open): rooms of different use in a row `e:main:Dining:pass-through Breakfast / family room@85,13`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Dining:pass-through Kitchen@85,13`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Dining (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Dining@88,37`: owner: one open living area, no doors between (2026-12-18)

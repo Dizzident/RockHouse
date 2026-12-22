@@ -51,20 +51,20 @@
    "info": 38
   }
  },
- "seconds": 54.27190709114075,
+ "seconds": 55.32924509048462,
  "check_seconds": {
-  "a": 7.68,
-  "b": 3.72,
-  "c": 1.96,
-  "d": 0.2,
-  "e": 0.06,
-  "f": 1.32,
-  "g": 11.91,
-  "h": 0.13,
-  "i": 2.37,
-  "j": 1.9
+  "a": 8.2,
+  "b": 2.93,
+  "c": 1.52,
+  "d": 0.18,
+  "e": 0.05,
+  "f": 1.04,
+  "g": 10.92,
+  "h": 0.11,
+  "i": 1.9,
+  "j": 1.37
  },
- "light_source": "out/viewer/layout.json",
+ "light_source": "predicted from blender/build_scene.py lighting()",
  "rationale": {
   "a": "Stone ribs poked through bathroom drywall and ceilings, and a partition ran through a rib. Interior solids must not share space with stone where it shows.",
   "b": "Stair wells exposed the hollow between a ceiling and the floor above: you could see and walk between floors. Well sides must be lined, ceiling tops out of reach.",
@@ -287,6 +287,23 @@
    "sev": "error",
    "level": "main",
    "room": "Entry",
+   "msg": "sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft)",
+   "at": [
+    48.51,
+    49.02,
+    21.01,
+    49.49,
+    50.0,
+    22.74
+   ],
+   "key": "a:main:Entry:stone in room@49,50",
+   "allowed": "owner: exposed sandstone in hall (2026-12-18)"
+  },
+  {
+   "check": "a",
+   "sev": "error",
+   "level": "main",
+   "room": "Entry",
    "msg": "sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft)",
    "at": [
     48.51,
@@ -297,6 +314,23 @@
     24.0
    ],
    "key": "a:main:Entry:stone in room@49,49",
+   "allowed": "owner: exposed sandstone in hall (2026-12-18)"
+  },
+  {
+   "check": "a",
+   "sev": "error",
+   "level": "main",
+   "room": "Entry",
+   "msg": "sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft)",
+   "at": [
+    50.51,
+    49.02,
+    21.01,
+    51.49,
+    50.0,
+    22.74
+   ],
+   "key": "a:main:Entry:stone in room@51,50",
    "allowed": "owner: exposed sandstone in hall (2026-12-18)"
   },
   {
@@ -321,23 +355,6 @@
    "sev": "error",
    "level": "main",
    "room": "Entry",
-   "msg": "sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft)",
-   "at": [
-    48.51,
-    49.02,
-    21.01,
-    49.49,
-    50.0,
-    22.74
-   ],
-   "key": "a:main:Entry:stone in room@49,50",
-   "allowed": "owner: exposed sandstone in hall (2026-12-18)"
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "main",
-   "room": "Entry",
    "msg": "sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft)",
    "at": [
     48.51,
@@ -355,23 +372,6 @@
    "sev": "error",
    "level": "main",
    "room": "Entry",
-   "msg": "sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft)",
-   "at": [
-    50.51,
-    49.02,
-    21.01,
-    51.49,
-    50.0,
-    22.74
-   ],
-   "key": "a:main:Entry:stone in room@51,50",
-   "allowed": "owner: exposed sandstone in hall (2026-12-18)"
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "main",
-   "room": "Entry",
    "msg": "sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft)",
    "at": [
     50.51,
@@ -382,6 +382,23 @@
     20.99
    ],
    "key": "a:main:Entry:stone in room@51,50",
+   "allowed": "owner: exposed sandstone in hall (2026-12-18)"
+  },
+  {
+   "check": "a",
+   "sev": "error",
+   "level": "main",
+   "room": "Entry",
+   "msg": "sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft)",
+   "at": [
+    60.51,
+    49.02,
+    21.01,
+    61.49,
+    50.0,
+    22.74
+   ],
+   "key": "a:main:Entry:stone in room@61,50",
    "allowed": "owner: exposed sandstone in hall (2026-12-18)"
   },
   {
@@ -406,6 +423,23 @@
    "sev": "error",
    "level": "main",
    "room": "Entry",
+   "msg": "sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft)",
+   "at": [
+    62.51,
+    49.02,
+    21.01,
+    63.49,
+    50.0,
+    22.74
+   ],
+   "key": "a:main:Entry:stone in room@63,50",
+   "allowed": "owner: exposed sandstone in hall (2026-12-18)"
+  },
+  {
+   "check": "a",
+   "sev": "error",
+   "level": "main",
+   "room": "Entry",
    "msg": "sandstone_ribs protrudes 1.46 ft into the room (1.45 cu ft)",
    "at": [
     62.51,
@@ -423,23 +457,6 @@
    "sev": "error",
    "level": "main",
    "room": "Entry",
-   "msg": "sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft)",
-   "at": [
-    60.51,
-    49.02,
-    21.01,
-    61.49,
-    50.0,
-    22.74
-   ],
-   "key": "a:main:Entry:stone in room@61,50",
-   "allowed": "owner: exposed sandstone in hall (2026-12-18)"
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "main",
-   "room": "Entry",
    "msg": "sandstone_ribs protrudes 0.34 ft into the room (0.16 cu ft)",
    "at": [
     60.51,
@@ -450,23 +467,6 @@
     20.99
    ],
    "key": "a:main:Entry:stone in room@61,50",
-   "allowed": "owner: exposed sandstone in hall (2026-12-18)"
-  },
-  {
-   "check": "a",
-   "sev": "error",
-   "level": "main",
-   "room": "Entry",
-   "msg": "sandstone_ribs protrudes 0.98 ft into the room (1.11 cu ft)",
-   "at": [
-    62.51,
-    49.02,
-    21.01,
-    63.49,
-    50.0,
-    22.74
-   ],
-   "key": "a:main:Entry:stone in room@63,50",
    "allowed": "owner: exposed sandstone in hall (2026-12-18)"
   },
   {
@@ -644,7 +644,7 @@
    "sev": "error",
    "level": "main",
    "room": "Kitchen",
-   "msg": "reached only through Pantry (door 1-pan), Breakfast / family room (open), Dining (open): open it off a hall, corridor, gallery or vestibule",
+   "msg": "reached only through Dining (open), Pantry (door 1-pan), Breakfast / family room (open): open it off a hall, corridor, gallery or vestibule",
    "at": [
     94.0,
     0.21,

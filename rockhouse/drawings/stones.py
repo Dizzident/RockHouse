@@ -140,7 +140,7 @@ def bars(h, proj):
     s4 = .1875; w4 = (R.width - 22, -R.t - 3, R.width + 26, 4)
     d = View(sh, "Roof side lap, section square to the slope", (12.0, 12.8), ((w4[2] - w4[0]) * s4, (w4[3] - w4[1]) * s4), w4[:2], s4, '2 1/4" = 1\'-0"', unit="in")
     for m in (A, Bm): d.poly(KD.geom(m.transform(Mk).slice(0.0)), "granite", "edge", lw=.7)
-    gx = R.side_lap / 2 + R.gap + .5; d.note((R.width + gx, -R.side_lip - 1), (R.width + 10, -R.t - 1.5), f"Gutter slot {R.groove_w:g} x {R.groove_d:g} in, sawn, runs the bar length\nand empties over the course below", .1)
+    gx = R.side_lap / 2 + R.gap + 1 - R.groove_w / 2; d.note((R.width + gx, -R.side_lip - 1), (R.width + 10, -R.t - 1.5), f"Gutter slot {R.groove_w:g} x {R.groove_d:g} in, sawn, runs the bar length and\nempties over the course below; drip kerf {R.tip_w:g} x {R.tip_d:g} in in the lip over it", .1)
     d.note((R.width + 2, -2), (R.width + 10, 1.5), f"Lip of the left bar laps {R.side_lap:g} in over its neighbour", .1)
     d.dim((R.width - 16, -R.side_lip), (R.width - 16, 0), R.width - 19, "y", h=.09, text=f"{R.side_lip:g} in")
     d.text(R.width - 12, 1.8, "WEATHER FACE", .09, bold=True)
@@ -202,13 +202,33 @@ def edges(h, proj):
     d.note((w[0] + 40, rk + 10), (w[0] + 4, rk - 30), "Crushed granite drain over sound rock", .1)
     sh.ptext(13.0, 10.6, "NOTES", .16, bold=True)
     sh.ptext(13.0, 10.25, "\n".join([
-        f"1. All four details are cuts through the stones the model sets: x = {ftin(xe)} for the eave, {ftin(xr)} for the ridge, y = {ftin(yv)} for the verge and y = {ftin(yb)} for the base. Codes are the catalogue types of ST-106.",
+        f"1. Details 1 to 4 are cuts through the stones the model sets: x = {ftin(xe)} for the eave, {ftin(xr)} for the ridge, y = {ftin(yv)} for the verge and y = {ftin(yb)} for the base. Codes are the catalogue types of ST-106.",
         f"2. Eave: the first plank of every bay is granite (E types), because it is the eave soffit. The eave bar RE lies on it and drips {ftin(h.p['roof']['overhang'])} past the pier noses.",
         f"3. Verge: the roof runs {ftin(h.p['roof']['verge'])} past the gable face; every course is {int((h.roof_zones[-1][1] - h.roof_zones[0][0]) * 12 // 36)} bars and one half bar, the half at alternate ends. The leg of the verge bar covers the plank end.",
         "4. The end-bay plank runs over the gable on to the verge in one piece. A separate verge plank would need its joint over the gable and was checked at 1.4 against overturning; the one-piece plank is checked in bending (calculation report).",
         "5. Ridge: the saddles sit on the faces of both top courses. The ridge plank on the rib crown blocks gives the top courses a level bed for their heels.",
         "6. Base: the skin starts on a granite plinth block on the rock outside the cellular glass, below grade. The sandstone wall continues down to the strip footing on rock; the drained gap weeps through the perpends at the plinth. These sheets show stone only: the cellular glass between skin and sandstone is on A-502.",
         "7. Setting: work in rings, one sandstone course, then its pier blocks and granite course, then the baffles, all round the house. Roof: planks first, then bars from both eaves to the ridge; each course is laid from its right-hand end so every lip comes down on its neighbour."]), .12, wrap=150)
+    # roof side joint, cut across the slope: the real bar, sliced
+    e = View(sh, "Roof side joint, across the slope", (13.0, 1.9), (22 * .22, 20 * .22), (R.width - 8, -19), .22, '2 5/8" = 1\'-0"', unit="in"); clip = sg.box(R.width - 8, -19, R.width + 14, 1); sec = ST.roof_bar(R).slice(R.course * .62)
+    for k in (0, 1):
+        for q in [sg.Polygon([(x + k * R.width, -n) for x, n in r]) for r in sec.to_polygons() if len(r) > 2]:
+            for r in getattr(q.buffer(0).intersection(clip), "geoms", [q.buffer(0).intersection(clip)]):
+                if not r.is_empty: e.poly(list(r.exterior.coords), "granite", "edge")
+    gx = R.width + R.side_lap / 2 + R.gap + 1 - R.groove_w / 2
+    e.note((gx, -R.side_lip - R.gap - R.groove_d / 2), (R.width - 7.5, -16), f"Gutter {R.groove_w:g} x {R.groove_d:g}", .09); e.note((gx + R.groove_w / 2 - R.tip_w / 2, -R.side_lip + R.tip_d / 2), (R.width + 6, -4), f"Drip kerf {R.tip_w:g} x {R.tip_d:g}", .09)
+    # the lapped outer layer of glass boards
+    b_ = h.p["roof"]["boards"]; tp, k = b_["top"], R.slope; c_ = R.course; cg = h.p["roof"]["cg_in"]
+    f = View(sh, "Outer glass board, from above", (19.3, 1.9), (41 * .11, 40 * .11), (-2, -6), .11, '1 5/16" = 1\'-0"', unit="in"); f.rect(0, 0, 36, c_, "glass", "edge")
+    f.line([(36 - b_["side"], 0), (36 - b_["side"], c_)], "dim"); f.line([(0, b_["lap"]), (36, b_["lap"])], "dim"); a_ = h.p["roof"]["strut_in"] / 2
+    for x in (9, 27): f.rect(x - a_, c_ / 2 - a_, x + a_, c_ / 2 + a_, "granite", "edge"); f.line([(x - 4, c_ / 2 + 1), (x, c_ / 2 + 5), (x + 4, c_ / 2 + 1)], "cut", lw=2.2)
+    f.note((29, c_ / 2 + 3), (12, c_ + 3.5), f"Channel {b_['chan']:g} wide x {b_['chan_d']:g} deep round the uphill side of each strut", .09); f.text(18, -3, "DOWN THE SLOPE", .08); f.text(18, 5.6, "LAP LINES (HIDDEN)", .07)
+    q = View(sh, "Board laps: side (left), up the slope (right)", (25.2, 1.9), (36 * .16, 18 * .16), (-7, -15), .16, '1 15/16" = 1\'-0"', unit="in"); m_ = tp / 2; sd, sl = b_["side"], b_["slot"]; g_ = .15
+    q.poly([(-6, 0), (-g_, 0), (-g_, -m_ + g_), (-sd - g_, -m_ + g_), (-sd - g_, -tp), (-6, -tp)], "glass", "edge"); q.poly([(0, 0), (6, 0), (6, -tp), (-sd, -tp), (-sd, -m_), (-sd / 2 - sl / 2, -m_), (-sd / 2 - sl / 2, -m_ - sl), (-sd / 2 + sl / 2, -m_ - sl), (-sd / 2 + sl / 2, -m_), (0, -m_)], "glass", "edge")
+    q.rect(-6, -cg, 6, -tp - g_, "glass", "edge"); o = 12; L_ = b_["lap"]; at_ = lambda s, n: (o + s, -n)
+    q.poly([at_(-4, 0), at_(-g_, 0), at_(k * m_ - g_, m_), at_(k * m_ + L_ - g_, m_), at_(k * tp + L_ - g_, tp), at_(-4, tp)] if k * tp + L_ > -4 else [at_(-4, 0), at_(-g_, 0), at_(-g_, tp), at_(-4, tp)], "glass", "edge"); q.poly([at_(0, 0), at_(16, 0), at_(16, tp), at_(k * tp + L_, tp), at_(k * m_ + L_, m_ - g_), at_(k * m_, m_ - g_)], "glass", "edge")
+    q.rect(o - 4, -cg, o + 16, -tp - g_, "glass", "edge"); q.note((-sd / 2, -m_ - sl / 2), (-5, 1.6), f"Side lap {sd:g}, gutter {sl:g} x {sl:g}", .09); q.note((o + k * m_ + L_ / 2, -m_), (o - 1, 1.6), f"Lap {L_:g} up the slope", .09)
+    sh.ptext(19.3, 7.4, "Glass boards: outer layer " + f"{tp:g} in, lapped; inner layer square edged, joints staggered. Loose boards, no adhesive. A second line only: some water can still pass at the struts. Sizes in inches.", .1, wrap=100)
     return sh
 
 

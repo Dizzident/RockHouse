@@ -1,0 +1,18 @@
+"""out/roof_water/splash.json -> splash.png"""
+import json
+from pathlib import Path
+import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+O = Path(__file__).resolve().parents[2] / "out/roof_water"; A = json.loads((O / "splash.json").read_text()); Jn = A["joint"]; fig, ax = plt.subplots(1, 3, figsize=(20, 7), width_ratios=[1.25, 1, 1]); st, w, r_ = "#a7b1bb", "#1f6fd1", "#c0392b"
+a = ax[0]; B = lambda x0, x1, n0, n1, c=st: a.add_patch(plt.Rectangle((x0, -n1), x1 - x0, n1 - n0, fc=c, ec="#222", lw=1.2))        # cut across the joint; x in inches from the lip's end toward the back joint
+B(-12, -.375, 0, 18); B(0, 20, 0, 11.5); B(8.375, 20, 11.5, 18); B(-.375, 8, 11.875, 18)
+a.add_patch(plt.Rectangle((2.625, -12.875), 2.5, 1.02, fc="w", ec="#222", lw=1.2)); a.add_patch(plt.Rectangle((2.645, -11.9), 2.46, .1, fc="w", ec="w")); a.add_patch(plt.Rectangle((2.625, -11.52), .5, .5, fc="w", ec="#222", lw=1.2))
+a.plot([-.05, -.05, .15, 8.3, 8.3], [0, -11.5, -11.6, -11.6, -18.6], color=r_, lw=2.6); a.annotate("", (8.3, -19.4), (8.3, -17.6), arrowprops=dict(arrowstyle="-|>", color=r_, lw=2.6)); a.plot([-.3, -.3, 2.66, 2.66], [-2, -11.8, -11.8, -12.8], color=w, lw=2.6)
+a.text(8.9, -14.6, "water clings round the lip's edge,\ncreeps along its underside, over the\ntop of the gutter, and into the cavity", color=r_, fontsize=11, va="center"); a.text(-11.6, -14.6, "water on the ledge\ndrops into the gutter\nand drains, as meant", color=w, fontsize=12, va="center"); a.text(3.5, -5, "overlapping bar", ha="center", fontsize=12); a.text(-6.2, -5, "bar", ha="center", fontsize=12); a.text(-11.8, .4, "weather", fontsize=12); a.text(-11.8, -19.3, "drained cavity", fontsize=12)
+a.set_xlim(-12.2, 20.2); a.set_ylim(-20, 1.4); a.set_aspect("equal"); a.axis("off"); a.set_title("The route the first search could not see", fontsize=15, loc="left")
+a = ax[1]; T = Jn["threshold"]; x = [int(k) for k in T if int(k) >= 10]; a.plot(x, [T[str(k)]["total"] for k in x], color=r_, marker="o", lw=2, label="lip without a drip groove"); K = Jn["cases"]["drip kerf"]; a.plot([int(k) for k in K], [q["total"] for q in K.values()], color=w, marker="o", lw=2, label="with the groove, if every drip\nlands in the gutter: 2 mm drips do\nup to 700 Pa, 1 mm up to 300")
+a.set_xlabel("pressure across the joint, Pa (design gust 1,400)", fontsize=11); a.set_ylabel("litres an hour into the cavity, one joint, 100 mm/h rain", fontsize=11); a.set_title("What gets through", fontsize=15, loc="left"); a.legend(frameon=False, fontsize=11); a.set_ylim(bottom=-.02)
+a = ax[2]; S = A["share"]; R = [("Steady wind,\ncavity open at the ridge", "wind on the slope, mean field, cavity open at the ridge"), ("Steady wind,\ncavity closed at the ridge", "wind on the slope, mean field, cavity closed at the ridge"), ("Gusts, 2 m across,\ncavity open", "gust eddies 2 m, ridge open"), ("Gusts, 2 m across,\ncavity closed", "gust eddies 2 m, ridge closed")]
+for i, (n, k) in enumerate(R): a.barh(-i, S[k]["worst"], .6, color="#d9dee3"); a.barh(-i, S[k]["p95"], .6, color=w); a.text(S[k]["worst"] + .01, -i, f"{S[k]['worst']:.2f}", va="center", fontsize=11)
+a.axvline(.25, color=r_, ls="--"); a.text(.26, .42, "assumed so far", color=r_, fontsize=11); a.set_yticks([-i for i in range(4)], [n for n, _ in R], fontsize=11); a.set_xlim(0, 1); a.set_xlabel("share of the design gust left across a joint\n(blue: 95% of joints are below; grey: the worst joint)", fontsize=11); a.set_title("How much of a gust the joint feels", fontsize=15, loc="left")
+for q in ax[1:]: q.spines[["top", "right"]].set_visible(False)
+fig.tight_layout(pad=2); fig.savefig(O / "splash.png", dpi=85)

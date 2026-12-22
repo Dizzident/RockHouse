@@ -15,7 +15,7 @@ if not SO.exists() or SO.stat().st_mtime < (Path(__file__).parent / "core.c").st
     t = f"{SO}.{os.getpid()}"; subprocess.run(["gcc", "-O3", "-shared", "-fPIC", "-o", t, str(Path(__file__).parent / "core.c"), "-lm"], check=True); os.replace(t, SO)
 C = ctypes.CDLL(str(SO)); C.least.restype = ctypes.c_int64; P = lambda a: a.ctypes.data_as(ctypes.c_void_p) if a is not None else None; d_ = ctypes.c_double
 DN = 13.75             # option D: depth of its strip below the weather face (in)
-SIDE = .1875           # head used in crossing a draining surface sideways, per unit of distance: about the 10 degree fall of the wash (3/16; ASSUMED)
+SIDE = float(os.environ.get("SIDE", .1875))           # head used in crossing a draining surface sideways, per unit of distance: about the 10 degree fall of the wash (3/16; ASSUMED)
 
 
 def shell(opt):
@@ -133,9 +133,9 @@ def bars(z, S): return [p for p in S.P if p.kind in ("granite_roof", "granite_ea
 
 def choke(z, S, what):
     """Grit, moss or ice in the drains of every bar: the weep through the land, or the gutter as well."""
-    J = S.kit.R; k = J.slope; c = J.course; a = J.side_lap / 2 + J.gap + .5 + J.width / 2; gx = J.side_lap / 2 + J.gap + .5; keep = z.g.copy()
+    J = S.kit.R; k = J.slope; c = J.course; gx = J.side_lap / 2 + J.gap + 1 - J.groove_w / 2; a = gx + J.width / 2; keep = z.g.copy()
     for p in bars(z, S):
-        n0, n1 = J.lip - J.land, J.lip; m = stone.bar(stone._cs([(n0, c + k * n0), (n1, c + k * n1), (n1, c + k * n1 + J.gap), (n0, c + k * n0 + J.gap)]), a - .75, a + .75)
+        hw = max(.75, J.groove_w / 2); n0, n1 = J.lip - J.land, J.lip; m = stone.bar(stone._cs([(n0, c + k * n0), (n1, c + k * n1), (n1, c + k * n1 + J.gap), (n0, c + k * n0 + J.gap)]), a - hw, a + hw)
         if what == "gutter": m += Manifold.cube((J.groove_w, J.groove_d + .1, 27.6)).translate((gx - J.groove_w / 2, J.side_lip + J.gap - .1, 14.0))
         z.put(m.scale((1 / 1,) * 3).transform(np.asarray(p.T)), "debris", what)
     z.g[keep != 0] = keep[keep != 0]
@@ -150,10 +150,7 @@ def leak(z, S):
         key = {q[2]: i for i, q in enumerate(z.pc) if q}; b = key.get(B[0].key)
         if b: z.g[:] = z.g0; z.g[z.g == b] = 0; z.put(B[0].m.translate((.3 / 12, 0, 0)), "granite_roof", "shifted"); R["one_bar_slid_0.3in"] = z.head(z.rained())[0]
     z.g[:] = z.g0; seams(z); R["beds_leaking"] = z.head(z.rained())[0]
-    if z.name == "field" and V > .1:                                                           # the second line: water already in the cavity; does the cellular glass and the planks keep it out of the attic?
-        z.g[:] = z.g0; room = np.broadcast_to((z.depth > 47) & (z.depth < 50), z.n) & (z.g == 0); src = (z.sup & (z.g == 0)).astype(np.uint8); R["attic_target_cells"] = int(room.sum()); R["cavity_to_attic_boards_tight"] = z.head(src, tgt=room, outs=src * 0)[0]; seams(z)
-        g = z.g; o = np.zeros(z.n, bool); a = (g[1:] != g[:-1]) & ((g[1:] == -1) | (g[:-1] == -1)) & (g[1:] != 0) & (g[:-1] != 0); o[1:] |= a; b = (g[:, 1:] != g[:, :-1]) & ((g[:, 1:] == -1) | (g[:, :-1] == -1)) & (g[:, 1:] != 0) & (g[:, :-1] != 0); o[:, 1:] |= b; g[o] = 0
-        R["cavity_to_attic_round_struts"], R["path2"] = z.head(src, tgt=room, outs=src * 0)
+    # The second line (the roof's glass boards) is judged in boards.py: here the glass is one solid with no joints, so it would always seem tight.
     return R
 
 
@@ -176,7 +173,7 @@ def ice(z, S):
     """An ice sheet over the lowest 14 in of the slope, frozen into the joints it covers, as thick as named (in): does the melt that ponds behind it get in with no wind?"""
     R = {}; y = z.o[1] + (np.arange(z.n[1]) + .5) * V
     for t in (0.5, 1, 2, 4, 8):
-        z.g[:] = z.g0; r = z.rained((0,)); low = y < y[0] + (18 if z.name == "eave" else 14); m = np.broadcast_to((z.depth > -t) & (z.depth < 11.4) & low[:, None], z.n); z.g[m & (z.g == 0)] = len(z.pc) - 1; r[z.g != 0] = 0; R[str(t)], R[f"path{t}"] = z.head(r)
+        z.g[:] = z.g0; r = z.rained((0,)); low = y < y[0] + (18 if z.name == "eave" else 14); m = np.broadcast_to((z.depth > -t) & (z.depth < float(os.environ.get("ICE", 11.4))) & low[:, None], z.n); z.g[m & (z.g == 0)] = len(z.pc) - 1; r[z.g != 0] = 0; R[str(t)], R[f"path{t}"] = z.head(r)
     return R
 
 

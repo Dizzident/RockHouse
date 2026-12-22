@@ -338,16 +338,27 @@ def roof_bar(J, kind="field", L=None, left=True, right=True, leg=None, top=False
     if end and not left: m += bar(roof_section(J, kind, J.ridge_gap - g / 2), 0, 6)
     if end and not right: m = bar(roof_section(J, kind, end), 0, w - 6 - g) + bar(roof_section(J, kind), w - 6 - g - .01, w)
     if kind != "ridge":                                                  # weep through the land, where the gutter of the course above empties
-        a = lp / 2 + g + .5 + w / 2; n0, n1 = J.lip - J.land - .01, J.lip + .01
-        if w > 30: m -= bar([(n0, c + k * n0 - .01), (n1, c + k * n1 - .01), (n1, c + k * n1 + g + .1), (n0, c + k * n0 + g + .1)], a - .75, a + .75)
+        a = lp / 2 + g + 1 - J.groove_w / 2 + w / 2; hw = max(.75, J.groove_w / 2); n0, n1 = J.lip - J.land - .01, J.lip + .01
+        if w > 30: m -= bar([(n0, c + k * n0 - .01), (n1, c + k * n1 - .01), (n1, c + k * n1 + g + .1), (n0, c + k * n0 + g + .1)], a - hw, a + hw)
+    if right and J.u.get("drip_d") and kind != "ridge":                  # kerfs across the wash, falling outward with it, one each side of the open inner joint
+        for x, n1 in ((w - g - J.drip_x - J.drip_w, J.lip + g), (w + J.drip_x, sl + .01)): m -= bar([(-.01, c - .01 * k - J.drip_d), (n1, c + k * n1 - J.drip_d), (n1, c + k * n1 + .05), (-.01, c + .05)], x, x + J.drip_w)
+    if right and J.u.get("tip_d"): x = w + lp / 2 + g + 1 - J.tip_w; m -= cube(x, sl - J.tip_d, S0, x + J.tip_w, sl + .01, S1)      # the drip kerf under the lip
+    if left and J.u.get("drip_d") and kind != "ridge":                   # the inner kerf goes on across the neighbour's wash, behind the back of the lip
+        m -= bar([(sl, c + k * sl - J.drip_d), (J.lip + g, c + k * (J.lip + g) - J.drip_d), (J.lip + g, c + k * (J.lip + g) + .05), (sl, c + k * sl + .05)], J.drip_x, J.drip_x + J.drip_w)
     if right: m -= cube(w - g, sl, S0, w + lp + 1, 80, S1)                # lower layer stops short: the neighbour's ledge lies there
     if over: m -= bar([(-9, -30), (20, -30), (20, 20 * k + g), (-9, -9 * k + g)], w - g, w + lp + 1)
     if left:
-        m -= cube(-1, -10, S0, lp + g, sl + g, S1); gx = lp / 2 + g + .5
+        m -= cube(-1, -10, S0, lp + g, sl + g, S1); gx = lp / 2 + g + 1 - J.groove_w / 2                   # its slot-side edge stays put
         m -= cube(gx - J.groove_w / 2, sl, S0, gx + J.groove_w / 2, sl + g + J.groove_d, S1)
     if leg:                                                              # an eave bar's leg starts at the nose
         s0 = 0 if kind == "eave" else k * (J.lip + g) + J.lap + g + .2; x0 = 0 if leg == "L" else w - 6; yc = 54 - J.ridge_gap - 2.8 if top is True else top
         q = cube(x0, J.t - .01, s0, x0 + 6, J.t + J.cavity + J.cg + J.plank_t + (1. if top is True else .5), c + k * (J.lip + g) + J.lap)    # the last leg under the ridge hangs half an inch lower: it closes the corner between the apex stone, the ridge plank and the top plank
+        hl, ho = J.u.get("leg_lap", 0), J.u.get("leg_out", 0)
+        if hl:                                                           # half lap from leg to leg: water blown at a joint has to climb hl up the slope behind the outer half
+            xo = (x0, x0 + ho) if leg == "L" else (x0 + 6 - ho, x0 + 6); n0, n1 = J.lip + g + .0625, J.t + J.cavity + J.cg + J.plank_t + 2          # it laps the end of the upstand too: the joint over the upstand is open at the gable
+            if kind != "eave": q += cube(xo[0], n0, s0 - hl, xo[1], J.t + J.cavity + J.cg + J.plank_t + .5, s0 + .01)
+            if top is not True: cut = cube(xo[0] - 1 if leg == "L" else xo[0] - g, J.lip + g, c + k * (J.lip + g) + J.lap - hl, xo[1] + g if leg == "L" else xo[1] + 1, n1, 300); q -= cut; m -= cut
+        for y, _ in strut_rows(J, kind): m += bar(_cs(strut_slot(J, y)[1]) ^ _cs([(0, -99), (J.t, -99), (J.t, 199), (0, 199)]), x0, x0 + 6)      # the strut slot stops at the leg: run through, it was open at the gable
         m += q ^ bar([J.ns(-99, -99), J.ns(yc, -99), J.ns(yc, 199), J.ns(-99, 199)], x0 - 1, x0 + 7) if top else q
     return m
 
@@ -573,6 +584,10 @@ class Kit:
         add("REFj", "Roof eave bar, right lip cut to lie on the lower hall roof", "granite_eave", "granite_roof", lambda: roof_bar(R, "eave", 36, over=True), lie="n")
         add("RT", f"Roof strut: plumb granite, {R.strut:g} in square, plank rebate to the slot under a roof bar", "granite_strut", "granite", lambda: roof_strut(R), "zxy")
         add("RTr", f"Roof strut under a top-course bar: plumb granite, {R.strut:g} in square, ridge-plank channel to the bar's slot", "granite_strut", "granite", lambda: roof_strut(R, "ridge"), "zxy")
+        rs = h.p["roof"].get("ridge_strip")
+        if rs:                                                                   # on the glass's crest, up to the saddle: see params roof.ridge_strip
+            self.ridge_strip = (rs, -(R.t + R.cavity) / R.cs - h.tan * rs / 2, -2 * R.sn - .125); hs_ = self.ridge_strip[2] - self.ridge_strip[1]
+            for L in (36, 18): add(f"RZ{L}", f"Loose ridge strip, {L} in: closes the cavity between the two slopes", "granite_strut", "granite", lambda L=L: cuboid(L - .125, rs, hs_))
         add("SD", "Ridge saddle", "granite_ridge", "granite_roof", lambda: saddle(h, R), "zyx"); add("SDa", "Ridge saddle, first of the run", "granite_ridge", "granite_roof", lambda: saddle(h, R, left=False), "zyx")
         add("SD18", "Ridge saddle, last of the run", "granite_ridge", "granite_roof", lambda: saddle(h, R, 18.0, right=False), "zyx")
 

@@ -6,6 +6,7 @@ import ezdxf
 import numpy as np
 import pytest
 import shapely.geometry as sg
+from manifold3d import Manifold
 from rockhouse import stone as ST
 from rockhouse.calcs import checks, thrust
 from rockhouse.calcs.envelope import envelope, tradeoff
@@ -155,6 +156,7 @@ def test_plant_room_door_and_equipment_route(h):
     w_, e_ = at(b - h.fin_x - .3, d14.c), at(b + 2 + h.fin_x + .3, d14.c); assert w_ and w_.finish == "finished" and e_ and e_.id == "0E1", (w_, e_)     # from the finished basement
     A = h.areaway; d = next(o for o in h.openings if o.id == A["door"]); S = A["stair"]; mm = lambda ft: ft * 304.8
     assert d.w >= 6 and d.z1 - d.z0 >= 8 and A["landing"][1] <= d.c - d.w / 2 and d.c + d.w / 2 <= A["landing"][3] and A["landing"][2] - A["landing"][0] >= 8
+    assert max(S["treads"][9][2] - A["z"], S["z1"] - S["treads"][9][2]) * 304.8 <= 3700 and S["treads"][9][1] - S["treads"][9][0] >= 2.99       # no flight over 3.7 m: a landing half way
     assert mm(S["rise"]) <= 200 and 255 <= mm(S["run"]) <= 355 and mm(S["rect"][2] - S["rect"][0]) >= 860 and A["rail"] - A["grade"] >= h.GUARD - 1e-6
     R = {k: sg.box(*v) for k, v in SV.ROUTE.items()}; plant = [(p["id"], sg.box(*SV.plan(p)), sg.box(*SV.svc_box(p))) for p in SV.PLANT]
     assert all(min(v[2] - v[0], v[3] - v[1]) >= SV.ROUTE_W for v in SV.ROUTE.values())
@@ -226,7 +228,7 @@ def test_every_storey_has_its_stairs(h):
     sp = [s for s in S if s["kind"] == "spiral"]; assert len(sp) == 2 and all(s["levels"] == ["basement", "main", "second", "attic"] for s in sp)
     assert not any(s["kind"] == "straight" for s in S) and not any("Service stair" in r.name for r in h.rooms)          # the service stair came out (owner, 2026-12-20)
     A = h.areaway; d = next(o for o in h.openings if o.id == A["door"])                    # a spiral may not be the only way out of a theater: the areaway is the second
-    assert d.wall == "E" and d.level == "basement" and d.kind == "door" and abs(A["stair"]["n"] * A["stair"]["rise"] - (A["grade"] - A["z"])) < 1e-6
+    assert d.wall == "E" and d.level == "basement" and d.kind == "door" and abs(A["stair"]["n"] * A["stair"]["rise"] - (A["stair"]["z1"] - A["z"])) < 1e-6 and .4 < A["stair"]["z1"] - A["grade"] < .65      # a sill over grade keeps surface water out
     assert not any(n in r.name for r in h.rooms for n in ("Cellar stair", "Attic stair", "Curved stair"))
 
 
@@ -656,3 +658,20 @@ def test_blender_scene_matches_model(h, tmp_path):
     subprocess.run(["blender", "-b", str(b), "--python-expr", code], check=True, capture_output=True); r = json.loads(o.read_text()); g = h.glass
     assert np.allclose(r["sandstone_walls"][0][:2], [-h.ts, -h.ts], atol=.01) and np.allclose(r["sandstone_walls"][1][:2], [h.L + h.ts, h.D + h.ts], atol=.01)
     assert np.allclose([r["glass_big"][0][0], r["glass_big"][0][2], r["glass_big"][1][0], r["glass_big"][1][2]], [g["x0"], g["z0"], g["x1"], g["z1"]], atol=.01) and abs(r["granite_roof_S"][0][1] - h.roof_zones[1][2]) < .3
+
+
+def test_water_flood_and_snow_changes(h):
+    """Owner, 2026-12-22: what the water, snow and flood studies and their reviews changed."""
+    from rockhouse import services as SV
+    from rockhouse.stone import Joint, roof_bar
+    J = Joint(h, "roof"); m = roof_bar(J); u = J.width + J.side_lap / 2 + J.gap + 1 - J.tip_w / 2                       # the drip kerf runs under the lip, over its neighbour's gutter
+    dot = lambda x, n, s: (m ^ Manifold.cube((.1, .1, .1), True).translate((x, n, s))).volume()
+    assert dot(u, J.side_lip - .1, 15) == 0 and dot(u, J.side_lip - J.tip_d - .2, 15) > 0 and J.side_lip + J.gap + J.groove_d < J.lip
+    assert next(o for o in h.openings if o.id == "D02").wall == "W"                                                                    # a way out that no snow slides on to
+    b = h.p["thermal"]["base"]; assert len(h.relief) >= 6 and b["slab_cg_in"] + b["gravel_in"] <= 14 and b["lid_in"] <= 2
+    rooms = [r for r in h.rooms if r.level == "basement"]; its = [sg.box(i.x0, i.y0, i.x1, i.y1) for i in h.items if i.level == "basement"] + [sg.box(*SV.plan(p)) for p in SV.PLANT]
+    for x, y in h.relief:
+        q = sg.box(x - .5, y - .5, x + .5, y + .5); r = [r for r in rooms if sg.MultiPolygon([sg.box(*k) for k in r.rects]).buffer(.01).contains(q)]; assert len(r) == 1 and (r[0].finish == "unfinished" or r[0].id == "0H5"), (x, y); assert not any(q.intersects(i) for i in its), (x, y)
+    s = Scene(h); s.ground(); A = h.areaway; W = A["walls"]["W"]["box"]                                                                    # paved right up to the outside stair: no open strip between its wall and the house
+    assert (s.parts["apron"][1] ^ box(h.L + h.tw + .1, W[1] + .1, A["grade"] - .3, W[0] - .1, W[3], A["grade"] - .1)).volume() > .19 * (W[0] - h.L - h.tw - .2) * (W[3] - W[1] - .1)
+    assert SV.SITE["service"]["box"][0] > h.L + h.tw                                                                                   # the main panel stands outdoors

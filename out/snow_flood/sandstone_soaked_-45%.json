@@ -147,25 +147,25 @@
  },
  "checks": {
   "sandstone soaked, -45%": {
-   "n": 230,
+   "n": 235,
    "failing": [
-    "Stone: Roof plank cut back 2 in for the eave break, hall: bending over 11.5 ft: 1.78",
+    "Stone: Roof plank cut back 1 in for the eave break, hall: bending over 11.5 ft: 1.68",
     "Stone: Roof plank at its rebate, hall: bending over 11.5 ft: 1.58",
     "Heater: Pit basin slab: radial span, hearth pier to ring beam: 1.37",
     "Stone: Roof plank at its rebate, wings: bending over 9 ft: 1.06"
    ],
    "stone_max": [
-    1.78,
-    "Roof plank cut back 2 in for the eave break, hall: bending over 11.5 ft"
+    1.68,
+    "Roof plank cut back 1 in for the eave break, hall: bending over 11.5 ft"
    ]
   }
  },
  "floor": {
-  "glass_lift_kPa": 2.49,
-  "stone_over_it_dry_kPa": 4.88,
-  "stone_over_it_submerged_kPa": 2.88,
-  "hold_down_ratio_all_submerged": 1.16,
-  "head_under_floor_that_lifts_it_with_the_room_pumped_dry_m": 0.55
+  "glass_lift_kPa": 2.07,
+  "stone_over_it_dry_kPa": 6.1,
+  "stone_over_it_submerged_kPa": 3.6,
+  "hold_down_ratio_all_submerged": 1.74,
+  "head_under_floor_that_lifts_it_with_the_room_pumped_dry_m": 0.66
  },
  "wall": {
   "water_depth_grade_to_floor_m": 3.81,
@@ -177,6 +177,11 @@
  "sandstone_drying_years_one_face": {
   "vapour only": 71.0,
   "half as tight": 21.3
+ },
+ "sandstone_drying_years_one_face_with_liquid_flow": {
+  "6.5e-09 m2/s": 1.5,
+  "3e-09 m2/s": 3.3,
+  "1e-10 m2/s": 100.1
  },
  "current_push_kPa": {
   "1 m/s": 0.7,

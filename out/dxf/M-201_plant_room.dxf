@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461397.4185185186
+2461397.492997685
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461397.418784722
+2461397.493148148
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{E71491FE-ABCC-4269-9D4D-1703A5DB7628}
+{33AC28BC-08B5-4FFF-B4D4-C70441C58FDA}
   9
 $VERSIONGUID
   2
-{184E259D-41B5-4B4A-9427-03526C41FFA3}
+{0F472B8B-072F-4296-A2BF-D38ADB5190AF}
   9
 $EXTNAMES
 290
@@ -13517,11 +13517,11 @@ AcDbPolyline
  20
 606.0
  10
-300.0
+192.0
  20
 606.0
  10
-300.0
+192.0
  20
 594.0
  10
@@ -13541,7 +13541,7 @@ text
 100
 AcDbMText
  10
-198.0
+144.0
  20
 600.0
  30
@@ -13579,11 +13579,11 @@ AcDbPolyline
  20
 594.0
  10
-300.0
+192.0
  20
 594.0
  10
-300.0
+192.0
  20
 554.4000000000001
  10
@@ -16811,7 +16811,7 @@ AcDbPolyline
  20
 576.0
  10
-283.19999999999993
+175.19999999999993
  20
 576.0
   0
@@ -16831,23 +16831,23 @@ AcDbPolyline
  70
 1
  10
-280.9599999999999
+172.95999999999992
  20
 573.76
  10
-280.9599999999999
+172.95999999999992
  20
 578.24
  10
-285.43999999999994
+177.43999999999994
  20
 578.24
  10
-285.43999999999994
+177.43999999999994
  20
 573.76
  10
-280.9599999999999
+172.95999999999992
  20
 573.76
   0
@@ -21339,7 +21339,7 @@ AcDbMText
  71
 4
   1
-Electrical service frame: main disconnect, transfer switches, main pan
+Plant sub-panel and controls frame: the basement's own circuits only (
   7
 Arial
   0
@@ -21881,7 +21881,7 @@ AcDbMText
  71
 4
   1
-2 x 33 kW modules (B0/W35), 62.7 kW at the design fluid; design load 61.0 kW at -30 C
+2 x 33 kW modules (B0/W35), 62.7 kW at the design fluid; design load 61.5 kW at -30 C
   7
 Arial
   0
@@ -21963,7 +21963,7 @@ AcDbMText
  71
 4
   1
-15 x 150 m in granite, 6 m apart (needs 2113 m; k 3.0 W/mK ASSUMED, test it)
+15 x 150 m in granite, 6 m apart (needs 2163 m; k 3.0 W/mK ASSUMED, test it)
   7
 Arial
   0
@@ -22045,7 +22045,7 @@ AcDbMText
  71
 4
   1
-plant 35.1 kW (rooms 25.0 sensible, 3.3 latent; DOAS coil 12.7)
+plant 35.3 kW (rooms 25.1 sensible, 3.3 latent; DOAS coil 12.7)
   7
 Arial
   0
@@ -22373,7 +22373,7 @@ AcDbMText
  71
 4
   1
-heat 144 MWh, cool 14 MWh, heat pump electricity about 38 MWh
+heat 146 MWh, cool 14 MWh, heat pump electricity about 39 MWh
   7
 Arial
   0
@@ -23681,7 +23681,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T15:02:40.791259+00:00
+1.4.5 @ 2026-12-22T16:49:55.597331+00:00
   0
 VISUALSTYLE
   5
@@ -30243,7 +30243,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T15:03:03.450687+00:00
+1.4.5 @ 2026-12-22T16:50:08.158503+00:00
   0
 ENDSEC
   0

@@ -327,7 +327,11 @@ class Scene:
             Y = [ys + h.LEG, D / 2, yn - h.LEG]; prof = lambda dz: [(y, h.z_plank(y) + dz) for y in Y]; R.append(prism_x(prof(t0) + prof(t1)[::-1], x0, x1))
         R = union(R)
         PL = self.pieces("sandstone_planks"); RB = self.pieces("granite_roof_S", "granite_roof_N", "granite_ridge")
-        S_ = HT.STACK; self.add("roof_insulation", "insulation", settle(R - PL - RB - RS - self.pieces("granite_stack") - box(S_["x"][0] - .02, S_["y"][0] - .02, S_["z0"], S_["x"][1] + .02, S_["y"][1] + .02, 99))); self.add("granite_ties", "granite_hidden", T); self.add("granite_struts", "granite_hidden", RS)   # less the stack and its flue
+        S_ = HT.STACK; self.add("roof_insulation", "insulation", settle(R - PL - RB - RS - self.pieces("granite_stack") - box(S_["x"][0] - .02, S_["y"][0] - .02, S_["z0"], S_["x"][1] + .02, S_["y"][1] + .02, 99))); 
+        if getattr(self._shell.kit, "ridge_strip", None):                                # at the gables, where the bars leave no room for the ridge strips: the cavity over the crest packed with glass
+            X = [p.m.bounding_box() for p in self._shell.P if (p.code or "").startswith("RZ")]; a, b = min(q[0] for q in X), max(q[3] for q in X); Y = (D / 2 - .5, D / 2, D / 2 + .5); t2 = t1 + 1.5 / 12 / c; pr_ = [(y, h.z_plank(y) + t1 - .01) for y in Y] + [(y, h.z_plank(y) + t2) for y in Y][::-1]
+            self.add("ridge_packing", "insulation", settle(prism_x(pr_, h.roof_zones[0][0] + .6, a) + prism_x(pr_, b, h.roof_zones[-1][1] - .6) - RB - RS - PL))
+        self.add("granite_ties", "granite_hidden", T); self.add("granite_struts", "granite_hidden", RS)   # less the stack and its flue
         bk = r.get("eave_break_in", 0) / 12; g = h.p["stone_unit"]["roof"]["gap"] / 12; E = []
         if bk:                                                                           # the eave break: the joint between the warm plank row over each long wall and the cold row outside it
             for k, (x0, x1, ys, yn) in enumerate(h.roof_zones):
@@ -339,7 +343,7 @@ class Scene:
             z0 = h.lv["basement"] - 2 + B["gravel_in"] / 12; F = box(0, 0, z0, L, D, z0 + B["slab_cg_in"] / 12)
             S = self._shell; cut = union([p.m for p in S.P if p.kind in ("sandstone_wall", "steel", "footing") and p.m.bounding_box()[2] < z0 + 2 and p.m.bounding_box()[5] > z0 - .1])
             HS = HT.solids(D / 2 - 3); cut = cut + HT.footprint_solid(HS)                                      # the heater's round wall and hearth pier stand on the rock through it
-            self.add("floor_insulation", "insulation", settle(F - cut))
+            self.add("floor_insulation", "insulation", settle(F - cut - union([box(x - .42, y - .42, z0 - 1, x + .42, y + .42, z0 + 3) for x, y in h.relief])))
 
     def reveals(self, g=0.0):
         """The air of every outer opening's reveal through the sandstone, from the room face out to the frame in the insulation plane, grown g."""
@@ -430,11 +434,14 @@ class Scene:
             z = Z[d.level]; TH.append(box(d.x - d.w / 2, d.y - .3, z - .12, d.x + d.w / 2, d.y + .3, z + e) if d.axis == "x" else box(d.x - .3, d.y - d.w / 2, z - .12, d.x + .3, d.y + d.w / 2, z + e))   # bedded in the floor slab: no face shared with its underside
         for o in h.openings:
             if o.wall in ("CW", "CE") and o.kind in ("xdoor", "arch"): x0 = W if o.wall == "CW" else b; TH.append(box(x0 - h.fin_x - .02, o.c - o.w / 2, o.z0 - .12, x0 + 2 + h.fin_x + .02, o.c + o.w / 2, o.z0 + e))
+            elif o.kind == "door" and o.wall == "W": TH.append(box(-h.ts + .01, o.c - o.w / 2 + .02, o.z0 - .2, f + .02, o.c + o.w / 2 - .02, o.z0 + e))
             elif o.kind == "door" and o.wall == "E": TH.append(box(L - f - .02, o.c - o.w / 2 + .02, o.z0 - .2, L + h.ts - .01, o.c + o.w / 2 - .02, o.z0 + e))
             elif o.kind == "door": TH.append(box(o.c - o.w / 2 + .02, D - f - .02, o.z0 - .2, o.c + o.w / 2 - .02, D + h.ts - .01, o.z0 + e))     # the reveal floor, to the sandstone edge
         # stair wells: a stair passes up through the floor above it and through any ceiling hung within 4.5 ft below that floor
         well = union([m.translate((0, 0, -2.5)) for v in holes.values() for m in v] + [m for v in holes.values() for m in v])
         SW = self.parts["sandstone_walls"][1] if "sandstone_walls" in self.parts else self.pieces("sandstone_walls")
+        zb = Z["basement"]; ld = lambda e, dz: union([box(x - .5 - e, y - .5 - e, zb - h.p["thermal"]["base"]["lid_in"] / 12 - dz, x + .5 + e, y + .5 + e, zb + (1 if e else 0)) for x, y in h.relief])
+        self.add("relief_lids", "granite_smooth", ld(0, 0)); RB = RB + ld(.02, .02)          # loose lids over the flood relief shafts
         self.add("floor_flags", "flags", union(FL["flags"]) - RB); self.add("floor_oak", "oak_floor", union(FL["oak_floor"]) - RB); self.add("floor_theater", "carpet", union(FL["carpet"])); self.add("thresholds", "flags", union(TH) - SW)
         # ceilings: flat in the rooms, one at 24 ft over the hall; the attic shows the sandstone planks and ribs
         CE, DK = [], []
@@ -534,10 +541,10 @@ class Scene:
         for n in ("floor_flags", "floor_oak", "floor_theater", "thresholds", "joists_basement", "ceilings"): cut(n, holes)
         cut("cavity_insulation", union([box(*q["box"]) for q in SV.SLEEVES]))
         S = SV.SITE; g = self.h.lv["grade"]; st = S["snorkels"]
-        eq = [box(*S[k]["box"][:2], g - .5 if k != "pedestal" else g, *S[k]["box"][2:], g + S[k]["h"]) for k in ("generator", "ess", "pedestal")]
+        eq = [box(*S[k]["box"][:2], g - .5 if k != "pedestal" else g, *S[k]["box"][2:], g + S[k]["h"]) for k in ("generator", "ess", "service", "pedestal")]
         t = S["propane"]["box"]; rr = (t[3] - t[1]) / 2; eq.append(Manifold.cylinder(t[2] - t[0], rr, quality=24).rotate((0, 90, 0)).translate((t[0], (t[1] + t[3]) / 2, g + .6 + rr)))
         eq.append(cyl(*S["well"]["c"], S["well"]["r"], g, g + 1.0)); trim = []
-        for k in ("generator", "ess"):                                        # louvres, door seams and a lid: they read as machines, not as white boxes
+        for k in ("generator", "ess", "service"):                                        # louvres, door seams and a lid: they read as machines, not as white boxes
             x0, y0, x1, y1 = S[k]["box"]; z1 = g + S[k]["h"]; n = round((x1 - x0) / 2.5); w = (x1 - x0) / n; eq.append(box(x0 - .12, y0 - .12, z1, x1 + .12, y1 + .12, z1 + .12)); trim.append(box(x0 - .02, y0 - .02, g, x1 + .02, y1 + .02, g + .3))
             for i in range(n):
                 a = x0 + i * w
@@ -546,7 +553,7 @@ class Scene:
                     if i: trim.append(f(a - .02, a + .02, g + .3, z1 - .05, .015))
                     trim += [f(a + .35, a + w - .35, z, z + .07, .05) for z in np.arange(z1 - min(2.2, S[k]["h"] * .5), z1 - .35, .17)]; trim.append(f(a + .12, a + .2, g + S[k]["h"] * .32, g + S[k]["h"] * .42, .08))
         self.add("site_equipment", "painted_steel", union(eq)); self.add("site_equipment_trim", "black_steel", union(trim))
-        self.add("site_pads", "flags_out", union([box(*S[k]["pad"][:2], g - .5, *S[k]["pad"][2:], g) for k in ("generator", "ess")] + [box(t[0] + 1, t[1] - .2, g - .5, t[0] + 3, t[3] + .2, g + .6), box(t[2] - 3, t[1] - .2, g - .5, t[2] - 1, t[3] + .2, g + .6)]))
+        self.add("site_pads", "flags_out", union([box(*S[k]["pad"][:2], g - .5, *S[k]["pad"][2:], g) for k in ("generator", "ess", "service")] + [box(t[0] + 1, t[1] - .2, g - .5, t[0] + 3, t[3] + .2, g + .6), box(t[2] - 3, t[1] - .2, g - .5, t[2] - 1, t[3] + .2, g + .6)]))
         self.add("site_granite", "granite_smooth", union([box(*q["box"][:2], g, *q["box"][2:], q["top"]) - box(q["box"][0] + .4, q["box"][1] + .4, g - 1, q["box"][2] - .4, q["box"][3] - .4, q["top"] - .8) for q in st] + [box(*S["vent"]["box"][:2], g, *S["vent"]["box"][2:], g + S["vent"]["h"])]))
 
     def liner(self, o, t=.02):
@@ -582,6 +589,9 @@ class Scene:
         for o in h.openings:
             if o.wall not in "WE": continue
             xw = -h.win_d if o.wall == "W" else h.L + h.win_d; x0, x1 = xw - .175, xw + .175; a, b, z0, z1 = o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1
+            if o.kind == "door" and o.level == "main":                                     # the mudroom door (D02): an oak leaf between sidelights, a light over it
+                fr = box(x0, a, z0, x1, b, z1) - box(x0 - 1, a + w, z0 - 1, x1 + 1, b - w, z1 - w) + box(x0, a, 8.0, x1, b, 8.2) + box(x0, o.c + 1.5, z0, x1, o.c + 1.7, z1) + box(x0, o.c - 1.7, z0, x1, o.c - 1.5, z1)
+                F.append(fr + self.liner(o)); G.append(box(xw - .02, a + .1, z0 + .05, xw + .02, b - .1, z1 - .1) - box(xw - 1, o.c - 1.6, -1, xw + 1, o.c + 1.6, 8.1)); continue
             if o.kind == "door":                                                          # the areaway door (D22): a stainless frame, an insulated pair of leaves
                 F.append(box(x0, a, z0, x1, b, z1) - box(x0 - 1, a + w, z0 - 1, x1 + 1, b - w, z1 - w) + self.liner(o)); m = (a + b) / 2
                 DL += [box(xw - .09, a + w + .02, z0 + .05, xw + .09, m - .015, z1 - w - .02), box(xw - .09, m + .015, z0 + .05, xw + .09, b - w - .02, z1 - w - .02)]
@@ -600,19 +610,19 @@ class Scene:
         D_ = h.D; fd = next(o for o in h.openings if o.id == "D01"); md = next(o for o in h.openings if o.id == "D02")
         yd = D_ + h.win_d - .1                                                             # the leaves hang in the frames, in the insulation plane
         self.add("door_front_L", "oak_door", box(fd.c - 3.0, yd, .05, fd.c - .03, yd + .2, 8.0)); self.add("door_front_R", "oak_door", box(fd.c + .03, yd, .05, fd.c + 3.0, yd + .2, 8.0))
-        self.add("door_mud", "oak_door", box(md.c - 1.5, yd, .05, md.c + 1.5, yd + .2, 8.0)); self.add("door_areaway", "stainless", union(DL))
+        self.add("door_mud", "oak_door", box(-h.win_d - .1, md.c - 1.5, .05, -h.win_d + .1, md.c + 1.5, 8.0)); self.add("door_areaway", "stainless", union(DL))
 
     def ground(self):
         h = self.h; g = h.lv["grade"]
         A = h.areaway; ao = A["outline"]
-        outer = box(-16, -27, g - .6, h.L + 16, h.D + 24, g - .02) - box(-h.tw - .02, -h.tw - .02, g - 2, h.L + h.tw + .02, h.D + h.tw + .02, g + 2) - box(ao[0] - .02, ao[1] - .02, g - 2, ao[2] + .02, ao[3] + .02, g + 2)
+        outer = box(-16, -27, g - .6, h.L + 16, h.D + 24, g - .02) - box(-h.tw - .02, -h.tw - .02, g - 2, h.L + h.tw + .02, h.D + h.tw + .02, g + 2) - box(ao[0] - .02, ao[1] - .02, g - 2, ao[2] + .02, A["walls"]["N"]["box"][3] + .02, g + 2) - box(A["walls"]["W"]["box"][0] - .02, ao[1], g - 2, ao[2] + .02, ao[3] + .02, g + 2)      # paved beside the stair, up to the house
         self.areaway()
         self.add("apron", "flags_out", outer); self.add("walk", "flags_out", box(49, h.D + 24, g - .6, 63, h.D + 120, g - .03))
         D = h.D; gx = h.glass; nose = h.tw + h.p["pier"]["hall_depth"]; self.add("porch", "flags_out", box(gx["x0"], -nose - .5, g - .3, gx["x1"], -h.tw - .5, g + .9))
         fd = next(o for o in h.openings if o.id == "D01"); md = next(o for o in h.openings if o.id == "D02"); y = D + 3.4
         self.add("entry_steps", "granite_smooth", union([box(fd.c - fd.w / 2, y, g - .3, fd.c + fd.w / 2, y + 3.6, g + 1.35), box(fd.c - fd.w / 2, y + 3.6, g - .3, fd.c + fd.w / 2, y + 4.8, g + .9),
-                                                        box(fd.c - fd.w / 2, y + 4.8, g - .3, fd.c + fd.w / 2, y + 6, g + .45), box(md.c - md.w / 2, y, g - .3, md.c + md.w / 2, y + 2.6, g + 1.35),
-                                                        box(md.c - md.w / 2, y + 2.6, g - .3, md.c + md.w / 2, y + 3.8, g + .7)]))
+                                                        box(fd.c - fd.w / 2, y + 4.8, g - .3, fd.c + fd.w / 2, y + 6, g + .45), box(D - y - 2.6, md.c - md.w / 2, g - .3, D - y, md.c + md.w / 2, g + 1.35),
+                                                        box(D - y - 3.8, md.c - md.w / 2, g - .3, D - y - 2.6, md.c + md.w / 2, g + .7)]))
 
     def areaway(self):
         """The areaway at the east gable (model.House.areaway; its lining walls and the gable's skin there are stone of the kit, pieces.Shell.areaway):
@@ -621,8 +631,8 @@ class Scene:
         h = self.h; A = h.areaway; z = A["z"]; x0, y0, x1, y1 = A["landing"]; S = A["stair"]; sx0, sy0, sx1, sy1 = S["rect"]; dr = A["drain"]
         self.add("areaway_floor", "flags_out", box(x0 + .27, y0, z - .5, x1, y1, z) - box(dr[0], dr[1], z - .6, dr[2], dr[3], z + 1))
         self.add("areaway_drain", "black_steel", box(dr[0], dr[1], z - .45, dr[2], dr[3], z - .03))
-        self.add("areaway_steps", "granite_smooth", union([box(sx0, sy0 + i * S["run"], z - .5, sx1, sy0 + (i + 1) * S["run"] + .05, S["z0"] + (i + 1) * S["rise"]) for i in range(S["n"] - 1)]
-                                                                 + [box(sx0, sy0 + (S["n"] - 1) * S["run"], z - .5, sx1, A["outline"][3], A["grade"] - .02)]))     # the top step at grade, out to the walls' ends
+        self.add("areaway_steps", "granite_smooth", union([box(sx0, a, z - .5, sx1, b + .05, t) for a, b, t in S["treads"]]
+                                                                 + [box(sx0, sy1, z - .5, sx1, A["outline"][3], S["z1"])]))     # the top step 6 in over grade, out to the walls' ends
         W = A["walls"]; c = lambda k, i: (W[k]["box"][i] + W[k]["box"][i + 2]) / 2; top = A["cap"]; H = A["rail"] - top
         runs = [[(W["S"]["box"][0], c("S", 1)), (c("E", 0), c("S", 1)), (c("E", 0), W["E"]["box"][3])], [(W["N"]["box"][0], c("N", 1)), (c("W", 0), c("N", 1)), (c("W", 0), W["W"]["box"][3])]]
         GL, MT = [], []

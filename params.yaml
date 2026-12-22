@@ -15,7 +15,10 @@ levels: {grade: -1.5, rock: -3.5, basement: -14.0, main: 0.0, second: 14.0, atti
 
 # Kit lattice: every plank seat is a wall course joint, 18 in apart in plan, with one on the sandstone face. plank_z0 421 in lets the 15 in hall planks clear the wall head;
 # course = hypot(18, 21) in, one wall course of rise; verge and hall_past make each roof run a whole number of half blocks.
-roof: {pitch_deg: 49.398705355, plank_z0: 35.0833333, plank_in: 14.0, plank_hall_in: 15.0, cavity_in: 1.0, cg_in: 13.0, strut_in: 1.25, eave_break_in: 4.0, eave_break_hall_in: 2.0, granite_in: 18.0, overhang: 1.5, wing_overhang: 1.5,
+# Water that passes the granite (owner, 2026-12-22): the outer layer of the roof's glass boards (boards.top thick) is lapped like the granite, its cuts falling outward: lap up the slope, side
+# across it with a slot x slot gutter; a channel, chan wide and chan_d deep, is cut in its face round the uphill side of each strut. ridge_strip: loose
+# granite strips stand on the glass between the two top courses and close the cavity from slope to slope, so wind cannot blow through it.
+roof: {pitch_deg: 49.398705355, plank_z0: 35.0833333, plank_in: 14.0, plank_hall_in: 15.0, cavity_in: 1.0, cg_in: 13.0, strut_in: 1.25, ridge_strip: 2.25, boards: {top: 6.5, lap: 4.0, side: 3.0, slot: 0.5, chan: 0.75, chan_d: 1.5}, eave_break_in: 4.0, eave_break_hall_in: 1.0, granite_in: 18.0, overhang: 1.5, wing_overhang: 1.5,
   verge: 1.25, hall_past: 0.25, course: 2.3048861, seat_in: 6.0, seat_rise_in: 7.0}
 steel_tie_z: 35.25                  # 7 ft 3 in clear above the finished attic floor
 rib: {leaf_in: 12.0, slot_in: 12.0, spring_z: 20.0, apex_depth: 12.0, control: [12.0, 54.0]}   # control: bezier point (y, z). Shape from rockhouse.study
@@ -25,9 +28,13 @@ footing: {wall_width: 5.0, pier_width: 5.0, thickness: 2.25}
 stone_unit:                         # sawn bar profiles (inches). Kit: 36 in blocks, 21 in wall courses (8 to a 14 ft storey); pitch atan(21/18)
   # roof bar: v2 Z section on the 27.66 in course; land = bearing strip on the bar below. The bar stands on two plumb granite struts (roof strut_in square) through the
   # cellular glass (roof cg_in) and the drained cavity: each strut's foot in the level rebate of a plank (heel wide, heel_stop deep), its head in a level slot sawn along
-  # the bar's underside. Side lap as v2 but sawn only: no raised rib, the gutter is one saw slot (groove_w x groove_d)
+  # the bar's underside. Side lap as v2 but sawn only: no raised rib, the gutter is one saw slot (groove_w x groove_d). 2 1/2 x 1 in (2026-12-22, was 1 x 2: its floor broke past the back of the lip
+  # and emptied behind it, concepts/roof_water): wide enough to catch drips blown inward in the worst gust, shallow so that ice does not pry the ledge.
+  # drip: two saw kerfs down the wash, drip_x either side of the open joint between two bars' upstands, drain what wind pushes sideways along the bed joint.
+  # tip: one saw kerf along the lip's underside over the slot-side edge of the neighbour's gutter: water that clings round the lip's end and creeps along its underside drips into the gutter there (out/roof_water/splash.json).
+  # leg_lap, leg_out: the legs of the verge bars meet in a half lap: the outer leg_out in of each leg hangs leg_lap in down over the inner part of the leg below
   roof: {t: 18.0, course: 27.658633, width: 36.0, lip: 13.75, tongue: 3.875, gap: 0.375, lap: 10.0, side_lip: 11.5, rib: 0.0, side_lap: 8.0,
-         groove_d: 2.0, groove_w: 1.0, nose: 2.0, fall_deg: 10.0, land: 2.25, heel: 2.0, heel_stop: 2.0, ridge_gap: 1.4,
+         groove_d: 1.0, groove_w: 2.5, drip_w: 0.5, drip_d: 0.75, drip_x: 1.25, tip_w: 0.5, tip_d: 0.5, leg_lap: 3.0, leg_out: 4.0, nose: 2.0, fall_deg: 10.0, land: 2.25, heel: 2.0, heel_stop: 2.0, ridge_gap: 1.4,
          key_d: 4.0, key_w: 8.0, key_flare: 1.0, key_h: 10.0}
   # wall bar (concept A, owner 2026-12-18; 2026-12-19 the bar 5/8 in thicker for the upper erosion rate, the drained gap 3/8 in and the glass 6 1/2 in, so the
   # wall keeps its depth): 11 1/8 in body, then `cavity` (3/8 in drained gap + 6 1/2 in cellular glass) to the 24 in sandstone: 18 in. land = level bearing
@@ -66,8 +73,9 @@ thermal: {k_granite: 2.8, k_sandstone: 2.3, k_ground: 2.0, Rsi: 0.13, Rsi_still:
   t_deep: 6.0, mu_sandstone: 30, R_cavity: 0.16, moisture_build: 0.02, rho_sandstone: 2350,
   cg: {k: 0.041, sd_m: 1500, dU_gaps: 0.04, since: 1942, fc_mpa: 0.6, gamma: 1.65, fc_hd_mpa: 1.6, creep_factor: 3.0}, window: {U: 0.8, depth_m: 0.07}, door_U: 1.6, p_lat_kpa: 2.0,
   hdd: 4800, ref: {wall_rsi: 3.08, roof_rsi: 5.02, below_rsi: 2.98, fen_U: 1.6, door_U: 1.6, fdwr_max: 0.40},
-  base: {slab_cg_in: 12.0, gravel_in: 4.0, wall_cg_in: 13.0, thick_below: -8.0, foot_wrap: true},
+  base: {slab_cg_in: 8.0, lid_in: 1.5, gravel_in: 4.0, wall_cg_in: 13.0, thick_below: -8.0, foot_wrap: true},
   air: {vent_ls: 150, hrv_eff: 0.75, ach50: 1.5, n_factor: 20}}
+  # slab_cg_in 8 (2026-12-22, was 12) under 12 in of stone, so that the lids open first with a safety factor on the floor and still carry a furniture leg: with 8 in of stone on 12 in of glass the flooded floor weighed nothing. lid_in: loose granite lids over the relief shafts (House.relief).
   # Heat-loss package (owner, 2026-12-19, about 30% less UA): roof glass 13 in (roof cg_in, prescriptive U <= 0.20 outright; 14 in would let 45-degree rain past the hall eave onto the big window); base: cellular
   # glass under the basement floor (slab_cg_in on gravel_in of drained gravel on the rock), the basement wall's glass thickened to wall_cg_in
   # from thick_below (ft: under the rock bench that carries the skin plinth and the pier footings, 2 1/4 ft below these) down to the footings, and run on down the footings' outer

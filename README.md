@@ -169,14 +169,21 @@ A design-stage sizing for the engineers, not a stamped design.
 - **Roof:**
   - 18 in of lapped granite bars, one course per 21 in of rise.
   - Under them is a 1 in drained cavity, 13 in of cellular glass (roof U 0.175, under the code's prescriptive 0.20), then 14 in sandstone planks (15 in over the hall).
-  - At each long wall the warm plank row is cut back 4 in (2 in over the hall) at the line of the wall glass and the joint filled with glass: the eave bridge is broken, stone only.
-  - The roof bars stand on short granite struts through the glass, so the glass carries no load.
+  - At each long wall the warm plank row is cut back 4 in (1 in over the hall) at the line of the wall glass and the joint filled with glass: the eave bridge is broken, stone only.
+  - The roof bars stand on short granite struts through the glass, so the glass carries no roof load. Only the loose ridge strips stand on it.
   - The planks sit on level seats cut in the ribs.
 - **Structure:**
   - Duplex stainless frames carry the roof in service; galvanized steel carries the floors.
   - If the steel is ever lost, the planks settle about 10 mm onto sandstone ribs. Each rib is one ring of wedges, standing as an arch braced by granite piers. The piers stand outside the cellular glass; the rib's thrust crosses the glass on granite struts at the frame piers.
-- **Water:** every joint falls outward 10 degrees and has an upstand taller than a design gust can push water. Anything that gets past drains out through the cavity.
-- **Wear:** granite outcrops lose about 87 mm in 10,000 years on average. The roof bars still keep their cover with 250 mm gone.
+- **Water:** every joint falls outward 10 degrees. In the wall and roof bed joints the upstand is taller than the full design gust can push water (143 mm). The whole roof joint model leaks sooner:
+  it takes 48 mm of wind head in the field, 33 at the gables and 12.5 at the hall step, whose path starts outside the wall and drains out. Anything that gets past drains out through the cavity.
+  - Studied in `concepts/roof_water` (2026-12-22): each roof side joint has a 2 1/2 x 1 in gutter, a 1/2 in drip kerf under the lip above it and two kerfs in the wash beside the inner joint;
+    loose granite strips under the ridge saddle stop wind blowing from slope to slope through the cavity.
+  - The second line is the outer layer of the roof's glass boards: lapped like the granite, with a channel round the uphill side of each strut. It raises the wind needed to push water
+    in, but **is not watertight**: water on a strut can run down it (sheet ST-103). The planks' own joints are open and stop nothing.
+- **Flood:** two separate gravity drains; loose lids over nine relief shafts let rising water into the basement before it can lift the floor (12 in of stone over 8 in of glass, so the floor
+  also stays down when flooded); the outside stair has a landing half way and starts 6 in above grade; the main panel is outdoors.
+- **Wear:** granite outcrops lose about 87 mm in 10,000 years on average. The roof bars still cover the inner joint with 250 mm gone, the upper rate, but in the model rain then reaches it directly in places: no margin is left at 10,000 years.
 
 ## Built from quarry waste
 
@@ -199,6 +206,22 @@ The owner's brief of 2026-12-22: the lowest cost that keeps the 10,000-year shel
 - **Raw stone is only about a tenth of the direct cost.** Cutting and setting are most of the rest, so simpler cuts matter more than free stone.
 - **Not proven:** the reject prices, yields and splitting rates are ASSUMED, and no accept / reject threshold for sounding a block was found.
 
+## Where this design applies
+
+**This design is for Muskoka, Ontario** (owner, 2026-12-22): flat bedrock on the Canadian Shield. Another site needs its own snow, wind, frost, flood and earthquake values and a fresh run of every check.
+Earthquakes change the design most. With no steel left, the stone holds to about Sa(0.2) = 0.22 g by a simple static check that leaves out the gables and cross walls.
+
+| Place | Demand against what the stone alone holds | Extra cost (JUDGMENT, not a quote; on $27M low, $63M mid) |
+|---|---|---|
+| Muskoka | code 0.116 to 0.129 g ([SB-1, 2024](https://www.ontario.ca/document/2024-building-code-compendium/sb-1-climatic-and-seismic-data)): passes. 1 in 10,000 years about 0.23 to 0.26 g (ESTIMATE): at the limit | none now |
+| Sardinia | about as Muskoka | about none |
+| Central Italy (L'Aquila) | about 3 to 4 times over (UNCONFIRMED) | 10 to 20% |
+| California, Japan | about 5 to 9 times over (UNCONFIRMED) | 15 to 30% |
+
+- In the last two rows the money buys bearings under the house and steel through the stone: safety for an ordinary building life, **not 10,000 years**. Deeper piers alone do not reach it.
+- Muskoka: no change to the stone is recommended yet. First get the lot's hazard curve out to 1 in 10,000 years and an engineer's dynamic (rocking) analysis with the gables and cross walls in.
+  If it falls short, wing piers 9 ft deep instead of 7.5 take the wing ribs from 0.151 to 0.183 g static (Sa 0.23 to 0.27), leaving the hall ribs (0.173, Sa 0.26) as the limit; about $0.7M low, $1.7M mid.
+
 ## Known limits
 
 1. **Snow, wind and earthquake values are placeholders.** Replace them in `params.yaml` with the official values for the site.
@@ -214,7 +237,7 @@ The owner's brief of 2026-12-22: the lowest cost that keeps the 10,000-year shel
 7. The floors depend on galvanized steel, a replaceable part. Nobody has evidence for the stainless roof frame beyond about a century.
 8. Glass, framing, drywall, wiring, appliances and the building services have ordinary lives (25-50 years). They are replaceable from inside: see Building services.
 9. The big window stays dry in rain at 45 degrees. Stronger wind can wet the bottom of the glass.
-10. The basement drains by gravity, so the lot needs a point lower than about 16.5 ft below the main floor.
+10. **The basement drains by gravity, so the lot needs a point lower than about 16.5 ft below the main floor,** with room for two separate outlets. Without one, raise or omit the basement.
 11. **The ridge is about 71 ft above grade.** A zoning variance is likely.
 12. **Hall roof planks are 13 ft long,** more than a usual quarry block. They and the planks over 12 ft come from large prime blocks.
 13. **Stair values to confirm** against the current Ontario Building Code text: the spiral stair limits (ASSUMED: rise <= 240 mm,
@@ -224,18 +247,32 @@ The owner's brief of 2026-12-22: the lowest cost that keeps the 10,000-year shel
 14. The attic has windows only in the gables. Fire exit from the attic needs the designer's review.
 15. **The wall lip passes the upper weathering rate with almost nothing to spare** (125.4 mm of stone in front of the baffle against 125 mm, ratio 0.997).
     The bar was thickened to 11 1/8 in and the glass thinned to 6 1/2 in for it; the wall U is 0.320, just under the code's 0.325.
-16. **Heat loss (package of 2026-12-19).** Roof glass 13 in (U 0.175), 12 in of glass under the basement floor on drained gravel, the basement wall's glass
+16. **Heat loss (package of 2026-12-19).** Roof glass 13 in (U 0.175), 8 in of glass under the basement floor on drained gravel (12 until 2026-12-22; more stone holds it down in a flood), the basement wall's glass
     taken down to the footings and thickened to 13 in below -8 ft, the eave bridge broken. Every footing stays stone on rock (the glass's creep under load over
     10,000 years is unknown) and is counted as a bridge. The heater's piers stand on the rock through the floor's glass (10 W/K) and its stack crosses the roof (2 W/K).
-    Whole-house UA about 899 W/K against 1,190 before (24% less; the 30% aim is missed: walls, U 0.8 windows and pier struts are untouched) and 1,207 W/K for a prescriptive reference house with a bare floor. Heating about 104 MWh a year through the
-    envelope plus 34 for air; **design heat load about 58 kW at -30 C (ASSUMED)**, 13 of it air leakage at 1.5 ACH50. A **design-stage estimate, not a
+    Whole-house UA about 944 W/K against 1,190 before (21% less; the 30% aim is missed: walls, U 0.8 windows and pier struts are untouched) and 1,205 W/K for a prescriptive reference house with a bare floor. Heating about 109 MWh a year through the
+    envelope plus 34 for air; **design heat load about 59 kW at -30 C (ASSUMED)**, 13 of it air leakage at 1.5 ACH50. A **design-stage estimate, not a
     certified SB-12 energy model**: an energy advisor's model and a blower-door target are needed. 14 in of roof glass would let 45-degree rain past the hall
     eave onto the big window.
 17. **The verges and the ridge** are still cold bridges: the planks run out under the granite at the gable heads. The eave break and the footings are 2-D results; the corners need a 3-D model.
 
+18. **Earthquake over 10,000 years.** Limit 4 is for the usual design earthquake, near 1 in 2,475 years: over 10,000 years the odds of a stronger one are about 98%. In Muskoka that is still modest shaking: the Ontario code (SB-1, 2024) gives
+    Sa(0.2) = 0.116 g at Bracebridge and 0.129 g at Huntsville against the 0.20 g placeholder used here, and the stone alone holds to about 0.22 g. A 1-in-10,000-year event may be about twice the code
+    value (ESTIMATE), right at that limit. Central Italy, California and Japan are several times past it: the 10,000-year aim holds only in quiet regions. The site's hazard curve
+    out to 1 in 10,000 years is needed, and the steel-free ribs may need more than they have.
+19. **Roof water numbers are model results, not tests.** In a strong gust, drips off the lip blow over the gutter into the drained cavity; the stone tongue under the gutter is only 7/8 in thick for the bottom foot of each bar. How much water clings to a worn edge, real gust pressures, moss, grit and insect nests in the gutters can only be settled by a spray test on a full-size panel, new and
+    with worn edges. Not modelled close up: the ridge, gable, hall step, chimney and ice.
+    At the upper wear rate there is no margin left at 10,000 years, and the outer 4 in of the gable leg's half lap is gone. The ridge strips stand on the glass: if it perishes they drop and the wind path from slope to slope reopens.
+    The sandstone plank ends at the gables can get wet and freeze: use granite or frost-tested stone there.
+20. **Stone that can stand wet** (wall foot, footings, basement floor, areaway, first courses above grade) must be granite, or sandstone that passes both a saturation test and freeze-thaw
+    tests on the quarry's own stone. An abandoned, unheated house can freeze down to the basement floor.
+21. **Snow.** Whether the roof sheds or holds its snow is not known, so it is designed for both. A slide can land about 5 ft deep up to 20 ft out on the north and south sides.
+    The hall eave planks need stone tested to a modulus of rupture of 6.9 MPa (6.0 used in the checks, plus 15% so that they still pass with the stone 20% weaker when soaked). Keep the heat pump's and air unit's outdoor openings above the drifts.
+22. **Neglect, fire and roots.** Nothing in the design stops these once nobody looks after the house. Keep a bare stone strip round it. The drains will silt up in time and the lids' gaskets will perish; the lids are loose stone and still lift.
+
 ## Risks
 
-**Accepted risk: cellular glass insulation.** Cellular glass has been made since 1942: about an 84-year record, not 10,000 years. It can fail by frost on wet cut-cell faces, by slow alkaline dissolution of the glass if it stays wet, and by crushing and creep under load. If it fails the house gets colder; the structure is unaffected, because no load passes through the glass: the skin stands on its own land, and the ties, the pier struts and the roof struts are stone. Remedy: the skin comes down course by course and the boards are replaced. Fallback: pumice gravel or perlite fill behind a stone screen (concept B), or the interior lining. The owner accepted this risk on 2026-12-18.
+**Accepted risk: cellular glass insulation.** Cellular glass has been made since 1942: about an 84-year record, not 10,000 years. It can fail by frost on wet cut-cell faces, by slow alkaline dissolution of the glass if it stays wet, and by crushing and creep under load. If it fails the house gets colder; the structure is unaffected, because no structural load passes through the glass (only the loose ridge strips stand on it, about 19 kPa): the skin stands on its own land, and the ties, the pier struts and the roof struts are stone. Remedy: the skin comes down course by course and the boards are replaced. Fallback: pumice gravel or perlite fill behind a stone screen (concept B), or the interior lining. The owner accepted this risk on 2026-12-18.
 The walls and roof calcs, the tie and strut checks and the risk are in the calculation report, section 8, and on sheet A-502. The research and the
 other options are in `docs/research/insulated_interlock.md`.
 

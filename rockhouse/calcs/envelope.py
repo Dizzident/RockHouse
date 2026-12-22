@@ -16,7 +16,7 @@ IN = 0.0254
 # The owner's accepted risk (2026-12-18), the same words in the README, the calculation report, sheet A-502 and docs/research/insulated_interlock.md
 RISK = ("Accepted risk: cellular glass insulation. Cellular glass has been made since 1942: about an 84-year record, not 10,000 years. "
         "It can fail by frost on wet cut-cell faces, by slow alkaline dissolution of the glass if it stays wet, and by crushing and creep under load. "
-        "If it fails the house gets colder; the structure is unaffected, because no load passes through the glass: the skin stands on its own land, and the ties, "
+        "If it fails the house gets colder; the structure is unaffected, because no structural load passes through the glass (only the loose ridge strips stand on it, about 19 kPa): the skin stands on its own land, and the ties, "
         "the pier struts and the roof struts are stone. Remedy: the skin comes down course by course and the boards are replaced. "
         "Fallback: pumice gravel or perlite fill behind a stone screen (concept B), or the interior lining. The owner accepted this risk on 2026-12-18.")
 

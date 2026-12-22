@@ -1,5 +1,8 @@
 """Member, envelope, foundation and durability checks. Each returns rows: demand vs capacity with its basis."""
+import json
+from pathlib import Path
 import math
+import numpy as np
 from dataclasses import dataclass
 from ..model import House, FT
 from ..stone import granite_weights, Joint, plank_section, wall_section, pier_edge, SKEW, zstrut_tension
@@ -450,9 +453,18 @@ def run(h=None):
             e = y * p["weathering"]["years"] / 1000
             if k == "wall" and lab == "upper": continue
             add("Durability", f"{nm} lip after 10,000 years, {lab} rate ({y} mm/ka)", e, min(u["lip"], u["side_lip"] - u["rib"] - u["gap"]) * 25.4, "mm", "Loss must stay less than the thinnest stone cover: the lip, or the stone in front of the side joint (baffle kerf on walls, sawn gutter on the roof)")
-        bar = (u["rib"] + u["gap"] + u["groove_d"]) * 25.4
-        if k == "roof":
-            add("Water", "Roof side joint: gust head vs depth of the sawn gutter", 0.25 * L["gust"] / 9.81 * 1000, bar * math.cos(h.pitch), "mm", "ASSUMES 75% pressure equalization through the open joint; confirm by mock-up spray test")
+        if k == "roof":                                                       # concepts/roof_water, reviewed 2026-12-22
+            add("Water", "Roof side joint: the gutter's floor stays in front of the back of the lip", u["side_lip"] + u["gap"] + u["groove_d"], u["lip"], "in", "A deeper gutter breaks through the back of the lip and empties behind it: the 2 in gutter did, by 1/8 in")
+            SP = json.loads((Path(__file__).resolve().parents[2] / "out/roof_water/splash.json").read_text()); J_ = Joint(h, "roof"); old = [k_ for k_, v in SP["sizes_in"].items() if abs(v - getattr(J_, k_)) > 1e-6]
+            assert not old, f"out/roof_water/splash.json is for another joint ({old}): rerun concepts/roof_water/splash.py"
+            sh_ = {t_: max(v["worst"] for n_, v in SP["share"].items() if ("eddies" in n_) == t_ and ("ridge closed" in n_ or "closed at the ridge" in n_)) for t_ in (True, False)}
+            X_ = {float(n_.split(" at ")[1].split(" Pa")[0]): v for n_, v in SP["extra"].items() if n_.startswith("drip_carried")}; room_ = (u["groove_w"] - u["tip_w"] / 2) * 25.4
+            far = lambda dp, k_: float(np.interp(dp, sorted(X_), [X_[q][k_] for q in sorted(X_)])); upto = lambda k_: max((dp for dp in range(10, 1401, 10) if far(dp, k_) <= room_), default=0); dp_ = sh_[False] * L["gust"] * 1000
+            add("Water", "Roof side joint: a 2 mm drip off the lip's kerf lands in the gutter in steady wind", far(max(dp_, 50), 1), room_, "mm", f"concepts/roof_water/splash.py: worst joint's share of the wind with the ridge closed {sh_[False]:.2f}, {dp_:.0f} Pa. "
+                f"The gutter catches 1 / 2 / 3 mm drips up to {upto(0)} / {upto(1)} / {upto(2)} Pa. In gust eddies a joint can see {sh_[True]:.2f} of the gust, {sh_[True] * L['gust'] * 1000:.0f} Pa: drips then blow over it into the drained cavity (next check)")
+            ar_ = J_.width * J_.course * .0254 ** 2 * 100; K_ = SP["joint"]["cases"]; g_ = min((q for q in K_["new"] if float(q) >= sh_[True] * L["gust"] * 1000 - 5), key=float); cs_ = {n_: 100 * K_[n_][g_]["total"] / ar_ for n_ in ("new", "worn 220", "slid 0.3 in", "gutter blocked")}
+            add("Water", "Roof side joint in a gust, the drip kerf given no credit: water passing into the drained cavity, share of the rain on the bar", max(cs_.values()), 5.0, "%", f"At {g_} Pa and 100 mm/h, the whole time: " + ", ".join(f"{n_} {v:.2f}" for n_, v in cs_.items()) + ". Limit 5% is a CHOICE; the splash share is ASSUMED. The cavity drains; the glass boards behind it are not watertight. To be proved by a spray test")
+            add("Water", "Roof bed joint: a gust's pull along the bed vs its length from the kerf to the inner joint", SP["wash"]["1400"]["captured_within_mm"], u["drip_x"] * 25.4, "mm", "Film model at 1,400 Pa, the whole gust. The kerfs either side of the inner joint drain what gets nearer")
     u = p["stone_unit"]["wall"]
     add("Durability", "Wall lip at upper rate, reduced by sheltering", 0.5 * 250, (u["side_lip"] - u["rib"] - u["gap"]) * 25.4, "mm", "ASSUMES vertical sheltered faces lose half the horizontal rate")
     dT = p["climate"]["t_max"] + 30 - p["climate"]["t_min"]
@@ -475,8 +487,14 @@ def run(h=None):
     add("Thermal", f"Basement floor at the outer wall's footing (2-D section, stone on rock) at {to_} C: indoor RH vs condensation", rhp, 100 * es(bs["t_floor_edge"]) / es(t["t_in"]), "%",
         f"{bs['slab_cg_in']:g} in of glass under the floor on drained gravel, the wall's glass {bs['wall_cg_in']:g} in below {bs['z_thick']:g} ft and wrapped on the footing's toe: footing psi {bs['psi_outer']:.3f} W/mK, "
         f"cross-wall footing {bs['psi_cross']:.3f}, post pad {bs['chi_post']:.2f} W/K; floor edge {bs['t_floor_edge']:.1f} C")
-    fl = 0.2 * ss["gamma"] + 4.8; fp = cgp["fc_mpa"] / cgp["creep_factor"] * 1000
-    add("Envelope", "Cellular glass under the basement floor: bearing", fl, fp, "kPa", f"8 in of stone bedding and flags and 4.8 kPa storage (wine cellar); limit the standard grade's {cgp['fc_mpa']:g} MPa / {cgp['creep_factor']:g} for creep. "
+    tb = 2.0 * FT - (bs["slab_cg_in"] + p["thermal"]["base"]["gravel_in"]) * IN; tg = bs["slab_cg_in"] * IN; W_ = tb * ss["gamma"] + tg * cgp["gamma"]; lid = p["thermal"]["base"]["lid_in"] * IN
+    up_ = W_ / 9.81 - (tb + tg); lu = lid * gr["gamma"] * 1.44 / 9.81 - lid                 # water level over the floor that lifts the floor, and that lifts the lids (metres)
+    u9 = .9 * W_ / 9.81 - (tb + tg)
+    add("Flood", "Relief lids open before rising ground water can lift the basement floor (water level against the floor top)", lu * 1000 + 50, u9 * 1000, "mm", f"The water presses on the 10 in shaft, the lid is 12 in square. Lids lift at {lu * 1000:.0f} mm over the floor (50 mm added for a stuck gasket and the head lost in the shafts), the floor at {up_ * 1000:.0f} mm, {u9 * 1000:.0f} at 0.9 of its weight. Needs the ports through the footings (A-101 note)")
+    al, bl = 5 * IN, 1.5 * IN; add("Flood", "Relief lid under a 2 kN furniture leg at its middle: bending", 3 * 2000 * (1.25 * math.log(al / bl) + 1 - (1 - .25) * bl ** 2 / (4 * al ** 2)) / (2 * math.pi * lid ** 2) / 1e6, .2 * gr["mor"], "MPa", "Round plate of the shaft's width on a simple edge, 3 in patch, Poisson 0.25; 20% of the MOR. Keep hoists and machine wheels off the lids")
+    add("Flood", "Basement floor under water inside and out: weight vs lift of its glass", tg * (9.81 - cgp["gamma"]), tb * (ss["gamma"] - 9.81) / 1.2, "kPa", f"{tb / IN:.0f} in of stone over {tg / IN:.0f} in of glass, safety factor 1.2")
+    fl = tb * ss["gamma"] + 4.8; fp = cgp["fc_mpa"] / cgp["creep_factor"] * 1000
+    add("Envelope", "Cellular glass under the basement floor: bearing", fl, fp, "kPa", f"{tb / IN:.0f} in of stone bedding and flags and 4.8 kPa storage (wine cellar); limit the standard grade's {cgp['fc_mpa']:g} MPa / {cgp['creep_factor']:g} for creep. "
         "If the glass crushed, the floor would settle; nothing structural stands on it")
     wl = h.ts * FT * (h.z_plank(0) + 15.75) * FT * ss["gamma"]; fw = p["footing"]["wall_width"] * FT; qw = (wl + fw * 2.25 * FT * gr["gamma"]) / fw; hd = cgp["fc_hd_mpa"] / cgp["creep_factor"] * 1000
     pw = (p["pier"]["depth"] * p["pier"]["width"] * FT * FT * (h.z_plank(-h.tw) - h.lv["rock"]) * FT * gr["gamma"]) / (p["pier"]["depth"] * p["pier"]["width"] * FT * FT)

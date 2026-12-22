@@ -243,6 +243,7 @@ def doorways(level, reach=3.0):
         if o["level"] != level: continue
         h = o["w"] / 2 + .3
         if o["kind"] in ("xdoor", "arch"): x = CROSS[0] if o["wall"] == "CW" else CROSS[1]; out.append((x - 1.7 - reach, o["c"] - h, x + 1.7 + reach, o["c"] + h))
+        elif o["kind"] == "door" and o["wall"] in "WE": x = 0 if o["wall"] == "W" else L; out.append((x - FIN - reach, o["c"] - h, x + FIN + reach, o["c"] + h))
         elif o["kind"] == "door": y = D if o["wall"] == "N" else 0; out.append((o["c"] - h, y - FIN - reach, o["c"] + h, y + FIN + reach))
     return out
 
@@ -374,7 +375,7 @@ def house():
     o = bpy.data.objects.get("door_mud")
     if o is not None:
         V = np.array([v.co for v in o.data.vertices]) / F; (x0, y0, _), (x1, y1, _) = V.min(0), V.max(0)
-        for y, yy in ((y0 - .16, y0), (y1 + .16, y1)): q = tube([(x1 - .3, yy, 3.2), (x1 - .3, y, 3.2), (x1 - .75, y, 3.2)], .035, "bronze"); q.parent = o
+        for x, xx in ((x0 - .16, x0), (x1 + .16, x1)): q = tube([(xx, y1 - .3, 3.2), (x, y1 - .3, 3.2), (x, y1 - .75, 3.2)], .035, "bronze"); q.parent = o
 
 
 def grid_cut(v, f, step=3.0):
@@ -679,9 +680,9 @@ def west_wing():
         art_on(lv, q, "W", 4.5, 3.4, "rug", z=4.2)
     mr = room("Mudroom", lv)
     if mr:
-        q = mr["rects"][0]; s = spot(lv, q, "W", 7, 1.6, 0, margin=2.5)
+        q = mr["rects"][0]; sd, s = next(((k, v) for k in "WES" for v in [spot(lv, q, k, 7, 1.6, 0, margin=2.5)] if v), ("W", None))      # the door took the west wall (2026-12-22)
         if s:
-            a0, a1, _ = s; w = wall_at(q, "W", (a0 + a1) / 2, 0); h = (a1 - a0) / 2; bx("mudbench", "wood", *wb(w, -h, 0, 0, h, 1.55, 1.5), .02); bx("mudback", "wood", *wb(w, -h, 0, 1.5, h, .1, 7), 0)
+            a0, a1, _ = s; w = wall_at(q, sd, (a0 + a1) / 2, 0); h = (a1 - a0) / 2; bx("mudbench", "wood", *wb(w, -h, 0, 0, h, 1.55, 1.5), .02); bx("mudback", "wood", *wb(w, -h, 0, 1.5, h, .1, 7), 0)
             for k in range(5): u = -h + k * (2 * h - .08) / 4; bx("cubby", "wood", *wb(w, u, 0, 1.5, u + .08, 1.25, 7), 0)
             bx("mudshelf", "wood", *wb(w, -h, 0, 6.9, h, 1.25, 7.0), 0)
             for k in range(4): u = -h + (k + .5) * (2 * h) / 4; tube([w.p(u, .1, 5.6), w.p(u, .35, 5.6), w.p(u, .4, 5.75)], .03, "bronze"); bx("coat", random.choice(["fabric", "fabric_blue", "linen_green"]), *wb(w, u - .55, .12, 3.0, u + .55, .55, 5.55), .1, seg=3)
@@ -1413,6 +1414,7 @@ def lighting():
     if sc: light(sc["x1"] + .05, (sc["y0"] + sc["y1"]) / 2, (sc["z0"] + sc["z1"]) / 2, sc["z1"] - sc["z0"] + 1.4, sc["y1"] - sc["y0"] - .3, 60, (.62, .78, 1.0), (0, -math.pi / 2, 0))
     for o in M["openings"]:
         if o["kind"] == "bigwindow": light(o["c"], -8, 17.5, 1.2, 1.2, 14, warm)          # porch
+        if o["kind"] == "door" and o["wall"] == "W": light(-5, o["c"], 12, 1, 1, 12, warm)
         if o["kind"] == "door" and o["wall"] == "N": light(o["c"], D + 5, 20 if o["w"] > 7 else 12, 2 if o["w"] > 7 else 1, 1, 30 if o["w"] > 7 else 12, warm)
 
 

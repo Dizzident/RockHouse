@@ -52,7 +52,7 @@ PLANT = [
     dict(id="PT", name="Pressure tank and booster pump", cyl=(90.2, 30.0, 1.0), z=(B, B + 5.0), svc="N"),
     dict(id="WT", name="Water treatment: sediment, softener, UV (frame)", box=(92.0, 29.0, B, 99.0, 30.5, B + 6.0), svc="N"),
     dict(id="EJ", name="Above-floor sewage ejector (plant room drains, condensate)", box=(101.0, 30.0, B, 103.5, 32.0, B + 2.5), svc="N"),
-    dict(id="ESW", name="Electrical service frame: main disconnect, transfer switches, main panel, panel EP, surge, battery and generator ties", box=(80.0, 45.5, B, 97.0, 46.5, B + 7.0), svc="S", clear=3.3),
+    dict(id="ESW", name="Plant sub-panel and controls frame: the basement's own circuits only (the service and the main panel stand outdoors, SITE service, 2026-12-22)", box=(80.0, 45.5, B, 88.0, 46.5, B + 7.0), svc="S", clear=3.3),
     dict(id="CU-W", name="Wine cooling: three-circuit condensing unit for the cellar units WC-1, WC-2 and WC-3 (1.2, 1.2 and 0.6 kW at 13 C)", box=(98.0, 44.5, B, 101.0, 47.0, B + 3.0), svc="S"),   # its working space on the main aisle, beside ESW (2026-12-20)
     dict(id="CU", name="Walk-in condensing units, freezer and cooler: water-cooled, rejecting to the ground loop (frame)", box=(108.5, 26.0, B, 110.9, 31.0, B + 4.0), svc="W"),   # under the boxes
 ]
@@ -78,7 +78,7 @@ PANELS = [dict(id="W", name="Panel W (west wing)", box=(18.5, 27.5, 3.0, 18.7, 2
 # ---------------------------------------------------------------- sleeve stones: the only services in stone (box through the wall), what they carry
 SLEEVES = [
     dict(id="SL-1", wall="E gable", box=(111.9, 7.4, -7.5, 115.6, 8.6, -6.3), holds="ground loop supply and return (2 x 3 in), below frost"),
-    dict(id="SL-2", wall="E gable", box=(111.9, 19.4, -6.6, 115.6, 21.0, -5.4), holds="underground service, generator and battery feeders (conduits)"),
+    dict(id="SL-2", wall="E gable", box=(111.9, 19.4, -6.6, 115.6, 21.0, -5.4), holds="underground feeders from the outdoor service cabinet (conduits, sealed watertight)"),
     dict(id="SL-3", wall="E gable", box=(111.9, 12.35, -2.15, 115.6, 13.65, -0.95), holds="DOAS outdoor-air intake (12 in) to its granite snorkel"),
     dict(id="SL-4", wall="E gable", box=(111.9, 22.55, -2.15, 115.6, 23.85, -0.95), holds="DOAS exhaust (12 in) to its snorkel, 10 ft from the intake"),
     dict(id="SL-5", wall="E gable", box=(111.9, 16.35, -1.85, 115.6, 16.95, -1.35), holds="propane to the range (sleeved, vented)"),
@@ -128,7 +128,7 @@ RUNS = [
     dict(id="S-KI", kind="drain", size=2, pts=[(102.4, 13.4, 2.0), (102.4, 13.4, -1.7), (98.5, 13.4, -1.7)], what="island sink"),
     dict(id="V-M", kind="vent", size=3, pts=[(98.5, 47.0, -1.7), (100.0, 47.0, -1.7), (100.0, 47.0, -3.2), (100.0, 53.6, -3.2)], what="main vent to the vent pillar (alternative solution)"),
     dict(id="W-M", kind="water", size=1.25, pts=[(77.0, 53.6, -6.7), (77.0, 49.2, -6.7), (77.0, 49.2, -4.6), (77.0, 31.0, -4.6), (80.6, 31.0, -4.6), (80.6, 31.0, B + 6.5)], what="well water to the cisterns"),
-    dict(id="E-S", kind="conduit", size=4, pts=[(115.6, 20.2, -6.0), (100.0, 20.2, -6.0), (100.0, 44.0, -6.0), (95.6, 44.0, -6.0), (95.6, 44.0, -7.0)], what="service, generator and battery conduits to the service frame"),
+    dict(id="E-S", kind="conduit", size=4, pts=[(115.6, 20.2, -6.0), (100.0, 20.2, -6.0), (100.0, 44.0, -6.0), (86.6, 44.0, -6.0), (86.6, 44.0, -7.0)], what="feeders to panels W and E and to the plant sub-panel, wet-rated"),
     # walk-in cooler and freezer (2026-12-20): line sets from the unit coolers in the boxes through the box wall into the east gable's service layer, down
     # to the main-floor zone and to the condensing units below; trapped, heated drains (the freezer's) to the ejector; condenser water off the loop header
     dict(id="R-F", kind="pipe", size=1.5, pts=[(110.6, 37.5, 7.7), (111.89, 37.5, 7.7), (111.89, 37.5, -1.45), (111.89, 30.0, -1.45), (110.3, 30.0, -1.45), (110.3, 30.0, B + 4.0)], what="freezer line set (insulated suction, liquid) to CU"),
@@ -157,7 +157,7 @@ RUNS = [
     dict(id="W-B", kind="water", size=1.0, pts=[(96.0, 29.75, B + 6.0), (96.0, 29.75, -1.45), (96.0, 30.2, -1.45), (72.6, 30.2, -1.45), (72.6, 30.2, B + 2.0)],
          what="hot and cold water to the bar sink and the ice maker, from the treatment frame (through SL-10, down inside the back bar)"),
     dict(id="E-B", kind="conduit", size=1.25, pts=[(90.0, 46.3, B + 7.0), (90.0, 46.3, -3.6), (90.0, 30.6, -3.6), (76.8, 30.6, -3.6), (76.8, 30.6, -1.1), (72.9, 30.6, -1.1), (72.9, 30.6, B + 1.5)],
-         what="bar and lounge circuits from the main panel (under the plant room's beams, then through SL-10): refrigerators, ice maker, sink pump, back bar and vault lighting, arcade"),
+         what="bar and lounge circuits from panel W (under the plant room's beams, then through SL-10): refrigerators, ice maker, sink pump, back bar and vault lighting, arcade"),
 ]
 # ---------------------------------------------------------------- concealed fan-coils: candidate places by load zone; the calcs say which are fitted
 FANCOIL_SPOTS = {
@@ -184,6 +184,7 @@ SITE = dict(
     bed=dict(box=(160.0, 80.0, 203.0, 172.0), name="Type A dispersal bed on imported fill, with its mantle"),
     generator=dict(box=(131.0, 39.5, 139.0, 43.0), h=4.0, pad=(129.5, 38.0, 140.5, 44.5), name="Propane standby generator, auto-start"),
     ess=dict(box=(150.0, 4.0, 160.0, 12.0), h=8.5, pad=(148.5, 2.5, 161.5, 13.5), name="Battery: listed outdoor ESS enclosure with its PCS"),
+    service=dict(box=(130.5, 49.5, 138.5, 51.7), h=6.5, pad=(129.5, 48.5, 139.5, 55.2), name="Electrical service cabinet, weatherproof, on a granite plinth: main disconnect, transfer switches, main panel MDP, panel EP, surge, battery and generator ties"),   # out of the basement (2026-12-22): a flood there must not take the house's power
     propane=dict(box=(152.0, 52.0, 168.0, 55.4), h=3.6, name="Propane tank, 1000 USWG, above ground"),
     pedestal=dict(box=(130.0, 60.0, 131.5, 61.0), h=5.0, name="Meter pedestal (utility underground from the lot line)"),
     snorkels=[dict(box=(115.6, 12.0, 117.6, 14.0), top=4.0, name="DOAS intake snorkel (granite)"), dict(box=(115.6, 22.2, 117.6, 24.2), top=4.0, name="DOAS exhaust snorkel (granite)")],
@@ -194,7 +195,7 @@ SITE_LINES = [                                                                  
     ("Main vent to the pillar", "vent", [(100.0, 53.6), (100.0, 78.0), (118.0, 78.0)]),
     ("Water line from the well", "water", [(-70.0, 150.0), (-70.0, 66.0), (77.0, 66.0), (77.0, 53.6)]),
     ("Ground loop headers", "loop", [(115.6, 8.0), (140.0, 8.0), (140.0, -88.0)]),
-    ("Electrical service, underground", "elec", [(130.75, 300.0), (130.75, 61.0)]), ("Service to the house", "elec", [(130.75, 60.0), (130.75, 20.2), (115.6, 20.2)]),
+    ("Electrical service, underground", "elec", [(130.75, 300.0), (130.75, 61.0)]), ("Service to the cabinet, feeders on to the house", "elec", [(130.75, 60.0), (130.75, 20.2), (115.6, 20.2)]),
     ("Generator feeder", "elec", [(131.0, 41.0), (130.75, 41.0)]), ("Battery feeder", "elec", [(150.0, 8.0), (130.75, 8.0), (130.75, 20.2)]),
     ("Propane to the generator", "gas", [(152.0, 53.7), (139.0, 43.0)]), ("Propane to the house", "gas", [(152.0, 53.7), (128.0, 53.7), (128.0, 16.65), (115.6, 16.65)]),        # east of the areaway (2026-12-20)
 ]

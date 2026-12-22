@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461397.41462963
+2461397.491851852
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461397.418622685
+2461397.4930555555
   9
 $TDUUPDATE
  40
@@ -553,7 +553,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-124
+125
   9
 $SURFTAB1
  70
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{264736E5-B39A-4A00-94A6-4238ACB99298}
+{04349C3C-2679-40EA-95D8-151D6D91DA25}
   9
 $VERSIONGUID
   2
-{20D5BD9E-14D9-4285-B775-9687E907B651}
+{6FE65359-EC41-43AF-AF62-C234A3E65FAC}
   9
 $EXTNAMES
 290
@@ -3477,7 +3477,7 @@ ACAD
   0
 APPID
   5
-121
+122
 330
 3
 100
@@ -3491,7 +3491,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-122
+123
 330
 3
 100
@@ -7071,6 +7071,30 @@ LWPOLYLINE
 100
 AcDbEntity
   8
+water
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+654.0
+ 20
+1038.0
+ 10
+222.0
+ 20
+630.0
+  0
+LWPOLYLINE
+  5
+112
+330
+17
+100
+AcDbEntity
+  8
 dim
 100
 AcDbPolyline
@@ -7089,7 +7113,7 @@ AcDbPolyline
   0
 MTEXT
   5
-112
+113
 330
 17
 100
@@ -7109,13 +7133,13 @@ AcDbMText
  71
 4
   1
-Gravity drain in rock-cut trench, 1% minimum.\POutlet below the basement drain, screened, rock-armoured
+Two gravity drains, each for the whole flow, in stone-filled rock-cut\Ptrenches, 1% minimum. Outlets apart, below the basement drain, rock-armoured
   7
 Arial
   0
 LWPOLYLINE
   5
-113
+114
 330
 17
 100
@@ -7139,7 +7163,7 @@ AcDbPolyline
   0
 MTEXT
   5
-114
+115
 330
 17
 100
@@ -7165,7 +7189,7 @@ Arial
   0
 LWPOLYLINE
   5
-115
+116
 330
 17
 100
@@ -7189,7 +7213,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-116
+117
 330
 17
 100
@@ -7213,7 +7237,7 @@ AcDbPolyline
   0
 MTEXT
   5
-117
+118
 330
 17
 100
@@ -7241,7 +7265,7 @@ Arial
   0
 MTEXT
   5
-118
+119
 330
 17
 100
@@ -7267,7 +7291,7 @@ Arial
   0
 MTEXT
   5
-119
+11A
 330
 17
 100
@@ -8513,7 +8537,7 @@ AcDbMText
  71
 4
   1
-PROVISIONAL, confirm for site
+PROVISIONAL; SB-1 gives 0.116 to 0.129 g in Muskoka
   7
 Arial
   0
@@ -8595,7 +8619,7 @@ AcDbMText
  71
 4
   1
-31.7 kPa
+31.6 kPa
   7
 Arial
   0
@@ -8623,7 +8647,7 @@ AcDbMText
  71
 4
   1
-Granite 18.8 + glass 0.84 + sandstone 12.1
+Granite 18.7 + glass 0.84 + sandstone 12.1
   7
 Arial
   0
@@ -10533,7 +10557,7 @@ AcDbViewport
   0
 LWPOLYLINE
   5
-11A
+11B
 330
 1B
 100
@@ -10559,7 +10583,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-11B
+11C
 330
 1B
 100
@@ -10589,7 +10613,7 @@ AcDbPolyline
   0
 MTEXT
   5
-11C
+11D
 330
 1B
 100
@@ -10617,7 +10641,7 @@ Arial
   0
 MTEXT
   5
-11D
+11E
 330
 1B
 100
@@ -10645,7 +10669,7 @@ Arial
   0
 MTEXT
   5
-11E
+11F
 330
 1B
 100
@@ -10670,14 +10694,20 @@ AcDbMText
 1. Flat lot on sound, massive granite or gneiss within 2 ft of grade. Geotechnical engineer to map\P   joints, shear zones and groundwater.\P2. The lot must include a point lower than the basement drain (about -16'-3"), reached by gravity. A\P   flat
   3
  lot may not have one. This is the largest open question on the site.\P3. Big window faces south, away from the open north-west. The front door is on the north side,\P   between the twin stairs. Adjust for the real exposure.\P4. Blast only by control
+  3
+led perimeter methods. Loose or cracked rock under piers must be removed to\P   sound rock.\P5. Keep trees at least 60 ft away. Over centuries, roots and fallen trunks are a bigger threat to\P   the joints than rain. Keep that strip bare rock or coar
+  3
+se stone, over the drains too: it is also\P   the fire break.\P6. Map every joint in the rock ledge between the pier footings (-3'-6") and the basement cut. Where\P   one dips toward the cut, take those piers down to basement level.\P7. The site's of
+  3
+ficial earthquake hazard curve is needed out to 1 in 10,000 years. The stone alone\P   has little to spare beyond the usual design level.\P8. Designed for Muskoka only. Any other site needs its own loads and a full recheck; in strong\P   earthquake r
   1
-led perimeter methods. Loose or cracked rock under piers must be removed to\P   sound rock.\P5. Keep trees at least 60 ft away. Over centuries, roots and fallen trunks are a bigger threat to\P   the joints than rain.
+egions (California, Japan, central Italy) the stone is not expected to stand without\P   steel (README, Where this design applies).
   7
 Arial
   0
 MTEXT
   5
-11F
+120
 330
 1B
 100
@@ -10705,7 +10735,7 @@ Arial
   0
 MTEXT
   5
-120
+121
 330
 1B
 100
@@ -10731,7 +10761,7 @@ AcDbMText
   3
 ncluding the finished attic.\P3. Height and zoning variance. Septic, well, gas (propane) and fire access approvals.\P4. Energy compliance (SB-12). Walls U 0.320 W/m2K meet the prescriptive 0.325 and the roof's 0.175\P   the 0.20; the basement floor a
   3
-nd walls are insulated, the footings stone on rock. Design-stage\P   trade-off (A-502, calc report 8): 921 W/K against a reference 1199 W/K, bridges counted; design\P   heat load about 59 kW at -30 C. Not a certified model: an energy advisor's SB-12 
+nd walls are insulated, the footings stone on rock. Design-stage\P   trade-off (A-502, calc report 8): 944 W/K against a reference 1205 W/K, bridges counted; design\P   heat load about 59 kW at -30 C. Not a certified model: an energy advisor's SB-12 
   3
 model is needed.\P5. Bedroom egress windows, smoke and CO alarms, radon rough-in. Exits from the basement theater and\P   from the finished attic.\P6. CSA S16 does not cover stainless design directly. Engineer to select the governing standard, for\P 
   1
@@ -11833,7 +11863,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-123
+124
   0
 DICTIONARYVAR
   5
@@ -11845,7 +11875,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T14:57:04.002110+00:00
+1.4.5 @ 2026-12-22T16:48:16.592311+00:00
   0
 VISUALSTYLE
   5
@@ -18399,7 +18429,7 @@ strokes_ogs.tif
   0
 DICTIONARYVAR
   5
-123
+124
 330
 2D
 100
@@ -18407,7 +18437,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T15:02:49.598590+00:00
+1.4.5 @ 2026-12-22T16:50:00.307190+00:00
   0
 ENDSEC
   0

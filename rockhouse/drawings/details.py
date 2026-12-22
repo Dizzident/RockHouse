@@ -55,7 +55,7 @@ def criteria(h, proj):
     sh = Sheet("G-002", "Design criteria and site", proj); p = h.p; c = p["climate"]; L = checks.loads(h); m = p["materials"]; w = p["weathering"]; from ..calcs.envelope import envelope; EV = envelope(h)
     y = sh.table(1.1, 22.8, ["Item", "Value", "Status / source"], [
         ["Ground snow Ss / Sr", f"{c['Ss']} / {c['Sr']} kPa", "PROVISIONAL, confirm in OBC SB-1"], ["Roof snow, no slope reduction", f"{L['snow']:.1f} kPa", "0.8 Ss + Sr"], ["Wind q 1/50", f"{c['q50']} kPa", "PROVISIONAL, confirm in OBC SB-1"],
-        ["Seismic Sa(0.2)", f"{c['Sa02']} g", "PROVISIONAL, confirm for site"], ["Roof dead load, on plan", f"{L['roof_dead']:.1f} kPa", f"Granite {L['granite'] - L['glass']:.1f} + glass {L['glass']:.2f} + sandstone {L['plank']:.1f}"], ["Roof factored load", f"{L['roof_factored']:.1f} kPa", "1.25 D + 1.5 S"],
+        ["Seismic Sa(0.2)", f"{c['Sa02']} g", "PROVISIONAL; SB-1 gives 0.116 to 0.129 g in Muskoka"], ["Roof dead load, on plan", f"{L['roof_dead']:.1f} kPa", f"Granite {L['granite'] - L['glass']:.1f} + glass {L['glass']:.2f} + sandstone {L['plank']:.1f}"], ["Roof factored load", f"{L['roof_factored']:.1f} kPa", "1.25 D + 1.5 S"],
         ["Floor live load", f"{p['live']['floor']} kPa living, {p['live']['bedroom']} bedrooms, {p['live']['attic']} attic", "At or above OBC residential"], ["Rock bearing", f"{p['rock_bearing_kpa']} kPa", "ASSUMED, geotechnical report required"],
         ["Erosion, design", f"{w['design']} mm per 1,000 years", "Igneous outcrop mean, Portenga & Bierman 2011"], ["Erosion, upper check", f"{w['upper']} mm per 1,000 years", "Temperate outcrop mean, all rocks, same source"]],
         [3.6, 3.9, 4.9], h=.125, title="DESIGN LOADS AND CRITERIA")
@@ -64,8 +64,8 @@ def criteria(h, proj):
     v = View(sh, "Site concept (no survey available)", (15.6, 8.6), (15.8, 13.6), (-70, -110), s, '1/16" = 1\'-0"')
     v.poly(sg.box(-50, -95, L_ + 50, D + 55), "none", "hidden"); v.poly(sg.box(-T, -T - hd, L_ + T, D + T + dp).buffer(9), "gravel", "light"); v.poly(roof_outline(h), "roof", "cut"); v.line([(-5, D / 2), (L_ + 5, D / 2)], "edge")
     x0, y0, x1, y1 = -T - 12, -T - hd - 5, L_ + T + 12, D + T + dp + 5
-    v.line([(x0, y1), (x1, y1), (x1, y0), (x0, y0), (x0, y1)], "water", ls="--"); v.line([(x1, y0), (x1 + 36, y0 - 34)], "water")
-    v.note((x1 + 18, y0 - 17), (L_ / 2 + 20, -80), "Gravity drain in rock-cut trench, 1% minimum.\nOutlet below the basement drain, screened, rock-armoured", .11)
+    v.line([(x0, y1), (x1, y1), (x1, y0), (x0, y0), (x0, y1)], "water", ls="--"); v.line([(x1, y0), (x1 + 36, y0 - 34)], "water"); v.line([(x0, y0), (x0 - 36, y0 - 34)], "water")
+    v.note((x1 + 18, y0 - 17), (L_ / 2 + 20, -80), "Two gravity drains, each for the whole flow, in stone-filled rock-cut\ntrenches, 1% minimum. Outlets apart, below the basement drain, rock-armoured", .11)
     v.note((L_ / 2 - 20, y1 - 2), (L_ / 2 - 70, D + 40), "Granite splash apron over drain, falls 5% away", .11)
     for xx in (L_ / 2 - 6, L_ / 2 + 6): v.line([(xx, D + 55), (xx, y1 + 4)], "light")
     v.text(L_ / 2, D + 40, "DRIVE / WALK", .09, rot=90, bg=True); v.text(L_ / 2, D / 2 - 12, "HOUSE", .16, bold=True, bg=True); v.text(L_ / 2, y0 - 3.5, "PERIMETER DRAIN AT FOOTING", .09, color="#1668c7", bg=True)
@@ -73,7 +73,10 @@ def criteria(h, proj):
     sh.ptext(1.1, y2 - .5, "SITE ASSUMPTIONS", .16, bold=True)
     sh.ptext(1.1, y2 - .85, "\n".join(["1. Flat lot on sound, massive granite or gneiss within 2 ft of grade. Geotechnical engineer to map joints, shear zones and groundwater.",
         f"2. The lot must include a point lower than the basement drain (about {ftin(h.lv['basement'] - p['footing']['thickness'])}), reached by gravity. A flat lot may not have one. This is the largest open question on the site.", "3. Big window faces south, away from the open north-west. The front door is on the north side, between the twin stairs. Adjust for the real exposure.",
-        "4. Blast only by controlled perimeter methods. Loose or cracked rock under piers must be removed to sound rock.", "5. Keep trees at least 60 ft away. Over centuries, roots and fallen trunks are a bigger threat to the joints than rain."]), .13, wrap=100)
+        "4. Blast only by controlled perimeter methods. Loose or cracked rock under piers must be removed to sound rock.", "5. Keep trees at least 60 ft away. Over centuries, roots and fallen trunks are a bigger threat to the joints than rain. Keep that strip bare rock or coarse stone, over the drains too: it is also the fire break.",
+        "6. Map every joint in the rock ledge between the pier footings (-3'-6\") and the basement cut. Where one dips toward the cut, take those piers down to basement level.",
+        "7. The site's official earthquake hazard curve is needed out to 1 in 10,000 years. The stone alone has little to spare beyond the usual design level.",
+        "8. Designed for Muskoka only. Any other site needs its own loads and a full recheck; in strong earthquake regions (California, Japan, central Italy) the stone is not expected to stand without steel (README, Where this design applies)."]), .13, wrap=100)
     fp = (L_ + 2 * T) * (D + 2 * T)
     sh.ptext(15.6, 7.2, "CODE ITEMS TO RESOLVE", .16, bold=True)
     sh.ptext(15.6, 6.85, "\n".join(["1. Structure is outside Part 9 prescriptive limits, so Part 4 design by a P.Eng. applies.", f"2. Confirm building area and classification with the municipality. Ring-wall footprint is {fp:,.0f} sf ({fp * .0929:,.0f} m2); roof projection is much larger. Four storeys including the finished attic.", "3. Height and zoning variance. Septic, well, gas (propane) and fire access approvals.",
@@ -335,22 +338,22 @@ def stairs_sheet(h, proj):
     f_.note((st["post"] + .04, -T - .12), (.65, -.7), "Split collar clamps each fin; stud through the fin", .07); f_.note((0, .3), (.4, .3), f"Newel {inch(2 * st['post'] * 12, 4)} brushed stainless tube", .07)
     # the areaway (owner, 2026-12-20: the service stair came out): plan and section
     A = h.areaway; AS = A["stair"]; B_, g_ = A["z"], A["grade"]; s8 = .125; dd = next(o for o in h.openings if o.id == A["door"]); ax0, ay0, ax1, ay1 = A["landing"]
-    pa = View(sh, "Areaway, plan", (12.9, 1.2), (15 * s8, 38 * s8), (112.5, 26.0), s8, '1/8" = 1\'-0"')
+    pa = View(sh, "Areaway, plan", (12.9, 1.2), (15 * s8, 41 * s8), (112.5, 26.0), s8, '1/8" = 1\'-0"')
     draw_walls(h, pa, "basement", h.lv["basement"] + 4.0); draw_openings(h, pa, h.lv["basement"] + 4.0, tags=False)
     from .arch import draw_areaway
     draw_areaway(h, pa, "basement", tags=False); pa.text(ax0 + 4.5, (ay0 + ay1) / 2, "LANDING", .06, rot=90, bg=True); pa.text((AS["rect"][0] + AS["rect"][2]) / 2, AS["rect"][3] - 3, "UP", .06, bg=True)
     pa.dim((ax0, ay0), (ax0, ay1), ax0 - 1.2, "y", h=.06); pa.dim((ax0, ay0 - 2.5), (ax1, ay0 - 2.5), ay0 - 3.2, h=.06)
-    sa_ = View(sh, "Areaway, section looking west at the gable", (15.2, 1.2), (38 * s8, 21 * s8), (26.0, -17.5), s8, '1/8" = 1\'-0"')
+    sa_ = View(sh, "Areaway, section looking west at the gable", (15.2, 1.2), (43 * s8, 21 * s8), (26.0, -17.5), s8, '1/8" = 1\'-0"')
     sa_.rect(26.0, B_, h.D + h.tw, A["cap"], "granite", "edge"); wW = A["walls"]["W"]["box"]; sa_.rect(wW[1], B_, wW[3], A["cap"], "granite", "edge"); sa_.rect(dd.c - dd.w / 2, dd.z0, dd.c + dd.w / 2, dd.z1, "steel", "steel", lw=.4)
     sa_.line([(dd.c, dd.z0), (dd.c, dd.z1)], "edge")
     sa_.rect(ay0, B_ - .5, ay1, B_, "granite", "cut")
-    for i in range(AS["n"] - 1): sa_.rect(ay1 + i * AS["run"], B_ - .5, ay1 + (i + 1) * AS["run"], AS["z0"] + (i + 1) * AS["rise"], "granite", "cut", lw=.4)
-    sa_.rect(ay1 + (AS["n"] - 1) * AS["run"], B_ - .5, A["outline"][3], g_, "granite", "cut", lw=.4)
+    for a_, b_, t_ in AS["treads"]: sa_.rect(a_, B_ - .5, b_, t_, "granite", "cut", lw=.4)
+    sa_.rect(AS["rect"][3], B_ - .5, A["outline"][3], AS["z1"], "granite", "cut", lw=.4)
     for nm_ in ("S",): wb = A["walls"][nm_]["box"]; sa_.rect(wb[1], -15.75, wb[3], A["cap"], "granite", "cut"); sa_.rect(wb[1] - .25, -18.0, wb[3] + .25, -15.75, "granite", "cut", lw=.4)
     sa_.rect(A["walls"]["N"]["box"][1], -15.75, A["walls"]["N"]["box"][3], A["cap"], "granite", "edge")
-    sa_.line([(20.0, g_), (ay0 - 2.0, g_)], "cut"); sa_.line([(A["outline"][3], g_), (66.0, g_)], "cut")
+    sa_.line([(20.0, g_), (ay0 - 2.0, g_)], "cut"); sa_.line([(A["outline"][3], g_), (69.0, g_)], "cut")
     sa_.rect(ay0 - 2.0, A["cap"], ay0, A["rail"], "glass", "glass", lw=.4)
-    sa_.level(64.5, g_, f"GRADE {ftin(g_)}", side=-1); sa_.level(64.5, B_, f"BASEMENT {ftin(B_)}", side=-1)
+    sa_.level(68.0, g_, f"GRADE {ftin(g_)}", side=-1); sa_.level(68.0, B_, f"BASEMENT {ftin(B_)}", side=-1)
     sa_.dim((dd.c - dd.w / 2, dd.z1 + .6), (dd.c + dd.w / 2, dd.z1 + .6), dd.z1 + 1.0, h=.06); sa_.dim((ay0 + 1.0, B_), (ay0 + 1.0, g_), ay0 + .5, "y", h=.06)
     sa_.text(dd.c, (dd.z0 + dd.z1) / 2, dd.id, .07, bold=True, bg=True); sa_.note((ay1 + 8 * AS["run"], AS["z0"] + 8 * AS["rise"]), (ay1 + 6, -12.5), f"{AS['n']} risers {inch(AS['rise'] * 12, 8)}, treads {inch(AS['run'] * 12, 8)}, {ftin(AS['rect'][2] - AS['rect'][0])} wide, solid granite", .06)
     # floor-edge guard
@@ -375,7 +378,7 @@ def stairs_sheet(h, proj):
         f"5. Guard: frameless laminated glass helix (2 x 10 mm, SGP interlayer) just outside the fins, {ftin(st['guard'])} over the nosing line (900 mm), on brushed-stainless point fittings into the fin ends; brushed-stainless handrail on pins, 865-965 mm over the nosings. It opens only where you step off at each floor.",
         "6. Floor openings: glass guards 42 in (1070 mm) in brushed-stainless base shoes with cap channels ring the wells at the main floor and the attic and follow the gallery tip, open at the step-off. Every well is lined between the ceiling below and the floor above.",
         "7. All metal on the stairs and on every glass guard in the house is brushed stainless (no bronze or brass).",
-        f"8. Areaway (owner, 2026-12-20, in place of the service stair): the basement's second way out and the plant's way in. Landing {ftin(ax1 - ax0)} x {ftin(ay1 - ay0)} at the basement floor, trench drain at the door; {AS['n']}-riser solid granite stair to grade, {ftin(AS['rect'][2] - AS['rect'][0])} wide; lining walls of catalogue blocks on granite footings; glass guard {ftin(A['rail'] - g_)} over grade on the wall tops, its panels over the landing lift out so a boom truck can set a unit on the landing. Door {dd.id}: {ftin(dd.w)} insulated stainless pair, panic hardware, opening out; the gable's skin is carried down round it (flat arch, threshold stone).",
+        f"8. Areaway (owner, 2026-12-20, in place of the service stair): the basement's second way out and the plant's way in. Landing {ftin(ax1 - ax0)} x {ftin(ay1 - ay0)} at the basement floor, trench drain at the door; {AS['n']}-riser solid granite stair with a 3 ft landing half way, up to a sill 6 in over grade (one step down outside), {ftin(AS['rect'][2] - AS['rect'][0])} wide; lining walls of catalogue blocks on granite footings; glass guard {ftin(A['rail'] - g_)} over grade on the wall tops, its panels over the landing lift out so a boom truck can set a unit on the landing. Door {dd.id}: {ftin(dd.w)} insulated stainless pair, panic hardware, opening out; the gable's skin is carried down round it (flat arch, threshold stone).",
         "9. Guard design loads to OBC 4.1.5.14: 0.75 kN/m on the cap or handrail and a 1.0 kN point load. The glazier's engineer sizes the glass, shoes and fittings; a broken ply must still stand."]), .105, wrap=150)
     return sh
 

@@ -211,8 +211,7 @@ class House:
             for c, w in bays + east:
                 main_sill = 3.5 if (side == "S" and c in kitchen) or (side == "N" and c == 107.5) else 1.0
                 n += 1
-                if side == "N" and c == 4.5: o.append(Opening("D02", "door", side, "main", c, 6, 0, 10, "Mudroom door with sidelight"))
-                else: o.append(Opening(f"W{n:02d}", "window", side, "main", c, w, main_sill, 10))
+                o.append(Opening(f"W{n:02d}", "window", side, "main", c, w, main_sill, 10))
                 n += 1
                 bath = 18 < c < 36 or 76 < c < 94
                 o.append(Opening(f"W{n:02d}", "window", side, "second", c, w, 17.5 if bath else 15, 24, ("Ensuite: obscured glass, sill 3 ft 6 in. " if bath else "") + ib, inset=.5))
@@ -225,6 +224,9 @@ class House:
         for wall in "WE":
             for k, c in enumerate((12.5, D - 12.5)): o.append(Opening(f"W8{'WE'.index(wall)}{k}", "window", wall, "second", c, 6, 15, 24, "Corner bedroom gable window"))
             for k, c in enumerate((D / 2 - 12.5, D / 2, D / 2 + 12.5)): o.append(Opening(f"W9{'WE'.index(wall)}{k}", "window", wall, "attic", c, 6, 29.5, 37.5, "Attic gable window"))
+        # the mudroom door is in the west gable (2026-12-22; it was in the north wall): no eave drains over a gable, so a snow slide off the north roof
+        # cannot block it together with the front door and the areaway stair
+        o.append(Opening("D02", "door", "W", "main", D - 12.5, 6, 0, 10, "Mudroom door with sidelights"))
         # Cross-wall doors: jambs on the 6 in module and heads on a course joint (8 ft 9 in above the floor), so the walls fill from stock lengths
         s, n_, hd = 16.5, D / 2 + 2.0, 8.75        # north suites are entered next to the bridge, at the tips of the H
         # D10 and D16 stood under a foot from the spiral wells (owner, 2026-12-20: "move this door so it isn't against the stairs"). With the spirals in the
@@ -623,23 +625,30 @@ class House:
         """Equipment route and the basement's second way out, with the service stair gone (owner, 2026-12-20). A stone-lined areaway cut in the rock
         against the east gable (no piers on a gable, and its north half is clear of the sleeves, snorkels and buried lines): a 9 x 12 ft landing at the
         basement floor in front of D22, a 6 ft pair of insulated stainless doors straight into the plant room's level floor, and a 4 ft granite stair
-        (20 risers of 7 1/2 in, 11 in treads) rising north to grade. Its walls are catalogue granite blocks, 24 in thick, in 21 in courses to a cap
+        (21 risers of 7 7/16 in, 10 1/2 in treads, a 3 ft landing half way: 12 ft 1 in is the most a flight may rise) rising north to a sill 6 in over grade, so that water on the ground does not run down it (2026-12-22). Its walls are catalogue granite blocks, 24 in thick, in 21 in courses to a cap
         1 ft 6 in over grade, with a brushed-stainless guard to 3 ft 6 in over grade; the rail over the landing lifts out, so a boom truck lowers a heat
         pump, a tank or a DOAS section straight onto the landing. The gable's skin runs down to the landing floor there (skin bars, a flat arch over
         D22, a threshold stone, plinth blocks): pieces.Shell.areaway."""
         d = next(o for o in self.openings if o.id == "D22"); B, g = self.lv["basement"], self.lv["grade"]; x0 = self.L + self.tw
-        n = 20; rise = (g - B) / n; run = 11 / 12; y0, y1 = d.c - d.w / 2 - 4.5, d.c + d.w / 2 + 4.5; sx = (120.5, 124.5); top = y1 + (n - 1) * run; yt = math.ceil(top) + 1.5
+        n = 21; sill = g + .5; rise = (sill - B) / n; run = 10.5 / 12; y0, y1 = d.c - d.w / 2 - 4.5, d.c + d.w / 2 + 4.5; sx = (120.5, 124.5); mid, ext = 9, 3 - run; at = lambda i: y1 + i * run + (ext if i > mid else 0); top = at(n - 1); yt = math.ceil(top + 2.5) + .5     # at least 3 ft at the top; the lining blocks need this multiple
         walls = {"S": dict(box=[x0, y0 - 2, 126.5, y0], stepped=False), "E": dict(box=[sx[1], y0, sx[1] + 2, yt], stepped=True),
                  "N": dict(box=[x0, y1, sx[0], y1 + 2], stepped=False), "W": dict(box=[sx[0] - 2, y1 + 2, sx[0], yt], stepped=True)}
-        return dict(door=d.id, landing=[x0, y0, sx[1], y1], z=B, grade=g, stair=dict(rect=[sx[0], y1, sx[1], top], n=n, rise=rise, run=run, z0=B, z1=g, up="+y"),
+        return dict(door=d.id, landing=[x0, y0, sx[1], y1], z=B, grade=g, stair=dict(rect=[sx[0], y1, sx[1], top], n=n, rise=rise, run=run, z0=B, z1=sill, up="+y", treads=[[at(i), at(i + 1), B + (i + 1) * rise] for i in range(n - 1)]),
                     walls=walls, cap=0.0, rail=g + self.GUARD, outline=[x0, y0 - 2, sx[1] + 2, yt], drain=[x0 + .4, d.c - d.w / 2, x0 + .9, d.c + d.w / 2],
                     lift=[x0 + .5, y0 + .5, sx[0], y1 - .5])
+
+    @cached_property
+    def relief(self):
+        """Flood relief shafts through the basement floor (2026-12-22): 10 in square, from the drained gravel up through the glass and the bedding, each under
+        a loose 12 in granite lid on a gasket, flush with the flags. Rising ground water lifts the lids before it can lift the floor, and the basement fills
+        evenly. In the rooms with bare flags, against walls, and one in the round tasting room, whose wall stands on the rock. (x, y) of their centres."""
+        return [(90.0, 48.6), (109.0, 48.6), (80.0, 1.4), (105.0, 1.4), (3.0, 48.6), (18.0, 48.6), (70.0, 1.4), (72.0, 22.5), (61.1, 14.9)]
 
     def areaway_step_top(self, y):
         """Walking surface of the areaway at plan y: the landing, each tread, grade past the top."""
         A = self.areaway; s = A["stair"]; y1 = s["rect"][1]
         if y < y1: return A["z"]
-        return min(s["z0"] + (math.floor((y - y1) / s["run"]) + 1) * s["rise"], s["z1"])
+        return next((z for a, b, z in s["treads"] if y < b), s["z1"])
 
     # ---------- fixed items (cabinets, fixtures, furniture) ----------
     @cached_property

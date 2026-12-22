@@ -44,7 +44,7 @@ for tag, f in (("base", lambda k: None), ("snow 1000", snow(1000)), ("snow 10000
     R["checks"][tag] = dict(n=len(rows), failing=[f"{q.group}: {q.item}: {use(q):.2f}" for q in bad], stone_max=max((round(use(q), 2), q.item) for q in rows if q.group == "Stone"))
 
 # ---- flood
-wet = lambda g: g - G; cg, gr, sa = h.p["thermal"]["cg"]["gamma"], h.p["materials"]["granite"]["gamma"], h.p["materials"]["sandstone"]["gamma"]; B = h.p["thermal"]["base"]; tg = B["slab_cg_in"] * .0254; tf = 8 * .0254
+wet = lambda g: g - G; cg, gr, sa = h.p["thermal"]["cg"]["gamma"], h.p["materials"]["granite"]["gamma"], h.p["materials"]["sandstone"]["gamma"]; B = h.p["thermal"]["base"]; tg = B["slab_cg_in"] * .0254; tf = (24 - B["slab_cg_in"] - B["gravel_in"]) * .0254
 R["floor"] = dict(glass_lift_kPa=round((G - cg) * tg, 2), stone_over_it_dry_kPa=round(24 * tf, 2), stone_over_it_submerged_kPa=round(wet(24.) * tf, 2), hold_down_ratio_all_submerged=round(wet(24.) * tf / ((G - cg) * tg), 2),
                   head_under_floor_that_lifts_it_with_the_room_pumped_dry_m=round((24 * tf + cg * tg) / G, 2))
 wl = h.lv["thick" if "thick" in h.lv else "rock"]; hw = (h.lv["grade"] - h.lv["basement"]) * FT; R["wall"] = dict(water_depth_grade_to_floor_m=round(hw, 2), pressure_at_floor_kPa=round(G * hw, 1), thrust_kN_per_m=round(G * hw ** 2 / 2, 1), overturning_kNm_per_m=round(G * hw ** 3 / 6, 1))
@@ -52,5 +52,7 @@ A_ = h.L * h.D * FT ** 2; R["basement_fill_m3"] = round(A_ * hw)
 ts = h.ts * FT
 for lab, mu, w in (("vapour only", 30, 100.), ("half as tight", 15, 60.)):                         # kg/m3 of water to lose; one face, front retreating
     d = 2e-10 / mu; dp = 2487 * .5; t = w * ts ** 2 / (2 * d * dp) / 3.156e7; R.setdefault("sandstone_drying_years_one_face", {})[lab] = round(t, 1)
+# The figure above is vapour alone, too slow by ten times or more (review, 2026-12-22): water in the pores also moves as liquid. Published moisture diffusivities of building stone, 3 to 6.5e-9 m2/s, dry from one face:
+R["sandstone_drying_years_one_face_with_liquid_flow"] = {f"{D_:g} m2/s": round(.85 * ts ** 2 / D_ / 3.156e7, 1) for D_ in (6.5e-9, 3e-9, 1e-10)}      # to 85 to 90% dry: t = 0.85 L2 / D
 R["current_push_kPa"] = {f"{v} m/s": round(.5 * 1.3 * v * v, 1) for v in (1, 2, 3)}
 (ROOT / "out/snow_flood" / ("results.json" if not ONLY else ONLY[0].replace(" ", "_").replace(",", "") + ".json")).write_text(json.dumps(R, indent=1))

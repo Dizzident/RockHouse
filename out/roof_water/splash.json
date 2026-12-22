@@ -1,0 +1,1579 @@
+{
+ "verify": {
+  "nusselt_mm": {
+   "model": 0.2188,
+   "exact": 0.2188
+  },
+  "huppert_front_m": {
+   "5.00 mm cells": 0.245,
+   "2.50 mm cells": 0.245,
+   "1.25 mm cells": 0.2475,
+   "exact": 0.2492
+  },
+  "wind_setup_slope": {
+   "model": 0.0038,
+   "exact": 0.00379
+  },
+  "capillary": {
+   "rise_between_plates_mm": 1.59,
+   "capillary_length_mm": 2.76,
+   "widest_level_gap_bridged_mm": 6.83,
+   "gap_mm": 9.52,
+   "widest_level_gap_integrated_mm": 6.83
+  }
+ },
+ "share": {
+  "cavity_fill_time_ms": 1.5,
+  "wind on the slope, mean field, cavity open at the ridge": {
+   "typical": 0.0,
+   "p95": 0.11,
+   "worst": 0.26,
+   "worst_row_from_eave": 23
+  },
+  "wind on the slope, mean field, cavity closed at the ridge": {
+   "typical": 0.0,
+   "p95": 0.0,
+   "worst": 0.01,
+   "worst_row_from_eave": 3
+  },
+  "wind across the gable corner, cavity open at the ridge": {
+   "typical": 0.01,
+   "p95": 0.12,
+   "worst": 0.33,
+   "worst_row_from_eave": 23
+  },
+  "wind across the gable corner, cavity closed at the ridge": {
+   "typical": 0.0,
+   "p95": 0.02,
+   "worst": 0.07,
+   "worst_row_from_eave": 11
+  },
+  "gust eddies 1 m, ridge closed": {
+   "typical": 0.12,
+   "p95": 0.31,
+   "worst": 0.67,
+   "worst_row_from_eave": 15
+  },
+  "gust eddies 1 m, ridge open": {
+   "typical": 0.13,
+   "p95": 0.34,
+   "worst": 0.76,
+   "worst_row_from_eave": 23
+  },
+  "gust eddies 2 m, ridge closed": {
+   "typical": 0.1,
+   "p95": 0.27,
+   "worst": 0.63,
+   "worst_row_from_eave": 13
+  },
+  "gust eddies 2 m, ridge open": {
+   "typical": 0.11,
+   "p95": 0.31,
+   "worst": 0.81,
+   "worst_row_from_eave": 23
+  },
+  "gust eddies 4 m, ridge closed": {
+   "typical": 0.07,
+   "p95": 0.2,
+   "worst": 0.5,
+   "worst_row_from_eave": 15
+  },
+  "gust eddies 4 m, ridge open": {
+   "typical": 0.09,
+   "p95": 0.25,
+   "worst": 0.65,
+   "worst_row_from_eave": 23
+  },
+  "air leaking on into the attic, 10x a tight house": {
+   "typical": 0.03,
+   "p95": 0.03,
+   "worst": 0.03,
+   "worst_row_from_eave": 7
+  }
+ },
+ "wash": {
+  "100": {
+   "air_at_the_slot_ms": 0.06,
+   "captured_within_mm": 6,
+   "needed_mm": 239,
+   "static_head_mm": 10.2
+  },
+  "350": {
+   "air_at_the_slot_ms": 0.12,
+   "captured_within_mm": 10,
+   "needed_mm": 239,
+   "static_head_mm": 35.7
+  },
+  "700": {
+   "air_at_the_slot_ms": 0.17,
+   "captured_within_mm": 14,
+   "needed_mm": 239,
+   "static_head_mm": 71.4
+  },
+  "1400": {
+   "air_at_the_slot_ms": 0.25,
+   "captured_within_mm": 18,
+   "needed_mm": 239,
+   "static_head_mm": 142.7
+  },
+  "drops into the bed joint, wind 20 m/s": {
+   "reach_half_mm": 10,
+   "reach_99pc_mm": 62,
+   "share_past_292_mm": 0.0
+  },
+  "drops into the bed joint, wind 40 m/s": {
+   "reach_half_mm": 15,
+   "reach_99pc_mm": 70,
+   "share_past_292_mm": 0.0
+  }
+ },
+ "joint": {
+  "threshold": {
+   "2": {
+    "dp": 2,
+    "air_ms": 0.7,
+    "air_m3h": 16,
+    "slot_l_h": 2.0,
+    "film_floor": 0.0,
+    "film_under_lip": 0.0,
+    "spray": 0.0,
+    "total": 0.0,
+    "under_h_mm": 0.17,
+    "floor_h_mm": 0.28,
+    "kinds": {
+     "floor": 0.1097,
+     "ceiling": 0.0,
+     "slot_wall": 0.8814,
+     "gutter": 0.0001,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0,
+     "through": 0.0
+    }
+   },
+   "5": {
+    "dp": 5,
+    "air_ms": 1.1,
+    "air_m3h": 26,
+    "slot_l_h": 2.0,
+    "film_floor": 0.0,
+    "film_under_lip": 0.0,
+    "spray": 0.0,
+    "total": 0.0,
+    "under_h_mm": 0.15,
+    "floor_h_mm": 0.25,
+    "kinds": {
+     "floor": 0.1099,
+     "ceiling": 0.0,
+     "slot_wall": 0.8815,
+     "gutter": 0.0001,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0,
+     "through": 0.0
+    }
+   },
+   "10": {
+    "dp": 10,
+    "air_ms": 1.6,
+    "air_m3h": 38,
+    "slot_l_h": 2.0,
+    "film_floor": 0.0,
+    "film_under_lip": 0.0,
+    "spray": 0.0,
+    "total": 0.0,
+    "under_h_mm": 0.12,
+    "floor_h_mm": 0.21,
+    "kinds": {
+     "floor": 0.11,
+     "ceiling": 0.0,
+     "slot_wall": 0.8813,
+     "gutter": 0.0001,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0001,
+     "through": 0.0
+    }
+   },
+   "20": {
+    "dp": 20,
+    "air_ms": 2.2,
+    "air_m3h": 54,
+    "slot_l_h": 2.0,
+    "film_floor": 0.0,
+    "film_under_lip": 0.0,
+    "spray": 0.0,
+    "total": 0.0,
+    "under_h_mm": 0.1,
+    "floor_h_mm": 0.16,
+    "kinds": {
+     "floor": 0.1103,
+     "ceiling": 0.0,
+     "slot_wall": 0.8812,
+     "gutter": 0.0,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0001,
+     "through": 0.0001
+    }
+   },
+   "50": {
+    "dp": 50,
+    "air_ms": 3.6,
+    "air_m3h": 87,
+    "slot_l_h": 2.0,
+    "film_floor": 0.0,
+    "film_under_lip": 0.025,
+    "spray": 0.0,
+    "total": 0.025,
+    "under_h_mm": 0.07,
+    "floor_h_mm": 0.12,
+    "kinds": {
+     "floor": 0.1109,
+     "ceiling": 0.0,
+     "slot_wall": 0.8809,
+     "gutter": 0.0,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0001,
+     "through": 0.0001
+    }
+   },
+   "100": {
+    "dp": 100,
+    "air_ms": 5.1,
+    "air_m3h": 123,
+    "slot_l_h": 2.0,
+    "film_floor": 0.0,
+    "film_under_lip": 0.173,
+    "spray": 0.0,
+    "total": 0.174,
+    "under_h_mm": 0.05,
+    "floor_h_mm": 0.09,
+    "kinds": {
+     "floor": 0.1115,
+     "ceiling": 0.0,
+     "slot_wall": 0.8805,
+     "gutter": 0.0,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0,
+     "through": 0.0002
+    }
+   },
+   "200": {
+    "dp": 200,
+    "air_ms": 7.3,
+    "air_m3h": 175,
+    "slot_l_h": 2.0,
+    "film_floor": 0.0,
+    "film_under_lip": 0.316,
+    "spray": 0.0,
+    "total": 0.317,
+    "under_h_mm": 0.04,
+    "floor_h_mm": 0.07,
+    "kinds": {
+     "floor": 0.1125,
+     "ceiling": 0.0,
+     "slot_wall": 0.8798,
+     "gutter": 0.0,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0,
+     "through": 0.0002
+    }
+   },
+   "350": {
+    "dp": 350,
+    "air_ms": 9.6,
+    "air_m3h": 232,
+    "slot_l_h": 2.0,
+    "film_floor": 0.0,
+    "film_under_lip": 0.379,
+    "spray": 0.001,
+    "total": 0.38,
+    "under_h_mm": 0.03,
+    "floor_h_mm": 0.05,
+    "kinds": {
+     "floor": 0.1138,
+     "ceiling": 0.0,
+     "slot_wall": 0.8789,
+     "gutter": 0.0,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0,
+     "through": 0.0003
+    }
+   },
+   "700": {
+    "dp": 700,
+    "air_ms": 13.7,
+    "air_m3h": 329,
+    "slot_l_h": 2.0,
+    "film_floor": 0.0,
+    "film_under_lip": 0.416,
+    "spray": 0.001,
+    "total": 0.417,
+    "under_h_mm": 0.02,
+    "floor_h_mm": 0.04,
+    "kinds": {
+     "floor": 0.1154,
+     "ceiling": 0.0,
+     "slot_wall": 0.8778,
+     "gutter": 0.0001,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0,
+     "through": 0.0004
+    }
+   },
+   "1400": {
+    "dp": 1400,
+    "air_ms": 19.4,
+    "air_m3h": 467,
+    "slot_l_h": 2.0,
+    "film_floor": 0.0,
+    "film_under_lip": 0.429,
+    "spray": 0.001,
+    "total": 0.43,
+    "under_h_mm": 0.02,
+    "floor_h_mm": 0.03,
+    "kinds": {
+     "floor": 0.1178,
+     "ceiling": 0.0,
+     "slot_wall": 0.876,
+     "gutter": 0.0001,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0,
+     "through": 0.0006
+    }
+   }
+  },
+  "cases": {
+   "new": {
+    "100": {
+     "dp": 100,
+     "air_ms": 5.1,
+     "air_m3h": 123,
+     "slot_l_h": 2.0,
+     "film_floor": 0.0,
+     "film_under_lip": 0.173,
+     "spray": 0.0,
+     "total": 0.174,
+     "under_h_mm": 0.05,
+     "floor_h_mm": 0.09,
+     "kinds": {
+      "floor": 0.1115,
+      "ceiling": 0.0,
+      "slot_wall": 0.8805,
+      "gutter": 0.0,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0,
+      "through": 0.0002
+     }
+    },
+    "350": {
+     "dp": 350,
+     "air_ms": 9.6,
+     "air_m3h": 232,
+     "slot_l_h": 2.0,
+     "film_floor": 0.0,
+     "film_under_lip": 0.379,
+     "spray": 0.001,
+     "total": 0.38,
+     "under_h_mm": 0.03,
+     "floor_h_mm": 0.05,
+     "kinds": {
+      "floor": 0.1138,
+      "ceiling": 0.0,
+      "slot_wall": 0.8789,
+      "gutter": 0.0,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0,
+      "through": 0.0003
+     }
+    },
+    "700": {
+     "dp": 700,
+     "air_ms": 13.7,
+     "air_m3h": 329,
+     "slot_l_h": 2.0,
+     "film_floor": 0.0,
+     "film_under_lip": 0.416,
+     "spray": 0.001,
+     "total": 0.417,
+     "under_h_mm": 0.02,
+     "floor_h_mm": 0.04,
+     "kinds": {
+      "floor": 0.1154,
+      "ceiling": 0.0,
+      "slot_wall": 0.8778,
+      "gutter": 0.0001,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0,
+      "through": 0.0004
+     }
+    },
+    "940": {
+     "dp": 940,
+     "air_ms": 15.9,
+     "air_m3h": 382,
+     "slot_l_h": 2.0,
+     "film_floor": 0.0,
+     "film_under_lip": 0.423,
+     "spray": 0.001,
+     "total": 0.424,
+     "under_h_mm": 0.02,
+     "floor_h_mm": 0.04,
+     "kinds": {
+      "floor": 0.1163,
+      "ceiling": 0.0,
+      "slot_wall": 0.8772,
+      "gutter": 0.0001,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0001,
+      "through": 0.0005
+     }
+    },
+    "1400": {
+     "dp": 1400,
+     "air_ms": 19.4,
+     "air_m3h": 467,
+     "slot_l_h": 2.0,
+     "film_floor": 0.0,
+     "film_under_lip": 0.43,
+     "spray": 0.001,
+     "total": 0.432,
+     "under_h_mm": 0.02,
+     "floor_h_mm": 0.03,
+     "kinds": {
+      "floor": 0.1155,
+      "ceiling": 0.0,
+      "slot_wall": 0.8785,
+      "gutter": 0.0001,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0001,
+      "through": 0.0006
+     }
+    }
+   },
+   "worn 87": {
+    "100": {
+     "dp": 100,
+     "air_ms": 3.1,
+     "air_m3h": 211,
+     "slot_l_h": 5.65,
+     "film_floor": 0.0,
+     "film_under_lip": 0.0,
+     "spray": 0.016,
+     "total": 0.016,
+     "under_h_mm": 0.12,
+     "floor_h_mm": 0.25,
+     "kinds": {
+      "floor": 0.3979,
+      "ceiling": 0.0,
+      "slot_wall": 0.5894,
+      "gutter": 0.0003,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0003,
+      "through": 0.0026
+     }
+    },
+    "350": {
+     "dp": 350,
+     "air_ms": 5.8,
+     "air_m3h": 395,
+     "slot_l_h": 5.65,
+     "film_floor": 0.0,
+     "film_under_lip": 0.197,
+     "spray": 0.021,
+     "total": 0.218,
+     "under_h_mm": 0.07,
+     "floor_h_mm": 0.15,
+     "kinds": {
+      "floor": 0.4007,
+      "ceiling": 0.0,
+      "slot_wall": 0.5868,
+      "gutter": 0.0004,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0003,
+      "through": 0.0035
+     }
+    },
+    "700": {
+     "dp": 700,
+     "air_ms": 8.2,
+     "air_m3h": 559,
+     "slot_l_h": 5.65,
+     "film_floor": 0.0,
+     "film_under_lip": 0.504,
+     "spray": 0.026,
+     "total": 0.531,
+     "under_h_mm": 0.05,
+     "floor_h_mm": 0.12,
+     "kinds": {
+      "floor": 0.4098,
+      "ceiling": 0.0,
+      "slot_wall": 0.5779,
+      "gutter": 0.0005,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0003,
+      "through": 0.0045
+     }
+    },
+    "940": {
+     "dp": 940,
+     "air_ms": 9.5,
+     "air_m3h": 648,
+     "slot_l_h": 5.65,
+     "film_floor": 0.0,
+     "film_under_lip": 0.601,
+     "spray": 0.028,
+     "total": 0.63,
+     "under_h_mm": 0.05,
+     "floor_h_mm": 0.1,
+     "kinds": {
+      "floor": 0.4095,
+      "ceiling": 0.0,
+      "slot_wall": 0.5777,
+      "gutter": 0.0005,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0003,
+      "through": 0.0048
+     }
+    },
+    "1400": {
+     "dp": 1400,
+     "air_ms": 11.6,
+     "air_m3h": 792,
+     "slot_l_h": 5.65,
+     "film_floor": 0.0,
+     "film_under_lip": 0.688,
+     "spray": 0.032,
+     "total": 0.721,
+     "under_h_mm": 0.04,
+     "floor_h_mm": 0.09,
+     "kinds": {
+      "floor": 0.4128,
+      "ceiling": 0.0,
+      "slot_wall": 0.5745,
+      "gutter": 0.0005,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0003,
+      "through": 0.0056
+     }
+    }
+   },
+   "worn 220": {
+    "100": {
+     "dp": 100,
+     "air_ms": 2.1,
+     "air_m3h": 278,
+     "slot_l_h": 11.23,
+     "film_floor": 0.0,
+     "film_under_lip": 0.0,
+     "spray": 0.157,
+     "total": 0.157,
+     "under_h_mm": 0.15,
+     "floor_h_mm": 0.46,
+     "kinds": {
+      "floor": 0.7617,
+      "ceiling": 0.0,
+      "slot_wall": 0.2001,
+      "gutter": 0.0011,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0011,
+      "through": 0.0134
+     }
+    },
+    "350": {
+     "dp": 350,
+     "air_ms": 3.8,
+     "air_m3h": 520,
+     "slot_l_h": 11.23,
+     "film_floor": 0.0,
+     "film_under_lip": 0.009,
+     "spray": 0.184,
+     "total": 0.192,
+     "under_h_mm": 0.09,
+     "floor_h_mm": 0.34,
+     "kinds": {
+      "floor": 0.7726,
+      "ceiling": 0.0,
+      "slot_wall": 0.191,
+      "gutter": 0.0012,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.001,
+      "through": 0.0159
+     }
+    },
+    "700": {
+     "dp": 700,
+     "air_ms": 5.4,
+     "air_m3h": 736,
+     "slot_l_h": 11.23,
+     "film_floor": 0.0,
+     "film_under_lip": 0.092,
+     "spray": 0.198,
+     "total": 0.291,
+     "under_h_mm": 0.07,
+     "floor_h_mm": 0.25,
+     "kinds": {
+      "floor": 0.7806,
+      "ceiling": 0.0,
+      "slot_wall": 0.184,
+      "gutter": 0.0014,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0009,
+      "through": 0.0172
+     }
+    },
+    "940": {
+     "dp": 940,
+     "air_ms": 6.3,
+     "air_m3h": 853,
+     "slot_l_h": 11.23,
+     "film_floor": 0.0,
+     "film_under_lip": 0.177,
+     "spray": 0.202,
+     "total": 0.379,
+     "under_h_mm": 0.06,
+     "floor_h_mm": 0.22,
+     "kinds": {
+      "floor": 0.7831,
+      "ceiling": 0.0,
+      "slot_wall": 0.1822,
+      "gutter": 0.0014,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.001,
+      "through": 0.0175
+     }
+    },
+    "1400": {
+     "dp": 1400,
+     "air_ms": 7.7,
+     "air_m3h": 1042,
+     "slot_l_h": 11.23,
+     "film_floor": 0.0,
+     "film_under_lip": 0.29,
+     "spray": 0.217,
+     "total": 0.506,
+     "under_h_mm": 0.05,
+     "floor_h_mm": 0.19,
+     "kinds": {
+      "floor": 0.7884,
+      "ceiling": 0.0,
+      "slot_wall": 0.1774,
+      "gutter": 0.0015,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0009,
+      "through": 0.0188
+     }
+    }
+   },
+   "gutter blocked": {
+    "100": {
+     "dp": 100,
+     "air_ms": 5.1,
+     "air_m3h": 123,
+     "slot_l_h": 2.0,
+     "film_floor": 0.573,
+     "film_under_lip": 0.174,
+     "spray": 0.0,
+     "total": 0.747,
+     "under_h_mm": 0.05,
+     "floor_h_mm": 0.09,
+     "kinds": {
+      "floor": 0.1075,
+      "ceiling": 0.0,
+      "slot_wall": 0.8845,
+      "gutter": 0.0,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0,
+      "through": 0.0001
+     }
+    },
+    "350": {
+     "dp": 350,
+     "air_ms": 9.6,
+     "air_m3h": 232,
+     "slot_l_h": 2.0,
+     "film_floor": 1.329,
+     "film_under_lip": 0.381,
+     "spray": 0.001,
+     "total": 1.71,
+     "under_h_mm": 0.03,
+     "floor_h_mm": 0.05,
+     "kinds": {
+      "floor": 0.1102,
+      "ceiling": 0.0,
+      "slot_wall": 0.8825,
+      "gutter": 0.0,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0001,
+      "through": 0.0003
+     }
+    },
+    "700": {
+     "dp": 700,
+     "air_ms": 13.7,
+     "air_m3h": 329,
+     "slot_l_h": 2.0,
+     "film_floor": 1.456,
+     "film_under_lip": 0.416,
+     "spray": 0.001,
+     "total": 1.873,
+     "under_h_mm": 0.02,
+     "floor_h_mm": 0.04,
+     "kinds": {
+      "floor": 0.115,
+      "ceiling": 0.0,
+      "slot_wall": 0.8782,
+      "gutter": 0.0,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0,
+      "through": 0.0005
+     }
+    },
+    "940": {
+     "dp": 940,
+     "air_ms": 15.9,
+     "air_m3h": 382,
+     "slot_l_h": 2.0,
+     "film_floor": 1.483,
+     "film_under_lip": 0.426,
+     "spray": 0.001,
+     "total": 1.91,
+     "under_h_mm": 0.02,
+     "floor_h_mm": 0.04,
+     "kinds": {
+      "floor": 0.1113,
+      "ceiling": 0.0,
+      "slot_wall": 0.8826,
+      "gutter": 0.0,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0,
+      "through": 0.0005
+     }
+    },
+    "1400": {
+     "dp": 1400,
+     "air_ms": 19.4,
+     "air_m3h": 467,
+     "slot_l_h": 2.0,
+     "film_floor": 1.509,
+     "film_under_lip": 0.431,
+     "spray": 0.001,
+     "total": 1.941,
+     "under_h_mm": 0.02,
+     "floor_h_mm": 0.03,
+     "kinds": {
+      "floor": 0.1141,
+      "ceiling": 0.0,
+      "slot_wall": 0.8798,
+      "gutter": 0.0,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0001,
+      "through": 0.0006
+     }
+    }
+   },
+   "slid 0.3 in": {
+    "100": {
+     "dp": 100,
+     "air_ms": 8.4,
+     "air_m3h": 202,
+     "slot_l_h": 3.6,
+     "film_floor": 0.0,
+     "film_under_lip": 0.554,
+     "spray": 0.001,
+     "total": 0.555,
+     "under_h_mm": 0.04,
+     "floor_h_mm": 0.08,
+     "kinds": {
+      "floor": 0.1894,
+      "ceiling": 0.0,
+      "slot_wall": 0.8023,
+      "gutter": 0.0001,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0001,
+      "through": 0.0004
+     }
+    },
+    "350": {
+     "dp": 350,
+     "air_ms": 15.8,
+     "air_m3h": 381,
+     "slot_l_h": 3.6,
+     "film_floor": 0.0,
+     "film_under_lip": 0.688,
+     "spray": 0.003,
+     "total": 0.691,
+     "under_h_mm": 0.03,
+     "floor_h_mm": 0.05,
+     "kinds": {
+      "floor": 0.1926,
+      "ceiling": 0.0,
+      "slot_wall": 0.7997,
+      "gutter": 0.0001,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0001,
+      "through": 0.0007
+     }
+    },
+    "700": {
+     "dp": 700,
+     "air_ms": 22.4,
+     "air_m3h": 540,
+     "slot_l_h": 3.6,
+     "film_floor": 0.0,
+     "film_under_lip": 0.699,
+     "spray": 0.004,
+     "total": 0.703,
+     "under_h_mm": 0.02,
+     "floor_h_mm": 0.03,
+     "kinds": {
+      "floor": 0.2024,
+      "ceiling": 0.0,
+      "slot_wall": 0.7903,
+      "gutter": 0.0001,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0001,
+      "through": 0.0011
+     }
+    },
+    "940": {
+     "dp": 940,
+     "air_ms": 26.0,
+     "air_m3h": 626,
+     "slot_l_h": 3.6,
+     "film_floor": 0.0,
+     "film_under_lip": 0.706,
+     "spray": 0.004,
+     "total": 0.711,
+     "under_h_mm": 0.02,
+     "floor_h_mm": 0.03,
+     "kinds": {
+      "floor": 0.1995,
+      "ceiling": 0.0,
+      "slot_wall": 0.7935,
+      "gutter": 0.0001,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0001,
+      "through": 0.0012
+     }
+    },
+    "1400": {
+     "dp": 1400,
+     "air_ms": 31.7,
+     "air_m3h": 765,
+     "slot_l_h": 3.6,
+     "film_floor": 0.0,
+     "film_under_lip": 0.706,
+     "spray": 0.006,
+     "total": 0.712,
+     "under_h_mm": 0.01,
+     "floor_h_mm": 0.03,
+     "kinds": {
+      "floor": 0.2038,
+      "ceiling": 0.0,
+      "slot_wall": 0.7894,
+      "gutter": 0.0002,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0001,
+      "through": 0.0015
+     }
+    }
+   },
+   "slid, other side": {
+    "100": {
+     "dp": 100,
+     "air_ms": 0.6,
+     "air_m3h": 14,
+     "slot_l_h": 0.4,
+     "film_floor": 0.0,
+     "film_under_lip": 0.0,
+     "spray": 0.0,
+     "total": 0.0,
+     "under_h_mm": 0.11,
+     "floor_h_mm": 0.17,
+     "kinds": {
+      "floor": 0.0213,
+      "ceiling": 0.0,
+      "slot_wall": 0.9733,
+      "gutter": 0.0,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0,
+      "through": 0.0
+     }
+    },
+    "350": {
+     "dp": 350,
+     "air_ms": 1.1,
+     "air_m3h": 26,
+     "slot_l_h": 0.4,
+     "film_floor": 0.0,
+     "film_under_lip": 0.0,
+     "spray": 0.0,
+     "total": 0.0,
+     "under_h_mm": 0.09,
+     "floor_h_mm": 0.14,
+     "kinds": {
+      "floor": 0.021,
+      "ceiling": 0.0,
+      "slot_wall": 0.9738,
+      "gutter": 0.0,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0,
+      "through": 0.0
+     }
+    },
+    "700": {
+     "dp": 700,
+     "air_ms": 1.6,
+     "air_m3h": 38,
+     "slot_l_h": 0.4,
+     "film_floor": 0.0,
+     "film_under_lip": 0.0,
+     "spray": 0.0,
+     "total": 0.0,
+     "under_h_mm": 0.07,
+     "floor_h_mm": 0.12,
+     "kinds": {
+      "floor": 0.0232,
+      "ceiling": 0.0,
+      "slot_wall": 0.9718,
+      "gutter": 0.0,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0,
+      "through": 0.0
+     }
+    },
+    "940": {
+     "dp": 940,
+     "air_ms": 1.8,
+     "air_m3h": 44,
+     "slot_l_h": 0.4,
+     "film_floor": 0.0,
+     "film_under_lip": 0.0,
+     "spray": 0.0,
+     "total": 0.0,
+     "under_h_mm": 0.07,
+     "floor_h_mm": 0.1,
+     "kinds": {
+      "floor": 0.0231,
+      "ceiling": 0.0,
+      "slot_wall": 0.972,
+      "gutter": 0.0,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0,
+      "through": 0.0
+     }
+    },
+    "1400": {
+     "dp": 1400,
+     "air_ms": 2.2,
+     "air_m3h": 54,
+     "slot_l_h": 0.4,
+     "film_floor": 0.0,
+     "film_under_lip": 0.0,
+     "spray": 0.0,
+     "total": 0.0,
+     "under_h_mm": 0.06,
+     "floor_h_mm": 0.09,
+     "kinds": {
+      "floor": 0.021,
+      "ceiling": 0.0,
+      "slot_wall": 0.9742,
+      "gutter": 0.0,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0,
+      "through": 0.0
+     }
+    }
+   },
+   "drip kerf": {
+    "100": {
+     "dp": 100,
+     "air_ms": 5.1,
+     "air_m3h": 123,
+     "slot_l_h": 2.0,
+     "film_floor": 0.0,
+     "film_under_lip": 0.0,
+     "spray": 0.0,
+     "total": 0.0,
+     "under_h_mm": 0.05,
+     "floor_h_mm": 0.09,
+     "kinds": {
+      "floor": 0.1086,
+      "ceiling": 0.0,
+      "slot_wall": 0.8833,
+      "gutter": 0.0,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0,
+      "through": 0.0002
+     }
+    },
+    "350": {
+     "dp": 350,
+     "air_ms": 9.6,
+     "air_m3h": 232,
+     "slot_l_h": 2.0,
+     "film_floor": 0.0,
+     "film_under_lip": 0.0,
+     "spray": 0.001,
+     "total": 0.001,
+     "under_h_mm": 0.03,
+     "floor_h_mm": 0.05,
+     "kinds": {
+      "floor": 0.1065,
+      "ceiling": 0.0,
+      "slot_wall": 0.8862,
+      "gutter": 0.0,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0,
+      "through": 0.0003
+     }
+    },
+    "700": {
+     "dp": 700,
+     "air_ms": 13.7,
+     "air_m3h": 329,
+     "slot_l_h": 2.0,
+     "film_floor": 0.0,
+     "film_under_lip": 0.0,
+     "spray": 0.001,
+     "total": 0.001,
+     "under_h_mm": 0.02,
+     "floor_h_mm": 0.04,
+     "kinds": {
+      "floor": 0.1101,
+      "ceiling": 0.0,
+      "slot_wall": 0.883,
+      "gutter": 0.0001,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0,
+      "through": 0.0005
+     }
+    },
+    "940": {
+     "dp": 940,
+     "air_ms": 15.9,
+     "air_m3h": 382,
+     "slot_l_h": 2.0,
+     "film_floor": 0.0,
+     "film_under_lip": 0.0,
+     "spray": 0.001,
+     "total": 0.001,
+     "under_h_mm": 0.02,
+     "floor_h_mm": 0.04,
+     "kinds": {
+      "floor": 0.115,
+      "ceiling": 0.0,
+      "slot_wall": 0.8785,
+      "gutter": 0.0001,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0,
+      "through": 0.0005
+     }
+    },
+    "1400": {
+     "dp": 1400,
+     "air_ms": 19.4,
+     "air_m3h": 467,
+     "slot_l_h": 2.0,
+     "film_floor": 0.0,
+     "film_under_lip": 0.0,
+     "spray": 0.001,
+     "total": 0.001,
+     "under_h_mm": 0.02,
+     "floor_h_mm": 0.03,
+     "kinds": {
+      "floor": 0.1144,
+      "ceiling": 0.0,
+      "slot_wall": 0.8798,
+      "gutter": 0.0001,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0,
+      "through": 0.0006
+     }
+    }
+   },
+   "drip kerf worn 220": {
+    "100": {
+     "dp": 100,
+     "air_ms": 2.1,
+     "air_m3h": 278,
+     "slot_l_h": 11.23,
+     "film_floor": 0.0,
+     "film_under_lip": 0.0,
+     "spray": 0.159,
+     "total": 0.159,
+     "under_h_mm": 0.15,
+     "floor_h_mm": 0.46,
+     "kinds": {
+      "floor": 0.7644,
+      "ceiling": 0.0,
+      "slot_wall": 0.1979,
+      "gutter": 0.0012,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.0011,
+      "through": 0.0136
+     }
+    },
+    "350": {
+     "dp": 350,
+     "air_ms": 3.8,
+     "air_m3h": 520,
+     "slot_l_h": 11.23,
+     "film_floor": 0.0,
+     "film_under_lip": 0.0,
+     "spray": 0.179,
+     "total": 0.179,
+     "under_h_mm": 0.09,
+     "floor_h_mm": 0.34,
+     "kinds": {
+      "floor": 0.7709,
+      "ceiling": 0.0,
+      "slot_wall": 0.1932,
+      "gutter": 0.0012,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.001,
+      "through": 0.0154
+     }
+    },
+    "700": {
+     "dp": 700,
+     "air_ms": 5.4,
+     "air_m3h": 736,
+     "slot_l_h": 11.23,
+     "film_floor": 0.0,
+     "film_under_lip": 0.0,
+     "spray": 0.199,
+     "total": 0.199,
+     "under_h_mm": 0.07,
+     "floor_h_mm": 0.25,
+     "kinds": {
+      "floor": 0.7816,
+      "ceiling": 0.0,
+      "slot_wall": 0.1831,
+      "gutter": 0.0013,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.001,
+      "through": 0.0172
+     }
+    },
+    "940": {
+     "dp": 940,
+     "air_ms": 6.3,
+     "air_m3h": 853,
+     "slot_l_h": 11.23,
+     "film_floor": 0.0,
+     "film_under_lip": 0.0,
+     "spray": 0.207,
+     "total": 0.207,
+     "under_h_mm": 0.06,
+     "floor_h_mm": 0.22,
+     "kinds": {
+      "floor": 0.7874,
+      "ceiling": 0.0,
+      "slot_wall": 0.1777,
+      "gutter": 0.0014,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.001,
+      "through": 0.018
+     }
+    },
+    "1400": {
+     "dp": 1400,
+     "air_ms": 7.7,
+     "air_m3h": 1042,
+     "slot_l_h": 11.23,
+     "film_floor": 0.0,
+     "film_under_lip": 0.0,
+     "spray": 0.215,
+     "total": 0.215,
+     "under_h_mm": 0.05,
+     "floor_h_mm": 0.19,
+     "kinds": {
+      "floor": 0.7912,
+      "ceiling": 0.0,
+      "slot_wall": 0.1745,
+      "gutter": 0.0015,
+      "ceiling_past_gutter": 0.0,
+      "floor_past_gutter": 0.001,
+      "through": 0.0187
+     }
+    }
+   }
+  },
+  "sens": {
+   "none_clings": {
+    "dp": 350,
+    "air_ms": 9.6,
+    "air_m3h": 232,
+    "slot_l_h": 2.0,
+    "film_floor": 0.0,
+    "film_under_lip": 0.0,
+    "spray": 0.001,
+    "total": 0.001,
+    "under_h_mm": 0.0,
+    "floor_h_mm": 0.06,
+    "kinds": {
+     "floor": 0.1072,
+     "ceiling": 0.0,
+     "slot_wall": 0.8854,
+     "gutter": 0.0,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0,
+     "through": 0.0003
+    }
+   },
+   "all_clings": {
+    "dp": 350,
+    "air_ms": 9.6,
+    "air_m3h": 232,
+    "slot_l_h": 2.0,
+    "film_floor": 0.0,
+    "film_under_lip": 0.726,
+    "spray": 0.001,
+    "total": 0.727,
+    "under_h_mm": 0.04,
+    "floor_h_mm": 0.05,
+    "kinds": {
+     "floor": 0.1104,
+     "ceiling": 0.0,
+     "slot_wall": 0.8823,
+     "gutter": 0.0,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0,
+     "through": 0.0003
+    }
+   },
+   "face_1pc": {
+    "dp": 350,
+    "air_ms": 9.6,
+    "air_m3h": 232,
+    "slot_l_h": 8.26,
+    "film_floor": 0.0,
+    "film_under_lip": 0.984,
+    "spray": 0.001,
+    "total": 0.984,
+    "under_h_mm": 0.05,
+    "floor_h_mm": 0.1,
+    "kinds": {
+     "floor": 0.107,
+     "ceiling": 0.0,
+     "slot_wall": 0.8855,
+     "gutter": 0.0001,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0,
+     "through": 0.0003
+    }
+   },
+   "face_5pc": {
+    "dp": 350,
+    "air_ms": 9.6,
+    "air_m3h": 232,
+    "slot_l_h": 33.32,
+    "film_floor": 0.0,
+    "film_under_lip": 3.071,
+    "spray": 0.001,
+    "total": 3.072,
+    "under_h_mm": 0.08,
+    "floor_h_mm": 0.17,
+    "kinds": {
+     "floor": 0.111,
+     "ceiling": 0.0,
+     "slot_wall": 0.8819,
+     "gutter": 0.0001,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0,
+     "through": 0.0003
+    }
+   },
+   "eject_half": {
+    "dp": 350,
+    "air_ms": 9.6,
+    "air_m3h": 232,
+    "slot_l_h": 2.0,
+    "film_floor": 0.0,
+    "film_under_lip": 0.38,
+    "spray": 0.0,
+    "total": 0.381,
+    "under_h_mm": 0.03,
+    "floor_h_mm": 0.05,
+    "kinds": {
+     "floor": 0.1152,
+     "ceiling": 0.0,
+     "slot_wall": 0.8811,
+     "gutter": 0.0,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0,
+     "through": 0.0001
+    }
+   },
+   "eject_double": {
+    "dp": 350,
+    "air_ms": 9.6,
+    "air_m3h": 232,
+    "slot_l_h": 2.0,
+    "film_floor": 0.0,
+    "film_under_lip": 0.383,
+    "spray": 0.001,
+    "total": 0.384,
+    "under_h_mm": 0.03,
+    "floor_h_mm": 0.05,
+    "kinds": {
+     "floor": 0.0978,
+     "ceiling": 0.0,
+     "slot_wall": 0.8873,
+     "gutter": 0.0001,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0001,
+     "through": 0.0005
+    }
+   },
+   "finer": {
+    "dp": 350,
+    "air_ms": 9.6,
+    "air_m3h": 232,
+    "slot_l_h": 2.0,
+    "film_floor": 0.0,
+    "film_under_lip": 0.38,
+    "spray": 0.002,
+    "total": 0.381,
+    "under_h_mm": 0.03,
+    "floor_h_mm": 0.05,
+    "kinds": {
+     "floor": 0.1146,
+     "ceiling": 0.0,
+     "slot_wall": 0.8793,
+     "gutter": 0.0001,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0001,
+     "through": 0.0007
+    }
+   },
+   "coarser": {
+    "dp": 350,
+    "air_ms": 9.6,
+    "air_m3h": 232,
+    "slot_l_h": 2.0,
+    "film_floor": 0.0,
+    "film_under_lip": 0.381,
+    "spray": 0.0,
+    "total": 0.381,
+    "under_h_mm": 0.03,
+    "floor_h_mm": 0.05,
+    "kinds": {
+     "floor": 0.109,
+     "ceiling": 0.0,
+     "slot_wall": 0.8831,
+     "gutter": 0.0,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0,
+     "through": 0.0001
+    }
+   },
+   "rain_300": {
+    "dp": 350,
+    "air_ms": 9.6,
+    "air_m3h": 232,
+    "slot_l_h": 6.0,
+    "film_floor": 0.0,
+    "film_under_lip": 1.054,
+    "spray": 0.001,
+    "total": 1.055,
+    "under_h_mm": 0.05,
+    "floor_h_mm": 0.08,
+    "kinds": {
+     "floor": 0.1106,
+     "ceiling": 0.0,
+     "slot_wall": 0.8814,
+     "gutter": 0.0,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0,
+     "through": 0.0002
+    }
+   },
+   "rain_10": {
+    "dp": 350,
+    "air_ms": 9.6,
+    "air_m3h": 232,
+    "slot_l_h": 0.2,
+    "film_floor": 0.0,
+    "film_under_lip": 0.042,
+    "spray": 0.0,
+    "total": 0.042,
+    "under_h_mm": 0.01,
+    "floor_h_mm": 0.02,
+    "kinds": {
+     "floor": 0.106,
+     "ceiling": 0.0,
+     "slot_wall": 0.8881,
+     "gutter": 0.0001,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0,
+     "through": 0.0005
+    }
+   },
+   "film_grid_2mm": {
+    "dp": 350,
+    "air_ms": 9.6,
+    "air_m3h": 232,
+    "slot_l_h": 2.0,
+    "film_floor": 0.0,
+    "film_under_lip": 0.38,
+    "spray": 0.001,
+    "total": 0.38,
+    "under_h_mm": 0.03,
+    "floor_h_mm": 0.05,
+    "kinds": {
+     "floor": 0.1123,
+     "ceiling": 0.0,
+     "slot_wall": 0.8803,
+     "gutter": 0.0,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0001,
+     "through": 0.0003
+    }
+   },
+   "film_grid_8mm": {
+    "dp": 350,
+    "air_ms": 9.6,
+    "air_m3h": 232,
+    "slot_l_h": 2.0,
+    "film_floor": 0.0,
+    "film_under_lip": 0.382,
+    "spray": 0.001,
+    "total": 0.382,
+    "under_h_mm": 0.03,
+    "floor_h_mm": 0.05,
+    "kinds": {
+     "floor": 0.1108,
+     "ceiling": 0.0,
+     "slot_wall": 0.882,
+     "gutter": 0.0,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0,
+     "through": 0.0003
+    }
+   },
+   "drops_x4": {
+    "dp": 350,
+    "air_ms": 9.6,
+    "air_m3h": 232,
+    "slot_l_h": 2.0,
+    "film_floor": 0.0,
+    "film_under_lip": 0.381,
+    "spray": 0.001,
+    "total": 0.381,
+    "under_h_mm": 0.03,
+    "floor_h_mm": 0.05,
+    "kinds": {
+     "floor": 0.1101,
+     "ceiling": 0.0,
+     "slot_wall": 0.8826,
+     "gutter": 0.0,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0,
+     "through": 0.0003
+    }
+   },
+   "kerf_face_5pc": {
+    "dp": 350,
+    "air_ms": 9.6,
+    "air_m3h": 232,
+    "slot_l_h": 33.32,
+    "film_floor": 0.0,
+    "film_under_lip": 0.0,
+    "spray": 0.001,
+    "total": 0.001,
+    "under_h_mm": 0.08,
+    "floor_h_mm": 0.17,
+    "kinds": {
+     "floor": 0.112,
+     "ceiling": 0.0,
+     "slot_wall": 0.8808,
+     "gutter": 0.0,
+     "ceiling_past_gutter": 0.0,
+     "floor_past_gutter": 0.0001,
+     "through": 0.0003
+    }
+   }
+  }
+ },
+ "extra": {
+  "drip_carried_mm at 50 Pa (1, 2, 3, 4.5, 6 mm drops)": [
+   13.0,
+   5.1,
+   2.9,
+   1.8,
+   1.4
+  ],
+  "drip_carried_mm at 100 Pa (1, 2, 3, 4.5, 6 mm drops)": [
+   22.8,
+   9.0,
+   5.5,
+   3.7,
+   2.8
+  ],
+  "drip_carried_mm at 200 Pa (1, 2, 3, 4.5, 6 mm drops)": [
+   39.9,
+   16.3,
+   11.0,
+   7.4,
+   5.5
+  ],
+  "drip_carried_mm at 350 Pa (1, 2, 3, 4.5, 6 mm drops)": [
+   62.8,
+   28.4,
+   19.2,
+   12.9,
+   9.7
+  ],
+  "drip_carried_mm at 500 Pa (1, 2, 3, 4.5, 6 mm drops)": [
+   83.8,
+   40.5,
+   27.4,
+   18.4,
+   13.9
+  ],
+  "drip_carried_mm at 700 Pa (1, 2, 3, 4.5, 6 mm drops)": [
+   109.9,
+   56.3,
+   38.2,
+   25.8,
+   19.4
+  ],
+  "drip_carried_mm at 940 Pa (1, 2, 3, 4.5, 6 mm drops)": [
+   142.5,
+   75.2,
+   51.1,
+   34.6,
+   26.1
+  ],
+  "drip_carried_mm at 1400 Pa (1, 2, 3, 4.5, 6 mm drops)": [
+   206.4,
+   110.7,
+   75.6,
+   51.2,
+   38.8
+  ]
+ },
+ "before_the_drip_groove": {
+  "ledge_crossed_at_Pa, gutter blocked, rain 10": 27,
+  "implied_cost_per_distance, rain 10": 0.013,
+  "ledge_crossed_at_Pa, gutter blocked, rain 100": 41,
+  "implied_cost_per_distance, rain 100": 0.021,
+  "ledge_crossed_at_Pa, gutter blocked, rain 300": 48,
+  "implied_cost_per_distance, rain 300": 0.024,
+  "under_lip_threshold_Pa": 45,
+  "under_lip_threshold_mm": 4.5,
+  "bars_per_slope": 767,
+  "whole windward slope, l/h at 100 Pa, 100 mm/h": 137,
+  "share_of_rain": 0.0043
+ },
+ "sizes_in": {
+  "groove_w": 2.5,
+  "groove_d": 1.0,
+  "tip_w": 0.5,
+  "tip_d": 0.5,
+  "side_lap": 8.0,
+  "side_lip": 11.5,
+  "gap": 0.375,
+  "course": 27.658633
+ }
+}

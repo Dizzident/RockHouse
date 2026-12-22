@@ -214,7 +214,7 @@ def e101(h, proj, R):
     sh.table(17.2, yb3 - .4, ["Backup", "Demand", "Size"], BT, [1.9, 3.3, 3.8], h=.09, title="BATTERY AND GENERATOR (usable = nominal x 0.9 DoD x 0.95 x 0.8 end of life)")
     sh.side_notes(["1. Design-stage sizes for the electrical engineer; ESA permit required. The battery must be a listed system (UL 9540 / CSA C22.2 No. 340) with an outdoor enclosure 3 m from the house.",
                    f"2. A {b['whole_nominal']:.0f} kWh battery is utility-scale for a house: it needs the ESA's and the utility's review, and NFPA 855 / CSA C22.1 Section 64 limits apply.",
-                   "3. Panels W and E stand on drywall partitions in the storage closet and the pantry (on the wall at its north end, beside chase CP); the main panel, EP and the transfer equipment on the free-standing frame in the plant room.",
+                   "3. Panels W and E stand on drywall partitions in the storage closet and the pantry (on the wall at its north end, beside chase CP); the main panel, EP and the transfer equipment in the weatherproof service cabinet outdoors by the generator (2026-12-22: a flooded basement must not take the power); only the plant's sub-panel is in the basement.",
                    "4. Wiring runs in the drywall rooms' 2 1/2 in service layer and the floor zones; the bare-stone rooms get floor boxes and fittings fed from below."]); return sh
 
 
@@ -232,12 +232,12 @@ def e102(h, proj, R):
                                     "Bare-stone rooms (hall, entry, rec room, the basement's west and east cross walls): floor boxes in the floor zone, uplights in the floor slots' plenum;",
                                     "  no box, conduit or fitting on the sandstone. The heater's ring chandelier was removed (A-503).",
                                     "Wiring: in the drywall rooms' 2 1/2 in service layer and in the floor zones; vertical runs in the chases.",
-                                    "Feeders: main panel (plant room) to panel W through SL-10 and SL-11 in the main-floor zone; to panel E up CP."]), .11)
+                                    "Feeders: main panel (outdoor service cabinet) through SL-2 to panel W through SL-10 and SL-11 in the main-floor zone; to panel E up CP."]), .11)
     basement_inset(h, sh, (17.4, 9.2), .15, "Basement: lounge, bar and arcade power; wine cooling", R, ("conduit", "pipe"))
-    sh.ptext(17.4, 8.6, "\n".join(["E-B: bar and lounge circuits from the main panel, under the plant room's beams and through SL-10, down inside the back bar: two refrigerators, ice maker,",
+    sh.ptext(17.4, 8.6, "\n".join(["E-B: bar and lounge circuits from panel W, under the plant room's beams and through SL-10, down inside the back bar: two refrigerators, ice maker,",
                                     "  the sink's drain pump, the back bar's onyx and shelf lighting, the vaults' LED, four arcade cabinets and the popcorn cart.",
                                     "R-W: refrigerant line sets from the condensing unit CU-W (plant room) to the cellar units WC-1 (north wine wall), WC-3 (west) and WC-2 (reserve cellar),",
-                                    "  in the main-floor zone through SL-10 and SL-11, between the spiral wells and the heater's basin. CU-W and the cellar units on their own 240 V circuit from the main panel (backed by",
+                                    "  in the main-floor zone through SL-10 and SL-11, between the spiral wells and the heater's basin. CU-W and the cellar units on their own 240 V circuit from the plant sub-panel (backed by",
                                     "  the whole-house battery and the generator)."]), .1)
     sh.side_notes(["1. Lighting design (scenes, fixtures) is fit-out; this sheet fixes circuits and routes only.", "2. Lightning protection: duplex down conductors at each gable (S-001)."]); return sh
 
@@ -249,7 +249,7 @@ def c101(h, proj, R):
     t = h.tw; v.rect(-t, -t, h.L + t, h.D + t, "granite", "cut"); v.rect(-16, -27, h.L + 16, h.D + 24, "none", "light"); v.text(56, 25, "HOUSE", .14, bold=True, bg=True)
     S = SV.SITE
     for k in ("tank", "bed"): b = S[k]["box"]; v.rect(*b, "gravel" if k == "bed" else "grey", "edge"); v.text((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, S[k]["name"], .075, bg=True)
-    for k in ("generator", "ess", "propane", "pedestal"): b = S[k]["box"]; v.rect(*b, "steel", "steel"); v.text(b[2] + 3, (b[1] + b[3]) / 2, S[k]["name"], .075, ha="left", bg=True)
+    for k in ("generator", "ess", "service", "propane", "pedestal"): b = S[k]["box"]; v.rect(*b, "steel", "steel"); v.text(b[2] + 3, (b[1] + b[3]) / 2, S[k]["name"], .075, ha="left", bg=True)
     for q in S["snorkels"] + [S["vent"]]: v.rect(*q["box"], "granite", "edge")
     v.text(124, 18, "SNORKELS", .07, ha="left", bg=True); v.text(121, 81, "VENT PILLAR", .07, ha="left", bg=True)
     w = S["well"]["c"]; v.circle(w, 2.0, "cut", "steel"); v.text(w[0] + 4, w[1], S["well"]["name"], .075, ha="left", bg=True)
