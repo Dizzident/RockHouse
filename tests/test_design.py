@@ -682,3 +682,17 @@ def test_water_flood_and_snow_changes(h):
     s = Scene(h); s.ground(); A = h.areaway; W = A["walls"]["W"]["box"]                                                                    # paved right up to the outside stair: no open strip between its wall and the house
     assert (s.parts["apron"][1] ^ box(h.L + h.tw + .1, W[1] + .1, A["grade"] - .3, W[0] - .1, W[3], A["grade"] - .1)).volume() > .19 * (W[0] - h.L - h.tw - .2) * (W[3] - W[1] - .1)
     assert SV.SITE["service"]["box"][0] > h.L + h.tw                                                                                   # the main panel stands outdoors
+
+
+def test_kitchen_works(h):
+    """Owner, 2026-12-22: 4 1/2 ft from the island to the range, a dishwasher beside each sink, a waste pull-out, a hood wider and as deep as the range,
+    upper cabinets to the ceiling, none of it in front of a window; the island's drain clear of the floor beam; the arch wall bare on the kitchen side."""
+    from rockhouse import services as SV
+    it = {i.name: i for i in h.items if i.level == "main"}; R, H, I = it["double-wide gas range"], it["range hood"], it["island granite top"]
+    assert 4.4 <= R.x0 - I.x1 <= 4.75 and H.y0 <= R.y0 - .4 and H.y1 >= R.y1 + .4 and H.x0 <= R.x0 + .05
+    for d, s, ax in (("dishwasher (island)", "integral granite sink (island)", "y"), ("dishwasher (main)", "integral granite sink (main)", "x")):
+        assert 0 <= getattr(it[d], ax + "0") - getattr(it[s], ax + "1") < 1, d
+    assert "waste pull-out (island)" in it and [f["type"] for f in SV.fixtures(h)].count("dishwasher") == 2 and [f["type"] for f in SV.fixtures(h)].count("washer") == 1
+    up = [i for n, i in it.items() if n.startswith("upper")]; assert max(i.z1 for i in up) > 11.9 and all(i.y0 >= H.y1 or i.y1 <= H.y0 for i in up)
+    wins = [o for o in h.openings if o.level == "main" and o.wall == "S" and o.c > 95]; assert not [i.name for i in up for o in wins if i.y0 < 1 and i.x0 < o.c + o.w / 2 and i.x1 > o.c - o.w / 2]
+    drop = next(r for r in SV.RUNS if r["id"] == "S-KI")["pts"]; assert all(abs(a[0] - f) > .6 for a, b in zip(drop, drop[1:]) if a[2] != b[2] and min(a[2], b[2]) < -.3 for f in h.grid)

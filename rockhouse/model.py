@@ -666,13 +666,20 @@ class House:
         a("base cabinet S", "main", 94, self.fin, e, 2.7 + o, 0, 2.83, m="cabinet")
         a("granite counter E1", "main", e - 2.1, 2.8 + o, e, 10.5, 2.83, 3.0, m="counter"); a("granite counter E2", "main", e - 2.1, 15.5, e, 19.4, 2.83, 3.0, m="counter")
         a("granite counter S", "main", 94, self.fin, e, 2.8 + o, 2.83, 3.0, m="counter")
-        a("double-wide gas range", "main", e - 2.3, 10.5, e, 15.5, 0, 3.0, m="steel"); a("range hood", "main", e - 2, 10.5, e, 15.5, 6.0, 8.5, m="steel")
+        a("double-wide gas range", "main", e - 2.3, 10.5, e, 15.5, 0, 3.0, m="steel"); a("range hood", "main", e - 2.33, 10.0, e, 16.0, 6.0, 8.5, m="steel")      # 6 in past the range each side and as deep (2026-12-22)
         a("refrigerator", "main", e - 2.5, 19.5, e, 24.5, 0, 7.5, m="steel")
-        a("upper cabinet E1", "main", e - 1.1, 2.7 + o, e, 10.3, 4.6, 8.5, m="cabinet"); a("upper cabinet E2", "main", e - 1.1, 15.7, e, 19.4, 4.6, 8.5, m="cabinet")
-        a("island base", "main", 100.2, 6.5, 103.8, 20.5, 0, 2.83, m="cabinet"); a("island granite top", "main", 99, 6.2, 104, 20.8, 2.83, 3.0, m="counter")
-        a("integral granite sink (island)", "main", 101.9, 12.0, 103.5, 14.7, 2.1, 3.0, m="sink")
+        a("upper cabinet E1", "main", e - 1.1, 2.7 + o, e, 9.9, 4.6, 8.5, m="cabinet"); a("upper cabinet E2", "main", e - 1.1, 16.1, e, 19.4, 4.6, 8.5, m="cabinet")
+        # to the ceiling (owner, 2026-12-22): a second row with lit glass doors, reached by a rolling ladder that hooks on a rail along each run; a closed one over the refrigerator
+        a("upper glass cabinet E1", "main", e - 1.1, 2.7 + o, e, 9.9, 8.5, 11.95, m="cabinet"); a("upper glass cabinet E2", "main", e - 1.1, 16.1, e, 19.4, 8.5, 11.95, m="cabinet")
+        a("upper cabinet over the refrigerator", "main", e - 2, 19.5, e, 24.5, 7.65, 11.95, m="cabinet")
+        # the island stands 4 ft 6 in from the range (owner, 2026-12-22; it was 5 ft 6 in)
+        a("island base", "main", 101.2, 6.5, 104.8, 20.5, 0, 2.83, m="cabinet"); a("island granite top", "main", 100, 6.2, 105, 20.8, 2.83, 3.0, m="counter")
+        # under the counters: a dishwasher beside each sink, and the pull-out for waste, recycling and compost on the island sink's other side
+        a("dishwasher (island)", "main", 102.8, 15.0, 104.8, 17.0, .33, 2.83, m="steel"); a("waste pull-out (island)", "main", 102.8, 9.9, 104.8, 11.7, .33, 2.83, m="cabinet")
+        a("dishwasher (main)", "main", 100.25, self.fin, 102.25, 2.7 + o, .33, 2.83, m="steel")
+        a("integral granite sink (island)", "main", 102.9, 12.0, 104.5, 14.7, 2.1, 3.0, m="sink")
         a("integral granite sink (main)", "main", 96.9, 1.0 + o, 100.1, 2.5 + o, 2.1, 3.0, m="sink")
-        for k in range(5): a(f"stool {k+1}", "main", 97.6, 7.5 + 2.6 * k, 98.9, 8.8 + 2.6 * k, 0, 2.2, m="fabric")
+        for k in range(5): a(f"stool {k+1}", "main", 98.6, 7.5 + 2.6 * k, 99.9, 8.8 + 2.6 * k, 0, 2.2, m="fabric")
         # pantry (House.pantry): open shelving on the walls, the walk-in cooler and freezer on the east gable, a granite work counter under W31
         P = self.pantry
         for n_, b in P["shelving"].items(): a(n_, "main", *b, 0, 8, m="cabinet")

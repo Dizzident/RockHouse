@@ -51,18 +51,18 @@
    "info": 38
   }
  },
- "seconds": 49.02608323097229,
+ "seconds": 40.61480140686035,
  "check_seconds": {
-  "a": 6.49,
-  "b": 3.12,
-  "c": 1.36,
+  "a": 5.8,
+  "b": 2.51,
+  "c": 1.29,
   "d": 0.14,
-  "e": 0.05,
-  "f": 0.92,
-  "g": 8.05,
+  "e": 0.04,
+  "f": 0.9,
+  "g": 8.3,
   "h": 0.09,
-  "i": 1.47,
-  "j": 1.16
+  "i": 1.37,
+  "j": 1.13
  },
  "light_source": "predicted from blender/build_scene.py lighting()",
  "rationale": {
@@ -440,7 +440,7 @@
    "sev": "error",
    "level": "main",
    "room": "Kitchen",
-   "msg": "reached only through Breakfast / family room (open), Pantry (door 1-pan), Dining (open): open it off a hall, corridor, gallery or vestibule",
+   "msg": "reached only through Dining (open), Breakfast / family room (open), Pantry (door 1-pan): open it off a hall, corridor, gallery or vestibule",
    "at": [
     94.0,
     0.21,
@@ -491,23 +491,6 @@
    "sev": "warning",
    "level": "main",
    "room": "Breakfast / family room",
-   "msg": "also opens straight into Kitchen (open): rooms of different use in a row",
-   "at": [
-    76.7,
-    25.0,
-    0.0,
-    99.0,
-    49.79,
-    12.0
-   ],
-   "key": "e:main:Breakfast / family room:pass-through Kitchen@88,37",
-   "allowed": "owner: one open living area, no doors between (2026-12-18)"
-  },
-  {
-   "check": "e",
-   "sev": "warning",
-   "level": "main",
-   "room": "Breakfast / family room",
    "msg": "also opens straight into Dining (open): rooms of different use in a row",
    "at": [
     76.7,
@@ -518,6 +501,23 @@
     12.0
    ],
    "key": "e:main:Breakfast / family room:pass-through Dining@88,37",
+   "allowed": "owner: one open living area, no doors between (2026-12-18)"
+  },
+  {
+   "check": "e",
+   "sev": "warning",
+   "level": "main",
+   "room": "Breakfast / family room",
+   "msg": "also opens straight into Kitchen (open): rooms of different use in a row",
+   "at": [
+    76.7,
+    25.0,
+    0.0,
+    99.0,
+    49.79,
+    12.0
+   ],
+   "key": "e:main:Breakfast / family room:pass-through Kitchen@88,37",
    "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {
@@ -1166,7 +1166,7 @@
    "sev": "info",
    "level": "-",
    "room": "-",
-   "msg": "13 sleeve stones; 35 crossings of frame lines by E-W runs in the floor zones (web openings; 8 of them drawn in the plant room and storage)",
+   "msg": "13 sleeve stones; 36 crossings of frame lines by E-W runs in the floor zones (web openings; 8 of them drawn in the plant room and storage)",
    "at": [
     0.0,
     0.0

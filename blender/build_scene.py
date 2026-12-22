@@ -117,7 +117,7 @@ def mats():
     m = bpy.data.materials.new("glass"); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); o = t.nodes.new("ShaderNodeOutputMaterial"); gl = t.nodes.new("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = 0.0; tr = t.nodes.new("ShaderNodeBsdfTransparent"); tr.inputs[0].default_value = (.93, .96, .95, 1); fr = t.nodes.new("ShaderNodeFresnel"); fr.inputs[0].default_value = 1.35; lp = t.nodes.new("ShaderNodeLightPath"); mu = t.nodes.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; mx = t.nodes.new("ShaderNodeMixShader")
     t.links.new(fr.outputs[0], mu.inputs[0]); t.links.new(lp.outputs["Is Camera Ray"], mu.inputs[1]); t.links.new(mu.outputs[0], mx.inputs[0]); t.links.new(tr.outputs[0], mx.inputs[1]); t.links.new(gl.outputs[0], mx.inputs[2]); t.links.new(mx.outputs[0], o.inputs[0]); MAT["glass"] = m
     def em(n, c, s): g = N(n); g.set((0, 0, 0), 1); g.b.inputs["Emission Color"].default_value = (*c, 1); g.b.inputs["Emission Strength"].default_value = s; return g
-    em("lamp", (1, .78, .52), 14); em("downlight", (1, .86, .68), 9); g = em("screen", (.25, .45, .8), .55); im = OUT / "stills" / "exterior_south.png"
+    em("lamp", (1, .90, .79), 14); em("downlight", (1, .93, .85), 9); g = em("screen", (.25, .45, .8), .55); im = OUT / "stills" / "exterior_south.png"
     if im.exists(): t = g.n("ShaderNodeTexImage"); t.image = bpy.data.images.load(str(im)); t.image.pack(); g.l(t.outputs[0], g.b.inputs["Emission Color"])
     em("flame", (.15, .35, 1.0), 6)
     # the heater's fire (2026-12-20; rockhouse.textures.fire and embers_logs): flame cards showing a frame of the flipbook, their brightness as alpha;
@@ -181,7 +181,7 @@ def cyl(name, mat, x, y, z0, z1, r, r1=None, n=20, c="furniture", axis="z"):
     return o
 
 
-def light(x, y, z, sx, sy, power, color=(1, .84, .66), rot=(0, 0, 0), c="lights"):
+def light(x, y, z, sx, sy, power, color=(1, .92, .83), rot=(0, 0, 0), c="lights"):
     d = bpy.data.lights.new("area", "AREA"); d.shape = "RECTANGLE"; d.size, d.size_y = sx * F, sy * F; d.energy = power; d.color = color; o = bpy.data.objects.new("area", d); o.location = (x * F, y * F, z * F); o.rotation_euler = rot; o.visible_camera = o.visible_glossy = False; col(c).objects.link(o); return o
 
 
@@ -441,7 +441,7 @@ def stool(x, y, z, back=None, h=2.2, mat="leather"):
 
 
 def lamp(x, y, z, h=2.2):
-    cyl("lamp_base", "brass", x, y, z, z + .08, .3); cyl("lamp_stem", "brass", x, y, z, z + h - .7, .04); cyl("lamp_shade", "linen", x, y, z + h - .8, z + h, .5, .36, n=28); cyl("lamp_bulb", "lamp", x, y, z + h - .78, z + h - .6, .2)
+    cyl("lamp_base", "brushed_steel", x, y, z, z + .08, .3); cyl("lamp_stem", "brushed_steel", x, y, z, z + h - .7, .04); cyl("lamp_shade", "linen", x, y, z + h - .8, z + h, .5, .36, n=28); cyl("lamp_bulb", "lamp", x, y, z + h - .78, z + h - .6, .2)
 
 
 def desk(i, monitor=False):
@@ -453,7 +453,7 @@ def desk(i, monitor=False):
     return q
 
 
-def pendant(x, y, top, low, shade="brass", r=.55):
+def pendant(x, y, top, low, shade="brushed_steel", r=.55):
     cyl("pend_cord", "black", x, y, low + .7, top, .015, n=6); cyl("pend_shade", shade, x, y, low, low + .7, r, .12, n=32); cyl("pend_bulb", "lamp", x, y, low - .02, low + .1, .2)
 
 
@@ -490,10 +490,26 @@ def shelf_unit(level, q, side, a0, a1, z, depth, top, fill="books", taken=()):
 
 # ------------------------------------------------------------ kitchen and pantry
 def kitchen():
-    rk = room("Kitchen", "main"); q = rk["rects"][0]; e = q[2]; z = LV["main"]; ceil = z + rk["ceiling"]
+    rk = room("Kitchen", "main"); q = rk["rects"][0]; e = q[2]; z = LV["main"]; ceil = z + rk["ceiling"]; warm_ = (1, .93, .85)
+    def round_sink(x0, y0, x1, y1):
+        """A cabinet body, cut out round the sink let into it (it used to close the bowl like a lid)."""
+        k = next((B(i) for i in items("integral granite sink", "main") if ov(B(i), (x0, y0, x1, y1))), None)
+        if not k: return [(x0, y0, .33, x1, y1, 2.83)]
+        a, b, c, d = max(k[0] - .1, x0), max(k[1] - .1, y0), min(k[2] + .1, x1), min(k[3] + .1, y1)
+        R = [(x0, y0, .33, x1, y1, 1.95), (x0, y0, 1.95, a, y1, 2.83), (c, y0, 1.95, x1, y1, 2.83), (a, y0, 1.95, c, b, 2.83), (a, d, 1.95, c, y1, 2.83)]
+        return [q for q in R if q[3] - q[0] > .01 and q[4] - q[1] > .01]
+    def fronts(a, b, own, ax):
+        """A run's fronts from a to b: (from, to, the item with a front of its own or None), the rest shared out at about 2 ft."""
+        out = []
+        for i in sorted(own, key=lambda i: B(i)[ax]) + [None]:
+            c = B(i)[ax] if i else b; n = max(1, round((c - a) / 2.05)) if c - a > .3 else 0; out += [(a + (c - a) * k / n, a + (c - a) * (k + 1) / n, None) for k in range(n)]
+            if i: out.append((c, B(i)[ax + 2], i)); a = B(i)[ax + 2]
+        return out
     def run_x(x0, x1, y0, y1, fx1):                                      # run on the south wall, fronts face north; fx1: end of the fronts (blind corner beyond)
-        n = max(1, round((fx1 - x0) / 2.05)); w = (fx1 - x0) / n; bx("toe", "black", x0, y0, 0, x1, y1 - .25, .33, 0); bx("carcass", "cabinet", x0, y0, .33, x1, y1 - .08, 2.83, 0)
-        for i in range(n): bx("door", "cabinet", x0 + i * w + .02, y1 - .08, .36, x0 + (i + 1) * w - .02, y1, 2.1, .015); bx("drawer", "cabinet", x0 + i * w + .02, y1 - .08, 2.14, x0 + (i + 1) * w - .02, y1, 2.8, .015); bx("pull", "brass", x0 + (i + .5) * w - .25, y1, 2.45, x0 + (i + .5) * w + .25, y1 + .07, 2.49, .01)
+        bx("toe", "black", x0, y0, 0, x1, y1 - .25, .33, 0); [bx("carcass", "cabinet", *b, 0) for b in round_sink(x0, y0, x1, y1 - .08)]
+        for a, b_, dw in fronts(x0, fx1, [i for i in items("dishwasher", "main") if inside(B(i), (x0, y0, x1, y1))], 0):
+            if dw: bx("dishwasher", "stainless", a + .02, y1 - .08, .36, b_ - .02, y1 + .01, 2.8, .015); bx("dw_handle", "brushed_steel", a + .2, y1 + .08, 2.55, b_ - .2, y1 + .14, 2.61, .02); [bx("dw_post", "brushed_steel", u, y1, 2.56, u + .05, y1 + .1, 2.6, 0) for u in (a + .3, b_ - .35)]; continue
+            bx("door", "cabinet", a + .02, y1 - .08, .36, b_ - .02, y1, 2.1, .015); bx("drawer", "cabinet", a + .02, y1 - .08, 2.14, b_ - .02, y1, 2.8, .015); bx("pull", "brushed_steel", (a + b_) / 2 - .25, y1, 2.45, (a + b_) / 2 + .25, y1 + .07, 2.49, .01)
     def run_y(x1, y0, y1, n, z0=.33, z1=2.83, dep=2.0, sgn=-1, drawers=True, mat="cabinet"):      # fronts face west (sgn -1) or east
         w = (y1 - y0) / n; xf = x1 + sgn * dep; a, b = sorted((x1, xf - sgn * .08)); bx("carcass", mat, a, y0, z0, b, y1, z1, 0)
         if z0 < 1: bx("toe", "black", *((a + .2, y0, 0, b, y1, z0) if sgn < 0 else (a, y0, 0, b - .2, y1, z0)), 0)
@@ -501,7 +517,7 @@ def kitchen():
             p, q_ = sorted((xf, xf - sgn * .08)); ya, yb = y0 + i * w + .02, y0 + (i + 1) * w - .02
             if drawers: bx("door", mat, p, ya, z0 + .03, q_, yb, 2.1, .015); bx("drawer", mat, p, ya, 2.14, q_, yb, z1 - .03, .015); zz = 2.45
             else: bx("door", mat, p, ya, z0 + .02, q_, yb, z1 - .02, .015); zz = z0 + .3
-            p, q_ = sorted((xf, xf + sgn * .07)); bx("pull", "brass", p, (ya + yb) / 2 - .25, zz, q_, (ya + yb) / 2 + .25, zz + .04, .01)
+            p, q_ = sorted((xf, xf + sgn * .07)); bx("pull", "brushed_steel", p, (ya + yb) / 2 - .25, zz, q_, (ya + yb) / 2 + .25, zz + .04, .01)
     def top_with_sink(x0, y0, x1, y1, s, z0=2.83, z1=3.0):
         a, b, c, d = s
         for r in ((x0, y0, a, y1), (c, y0, x1, y1), (a, y0, c, b), (a, d, c, y1)): bx("counter", "counter", r[0], r[1], z0, r[2], r[3], z1, 0)
@@ -509,16 +525,36 @@ def kitchen():
         for r in ((a - .08, b - .08, a, d + .08), (c, b - .08, c + .08, d + .08), (a, b - .08, c, b), (a, d, c, d + .08)): bx("sink_wall", "counter", r[0], r[1], 2.0, r[2], r[3], z0, 0)
         cyl("drain", "stainless", (a + c) / 2, (b + d) / 2, 2.08, 2.1, .14)
     def faucet(x, y, dx, dy):
-        cyl("faucet", "brass", x, y, 3.0, 4.25, .045)
+        cyl("faucet", "brushed_steel", x, y, 3.0, 4.25, .045)
         for i in range(8):
-            a0, a1 = math.pi * i / 8, math.pi * (i + 1) / 8; P_ = [(x + dx * .3 * (1 - math.cos(a)), y + dy * .3 * (1 - math.cos(a)), 4.25 + .3 * math.sin(a)) for a in (a0, a1)]; tube(P_, .04, "brass")
-        cyl("faucet", "brass", x + dx * .6, y + dy * .6, 3.95, 4.26, .045)
+            a0, a1 = math.pi * i / 8, math.pi * (i + 1) / 8; P_ = [(x + dx * .3 * (1 - math.cos(a)), y + dy * .3 * (1 - math.cos(a)), 4.25 + .3 * math.sin(a)) for a in (a0, a1)]; tube(P_, .04, "brushed_steel")
+        cyl("faucet", "brushed_steel", x + dx * .6, y + dy * .6, 3.95, 4.26, .045)
     east = lambda i: i["x1"] > e - .1 and i["y1"] - i["y0"] > i["x1"] - i["x0"]
     base = items("base cabinet", "main"); ex = [i for i in base if east(i)]
     for i in base:
         if east(i): run_y(i["x1"], i["y0"], i["y1"], max(1, round((i["y1"] - i["y0"]) / 2)))
         else: run_x(i["x0"], i["x1"], i["y0"], i["y1"], min([j["x0"] for j in ex if j["y0"] < i["y1"] + 1] or [i["x1"]]))
     for i in items("upper cabinet", "main"): run_y(i["x1"], i["y0"], i["y1"], max(1, round((i["y1"] - i["y0"]) / 1.6)), i["z0"], i["z1"], i["x1"] - i["x0"], drawers=False)
+    ups = [i for i in items("upper cabinet", "main") if i["z0"] < 5]
+    for i in ups:                                                       # LED strip under each upper cabinet, at its front edge, washing the counter and the splash
+        x0, y0, x1, y1 = B(i); bx("counter_led", "lamp", x0 + .12, y0 + .15, i["z0"] - .03, x0 + .2, y1 - .15, i["z0"], 0); light(x0 + .3, (y0 + y1) / 2, i["z0"] - .06, .25, y1 - y0 - .4, 1.5 * (y1 - y0), (1, .93, .85))
+    for i in items("upper glass cabinet", "main"):                      # the second row: framed glass doors, glass shelves, lit from the top; a rail for the ladder under its doors
+        x0, y0, x1, y1 = B(i); z0, z1 = i["z0"], i["z1"]; n = max(1, round((y1 - y0) / 1.6)); w = (y1 - y0) / n; t = .06; xd = x0 + .08
+        many("glass_carcass", "cabinet", [(x1 - t, y0, z0, x1, y1, z1), (xd, y0, z0, x1 - t, y1, z0 + t), (xd, y0, z1 - .25, x1 - t, y1, z1), (xd, y0, z0 + t, x1 - t, y0 + t, z1 - .25), (xd, y1 - t, z0 + t, x1 - t, y1, z1 - .25)])
+        fr_ = []; gl_ = []; sh_ = [(xd + .05, y0 + t, z0 + zz, x1 - t, y1 - t, z0 + zz + .03) for zz in (1.1, 2.15)]
+        for k in range(n):
+            a, b_ = y0 + k * w + .02, y0 + (k + 1) * w - .02; s_ = .17; fr_ += [(x0, a, z0 + .02, xd, a + s_, z1 - .02), (x0, b_ - s_, z0 + .02, xd, b_, z1 - .02), (x0, a + s_, z0 + .02, xd, b_ - s_, z0 + .02 + s_), (x0, a + s_, z1 - .02 - s_, xd, b_ - s_, z1 - .02)]
+            gl_.append((x0 + .03, a + s_, z0 + .02 + s_, x0 + .05, b_ - s_, z1 - .02 - s_)); bx("pull", "brushed_steel", x0 - .07, (a + b_) / 2 - .25, z0 + .09, x0, (a + b_) / 2 + .25, z0 + .13, .01)
+            for zz in (t, 1.13, 2.18):                                 # dishes and glasses
+                for q_ in (.3, .5, .7): u = a + q_ * (b_ - a); cyl("dish", "white_ceramic", (xd + x1) / 2, u, z0 + zz, z0 + zz + (.28 if zz < 2 else .4), .1, .15 if zz < 2 else .11, n=16)
+        many("glass_door_frame", "cabinet", fr_); many("glass_door", "glass", gl_); many("glass_shelf", "glass", sh_)
+        bx("cabinet_led", "lamp", xd + .06, y0 + .1, z1 - .28, xd + .12, y1 - .1, z1 - .25, 0); light((xd + x1) / 2, (y0 + y1) / 2, z1 - .3, .5, y1 - y0 - .4, .8 * (y1 - y0), (1, .93, .85))
+        tube([(x0 - .2, y0 + .05, z0 - .02), (x0 - .2, y1 - .05, z0 - .02)], .035, "brushed_steel"); [bx("rail_post", "brushed_steel", x0 - .2, y - .03, z0 - .04, x0, y + .03, z0, 0) for y in (y0 + .2, (y0 + y1) / 2, y1 - .2)]
+    run = min(items("upper glass cabinet", "main"), key=lambda i: i["y0"], default=None)
+    if run:                                                             # the rolling ladder, parked at the corner end of the long run; it lifts off to hook on the other rail
+        xt, zt = run["x0"] - .2, run["z0"] - .02; xb = xt - 1.65; a, b_ = run["y0"] + .7, run["y0"] + 2.1; X = lambda z_: xb + (xt - xb) * z_ / zt
+        for y in (a, b_): tube([(X(.15), y, .15), (X(zt + .25), y, zt + .25)], .055, "oak_z"); cyl("ladder_wheel", "black", X(.12), .12, y - .04, y + .04, .12, axis="y", n=20); tube([(xt - .02, y, zt + .16), (xt + .05, y, zt + .1), (xt + .05, y, zt - .03)], .025, "brushed_steel")
+        for k in range(1, 9): z_ = k * zt / 9; bx("ladder_tread", "oak", X(z_) - .16, a, z_ - .05, X(z_) + .16, b_, z_ + .03, .01)
     sinks = items("integral granite sink", "main"); tops = items("granite counter", "main") + [t for t in [item("island granite top")] if t]
     for t in tops:
         s = next((k for k in sinks if inside(B(k), B(t))), None)
@@ -531,33 +567,39 @@ def kitchen():
         else: bx("counter", "counter", *B(t)[:2], t["z0"], *B(t)[2:], t["z1"], 0)
     et = [t for t in tops if east(t)]
     if et: bx("splash", "counter", e - .06, min(t["y0"] for t in et), 3.0, e, max(t["y1"] for t in et), 4.6, 0)
+    hd = item("range hood")
+    if et and hd: bx("range_slab", "counter", e - .06, hd["y0"] - .1, 4.6, e, hd["y1"] + .1, hd["z0"] + .3, 0)                 # one slab from the range up behind the hood (2026-12-22)
     ib, it = item("island base"), item("island granite top")
     if ib and it:
-        s = next((k for k in sinks if inside(B(k), B(it))), None); de = (mid(s)[0] if s else ib["x1"]) >= mid(ib)[0]; x0, y0, x1, y1 = B(ib); n = max(1, round((y1 - y0) / 2)); w = (y1 - y0) / n
-        bx("island_core", "cabinet_light", x0 + (0 if de else .08), y0, .33, x1 - (.08 if de else 0), y1, 2.83, 0); bx("island_toe", "black", x0 + .2, y0 + .2, 0, x1 - .3, y1 - .2, .33, 0)
+        s = next((k for k in sinks if inside(B(k), B(it))), None); de = (mid(s)[0] if s else ib["x1"]) >= mid(ib)[0]; x0, y0, x1, y1 = B(ib)
+        [bx("island_core", "cabinet_light", *b, 0) for b in round_sink(x0 + (0 if de else .08), y0, x1 - (.08 if de else 0), y1)]; bx("island_toe", "black", x0 + .2, y0 + .2, 0, x1 - .3, y1 - .2, .33, 0)
         xd = x1 - .08 if de else x0
-        for k in range(n):
-            y = y0 + k * w; bx("idoor", "cabinet_light", xd, y + .02, .36, xd + .08, y + w - .02, 2.1, .015); bx("idrawer", "cabinet_light", xd, y + .02, 2.14, xd + .08, y + w - .02, 2.8, .015); px = xd + .08 if de else xd - .07; bx("pull", "brass", px, y + w / 2 - .25, 2.45, px + .07, y + w / 2 + .25, 2.49, .01); bx("ipanel", "cabinet_light", *((x0 - .08, y + .1, .45, x0, y + w - .1, 2.7) if de else (x1, y + .1, .45, x1 + .08, y + w - .1, 2.7)), .015)
+        own = items("dishwasher (island)") + items("waste pull-out") + [dict(s, y0=s["y0"] - .3, y1=s["y1"] + .3)] * bool(s)
+        for a, b_, i_ in fronts(y0, y1, own, 1):
+            y, w = a, b_ - a; bx("ipanel", "cabinet_light", *((x0 - .08, y + .1, .45, x0, y + w - .1, 2.7) if de else (x1, y + .1, .45, x1 + .08, y + w - .1, 2.7)), .015); px = xd + .08 if de else xd - .07; nm = i_["name"] if i_ else ""
+            if nm.startswith("dishwasher"): bx("dishwasher", "stainless", xd, y + .02, .36, xd + .09, y + w - .02, 2.8, .015); bx("dw_handle", "brushed_steel", px + .07, y + .2, 2.55, px + .13, y + w - .2, 2.61, .02); [bx("dw_post", "brushed_steel", px, u, 2.56, px + .1, u + .05, 2.6, 0) for u in (y + .3, y + w - .35)]; continue
+            if nm.startswith("waste"): bx("idoor", "cabinet_light", xd, y + .02, .36, xd + .08, y + w - .02, 2.8, .015); bx("pull", "brushed_steel", px, y + w / 2 - .45, 2.6, px + .07, y + w / 2 + .45, 2.64, .01); continue
+            if nm: [(bx("idoor", "cabinet_light", xd, u + .02, .36, xd + .08, u + w / 2 - .02, 2.8, .015), bx("pull", "brushed_steel", px, u + w / 4 - .25, 2.6, px + .07, u + w / 4 + .25, 2.64, .01)) for u in (y, y + w / 2)]; continue      # under the sink
+            bx("idoor", "cabinet_light", xd, y + .02, .36, xd + .08, y + w - .02, 2.1, .015); bx("idrawer", "cabinet_light", xd, y + .02, 2.14, xd + .08, y + w - .02, 2.8, .015); bx("pull", "brushed_steel", px, y + w / 2 - .25, 2.45, px + .07, y + w / 2 + .25, 2.49, .01)
         tx, ty = mid(it); h = (it["y1"] - it["y0"]) / 2
-        for y in (ty - h * .55, ty, ty + h * .55): pendant(tx, y, ceil, 6.7)
+        for y in (ty - h * .55, ty, ty + h * .55): pendant(tx, y, ceil, 6.7, "brushed_steel")
         x, y = it["x0"] + 2, it["y1"] - 2.8; cyl("bowl", "white_ceramic", x, y, 3.0, 3.3, .3, .55, n=32); [cyl("apple", "food", x + a, y + b, 3.25, 3.45, .13, .09) for a, b in ((0, 0), (.22, .1), (-.2, .12), (.02, -.23))]
-        for s_ in items("stool", "main"): x, y = mid(s_); stool(x, y, 0, facing(s_, *mid(it)))
+        for s_ in items("stool", "main"): x, y = mid(s_); stool(x, y, 0, facing(s_, *mid(it)), mat="wood")
     r = next((i for i in M["items"] if "range" in i["name"] and "hood" not in i["name"]), None)
     if r:
         xf, y0, x1, y1 = B(r); bx("range", "stainless", xf, y0 + .02, .3, x1, y1 - .02, 2.95, .03); bx("range_top", "black", xf + .15, y0 + .1, 2.95, x1 - .1, y1 - .1, 3.0, 0); bx("range_back", "stainless", x1 - .12, y0 + .02, 2.95, x1, y1 - .02, 3.6, .02)
         hw = (y1 - y0 - .2) / 2
         for a0, a1 in ((y0 + .2, y0 + .2 + hw), (y0 + .2 + hw, y1 - .2)): bx("oven", "black", xf - .04, a0 + .2, .9, xf, a1 - .2, 1.9, .02); bx("ohandle", "stainless", xf - .2, a0 + .1, 2.15, xf - .13, a1 - .1, 2.22, .03)
-        for i in range(10): cyl("knob", "brass", y0 + .45 + i * (y1 - y0 - .9) / 9, 2.6, xf - .12, xf, .09, axis="x", n=14)
+        for i in range(10): cyl("knob", "brushed_steel", y0 + .45 + i * (y1 - y0 - .9) / 9, 2.6, xf - .12, xf, .09, axis="x", n=14)
         for i in range(4):
             for a in (.62, 1.6):
                 x, y = xf + a, y0 + .65 + i * (y1 - y0 - 1.3) / 3; cyl("burner", "black", x, y, 3.0, 3.06, .22)
                 for t in (-.35, 0, .35): bx("grate", "black_steel", x - .45, y + t - .025, 3.1, x + .45, y + t + .025, 3.15, 0); bx("grate", "black_steel", x + t - .025, y - .5, 3.1, x + t + .025, y + .5, 3.15, 0)
-    hd = item("range hood")
     if hd:
         x0, y0, x1, y1 = B(hd); z0, z1 = hd["z0"], hd["z1"]; yc = (y0 + y1) / 2; cw = 1.65        # the chimney cover holds the 12 in exhaust duct (services D-K) with a margin; no drywall box over it
         v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z0 + .6), (x1, y0, z0 + .6), (x1, y1, z0 + .6), (x0, y1, z0 + .6), (x1 - cw, yc - 1, z1 + .1), (x1, yc - 1, z1 + .1), (x1, yc + 1, z1 + .1), (x1 - cw, yc + 1, z1 + .1), (x1 - cw, yc - 1, ceil), (x1, yc - 1, ceil), (x1, yc + 1, ceil), (x1 - cw, yc + 1, ceil)]; f = [[3, 2, 1, 0]]
         for b in (0, 4, 8): f += [[b + i, b + (i + 1) % 4, b + 4 + (i + 1) % 4, b + 4 + i] for i in range(4)]
-        mesh("hood", v, f, "stainless", "furniture")
+        mesh("hood", v, f, "stainless", "furniture"); [cyl("hood_spot", "downlight", x0 + .8, y, z0 - .02, z0, .12, n=16) for y in (yc - 1.6, yc + 1.6)]; light(x0 + .8, yc, z0 - .06, .3, 3.4, 8, warm_)
     fr = item("refrigerator")
     if fr:
         xr, y0, x1, y1 = B(fr); h = fr["z1"]; m = (y0 + y1) / 2; bx("fridge", "stainless", xr + .1, y0, .1, x1, y1, h, .02)
@@ -577,7 +619,7 @@ def pantry():
     x0, y0, x1, y1 = P["counter"]; n = max(1, round((x1 - x0) / 2.2)); w = (x1 - x0) / n                  # fronts face south, into the work aisle
     bx("toe", "black", x0, y0 + .25, 0, x1, y1, .33, 0); bx("carcass", "cabinet", x0, y0 + .08, .33, x1, y1, 2.83, 0)
     for i in range(n):
-        a, b = x0 + i * w + .02, x0 + (i + 1) * w - .02; bx("door", "cabinet", a, y0, .36, b, y0 + .08, 2.1, .015); bx("drawer", "cabinet", a, y0, 2.14, b, y0 + .08, 2.8, .015); bx("pull", "brass", (a + b) / 2 - .25, y0 - .07, 2.45, (a + b) / 2 + .25, y0, 2.49, .01)
+        a, b = x0 + i * w + .02, x0 + (i + 1) * w - .02; bx("door", "cabinet", a, y0, .36, b, y0 + .08, 2.1, .015); bx("drawer", "cabinet", a, y0, 2.14, b, y0 + .08, 2.8, .015); bx("pull", "brushed_steel", (a + b) / 2 - .25, y0 - .07, 2.45, (a + b) / 2 + .25, y0, 2.49, .01)
     bx("counter", "counter", x0, y0 - .06, 2.83, x1, y1, 3.0, .01)
     for k, (xa, h_) in enumerate(((x0 + 1.2, .5), (x0 + 2.0, .7), (x1 - 2.4, .45))): cyl("crock", "white_ceramic", xa, y0 + .9, 3.0, 3.0 + h_, .28, .24, n=20)
     T = .42                                                                                                       # panel thickness
@@ -646,7 +688,7 @@ def great_hall():
         for g_ in [x for x in M["frames"] if q[0] < x < q[2]]:           # of the front door (wires run in a bed joint from the floor zone), brass floor boxes in the flags for the lamps
             bx("keypad_plate", "bronze", g_ - .55, D - .05, 3.7, g_ + .55, D + .005, 4.5, .01); bx("keypad", "black", g_ - .12, D - .07, 3.85, g_ + .12, D - .05, 4.35, .005)
         for i in [i for i in M["items"] if i["level"] == "main" and i["name"].startswith("sofa") and i["x1"] - i["x0"] > 7]:
-            for x in (i["x0"] - 1.75, i["x1"] + 1.75): bx("floor_box", "brass", x - .22, i["y1"] - .6, -.01, x + .22, i["y1"] - .16, .012, .01)
+            for x in (i["x0"] - 1.75, i["x1"] + 1.75): bx("floor_box", "brushed_steel", x - .22, i["y1"] - .6, -.01, x + .22, i["y1"] - .16, .012, .01)
     en = room("Entry", "main")
     if en:                                                               # entry rug between the stair feet
         e = en["rects"][0]; fd = next((o for o in M["openings"] if o["id"] == "D01"), None); x = fd["c"] if fd else (e[0] + e[2]) / 2; y = (e[1] + e[3]) / 2 + 1; bx("rug", "rug_grey", x - 4, y - 4, 0, x + 4, y + 4, .04, 0)
@@ -746,10 +788,10 @@ def partners_desk(i, z):
             zz = z + .33 + k * h
             for xf, s in ((x0 + o, -1), (x1 - o, 1)):
                 p, q = sorted((xf, xf + s * .04)); bx("desk_drawer", "oak", p, a + .04, zz + .02, q, b_ - .04, zz + h - .02, .008)
-                p, q = sorted((xf + s * .04, xf + s * .09)); bx("desk_pull", "brass", p, (a + b_) / 2 - .22, zz + h / 2 - .025, q, (a + b_) / 2 + .22, zz + h / 2 + .025, .01)
+                p, q = sorted((xf + s * .04, xf + s * .09)); bx("desk_pull", "brushed_steel", p, (a + b_) / 2 - .22, zz + h / 2 - .025, q, (a + b_) / 2 + .22, zz + h / 2 + .025, .01)
     bx("desk_modesty", "oak", xm - .03, y0 + o + pd, z + 1.0, xm + .03, y1 - o - pd, top - t, 0)
     bx("desk_rail", "oak", x0 + o, y0 + o + pd, top - t - .25, x1 - o, y1 - o - pd, top - t, 0)          # the apron over the kneehole (the centre drawer's carcass)
-    cyl("bankers_base", "brass", x0 + .55, y1 - .55, top, top + .08, .22); cyl("bankers_stem", "brass", x0 + .55, y1 - .55, top + .08, top + 1.05, .03, n=10)
+    cyl("bankers_base", "brushed_steel", x0 + .55, y1 - .55, top, top + .08, .22); cyl("bankers_stem", "brushed_steel", x0 + .55, y1 - .55, top + .08, top + 1.05, .03, n=10)
     bx("bankers_shade", "linen_green", x0 + .3, y1 - 1.15, top + 1.0, x0 + .8, y1 - .1, top + 1.22, .08, seg=3); bx("bankers_bulb", "lamp", x0 + .38, y1 - 1.05, top + .98, x0 + .72, y1 - .2, top + 1.0, 0)
     for k, (u, v) in enumerate(((x1 - .9, y1 - 1.5), (x1 - .85, y0 + .7))):
         for j in range(3 - k): bx("desk_book", ["book1", "book3", "linen"][(j + k) % 3], u, v, top + j * .1, u + .55, v + .8, top + j * .1 + .09, .01)
@@ -803,7 +845,7 @@ def bedrooms():
         far = 0 if hs in "NE" else 1                                         # search from the end away from the headboard
         for s in sides:
             sp = spot(lv, q, s, 5.0, 1.7, far, taken)
-            if sp: a0, a1, fp = sp; ww = wall_at(q, s, (a0 + a1) / 2, z); bx("dresser", "wood", *wb(ww, -2.5, 0, 0, 2.5, 1.6, 2.8), .03); [bx("dpull", "brass", *wb(ww, u - .3, 1.6, h, u + .3, 1.66, h + .05), .01) for u in (-1.2, 1.2) for h in (.6, 1.4, 2.2)]; break
+            if sp: a0, a1, fp = sp; ww = wall_at(q, s, (a0 + a1) / 2, z); bx("dresser", "wood", *wb(ww, -2.5, 0, 0, 2.5, 1.6, 2.8), .03); [bx("dpull", "brushed_steel", *wb(ww, u - .3, 1.6, h, u + .3, 1.66, h + .05), .01) for u in (-1.2, 1.2) for h in (.6, 1.4, 2.2)]; break
     for r in rooms("Walk-in closet"):
         q = r["rects"][0]; lv = r["level"]; z = LV[lv]; along_x = q[2] - q[0] >= q[3] - q[1]
         for side in (("S", "N") if along_x else ("W", "E")):
@@ -827,7 +869,7 @@ def attic():
             for y in (y0 + .8, y1 - .8): cyl("pool_leg", "wood", x, y, A, h - .9, .22, .17, n=16)
         for x in (x0 + .4, (x0 + x1) / 2, x1 - .4):
             for y in (y0 + .4, y1 - .4): cyl("pocket", "black", x, y, h - .22, h + .005, .2, n=16)
-        for k, (a, b) in enumerate(((.3, .5), (.35, .42), (.7, .55), (.62, .3), (.25, .3))): cyl("ball", ["white_ceramic", "book1", "book2", "brass", "black"][k], x0 + a * (x1 - x0), y0 + b * (y1 - y0), h - .2, h - .01, .095, .095, n=12)
+        for k, (a, b) in enumerate(((.3, .5), (.35, .42), (.7, .55), (.62, .3), (.25, .3))): cyl("ball", ["white_ceramic", "book1", "book2", "brushed_steel", "black"][k], x0 + a * (x1 - x0), y0 + b * (y1 - y0), h - .2, h - .01, .095, .095, n=12)
         cx, cy = mid(pt)
         for k in range(3): x = x0 + (k + .5) * (x1 - x0) / 3; pendant(x, cy, plank(cy) - .1, h + 3.4, "black_steel", .45)
     for i in [i for i in M["items"] if i["level"] == "attic" and ("rug" in i["name"] or i["name"].endswith("mat"))]: rug(i, "rug" if "rug" in i["name"] else "rug_grey")
@@ -907,7 +949,7 @@ def round_room():
     for l in HT.round_room_lights():
         a = math.radians(l["a"]); t = (-math.sin(a), math.cos(a))
         if l["kind"] == "cove": light(l["x"], l["y"], l["z"] + .02, *l["size"], l["w"], (1, .80, .56), (math.pi, 0, a + math.pi / 2))      # facing up: the beam's face and the soffit
-        elif l["kind"] == "downlight": light(l["x"], l["y"], l["z"] - .15, *l["size"], l["w"], (1, .84, .66)); cyl("dl", "downlight", l["x"], l["y"], l["z"] - .02, l["z"], .22, n=16, c="lights")
+        elif l["kind"] == "downlight": light(l["x"], l["y"], l["z"] - .15, *l["size"], l["w"], (1, .92, .83)); cyl("dl", "downlight", l["x"], l["y"], l["z"] - .02, l["z"], .22, n=16, c="lights")
         else:
             light(l["x"], l["y"], l["z"], *l["size"], l["w"], (1, .82, .6), (0, 0, a + math.pi / 2)); hw = l["size"][0] / 2 - .15; rr = Rw["r0"] + .15
             p0, p1 = [(cx + rr * math.cos(a) + s_ * hw * t[0], cy + rr * math.sin(a) + s_ * hw * t[1], Rw["niche"]["z"][1] - .04) for s_ in (-1, 1)]
@@ -1010,7 +1052,7 @@ def _bar(item, items, f):
         many("bar_granite", "honed_black", [(x0, y0, z + h - t, x1, y1, z + h), (x0, y0, z, x0 + t, y1, z + h - t), (x1 - t, y0, z, x1, y1, z + h - t)])
         bx("bar_body", "soapstone", x0 + t, fy, z + .4, x1 - t, y1 - .06, z + h - t, 0); bx("bar_toe", "black", x0 + t, fy + .3, z, x1 - t, y1 - .3, z + .4, 0)
         reeds("bar_reeds", "soapstone", x0 + t, x1 - t, fy, z + .4, z + h - t - .01, "x", .26, .095); bx("bar_back", "cabinet", x0 + t, y1 - .07, z + .4, x1 - t, y1 - .01, z + h - t, 0)
-        bx("bar_led", "lamp", x0 + t + .1, fy - .16, z + h - t - .04, x1 - t - .1, fy - .1, z + h - t, 0); light((x0 + x1) / 2, fy - .3, z + h - t - .06, x1 - x0 - .8, .3, 10, (1, .8, .58))
+        bx("bar_led", "lamp", x0 + t + .1, fy - .16, z + h - t - .04, x1 - t - .1, fy - .1, z + h - t, 0); light((x0 + x1) / 2, fy - .3, z + h - t - .06, x1 - x0 - .8, .3, 10, (1, .90, .79))
         tube([(x0 + .5, y0 + .42, z + .62), (x1 - .5, y0 + .42, z + .62)], .06, "brushed_steel")
         for x in (x0 + .9, (x0 + x1) / 2, x1 - .9): tube([(x, y0 + .42, z + .62), (x, fy - .1, z + .62)], .035, "brushed_steel")
         bx("bar_shelf", "stainless", x0 + t + .1, y1 - .95, z + 2.55, x1 - t - .1, y1 - .07, z + 2.62, 0)
@@ -1050,7 +1092,7 @@ def _bar(item, items, f):
             for zz in (4.7, 6.0, 7.3, 8.6, 9.85):
                 bx("bb_shelf", "honed_black", b_, f - 1.0, z + zz - .15, a, f - .09, z + zz, 0); wsh = fx.Wall((b_ + a) / 2, f, z, "S")
                 bottles_standing("bb_bottles", wsh, -(a - b_) / 2 + .05, (a - b_) / 2 - .05, .5, zz, .34, ("amber", "amber", "bottle_clear", "wine", "amber", "bottle_clear"))
-            light((b_ + a) / 2, f - .6, z + hd - .1, a - b_ - .2, .6, 12, (1, .78, .55))
+            light((b_ + a) / 2, f - .6, z + hd - .1, a - b_ - .2, .6, 12, (1, .90, .79))
 
 
 def lounge():
@@ -1064,7 +1106,7 @@ def lounge():
         x0, y0, x1, y1 = B(ct); z = ct["z0"]; h = ct["z1"] - z
         bx("ct_top", "soapstone", x0, y0, z + h - .2, x1, y1, z + h, .03); bx("ct_base", "soapstone", x0 + .45, y0 + .45, z, x1 - .45, y1 - .45, z + h - .2, 0)
         for c_ in (y0 + .45, y1 - .45): reeds("ct_reeds", "soapstone", x0 + .45, x1 - .45, c_, z, z + h - .2, "x", .2, .07)
-        cyl("ct_bowl", "brass", (x0 + x1) / 2 + .5, (y0 + y1) / 2, z + h, z + h + .25, .45, .55, n=28)
+        cyl("ct_bowl", "brushed_steel", (x0 + x1) / 2 + .5, (y0 + y1) / 2, z + h, z + h + .25, .45, .55, n=28)
     lr = item("lounge rug")
     if lr: rug(lr, "rug_grey")
 
@@ -1215,7 +1257,7 @@ def lobby():
 
 
 def wine_cellar():
-    Bz = LV["basement"]; bot = {"black": [], "brass": [], "book1": []}; glass = []
+    Bz = LV["basement"]; bot = {"black": [], "brushed_steel": [], "book1": []}; glass = []
     for i in items("wine racks", "basement"):
         r, q = room_at(*mid(i), "basement"); side = backs(i, q, True); ax = 0 if side in "NS" else 1; dep = min(i["x1"] - i["x0"], i["y1"] - i["y0"]); top = i["z1"] - i["z0"]
         for a0, a1 in clip("basement", B(i), ax, 1.0):
@@ -1288,8 +1330,8 @@ def doors():
                 sc = 10 * fits + 3 * (r is not None and r["name"] not in CIRC) + near
                 if best is None or sc > best[0]: best = (sc, s, h, sq, hx)
         _, s, h, sq, hx = best; placed.append(sq); a, b = sorted((hx, hx - h * t)); c0, c1 = sorted((y + s * .3, y + s * (.3 + w))) if d["axis"] == "x" else sorted((x + s * .3, x + s * (.3 + w))); kn = c1 - .25 if s > 0 else c0 + .2
-        if d["axis"] == "x": bx("door", "oak_door", a, c0, z + .04, b, c1, z + d["h"] - .05, .01); bx("knob", "brass", a - .15, kn, z + 3.1, b + .15, kn + .05, z + 3.25, .02)
-        else: bx("door", "oak_door", c0, a, z + .04, c1, b, z + d["h"] - .05, .01); bx("knob", "brass", kn, a - .15, z + 3.1, kn + .05, b + .15, z + 3.25, .02)
+        if d["axis"] == "x": bx("door", "oak_door", a, c0, z + .04, b, c1, z + d["h"] - .05, .01); bx("knob", "brushed_steel", a - .15, kn, z + 3.1, b + .15, kn + .05, z + 3.25, .02)
+        else: bx("door", "oak_door", c0, a, z + .04, c1, b, z + d["h"] - .05, .01); bx("knob", "brushed_steel", kn, a - .15, z + 3.1, kn + .05, b + .15, z + 3.25, .02)
 
 
 # ------------------------------------------------------------ site
@@ -1345,7 +1387,7 @@ def lighting():
     hs = t.nodes.new("ShaderNodeHueSaturation"); lp = t.nodes.new("ShaderNodeLightPath"); mr = t.nodes.new("ShaderNodeMapRange"); mr.inputs[3].default_value = .35; mr.inputs[4].default_value = .85      # camera white balance: shade reads neutral, the visible sky stays blue
     t.links.new(lp.outputs["Is Camera Ray"], mr.inputs[0]); t.links.new(mr.outputs[0], hs.inputs["Saturation"]); t.links.new(sk.outputs[0], hs.inputs["Color"]); t.links.new(hs.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = .24
     d = bpy.data.lights.new("sun", "SUN"); d.energy = 4.2; d.angle = math.radians(.6); d.color = (1, .91, .79); o = bpy.data.objects.new("sun", d); o.rotation_euler = (math.radians(58), 0, math.radians(-35)); col("lights").objects.link(o)     # from the south-west
-    warm = (1, .84, .66)
+    warm = (1, .92, .83)
     def off_well(x, y, z):
         """A ceiling light that would fall in a stair well (the stair passes up through the ceiling there) moves to the well's side; one over the
         heater's basin and ring beam in the basement moves out past the ring (rockhouse.heater)."""

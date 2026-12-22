@@ -180,9 +180,15 @@ def services(h):
                 ess_kwh=round(b["whole_nominal"]), ess_kwh_essentials=round(b["ess_nominal"]), pcs_kw=b["pcs_kw"], sleeves=len(SV.SLEEVES), chases=sum(len(c["z"]) for c in SV.CHASES.values()))
 
 
+def kitchen(h):
+    """What the kitchen has over the fit-out allowance (owner, 2026-12-22)."""
+    I = [i for i in h.items if i.level == "main"]; hd = next((i for i in I if i.name == "range hood"), None); up = [i for i in I if i.name.startswith(("upper glass", "upper cabinet over"))]
+    return dict(upper_ft=round(sum(i.y1 - i.y0 for i in up), 2), slab_ft2=round((hd.y1 - hd.y0 + .2) * (hd.z0 + .3 - 3.0), 1)) if hd and up else {}
+
+
 def build(h=None):
     h = h or House(); P, steel, floor = pieces(h)
-    return dict(version=h.p["project"].get("version", "v1"), pieces=P, steel_ft3=steel, steel_floor_ft3=floor, heater=heater(h), services=services(h), fitout=fitout(h), **rest(h))
+    return dict(version=h.p["project"].get("version", "v1"), pieces=P, steel_ft3=steel, steel_floor_ft3=floor, heater=heater(h), services=services(h), fitout=fitout(h), kitchen=kitchen(h), **rest(h))
 
 
 if __name__ == "__main__":

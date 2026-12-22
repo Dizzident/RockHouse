@@ -67,6 +67,8 @@ def price(bill, scenario="low", choice=None, C=COST):
     out["excavation"]["soil"] = bill["soil_ft3"] * M3 * v(C["excavation"]["soil_m3"]); out["excavation"]["rock"] = bill["rock_ft3"] * M3 * v(C["excavation"]["rock_m3"])
     fin = sum(a for k, a in bill["floor_ft2"].items() if k.endswith(":finished")); unf = sum(a for k, a in bill["floor_ft2"].items() if k.endswith(":unfinished"))
     out["interior"]["finished rooms"] = fin * v(C["interior"]["finished_ft2"]); out["interior"]["unfinished rooms"] = unf * v(C["interior"]["unfinished_ft2"])
+    if bill.get("kitchen") and "kitchen" in C:
+        b, c = bill["kitchen"], C["kitchen"]; out["interior"]["kitchen: uppers to the ceiling, ladder, hood, range slab, lights"] = b["upper_ft"] * v(c["upper_ft"]) + b["slab_ft2"] * v(c["slab_ft2"]) + v(c["ladder"]) + v(c["hood"]) + v(c["fittings"])
     if "services" in bill and "services" in C: services(out, bill["services"], C["services"], v, fin)
     else: out["interior"]["mechanical, electrical"] = fin * v(C["interior"]["mep_ft2"])
     if "outlet_drain_m" in bill: out["openings"]["laminated outer panes (hail)"] = bill["glazing_ft2"] * v(C["glazing_hail_ft2"]); out["site"]["perimeter and outlet drains"] = bill["outlet_drain_m"] * v(C["outlet_drain_m"])

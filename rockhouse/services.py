@@ -82,7 +82,7 @@ SLEEVES = [
     dict(id="SL-3", wall="E gable", box=(111.9, 12.35, -2.15, 115.6, 13.65, -0.95), holds="DOAS outdoor-air intake (12 in) to its granite snorkel"),
     dict(id="SL-4", wall="E gable", box=(111.9, 22.55, -2.15, 115.6, 23.85, -0.95), holds="DOAS exhaust (12 in) to its snorkel, 10 ft from the intake"),
     dict(id="SL-5", wall="E gable", box=(111.9, 16.35, -1.85, 115.6, 16.95, -1.35), holds="propane to the range (sleeved, vented)"),
-    dict(id="SL-6", wall="E gable", box=(111.9, 12.35, 10.25, 115.6, 13.65, 11.35), holds="range hood exhaust (12 in), back-draft damper; make-up air by the DOAS"),
+    dict(id="SL-6", wall="E gable", box=(111.9, 12.35, 10.25, 115.6, 13.65, 11.35), holds="range hood exhaust (12 in), back-draft damper; make-up air: the DOAS boost covers about half, the rest needs its own intake (README, open items)"),
     dict(id="SL-7", wall="N wall", box=(97.9, 49.9, -3.6, 99.1, 53.6, -2.4), holds="building sewer (4 in) to the septic tank, insulated, below frost"),
     dict(id="SL-8", wall="N wall", box=(76.6, 49.9, -7.1, 77.4, 53.6, -6.3), holds="water line from the well (1 1/4 in), below frost"),
     dict(id="SL-9", wall="N wall", box=(99.6, 49.9, -3.6, 100.4, 53.6, -2.8), holds="main vent (3 in), buried to the vent pillar"),
@@ -125,7 +125,7 @@ RUNS = [
     dict(id="S-E", kind="drain", size=4, pts=[(95.15, 46.85, Z3), (95.15, 46.85, Z2), (99.75, 46.85, Z2), (99.75, 44.4, Z2), (99.75, 44.4, -2.6), (99.0, 44.4, -2.6), (99.0, 47.4, -2.6), (99.0, 47.4, -3.0), (98.5, 47.4, -3.0)], what="stack E: CE, the second-floor zone, down CP to the building drain"),
     dict(id="S-E1", kind="drain", size=3, pts=[(79.0, 7.0, Z2), (88.9, 7.0, Z2), (88.9, 27.2, Z2)], what="ensuite (bedroom 4) to stack E, 1%"),
     dict(id="S-K", kind="drain", size=3, pts=[(98.5, 1.3, 2.0), (98.5, 1.3, -1.7), (98.5, 47.0, -1.7)], what="kitchen sink and dishwashers, straight down"),
-    dict(id="S-KI", kind="drain", size=2, pts=[(102.4, 13.4, 2.0), (102.4, 13.4, -1.7), (98.5, 13.4, -1.7)], what="island sink"),
+    dict(id="S-KI", kind="drain", size=2, pts=[(103.7, 13.4, 2.0), (103.7, 13.4, 1.5), (102.2, 13.4, 1.5), (102.2, 13.4, -1.7), (98.5, 13.4, -1.7)], what="island sink and dishwasher (drops west of the floor beam at x 103)"),
     dict(id="V-M", kind="vent", size=3, pts=[(98.5, 47.0, -1.7), (100.0, 47.0, -1.7), (100.0, 47.0, -3.2), (100.0, 53.6, -3.2)], what="main vent to the vent pillar (alternative solution)"),
     dict(id="W-M", kind="water", size=1.25, pts=[(77.0, 53.6, -6.7), (77.0, 49.2, -6.7), (77.0, 49.2, -4.6), (77.0, 31.0, -4.6), (80.6, 31.0, -4.6), (80.6, 31.0, B + 6.5)], what="well water to the cisterns"),
     dict(id="E-S", kind="conduit", size=4, pts=[(115.6, 20.2, -6.0), (100.0, 20.2, -6.0), (100.0, 44.0, -6.0), (86.6, 44.0, -6.0), (86.6, 44.0, -7.0)], what="feeders to panels W and E and to the plant sub-panel, wet-rated"),
@@ -202,7 +202,7 @@ SITE_LINES = [                                                                  
 
 
 def fixtures(h):
-    """Plumbing fixtures: the model's items and those it does not draw (dishwashers, laundry tub, floor drains, hose bibbs).
+    """Plumbing fixtures: the model's items and those it does not draw (laundry tub, floor drains, hose bibbs).
     group: the stack or drain that takes it: stack W (chase CW), stack E (CE and the east drop CP), kitchen (straight down), pumped (the bar sink's
     drain pump and the plant room's ejector)."""
     out = []
@@ -210,10 +210,10 @@ def fixtures(h):
         g = "pumped" if lv == "basement" else "kitchen" if lv == "main" and x > 94 else "stack W" if x < 56 else "stack E"; out.append(dict(type=t, x=x, y=y, level=lv, group=g))
     for i in h.items:
         n = i.name.lower(); x, y = (i.x0 + i.x1) / 2, (i.y0 + i.y1) / 2
-        t = "wc" if " wc" in " " + n else "lav" if "vanity" in n else "shower" if "shower" in n else "tub" if n.startswith("tub") else "bar" if "bar sink" in n else "sink" if "sink" in n else "washer" if "washer" in n else None
+        t = "wc" if " wc" in " " + n else "lav" if "vanity" in n else "shower" if "shower" in n else "tub" if n.startswith("tub") else "bar" if "bar sink" in n else "sink" if "sink" in n else "dishwasher" if "dishwasher" in n else "washer" if "washer" in n else None
         if t: add(t, x, y, i.level)
         if t == "lav" and "powder" not in n: add("lav", x + 1, y, i.level)      # the suites' and the attic baths' vanities are doubles
-    for t, x, y, lv in (("dishwasher", 101.0, 2.0, "main"), ("dishwasher", 101.0, 16.0, "main"), ("laundry_tub", 21.75, 31.4, "main"), ("floor_drain", 101.0, 33.0, "basement"),
+    for t, x, y, lv in (("laundry_tub", 21.75, 31.4, "main"), ("floor_drain", 101.0, 33.0, "basement"),
                         ("floor_drain", 88.0, 18.0, "basement"), ("hose", 116.0, 26.0, "main"), ("hose", 50.0, -4.0, "main"), ("hose", -4.0, 40.0, "main")):
         add(t, x, y, lv)
     return out

@@ -4554,7 +4554,7 @@
   "doas_ls": 348,
   "fancoils": 5,
   "duct_m": 151.6,
-  "trunk_m": 333.3,
+  "trunk_m": 333.7,
   "slot_m": 27.9,
   "fixtures": 42,
   "dhw_tanks": 2,
@@ -4579,6 +4579,10 @@
   "arcade": 4,
   "popcorn": 1,
   "cellar_units": 2
+ },
+ "kitchen": {
+  "upper_ft": 15.99,
+  "slab_ft2": 20.5
  },
  "stone_roof": {
   "frame": 1,

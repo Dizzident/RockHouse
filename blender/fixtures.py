@@ -64,7 +64,7 @@ def vanity(x, y, z, out, width, depth, basins=1, mirror=True):
     w = Wall(x, y, z, out); a = width / 2; d = depth; n = max(2, round(width / 1.35)); s = width / n; w.box("vanity", "cabinet", -a, 0, .62, a, d - .09, 2.62, .01); w.box("vanity_top", "counter", -a - .03, 0, 2.62, a + .03, d + .05, 2.76, .015); w.box("vanity_back", "counter", -a - .03, 0, 2.76, a + .03, .06, 3.06, .01)
     for i in range(n):
         u0, u1 = -a + i * s + .015, -a + (i + 1) * s - .015; w.box("vanity_drawer", "cabinet", u0, d - .09, 2.02, u1, d, 2.60, .012); w.box("vanity_door", "cabinet", u0, d - .09, .64, u1, d, 1.99, .012)
-        for h in (2.31, 1.86): w.box("pull", "brass", (u0 + u1) / 2 - .22, d + .05, h - .018, (u0 + u1) / 2 + .22, d + .085, h + .018, .012); [w.box("pull_post", "brass", (u0 + u1) / 2 + q - .015, d - .01, h - .012, (u0 + u1) / 2 + q + .015, d + .06, h + .012, 0) for q in (-.18, .18)]
+        for h in (2.31, 1.86): w.box("pull", "brushed_steel", (u0 + u1) / 2 - .22, d + .05, h - .018, (u0 + u1) / 2 + .22, d + .085, h + .018, .012); [w.box("pull_post", "brushed_steel", (u0 + u1) / 2 + q - .015, d - .01, h - .012, (u0 + u1) / 2 + q + .015, d + .06, h + .012, 0) for q in (-.18, .18)]
     for k in range(basins):
         u = (k + .5) * width / basins - a; v, t = d * .56, 2.755; c = "white_ceramic"; R = min(.80, .40 * width / basins)
         w.loft("basin", c, [oval(R * .86, .47, t, u, v, 3.4), oval(R * .97, .55, t + .16, u, v, 3.4), oval(R, .57, t + .33, u, v, 3.4), oval(R - .012, .558, t + .352, u, v, 3.4), oval(R - .045, .525, t + .350, u, v, 3.4), oval(R - .07, .50, t + .30, u, v, 3.4), oval(R * .80, .42, t + .12, u, v, 3.2), oval(R * .50, .26, t + .055, u, v, 2.6), oval(.10, .10, t + .04, u, v, 2)])

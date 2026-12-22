@@ -1,6 +1,6 @@
 # RockHouse pre-delivery audit
 
-Run time 49.0 s. Lights: predicted from blender/build_scene.py lighting() (304). Allowlist: rockhouse/audit_allow.yaml.
+Run time 40.6 s. Lights: predicted from blender/build_scene.py lighting() (304). Allowlist: rockhouse/audit_allow.yaml.
 
 | check | errors | warnings | info | what it guards |
 |---|---|---|---|---|
@@ -76,7 +76,7 @@ Run time 49.0 s. Lights: predicted from blender/build_scene.py lighting() (304).
 - **a** 2 pieces of exposed stone in the room (by design: no flat ceiling)  `at [82.34, 0.21, 28.0, 93.75, 21.5, 59.5]`  `a:attic:Studio:exposed@88,11`
 
 ### - / -
-- **j** 13 sleeve stones; 35 crossings of frame lines by E-W runs in the floor zones (web openings; 8 of them drawn in the plant room and storage)  `at [0.0, 0.0]`  `j:-:-:summary@0,0`
+- **j** 13 sleeve stones; 36 crossings of frame lines by E-W runs in the floor zones (web openings; 8 of them drawn in the plant room and storage)  `at [0.0, 0.0]`  `j:-:-:summary@0,0`
 
 ### - / site
 - **j** septic tank to house: 8.1 m (over the 1.5 m required)  `at [0.0, 0.0]`  `j:-:site:sep septic tank|house@0,0`
@@ -115,11 +115,11 @@ Run time 49.0 s. Lights: predicted from blender/build_scene.py lighting() (304).
 - **a** sandstone_ribs protrudes 0.98 ft into the room (3.39 cu ft) `a:main:Entry:stone in room@62,50`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 1.46 ft into the room (4.43 cu ft) `a:main:Entry:stone in room@62,49`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 0.34 ft into the room (0.48 cu ft) `a:main:Entry:stone in room@62,50`: owner: exposed sandstone in hall (2026-12-18)
-- **e** reached only through Breakfast / family room (open), Pantry (door 1-pan), Dining (open): open it off a hall, corridor, gallery or vestibule `e:main:Kitchen:enfilade@103,13`: owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall
+- **e** reached only through Dining (open), Breakfast / family room (open), Pantry (door 1-pan): open it off a hall, corridor, gallery or vestibule `e:main:Kitchen:enfilade@103,13`: owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall
 - **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Dining:pass-through Kitchen@85,13`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Breakfast / family room (open): rooms of different use in a row `e:main:Dining:pass-through Breakfast / family room@85,13`: owner: one open living area, no doors between (2026-12-18)
-- **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Kitchen@88,37`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Dining (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Dining@88,37`: owner: one open living area, no doors between (2026-12-18)
+- **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Kitchen@88,37`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Study / laundry (door 1-lau): rooms of different use in a row `e:main:Mudroom:pass-through Study / laundry@6,38`: owner chose the mudroom-to-laundry route (2026-12-18)
 - **e** also opens straight into Mudroom (door 1-lau): rooms of different use in a row `e:main:Study / laundry:pass-through Mudroom@24,40`: owner chose the mudroom-to-laundry route (2026-12-18), kept when the laundry and music room became the study / laundry (2026-12-20); the study also opens off the corridor (1-std)
 - **e** also opens straight into Wine cellar (door 0-th): rooms of different use in a row `e:basement:Movie theater:pass-through Wine cellar@18,12`: Owner asked for the basement route to pass through a large wine fridge into the theater

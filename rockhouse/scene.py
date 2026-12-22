@@ -296,11 +296,12 @@ class Scene:
         """Room air the sandstone is left bare to, grown g: {room: [solids]}. The cross walls of the great hall and entry (floor to the 24 ft ceiling, the
         galleries' back walls included) and of the attic rec room the spiral stairs rise into (to the roof), with the hall ribs; in the basement the cross
         walls the two stairs come down beside (the west wall of the theater lobby and lounge, the lounge's east wall behind the bar); with every doorway through those faces, so
-        its reveals are stone too. With the insulation outside the stone (owner, 2026-12-18) the outer walls of the hall and rec room are bare as well,
+        its reveals are stone too; on the main floor the arch wall's east side, facing the kitchen, dining and family rooms. With the insulation outside the stone (owner, 2026-12-18) the outer walls of the hall and rec room are bare as well,
         and every outer opening of the house has a deep sandstone reveal to its frame ("Reveals")."""
         h = self.h; a, b = h.hall_x; D, f, lv = h.D, h.fin, h.lv; B = lv["basement"]
         R = {"Great hall": [box(a - g, -g, lv["main"] - g, b + g, D + g, lv["hall_ceiling"] + g)], "Rec room": [box(a - g, -g, lv["attic"] - g, b + g, D + g, lv["attic"] + 40)],
-             "Lobby and lounge": [box(a - g, f - g, B - g, a + f, D - f + g, B + h.p["levels"]["ceiling"] + g)], "Lounge east": [box(b - f, 25.25 - g, B - g, b + g, D - f + g, B + h.p["levels"]["ceiling"] + g)]}
+             "Lobby and lounge": [box(a - g, f - g, B - g, a + f, D - f + g, B + h.p["levels"]["ceiling"] + g)], "Lounge east": [box(b - f, 25.25 - g, B - g, b + g, D - f + g, B + h.p["levels"]["ceiling"] + g)],
+             "Dining and family": [box(b + 2 - g, f - g, lv["main"] - g, b + 2 + h.fin_x, D - f + g, lv["main"] + h.p["levels"]["ceiling"] + g)]}      # the arch wall's kitchen side (owner, 2026-12-22)
         for o, r in [(o, r) for o in h.openings if o.wall in ("CW", "CE") for r, M in R.items() if not (self.cut(o, .05) ^ M[0]).is_empty()]: R[r].append(self.cut(o, g))
         R["Reveals"] = self.reveals(g)
         return R
@@ -369,7 +370,7 @@ class Scene:
             m = (p.m.translate(tuple(-c)).scale(tuple(k)).translate(tuple(c)) ^ A1)
             if not m.is_empty() and m.volume() > 1e-5: FC.append(m)
         SW, RB = (self.parts[n][1] for n in ("sandstone_walls", "sandstone_ribs")); X = A2 - A1; a, b = self.h.hall_x; J = self.JOINT / 2
-        for x0, y0 in [(x0, self.h.D / 2 + s_ * 2.75 - .75) for x0 in (a - 1, b) for s_ in (-1, 1)]:      # bridge girder pockets (pieces.cross_walls): packed with a dressed
+        for x0, y0 in [(x0, self.h.D / 2 + s_ * 2.75 - .75) for x0 in (a - 1, b, b + 1) for s_ in (-1, 1)]:      # bridge girder pockets (pieces.cross_walls): packed with a dressed
             V = box(x0 + J, y0 + J, 10.5 + J, x0 + 1 - J, y0 + 1.5 - J, 12.08) - SW - RB                         # stone under the girder to the deck soffit (by the arch: the void left)
             if V.volume() > .01: FC.append(V)
         return union(FC), union([SW ^ X, RB ^ X]), (SW - A2, RB - A2)
@@ -384,7 +385,7 @@ class Scene:
         h = self.h; a, b = h.hall_x; out = {}; FC = self.parts["sandstone_ashlar"][1] if "sandstone_ashlar" in self.parts else self.bare_faces()[0]; t = self.SKIN - self.JOINT / 2
         for r, M in self.bare_air().items():
             x0, y0, z0, x1, y1, z1 = M[0].bounding_box(); z1 = min(z1, 70); M0 = box(x0 - .3, y0 - .3, z0, x1 + .3, y1 + .3, z1)
-            for nm, q in (("N", box(a - 1, h.D - .01, z0, b + 1, h.D + .2, z1)), ("S", box(a - 1, -.2, z0, b + 1, .01, z1)), ("CW", box(a - .2, -.01, z0, a + .01, h.D + .01, z1)), ("CE", box(b - .01, -.01, z0, b + .2, h.D + .01, z1))):
+            for nm, q in (("N", box(a - 1, h.D - .01, z0, b + 1, h.D + .2, z1)), ("S", box(a - 1, -.2, z0, b + 1, .01, z1)), ("CW", box(a - .2, -.01, z0, a + .01, h.D + .01, z1)), ("CE", box(b - .01, -.01, z0, b + .2, h.D + .01, z1)), ("CE east", box(b + 1.8, -.01, z0, b + 2.01, h.D + .01, z1))):
                 v = (FC ^ q ^ M0).volume() / t
                 if v > 1: out.setdefault(r, {})[nm] = round(v)
         return out
@@ -399,7 +400,8 @@ class Scene:
         def liner(x0, x1, z0, z1): return box(x0, 0, z0, x1, D, z1) - box(x0 + edge(x0), f, z0 - 1, x1 - edge(x1), D - f, z1 + 1)
         th_y = next(r for r in h.rooms if r.name == "Movie theater").rects[0][3] + .1
         wings = ((0, W), (b + 2, L)); attic = lambda m: m ^ self.under
-        Dw = [liner(x0, x1, z, z + 12) for x0, x1 in wings for z in (0, 14)] + [attic(liner(x0, x1, A, A + 9)) for x0, x1 in wings]          # hall, entry and rec room: bare sandstone (bare_air)
+        Dw = [liner(x0, x1, z, z + 12) for x0, x1 in wings for z in (0, 14)]; Dw[2] = Dw[2] - box(b + 1, f, -1, b + 2 + fx, D - f, 13)       # the arch wall's kitchen side is bare
+        Dw += [attic(liner(x0, x1, A, A + 9)) for x0, x1 in wings]          # hall, entry and rec room: bare sandstone (bare_air)
         Dw += [liner(0, W, B, B + 12), liner(a, b, B, B + 12) - box(56.25, -1, B - 1, b + 1, 25.25, 0) - box(a - 1, f, B - 1, a + fx, D - f, B + 13) - box(b - fx, 25.25, B - 1, b + 1, D - f, B + 13)]   # storage east of the lobby
         th = liner(0, W, B, B + 12) ^ box(-1, -1, B - 1, W + 1, th_y, 0); self.add("theater_walls", "theater_wall", th - win)
         self.add("drywall_shell", "drywall", union(Dw) - win - box(-1, -1, B - 1, W + 1, th_y, -1) - cut - PL)

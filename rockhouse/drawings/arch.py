@@ -115,6 +115,7 @@ def draw_walls(h, v, level, zc):
         ring = box(r).difference(box((r[0] + f, r[1] + f, r[2] - f, r[3] - f)))
         ring = ring.difference(unary_union([wall_opening_rect(h, o, pad=1) for o in h.openings if o.z0 < zc < o.z1] or [sg.Polygon()]))
         if level == "basement" and r[0] == a and unf: ring = ring.difference(box((unf[0], -1, b + 1, h.D + 1)))
+        if level == "main" and r[0] == b2: ring = ring.difference(box((b2, f, b2 + f, h.D - f)))      # the arch wall's kitchen side: bare (2026-12-22)
         v.poly(ring, "wood", "light")
     P = unary_union([sg.box(p.x0, p.y0, p.x1, p.y1) for p in h.partitions if p.level == level] or [sg.Polygon()])
     cuts = [sg.box(d.x - d.w / 2, d.y - .4, d.x + d.w / 2, d.y + .4) if d.axis == "x" else sg.box(d.x - .4, d.y - d.w / 2, d.x + .4, d.y + d.w / 2) for d in h.doors if d.level == level]
@@ -526,7 +527,7 @@ def roof_plan(h, proj):
     q = quantities(h); J = h.p["stone_unit"]["roof"]; r = h.p["roof"]
     sh.ptext(1.1, 4.75, "NOTES", .13, bold=True)
     sh.ptext(1.1, 4.45, "\n".join(["1. One ridge, two planes. No valleys, dormers, skylights or vents. One penetration: the heater's granite stack astride the ridge (A-503), no flashing, a skirt course lapping the roof bars. Pitch " + f"{math.degrees(h.pitch):.1f} deg (21 in rise in 18 in run).",
-        "2. The range hood, bath fans, plumbing vents and combustion flues leave through the north recess walls below the eave.",
+        "2. The range hood leaves through the east gable. Bath fans, plumbing vents and combustion flues leave through the north recess walls below the eave.",
         f"3. Roof build-up, outside in: {r['granite_in']:.0f} in lapped granite bars, {r['cavity_in']:.0f} in drained cavity, {r.get('cg_in', 0):g} in cellular glass, {r['plank_in']:.0f} in sandstone planks ({r.get('plank_hall_in', r['plank_in']):.0f} in over the hall) on level seats, on solid 36 in stone ribs, no steel.",
         f"4. Roof granite bars {J['width']:.0f} in long, {J['course']:.2f} in courses up the slope ({h.course * 12 * 18 / 21:.0f} in on plan, one wall course of rise), running bond with an {J['width'] / 2:.0f} in half bar at alternate verges. Every bar drawn is placed by the model.",
         "5. No gutters. Water falls from the drip edge to a granite splash apron falling 5% away from the building.",
