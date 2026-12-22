@@ -236,6 +236,8 @@ Nine reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`
 - **Code:** the attic has no legal way out but spiral stairs; bedroom window openings start 1.33 m over the floor (limit 1.0); the building area, 630 m2, is probably past Part 9's limit.
 - **Services:** peak heating is about 106 kW as drawn, not 59; the bore, septic and battery checks leave out loads.
 - **Water:** the drains are not sized; the basement wall has no water pressure check; the wall bars leave their land after about 77 mm of wear (about 8,800 years at the design rate) and then lean lightly on their ties, which hold them.
+- **Hail:** never checked (owner's question, 2026-12-22). Rough view: no threat to 18 in granite beyond chipped edges, and 4 in of hail weighs about 0.6 kPa against 3.2 of design snow. The windows, above all the gable ones set flush with the wall, and the outdoor plant are exposed;
+  hail slush can also block the roof's drain outlets and the apron drains. To do: a hail case for the glass (laminated outer pane), edges, outlets and outdoor equipment.
 - **Cost:** the kerfs' sliver faces are priced as cuts (too high), and sales tax, the spiral stairs and most guards are left out (too low).
 
 ## Known limits
