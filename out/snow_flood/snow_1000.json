@@ -1,0 +1,183 @@
+{
+ "slide": {
+  "bond 0.15 kPa, friction 0.0": {
+   "kPa": 0.3,
+   "depth_m": {
+    "fresh": 0.31,
+    "settled": 0.12,
+    "old": 0.09
+   }
+  },
+  "bond 0.15 kPa, friction 0.3": {
+   "kPa": 0.41,
+   "depth_m": {
+    "fresh": 0.42,
+    "settled": 0.17,
+    "old": 0.12
+   }
+  },
+  "bond 0.5 kPa, friction 0.0": {
+   "kPa": 1.01,
+   "depth_m": {
+    "fresh": 1.03,
+    "settled": 0.41,
+    "old": 0.29
+   }
+  },
+  "bond 0.5 kPa, friction 0.3": {
+   "kPa": 1.36,
+   "depth_m": {
+    "fresh": 1.39,
+    "settled": 0.56,
+    "old": 0.4
+   }
+  },
+  "bond 1.0 kPa, friction 0.0": {
+   "kPa": 2.02,
+   "depth_m": {
+    "fresh": 2.06,
+    "settled": 0.83,
+    "old": 0.59
+   }
+  },
+  "bond 1.0 kPa, friction 0.3": {
+   "kPa": 2.72,
+   "depth_m": {
+    "fresh": 2.78,
+    "settled": 1.11,
+    "old": 0.79
+   }
+  },
+  "bond 2.0 kPa, friction 0.0": {
+   "kPa": 4.05,
+   "depth_m": {
+    "fresh": 4.13,
+    "settled": 1.65,
+    "old": 1.18
+   }
+  },
+  "bond 2.0 kPa, friction 0.3": {
+   "kPa": 5.45,
+   "depth_m": {
+    "fresh": 5.55,
+    "settled": 2.22,
+    "old": 1.59
+   }
+  }
+ },
+ "friction_alone_holds_if_mu_over": 1.17,
+ "ice_bond_200kPa_holds_kPa": 405,
+ "ground_snow_kPa": {
+  "50": 3.5,
+  "500": 4.7,
+  "1000": 5.1,
+  "10000": 6.3
+ },
+ "roof_snow_kPa_if_none_slides": {
+  "50": 3.2,
+  "500": 4.2,
+  "1000": 4.5,
+  "10000": 5.5
+ },
+ "snow_depth_that_melts_from_below_m": {
+  "-5 C": {
+   "k 0.1": 0.14,
+   "k 0.2": 0.27
+  },
+  "-10 C": {
+   "k 0.1": 0.27,
+   "k 0.2": 0.54
+  },
+  "-20 C": {
+   "k 0.1": 0.54,
+   "k 0.2": 1.09
+  }
+ },
+ "melt_mm_per_day_most": 0.95,
+ "fall": {
+  "wing eave, mu 0.0": {
+   "eave_height_m": 8.5,
+   "speed_off_ms": 16.2,
+   "lands_m_out": 5.9,
+   "speed_at_ground_ms": 20.7
+  },
+  "wing eave, mu 0.2": {
+   "eave_height_m": 8.5,
+   "speed_off_ms": 10.4,
+   "lands_m_out": 5.0,
+   "speed_at_ground_ms": 16.6
+  },
+  "hall eave, mu 0.0": {
+   "eave_height_m": 5.8,
+   "speed_off_ms": 17.7,
+   "lands_m_out": 4.4,
+   "speed_at_ground_ms": 20.7
+  },
+  "hall eave, mu 0.2": {
+   "eave_height_m": 5.8,
+   "speed_off_ms": 11.4,
+   "lands_m_out": 3.9,
+   "speed_at_ground_ms": 15.6
+  }
+ },
+ "zones": [
+  [
+   -4.75,
+   34.25,
+   -12.5,
+   62.5
+  ],
+  [
+   34.25,
+   77.75,
+   -20.0,
+   62.5
+  ],
+  [
+   77.75,
+   116.75,
+   -12.5,
+   62.5
+  ]
+ ],
+ "mass_t_per_m_of_eave": {
+  "1.0 kPa": 1.2,
+  "3.2 kPa": 3.7,
+  "5.5 kPa": 6.4
+ },
+ "checks": {
+  "snow 1000": {
+   "n": 230,
+   "failing": [
+    "Stone: Roof plank cut back 2 in for the eave break, hall: bending over 11.5 ft: 1.02"
+   ],
+   "stone_max": [
+    1.02,
+    "Roof plank cut back 2 in for the eave break, hall: bending over 11.5 ft"
+   ]
+  }
+ },
+ "floor": {
+  "glass_lift_kPa": 2.49,
+  "stone_over_it_dry_kPa": 4.88,
+  "stone_over_it_submerged_kPa": 2.88,
+  "hold_down_ratio_all_submerged": 1.16,
+  "head_under_floor_that_lifts_it_with_the_room_pumped_dry_m": 0.55
+ },
+ "wall": {
+  "water_depth_grade_to_floor_m": 3.81,
+  "pressure_at_floor_kPa": 37.4,
+  "thrust_kN_per_m": 71.2,
+  "overturning_kNm_per_m": 90.4
+ },
+ "basement_fill_m3": 1982,
+ "sandstone_drying_years_one_face": {
+  "vapour only": 71.0,
+  "half as tight": 21.3
+ },
+ "current_push_kPa": {
+  "1 m/s": 0.7,
+  "2 m/s": 2.6,
+  "3 m/s": 5.9
+ }
+}
