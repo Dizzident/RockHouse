@@ -228,6 +228,8 @@ Nine reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`
 
 - **Stone with no steel, earthquake.** No stiff stone path carries east-west shaking: rocking starts at about 0.09 g for the best connected system, 0.026 g for a free gable, below Muskoka's 0.116 to 0.129 g.
   North-south, the hall holds 0.143 g static when pushed north (only the south push, 0.173, was run), and an unchecked sideways pull of the pier planks could cut both ribs to about 0.06 g. Rocking is not collapse, but **no earthquake figure in this file should be relied on** until this is settled.
+- **Granite roof struts:** plumb, 1.25 in thick and 27.3 in tall, they tip together at about 0.046 g in any direction once the cellular glass perishes; sound glass does brace them. Leaning them about 18 degrees may reach 0.15 to 0.18 g (ESTIMATE).
+- **Skin plinth over the basement cut:** a real conflict. The plinth needs rock from y -2.54 ft; the cut is at -4.0 ft on the drawing and -5.0 in the model. A rock joint dipping about 46 to 63 degrees under a pier, if one exists there, would slide (factor about 0.6).
 - **Life safety with the steel in place:** the spiral stairs' crown ring spokes, the flue shell over the rec room, the hall columns (unbraced for 27 ft, checked at 14) and the oculus girder. The heater takes its air from indoors.
 - **Code:** the attic has no legal way out but spiral stairs; bedroom window openings start 1.33 m over the floor (limit 1.0); the building area, 630 m2, is probably past Part 9's limit.
 - **Services:** peak heating is about 106 kW as drawn, not 59; the bore, septic and battery checks leave out loads.
