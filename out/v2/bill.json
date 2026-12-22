@@ -2,33 +2,12 @@
  "version": "v2",
  "pieces": [
   {
-   "id": "FT",
-   "code": "FT",
-   "name": "Footing block",
-   "kind": "footing",
-   "mat": "granite_smooth",
-   "count": 296,
-   "ft3": 16.875,
-   "ft2": 39.75,
-   "faces": 6,
-   "passes": 6,
-   "positioned": 0,
-   "dims": [
-    2.25,
-    2.5,
-    3.0
-   ],
-   "chiral": false,
-   "reject": true,
-   "split_ft2": 24.75
-  },
-  {
    "id": "FT54",
    "code": "FT54",
    "name": "Footing block, 54 in",
    "kind": "footing",
    "mat": "granite_smooth",
-   "count": 184,
+   "count": 144,
    "ft3": 25.312,
    "ft2": 54.0,
    "faces": 6,
@@ -42,6 +21,26 @@
    "chiral": false,
    "reject": true,
    "split_ft2": 31.5
+  },
+  {
+   "id": "FT96",
+   "code": "FT96",
+   "name": "Footing block, 96 in",
+   "kind": "footing",
+   "mat": "granite_smooth",
+   "count": 144,
+   "ft3": 45.0,
+   "ft2": 87.25,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    2.25,
+    2.5,
+    8.0
+   ],
+   "chiral": false,
+   "split_ft2": 47.25
   },
   {
    "id": "GP36",
@@ -63,6 +62,27 @@
    "chiral": false,
    "reject": true,
    "split_ft2": 9.12
+  },
+  {
+   "id": "FT",
+   "code": "FT",
+   "name": "Footing block",
+   "kind": "footing",
+   "mat": "granite_smooth",
+   "count": 52,
+   "ft3": 16.875,
+   "ft2": 39.75,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    2.25,
+    2.5,
+    3.0
+   ],
+   "chiral": false,
+   "reject": true,
+   "split_ft2": 24.75
   },
   {
    "id": "GP24",

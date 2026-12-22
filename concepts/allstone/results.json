@@ -1,5 +1,5 @@
 {
- "stamp": "975960e14f14",
+ "stamp": "f7a74901f562",
  "demand": 0.123,
  "roof_factor": 1.5,
  "rib": {
@@ -74,6 +74,68 @@
      4
     ]
    ]
+  }
+ },
+ "rock": {
+  "wing 0.6": {
+   "limit": 1000.0,
+   "gravity": {
+    "dead": 308,
+    "full snow": 323,
+    "snow south": 320,
+    "snow north": 320,
+    "10,000-year snow": 333,
+    "10,000-year snow, south": 329,
+    "10,000-year snow, north": 329
+   },
+   "at_rest": 312,
+   "south": 110,
+   "north": 110
+  },
+  "wing 0.5": {
+   "limit": 1380.0,
+   "gravity": {
+    "dead": 308,
+    "full snow": 323,
+    "snow south": 320,
+    "snow north": 320,
+    "10,000-year snow": 333,
+    "10,000-year snow, south": 329,
+    "10,000-year snow, north": 329
+   },
+   "at_rest": 312,
+   "south": 88,
+   "north": 88
+  },
+  "hall 0.6": {
+   "limit": 1000.0,
+   "gravity": {
+    "dead": 363,
+    "full snow": 382,
+    "snow south": 369,
+    "snow north": 378,
+    "10,000-year snow": 398,
+    "10,000-year snow, south": 376,
+    "10,000-year snow, north": 390
+   },
+   "at_rest": 367,
+   "south": 60,
+   "north": 176
+  },
+  "hall 0.5": {
+   "limit": 1380.0,
+   "gravity": {
+    "dead": 363,
+    "full snow": 382,
+    "snow south": 369,
+    "snow north": 378,
+    "10,000-year snow": 398,
+    "10,000-year snow, south": 376,
+    "10,000-year snow, north": 390
+   },
+   "at_rest": 367,
+   "south": 124,
+   "north": 145
   }
  },
  "gravity": {
@@ -155,82 +217,122 @@
  "wall": {
   "CW": {
    "0.6": {
-    "hand_over": 161,
+    "hand_over": 337,
     "alone": [
-     1.568,
-     1.743
+     1.253,
+     1.393
     ],
     "with_pier": [
-     1.728,
-     1.891
-    ]
+     1.368,
+     1.509
+    ],
+    "rock_kpa": {
+     "at_rest": 152,
+     "south": 260,
+     "north": 268
+    }
    },
    "0.5": {
-    "hand_over": 228,
+    "hand_over": 273,
     "alone": [
-     1.355,
-     1.513
+     1.279,
+     1.427
     ],
     "with_pier": [
-     1.476,
-     1.586
-    ]
+     1.363,
+     1.467
+    ],
+    "rock_kpa": {
+     "at_rest": 152,
+     "south": 244,
+     "north": 251
+    }
    }
   },
   "CE": {
    "0.6": {
-    "hand_over": 161,
+    "hand_over": 337,
     "alone": [
-     1.067,
-     1.635
+     0.862,
+     1.307
     ],
     "with_pier": [
-     1.315,
-     1.792
-    ]
+     1.06,
+     1.368
+    ],
+    "rock_kpa": {
+     "at_rest": 147,
+     "south": 793,
+     "north": 329
+    }
    },
    "0.5": {
-    "hand_over": 228,
+    "hand_over": 273,
     "alone": [
-     0.805,
-     1.426
+     0.764,
+     1.346
     ],
     "with_pier": [
-     1.109,
-     1.476
-    ]
+     1.049,
+     1.363
+    ],
+    "rock_kpa": {
+     "at_rest": 147,
+     "south": 949,
+     "north": 306
+    }
    }
   },
   "W": {
    "0.6": {
-    "hand_over": 77,
+    "hand_over": 169,
     "alone": [
-     1.952,
-     1.853
-    ]
+     1.591,
+     1.383
+    ],
+    "rock_kpa": {
+     "at_rest": 480,
+     "south": 724,
+     "north": 693
+    }
    },
    "0.5": {
-    "hand_over": 109,
+    "hand_over": 136,
     "alone": [
-     1.641,
-     1.525
-    ]
+     1.499,
+     1.39
+    ],
+    "rock_kpa": {
+     "at_rest": 480,
+     "south": 705,
+     "north": 675
+    }
    }
   },
   "E": {
    "0.6": {
-    "hand_over": 77,
+    "hand_over": 169,
     "alone": [
-     1.917,
-     1.943
-    ]
+     1.383,
+     1.586
+    ],
+    "rock_kpa": {
+     "at_rest": 468,
+     "south": 633,
+     "north": 694
+    }
    },
    "0.5": {
-    "hand_over": 109,
+    "hand_over": 136,
     "alone": [
-     1.525,
-     1.641
-    ]
+     1.39,
+     1.499
+    ],
+    "rock_kpa": {
+     "at_rest": 468,
+     "south": 619,
+     "north": 676
+    }
    }
   }
  },

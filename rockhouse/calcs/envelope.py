@@ -194,12 +194,12 @@ def base(p, cross=False, cont=False, h=.025):
     cellular glass (slab_cg) and drained gravel on the rock; the sandstone wall standing on its granite footing, which bears on the rock (stone on
     rock: no load on the glass). Outer wall (cross False): from the middle of the house (adiabatic) out 4 m past the skin, the wall's glass down to
     the footing, thickened below z_thick, wrapped over the footing's outer toe and down its outer face (wrap); ground outside, cut at grade (the
-    grade line is its own section). Cross wall: a 2 ft sandstone wall on its 5 ft footing, room on both sides, half modelled (symmetry); the slab
+    grade line is its own section). Cross wall: a 2 ft sandstone wall on its 8 ft footing, room on both sides, half modelled (symmetry); the slab
     glass runs to its faces. cont: the reference, with the glass carried on under the footing as well. Deep boundary at t_deep 6 m below the
     footings. Returns q (W per metre of wall, from the room) and the coldest floor-edge face."""
     H = p.h; f = lambda ft: ft * FT; zB = f(H.lv["basement"]); zg = f(H.lv["grade"]); ft_top, ft_bot = f(-15.75), f(-18.0); z0 = ft_bot - 6.0
     z_cg1 = zB - f(2.0) + p.gravel + p.slab_cg; z_cg0 = z_cg1 - p.slab_cg; z_rock = zB - f(2.0)
-    if cross: y0, y1, z1, wy0, wy1, fy0, fy1 = 0.0, 6.0, zB + 1.5, 0.0, f(1.0), 0.0, f(2.5)
+    if cross: y0, y1, z1, wy0, wy1, fy0, fy1 = 0.0, 6.0, zB + 1.5, 0.0, f(1.0), 0.0, f(p.h.p["footing"]["cross_width"] / 2)
     else: y0, y1, z1, wy0, wy1, fy0, fy1 = -f(H.D / 2), H.tw * FT + 4.0, zg, 0.0, p.ts, -f(1.0), f(4.0)
     ny, nz = int(round((y1 - y0) / h)), int(round((z1 - z0) / h)); Y = y0 + (np.arange(ny) + .5) * h; Z = z0 + (np.arange(nz) + .5) * h; yy, zz = np.meshgrid(Y, Z, indexing="ij")
     box = lambda a, b, c, d: (yy >= a) & (yy < b) & (zz >= c) & (zz < d); kd = -4

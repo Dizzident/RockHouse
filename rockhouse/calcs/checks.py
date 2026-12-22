@@ -400,14 +400,19 @@ def run(h=None):
     # ---- foundation
     for nm, trib, sd, wn_, base in (("Wing pier", wb, wd, .35, h.tw + wd), ("Hall pier", hb, p["pier"]["hall_depth"], .6, h.tw + p["pier"]["hall_depth"])):
         a_ = Arch(h, trib, sd, nd, win=wn_, snow=(L["snow"], L["snow"])); g, sol = a_.gsf(); b_ = a_.line(sol.x)["S"][-1]
-        edge = (base + b_[0] + 1.0) * FT
-        add("Foundation", f"{nm} bearing on rock, no steel", b_[3] / (2 * edge * p["footing"]["pier_width"] * FT), p["rock_bearing_kpa"], "kPa", "Effective-width method, presumptive rock value")
+        edge = (base + b_[0]) * FT
+        add("Foundation", f"{nm} bearing on rock, no steel", b_[3] / (2 * edge * p["footing"]["pier_width"] * FT), p["rock_bearing_kpa"], "kPa", "Effective-width method on the pier's own foot, one footing block across; presumptive rock value")
         add("Foundation", f"{nm} sliding", b_[2], p["friction"]["stone_rock"] * b_[3] / 1.5, "kN", "Friction 0.6, factor 1.5")
-        ia = max(i for i, q in enumerate(a_.cuts["S"]) if q[0] == "h"); ca, ba = a_.cuts["S"][ia], a_.line(sol.x)["S"][ia]; ea = min(ba[0] - ca[3][0], ca[2][0] - ba[0]) * FT + .5 * (p["footing"]["wall_width"] - h.ts) * FT
-        add("Foundation", f"{nm.split()[0]} wall leaf behind the pier (sandstone and rib) bearing on rock, no steel", ba[3] / (2 * ea * a_.width(ca)), p["rock_bearing_kpa"], "kPa", f"Its own footing: the cellular glass runs down between it and the pier's; resultant {ba[3]:.0f} kN at the course {ca[1]} bed, effective width over {a_.width(ca) / FT:.1f} ft of wall (load spread at 60 degrees from the springing)")
+        ia = max(i for i, q in enumerate(a_.cuts["S"]) if q[0] == "h"); ba = a_.line(sol.x)["S"][ia]; gk = AS["rock"][f"{nm.split()[0].lower()} 0.6"]["gravity"]; wc = max(gk, key=gk.get)
+        add("Foundation", f"{nm.split()[0]} rib: piers and wall legs together on the rock, no steel", gk[wc], p["rock_bearing_kpa"], "kPa", f"Least peak pressure at friction 0.4 (0.6 / 1.5), rigid blocks, each on its own bed (concepts/allstone/toe.py); worst case {wc}. Until 2026-12-22 the wall leg was read off one line of thrust and a spread through the footing that its two rows of blocks do not give")
         add("Foundation", f"{nm.split()[0]} wall leaf sliding on rock", abs(ba[2]), p["friction"]["stone_rock"] * ba[3] / 1.5, "kN", "Friction 0.6, factor 1.5")
+    fb = lambda q_, w_, b_: q_ * ((w_ - b_) / 2 * FT) ** 2 / 2 / ((p["footing"]["thickness"] * FT) ** 2 / 6) / 1000; pw_, cw_ = p["footing"]["pier_width"], p["footing"]["cross_width"]; RK = AS["rock"]
+    g_ = max(fb(max(v for k in RK for v in RK[k]["gravity"].values()), pw_, p["pier"]["width"]), *(fb(AS["wall"][w]["0.6"]["rock_kpa"]["at_rest"], cw_, h.ts) for w in ("CW", "CE")))
+    add("Foundation", "Footing block bending across, no steel, at rest", g_, gr["mor"] * p["materials"]["long_term_stress_ratio"], "MPa", f"One granite block {pw_:g} ft long and {p['footing']['thickness']:g} ft thick across the pier or cross wall, rock pressing evenly on its overhang; long-term limit, a fifth of the MOR")
+    g_ = max(*(fb(RK[k]["limit"], pw_, p["pier"]["width"]) for k in RK), *(fb(max(v["rock_kpa"][s] or 1e9 for s in ("south", "north")), cw_, h.ts) for w in ("CW", "CE") for v in AS["wall"][w].values()))
+    add("Foundation", "Footing block bending across, in the earthquake", g_, gr["mor"] / 2, "MPa", f"The rock pressing at the full limit allowed in each case ({p['rock_bearing_kpa']} kPa, {p['rock_quake_poor_kpa']} with poor friction); half the MOR for a short load")
     lw = (h.ts * 23 * (h.z_plank(0) + 16) + h.tg * 26.5 * (h.z_plank(0) + 16)) * FT ** 2 + L["roof_dead"] * 4 * FT
-    add("Foundation", "Ring wall bearing on rock", lw / (p["footing"]["wall_width"] * FT), p["rock_bearing_kpa"], "kPa", "Full height, no openings")
+    add("Foundation", "Ring wall bearing on rock", lw / (h.ts * FT), p["rock_bearing_kpa"], "kPa", "Full height, no openings; on the wall's own thickness")
     # ---- seismic with stone walls only
     q_ = quantities(h); W = (q_["sandstone_walls"] + q_["ribs"] + q_["planks"]) * FT ** 3 * 23 + (q_["roof_granite"] + q_["wall_granite"] + q_["pier_granite"]) * FT ** 3 * 26.5
     V = p["climate"]["Sa02"] * W
@@ -426,13 +431,16 @@ def run(h=None):
     add("Seismic", "E-W pier rocking (acceleration)", p["climate"]["Sa02"], mu_rock, "g", "Rigid blocks between openings, 0.9 b/h, weight by tributary length; elastic demand")
     Ah, Kr = AS["demand"], AS["roof_factor"]; src_ = f"Rigid blocks with friction, no steel (concepts/allstone/calc.py); {Ah} g, times {Kr} above the wall head, undivided (no ductility). An engineer must accept the {Kr}"
     assert Ah >= p["climate"]["Sa02"] - 1e-9, "concepts/allstone/results.json is for a weaker earthquake: rerun calc.py"
-    HO = {(n, m): max(q[0] for q in AS["rib"][f"{n} {m}"]["hand_over"]) for n in ("wing", "hall") for m in (.6, .5)}
+    HO = {(n, m): max(*(q[0] for q in AS["rib"][f"{n} {m}"]["hand_over"]), *(AS["rock"][f"{n} {m}"][s] for s in ("south", "north"))) for n in ("wing", "hall") for m in (.6, .5)}
     for m in (.6, .5):
         tag = "" if m == .6 else ", poor friction 0.5"; al = {n: min(AS["rib"][f"{n} {m}"]["starts"]) for n in ("wing", "hall")}
         for n, T_, F_ in (("wing", wb, 1.54 * HO["wing", m]), ("hall", hb, HO["hall", m])):
             Wd = L["roof_dead"] * T_ / 2 * FT * h.D * FT; add("Seismic", f"N-S, {n}: push the ribs hand to the roof deck, against friction at the plank seats{tag}", F_, (m - Ah * Kr) * Wd, "kN", f"Alone a {n} rib starts to rock at {al[n]:.3f} g; the deck, keyed and tongued, takes the rest, {HO[n, m]:.0f} kN a rib, to the cross walls and gables. {src_}")
         for w_, n_ in (("CW", "Cross wall CW"), ("CE", "Cross wall CE"), ("W", "West gable"), ("E", "East gable")):
             v_ = AS["wall"][w_][str(m)]; k_ = "with_pier" if "with_pier" in v_ else "alone"; add("Seismic", f"N-S, {n_} in its plane, with its share of the roof{tag}", min(v_[k_]), 1.0, "x", f"Multiple of the earthquake it stands, the worse way, {v_['hand_over']} kN handed over by the deck. " + (f"Counts 200 kN from the granite pier behind it, whose level struts must be packed tight; without it {min(v_['alone']):.2f}. " if k_ == "with_pier" else "") + src_, kind="min")
+        lim = p["rock_bearing_kpa"] if m == .6 else p["rock_quake_poor_kpa"]; assert all(AS["rock"][f"{n} {m}"]["limit"] == lim for n in ("wing", "hall")), "rerun concepts/allstone/calc.py"
+        for w_, n_ in (("CW", "Cross wall CW"), ("CE", "Cross wall CE"), ("W", "West gable"), ("E", "East gable")):
+            v_ = AS["wall"][w_][str(m)]["rock_kpa"]; q_ = [v_["south"], v_["north"]]; add("Foundation", f"{n_}: pressure on the rock in the earthquake{tag}", 1e9 if None in q_ else max(q_), lim, "kPa", f"Least peak pressure with which it stands (concepts/allstone/toe.py); {v_['at_rest']} kPa at rest. The rib piers and wall legs are held to the same limit: they then hand {AS['rock'][f'wing {m}']['south']} (wing) and {max(AS['rock'][f'hall {m}'][s] for s in ('south', 'north'))} kN (hall) to the deck" + ("" if m == .6 else ". The rock must be PROVED to carry this"))
         for f_, n_ in (("S", "South"), ("N", "North")):
             v_ = AS["long"][f_]; k_ = f"{m} packed" if m == .6 else "0.5 packed, a quarter of the roof on the piers"; add("Seismic", f"E-W, {n_.lower()} long wall swaying in its plane{tag}", Ah, min(v_[k_]), "g", f"Every stone, upright joints near the jambs PACKED; left open it stands only {min(v_[f'{m} open']):.3f} g, so packing is part of the structure. {src_}")
     gs_ = AS["gable_strip"]; add("Seismic", "Gable strip rocking out of its plane, tied at the floors", Ah, gs_["tied"], "g", f"Between the floor ties, 24 ft free at the top; with the ties gone {gs_['free']:.3f} g to start rocking, then 22 mm of movement at code level and 116 mm at 2.1 times, of 500 mm")

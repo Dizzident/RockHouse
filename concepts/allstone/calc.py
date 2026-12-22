@@ -25,11 +25,20 @@ def wall(w, H):
     from rockhouse.model import House
     from rockhouse.pieces import Shell
     from rockhouse.calcs import wallblocks as B
+    import toe
     b, C, fix = B.ready(Shell(House()), w); T = 11.5 if w[0] == "C" else 5.5; rw = 31.6 * T * B.F * 50 * B.F; props = [(-.4 if s == 0 else 50.4, 21 * k / 12 + .3, 200 / 7) for s in (0, 1) for k in range(8, 15)]; out = {}
     for mu in (.6, .5):
         R = 1.46 * H["wing", mu] + H["hall", mu] if w[0] == "C" else 1.54 * H["wing", mu]; f = lambda **k: [r2(B.solve(w, s, mu, R=R, roofw=rw, roofself=rw, B=b, C=C, fix=fix, **k)) for s in (-1, 1)]
-        out[str(mu)] = dict(hand_over=round(R), alone=f(), **({"with_pier": f(pier=props)} if w[0] == "C" else {}))
+        out[str(mu)] = dict(hand_over=round(R), alone=f(), **({"with_pier": f(pier=props)} if w[0] == "C" else {}), rock_kpa=toe.wall(w, mu, R))
     return out
+
+
+def rock(nm, mu):
+    """The push (kN) a rib hands over when its footings may press the rock no harder than the limit in params.yaml."""
+    import toe
+    from rockhouse.model import House
+    S = {"dead": (0, 0), "full snow": (3.2, 3.2), "snow south": (3.2, 0), "snow north": (0, 3.2), "10,000-year snow": (5.5, 5.5), "10,000-year snow, south": (5.5, 0), "10,000-year snow, north": (0, 5.5)}
+    p = House().p; L = float(p["rock_bearing_kpa"] if mu > .55 else p["rock_quake_poor_kpa"]); return dict(limit=L, gravity={k: toe.pier(nm, .4, snow=s, rest=True)["at_rest"] for k, s in S.items()}, **toe.pier(nm, mu, L))
 
 
 def long(face):
@@ -45,9 +54,9 @@ def main():
     from rockhouse.calcs.longwall import gable_strip
     from rockhouse.model import House
     with ProcessPoolExecutor(9) as X:
-        rb = {(n, m): X.submit(rib, n, m) for n in ("wing", "hall") for m in (.6, .5)}; gr = {n: X.submit(gravity, n) for n in ("wing", "hall")}; lg = {f: X.submit(long, f) for f in "SN"}
-        rb = {k: v.result() for k, v in rb.items()}; H = {k: max(q[0] for q in v["hand_over"]) for k, v in rb.items()}; wl = {w: X.submit(wall, w, H) for w in ("CW", "CE", "W", "E")}
-        res = dict(stamp=stone_stamp(House()), demand=A, roof_factor=AMP, rib={f"{n} {m}": v for (n, m), v in rb.items()}, gravity={k: v.result() for k, v in gr.items()}, wall={k: v.result() for k, v in wl.items()}, long={k: v.result() for k, v in lg.items()},
+        rb = {(n, m): X.submit(rib, n, m) for n in ("wing", "hall") for m in (.6, .5)}; rk = {k: X.submit(rock, *k) for k in rb}; gr = {n: X.submit(gravity, n) for n in ("wing", "hall")}; lg = {f: X.submit(long, f) for f in "SN"}
+        rb = {k: v.result() for k, v in rb.items()}; rk = {k: v.result() for k, v in rk.items()}; H = {k: max(*(q[0] for q in v["hand_over"]), rk[k]["south"], rk[k]["north"]) for k, v in rb.items()}; wl = {w: X.submit(wall, w, H) for w in ("CW", "CE", "W", "E")}
+        res = dict(stamp=stone_stamp(House()), demand=A, roof_factor=AMP, rib={f"{n} {m}": v for (n, m), v in rb.items()}, rock={f"{n} {m}": v for (n, m), v in rk.items()}, gravity={k: v.result() for k, v in gr.items()}, wall={k: v.result() for k, v in wl.items()}, long={k: v.result() for k, v in lg.items()},
                    gable_strip=dict(free=r2(gable_strip(66.7)), tied=r2(gable_strip(24, z0=-99., top=-99.))))
     old = json.loads(OUT.read_text()) if OUT.exists() else {}
     if "shake" in old: res["shake"] = old["shake"]                                # shake.py's own result

@@ -598,27 +598,27 @@ def framing(h, proj):
     bays = [(0, W_)] + [(a, b)] + [(L - W_, L)]
     # ---- S-101 foundation
     sh, v, ss, gr = base("S-101", "Foundation plan", "Foundation plan", h.lv["basement"] + 4)
-    strips = [sg.box(-3.75, -3.75, L + 3.75, 1.25), sg.box(-3.75, D - 1.25, L + 3.75, D + 3.75)] + [sg.box(p, 1.25, q, D - 1.25) for p, q in ((-3.75, 1.25), (W_ - 1.5, W_ + 3.5), (b - 1.5, b + 3.5), (L - 1.25, L + 3.75))]
+    strips = [sg.box(-3.75, -3.75, L + 3.75, 1.25), sg.box(-3.75, D - 1.25, L + 3.75, D + 3.75)] + [sg.box(p, 1.25, q, D - 1.25) for p, q in ((-3.75, 1.25), (W_ + 1 - f["cross_width"] / 2, W_ + 1 + f["cross_width"] / 2), (b + 1 - f["cross_width"] / 2, b + 1 + f["cross_width"] / 2), (L - 1.25, L + 3.75))]
     v.poly(unary_union(strips), "grey", "hidden"); v.poly(gr, "granite", "edge"); v.poly(ss, "sandstone", "cut")
-    for p in h.piers:
-        y0, y1 = sorted((p[4], p[5])); v.rect(p[2] - 1, y0 - (1 if p[1] == "S" else 0), p[3] + 1, y1 + (1 if p[1] == "N" else 0), "grey", "hidden"); v.rect(p[2], y0, p[3], y1, "granite", "cut")
+    from ..pieces import pier_footings
+    for p, q in zip(h.piers, pier_footings(h)):
+        y0, y1 = sorted((p[4], p[5])); v.rect(q[0] / 12, q[1] / 12, q[2] / 12, q[3] / 12, "grey", "hidden"); v.rect(p[2], y0, p[3], y1, "granite", "cut")
     for g in F:
         if not HT_.under_ring(g, D / 2): v.rect(g - 1.5, D / 2 - 1.5, g + 1.5, D / 2 + 1.5, "grey", "hidden"); post(v, g, D / 2)
-        for y in (-1.29, D + 1.29): v.rect(g - .75, y - .75, g + .75, y + .75, "steel", "steel")
     hc = sg.Point(HT_.C)                                                  # the heater: its ring beam (dashed) on the round wall and the hearth pier, all on the rock
     for r_ in (HT_.BASIN["ring"][0], HT_.BASIN["ledge"][1]): v.line(list(hc.buffer(r_, 96).exterior.coords), "hidden", lw=.5)
     v.poly(HT_.ring_plan(HT_.ROUND["floor"] + .5), "sandstone", "cut"); v.rect(*HT_.HEARTH_PIER, "sandstone", "cut")
     v.text(HT_.C[0], HT_.C[1] - HT_.BASIN["ledge"][1] - .9, f"HEATER: RING BEAM ON A ROUND STONE WALL + HEARTH PIER, ON ROCK AT {ftin(HT_.PIER_FOOT)} (A-503)", .085, bold=True, bg=True)
-    yd0, yd1 = -19.0, D + 11.6
+    yd0, yd1 = -21.0, D + 13.0                                            # clear of the pier footings
     v.line([(-5.6, yd1), (-5.6, yd0), (L + 5.6, yd0), (L + 5.6, yd1), (-5.6, yd1)], "water", ls="--"); v.text(L / 2 - 20, yd0 - .9, "PERIMETER DRAIN, 1% TO OUTLET", .1, color="#1668c7", bg=True)
-    v.dim((-3.75, D * .3), (1.25, D * .3), D * .3 + 1.6, h=.09, metric=False); v.dim((W_ - 1.5, D * .3), (W_ + 3.5, D * .3), D * .3 + 1.6, h=.09, metric=False); v.dim((F[0] - 1.5, D / 2 + 2.4), (F[0] + 1.5, D / 2 + 2.4), D / 2 + 3.2, h=.085, metric=False)
+    v.dim((-3.75, D * .3), (1.25, D * .3), D * .3 + 1.6, h=.09, metric=False); v.dim((W_ + 1 - f["cross_width"] / 2, D * .3), (W_ + 1 + f["cross_width"] / 2, D * .3), D * .3 + 1.6, h=.09, metric=False); v.dim((F[0] - 1.5, D / 2 + 2.4), (F[0] + 1.5, D / 2 + 2.4), D / 2 + 3.2, h=.085, metric=False)
     for x in (W_ / 2, L - W_ / 2): v.text(x, D * .72, f"STRIP FOOTING UNDERSIDE {ftin(-18)}\nON SOUND ROCK", .11, bold=True, bg=True)
     hp = [p for p in h.piers if p[1] == "S"]; gx = max(zip(hp[:-1], hp[1:]), key=lambda q: q[1][2] - q[0][3]); v.text((gx[0][3] + gx[1][2]) / 2, -t_(h) - 8, f"PIER FOOTINGS\nON ROCK BENCH\nAT {ftin(-4.5)}", .09, bold=True, bg=True); v.text((F[0] + F[2]) / 2, D / 2 + 3.2, "GRANITE PADS UNDER MID-DEPTH POSTS", .09, bg=True)
     fin(v, False)
-    sh.side_notes([f"1. Strip footings: granite blocks {ftin(f['thickness'])} thick, {ftin(f['wall_width'])} wide, underside {ftin(-18)} on sound rock cleaned and levelled with lean mortar. They run under all four outside walls and both cross walls.",
-        f"2. Pier footings: {ftin(-4.5)} to {ftin(-2.52)}, 1 ft wider than the pier each side and 1 ft past the nose.", "3. Pier footings sit beside the basement cut. Keep the rock bench intact. If joints dip toward the cut, take piers down to basement level.",
+    sh.side_notes([f"1. Strip footings: granite blocks {ftin(f['thickness'])} thick, {ftin(f['wall_width'])} wide, underside {ftin(-18)} on sound rock cleaned and levelled with lean mortar. Two rows under all four outside walls; under the two cross walls single blocks {ftin(f['cross_width'])} long laid ACROSS the wall, so no joint runs under it.",
+        f"2. Pier footings: {ftin(-4.5)} to {ftin(-2.52)}, single blocks {ftin(f['pier_width'])} x 2'-6\" laid ACROSS the pier, one to a row, from its back to 1'-6\" past its nose. Never two blocks side by side: the joint would fall under the load.", "3. Pier footings sit beside the basement cut. Keep the rock bench intact. If joints dip toward the cut, take piers down to basement level.",
         "4. No columns in the walls (2026-12-22): the jambs at every frame are solid 36 in stone from the footing to the rib, and the floor beams sit in pockets in them.", f"5. Mid-depth C1 posts (y = {ftin(D / 2)}) bear on 3 ft square granite pads.",
-        f"6. Highest rock pressure with no steel is under a wing pier; see the calculation report. Assumed capacity {h.p['rock_bearing_kpa']} kPa.",
+        f"6. ROCK: ASSUMED to carry {h.p['rock_bearing_kpa']} kPa, earthquake included. If the stones' friction proves as low as 0.5 the rock must carry {h.p['rock_quake_poor_kpa']} kPa. Geotechnical engineer to prove both.",
         f"7. Heater (A-503): a {ftin(HT_.HEARTH_PIER[2] - HT_.HEARTH_PIER[0])} square sandstone hearth pier and a round sandstone wall {ftin(HT_.ROUND['r1'] - HT_.ROUND['r0'])} thick ({ftin(2 * HT_.ROUND['r0'])} inside, two {ftin(2 * HT_.ROUND['R'])} voussoir arches), through the basement floor to the rock at {ftin(HT_.PIER_FOOT)}, carry the pit's stone ring beam ({ftin(2 * HT_.BASIN['ring'][0])} to {ftin(2 * HT_.BASIN['ledge'][1])} across, dashed). No C1 post under the pit."]); out.append(sh)
     # ---- S-102 main floor
     sh, v, ss, gr = base("S-102", "Main floor framing", "Main floor framing plan (B2 at -1'-2\")", 4.0)

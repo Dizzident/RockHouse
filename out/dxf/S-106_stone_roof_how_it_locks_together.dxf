@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461397.6680324073
+2461397.687349537
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461397.6689814813
+2461397.688275463
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{EFD0BAFB-3382-4E1C-BC2D-BD6A92A06A19}
+{8CAA0855-BC38-4FAB-A35D-B47FF8E5062E}
   9
 $VERSIONGUID
   2
-{E0FA3373-E5FF-4E30-9239-914FAE1295A8}
+{0A3B2B9D-5918-463B-8EF7-A542AE718DF2}
   9
 $EXTNAMES
 290
@@ -13113,9 +13113,9 @@ AcDbMText
   3
 1. Gravity needs no key: every plank sits on level seats and every rib is an\P   arch. The stone stands down to a friction of 0.38; 0.6 is assumed.\P2. In an earthquake along the ribs (north-south) a rib alone would start to\P   rock. The planks, key
   3
-ed along their beds and tongued at their ends, act as\P   one plate a slope and carry the push, up to 124 kN a rib, to the cross\P   walls and gables.\P3. The weakest wall is the east cross wall pushed south: it stands 1.31 times\P   the design earth
+ed along their beds and tongued at their ends, act as\P   one plate a slope and carry the push, up to 124 kN a rib, to the cross\P   walls and gables.\P3. The weakest wall is the east cross wall pushed south: it stands 1.06 times\P   the design earth
   1
-quake, 1.11 if friction is only 0.5, and both count the\P   granite pier behind it.\P4. The roof bars were shaken with 16 earthquakes in a 3-D model: no plate fell\P   at the design level or at 2.1 times it. They moved 23 and 52 mm at most.
+quake, 1.05 if friction is only 0.5, and both count the\P   granite pier behind it.\P4. The roof bars were shaken with 16 earthquakes in a 3-D model: no plate fell\P   at the design level or at 2.1 times it. They moved 23 and 52 mm at most.
   7
 Arial
   0
@@ -14407,7 +14407,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T21:01:58.980308+00:00
+1.4.5 @ 2026-12-22T21:29:47.295184+00:00
   0
 VISUALSTYLE
   5
@@ -20969,7 +20969,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T21:03:20.670503+00:00
+1.4.5 @ 2026-12-22T21:31:07.802237+00:00
   0
 ENDSEC
   0

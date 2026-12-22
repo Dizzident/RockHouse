@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461397.6679976853
+2461397.687314815
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461397.6689699073
+2461397.688275463
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{D60D0A23-9B22-486E-B51D-D6D97613B367}
+{3C991249-4B5C-4787-B801-7EA6E50D4C59}
   9
 $VERSIONGUID
   2
-{B81EB3EA-3409-442E-AE09-C395D72B894D}
+{26998BE9-FFEF-41D9-8388-639C54ED7B2C}
   9
 $EXTNAMES
 290
@@ -26179,7 +26179,7 @@ AcDbMText
  71
 4
   1
-563
+423
   7
 Arial
   0
@@ -26207,7 +26207,7 @@ AcDbMText
  71
 4
   1
-373
+423
   7
 Arial
   0
@@ -26235,7 +26235,7 @@ AcDbMText
  71
 4
   1
-849
+963
   7
 Arial
   0
@@ -28101,7 +28101,7 @@ AcDbMText
  71
 1
   1
-Counts and volumes of the stones the model sets (23,553 in all); the catalogue is on ST-106.\PAdd spares and paving. Wall finish behind cabinets and in wet rooms: cement board.
+Counts and volumes of the stones the model sets (23,413 in all); the catalogue is on ST-106.\PAdd spares and paving. Wall finish behind cabinets and in wet rooms: cement board.
   7
 Arial
   0
@@ -29211,7 +29211,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T21:01:55.248999+00:00
+1.4.5 @ 2026-12-22T21:29:44.176487+00:00
   0
 VISUALSTYLE
   5
@@ -35773,7 +35773,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T21:03:19.855923+00:00
+1.4.5 @ 2026-12-22T21:31:07.034967+00:00
   0
 ENDSEC
   0

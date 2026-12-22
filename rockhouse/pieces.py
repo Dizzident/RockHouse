@@ -89,10 +89,10 @@ def fill(a, b, avoid=(), stock=WALL, lap=9, pref=None, grid=6, stack=40.0, off=.
 
 
 def pier_footings(h):
-    """(x0, y0, x1, y1) in inches of the footing under each pier: 30 x 36 in blocks, 12 in past the pier sides and nose."""
+    """(x0, y0, x1, y1) in inches of the footing under each pier: 96 x 30 in blocks laid across it, one to a row, from the pier's back to 18 in past its nose (at least)."""
     out = []
     for g, side, x0, x1, yi, yo in h.piers:
-        x0, x1, d = x0 * 12, x1 * 12, abs(yo - yi) * 12; n = math.ceil((x1 - x0 + 24) / 30); e = (30 * n - (x1 - x0)) / 2; m = math.ceil((d + 24) / 36) * 36; t = h.pier_back * 12     # back: the pier's, clear of the cellular glass
+        x0, x1, d = x0 * 12, x1 * 12, abs(yo - yi) * 12; t = h.pier_back * 12; e = (96 - (x1 - x0)) / 2; m = math.ceil((d + h.tw * 12 - t + 18) / 30 - 1e-9) * 30     # back: the pier's, clear of the cellular glass
         out.append((x0 - e, -t - m, x1 + e, -t) if side == "S" else (x0 - e, h.D * 12 + t, x1 + e, h.D * 12 + t + m))
     return out
 
@@ -129,16 +129,19 @@ class Shell:
     def footings(self):
         h = self.h; F = self.F; z = -216; L, D = round(h.L * 12), round(h.D * 12); key = lambda a: (a, 0, "F")
         o = round(h.tw * 12) - 36; ow = (o - 12, o + 18)                       # outer walls: the same footing as v2 under the sandstone, the cellular glass on its outer row
-        for f, u0, u1, rows in [("S", -48, L + 48, ow), ("N", -48, L + 48, ow), ("W", 12, D - 12, ow), ("E", 12, D - 12, ow), ("CW", 12, D - 12, (-18, 12)), ("CE", 12, D - 12, (-18, 12))]:
+        for f, u0, u1, rows in [("S", -48, L + 48, ow), ("N", -48, L + 48, ow), ("W", 12, D - 12, ow), ("E", 12, D - 12, ow)]:
             m, rest = divmod(u1 - u0, 54); assert rest in (0, 36), "a strip footing is 54 in blocks and one of 36"
             for i, n in enumerate(rows):                                      # the 36 in block at one end, then at the other: the two rows break joint
                 ls = [54] * m + [36] * (rest > 0)
                 for u, l in zip(itertools.accumulate([u0] + (ls := ls[::-1] if i else ls)), ls): self.put("FT54" if l == 54 else "FT", F[f].at(u, n, z), key(0), (0, 0, 2.5))
+        n = (D - 24 - 36) // 30; assert n * 30 + 36 == D - 24 and n % 2 == 0, "a cross wall stands on 96 in blocks laid across it, 30 in a row, and two of 36 in the middle"
+        for f in ("CW", "CE"):                                                # one block across: no joint under the wall (2026-12-22)
+            for i in range(n): self.put("FT96", F[f].at(12 + 30 * i + 36 * (i >= n // 2), -36, z) @ quarter(30), key(0), (0, 0, 2.5))
+            for v in (-18, 12): self.put("FT", F[f].at(12 + 15 * n, v, z), key(0), (0, 0, 2.5))
         for g in h.frames:                                                    # pads under the mid-depth posts
             for y in (D / 2 - 30, D / 2): self.put("FT", F["HS"].at(g * 12 - 18, y, z), key(0), (0, 0, 2.5))
         for x0, y0, x1, y1 in pier_footings(h):                               # piers stand on the rock, two courses below grade
-            for x in np.arange(x0, x1 - 1, 30):
-                for y in np.arange(y0, y1 - 1, 36): self.put("FT", F["HS"].at(x, y, -69) @ quarter(30), key(1), (0, 0, 2.5))
+            for y in np.arange(y0, y1 - 1, 30): self.put("FT96", F["HS"].at(x0, y, -69), key(1), (0, 0, 2.5))
 
     # ---- steel
     def beam(self, a, b, sec, key, up=(0, 0, 1), slide=(0, 0, 4)):

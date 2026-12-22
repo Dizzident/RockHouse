@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461397.6688541668
+2461397.6881481484
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461397.66900463
+2461397.688298611
   9
 $TDUUPDATE
  40
@@ -553,7 +553,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-8DF
+8E8
   9
 $SURFTAB1
  70
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{0095A7C1-4DBD-4A41-869E-886820F88301}
+{DDEF2E05-95C3-4103-AF2A-7C7C2A0AFC26}
   9
 $VERSIONGUID
   2
-{62DFEEEE-36AD-4CA9-A509-61C58A7051FC}
+{9A2E3401-F521-457C-8853-61E403686D03}
   9
 $EXTNAMES
 290
@@ -3477,7 +3477,7 @@ ACAD
   0
 APPID
   5
-8DC
+8E5
 330
 3
 100
@@ -3491,7 +3491,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-8DD
+8E6
 330
 3
 100
@@ -25077,7 +25077,7 @@ AcDbMText
  71
 4
   1
-FOOTINGS  (4 types)
+FOOTINGS  (5 types)
   7
 Arial
   0
@@ -25105,7 +25105,7 @@ AcDbMText
  71
 4
   1
-563
+423
   7
 Arial
   0
@@ -25299,7 +25299,7 @@ AcDbMText
  71
 4
   1
-FT
+FT54
   7
 Arial
   0
@@ -25327,7 +25327,7 @@ AcDbMText
  71
 4
   1
-Footing block
+Footing block, 54 in
   7
 Arial
   0
@@ -25355,7 +25355,7 @@ AcDbMText
  71
 4
   1
-296
+144
   7
 Arial
   0
@@ -25439,7 +25439,7 @@ AcDbMText
  71
 4
   1
-16.9
+25.3
   7
 Arial
   0
@@ -26059,7 +26059,7 @@ AcDbMText
  71
 4
   1
-FT54
+FT96
   7
 Arial
   0
@@ -26087,7 +26087,7 @@ AcDbMText
  71
 4
   1
-Footing block, 54 in
+Footing block, 96 in
   7
 Arial
   0
@@ -26115,7 +26115,7 @@ AcDbMText
  71
 4
   1
-184
+144
   7
 Arial
   0
@@ -26199,7 +26199,7 @@ AcDbMText
  71
 4
   1
-25.3
+45.0
   7
 Arial
   0
@@ -26227,7 +26227,7 @@ AcDbMText
  71
 4
   1
-reject
+prime
   7
 Arial
   0
@@ -26559,7 +26559,7 @@ AcDbMText
  71
 4
   1
-GP24
+FT
   7
 Arial
   0
@@ -26587,7 +26587,7 @@ AcDbMText
  71
 4
   1
-Skin plinth block on the levelled rock, 24 in, 11...
+Footing block
   7
 Arial
   0
@@ -26615,7 +26615,7 @@ AcDbMText
  71
 4
   1
-4
+52
   7
 Arial
   0
@@ -26699,7 +26699,7 @@ AcDbMText
  71
 4
   1
-3.4
+16.9
   7
 Arial
   0
@@ -26809,7 +26809,7 @@ AcDbMText
  71
 4
   1
-
+GP24
   7
 Arial
   0
@@ -26837,7 +26837,7 @@ AcDbMText
  71
 4
   1
-ROOF BARS  (7 types)
+Skin plinth block on the levelled rock, 24 in, 11...
   7
 Arial
   0
@@ -26865,7 +26865,7 @@ AcDbMText
  71
 4
   1
-1,817
+4
   7
 Arial
   0
@@ -26893,7 +26893,7 @@ AcDbMText
  71
 4
   1
-
+6
   7
 Arial
   0
@@ -26921,7 +26921,7 @@ AcDbMText
  71
 4
   1
-
+0
   7
 Arial
   0
@@ -26949,7 +26949,7 @@ AcDbMText
  71
 4
   1
-
+3.4
   7
 Arial
   0
@@ -26977,7 +26977,7 @@ AcDbMText
  71
 4
   1
-
+reject
   7
 Arial
   0
@@ -27059,7 +27059,7 @@ AcDbMText
  71
 4
   1
-RF
+
   7
 Arial
   0
@@ -27087,7 +27087,7 @@ AcDbMText
  71
 4
   1
-Roof bar
+ROOF BARS  (7 types)
   7
 Arial
   0
@@ -27115,7 +27115,7 @@ AcDbMText
  71
 4
   1
-1,734
+1,817
   7
 Arial
   0
@@ -27143,7 +27143,7 @@ AcDbMText
  71
 4
   1
-59
+
   7
 Arial
   0
@@ -27171,7 +27171,7 @@ AcDbMText
  71
 4
   1
-41
+
   7
 Arial
   0
@@ -27199,7 +27199,7 @@ AcDbMText
  71
 4
   1
-10.4
+
   7
 Arial
   0
@@ -27227,7 +27227,7 @@ AcDbMText
  71
 4
   1
-prime
+
   7
 Arial
   0
@@ -27309,7 +27309,7 @@ AcDbMText
  71
 4
   1
-RRF
+RF
   7
 Arial
   0
@@ -27337,7 +27337,7 @@ AcDbMText
  71
 4
   1
-Roof bar of the top course
+Roof bar
   7
 Arial
   0
@@ -27365,7 +27365,7 @@ AcDbMText
  71
 4
   1
-76
+1,734
   7
 Arial
   0
@@ -27393,7 +27393,7 @@ AcDbMText
  71
 4
   1
-31
+59
   7
 Arial
   0
@@ -27421,7 +27421,7 @@ AcDbMText
  71
 4
   1
-17
+41
   7
 Arial
   0
@@ -27449,7 +27449,7 @@ AcDbMText
  71
 4
   1
-11.4
+10.4
   7
 Arial
   0
@@ -27559,7 +27559,7 @@ AcDbMText
  71
 4
   1
-RRFRv
+RRF
   7
 Arial
   0
@@ -27587,7 +27587,7 @@ AcDbMText
  71
 4
   1
-Roof bar of the top course, right end square, with..
+Roof bar of the top course
   7
 Arial
   0
@@ -27615,7 +27615,7 @@ AcDbMText
  71
 4
   1
-2
+76
   7
 Arial
   0
@@ -27643,7 +27643,7 @@ AcDbMText
  71
 4
   1
-25
+31
   7
 Arial
   0
@@ -27671,7 +27671,7 @@ AcDbMText
  71
 4
   1
-13
+17
   7
 Arial
   0
@@ -27699,7 +27699,7 @@ AcDbMText
  71
 4
   1
-9.6
+11.4
   7
 Arial
   0
@@ -27809,7 +27809,7 @@ AcDbMText
  71
 4
   1
-RRJLv
+RRFRv
   7
 Arial
   0
@@ -27837,7 +27837,7 @@ AcDbMText
  71
 4
   1
-Roof bar of the top course, one and a half, left e..
+Roof bar of the top course, right end square, with..
   7
 Arial
   0
@@ -27921,7 +27921,7 @@ AcDbMText
  71
 4
   1
-11
+13
   7
 Arial
   0
@@ -27949,7 +27949,7 @@ AcDbMText
  71
 4
   1
-20.8
+9.6
   7
 Arial
   0
@@ -28059,7 +28059,7 @@ AcDbMText
  71
 4
   1
-RFR
+RRJLv
   7
 Arial
   0
@@ -28087,7 +28087,7 @@ AcDbMText
  71
 4
   1
-Roof bar, right end square
+Roof bar of the top course, one and a half, left e..
   7
 Arial
   0
@@ -28115,7 +28115,7 @@ AcDbMText
  71
 4
   1
-1
+2
   7
 Arial
   0
@@ -28143,7 +28143,7 @@ AcDbMText
  71
 4
   1
-41
+25
   7
 Arial
   0
@@ -28171,7 +28171,7 @@ AcDbMText
  71
 4
   1
-23
+11
   7
 Arial
   0
@@ -28199,7 +28199,7 @@ AcDbMText
  71
 4
   1
-8.9
+20.8
   7
 Arial
   0
@@ -28309,7 +28309,7 @@ AcDbMText
  71
 4
   1
-RH
+RFR
   7
 Arial
   0
@@ -28337,7 +28337,7 @@ AcDbMText
  71
 4
   1
-Roof bar, half
+Roof bar, right end square
   7
 Arial
   0
@@ -28393,7 +28393,7 @@ AcDbMText
  71
 4
   1
-52
+41
   7
 Arial
   0
@@ -28421,7 +28421,7 @@ AcDbMText
  71
 4
   1
-48
+23
   7
 Arial
   0
@@ -28449,7 +28449,7 @@ AcDbMText
  71
 4
   1
-5.1
+8.9
   7
 Arial
   0
@@ -28559,7 +28559,7 @@ AcDbMText
  71
 4
   1
-RJL
+RH
   7
 Arial
   0
@@ -28587,7 +28587,7 @@ AcDbMText
  71
 4
   1
-Roof bar, one and a half, left end square
+Roof bar, half
   7
 Arial
   0
@@ -28643,7 +28643,7 @@ AcDbMText
  71
 4
   1
-48
+52
   7
 Arial
   0
@@ -28671,7 +28671,7 @@ AcDbMText
  71
 4
   1
-29
+48
   7
 Arial
   0
@@ -28699,7 +28699,7 @@ AcDbMText
  71
 4
   1
-17.5
+5.1
   7
 Arial
   0
@@ -28809,7 +28809,7 @@ AcDbMText
  71
 4
   1
-
+RJL
   7
 Arial
   0
@@ -28837,7 +28837,7 @@ AcDbMText
  71
 4
   1
-EAVE BARS  (3 types)
+Roof bar, one and a half, left end square
   7
 Arial
   0
@@ -28865,7 +28865,7 @@ AcDbMText
  71
 4
   1
-74
+1
   7
 Arial
   0
@@ -28893,7 +28893,7 @@ AcDbMText
  71
 4
   1
-
+48
   7
 Arial
   0
@@ -28921,7 +28921,7 @@ AcDbMText
  71
 4
   1
-
+29
   7
 Arial
   0
@@ -28949,7 +28949,7 @@ AcDbMText
  71
 4
   1
-
+17.5
   7
 Arial
   0
@@ -28977,7 +28977,7 @@ AcDbMText
  71
 4
   1
-
+prime
   7
 Arial
   0
@@ -29059,7 +29059,7 @@ AcDbMText
  71
 4
   1
-REF
+
   7
 Arial
   0
@@ -29087,7 +29087,7 @@ AcDbMText
  71
 4
   1
-Roof eave bar
+EAVE BARS  (3 types)
   7
 Arial
   0
@@ -29115,7 +29115,7 @@ AcDbMText
  71
 4
   1
-72
+74
   7
 Arial
   0
@@ -29143,7 +29143,7 @@ AcDbMText
  71
 4
   1
-65
+
   7
 Arial
   0
@@ -29171,7 +29171,7 @@ AcDbMText
  71
 4
   1
-41
+
   7
 Arial
   0
@@ -29199,7 +29199,7 @@ AcDbMText
  71
 4
   1
-14.6
+
   7
 Arial
   0
@@ -29227,7 +29227,7 @@ AcDbMText
  71
 4
   1
-prime
+
   7
 Arial
   0
@@ -29309,7 +29309,7 @@ AcDbMText
  71
 4
   1
-REFj
+REF
   7
 Arial
   0
@@ -29337,7 +29337,7 @@ AcDbMText
  71
 4
   1
-Roof eave bar, right lip cut to lie on the lower h..
+Roof eave bar
   7
 Arial
   0
@@ -29365,7 +29365,7 @@ AcDbMText
  71
 4
   1
-1
+72
   7
 Arial
   0
@@ -29393,7 +29393,7 @@ AcDbMText
  71
 4
   1
-66
+65
   7
 Arial
   0
@@ -29421,7 +29421,7 @@ AcDbMText
  71
 4
   1
-42
+41
   7
 Arial
   0
@@ -29449,7 +29449,7 @@ AcDbMText
  71
 4
   1
-14.2
+14.6
   7
 Arial
   0
@@ -29559,7 +29559,7 @@ AcDbMText
  71
 4
   1
-REH
+REFj
   7
 Arial
   0
@@ -29587,7 +29587,7 @@ AcDbMText
  71
 4
   1
-Roof eave bar, half
+Roof eave bar, right lip cut to lie on the lower h..
   7
 Arial
   0
@@ -29643,7 +29643,7 @@ AcDbMText
  71
 4
   1
-57
+66
   7
 Arial
   0
@@ -29671,7 +29671,7 @@ AcDbMText
  71
 4
   1
-47
+42
   7
 Arial
   0
@@ -29699,7 +29699,7 @@ AcDbMText
  71
 4
   1
-7.1
+14.2
   7
 Arial
   0
@@ -29809,7 +29809,7 @@ AcDbMText
  71
 4
   1
-
+REH
   7
 Arial
   0
@@ -29837,7 +29837,7 @@ AcDbMText
  71
 4
   1
-VERGE BARS  (14 types)
+Roof eave bar, half
   7
 Arial
   0
@@ -29865,7 +29865,7 @@ AcDbMText
  71
 4
   1
-100
+1
   7
 Arial
   0
@@ -29893,7 +29893,7 @@ AcDbMText
  71
 4
   1
-
+57
   7
 Arial
   0
@@ -29921,7 +29921,7 @@ AcDbMText
  71
 4
   1
-
+47
   7
 Arial
   0
@@ -29949,7 +29949,7 @@ AcDbMText
  71
 4
   1
-
+7.1
   7
 Arial
   0
@@ -29977,7 +29977,7 @@ AcDbMText
  71
 4
   1
-
+prime
   7
 Arial
   0
@@ -30059,7 +30059,7 @@ AcDbMText
  71
 4
   1
-RFRv
+
   7
 Arial
   0
@@ -30087,7 +30087,7 @@ AcDbMText
  71
 4
   1
-Roof bar, right end square, with verge leg
+VERGE BARS  (14 types)
   7
 Arial
   0
@@ -30115,7 +30115,7 @@ AcDbMText
  71
 4
   1
-22
+100
   7
 Arial
   0
@@ -30143,7 +30143,7 @@ AcDbMText
  71
 4
   1
-49
+
   7
 Arial
   0
@@ -30171,7 +30171,7 @@ AcDbMText
  71
 4
   1
-31
+
   7
 Arial
   0
@@ -30199,7 +30199,7 @@ AcDbMText
  71
 4
   1
-11.6
+
   7
 Arial
   0
@@ -30227,7 +30227,7 @@ AcDbMText
  71
 4
   1
-prime
+
   7
 Arial
   0
@@ -30309,7 +30309,7 @@ AcDbMText
  71
 4
   1
-RJLv
+RFRv
   7
 Arial
   0
@@ -30337,7 +30337,7 @@ AcDbMText
  71
 4
   1
-Roof bar, one and a half, left end square, with ve..
+Roof bar, right end square, with verge leg
   7
 Arial
   0
@@ -30393,7 +30393,7 @@ AcDbMText
  71
 4
   1
-56
+49
   7
 Arial
   0
@@ -30421,7 +30421,7 @@ AcDbMText
  71
 4
   1
-46
+31
   7
 Arial
   0
@@ -30449,7 +30449,7 @@ AcDbMText
  71
 4
   1
-20.1
+11.6
   7
 Arial
   0
@@ -30559,7 +30559,7 @@ AcDbMText
  71
 4
   1
-RFLv
+RJLv
   7
 Arial
   0
@@ -30587,7 +30587,7 @@ AcDbMText
  71
 4
   1
-Roof bar, left end square, with verge leg
+Roof bar, one and a half, left end square, with ve..
   7
 Arial
   0
@@ -30615,7 +30615,7 @@ AcDbMText
  71
 4
   1
-21
+22
   7
 Arial
   0
@@ -30671,7 +30671,7 @@ AcDbMText
  71
 4
   1
-49
+46
   7
 Arial
   0
@@ -30699,7 +30699,7 @@ AcDbMText
  71
 4
   1
-14.8
+20.1
   7
 Arial
   0
@@ -30809,7 +30809,7 @@ AcDbMText
  71
 4
   1
-RJRv
+RFLv
   7
 Arial
   0
@@ -30837,7 +30837,7 @@ AcDbMText
  71
 4
   1
-Roof bar, one and a half, right end square, with v..
+Roof bar, left end square, with verge leg
   7
 Arial
   0
@@ -30893,7 +30893,7 @@ AcDbMText
  71
 4
   1
-49
+56
   7
 Arial
   0
@@ -30921,7 +30921,7 @@ AcDbMText
  71
 4
   1
-29
+49
   7
 Arial
   0
@@ -30949,7 +30949,7 @@ AcDbMText
  71
 4
   1
-16.9
+14.8
   7
 Arial
   0
@@ -31059,7 +31059,7 @@ AcDbMText
  71
 4
   1
-REFLv
+RJRv
   7
 Arial
   0
@@ -31087,7 +31087,7 @@ AcDbMText
  71
 4
   1
-Roof eave bar, left end square, with verge leg
+Roof bar, one and a half, right end square, with v..
   7
 Arial
   0
@@ -31115,7 +31115,7 @@ AcDbMText
  71
 4
   1
-2
+21
   7
 Arial
   0
@@ -31143,7 +31143,7 @@ AcDbMText
  71
 4
   1
-57
+49
   7
 Arial
   0
@@ -31171,7 +31171,7 @@ AcDbMText
  71
 4
   1
-47
+29
   7
 Arial
   0
@@ -31199,7 +31199,7 @@ AcDbMText
  71
 4
   1
-21.9
+16.9
   7
 Arial
   0
@@ -31309,7 +31309,7 @@ AcDbMText
  71
 4
   1
-REJRv
+REFLv
   7
 Arial
   0
@@ -31337,7 +31337,7 @@ AcDbMText
  71
 4
   1
-Roof eave bar, one and a half, right end square, w..
+Roof eave bar, left end square, with verge leg
   7
 Arial
   0
@@ -31393,7 +31393,7 @@ AcDbMText
  71
 4
   1
-52
+57
   7
 Arial
   0
@@ -31421,7 +31421,7 @@ AcDbMText
  71
 4
   1
-26
+47
   7
 Arial
   0
@@ -31449,7 +31449,7 @@ AcDbMText
  71
 4
   1
-25.5
+21.9
   7
 Arial
   0
@@ -31559,7 +31559,7 @@ AcDbMText
  71
 4
   1
-RFLvT
+REJRv
   7
 Arial
   0
@@ -31587,7 +31587,7 @@ AcDbMText
  71
 4
   1
-Roof bar, left end square, with verge leg, leg sto..
+Roof eave bar, one and a half, right end square, w..
   7
 Arial
   0
@@ -31643,7 +31643,7 @@ AcDbMText
  71
 4
   1
-54
+52
   7
 Arial
   0
@@ -31671,7 +31671,7 @@ AcDbMText
  71
 4
   1
-46
+26
   7
 Arial
   0
@@ -31699,7 +31699,7 @@ AcDbMText
  71
 4
   1
-13.5
+25.5
   7
 Arial
   0
@@ -31809,7 +31809,7 @@ AcDbMText
  71
 4
   1
-RJRvT
+RFLvT
   7
 Arial
   0
@@ -31837,7 +31837,7 @@ AcDbMText
  71
 4
   1
-Roof bar, one and a half, right end square, with v..
+Roof bar, left end square, with verge leg, leg sto..
   7
 Arial
   0
@@ -31893,7 +31893,7 @@ AcDbMText
  71
 4
   1
-47
+54
   7
 Arial
   0
@@ -31921,7 +31921,7 @@ AcDbMText
  71
 4
   1
-27
+46
   7
 Arial
   0
@@ -31949,7 +31949,7 @@ AcDbMText
  71
 4
   1
-15.6
+13.5
   7
 Arial
   0
@@ -32059,7 +32059,7 @@ AcDbMText
  71
 4
   1
-REFRv
+RJRvT
   7
 Arial
   0
@@ -32087,7 +32087,7 @@ AcDbMText
  71
 4
   1
-Roof eave bar, right end square, with verge leg
+Roof bar, one and a half, right end square, with v..
   7
 Arial
   0
@@ -32115,7 +32115,7 @@ AcDbMText
  71
 4
   1
-1
+2
   7
 Arial
   0
@@ -32143,7 +32143,7 @@ AcDbMText
  71
 4
   1
-52
+47
   7
 Arial
   0
@@ -32171,7 +32171,7 @@ AcDbMText
  71
 4
   1
-28
+27
   7
 Arial
   0
@@ -32199,7 +32199,7 @@ AcDbMText
  71
 4
   1
-18.0
+15.6
   7
 Arial
   0
@@ -32309,7 +32309,7 @@ AcDbMText
  71
 4
   1
-REJLv
+REFRv
   7
 Arial
   0
@@ -32337,7 +32337,7 @@ AcDbMText
  71
 4
   1
-Roof eave bar, one and a half, left end square, wi..
+Roof eave bar, right end square, with verge leg
   7
 Arial
   0
@@ -32393,7 +32393,7 @@ AcDbMText
  71
 4
   1
-57
+52
   7
 Arial
   0
@@ -32421,7 +32421,7 @@ AcDbMText
  71
 4
   1
-47
+28
   7
 Arial
   0
@@ -32449,7 +32449,7 @@ AcDbMText
  71
 4
   1
-29.3
+18.0
   7
 Arial
   0
@@ -32559,7 +32559,7 @@ AcDbMText
  71
 4
   1
-RFLvS
+REJLv
   7
 Arial
   0
@@ -32587,7 +32587,7 @@ AcDbMText
  71
 4
   1
-Roof bar, left end square, with verge leg, leg sto..
+Roof eave bar, one and a half, left end square, wi..
   7
 Arial
   0
@@ -32643,7 +32643,7 @@ AcDbMText
  71
 4
   1
-56
+57
   7
 Arial
   0
@@ -32671,7 +32671,7 @@ AcDbMText
  71
 4
   1
-49
+47
   7
 Arial
   0
@@ -32699,7 +32699,7 @@ AcDbMText
  71
 4
   1
-13.2
+29.3
   7
 Arial
   0
@@ -32809,7 +32809,7 @@ AcDbMText
  71
 4
   1
-RFRvS3
+RFLvS
   7
 Arial
   0
@@ -32837,7 +32837,7 @@ AcDbMText
  71
 4
   1
-Roof bar, right end square, with verge leg, leg st..
+Roof bar, left end square, with verge leg, leg sto..
   7
 Arial
   0
@@ -32893,7 +32893,7 @@ AcDbMText
  71
 4
   1
-50
+56
   7
 Arial
   0
@@ -32921,7 +32921,7 @@ AcDbMText
  71
 4
   1
-32
+49
   7
 Arial
   0
@@ -32949,7 +32949,7 @@ AcDbMText
  71
 4
   1
-11.5
+13.2
   7
 Arial
   0
@@ -33059,7 +33059,7 @@ AcDbMText
  71
 4
   1
-RJLvS3
+RFRvS3
   7
 Arial
   0
@@ -33087,7 +33087,7 @@ AcDbMText
  71
 4
   1
-Roof bar, one and a half, left end square, with ve..
+Roof bar, right end square, with verge leg, leg st..
   7
 Arial
   0
@@ -33143,7 +33143,7 @@ AcDbMText
  71
 4
   1
-57
+50
   7
 Arial
   0
@@ -33171,7 +33171,7 @@ AcDbMText
  71
 4
   1
-47
+32
   7
 Arial
   0
@@ -33199,7 +33199,7 @@ AcDbMText
  71
 4
   1
-20.1
+11.5
   7
 Arial
   0
@@ -33309,7 +33309,7 @@ AcDbMText
  71
 4
   1
-RJRvS
+RJLvS3
   7
 Arial
   0
@@ -33337,7 +33337,7 @@ AcDbMText
  71
 4
   1
-Roof bar, one and a half, right end square, with v..
+Roof bar, one and a half, left end square, with ve..
   7
 Arial
   0
@@ -33393,7 +33393,7 @@ AcDbMText
  71
 4
   1
-49
+57
   7
 Arial
   0
@@ -33421,7 +33421,7 @@ AcDbMText
  71
 4
   1
-29
+47
   7
 Arial
   0
@@ -33449,7 +33449,7 @@ AcDbMText
  71
 4
   1
-15.2
+20.1
   7
 Arial
   0
@@ -33559,7 +33559,7 @@ AcDbMText
  71
 4
   1
-
+RJRvS
   7
 Arial
   0
@@ -33587,7 +33587,7 @@ AcDbMText
  71
 4
   1
-RIDGE SADDLES  (3 types)
+Roof bar, one and a half, right end square, with v..
   7
 Arial
   0
@@ -33615,7 +33615,7 @@ AcDbMText
  71
 4
   1
-41
+1
   7
 Arial
   0
@@ -33643,7 +33643,7 @@ AcDbMText
  71
 4
   1
-
+49
   7
 Arial
   0
@@ -33671,7 +33671,7 @@ AcDbMText
  71
 4
   1
-
+29
   7
 Arial
   0
@@ -33699,7 +33699,7 @@ AcDbMText
  71
 4
   1
-
+15.2
   7
 Arial
   0
@@ -33727,7 +33727,7 @@ AcDbMText
  71
 4
   1
-
+prime
   7
 Arial
   0
@@ -33809,7 +33809,7 @@ AcDbMText
  71
 4
   1
-SD
+
   7
 Arial
   0
@@ -33837,7 +33837,7 @@ AcDbMText
  71
 4
   1
-Ridge saddle
+RIDGE SADDLES  (3 types)
   7
 Arial
   0
@@ -33865,7 +33865,7 @@ AcDbMText
  71
 4
   1
-39
+41
   7
 Arial
   0
@@ -33893,7 +33893,7 @@ AcDbMText
  71
 4
   1
-21
+
   7
 Arial
   0
@@ -33921,7 +33921,7 @@ AcDbMText
  71
 4
   1
-12
+
   7
 Arial
   0
@@ -33949,7 +33949,7 @@ AcDbMText
  71
 4
   1
-13.1
+
   7
 Arial
   0
@@ -33977,7 +33977,7 @@ AcDbMText
  71
 4
   1
-prime
+
   7
 Arial
   0
@@ -34059,7 +34059,7 @@ AcDbMText
  71
 4
   1
-SD18
+SD
   7
 Arial
   0
@@ -34087,7 +34087,7 @@ AcDbMText
  71
 4
   1
-Ridge saddle, last of the run
+Ridge saddle
   7
 Arial
   0
@@ -34115,7 +34115,7 @@ AcDbMText
  71
 4
   1
-1
+39
   7
 Arial
   0
@@ -34143,7 +34143,7 @@ AcDbMText
  71
 4
   1
-18
+21
   7
 Arial
   0
@@ -34171,7 +34171,7 @@ AcDbMText
  71
 4
   1
-11
+12
   7
 Arial
   0
@@ -34199,7 +34199,7 @@ AcDbMText
  71
 4
   1
-4.9
+13.1
   7
 Arial
   0
@@ -34309,7 +34309,7 @@ AcDbMText
  71
 4
   1
-SDa
+SD18
   7
 Arial
   0
@@ -34337,7 +34337,7 @@ AcDbMText
  71
 4
   1
-Ridge saddle, first of the run
+Ridge saddle, last of the run
   7
 Arial
   0
@@ -34393,7 +34393,7 @@ AcDbMText
  71
 4
   1
-12
+18
   7
 Arial
   0
@@ -34421,7 +34421,7 @@ AcDbMText
  71
 4
   1
-3
+11
   7
 Arial
   0
@@ -34449,7 +34449,7 @@ AcDbMText
  71
 4
   1
-15.0
+4.9
   7
 Arial
   0
@@ -34559,7 +34559,7 @@ AcDbMText
  71
 4
   1
-
+SDa
   7
 Arial
   0
@@ -34587,7 +34587,7 @@ AcDbMText
  71
 4
   1
-GRANITE PLANKS  (9 types)
+Ridge saddle, first of the run
   7
 Arial
   0
@@ -34615,7 +34615,7 @@ AcDbMText
  71
 4
   1
-32
+1
   7
 Arial
   0
@@ -34643,7 +34643,7 @@ AcDbMText
  71
 4
   1
-
+12
   7
 Arial
   0
@@ -34671,7 +34671,7 @@ AcDbMText
  71
 4
   1
-
+3
   7
 Arial
   0
@@ -34699,7 +34699,7 @@ AcDbMText
  71
 4
   1
-
+15.0
   7
 Arial
   0
@@ -34727,7 +34727,7 @@ AcDbMText
  71
 4
   1
-
+prime
   7
 Arial
   0
@@ -34809,7 +34809,7 @@ AcDbMText
  71
 4
   1
-E108
+
   7
 Arial
   0
@@ -34837,7 +34837,7 @@ AcDbMText
  71
 4
   1
-plank, 108 in, for an eave or the side of the hall..
+GRANITE PLANKS  (9 types)
   7
 Arial
   0
@@ -34865,7 +34865,7 @@ AcDbMText
  71
 4
   1
-8
+32
   7
 Arial
   0
@@ -34893,7 +34893,7 @@ AcDbMText
  71
 4
   1
-32
+
   7
 Arial
   0
@@ -34921,7 +34921,7 @@ AcDbMText
  71
 4
   1
-21
+
   7
 Arial
   0
@@ -34949,7 +34949,7 @@ AcDbMText
  71
 4
   1
-22.4
+
   7
 Arial
   0
@@ -34977,7 +34977,7 @@ AcDbMText
  71
 4
   1
-prime
+
   7
 Arial
   0
@@ -35059,7 +35059,7 @@ AcDbMText
  71
 4
   1
-E183Lk
+E108
   7
 Arial
   0
@@ -35087,7 +35087,7 @@ AcDbMText
  71
 4
   1
-plank, 183 in, for an eave or the side of the hall..
+plank, 108 in, for an eave or the side of the hall..
   7
 Arial
   0
@@ -35115,7 +35115,7 @@ AcDbMText
  71
 4
   1
-5
+8
   7
 Arial
   0
@@ -35143,7 +35143,7 @@ AcDbMText
  71
 4
   1
-36
+32
   7
 Arial
   0
@@ -35171,7 +35171,7 @@ AcDbMText
  71
 4
   1
-27
+21
   7
 Arial
   0
@@ -35199,7 +35199,7 @@ AcDbMText
  71
 4
   1
-37.9
+22.4
   7
 Arial
   0
@@ -35255,7 +35255,7 @@ AcDbMText
  71
 4
   1
-mirror E183Rk
+
   7
 Arial
   0
@@ -35309,7 +35309,7 @@ AcDbMText
  71
 4
   1
-E183Rk
+E183Lk
   7
 Arial
   0
@@ -35505,7 +35505,7 @@ AcDbMText
  71
 4
   1
-mirror E183Lk
+mirror E183Rk
   7
 Arial
   0
@@ -35559,7 +35559,7 @@ AcDbMText
  71
 4
   1
-E120
+E183Rk
   7
 Arial
   0
@@ -35587,7 +35587,7 @@ AcDbMText
  71
 4
   1
-plank, 120 in, for an eave or the side of the hall..
+plank, 183 in, for an eave or the side of the hall..
   7
 Arial
   0
@@ -35615,7 +35615,7 @@ AcDbMText
  71
 4
   1
-4
+5
   7
 Arial
   0
@@ -35643,7 +35643,7 @@ AcDbMText
  71
 4
   1
-32
+36
   7
 Arial
   0
@@ -35671,7 +35671,7 @@ AcDbMText
  71
 4
   1
-21
+27
   7
 Arial
   0
@@ -35699,7 +35699,7 @@ AcDbMText
  71
 4
   1
-24.8
+37.9
   7
 Arial
   0
@@ -35755,7 +35755,7 @@ AcDbMText
  71
 4
   1
-
+mirror E183Lk
   7
 Arial
   0
@@ -35809,7 +35809,7 @@ AcDbMText
  71
 4
   1
-E144
+E120
   7
 Arial
   0
@@ -35837,7 +35837,7 @@ AcDbMText
  71
 4
   1
-plank, 144 in, for an eave or the side of the hall..
+plank, 120 in, for an eave or the side of the hall..
   7
 Arial
   0
@@ -35865,7 +35865,7 @@ AcDbMText
  71
 4
   1
-2
+4
   7
 Arial
   0
@@ -35949,7 +35949,7 @@ AcDbMText
  71
 4
   1
-30.2
+24.8
   7
 Arial
   0
@@ -36059,7 +36059,7 @@ AcDbMText
  71
 4
   1
-E156
+E144
   7
 Arial
   0
@@ -36087,7 +36087,7 @@ AcDbMText
  71
 4
   1
-plank, 156 in, for an eave or the side of the hall..
+plank, 144 in, for an eave or the side of the hall..
   7
 Arial
   0
@@ -36199,7 +36199,7 @@ AcDbMText
  71
 4
   1
-32.5
+30.2
   7
 Arial
   0
@@ -36309,7 +36309,7 @@ AcDbMText
  71
 4
   1
-E159L
+E156
   7
 Arial
   0
@@ -36337,7 +36337,7 @@ AcDbMText
  71
 4
   1
-plank, 159 in, for an eave or the side of the hall..
+plank, 156 in, for an eave or the side of the hall..
   7
 Arial
   0
@@ -36393,7 +36393,7 @@ AcDbMText
  71
 4
   1
-29
+32
   7
 Arial
   0
@@ -36421,7 +36421,7 @@ AcDbMText
  71
 4
   1
-19
+21
   7
 Arial
   0
@@ -36449,7 +36449,7 @@ AcDbMText
  71
 4
   1
-33.1
+32.5
   7
 Arial
   0
@@ -36505,7 +36505,7 @@ AcDbMText
  71
 4
   1
-mirror E159R
+
   7
 Arial
   0
@@ -36559,7 +36559,7 @@ AcDbMText
  71
 4
   1
-E159R
+E159L
   7
 Arial
   0
@@ -36755,7 +36755,7 @@ AcDbMText
  71
 4
   1
-mirror E159L
+mirror E159R
   7
 Arial
   0
@@ -36809,7 +36809,7 @@ AcDbMText
  71
 4
   1
-RP159
+E159R
   7
 Arial
   0
@@ -36837,7 +36837,7 @@ AcDbMText
  71
 4
   1
-ridge plank at a gable, 159 in: cut to pass over t..
+plank, 159 in, for an eave or the side of the hall..
   7
 Arial
   0
@@ -36893,7 +36893,7 @@ AcDbMText
  71
 4
   1
-12
+29
   7
 Arial
   0
@@ -36921,7 +36921,7 @@ AcDbMText
  71
 4
   1
-2
+19
   7
 Arial
   0
@@ -36949,7 +36949,7 @@ AcDbMText
  71
 4
   1
-30.1
+33.1
   7
 Arial
   0
@@ -37005,7 +37005,7 @@ AcDbMText
  71
 4
   1
-
+mirror E159L
   7
 Arial
   0
@@ -37059,7 +37059,7 @@ AcDbMText
  71
 4
   1
-
+RP159
   7
 Arial
   0
@@ -37087,7 +37087,7 @@ AcDbMText
  71
 4
   1
-SANDSTONE WALLS  (36 types)
+ridge plank at a gable, 159 in: cut to pass over t..
   7
 Arial
   0
@@ -37115,7 +37115,7 @@ AcDbMText
  71
 4
   1
-3,162
+2
   7
 Arial
   0
@@ -37143,7 +37143,7 @@ AcDbMText
  71
 4
   1
-
+12
   7
 Arial
   0
@@ -37171,7 +37171,7 @@ AcDbMText
  71
 4
   1
-
+2
   7
 Arial
   0
@@ -37199,7 +37199,7 @@ AcDbMText
  71
 4
   1
-
+30.1
   7
 Arial
   0
@@ -37227,7 +37227,7 @@ AcDbMText
  71
 4
   1
-
+prime
   7
 Arial
   0
@@ -37309,7 +37309,7 @@ AcDbMText
  71
 4
   1
-SC54
+
   7
 Arial
   0
@@ -37337,7 +37337,7 @@ AcDbMText
  71
 4
   1
-block, 54 in
+SANDSTONE WALLS  (36 types)
   7
 Arial
   0
@@ -37365,7 +37365,7 @@ AcDbMText
  71
 4
   1
-1,011
+3,162
   7
 Arial
   0
@@ -37393,7 +37393,7 @@ AcDbMText
  71
 4
   1
-6
+
   7
 Arial
   0
@@ -37421,7 +37421,7 @@ AcDbMText
  71
 4
   1
-0
+
   7
 Arial
   0
@@ -37449,7 +37449,7 @@ AcDbMText
  71
 4
   1
-15.8
+
   7
 Arial
   0
@@ -37477,7 +37477,7 @@ AcDbMText
  71
 4
   1
-reject
+
   7
 Arial
   0
@@ -37559,7 +37559,7 @@ AcDbMText
  71
 4
   1
-SR54
+SC54
   7
 Arial
   0
@@ -37587,7 +37587,7 @@ AcDbMText
  71
 4
   1
-bar behind the skin, 54 in
+block, 54 in
   7
 Arial
   0
@@ -37615,7 +37615,7 @@ AcDbMText
  71
 4
   1
-706
+1,011
   7
 Arial
   0
@@ -37643,7 +37643,7 @@ AcDbMText
  71
 4
   1
-10
+6
   7
 Arial
   0
@@ -37699,7 +37699,7 @@ AcDbMText
  71
 4
   1
-15.4
+15.8
   7
 Arial
   0
@@ -37809,7 +37809,7 @@ AcDbMText
  71
 4
   1
-SC36
+SR54
   7
 Arial
   0
@@ -37837,7 +37837,7 @@ AcDbMText
  71
 4
   1
-block, 36 in
+bar behind the skin, 54 in
   7
 Arial
   0
@@ -37865,7 +37865,7 @@ AcDbMText
  71
 4
   1
-311
+706
   7
 Arial
   0
@@ -37893,7 +37893,7 @@ AcDbMText
  71
 4
   1
-6
+10
   7
 Arial
   0
@@ -37949,7 +37949,7 @@ AcDbMText
  71
 4
   1
-10.5
+15.4
   7
 Arial
   0
@@ -38005,7 +38005,7 @@ AcDbMText
  71
 4
   1
-cut by G36x24
+
   7
 Arial
   0
@@ -38059,7 +38059,7 @@ AcDbMText
  71
 4
   1
-SR36
+SC36
   7
 Arial
   0
@@ -38087,7 +38087,7 @@ AcDbMText
  71
 4
   1
-bar behind the skin, 36 in
+block, 36 in
   7
 Arial
   0
@@ -38115,7 +38115,7 @@ AcDbMText
  71
 4
   1
-286
+311
   7
 Arial
   0
@@ -38143,7 +38143,7 @@ AcDbMText
  71
 4
   1
-10
+6
   7
 Arial
   0
@@ -38199,7 +38199,7 @@ AcDbMText
  71
 4
   1
-10.2
+10.5
   7
 Arial
   0
@@ -38255,7 +38255,7 @@ AcDbMText
  71
 4
   1
-
+cut by G36x24
   7
 Arial
   0
@@ -38309,7 +38309,7 @@ AcDbMText
  71
 4
   1
-SB36
+SR36
   7
 Arial
   0
@@ -38337,7 +38337,7 @@ AcDbMText
  71
 4
   1
-jamb bar behind a frame pier, 36 in, pocketed for ..
+bar behind the skin, 36 in
   7
 Arial
   0
@@ -38365,7 +38365,7 @@ AcDbMText
  71
 4
   1
-148
+286
   7
 Arial
   0
@@ -38393,7 +38393,7 @@ AcDbMText
  71
 4
   1
-20
+10
   7
 Arial
   0
@@ -38421,7 +38421,7 @@ AcDbMText
  71
 4
   1
-8
+0
   7
 Arial
   0
@@ -38449,7 +38449,7 @@ AcDbMText
  71
 4
   1
-10.0
+10.2
   7
 Arial
   0
@@ -38559,7 +38559,7 @@ AcDbMText
  71
 4
   1
-SR24
+SB36
   7
 Arial
   0
@@ -38587,7 +38587,7 @@ AcDbMText
  71
 4
   1
-bar behind the skin, 24 in
+jamb bar behind a frame pier, 36 in, pocketed for ..
   7
 Arial
   0
@@ -38615,7 +38615,7 @@ AcDbMText
  71
 4
   1
-99
+148
   7
 Arial
   0
@@ -38643,7 +38643,7 @@ AcDbMText
  71
 4
   1
-10
+20
   7
 Arial
   0
@@ -38671,7 +38671,7 @@ AcDbMText
  71
 4
   1
-0
+8
   7
 Arial
   0
@@ -38699,7 +38699,7 @@ AcDbMText
  71
 4
   1
-6.8
+10.0
   7
 Arial
   0
@@ -38809,7 +38809,7 @@ AcDbMText
  71
 4
   1
-SC24
+SR24
   7
 Arial
   0
@@ -38837,7 +38837,7 @@ AcDbMText
  71
 4
   1
-block, 24 in
+bar behind the skin, 24 in
   7
 Arial
   0
@@ -38865,7 +38865,7 @@ AcDbMText
  71
 4
   1
-92
+99
   7
 Arial
   0
@@ -38893,7 +38893,7 @@ AcDbMText
  71
 4
   1
-6
+10
   7
 Arial
   0
@@ -38949,7 +38949,7 @@ AcDbMText
  71
 4
   1
-7.0
+6.8
   7
 Arial
   0
@@ -39005,7 +39005,7 @@ AcDbMText
  71
 4
   1
-cut by G24x24
+
   7
 Arial
   0
@@ -39059,7 +39059,7 @@ AcDbMText
  71
 4
   1
-SR18
+SC24
   7
 Arial
   0
@@ -39087,7 +39087,7 @@ AcDbMText
  71
 4
   1
-bar behind the skin, 18 in
+block, 24 in
   7
 Arial
   0
@@ -39115,7 +39115,7 @@ AcDbMText
  71
 4
   1
-86
+92
   7
 Arial
   0
@@ -39143,7 +39143,7 @@ AcDbMText
  71
 4
   1
-10
+6
   7
 Arial
   0
@@ -39199,7 +39199,7 @@ AcDbMText
  71
 4
   1
-5.1
+7.0
   7
 Arial
   0
@@ -39255,7 +39255,7 @@ AcDbMText
  71
 4
   1
-
+cut by G24x24
   7
 Arial
   0
@@ -39309,7 +39309,7 @@ AcDbMText
  71
 4
   1
-SR6
+SR18
   7
 Arial
   0
@@ -39337,7 +39337,7 @@ AcDbMText
  71
 4
   1
-bar behind the skin, 6 in: between a rib springer ..
+bar behind the skin, 18 in
   7
 Arial
   0
@@ -39365,7 +39365,7 @@ AcDbMText
  71
 4
   1
-84
+86
   7
 Arial
   0
@@ -39449,7 +39449,7 @@ AcDbMText
  71
 4
   1
-1.7
+5.1
   7
 Arial
   0
@@ -39559,7 +39559,7 @@ AcDbMText
  71
 4
   1
-SR12
+SR6
   7
 Arial
   0
@@ -39587,7 +39587,7 @@ AcDbMText
  71
 4
   1
-bar behind the skin, 12 in
+bar behind the skin, 6 in: between a rib springer ..
   7
 Arial
   0
@@ -39615,7 +39615,7 @@ AcDbMText
  71
 4
   1
-58
+84
   7
 Arial
   0
@@ -39699,7 +39699,7 @@ AcDbMText
  71
 4
   1
-3.4
+1.7
   7
 Arial
   0
@@ -39809,7 +39809,7 @@ AcDbMText
  71
 4
   1
-LR96
+SR12
   7
 Arial
   0
@@ -39837,7 +39837,7 @@ AcDbMText
  71
 4
   1
-lintel over an outer opening, 96 in (12 in bearing..
+bar behind the skin, 12 in
   7
 Arial
   0
@@ -39865,7 +39865,7 @@ AcDbMText
  71
 4
   1
-36
+58
   7
 Arial
   0
@@ -39949,7 +39949,7 @@ AcDbMText
  71
 4
   1
-27.3
+3.4
   7
 Arial
   0
@@ -39977,7 +39977,7 @@ AcDbMText
  71
 4
   1
-prime
+reject
   7
 Arial
   0
@@ -40059,7 +40059,7 @@ AcDbMText
  71
 4
   1
-SC18
+LR96
   7
 Arial
   0
@@ -40087,7 +40087,7 @@ AcDbMText
  71
 4
   1
-block, 18 in
+lintel over an outer opening, 96 in (12 in bearing..
   7
 Arial
   0
@@ -40143,7 +40143,7 @@ AcDbMText
  71
 4
   1
-6
+10
   7
 Arial
   0
@@ -40199,7 +40199,7 @@ AcDbMText
  71
 4
   1
-5.2
+27.3
   7
 Arial
   0
@@ -40227,7 +40227,7 @@ AcDbMText
  71
 4
   1
-reject
+prime
   7
 Arial
   0
@@ -40255,7 +40255,7 @@ AcDbMText
  71
 4
   1
-cut by G24x18
+
   7
 Arial
   0
@@ -40309,7 +40309,7 @@ AcDbMText
  71
 4
   1
-BP12
+SC18
   7
 Arial
   0
@@ -40337,7 +40337,7 @@ AcDbMText
  71
 4
   1
-Pad stone under a floor beam's end, 12 in, 15.5 in..
+block, 18 in
   7
 Arial
   0
@@ -40365,7 +40365,7 @@ AcDbMText
  71
 4
   1
-28
+36
   7
 Arial
   0
@@ -40449,7 +40449,7 @@ AcDbMText
  71
 4
   1
-2.6
+5.2
   7
 Arial
   0
@@ -40477,7 +40477,7 @@ AcDbMText
  71
 4
   1
-prime
+reject
   7
 Arial
   0
@@ -40505,7 +40505,7 @@ AcDbMText
  71
 4
   1
-
+cut by G24x18
   7
 Arial
   0
@@ -40559,7 +40559,7 @@ AcDbMText
  71
 4
   1
-SB36n
+BP12
   7
 Arial
   0
@@ -40587,7 +40587,7 @@ AcDbMText
  71
 4
   1
-jamb bar behind a frame pier, 36 in, pocketed for ..
+Pad stone under a floor beam's end, 12 in, 15.5 in..
   7
 Arial
   0
@@ -40643,7 +40643,7 @@ AcDbMText
  71
 4
   1
-24
+6
   7
 Arial
   0
@@ -40671,7 +40671,7 @@ AcDbMText
  71
 4
   1
-8
+0
   7
 Arial
   0
@@ -40699,7 +40699,7 @@ AcDbMText
  71
 4
   1
-8.6
+2.6
   7
 Arial
   0
@@ -40727,7 +40727,7 @@ AcDbMText
  71
 4
   1
-reject
+prime
   7
 Arial
   0
@@ -40809,7 +40809,7 @@ AcDbMText
  71
 4
   1
-ST54
+SB36n
   7
 Arial
   0
@@ -40837,7 +40837,7 @@ AcDbMText
  71
 4
   1
-wall-head bar, 54 in
+jamb bar behind a frame pier, 36 in, pocketed for ..
   7
 Arial
   0
@@ -40865,7 +40865,7 @@ AcDbMText
  71
 4
   1
-24
+28
   7
 Arial
   0
@@ -40893,7 +40893,7 @@ AcDbMText
  71
 4
   1
-11
+24
   7
 Arial
   0
@@ -40921,7 +40921,7 @@ AcDbMText
  71
 4
   1
-0
+8
   7
 Arial
   0
@@ -40949,7 +40949,7 @@ AcDbMText
  71
 4
   1
-13.4
+8.6
   7
 Arial
   0
@@ -41059,7 +41059,7 @@ AcDbMText
  71
 4
   1
-SC12
+ST54
   7
 Arial
   0
@@ -41087,7 +41087,7 @@ AcDbMText
  71
 4
   1
-block, 12 in
+wall-head bar, 54 in
   7
 Arial
   0
@@ -41115,7 +41115,7 @@ AcDbMText
  71
 4
   1
-21
+24
   7
 Arial
   0
@@ -41143,7 +41143,7 @@ AcDbMText
  71
 4
   1
-6
+11
   7
 Arial
   0
@@ -41199,7 +41199,7 @@ AcDbMText
  71
 4
   1
-3.5
+13.4
   7
 Arial
   0
@@ -41309,7 +41309,7 @@ AcDbMText
  71
 4
   1
-SC30
+SC12
   7
 Arial
   0
@@ -41337,7 +41337,7 @@ AcDbMText
  71
 4
   1
-block, 30 in
+block, 12 in
   7
 Arial
   0
@@ -41365,7 +41365,7 @@ AcDbMText
  71
 4
   1
-19
+21
   7
 Arial
   0
@@ -41449,7 +41449,7 @@ AcDbMText
  71
 4
   1
-8.8
+3.5
   7
 Arial
   0
@@ -41559,7 +41559,7 @@ AcDbMText
  71
 4
   1
-ST36
+SC30
   7
 Arial
   0
@@ -41587,7 +41587,7 @@ AcDbMText
  71
 4
   1
-wall-head bar, 36 in
+block, 30 in
   7
 Arial
   0
@@ -41615,7 +41615,7 @@ AcDbMText
  71
 4
   1
-16
+19
   7
 Arial
   0
@@ -41643,7 +41643,7 @@ AcDbMText
  71
 4
   1
-11
+6
   7
 Arial
   0
@@ -41699,7 +41699,7 @@ AcDbMText
  71
 4
   1
-8.9
+8.8
   7
 Arial
   0
@@ -41809,7 +41809,7 @@ AcDbMText
  71
 4
   1
-LR132
+ST36
   7
 Arial
   0
@@ -41837,7 +41837,7 @@ AcDbMText
  71
 4
   1
-lintel over an outer opening, 132 in (12 in bearin..
+wall-head bar, 36 in
   7
 Arial
   0
@@ -41865,7 +41865,7 @@ AcDbMText
  71
 4
   1
-9
+16
   7
 Arial
   0
@@ -41893,7 +41893,7 @@ AcDbMText
  71
 4
   1
-10
+11
   7
 Arial
   0
@@ -41949,7 +41949,7 @@ AcDbMText
  71
 4
   1
-37.5
+8.9
   7
 Arial
   0
@@ -41977,7 +41977,7 @@ AcDbMText
  71
 4
   1
-prime
+reject
   7
 Arial
   0
@@ -42059,7 +42059,7 @@ AcDbMText
  71
 4
   1
-AV
+LR132
   7
 Arial
   0
@@ -42087,7 +42087,7 @@ AcDbMText
  71
 4
   1
-Kitchen arch voussoir
+lintel over an outer opening, 132 in (12 in bearin..
   7
 Arial
   0
@@ -42115,7 +42115,7 @@ AcDbMText
  71
 4
   1
-8
+9
   7
 Arial
   0
@@ -42143,7 +42143,7 @@ AcDbMText
  71
 4
   1
-11
+10
   7
 Arial
   0
@@ -42199,7 +42199,7 @@ AcDbMText
  71
 4
   1
-14.3
+37.5
   7
 Arial
   0
@@ -42227,7 +42227,7 @@ AcDbMText
  71
 4
   1
-reject
+prime
   7
 Arial
   0
@@ -42309,7 +42309,7 @@ AcDbMText
  71
 4
   1
-LR102
+AV
   7
 Arial
   0
@@ -42337,7 +42337,7 @@ AcDbMText
  71
 4
   1
-lintel over an outer opening, 102 in (12 in bearin..
+Kitchen arch voussoir
   7
 Arial
   0
@@ -42393,7 +42393,7 @@ AcDbMText
  71
 4
   1
-10
+11
   7
 Arial
   0
@@ -42449,7 +42449,7 @@ AcDbMText
  71
 4
   1
-29.0
+14.3
   7
 Arial
   0
@@ -42477,7 +42477,7 @@ AcDbMText
  71
 4
   1
-prime
+reject
   7
 Arial
   0
@@ -42559,7 +42559,7 @@ AcDbMText
  71
 4
   1
-LT48
+LR102
   7
 Arial
   0
@@ -42587,7 +42587,7 @@ AcDbMText
  71
 4
   1
-lintel, 48 in
+lintel over an outer opening, 102 in (12 in bearin..
   7
 Arial
   0
@@ -42643,7 +42643,7 @@ AcDbMText
  71
 4
   1
-6
+10
   7
 Arial
   0
@@ -42699,7 +42699,7 @@ AcDbMText
  71
 4
   1
-14.0
+29.0
   7
 Arial
   0
@@ -42809,7 +42809,7 @@ AcDbMText
  71
 4
   1
-ST18
+LT48
   7
 Arial
   0
@@ -42837,7 +42837,7 @@ AcDbMText
  71
 4
   1
-wall-head bar, 18 in
+lintel, 48 in
   7
 Arial
   0
@@ -42893,7 +42893,7 @@ AcDbMText
  71
 4
   1
-11
+6
   7
 Arial
   0
@@ -42949,7 +42949,7 @@ AcDbMText
  71
 4
   1
-4.5
+14.0
   7
 Arial
   0
@@ -42977,7 +42977,7 @@ AcDbMText
  71
 4
   1
-reject
+prime
   7
 Arial
   0
@@ -43059,7 +43059,7 @@ AcDbMText
  71
 4
   1
-SP18
+ST18
   7
 Arial
   0
@@ -43087,7 +43087,7 @@ AcDbMText
  71
 4
   1
-block behind a girder pocket
+wall-head bar, 18 in
   7
 Arial
   0
@@ -43115,7 +43115,7 @@ AcDbMText
  71
 4
   1
-6
+8
   7
 Arial
   0
@@ -43143,7 +43143,7 @@ AcDbMText
  71
 4
   1
-6
+11
   7
 Arial
   0
@@ -43199,7 +43199,7 @@ AcDbMText
  71
 4
   1
-2.6
+4.5
   7
 Arial
   0
@@ -43309,7 +43309,7 @@ AcDbMText
  71
 4
   1
-SQ24
+SP18
   7
 Arial
   0
@@ -43337,7 +43337,7 @@ AcDbMText
  71
 4
   1
-corner bar, 36 deep
+block behind a girder pocket
   7
 Arial
   0
@@ -43393,7 +43393,7 @@ AcDbMText
  71
 4
   1
-10
+6
   7
 Arial
   0
@@ -43449,7 +43449,7 @@ AcDbMText
  71
 4
   1
-10.3
+2.6
   7
 Arial
   0
@@ -43559,7 +43559,7 @@ AcDbMText
  71
 4
   1
-LT54
+SQ24
   7
 Arial
   0
@@ -43587,7 +43587,7 @@ AcDbMText
  71
 4
   1
-lintel, 54 in
+corner bar, 36 deep
   7
 Arial
   0
@@ -43615,7 +43615,7 @@ AcDbMText
  71
 4
   1
-4
+6
   7
 Arial
   0
@@ -43643,7 +43643,7 @@ AcDbMText
  71
 4
   1
-6
+10
   7
 Arial
   0
@@ -43699,7 +43699,7 @@ AcDbMText
  71
 4
   1
-15.8
+10.3
   7
 Arial
   0
@@ -43727,7 +43727,7 @@ AcDbMText
  71
 4
   1
-prime
+reject
   7
 Arial
   0
@@ -43755,7 +43755,7 @@ AcDbMText
  71
 4
   1
-cut by SC54
+
   7
 Arial
   0
@@ -43809,7 +43809,7 @@ AcDbMText
  71
 4
   1
-ST24
+LT54
   7
 Arial
   0
@@ -43837,7 +43837,7 @@ AcDbMText
  71
 4
   1
-wall-head bar, 24 in
+lintel, 54 in
   7
 Arial
   0
@@ -43893,7 +43893,7 @@ AcDbMText
  71
 4
   1
-11
+6
   7
 Arial
   0
@@ -43949,7 +43949,7 @@ AcDbMText
  71
 4
   1
-6.0
+15.8
   7
 Arial
   0
@@ -43977,7 +43977,7 @@ AcDbMText
  71
 4
   1
-reject
+prime
   7
 Arial
   0
@@ -44005,7 +44005,7 @@ AcDbMText
  71
 4
   1
-
+cut by SC54
   7
 Arial
   0
@@ -44059,7 +44059,7 @@ AcDbMText
  71
 4
   1
-AF4a
+ST24
   7
 Arial
   0
@@ -44087,7 +44087,7 @@ AcDbMText
  71
 4
   1
-Stone beside the kitchen arch, course 4
+wall-head bar, 24 in
   7
 Arial
   0
@@ -44115,7 +44115,7 @@ AcDbMText
  71
 4
   1
-2
+4
   7
 Arial
   0
@@ -44143,7 +44143,7 @@ AcDbMText
  71
 4
   1
-7
+11
   7
 Arial
   0
@@ -44199,7 +44199,7 @@ AcDbMText
  71
 4
   1
-10.1
+6.0
   7
 Arial
   0
@@ -44309,7 +44309,7 @@ AcDbMText
  71
 4
   1
-AF5a
+AF4a
   7
 Arial
   0
@@ -44337,7 +44337,7 @@ AcDbMText
  71
 4
   1
-Stone beside the kitchen arch, course 5
+Stone beside the kitchen arch, course 4
   7
 Arial
   0
@@ -44449,7 +44449,7 @@ AcDbMText
  71
 4
   1
-6.6
+10.1
   7
 Arial
   0
@@ -44559,7 +44559,7 @@ AcDbMText
  71
 4
   1
-AF7c
+AF5a
   7
 Arial
   0
@@ -44587,7 +44587,7 @@ AcDbMText
  71
 4
   1
-Stone beside the kitchen arch, course 7
+Stone beside the kitchen arch, course 5
   7
 Arial
   0
@@ -44699,7 +44699,7 @@ AcDbMText
  71
 4
   1
-5.4
+6.6
   7
 Arial
   0
@@ -44809,7 +44809,7 @@ AcDbMText
  71
 4
   1
-AF6a
+AF7c
   7
 Arial
   0
@@ -44837,7 +44837,7 @@ AcDbMText
  71
 4
   1
-Stone beside the kitchen arch, course 6
+Stone beside the kitchen arch, course 7
   7
 Arial
   0
@@ -44865,7 +44865,7 @@ AcDbMText
  71
 4
   1
-1
+2
   7
 Arial
   0
@@ -44949,7 +44949,7 @@ AcDbMText
  71
 4
   1
-12.7
+5.4
   7
 Arial
   0
@@ -44977,7 +44977,7 @@ AcDbMText
  71
 4
   1
-prime
+reject
   7
 Arial
   0
@@ -45569,7 +45569,7 @@ AcDbMText
  71
 4
   1
-AF6ap
+AF6a
   7
 Arial
   0
@@ -45597,7 +45597,7 @@ AcDbMText
  71
 4
   1
-Stone beside the kitchen arch, course 6, at the gi..
+Stone beside the kitchen arch, course 6
   7
 Arial
   0
@@ -45653,7 +45653,7 @@ AcDbMText
  71
 4
   1
-9
+7
   7
 Arial
   0
@@ -45709,7 +45709,7 @@ AcDbMText
  71
 4
   1
-11.2
+12.7
   7
 Arial
   0
@@ -45737,7 +45737,7 @@ AcDbMText
  71
 4
   1
-reject
+prime
   7
 Arial
   0
@@ -45819,7 +45819,7 @@ AcDbMText
  71
 4
   1
-AF7b
+AF6ap
   7
 Arial
   0
@@ -45847,7 +45847,7 @@ AcDbMText
  71
 4
   1
-Stone beside the kitchen arch, course 7
+Stone beside the kitchen arch, course 6, at the gi..
   7
 Arial
   0
@@ -45903,7 +45903,7 @@ AcDbMText
  71
 4
   1
-7
+9
   7
 Arial
   0
@@ -45959,7 +45959,7 @@ AcDbMText
  71
 4
   1
-10.3
+11.2
   7
 Arial
   0
@@ -46069,7 +46069,7 @@ AcDbMText
  71
 4
   1
-AF7bp
+AF7b
   7
 Arial
   0
@@ -46097,7 +46097,7 @@ AcDbMText
  71
 4
   1
-Stone beside the kitchen arch, course 7, at the gi..
+Stone beside the kitchen arch, course 7
   7
 Arial
   0
@@ -46209,7 +46209,7 @@ AcDbMText
  71
 4
   1
-5.0
+10.3
   7
 Arial
   0
@@ -46319,7 +46319,7 @@ AcDbMText
  71
 4
   1
-AF8d
+AF7bp
   7
 Arial
   0
@@ -46347,7 +46347,7 @@ AcDbMText
  71
 4
   1
-Stone over the crown of the kitchen arch
+Stone beside the kitchen arch, course 7, at the gi..
   7
 Arial
   0
@@ -46459,7 +46459,7 @@ AcDbMText
  71
 4
   1
-15.5
+5.0
   7
 Arial
   0
@@ -46569,7 +46569,7 @@ AcDbMText
  71
 4
   1
-AF8dj
+AF8d
   7
 Arial
   0
@@ -46597,7 +46597,7 @@ AcDbMText
  71
 4
   1
-Stone over the crown of the kitchen arch, stopped ..
+Stone over the crown of the kitchen arch
   7
 Arial
   0
@@ -46653,7 +46653,7 @@ AcDbMText
  71
 4
   1
-6
+7
   7
 Arial
   0
@@ -46709,7 +46709,7 @@ AcDbMText
  71
 4
   1
-7.3
+15.5
   7
 Arial
   0
@@ -46819,7 +46819,7 @@ AcDbMText
  71
 4
   1
-
+AF8dj
   7
 Arial
   0
@@ -46847,7 +46847,7 @@ AcDbMText
  71
 4
   1
-SANDSTONE PLANKS  (18 types)
+Stone over the crown of the kitchen arch, stopped ..
   7
 Arial
   0
@@ -46875,7 +46875,7 @@ AcDbMText
  71
 4
   1
-522
+1
   7
 Arial
   0
@@ -46903,7 +46903,7 @@ AcDbMText
  71
 4
   1
-
+6
   7
 Arial
   0
@@ -46931,7 +46931,7 @@ AcDbMText
  71
 4
   1
-
+0
   7
 Arial
   0
@@ -46959,7 +46959,7 @@ AcDbMText
  71
 4
   1
-
+7.3
   7
 Arial
   0
@@ -46987,7 +46987,7 @@ AcDbMText
  71
 4
   1
-
+reject
   7
 Arial
   0
@@ -47069,7 +47069,7 @@ AcDbMText
  71
 4
   1
-P108
+
   7
 Arial
   0
@@ -47097,7 +47097,7 @@ AcDbMText
  71
 4
   1
-Roof plank, 108 in
+SANDSTONE PLANKS  (18 types)
   7
 Arial
   0
@@ -47125,7 +47125,7 @@ AcDbMText
  71
 4
   1
-176
+522
   7
 Arial
   0
@@ -47153,7 +47153,7 @@ AcDbMText
  71
 4
   1
-40
+
   7
 Arial
   0
@@ -47181,7 +47181,7 @@ AcDbMText
  71
 4
   1
-30
+
   7
 Arial
   0
@@ -47209,7 +47209,7 @@ AcDbMText
  71
 4
   1
-22.1
+
   7
 Arial
   0
@@ -47237,7 +47237,7 @@ AcDbMText
  71
 4
   1
-prime
+
   7
 Arial
   0
@@ -47319,7 +47319,7 @@ AcDbMText
  71
 4
   1
-PH156
+P108
   7
 Arial
   0
@@ -47347,7 +47347,7 @@ AcDbMText
  71
 4
   1
-Roof plank, 156 in, 17.5 in thick
+Roof plank, 108 in
   7
 Arial
   0
@@ -47375,7 +47375,7 @@ AcDbMText
  71
 4
   1
-90
+176
   7
 Arial
   0
@@ -47459,7 +47459,7 @@ AcDbMText
  71
 4
   1
-39.2
+22.1
   7
 Arial
   0
@@ -47569,7 +47569,7 @@ AcDbMText
  71
 4
   1
-P120
+PH156
   7
 Arial
   0
@@ -47597,7 +47597,7 @@ AcDbMText
  71
 4
   1
-Roof plank, 120 in
+Roof plank, 156 in, 17.5 in thick
   7
 Arial
   0
@@ -47625,7 +47625,7 @@ AcDbMText
  71
 4
   1
-88
+90
   7
 Arial
   0
@@ -47709,7 +47709,7 @@ AcDbMText
  71
 4
   1
-24.5
+39.2
   7
 Arial
   0
@@ -47819,7 +47819,7 @@ AcDbMText
  71
 4
   1
-PH144
+P120
   7
 Arial
   0
@@ -47847,7 +47847,7 @@ AcDbMText
  71
 4
   1
-Roof plank, 144 in, 17.5 in thick
+Roof plank, 120 in
   7
 Arial
   0
@@ -47875,7 +47875,7 @@ AcDbMText
  71
 4
   1
-49
+88
   7
 Arial
   0
@@ -47959,7 +47959,7 @@ AcDbMText
  71
 4
   1
-36.7
+24.5
   7
 Arial
   0
@@ -48069,7 +48069,7 @@ AcDbMText
  71
 4
   1
-P159gL
+PH144
   7
 Arial
   0
@@ -48097,7 +48097,7 @@ AcDbMText
  71
 4
   1
-Roof plank, 159 in
+Roof plank, 144 in, 17.5 in thick
   7
 Arial
   0
@@ -48125,7 +48125,7 @@ AcDbMText
  71
 4
   1
-34
+49
   7
 Arial
   0
@@ -48153,7 +48153,7 @@ AcDbMText
  71
 4
   1
-37
+40
   7
 Arial
   0
@@ -48181,7 +48181,7 @@ AcDbMText
  71
 4
   1
-28
+30
   7
 Arial
   0
@@ -48209,7 +48209,7 @@ AcDbMText
  71
 4
   1
-33.0
+36.7
   7
 Arial
   0
@@ -48265,7 +48265,7 @@ AcDbMText
  71
 4
   1
-mirror P159gR
+
   7
 Arial
   0
@@ -48319,7 +48319,7 @@ AcDbMText
  71
 4
   1
-P159gR
+P159gL
   7
 Arial
   0
@@ -48515,7 +48515,7 @@ AcDbMText
  71
 4
   1
-mirror P159gL
+mirror P159gR
   7
 Arial
   0
@@ -48569,7 +48569,7 @@ AcDbMText
  71
 4
   1
-P159pL
+P159gR
   7
 Arial
   0
@@ -48625,7 +48625,7 @@ AcDbMText
  71
 4
   1
-10
+34
   7
 Arial
   0
@@ -48709,7 +48709,7 @@ AcDbMText
  71
 4
   1
-32.7
+33.0
   7
 Arial
   0
@@ -48765,7 +48765,7 @@ AcDbMText
  71
 4
   1
-mirror P159pR
+mirror P159gL
   7
 Arial
   0
@@ -48819,7 +48819,7 @@ AcDbMText
  71
 4
   1
-P159pR
+P159pL
   7
 Arial
   0
@@ -49015,7 +49015,7 @@ AcDbMText
  71
 4
   1
-mirror P159pL
+mirror P159pR
   7
 Arial
   0
@@ -49069,7 +49069,7 @@ AcDbMText
  71
 4
   1
-P108c
+P159pR
   7
 Arial
   0
@@ -49097,7 +49097,7 @@ AcDbMText
  71
 4
   1
-Roof plank, 108 in, over a long wall: outer bed cu..
+Roof plank, 159 in
   7
 Arial
   0
@@ -49125,7 +49125,7 @@ AcDbMText
  71
 4
   1
-8
+10
   7
 Arial
   0
@@ -49153,7 +49153,7 @@ AcDbMText
  71
 4
   1
-44
+37
   7
 Arial
   0
@@ -49181,7 +49181,7 @@ AcDbMText
  71
 4
   1
-36
+28
   7
 Arial
   0
@@ -49209,7 +49209,7 @@ AcDbMText
  71
 4
   1
-16.7
+32.7
   7
 Arial
   0
@@ -49265,7 +49265,7 @@ AcDbMText
  71
 4
   1
-
+mirror P159pL
   7
 Arial
   0
@@ -49319,7 +49319,7 @@ AcDbMText
  71
 4
   1
-P120c
+P108c
   7
 Arial
   0
@@ -49347,7 +49347,7 @@ AcDbMText
  71
 4
   1
-Roof plank, 120 in, over a long wall: outer bed cu..
+Roof plank, 108 in, over a long wall: outer bed cu..
   7
 Arial
   0
@@ -49375,7 +49375,7 @@ AcDbMText
  71
 4
   1
-4
+8
   7
 Arial
   0
@@ -49459,7 +49459,7 @@ AcDbMText
  71
 4
   1
-18.5
+16.7
   7
 Arial
   0
@@ -49569,7 +49569,7 @@ AcDbMText
  71
 4
   1
-PH156c
+P120c
   7
 Arial
   0
@@ -49597,7 +49597,7 @@ AcDbMText
  71
 4
   1
-Roof plank, 156 in, 17.5 in thick, over a long wal..
+Roof plank, 120 in, over a long wall: outer bed cu..
   7
 Arial
   0
@@ -49653,7 +49653,7 @@ AcDbMText
  71
 4
   1
-40
+44
   7
 Arial
   0
@@ -49681,7 +49681,7 @@ AcDbMText
  71
 4
   1
-30
+36
   7
 Arial
   0
@@ -49709,7 +49709,7 @@ AcDbMText
  71
 4
   1
-36.8
+18.5
   7
 Arial
   0
@@ -49819,7 +49819,7 @@ AcDbMText
  71
 4
   1
-RP108
+PH156c
   7
 Arial
   0
@@ -49847,7 +49847,7 @@ AcDbMText
  71
 4
   1
-Ridge plank, 108 in
+Roof plank, 156 in, 17.5 in thick, over a long wal..
   7
 Arial
   0
@@ -49903,7 +49903,7 @@ AcDbMText
  71
 4
   1
-10
+40
   7
 Arial
   0
@@ -49931,7 +49931,7 @@ AcDbMText
  71
 4
   1
-0
+30
   7
 Arial
   0
@@ -49959,7 +49959,7 @@ AcDbMText
  71
 4
   1
-21.1
+36.8
   7
 Arial
   0
@@ -50069,7 +50069,7 @@ AcDbMText
  71
 4
   1
-P159gLc
+RP108
   7
 Arial
   0
@@ -50097,7 +50097,7 @@ AcDbMText
  71
 4
   1
-Roof plank, 159 in, over a long wall: outer bed cu..
+Ridge plank, 108 in
   7
 Arial
   0
@@ -50125,7 +50125,7 @@ AcDbMText
  71
 4
   1
-2
+4
   7
 Arial
   0
@@ -50153,7 +50153,7 @@ AcDbMText
  71
 4
   1
-41
+10
   7
 Arial
   0
@@ -50181,7 +50181,7 @@ AcDbMText
  71
 4
   1
-33
+0
   7
 Arial
   0
@@ -50209,7 +50209,7 @@ AcDbMText
  71
 4
   1
-25.1
+21.1
   7
 Arial
   0
@@ -50265,7 +50265,7 @@ AcDbMText
  71
 4
   1
-mirror P159gRc
+
   7
 Arial
   0
@@ -50319,7 +50319,7 @@ AcDbMText
  71
 4
   1
-P159gRc
+P159gLc
   7
 Arial
   0
@@ -50515,7 +50515,7 @@ AcDbMText
  71
 4
   1
-mirror P159gLc
+mirror P159gRc
   7
 Arial
   0
@@ -50569,7 +50569,7 @@ AcDbMText
  71
 4
   1
-PH144c
+P159gRc
   7
 Arial
   0
@@ -50597,7 +50597,7 @@ AcDbMText
  71
 4
   1
-Roof plank, 144 in, 17.5 in thick, over a long wal..
+Roof plank, 159 in, over a long wall: outer bed cu..
   7
 Arial
   0
@@ -50653,7 +50653,7 @@ AcDbMText
  71
 4
   1
-40
+41
   7
 Arial
   0
@@ -50681,7 +50681,7 @@ AcDbMText
  71
 4
   1
-30
+33
   7
 Arial
   0
@@ -50709,7 +50709,7 @@ AcDbMText
  71
 4
   1
-34.5
+25.1
   7
 Arial
   0
@@ -50765,7 +50765,7 @@ AcDbMText
  71
 4
   1
-
+mirror P159gLc
   7
 Arial
   0
@@ -50819,7 +50819,7 @@ AcDbMText
  71
 4
   1
-RP120
+PH144c
   7
 Arial
   0
@@ -50847,7 +50847,7 @@ AcDbMText
  71
 4
   1
-Ridge plank, 120 in
+Roof plank, 144 in, 17.5 in thick, over a long wal..
   7
 Arial
   0
@@ -50903,7 +50903,7 @@ AcDbMText
  71
 4
   1
-10
+40
   7
 Arial
   0
@@ -50931,7 +50931,7 @@ AcDbMText
  71
 4
   1
-0
+30
   7
 Arial
   0
@@ -50959,7 +50959,7 @@ AcDbMText
  71
 4
   1
-23.4
+34.5
   7
 Arial
   0
@@ -51069,7 +51069,7 @@ AcDbMText
  71
 4
   1
-RP156
+RP120
   7
 Arial
   0
@@ -51097,7 +51097,7 @@ AcDbMText
  71
 4
   1
-Ridge plank, 156 in
+Ridge plank, 120 in
   7
 Arial
   0
@@ -51209,7 +51209,7 @@ AcDbMText
  71
 4
   1
-30.5
+23.4
   7
 Arial
   0
@@ -51319,7 +51319,7 @@ AcDbMText
  71
 4
   1
-RP144
+RP156
   7
 Arial
   0
@@ -51347,7 +51347,7 @@ AcDbMText
  71
 4
   1
-Ridge plank, 144 in
+Ridge plank, 156 in
   7
 Arial
   0
@@ -51375,7 +51375,7 @@ AcDbMText
  71
 4
   1
-1
+2
   7
 Arial
   0
@@ -51459,7 +51459,7 @@ AcDbMText
  71
 4
   1
-28.2
+30.5
   7
 Arial
   0
@@ -51569,7 +51569,7 @@ AcDbMText
  71
 4
   1
-
+RP144
   7
 Arial
   0
@@ -51597,7 +51597,7 @@ AcDbMText
  71
 4
   1
-SANDSTONE RIBS  (25 types)
+Ridge plank, 144 in
   7
 Arial
   0
@@ -51625,7 +51625,7 @@ AcDbMText
  71
 4
   1
-448
+1
   7
 Arial
   0
@@ -51653,7 +51653,7 @@ AcDbMText
  71
 4
   1
-
+10
   7
 Arial
   0
@@ -51681,7 +51681,7 @@ AcDbMText
  71
 4
   1
-
+0
   7
 Arial
   0
@@ -51709,7 +51709,7 @@ AcDbMText
  71
 4
   1
-
+28.2
   7
 Arial
   0
@@ -51737,7 +51737,7 @@ AcDbMText
  71
 4
   1
-
+prime
   7
 Arial
   0
@@ -51819,7 +51819,7 @@ AcDbMText
  71
 4
   1
-RL36
+
   7
 Arial
   0
@@ -51847,7 +51847,7 @@ AcDbMText
  71
 4
   1
-Rib crown block
+SANDSTONE RIBS  (25 types)
   7
 Arial
   0
@@ -51875,7 +51875,7 @@ AcDbMText
  71
 4
   1
-80
+448
   7
 Arial
   0
@@ -51903,7 +51903,7 @@ AcDbMText
  71
 4
   1
-6
+
   7
 Arial
   0
@@ -51931,7 +51931,7 @@ AcDbMText
  71
 4
   1
-0
+
   7
 Arial
   0
@@ -51959,7 +51959,7 @@ AcDbMText
  71
 4
   1
-15.8
+
   7
 Arial
   0
@@ -51987,7 +51987,7 @@ AcDbMText
  71
 4
   1
-prime
+
   7
 Arial
   0
@@ -52015,7 +52015,7 @@ AcDbMText
  71
 4
   1
-cut by G36x36
+
   7
 Arial
   0
@@ -52069,7 +52069,7 @@ AcDbMText
  71
 4
   1
-RC1
+RL36
   7
 Arial
   0
@@ -52097,7 +52097,7 @@ AcDbMText
  71
 4
   1
-Rib crown wedge
+Rib crown block
   7
 Arial
   0
@@ -52125,7 +52125,7 @@ AcDbMText
  71
 4
   1
-16
+80
   7
 Arial
   0
@@ -52153,7 +52153,7 @@ AcDbMText
  71
 4
   1
-8
+6
   7
 Arial
   0
@@ -52209,7 +52209,7 @@ AcDbMText
  71
 4
   1
-34.3
+15.8
   7
 Arial
   0
@@ -52265,7 +52265,7 @@ AcDbMText
  71
 4
   1
-
+cut by G36x36
   7
 Arial
   0
@@ -52319,7 +52319,7 @@ AcDbMText
  71
 4
   1
-RC2
+RC1
   7
 Arial
   0
@@ -52403,7 +52403,7 @@ AcDbMText
  71
 4
   1
-6
+8
   7
 Arial
   0
@@ -52459,7 +52459,7 @@ AcDbMText
  71
 4
   1
-30.2
+34.3
   7
 Arial
   0
@@ -52569,7 +52569,7 @@ AcDbMText
  71
 4
   1
-RC3
+RC2
   7
 Arial
   0
@@ -52597,7 +52597,7 @@ AcDbMText
  71
 4
   1
-Rib key, half
+Rib crown wedge
   7
 Arial
   0
@@ -52709,7 +52709,7 @@ AcDbMText
  71
 4
   1
-25.2
+30.2
   7
 Arial
   0
@@ -52819,7 +52819,7 @@ AcDbMText
  71
 4
   1
-RK20
+RC3
   7
 Arial
   0
@@ -52847,7 +52847,7 @@ AcDbMText
  71
 4
   1
-Rib skewback
+Rib key, half
   7
 Arial
   0
@@ -52903,7 +52903,7 @@ AcDbMText
  71
 4
   1
-8
+6
   7
 Arial
   0
@@ -52959,7 +52959,7 @@ AcDbMText
  71
 4
   1
-18.8
+25.2
   7
 Arial
   0
@@ -53069,7 +53069,7 @@ AcDbMText
  71
 4
   1
-RS11
+RK20
   7
 Arial
   0
@@ -53097,7 +53097,7 @@ AcDbMText
  71
 4
   1
-Rib springer, course 11, pocketed for two climbing..
+Rib skewback
   7
 Arial
   0
@@ -53153,7 +53153,7 @@ AcDbMText
  71
 4
   1
-21
+8
   7
 Arial
   0
@@ -53181,7 +53181,7 @@ AcDbMText
  71
 4
   1
-10
+0
   7
 Arial
   0
@@ -53209,7 +53209,7 @@ AcDbMText
  71
 4
   1
-10.6
+18.8
   7
 Arial
   0
@@ -53319,7 +53319,7 @@ AcDbMText
  71
 4
   1
-RS12
+RS11
   7
 Arial
   0
@@ -53347,7 +53347,7 @@ AcDbMText
  71
 4
   1
-Rib springer, course 12, pocketed for two climbing..
+Rib springer, course 11, pocketed for two climbing..
   7
 Arial
   0
@@ -53403,7 +53403,7 @@ AcDbMText
  71
 4
   1
-20
+21
   7
 Arial
   0
@@ -53431,7 +53431,7 @@ AcDbMText
  71
 4
   1
-9
+10
   7
 Arial
   0
@@ -53459,7 +53459,7 @@ AcDbMText
  71
 4
   1
-13.6
+10.6
   7
 Arial
   0
@@ -53569,7 +53569,7 @@ AcDbMText
  71
 4
   1
-RS13
+RS12
   7
 Arial
   0
@@ -53597,7 +53597,7 @@ AcDbMText
  71
 4
   1
-Rib springer, course 13
+Rib springer, course 12, pocketed for two climbing..
   7
 Arial
   0
@@ -53653,7 +53653,7 @@ AcDbMText
  71
 4
   1
-6
+20
   7
 Arial
   0
@@ -53681,7 +53681,7 @@ AcDbMText
  71
 4
   1
-0
+9
   7
 Arial
   0
@@ -53709,7 +53709,7 @@ AcDbMText
  71
 4
   1
-6.9
+13.6
   7
 Arial
   0
@@ -53819,7 +53819,7 @@ AcDbMText
  71
 4
   1
-RS14
+RS13
   7
 Arial
   0
@@ -53847,7 +53847,7 @@ AcDbMText
  71
 4
   1
-Rib springer, course 14, notched 12 in wide from t..
+Rib springer, course 13
   7
 Arial
   0
@@ -53903,7 +53903,7 @@ AcDbMText
  71
 4
   1
-10
+6
   7
 Arial
   0
@@ -53931,7 +53931,7 @@ AcDbMText
  71
 4
   1
-4
+0
   7
 Arial
   0
@@ -53959,7 +53959,7 @@ AcDbMText
  71
 4
   1
-9.9
+6.9
   7
 Arial
   0
@@ -54069,7 +54069,7 @@ AcDbMText
  71
 4
   1
-RS15
+RS14
   7
 Arial
   0
@@ -54097,7 +54097,7 @@ AcDbMText
  71
 4
   1
-Rib springer, course 15, pocketed for two climbing..
+Rib springer, course 14, notched 12 in wide from t..
   7
 Arial
   0
@@ -54153,7 +54153,7 @@ AcDbMText
  71
 4
   1
-24
+10
   7
 Arial
   0
@@ -54181,7 +54181,7 @@ AcDbMText
  71
 4
   1
-10
+4
   7
 Arial
   0
@@ -54209,7 +54209,7 @@ AcDbMText
  71
 4
   1
-21.7
+9.9
   7
 Arial
   0
@@ -54319,7 +54319,7 @@ AcDbMText
  71
 4
   1
-RS17
+RS15
   7
 Arial
   0
@@ -54347,7 +54347,7 @@ AcDbMText
  71
 4
   1
-Rib springer, course 17
+Rib springer, course 15, pocketed for two climbing..
   7
 Arial
   0
@@ -54403,7 +54403,7 @@ AcDbMText
  71
 4
   1
-10
+24
   7
 Arial
   0
@@ -54431,7 +54431,7 @@ AcDbMText
  71
 4
   1
-0
+10
   7
 Arial
   0
@@ -54459,7 +54459,7 @@ AcDbMText
  71
 4
   1
-32.1
+21.7
   7
 Arial
   0
@@ -54569,7 +54569,7 @@ AcDbMText
  71
 4
   1
-RS18
+RS17
   7
 Arial
   0
@@ -54597,7 +54597,7 @@ AcDbMText
  71
 4
   1
-Rib springer, course 18
+Rib springer, course 17
   7
 Arial
   0
@@ -54709,7 +54709,7 @@ AcDbMText
  71
 4
   1
-36.2
+32.1
   7
 Arial
   0
@@ -54819,7 +54819,7 @@ AcDbMText
  71
 4
   1
-RS19
+RS18
   7
 Arial
   0
@@ -54847,7 +54847,7 @@ AcDbMText
  71
 4
   1
-Rib springer, course 19
+Rib springer, course 18
   7
 Arial
   0
@@ -54903,7 +54903,7 @@ AcDbMText
  71
 4
   1
-6
+10
   7
 Arial
   0
@@ -54959,7 +54959,7 @@ AcDbMText
  71
 4
   1
-32.9
+36.2
   7
 Arial
   0
@@ -55069,7 +55069,7 @@ AcDbMText
  71
 4
   1
-RW22
+RS19
   7
 Arial
   0
@@ -55097,7 +55097,7 @@ AcDbMText
  71
 4
   1
-Rib wedge under plank 22
+Rib springer, course 19
   7
 Arial
   0
@@ -55153,7 +55153,7 @@ AcDbMText
  71
 4
   1
-9
+6
   7
 Arial
   0
@@ -55209,7 +55209,7 @@ AcDbMText
  71
 4
   1
-29.4
+32.9
   7
 Arial
   0
@@ -55319,7 +55319,7 @@ AcDbMText
  71
 4
   1
-RW23
+RW22
   7
 Arial
   0
@@ -55347,7 +55347,7 @@ AcDbMText
  71
 4
   1
-Rib wedge under plank 23
+Rib wedge under plank 22
   7
 Arial
   0
@@ -55459,7 +55459,7 @@ AcDbMText
  71
 4
   1
-26.2
+29.4
   7
 Arial
   0
@@ -55569,7 +55569,7 @@ AcDbMText
  71
 4
   1
-RW24
+RW23
   7
 Arial
   0
@@ -55597,7 +55597,7 @@ AcDbMText
  71
 4
   1
-Rib wedge under plank 24
+Rib wedge under plank 23
   7
 Arial
   0
@@ -55709,7 +55709,7 @@ AcDbMText
  71
 4
   1
-23.4
+26.2
   7
 Arial
   0
@@ -55819,7 +55819,7 @@ AcDbMText
  71
 4
   1
-RW25
+RW24
   7
 Arial
   0
@@ -55847,7 +55847,7 @@ AcDbMText
  71
 4
   1
-Rib wedge under plank 25
+Rib wedge under plank 24
   7
 Arial
   0
@@ -55959,7 +55959,7 @@ AcDbMText
  71
 4
   1
-21.0
+23.4
   7
 Arial
   0
@@ -56069,7 +56069,7 @@ AcDbMText
  71
 4
   1
-RW26
+RW25
   7
 Arial
   0
@@ -56097,7 +56097,7 @@ AcDbMText
  71
 4
   1
-Rib wedge under plank 26
+Rib wedge under plank 25
   7
 Arial
   0
@@ -56209,7 +56209,7 @@ AcDbMText
  71
 4
   1
-19.2
+21.0
   7
 Arial
   0
@@ -56319,7 +56319,7 @@ AcDbMText
  71
 4
   1
-RW27
+RW26
   7
 Arial
   0
@@ -56347,7 +56347,7 @@ AcDbMText
  71
 4
   1
-Rib wedge under plank 27
+Rib wedge under plank 26
   7
 Arial
   0
@@ -56459,7 +56459,7 @@ AcDbMText
  71
 4
   1
-18.1
+19.2
   7
 Arial
   0
@@ -56569,7 +56569,7 @@ AcDbMText
  71
 4
   1
-RW28
+RW27
   7
 Arial
   0
@@ -56597,7 +56597,7 @@ AcDbMText
  71
 4
   1
-Rib wedge under plank 28
+Rib wedge under plank 27
   7
 Arial
   0
@@ -56709,7 +56709,7 @@ AcDbMText
  71
 4
   1
-17.7
+18.1
   7
 Arial
   0
@@ -56819,7 +56819,7 @@ AcDbMText
  71
 4
   1
-RW29
+RW28
   7
 Arial
   0
@@ -56847,7 +56847,7 @@ AcDbMText
  71
 4
   1
-Rib wedge under plank 29
+Rib wedge under plank 28
   7
 Arial
   0
@@ -56959,7 +56959,7 @@ AcDbMText
  71
 4
   1
-18.4
+17.7
   7
 Arial
   0
@@ -57069,7 +57069,7 @@ AcDbMText
  71
 4
   1
-RW30
+RW29
   7
 Arial
   0
@@ -57097,7 +57097,7 @@ AcDbMText
  71
 4
   1
-Rib wedge under plank 30
+Rib wedge under plank 29
   7
 Arial
   0
@@ -57209,7 +57209,7 @@ AcDbMText
  71
 4
   1
-19.9
+18.4
   7
 Arial
   0
@@ -57319,7 +57319,7 @@ AcDbMText
  71
 4
   1
-RW31
+RW30
   7
 Arial
   0
@@ -57347,7 +57347,7 @@ AcDbMText
  71
 4
   1
-Rib wedge under plank 31
+Rib wedge under plank 30
   7
 Arial
   0
@@ -57459,7 +57459,7 @@ AcDbMText
  71
 4
   1
-22.2
+19.9
   7
 Arial
   0
@@ -57569,7 +57569,7 @@ AcDbMText
  71
 4
   1
-RS16
+RW31
   7
 Arial
   0
@@ -57597,7 +57597,7 @@ AcDbMText
  71
 4
   1
-Rib springer, course 16
+Rib wedge under plank 31
   7
 Arial
   0
@@ -57625,7 +57625,7 @@ AcDbMText
  71
 4
   1
-12
+16
   7
 Arial
   0
@@ -57653,7 +57653,7 @@ AcDbMText
  71
 4
   1
-10
+9
   7
 Arial
   0
@@ -57709,7 +57709,7 @@ AcDbMText
  71
 4
   1
-28.1
+22.2
   7
 Arial
   0
@@ -57819,7 +57819,7 @@ AcDbMText
  71
 4
   1
-RS16t
+RS16
   7
 Arial
   0
@@ -57847,7 +57847,7 @@ AcDbMText
  71
 4
   1
-Rib springer, course 16, notched 12 in wide from t..
+Rib springer, course 16
   7
 Arial
   0
@@ -57875,7 +57875,7 @@ AcDbMText
  71
 4
   1
-4
+12
   7
 Arial
   0
@@ -57903,7 +57903,7 @@ AcDbMText
  71
 4
   1
-14
+10
   7
 Arial
   0
@@ -57931,7 +57931,7 @@ AcDbMText
  71
 4
   1
-4
+0
   7
 Arial
   0
@@ -57959,7 +57959,7 @@ AcDbMText
  71
 4
   1
-27.2
+28.1
   7
 Arial
   0
@@ -58069,7 +58069,7 @@ AcDbMText
  71
 4
   1
-
+RS16t
   7
 Arial
   0
@@ -58097,7 +58097,7 @@ AcDbMText
  71
 4
   1
-HEATER STACK (A-503)  (6 types)
+Rib springer, course 16, notched 12 in wide from t..
   7
 Arial
   0
@@ -58125,7 +58125,7 @@ AcDbMText
  71
 4
   1
-17
+4
   7
 Arial
   0
@@ -58153,7 +58153,7 @@ AcDbMText
  71
 4
   1
-
+14
   7
 Arial
   0
@@ -58181,7 +58181,7 @@ AcDbMText
  71
 4
   1
-
+4
   7
 Arial
   0
@@ -58209,7 +58209,7 @@ AcDbMText
  71
 4
   1
-
+27.2
   7
 Arial
   0
@@ -58237,7 +58237,7 @@ AcDbMText
  71
 4
   1
-
+prime
   7
 Arial
   0
@@ -58319,7 +58319,7 @@ AcDbMText
  71
 4
   1
-HS1
+
   7
 Arial
   0
@@ -58347,7 +58347,7 @@ AcDbMText
  71
 4
   1
-Heater stack piece, 1.8 x 4.0 x 4.0 ft
+HEATER STACK (A-503)  (6 types)
   7
 Arial
   0
@@ -58375,7 +58375,7 @@ AcDbMText
  71
 4
   1
-8
+17
   7
 Arial
   0
@@ -58403,7 +58403,7 @@ AcDbMText
  71
 4
   1
-10
+
   7
 Arial
   0
@@ -58459,7 +58459,7 @@ AcDbMText
  71
 4
   1
-25.7
+
   7
 Arial
   0
@@ -58487,7 +58487,7 @@ AcDbMText
  71
 4
   1
-prime
+
   7
 Arial
   0
@@ -58569,7 +58569,7 @@ AcDbMText
  71
 4
   1
-HS2
+HS1
   7
 Arial
   0
@@ -58597,7 +58597,7 @@ AcDbMText
  71
 4
   1
-Heater stack piece, 0.5 x 0.5 x 0.8 ft
+Heater stack piece, 1.8 x 4.0 x 4.0 ft
   7
 Arial
   0
@@ -58625,7 +58625,7 @@ AcDbMText
  71
 4
   1
-4
+8
   7
 Arial
   0
@@ -58653,7 +58653,7 @@ AcDbMText
  71
 4
   1
-6
+10
   7
 Arial
   0
@@ -58709,7 +58709,7 @@ AcDbMText
  71
 4
   1
-0.2
+25.7
   7
 Arial
   0
@@ -58819,7 +58819,7 @@ AcDbMText
  71
 4
   1
-HS3
+HS2
   7
 Arial
   0
@@ -58847,7 +58847,7 @@ AcDbMText
  71
 4
   1
-Heater stack piece, 0.8 x 1.7 x 4.0 ft
+Heater stack piece, 0.5 x 0.5 x 0.8 ft
   7
 Arial
   0
@@ -58875,7 +58875,7 @@ AcDbMText
  71
 4
   1
-2
+4
   7
 Arial
   0
@@ -58903,7 +58903,7 @@ AcDbMText
  71
 4
   1
-26
+6
   7
 Arial
   0
@@ -58959,7 +58959,7 @@ AcDbMText
  71
 4
   1
-2.0
+0.2
   7
 Arial
   0
@@ -59069,7 +59069,7 @@ AcDbMText
  71
 4
   1
-HS4
+HS3
   7
 Arial
   0
@@ -59097,7 +59097,7 @@ AcDbMText
  71
 4
   1
-Heater stack piece, 0.6 x 4.0 x 4.0 ft
+Heater stack piece, 0.8 x 1.7 x 4.0 ft
   7
 Arial
   0
@@ -59125,7 +59125,7 @@ AcDbMText
  71
 4
   1
-1
+2
   7
 Arial
   0
@@ -59153,7 +59153,7 @@ AcDbMText
  71
 4
   1
-10
+26
   7
 Arial
   0
@@ -59209,7 +59209,7 @@ AcDbMText
  71
 4
   1
-8.5
+2.0
   7
 Arial
   0
@@ -59319,7 +59319,7 @@ AcDbMText
  71
 4
   1
-HS5
+HS4
   7
 Arial
   0
@@ -59347,7 +59347,7 @@ AcDbMText
  71
 4
   1
-Heater stack piece, 5.2 x 5.4 x 5.4 ft
+Heater stack piece, 0.6 x 4.0 x 4.0 ft
   7
 Arial
   0
@@ -59403,7 +59403,7 @@ AcDbMText
  71
 4
   1
-76
+10
   7
 Arial
   0
@@ -59459,7 +59459,7 @@ AcDbMText
  71
 4
   1
-10.0
+8.5
   7
 Arial
   0
@@ -59569,7 +59569,7 @@ AcDbMText
  71
 4
   1
-HS6
+HS5
   7
 Arial
   0
@@ -59597,7 +59597,7 @@ AcDbMText
  71
 4
   1
-Heater stack piece, 0.7 x 4.5 x 4.5 ft
+Heater stack piece, 5.2 x 5.4 x 5.4 ft
   7
 Arial
   0
@@ -59653,7 +59653,7 @@ AcDbMText
  71
 4
   1
-6
+76
   7
 Arial
   0
@@ -59709,7 +59709,7 @@ AcDbMText
  71
 4
   1
-13.6
+10.0
   7
 Arial
   0
@@ -59819,7 +59819,7 @@ AcDbMText
  71
 4
   1
-
+HS6
   7
 Arial
   0
@@ -59847,7 +59847,7 @@ AcDbMText
  71
 4
   1
-GRANITE_KEY  (4 types)
+Heater stack piece, 0.7 x 4.5 x 4.5 ft
   7
 Arial
   0
@@ -59875,7 +59875,7 @@ AcDbMText
  71
 4
   1
-1,532
+1
   7
 Arial
   0
@@ -59903,7 +59903,7 @@ AcDbMText
  71
 4
   1
-
+6
   7
 Arial
   0
@@ -59959,7 +59959,7 @@ AcDbMText
  71
 4
   1
-
+13.6
   7
 Arial
   0
@@ -59987,7 +59987,7 @@ AcDbMText
  71
 4
   1
-
+prime
   7
 Arial
   0
@@ -60069,7 +60069,7 @@ AcDbMText
  71
 4
   1
-DK
+
   7
 Arial
   0
@@ -60097,7 +60097,7 @@ AcDbMText
  71
 4
   1
-Deck key: dovetail wedge across a plank joint, 5.5..
+GRANITE_KEY  (4 types)
   7
 Arial
   0
@@ -60125,7 +60125,7 @@ AcDbMText
  71
 4
   1
-998
+1,532
   7
 Arial
   0
@@ -60153,7 +60153,7 @@ AcDbMText
  71
 4
   1
-10
+
   7
 Arial
   0
@@ -60181,7 +60181,7 @@ AcDbMText
  71
 4
   1
-6
+
   7
 Arial
   0
@@ -60209,7 +60209,7 @@ AcDbMText
  71
 4
   1
-0.2
+
   7
 Arial
   0
@@ -60237,7 +60237,7 @@ AcDbMText
  71
 4
   1
-prime
+
   7
 Arial
   0
@@ -60319,7 +60319,7 @@ AcDbMText
  71
 4
   1
-DT
+DK
   7
 Arial
   0
@@ -60347,7 +60347,7 @@ AcDbMText
  71
 4
   1
-Deck tongue: level wedge in the ends of two planks..
+Deck key: dovetail wedge across a plank joint, 5.5..
   7
 Arial
   0
@@ -60375,7 +60375,7 @@ AcDbMText
  71
 4
   1
-490
+998
   7
 Arial
   0
@@ -60403,7 +60403,7 @@ AcDbMText
  71
 4
   1
-6
+10
   7
 Arial
   0
@@ -60431,7 +60431,7 @@ AcDbMText
  71
 4
   1
-0
+6
   7
 Arial
   0
@@ -60459,7 +60459,7 @@ AcDbMText
  71
 4
   1
-0.1
+0.2
   7
 Arial
   0
@@ -60569,7 +60569,7 @@ AcDbMText
  71
 4
   1
-DK4
+DT
   7
 Arial
   0
@@ -60597,7 +60597,7 @@ AcDbMText
  71
 4
   1
-Deck key across the eave break, 4 in longer
+Deck tongue: level wedge in the ends of two planks..
   7
 Arial
   0
@@ -60625,7 +60625,7 @@ AcDbMText
  71
 4
   1
-32
+490
   7
 Arial
   0
@@ -60653,7 +60653,7 @@ AcDbMText
  71
 4
   1
-10
+6
   7
 Arial
   0
@@ -60681,7 +60681,7 @@ AcDbMText
  71
 4
   1
-6
+0
   7
 Arial
   0
@@ -60709,7 +60709,7 @@ AcDbMText
  71
 4
   1
-0.2
+0.1
   7
 Arial
   0
@@ -60819,7 +60819,7 @@ AcDbMText
  71
 4
   1
-DK1
+DK4
   7
 Arial
   0
@@ -60847,7 +60847,7 @@ AcDbMText
  71
 4
   1
-Deck key across the eave break, 1 in longer
+Deck key across the eave break, 4 in longer
   7
 Arial
   0
@@ -60875,7 +60875,7 @@ AcDbMText
  71
 4
   1
-12
+32
   7
 Arial
   0
@@ -61069,7 +61069,7 @@ AcDbMText
  71
 4
   1
-
+DK1
   7
 Arial
   0
@@ -61097,7 +61097,7 @@ AcDbMText
  71
 4
   1
-GRANITE_STRIP  (2 types)
+Deck key across the eave break, 1 in longer
   7
 Arial
   0
@@ -61125,7 +61125,7 @@ AcDbMText
  71
 4
   1
-1,934
+12
   7
 Arial
   0
@@ -61153,7 +61153,7 @@ AcDbMText
  71
 4
   1
-
+10
   7
 Arial
   0
@@ -61181,7 +61181,7 @@ AcDbMText
  71
 4
   1
-
+6
   7
 Arial
   0
@@ -61209,7 +61209,7 @@ AcDbMText
  71
 4
   1
-
+0.2
   7
 Arial
   0
@@ -61237,7 +61237,7 @@ AcDbMText
  71
 4
   1
-
+prime
   7
 Arial
   0
@@ -61319,7 +61319,7 @@ AcDbMText
  71
 4
   1
-RB
+
   7
 Arial
   0
@@ -61347,7 +61347,7 @@ AcDbMText
  71
 4
   1
-Loose strip across a roof bar's side joint, 0.25 i..
+GRANITE_STRIP  (2 types)
   7
 Arial
   0
@@ -61375,7 +61375,7 @@ AcDbMText
  71
 4
   1
-1,857
+1,934
   7
 Arial
   0
@@ -61403,7 +61403,7 @@ AcDbMText
  71
 4
   1
-6
+
   7
 Arial
   0
@@ -61431,7 +61431,7 @@ AcDbMText
  71
 4
   1
-0
+
   7
 Arial
   0
@@ -61459,7 +61459,7 @@ AcDbMText
  71
 4
   1
-0.0
+
   7
 Arial
   0
@@ -61487,7 +61487,7 @@ AcDbMText
  71
 4
   1
-prime
+
   7
 Arial
   0
@@ -61569,7 +61569,7 @@ AcDbMText
  71
 4
   1
-RBr
+RB
   7
 Arial
   0
@@ -61625,7 +61625,7 @@ AcDbMText
  71
 4
   1
-77
+1,857
   7
 Arial
   0
@@ -61819,7 +61819,7 @@ AcDbMText
  71
 4
   1
-
+RBr
   7
 Arial
   0
@@ -61847,7 +61847,7 @@ AcDbMText
  71
 4
   1
-GRANITE_STRUT  (4 types)
+Loose strip across a roof bar's side joint, 0.25 i..
   7
 Arial
   0
@@ -61875,7 +61875,7 @@ AcDbMText
  71
 4
   1
-4,166
+77
   7
 Arial
   0
@@ -61903,7 +61903,7 @@ AcDbMText
  71
 4
   1
-
+6
   7
 Arial
   0
@@ -61931,7 +61931,7 @@ AcDbMText
  71
 4
   1
-
+0
   7
 Arial
   0
@@ -61959,7 +61959,7 @@ AcDbMText
  71
 4
   1
-
+0.0
   7
 Arial
   0
@@ -61987,7 +61987,7 @@ AcDbMText
  71
 4
   1
-
+prime
   7
 Arial
   0
@@ -62069,7 +62069,7 @@ AcDbMText
  71
 4
   1
-RTu
+
   7
 Arial
   0
@@ -62097,7 +62097,7 @@ AcDbMText
  71
 4
   1
-Roof strut: granite plate 4.5 x 0.75 in, leaning u..
+GRANITE_STRUT  (4 types)
   7
 Arial
   0
@@ -62125,7 +62125,7 @@ AcDbMText
  71
 4
   1
-1,989
+4,166
   7
 Arial
   0
@@ -62153,7 +62153,7 @@ AcDbMText
  71
 4
   1
-6
+
   7
 Arial
   0
@@ -62181,7 +62181,7 @@ AcDbMText
  71
 4
   1
-0
+
   7
 Arial
   0
@@ -62209,7 +62209,7 @@ AcDbMText
  71
 4
   1
-0.1
+
   7
 Arial
   0
@@ -62237,7 +62237,7 @@ AcDbMText
  71
 4
   1
-prime
+
   7
 Arial
   0
@@ -62319,7 +62319,7 @@ AcDbMText
  71
 4
   1
-RTd
+RTu
   7
 Arial
   0
@@ -62347,7 +62347,7 @@ AcDbMText
  71
 4
   1
-Roof strut: granite plate 4.5 x 0.75 in, leaning d..
+Roof strut: granite plate 4.5 x 0.75 in, leaning u..
   7
 Arial
   0
@@ -62375,7 +62375,7 @@ AcDbMText
  71
 4
   1
-1,987
+1,989
   7
 Arial
   0
@@ -62459,7 +62459,7 @@ AcDbMText
  71
 4
   1
-0.0
+0.1
   7
 Arial
   0
@@ -62569,7 +62569,7 @@ AcDbMText
  71
 4
   1
-RTr
+RTd
   7
 Arial
   0
@@ -62597,7 +62597,7 @@ AcDbMText
  71
 4
   1
-Roof strut under a top-course bar: plumb granite p..
+Roof strut: granite plate 4.5 x 0.75 in, leaning d..
   7
 Arial
   0
@@ -62625,7 +62625,7 @@ AcDbMText
  71
 4
   1
-154
+1,987
   7
 Arial
   0
@@ -62709,7 +62709,7 @@ AcDbMText
  71
 4
   1
-0.1
+0.0
   7
 Arial
   0
@@ -62819,7 +62819,7 @@ AcDbMText
  71
 4
   1
-RZ36
+RTr
   7
 Arial
   0
@@ -62847,7 +62847,7 @@ AcDbMText
  71
 4
   1
-Loose ridge strip, 36 in: closes the cavity betwee..
+Roof strut under a top-course bar: plumb granite p..
   7
 Arial
   0
@@ -62875,7 +62875,7 @@ AcDbMText
  71
 4
   1
-36
+154
   7
 Arial
   0
@@ -62959,7 +62959,7 @@ AcDbMText
  71
 4
   1
-1.3
+0.1
   7
 Arial
   0
@@ -63069,7 +63069,7 @@ AcDbMText
  71
 4
   1
-
+RZ36
   7
 Arial
   0
@@ -63097,7 +63097,7 @@ AcDbMText
  71
 4
   1
-GRANITE_TIE  (3 types)
+Loose ridge strip, 36 in: closes the cavity betwee..
   7
 Arial
   0
@@ -63125,7 +63125,7 @@ AcDbMText
  71
 4
   1
-3,275
+36
   7
 Arial
   0
@@ -63153,7 +63153,7 @@ AcDbMText
  71
 4
   1
-
+6
   7
 Arial
   0
@@ -63181,7 +63181,7 @@ AcDbMText
  71
 4
   1
-
+0
   7
 Arial
   0
@@ -63209,7 +63209,7 @@ AcDbMText
  71
 4
   1
-
+1.3
   7
 Arial
   0
@@ -63237,7 +63237,7 @@ AcDbMText
  71
 4
   1
-
+prime
   7
 Arial
   0
@@ -63319,7 +63319,7 @@ AcDbMText
  71
 4
   1
-WT
+
   7
 Arial
   0
@@ -63347,7 +63347,7 @@ AcDbMText
  71
 4
   1
-Wall tie: loose granite, dovetail nose in the bar'..
+GRANITE_TIE  (3 types)
   7
 Arial
   0
@@ -63375,7 +63375,7 @@ AcDbMText
  71
 4
   1
-2,603
+3,275
   7
 Arial
   0
@@ -63403,7 +63403,7 @@ AcDbMText
  71
 4
   1
-14
+
   7
 Arial
   0
@@ -63431,7 +63431,7 @@ AcDbMText
  71
 4
   1
-0
+
   7
 Arial
   0
@@ -63459,7 +63459,7 @@ AcDbMText
  71
 4
   1
-0.0
+
   7
 Arial
   0
@@ -63487,7 +63487,7 @@ AcDbMText
  71
 4
   1
-prime
+
   7
 Arial
   0
@@ -63569,7 +63569,7 @@ AcDbMText
  71
 4
   1
-PZ
+WT
   7
 Arial
   0
@@ -63597,7 +63597,7 @@ AcDbMText
  71
 4
   1
-Climbing pier strut: granite slab 4.5 in wide, 4 i..
+Wall tie: loose granite, dovetail nose in the bar'..
   7
 Arial
   0
@@ -63625,7 +63625,7 @@ AcDbMText
  71
 4
   1
-448
+2,603
   7
 Arial
   0
@@ -63653,7 +63653,7 @@ AcDbMText
  71
 4
   1
-12
+14
   7
 Arial
   0
@@ -63709,7 +63709,7 @@ AcDbMText
  71
 4
   1
-0.5
+0.0
   7
 Arial
   0
@@ -63819,7 +63819,7 @@ AcDbMText
  71
 4
   1
-PS
+PZ
   7
 Arial
   0
@@ -63847,7 +63847,7 @@ AcDbMText
  71
 4
   1
-Level pier strut: granite, 5 x 1.5625 in, across t..
+Climbing pier strut: granite slab 4.5 in wide, 4 i..
   7
 Arial
   0
@@ -63875,7 +63875,7 @@ AcDbMText
  71
 4
   1
-224
+448
   7
 Arial
   0
@@ -63903,7 +63903,7 @@ AcDbMText
  71
 4
   1
-6
+12
   7
 Arial
   0
@@ -63959,7 +63959,7 @@ AcDbMText
  71
 4
   1
-0.0
+0.5
   7
 Arial
   0
@@ -64045,9 +64045,233 @@ AcDbPolyline
  20
 2.725974025974029
   0
-LWPOLYLINE
+MTEXT
   5
 8D0
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+21.56
+ 20
+2.3129870129870156
+ 30
+0.0
+ 40
+0.0684
+ 71
+4
+  1
+PS
+  7
+Arial
+  0
+MTEXT
+  5
+8D1
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+22.66
+ 20
+2.3129870129870156
+ 30
+0.0
+ 40
+0.0684
+ 71
+4
+  1
+Level pier strut: granite, 5 x 1.5625 in, across t..
+  7
+Arial
+  0
+MTEXT
+  5
+8D2
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+26.96
+ 20
+2.3129870129870156
+ 30
+0.0
+ 40
+0.0684
+ 71
+4
+  1
+224
+  7
+Arial
+  0
+MTEXT
+  5
+8D3
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+27.66
+ 20
+2.3129870129870156
+ 30
+0.0
+ 40
+0.0684
+ 71
+4
+  1
+6
+  7
+Arial
+  0
+MTEXT
+  5
+8D4
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+28.26
+ 20
+2.3129870129870156
+ 30
+0.0
+ 40
+0.0684
+ 71
+4
+  1
+0
+  7
+Arial
+  0
+MTEXT
+  5
+8D5
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+28.860000000000003
+ 20
+2.3129870129870156
+ 30
+0.0
+ 40
+0.0684
+ 71
+4
+  1
+0.0
+  7
+Arial
+  0
+MTEXT
+  5
+8D6
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+29.560000000000002
+ 20
+2.3129870129870156
+ 30
+0.0
+ 40
+0.0684
+ 71
+4
+  1
+prime
+  7
+Arial
+  0
+MTEXT
+  5
+8D7
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+text
+100
+AcDbMText
+ 10
+30.160000000000004
+ 20
+2.3129870129870156
+ 30
+0.0
+ 40
+0.0684
+ 71
+4
+  1
+
+  7
+Arial
+  0
+LWPOLYLINE
+  5
+8D8
 330
 1B
 100
@@ -64073,214 +64297,6 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-8D1
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-21.5
- 20
-23.1
- 10
-21.5
- 20
-2.4506493506493534
-  0
-LWPOLYLINE
-  5
-8D2
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-22.6
- 20
-23.1
- 10
-22.6
- 20
-2.4506493506493534
-  0
-LWPOLYLINE
-  5
-8D3
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-26.900000000000002
- 20
-23.1
- 10
-26.900000000000002
- 20
-2.4506493506493534
-  0
-LWPOLYLINE
-  5
-8D4
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-27.6
- 20
-23.1
- 10
-27.6
- 20
-2.4506493506493534
-  0
-LWPOLYLINE
-  5
-8D5
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-28.200000000000003
- 20
-23.1
- 10
-28.200000000000003
- 20
-2.4506493506493534
-  0
-LWPOLYLINE
-  5
-8D6
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-28.800000000000004
- 20
-23.1
- 10
-28.800000000000004
- 20
-2.4506493506493534
-  0
-LWPOLYLINE
-  5
-8D7
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-29.500000000000004
- 20
-23.1
- 10
-29.500000000000004
- 20
-2.4506493506493534
-  0
-LWPOLYLINE
-  5
-8D8
-330
-1B
-100
-AcDbEntity
- 67
-1
-  8
-edge
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-30.100000000000005
- 20
-23.1
- 10
-30.100000000000005
- 20
-2.4506493506493534
-  0
-LWPOLYLINE
-  5
 8D9
 330
 1B
@@ -64297,17 +64313,251 @@ AcDbPolyline
  70
 0
  10
+21.5
+ 20
+2.1753246753246778
+ 10
+31.4
+ 20
+2.1753246753246778
+  0
+LWPOLYLINE
+  5
+8DA
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+21.5
+ 20
+23.1
+ 10
+21.5
+ 20
+2.1753246753246778
+  0
+LWPOLYLINE
+  5
+8DB
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+22.6
+ 20
+23.1
+ 10
+22.6
+ 20
+2.1753246753246778
+  0
+LWPOLYLINE
+  5
+8DC
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+26.900000000000002
+ 20
+23.1
+ 10
+26.900000000000002
+ 20
+2.1753246753246778
+  0
+LWPOLYLINE
+  5
+8DD
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+27.6
+ 20
+23.1
+ 10
+27.6
+ 20
+2.1753246753246778
+  0
+LWPOLYLINE
+  5
+8DE
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+28.200000000000003
+ 20
+23.1
+ 10
+28.200000000000003
+ 20
+2.1753246753246778
+  0
+LWPOLYLINE
+  5
+8DF
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+28.800000000000004
+ 20
+23.1
+ 10
+28.800000000000004
+ 20
+2.1753246753246778
+  0
+LWPOLYLINE
+  5
+8E0
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+29.500000000000004
+ 20
+23.1
+ 10
+29.500000000000004
+ 20
+2.1753246753246778
+  0
+LWPOLYLINE
+  5
+8E1
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+30.100000000000005
+ 20
+23.1
+ 10
+30.100000000000005
+ 20
+2.1753246753246778
+  0
+LWPOLYLINE
+  5
+8E2
+330
+1B
+100
+AcDbEntity
+ 67
+1
+  8
+edge
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
 31.400000000000006
  20
 23.1
  10
 31.400000000000006
  20
-2.4506493506493534
+2.1753246753246778
   0
 MTEXT
   5
-8DA
+8E3
 330
 1B
 100
@@ -64329,13 +64579,13 @@ AcDbMText
  71
 1
   1
-23,570 STONES OF 207 TYPES, 202 PROGRAMS (14 LEFT AND RIGHT PAIRS), 133,028 CU FT, FROM out/v2/bill.json
+23,430 STONES OF 208 TYPES, 203 PROGRAMS (14 LEFT AND RIGHT PAIRS), 134,378 CU FT, FROM out/v2/bill.json
   7
 Arial
   0
 MTEXT
   5
-8DB
+8E4
 330
 1B
 100
@@ -65459,7 +65709,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-8DE
+8E7
   0
 DICTIONARYVAR
   5
@@ -65471,7 +65721,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T21:03:09.061080+00:00
+1.4.5 @ 2026-12-22T21:30:56.530876+00:00
   0
 VISUALSTYLE
   5
@@ -72025,7 +72275,7 @@ strokes_ogs.tif
   0
 DICTIONARYVAR
   5
-8DE
+8E7
 330
 2D
 100
@@ -72033,7 +72283,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T21:03:22.558815+00:00
+1.4.5 @ 2026-12-22T21:31:09.599670+00:00
   0
 ENDSEC
   0
