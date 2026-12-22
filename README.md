@@ -224,13 +224,13 @@ Earthquakes change the design most. **The figures in this section are withdrawn 
 
 ## Calculation review of 2026-12-22: open findings
 
-Nine reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`). **The 236 checks pass, but the review shows some of them are wrong and that important ones are missing. Nothing below is fixed yet.**
+Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`). **The 236 checks pass, but the review shows some of them are wrong and that important ones are missing. Nothing below is fixed yet.**
 
 - **Stone with no steel, earthquake.** No stiff stone path carries east-west shaking: rocking starts at about 0.09 g for the best connected system, 0.026 g for a free gable, below Muskoka's 0.116 to 0.129 g.
   North-south, the hall holds 0.143 g static when pushed north (only the south push, 0.173, was run), and an unchecked sideways pull of the pier planks could cut both ribs to about 0.06 g. Rocking is not collapse, but **no earthquake figure in this file should be relied on** until this is settled.
-- **Roof frame sag:** the rafters go down about 52 mm under the stone, not a few, so the planks land on the ribs during construction. The ribs would then carry about half the roof from day one, bunched 9 to 15 ft in from the wall: a load pattern never checked.
+- **Roof frame sag:** the rafters go down about 52 mm under the stone, not a few, so the planks land on the ribs during construction. The ribs would then carry about half the roof from day one, bunched 9 to 15 ft in from the wall. The last reviewer ran that pattern: factor 2.04 (wing) and 1.93 (hall) if both slopes are loaded together, but the rib fails with one side bare, so the roof must be set evenly from both sides.
   Camber fixes it but puts the full load on the hall columns, so it must come with their mid-height shims. Hall planks and 9 ft outer lintels need stone tested to about 6.3 and 7 MPa (6.0 used).
-- **Granite roof struts:** plumb, 1.25 in thick and 27.3 in tall, they tip together at about 0.046 g in any direction once the cellular glass perishes; sound glass does brace them. Leaning them about 18 degrees may reach 0.15 to 0.18 g (ESTIMATE).
+- **Granite roof struts:** plumb, 1.25 in thick and 27.3 in tall, they tip together at about 0.046 g in any direction once the cellular glass perishes; sound glass does brace them. Without it the 1 in 50 year wind alone is about 1.24 times what they hold, before any relief from the open cavity. Leaning them about 18 degrees may reach 0.15 to 0.18 g (ESTIMATE).
 - **Skin plinth over the basement cut:** a real conflict. The plinth needs rock from y -2.54 ft; the cut is at -4.0 ft on the drawing and -5.0 in the model. A rock joint dipping about 46 to 63 degrees under a pier, if one exists there, would slide (factor about 0.6).
 - **Life safety with the steel in place:** the spiral stairs' crown ring spokes, the flue shell over the rec room, the hall columns (unbraced for 27 ft, checked at 14) and the oculus girder. The heater takes its air from indoors.
 - **Code:** the attic has no legal way out but spiral stairs; bedroom window openings start 1.33 m over the floor (limit 1.0); the building area, 630 m2, is probably past Part 9's limit.
@@ -238,6 +238,8 @@ Nine reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`
 - **Water:** the drains are not sized; the basement wall has no water pressure check; the wall bars leave their land after about 77 mm of wear (about 8,800 years at the design rate) and then lean lightly on their ties, which hold them.
 - **Hail:** never checked (owner's question, 2026-12-22). Rough view: no threat to 18 in granite beyond chipped edges, and 4 in of hail weighs about 0.6 kPa against 3.2 of design snow. The windows, above all the gable ones set flush with the wall, and the outdoor plant are exposed;
   hail slush can also block the roof's drain outlets and the apron drains. To do: a hail case for the glass (laminated outer pane), edges, outlets and outdoor equipment.
+- **Also:** the heater's surface reaches 83 C with two firings a day (limit 80, ASSUMED); the essentials battery is about 10% short; three attic rooms are short of heat at the corrected air leakage; friction 0.6 is an average, not a safe low value.
+- **Not reviewed:** most single rooms' heating and cooling; for checks 77-83, 168-170 and 176-178 only the formulas were read.
 - **Cost:** the kerfs' sliver faces are priced as cuts (too high), and sales tax, the spiral stairs and most guards are left out (too low).
 
 ## Known limits
