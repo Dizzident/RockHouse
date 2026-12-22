@@ -6,6 +6,7 @@
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Input/SButton.h"
+#include "Widgets/Input/SSlider.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SWrapBox.h"
@@ -76,6 +77,12 @@ void SRHMenu::Construct(const FArguments& Args, ARHVisitor* Visitor)
 		Site.Add(Button(T.Key, [Bld, S = T.Value]() { if (auto* B = Bld()) B->Seconds = S; }, [Bld, S = T.Value]() { auto* B = Bld(); return B && FMath::IsNearlyEqual(B->Seconds, S); }));
 	TArray<TSharedRef<SWidget>> Screen;
 	for (int32 N : { 840, 1000, 1500, 2000 }) Screen.Add(Button(FString::Printf(TEXT("%d nits"), N), [N]() { RHSetHDRPeak(N); }, [N]() { return RHGetHDRPeak() == N; }));
+	static const FSliderStyle Slide = [] { const FSlateRoundedBoxBrush Bar(FLinearColor::White, 3.f, FVector2D(6, 6)), Knob(FLinearColor::White, 13.f, FVector2D(26, 26)); FSliderStyle Z; Z.SetNormalBarImage(Bar).SetHoveredBarImage(Bar).SetDisabledBarImage(Bar).SetNormalThumbImage(Knob).SetHoveredThumbImage(Knob).SetDisabledThumbImage(Knob).SetBarThickness(6.f); return Z; }();
+	TArray<TSharedRef<SWidget>> View; auto Fov = [W]() { return W.IsValid() ? W->GetFOV() : ARHVisitor::FOV0; };
+	View.Add(SNew(SBox).Padding(4).WidthOverride(430).HeightOverride(58).VAlign(VAlign_Center)[SNew(SSlider).Style(&Slide).MinValue(ARHVisitor::FOVMin).MaxValue(ARHVisitor::FOVMax).StepSize(1).IsFocusable(false).SliderBarColor(FLinearColor(.35f, .34f, .32f)).SliderHandleColor(FLinearColor(.95f, .45f, .12f))
+		.Value_Lambda(Fov).OnValueChanged_Lambda([W](float X) { if (W.IsValid()) W->SetFOV(X); }).OnMouseCaptureEnd_Lambda([W, Fov]() { if (W.IsValid()) W->SetFOV(Fov(), true); })]);
+	View.Add(SNew(SBox).Padding(4).WidthOverride(130).HeightOverride(58).VAlign(VAlign_Center)[SNew(STextBlock).Text_Lambda([Fov]() { return FText::FromString(FString::Printf(TEXT("%.0f degrees"), Fov())); }).Font(FCoreStyle::GetDefaultFontStyle("Regular", 17)).ColorAndOpacity(FLinearColor(.95f, .94f, .90f))]);
+	View.Add(Button(TEXT("Standard"), [W]() { if (W.IsValid()) W->SetFOV(ARHVisitor::FOV0, true); }, [Fov]() { return Fov() == ARHVisitor::FOV0; }));
 	static const FSlateRoundedBoxBrush Panel(FLinearColor(.018f, .020f, .022f, 1), 16.f);
 	ChildSlot
 	[
@@ -89,6 +96,7 @@ void SRHMenu::Construct(const FArguments& Args, ARHVisitor* Visitor)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Go to"), Places)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Build"), Site)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Options"), Comfort)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[SNew(SBox).Visibility(Visitor->IsVR() ? EVisibility::Collapsed : EVisibility::Visible)[Row(TEXT("View width"), View)]]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[SNew(SBox).Visibility(RHIsHDR() ? EVisibility::Visible : EVisibility::Collapsed)[Row(TEXT("HDR peak"), Screen)]]
 		]
 	];

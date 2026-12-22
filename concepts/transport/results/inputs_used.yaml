@@ -1,0 +1,338 @@
+pieces:
+  csv: null
+  house: null
+  bill: out/v2/bill.json
+schedule:
+  start: 2027-06-01
+  finish: null
+  crews: 2
+  hours_day: 8
+  days_week: 5
+  efficiency: 0.85
+  winter_stop:
+  - 01-01
+  - 02-28
+  setting_h:
+    piece:
+    - 0.2
+    - 0.325
+    - 0.45
+    tonne:
+    - 0.1
+    - 0.15
+    - 0.2
+    hand_piece:
+    - 0.01
+    - 0.02
+    - 0.03
+    hand_kg: 25
+  setting_case: mid
+  frame_move_h: 16
+  steel_piece_h: 1.0
+site:
+  days_ahead: 3
+  yard_m2: 2500
+  yard_factor: 2.2
+  trucks_day: 4
+  crane_t: 6.0
+  forklift_t: 4.5
+  lift_h:
+  - 140
+  - 157
+  - 180
+  rehandle_after_days: 60
+  rehandle_t: 8
+  finance: 0.06
+  value_t: 2000
+roads:
+  spring_limit: true
+  spring_dates:
+  - 03-01
+  - 05-25
+  speed_kmh:
+  - 80
+  - 70
+  - 60
+  shift_h: 11
+sources:
+  default:
+    km: 100
+    trucks:
+    - quad
+    - tridem
+    - crane_truck
+  granite:
+    km: 100
+    trucks:
+    - quad
+    - tridem
+    - crane_truck
+  sandstone:
+    km: 100
+    trucks:
+    - quad
+    - tridem
+    - crane_truck
+  steel:
+    km: 100
+    trucks:
+    - tridem
+    - crane_truck
+  glass:
+    km: 100
+    trucks:
+    - van
+  other:
+    km: 100
+  spoil:
+    km: 15
+fleet:
+  quad:
+    name: Quad flatbed
+    count: 3
+    payload_t: 37.0
+    payload_spring_t: 16.5
+    deck_m:
+    - 14.6
+    - 2.55
+    - 2.65
+    per_h:
+    - 180
+    - 214
+    - 253
+    per_km:
+    - 2.25
+    - 3.06
+    - 4.21
+    load_h:
+    - 1.0
+    - 1.25
+    - 1.75
+    unload_h:
+    - 0.75
+    - 1.25
+    - 1.75
+    wait_h:
+    - 0.25
+    - 0.25
+    - 0.5
+    minimum_h:
+    - 3
+    - 4
+    - 5
+  tridem:
+    name: Tridem flatbed 53 ft
+    count: 1
+    payload_t: 30.5
+    payload_spring_t: 13.0
+    deck_m:
+    - 16.1
+    - 2.55
+    - 2.65
+    per_h:
+    - 176
+    - 209
+    - 247
+    per_km:
+    - 2.2
+    - 2.99
+    - 4.12
+    load_h:
+    - 1.0
+    - 1.25
+    - 1.75
+    unload_h:
+    - 0.75
+    - 1.25
+    - 1.75
+    wait_h:
+    - 0.25
+    - 0.25
+    - 0.5
+    minimum_h:
+    - 3
+    - 4
+    - 5
+  crane_truck:
+    name: Truck with crane
+    count: 1
+    payload_t: 13.6
+    payload_spring_t: 5.0
+    deck_m:
+    - 7.3
+    - 2.45
+    - 2.8
+    per_h:
+    - 206
+    - 244
+    - 287
+    per_km:
+    - 2.57
+    - 3.49
+    - 4.79
+    load_h:
+    - 1.0
+    - 1.25
+    - 1.75
+    unload_h:
+    - 0.75
+    - 1.25
+    - 1.75
+    wait_h:
+    - 0.25
+    - 0.25
+    - 0.5
+    minimum_h:
+    - 3
+    - 4
+    - 5
+  van:
+    name: 53 ft van
+    count: 1
+    payload_t: 26.2
+    payload_spring_t: 9.7
+    deck_m:
+    - 16.0
+    - 2.5
+    - 2.7
+    per_h:
+    - 166
+    - 197
+    - 233
+    per_km:
+    - 2.07
+    - 2.81
+    - 3.89
+    load_h:
+    - 1.0
+    - 1.25
+    - 1.75
+    unload_h:
+    - 0.75
+    - 1.25
+    - 1.75
+    wait_h:
+    - 0.25
+    - 0.25
+    - 0.5
+    minimum_h:
+    - 3
+    - 4
+    - 5
+  dump:
+    name: Quad dump trailer
+    count: 2
+    payload_t: 37.5
+    payload_spring_t: 17.0
+    deck_m:
+    - 11.0
+    - 2.4
+    - 1.0
+    per_h:
+    - 183
+    - 217
+    - 257
+    per_km:
+    - 2.29
+    - 3.1
+    - 4.28
+    load_h:
+    - 0.35
+    - 0.45
+    - 0.6
+    unload_h:
+    - 0.25
+    - 0.4
+    - 0.6
+    wait_h:
+    - 0.25
+    - 0.25
+    - 0.5
+    minimum_h:
+    - 1.5
+    - 2
+    - 2.5
+  lowbed:
+    name: Lowbed with permit
+    count: 1
+    payload_t: 41.5
+    payload_spring_t: 18.0
+    deck_m:
+    - 15.0
+    - 2.6
+    - 3.5
+    per_h:
+    - 177
+    - 211
+    - 249
+    per_km:
+    - 2.21
+    - 3.01
+    - 4.15
+    load_h:
+    - 1.0
+    - 1.25
+    - 1.75
+    unload_h:
+    - 0.75
+    - 1.25
+    - 1.75
+    wait_h:
+    - 0.25
+    - 0.25
+    - 0.5
+    minimum_h:
+    - 3
+    - 4
+    - 5
+packing:
+  area_use: 0.88
+  crate_kg: 60
+  crate:
+    t: 0.95
+    m3: 0.4
+    size_m:
+    - 1.3
+    - 1.1
+    - 0.8
+    tare_t: 0.05
+  chain_t: 3.0
+  stackable: 2
+  layers:
+    footing: 2
+    sandstone_wall: 2
+    granite_pier: 2
+    granite_wall: 2
+    granite_head: 2
+    sandstone_rib: 1
+    sandstone_plank: 3
+    granite_plank: 3
+    granite_roof: 3
+    granite_eave: 2
+    granite_verge: 1
+    granite_ridge: 1
+    granite_sill: 2
+    granite_stack: 1
+    steel: 2
+    crate: 2
+    glass: 1
+  split_wide_steel: true
+glass:
+  t_m3: 0.115
+  pallet_m3: 1.38
+  pallet_size_m:
+  - 1.25
+  - 0.65
+  - 2.1
+  breakage: 0.03
+study:
+  km:
+  - 25
+  - 50
+  - 100
+  - 200
+  town_detour_km: 60
+  co2_kg_km:
+    full: 1.08004
+    empty: 0.65383
+  co2_heavier: 1.2

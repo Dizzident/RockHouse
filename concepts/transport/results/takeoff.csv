@@ -1,0 +1,50 @@
+group,name,count,tonnes,m3,source
+Shell stone,sandstone_wall,3162,2644.7,1128.0,"model, matches the bill"
+Shell stone,granite_pier,2666,2102.9,778.5,"model, matches the bill"
+Shell stone,granite_roof,1817,1453.6,538.1,"model, matches the bill"
+Shell stone,sandstone_plank,522,996.6,425.1,"model, matches the bill"
+Shell stone,footing,423,873.0,323.2,"model, matches the bill"
+Shell stone,sandstone_rib,448,631.4,269.3,"model, matches the bill"
+Shell stone,granite_wall,1495,427.2,158.1,"model, matches the bill"
+Shell stone,granite_verge,100,124.2,46.0,"model, matches the bill"
+Shell stone,granite_eave,74,81.8,30.3,"model, matches the bill"
+Shell stone,granite_plank,32,74.6,27.6,"model, matches the bill"
+Steel,steel,76,68.4,8.8,"model, matches the bill"
+Shell stone,granite_head,177,53.9,19.9,"model, matches the bill"
+Shell stone,granite_ridge,41,40.6,15.0,"model, matches the bill"
+Shell stone,granite_sill,53,39.6,14.7,"model, matches the bill"
+Shell stone,granite_tie,3275,21.5,8.0,"model, matches the bill"
+Shell stone,granite_strut,4166,21.1,7.8,"model, matches the bill"
+Shell stone,granite_key,1532,19.7,7.3,"model, matches the bill"
+Shell stone,granite_stack,17,18.5,6.9,"model, matches the bill"
+Shell stone,granite_strip,1934,2.6,1.0,"model, matches the bill"
+Shell stone,granite_baffle,1496,1.2,0.5,"model, matches the bill"
+Cellular glass,"boards on pallets, spare included",633,113.1,873.5,bill volume; density from the maker
+Heater and round room,Soapstone column (104 blocks),,16.0,8.7,bill volume; density 2.95 ASSUMED
+Heater and round room,"Sandstone: round wall, piers, basin, pit, shell",,176.0,120.1,bill
+Heater and round room,"Black granite: hearth, toes, table, oculus ring",,5.6,3.0,bill
+Heater and round room,"Firebrick, doors, glass, steel",,1.4,1.5,bill volume; fittings 0.6 t ASSUMED
+Bar and wine room,"Soapstone, black granite, sandstone",,17.0,12.1,bill
+Stone not in the bill,Basement floor: 12 in of granite reject slabs over the glass,,417.5,200.9,area from the bill's glass; 12 in from params.yaml; granite ASSUMED; The bill of stones leaves this out
+Stone not in the bill,"Floor flags, 3 in granite (hall, entry, kitchen, mudroom, pantry)",,52.4,29.1,room areas from the model; 3 in from sheet S-201
+Stone not in the bill,"Outlet drain channels and covers, granite rejects",,102.2,52.9,length from the bill; 0.22 m2 of stone a metre ASSUMED
+Stone not in the bill,"Granite tile, spiral and areaway stair treads",,13.5,10.5,areas and 144 treads from the model; weights ASSUMED
+Openings,"Windows: triple glass, laminated outer pane, stainless frames",,19.9,159.5,"area from the bill; 75 kg/m2 (24 mm of glass at 2.5 kg/m2 per mm, plus frame) and 0.6 m3 of rack a m2 ASSUMED"
+Openings,"Doors: 3 outside, 31 inside, solid oak",,2.6,14.4,count from the bill; weights ASSUMED
+Floors and fit-out,"Joists, subfloor, straps, stone trays",,42.4,112.7,area from the bill; 32 kg/m2 ASSUMED
+Floors and fit-out,"Drywall, framing, oak floors, plaster, paint",,96.6,202.5,area from the bill; 62 kg/m2 of floor ASSUMED
+Floors and fit-out,"Kitchen, cabinets, baths, appliances, furniture",,26.3,208.0,bulk of 147 items from the model; 0.14 t/m3 ASSUMED
+Floors and fit-out,"Glass guards, gable ties, shims, small steel",,2.5,12.0,counts from the bill; weights ASSUMED
+Mortar and lime,Lime for the packed joints; heater mortar,,3.0,3.0,ASSUMED: the house is laid dry
+Services,"Battery, 2,058 kWh, with racks and inverter",,20.6,45.3,size from the bill; 10 kg/kWh ASSUMED
+Services,"Heat pumps, tanks, air unit, ducts, pipe, wiring, panels",,22.0,150.0,ASSUMED
+Services,"Bore grout, loop pipe, well casing",,63.5,45.0,"bore length from the bill; 150 mm hole, grout 1.7 t/m3 ASSUMED"
+Services,"Generator, propane tank, septic tanks (precast)",,26.4,60.0,ASSUMED
+Imported fill,Septic bed sand and stone,,678.3,411.1,"area from the bill; 0.9 m deep, 1.65 t/m3 ASSUMED"
+Imported fill,"Clear stone: under the floor, round the walls, drain trenches",,533.7,333.6,"floor area and wall height from the model; 1 ft round the walls, 0.8 m3/m of trench ASSUMED; Can be crushed from the blasted rock on site"
+Imported fill,"Driveway, crane pads, lay-down base",,900.0,562.5,ASSUMED; Can be crushed from the blasted rock on site
+Temporary works,"Rolling support frame, rails, shores",,12.0,60.0,8 t from concepts/allstone; rails and shores 4 t ASSUMED; goes home again
+Temporary works,Scaffold,,40.0,160.0,"ASSUMED: about 2,000 m2 of face at 20 kg/m2; goes home again"
+Temporary works,"Cranes, telehandler, excavator, drill rigs (moves in)",,179.0,0.0,"ASSUMED: 6 machines, in and out"
+Outbound spoil,Blasted rock,,6696.4,3790.4,"bill volume; 2.65 t/m3, swell 1.5 ASSUMED"
+Outbound spoil,Soil,,727.8,505.4,"bill volume; 1.8 t/m3, swell 1.25 ASSUMED"

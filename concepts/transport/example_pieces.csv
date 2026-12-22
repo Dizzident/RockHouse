@@ -1,0 +1,9 @@
+code,count,weight_kg,length_m,width_m,height_m,stage,order,fragile,stackable,source
+FOOT,40,1450,1.20,0.75,0.60,Footings,1,no,yes,granite
+WALL-A,260,820,0.90,0.60,0.55,Walls,2,no,yes,granite
+WALL-B,130,540,0.60,0.60,0.55,Walls,2,no,yes,granite
+TIE,520,2.5,0.60,0.10,0.02,Walls,2,no,yes,granite
+LINTEL,6,2100,3.00,0.60,0.50,Walls,3,no,no,granite
+ROOF-PLANK,48,1380,3.60,1.10,0.35,Roof,4,no,3,sandstone
+ROOF-SLATE,1900,14,0.60,0.40,0.03,Roof,5,no,yes,default
+WINDOW,8,160,1.80,0.30,1.60,Windows,6,yes,no,default

@@ -23,6 +23,9 @@ public:
 	void ShowMenu(bool bShow);
 	void ToggleTorch(); bool TorchOn() const;
 	void Quit();
+	/** Width of the view on a monitor, degrees. Kept between runs; a headset sets its own. */
+	static constexpr float FOV0 = 85, FOVMin = 60, FOVMax = 110;
+	float GetFOV() const; void SetFOV(float Degrees, bool bSave = false); bool IsVR() const { return bVR; }
 	bool bTeleport = false, bSnapTurn = true, bMenu = false;
 
 	UPROPERTY() TObjectPtr<USceneComponent> VROrigin;
@@ -53,7 +56,7 @@ public:
 	virtual void Tick(float Dt) override;
 private:
 	/** -RHShots=file.json -RHOut=folder: photograph a list of views, report frame times and quit. */
-	struct FShot { FString Name; FVector Eye, Target; TArray<FVector> Walk; int32 Season = 1, Weather = 0, House = -1; float Hour = 10.5f; int32 Lamps = 1; float Flash = 0, Build = 1, Toggle = 0, Menu = 0; };
+	struct FShot { FString Name; FVector Eye, Target; TArray<FVector> Walk; int32 Season = 1, Weather = 0, House = -1; float Hour = 10.5f; int32 Lamps = 1; float Flash = 0, Build = 1, Toggle = 0, Menu = 0, Fov = 85; };
 	/** A shot with "walk" (points in feet) walks the visitor through them with collision, logs RHWALK ok or stuck, then photographs where it ended. */
 	int32 WalkI = -1; float WalkStill = 0, WalkLog = 0; FVector WalkLast = FVector::ZeroVector;
 	TArray<FShot> Shots; int32 Shot = -1; float Wait = 0; FString OutDir; double FrameSum = 0, GpuSum = 0; int32 Frames = 0; bool bTaken = false;

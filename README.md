@@ -314,6 +314,7 @@ Needs [uv](https://docs.astral.sh/uv/), Blender 5.x and ffmpeg. Every dimension 
 ./build.sh          # drawings, calculations, 3D files, tests
 ./build.sh render   # also stills and video; needs a GPU and takes hours
 uv run python -m rockhouse.cost out/v2/bill.json        # cost, low / mid / high
+uv run python concepts/transport/plan.py               # trucks a week to keep the masons supplied (concepts/transport/REPORT.md)
 ```
 
 ## Walk through it (Unreal Engine 5.9, Linux)
@@ -333,9 +334,9 @@ The menu's **House** row shows v2, v1 or both side by side. Places, number keys 
 
 | Key | Gamepad | |
 |---|---|---|
-| WASD, mouse, Shift | Sticks, left shoulder | Walk, look, hurry |
+| WASD, mouse, Shift | Sticks, left shoulder | Walk (1.4 m/s, a real stroll), look, hurry |
 | B | Right face button | Take the house apart into piles of stone and steel, or build it again |
-| Tab | Menu | Season, weather, time of day, house (v2, v1, side by side), places, build speed, HDR peak |
+| Tab | Menu | Season, weather, time of day, house (v2, v1, side by side), places, build speed, view width (60 to 110 degrees, kept between runs), HDR peak |
 | L | Left face button | Lightning |
 | F | Top face button | Torch |
 | 1 to 9, 0 | | Jump to a place in the house in use |

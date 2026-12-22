@@ -1,0 +1,89 @@
+# Inputs for plan.py. Edit a number here; no code needs touching. How to use it: REPORT.md, "Use the program".
+# One number, or [low, mid, high]: the plan is made with mid, the money is shown for all three.
+# After each value: a source, or ASSUMED (a planning guess: replace it with a quote).
+
+pieces:
+  csv: null                     # null = this house, from its model and bill. Or the path of a CSV for another building (see example_pieces.csv)
+  house: null                   # folder that holds the rockhouse package to read; null = the one this folder sits in
+  bill: out/v2/bill.json        # the bill of quantities, from that folder. The program stops if it does not match the model
+
+schedule:
+  start: 2027-06-01             # ASSUMED first piece set, just after the spring road limits lift
+  finish: null                  # a target date, e.g. 2028-10-31. Then `crews` is ignored and the crews needed are worked out
+  crews: 2                      # ASSUMED: each is four masons and a crane
+  hours_day: 8                  # ASSUMED
+  days_week: 5                  # ASSUMED: 5 = Monday to Friday, 6 = with Saturdays. Ontario public holidays are left out
+  efficiency: 0.85              # ASSUMED: rain, wind on the crane, setting out
+  winter_stop: ["01-01", "02-28"]       # ASSUMED: no setting, ice on dry beds. null for none. Trucks still run
+  setting_h: {piece: [0.20, 0.325, 0.45], tonne: [0.10, 0.15, 0.20], hand_piece: [0.01, 0.02, 0.03], hand_kg: 25}     # crew hours: kit/costs.yaml (ASSUMED there). A piece of hand_kg or less takes hand_piece only
+  setting_case: mid             # low = few hours (fast), mid, high = many hours (slow)
+  frame_move_h: 16              # this house only: crew hours to roll the support frame to each rib (docs/review_2026-12-22/allstone_build.md: 2 crew days)
+  steel_piece_h: 1.0            # this house only, ASSUMED: crew hours per floor beam, post or curb
+
+site:
+  days_ahead: 3                 # ASSUMED: a piece lands at least this many truck days before it is set
+  yard_m2: 2500                 # ASSUMED lay-down area in reach of the cranes, aisles included
+  yard_factor: 2.2              # ASSUMED gross yard per m2 of stacked goods: aisles, slings
+  trucks_day: 4                 # ASSUMED: most trucks of these goods unloaded in a day
+  crane_t: 6.0                  # ASSUMED: what each site crane lifts at its longest reach, about 25 m for a 65 t class crane. Get the chart of the real one
+  forklift_t: 4.5               # ASSUMED: what the telehandler lifts close in
+  lift_h: [140, 157, 180]       # $/h to lift goods on and off: 10 m telehandler 97.40 (OPSS.PROV 127) + operator, ASSUMED 45 to 80
+  rehandle_after_days: 60       # ASSUMED: calendar days after which a piece has been moved once more
+  rehandle_t: 8                 # ASSUMED $/t for that
+  finance: 0.06                 # ASSUMED yearly cost of the money tied up in goods lying on site
+  value_t: 2000                 # ASSUMED $/t of goods in a CSV that gives no value. This house takes its own from rockhouse.cost
+
+roads:
+  spring_limit: true            # false if every road to the lot is exempt
+  spring_dates: ["03-01", "05-25"]      # Township of Muskoka Lakes, 2026: www.muskokalakes.ca/our-community/roads-and-sidewalks/reduced-load-period . Gravenhurst 2026: March 9 to May 16. Bracebridge: March 9 to May 15
+  speed_kmh: [80, 70, 60]       # ASSUMED average, door to door
+  shift_h: 11                   # ASSUMED longest day of one truck and driver. Sets the round trips a truck can make
+
+# Where goods come from: one-way road km, and the trucks that may carry them. A CSV names a source in its `source` column; no name = default.
+sources:
+  default:   {km: 100, trucks: [quad, tridem, crane_truck]}      # km ASSUMED
+  granite:   {km: 100, trucks: [quad, tridem, crane_truck]}      # km ASSUMED: no quarry chosen
+  sandstone: {km: 100, trucks: [quad, tridem, crane_truck]}      # km ASSUMED
+  steel:     {km: 100, trucks: [tridem, crane_truck]}            # km ASSUMED
+  glass:     {km: 100, trucks: [van]}                            # km ASSUMED; cellular glass
+  other:     {km: 100}                                           # km ASSUMED; heater, windows, fit-out, services, fill
+  spoil:     {km: 15}                                            # km ASSUMED; blasted rock and soil, outbound, kept out of the totals
+
+# The trucks. payload = legal gross - empty truck - chains and bearers. payload_spring = 5 t an axle - the same.
+#   Axle limits and sizes (2.6 m wide, 4.15 m high, trailer 16.2 m): Ontario ministry guide, January 2024,
+#   cdn.ymaws.com/www.ctea.ca/resource/resmgr/docs/mto_spif/2024_ontario_vwd_public_guid.pdf
+#     quad 5.5 + 18 + 8 + 24 = 55.5 t; tridem 5.5 + 18 + 24 = 47.5; four-axle straight truck 6.6 + 22 = 28.6. Front axle weights ASSUMED.
+#   Empty weights ASSUMED: quad 17.5, tridem 16.0, crane truck 14.5, van 15.0, dump 18.0, lowbed 21.0 t. Chains and bearers ASSUMED 0 to 1 t.
+# per_h: truck, fuel and driver while it loads, waits and unloads. per_km: the same while it drives, charged both ways (= per_h / speed).
+#   From OPSS.PROV 127, draft July 2026 (tractor 125.40, float 40 t 157.75, boom truck 188.80 $/h, with fuel, no driver),
+#   tcp.mto.gov.on.ca/sites/default/files/2026-05/OPSS.PROV%20127%20-%20Jul%202026-Clean.pdf . ASSUMED: driver $45 / 55 / 70 an hour, 15% either way on the schedule, trailer add-ons.
+# load_h, unload_h, wait_h, minimum_h (shortest bill), deck sizes, count: all ASSUMED.
+fleet:
+  quad:        {name: Quad flatbed,        count: 3, payload_t: 37.0, payload_spring_t: 16.5, deck_m: [14.6, 2.55, 2.65], per_h: [180, 214, 253], per_km: [2.25, 3.06, 4.21], load_h: [1.0, 1.25, 1.75], unload_h: [0.75, 1.25, 1.75], wait_h: [0.25, 0.25, 0.5], minimum_h: [3, 4, 5]}
+  tridem:      {name: Tridem flatbed 53 ft, count: 1, payload_t: 30.5, payload_spring_t: 13.0, deck_m: [16.1, 2.55, 2.65], per_h: [176, 209, 247], per_km: [2.20, 2.99, 4.12], load_h: [1.0, 1.25, 1.75], unload_h: [0.75, 1.25, 1.75], wait_h: [0.25, 0.25, 0.5], minimum_h: [3, 4, 5]}
+  crane_truck: {name: Truck with crane,    count: 1, payload_t: 13.6, payload_spring_t: 5.0,  deck_m: [7.3, 2.45, 2.80],  per_h: [206, 244, 287], per_km: [2.57, 3.49, 4.79], load_h: [1.0, 1.25, 1.75], unload_h: [0.75, 1.25, 1.75], wait_h: [0.25, 0.25, 0.5], minimum_h: [3, 4, 5]}
+  van:         {name: 53 ft van,           count: 1, payload_t: 26.2, payload_spring_t: 9.7,  deck_m: [16.0, 2.50, 2.70], per_h: [166, 197, 233], per_km: [2.07, 2.81, 3.89], load_h: [1.0, 1.25, 1.75], unload_h: [0.75, 1.25, 1.75], wait_h: [0.25, 0.25, 0.5], minimum_h: [3, 4, 5]}
+  dump:        {name: Quad dump trailer,   count: 2, payload_t: 37.5, payload_spring_t: 17.0, deck_m: [11.0, 2.40, 1.00], per_h: [183, 217, 257], per_km: [2.29, 3.10, 4.28], load_h: [0.35, 0.45, 0.6], unload_h: [0.25, 0.40, 0.6], wait_h: [0.25, 0.25, 0.5], minimum_h: [1.5, 2, 2.5]}
+  lowbed:      {name: Lowbed with permit,  count: 1, payload_t: 41.5, payload_spring_t: 18.0, deck_m: [15.0, 2.60, 3.50], per_h: [177, 211, 249], per_km: [2.21, 3.01, 4.15], load_h: [1.0, 1.25, 1.75], unload_h: [0.75, 1.25, 1.75], wait_h: [0.25, 0.25, 0.5], minimum_h: [3, 4, 5]}
+
+packing:
+  area_use: 0.88                # ASSUMED share of the deck filled in the first pass; each load is then laid out piece by piece and cut back if it does not fit
+  crate_kg: 60                  # ASSUMED: a piece this light or lighter rides in a crate with its own kind
+  crate: {t: 0.95, m3: 0.40, size_m: [1.30, 1.10, 0.80], tare_t: 0.05}      # ASSUMED; m3 is net stone
+  chain_t: 3.0                  # ASSUMED 3/8 in grade 70 chain. National Safety Code Standard 10, s.10: chains rated for at least half the load, cvse.ca/nacs/NSC_10_Cargo%20Securement.pdf
+  stackable: 2                  # ASSUMED layers for a CSV piece marked stackable: yes
+  layers: {footing: 2, sandstone_wall: 2, granite_pier: 2, granite_wall: 2, granite_head: 2, sandstone_rib: 1, sandstone_plank: 3, granite_plank: 3, granite_roof: 3,
+           granite_eave: 2, granite_verge: 1, granite_ridge: 1, granite_sill: 2, granite_stack: 1, steel: 2, crate: 2, glass: 1}      # ASSUMED, this house: layers on bearers, first needed on top
+  split_wide_steel: true        # this house only: steel rings wider than a truck come in two bolted halves (a change to the design)
+
+glass:                          # this house only: cellular glass
+  t_m3: 0.115                   # maker's T4+ slab, 115 kg/m3: www.foamglas.com/en/products/fgbt4slabs
+  pallet_m3: 1.38               # sister product's data sheet, 24 slabs of 1200 x 600 x 80 mm: www.specifiedby.com/foamglas-insulation/foamglas-facade-with-render-finish/pds-foamglas-t3plus-uk_9d64be77.pdf
+  pallet_size_m: [1.25, 0.65, 2.1]    # ASSUMED from that count
+  breakage: 0.03                # ASSUMED
+
+study:                          # used only by report.py, the study of this house
+  km: [25, 50, 100, 200]
+  town_detour_km: 60            # ASSUMED: quarry to a cutting shop in a town
+  co2_kg_km: {full: 1.08004, empty: 0.65383}    # articulated truck over 33 t, 100% and 0% laden: UK government conversion factors 2026, sheet "Freighting goods"
+  co2_heavier: 1.2              # ASSUMED: an Ontario truck of 55 t over a UK one of 44 t, on the loaded leg
