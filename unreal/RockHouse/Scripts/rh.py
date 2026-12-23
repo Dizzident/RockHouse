@@ -77,7 +77,7 @@ def texture(file, folder="Tex", kind="color", wrap=True):
     """Import one image. kind: color, color_hq (the house's photo scans: BC7, 8 bits a texel, against BC1's 4: no blocky gradients in the soapstone
     and oak at 4K), normal, normal_dx (both BC5), mask, hdr, data, lut (a colour grading LUT: 16 bit float, no mips, read as stored)."""
     n = os.path.splitext(os.path.basename(file))[0]; path = f"{W}/{folder}/{n}"
-    stamp = str(int(os.path.getmtime(file))) + (":bc7" if kind == "color_hq" else "")
+    stamp = str(int(os.path.getmtime(file))) + (":bc7" if kind == "color_hq" else ":ns" if kind == "hdr" else "")
     if EAL.does_asset_exist(path):
         t = EAL.load_asset(path)
         if EAL.get_metadata_tag(t, "rh") == stamp: return t
@@ -86,7 +86,7 @@ def texture(file, folder="Tex", kind="color", wrap=True):
     C = U.TextureCompressionSettings; t.set_editor_property("srgb", kind in ("color", "color_hq")); t.set_editor_property("compression_settings", {"color": C.TC_DEFAULT, "color_hq": C.TC_BC7, "normal": C.TC_NORMALMAP, "normal_dx": C.TC_NORMALMAP, "mask": C.TC_MASKS, "hdr": C.TC_HDR_COMPRESSED, "data": C.TC_HDR_F32, "lut": C.TC_HDR}[kind])
     if kind == "normal": t.set_editor_property("flip_green_channel", True)
     if kind == "data": t.set_editor_property("mip_gen_settings", U.TextureMipGenSettings.TMGS_NO_MIPMAPS); t.set_editor_property("filter", U.TextureFilter.TF_NEAREST); t.set_editor_property("never_stream", True)
-    if kind == "hdr": t.set_editor_property("mip_gen_settings", U.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE)
+    if kind == "hdr": t.set_editor_property("mip_gen_settings", U.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE); t.set_editor_property("never_stream", True)      # a light map streamed in at a low mip mixes neighbouring islands: small stones turned white and grey (the ribs, 2026-12-23)
     if kind == "lut": t.set_editor_property("compression_settings", C.TC_HDR); t.set_editor_property("mip_gen_settings", U.TextureMipGenSettings.TMGS_NO_MIPMAPS); t.set_editor_property("lod_group", U.TextureGroup.TEXTUREGROUP_COLOR_LOOKUP_TABLE); t.set_editor_property("never_stream", True)
     a = U.TextureAddress.TA_WRAP if wrap else U.TextureAddress.TA_CLAMP; t.set_editor_property("address_x", a); t.set_editor_property("address_y", a); EAL.set_metadata_tag(t, "rh", stamp); EAL.save_loaded_asset(t); return t
 
