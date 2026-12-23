@@ -485,7 +485,8 @@ class House:
     # "Floating fins" spiral (owner's choice, concepts/stairs/d_floating_fins.py): 10 ft diameter, 7 1/2 in brushed-stainless newel, 120 mm dark flamed
     # granite fins, 13 a turn so the fin joints stack on 13 vertical lines; a 5/8 in stainless rod on each line hangs the fin tips from a crown ring
     # carried on spokes from the newel head; frameless glass helix outside the fins. Feet.
-    FINS = dict(r=5.0, post=3.75 / 12, well=5.36, per_turn=13, fin=.12 / FT, lap=3.0, rod_r=4.62, rod=.026, ring_z=35.25, glass_r=5.06, rail_r=4.9, land=-66.0)
+    FINS = dict(r=5.0, post=3.75 / 12, well=5.36, per_turn=13, fin=.12 / FT, lap=3.0, rod_r=4.62, rod=.026, ring_z=35.25, glass_r=5.06, rail_r=4.9, land=-66.0,
+                spoke=dict(w=2.5 / 12, root=6 / 12, tip=3 / 12), seat=4.85)            # crown ring's tapered spokes; inner edge of the seats under the floor and approach fins (2026-12-23)
 
     @cached_property
     def stairs(self):
@@ -500,7 +501,7 @@ class House:
         a1 = Fn["land"] - 2 * n * th + th                                  # centre angle of the first fin, so the second-floor fin faces the stair landing (west stair)
         a1 = (a1 + 180) % 360 - 180
         for name, c, t, a in (("Spiral stair west", (self.STAIR_X, self.STAIR_Y), 1, a1), ("Spiral stair east", (L - self.STAIR_X, self.STAIR_Y), -1, 180 - a1)):
-            st = dict(name=name, kind="spiral", style="fins", c=c, **{k: Fn[k] for k in ("r", "post", "well", "per_turn", "fin", "lap", "rod_r", "rod", "ring_z", "glass_r", "rail_r")},
+            st = dict(name=name, kind="spiral", style="fins", c=c, **{k: Fn[k] for k in ("r", "post", "well", "per_turn", "fin", "lap", "rod_r", "rod", "ring_z", "glass_r", "rail_r", "spoke", "seat")},
                       turn="ccw" if t > 0 else "cw", a1st=a, z0=lv["basement"], z1=lv["attic"], n=N, rise=rise, per_storey=n, levels=levels, guard=3.0)
             F = spiral_fins(st); w = lambda q: (q + 180) % 360 - 180                # exits: plan angle you step off at each floor (basement: on), gaps: open arc of the well guards there
             st["exits"] = {"basement": w(F[0]["a0"] - t * th / 2)} | {lv_: w(F[n * i - 1]["am"]) for i, lv_ in enumerate(levels) if i}

@@ -15,7 +15,7 @@ and bell, less the glass) and 15 % through the column round the flue; a combined
 lights 1.5 x the body's mean rise.
 Stone only: no steel holds stone. Over the firebox the column stands on four soapstone corner posts and a lintel course (the four lights
 between them); it is held at the top, in service, by the attic floor's frame round the core (lateral bearing only), and always by the stone
-yoke between the rib leaves at z 55-57.
+yoke between the ribs at z 56-58 (flue_line).
 Units: feet in, SI out. x east, y north, z up; main floor z = 0."""
 from rockhouse.stonedata import FC as SFC, GAMMA as GS
 import math
@@ -65,6 +65,23 @@ def clearances():
 
 
 def kN(ft3, mat): return ft3 * FT3 * HT.RHO[mat if mat in HT.RHO else "sandstone"] * G / 1000
+
+
+def flue_line(W, ah=0.0, mu=.4, z0=3.2, shell=None, yoke=None):
+    """The column, the raked flue shell and the stack on its head, as dry stone that takes no tension, from the top of the lights to the roof: a linear program
+    for the push of the yoke that keeps the line of force nearest the axis. No floor and no steel helps. W: weights (kN); ah: sideways g on all of it
+    (+ north); mu: the most any bed may slide at. Returns (the largest share of the stone's half-width needed, the yoke's push, kN, + north) or None if a bed
+    slides. shell = (bend0, rake), yoke = z: another shape. (2026-12-23. The 30 degree rake from z 45 needed 1.4 x the stone it had: finding S5 of the review.)"""
+    import numpy as np
+    from scipy.optimize import linprog
+    q = HT.REC; b0, rk = shell or (q["bend0"], q["rake"]); off = q["ridge_y"] - HT.C[1]; b1 = b0 + off / math.tan(math.radians(rk)); zp = yoke or sum(HT.YOKE["z"]) / 2; zt = HT.STACK["z0"]
+    g = W["rec_shell"] / (zt - q["z0"]); gc = (W["column"] + W["core"]) / (q["z0"] - HT.FL); S = W["stack"]; hs = 8.0; c = lambda z: off * min(max((z - b0) / (b1 - b0), 0), 1); dz = .02      # hs: the stack's centre over its foot
+    def half(z): P = np.abs(np.array(HT.outline(float(z))) - HT.C).max(0) if z < q["z0"] - 3.83 else None; return q["a"] if P is None else float(P.min())
+    Z = np.arange(z0 + dz / 2, zt, dz); C_ = np.array([c(z) for z in Z]); w = np.where(Z > q["z0"], g, gc) * dz; A, B = [], []
+    for z in np.linspace(z0, zt - .01, 300):
+        m = Z > z; N = S + w[m].sum(); H = ah * N; e = (S * off + (w * C_)[m].sum() + ah * (S * (zt + hs - z) + (w[m] * (Z[m] - z)).sum())) / N - c(z); a = max(zp - z, 0) / N; on = float(zp > z) / N; b = half(z)
+        A += [[a, -b], [-a, -b], [on, 0], [-on, 0]]; B += [-e, e, mu - H / N, mu + H / N]
+    r = linprog([0, 1], A_ub=A, b_ub=B, bounds=[(None, None), (0, None)], method="highs"); return (float(r.x[1]), float(r.x[0])) if r.status == 0 else None
 
 
 def run(h):
@@ -131,11 +148,13 @@ def run(h):
     Ht = zy - HT.FORM["zc"]; lam_t = 4 * (1 + 2 * St / Wt) * b / Ht
     R["column_stone_only"] = dict(b_ft=b, h_ft=round(Ht, 2), own_kN=round(Wt), carried_kN=round(St), capacity_g=round(lam_t, 3), demand_g=round(sa, 3),
                                   rule="three-hinge mechanism between the flare's top and the stone yoke: 4 (b / H) (1 + 2 S / W)")
-    H_serv = M_lean / (zy - HT.REC["z0"]); H_stone = M_lean / (zy - HT.FL); He = .625 * sa * (W["rec_shell"] + W["stack"])
+    FL = {k: flue_line(W, a, m) for k, a, m in (("dead", 0.0, .4), ("quake north", sa, .6), ("quake south", -sa, .6))}; assert all(FL.values()), "the flue shell would slide on a bed"
+    R["flue"] = dict(need={k: round(v[0], 2) for k, v in FL.items()}, yoke_kN={k: round(v[1], 1) for k, v in FL.items()}, rake_deg=HT.REC["rake"])
+    H_serv = abs(FL["dead"][1]); H_stone = M_lean / (zy - HT.FL); P = max(abs(v[1]) for v in FL.values()); He = P - H_serv
     span = HT.YOKE["x"][1] - HT.YOKE["x"][0]; yb = HT.YOKE["y"][0][1] - HT.YOKE["y"][0][0]; yd = HT.YOKE["z"][1] - HT.YOKE["z"][0]
-    P = H_serv + He; M = P * span * FT / 4; Sm = (yd * FT) * (yb * FT) ** 2 / 6; lim = h.p["materials"]["sandstone"]["mor"] * h.p["materials"]["long_term_stress_ratio"]
+    own = yb * yd * FT ** 2 * GS; Mv = own * (span * FT) ** 2 / 8; M = P * span * FT / 4; Sm = (yd * FT) * (yb * FT) ** 2 / 6; Sv = (yb * FT) * (yd * FT) ** 2 / 6; lim = h.p["materials"]["sandstone"]["mor"] * h.p["materials"]["long_term_stress_ratio"]
     R["yoke"] = dict(lean_kNft=round(M_lean, 1), lean_thrust_kN=round(H_serv, 1), lean_thrust_stone_only_kN=round(H_stone, 1), seismic_kN=round(He, 1), load_kN=round(P, 1), span_ft=span,
-                     section_ft=(yb, yd), stress_MPa=round(M / Sm / 1000, 3), limit_MPa=lim, bearing_MPa=round(P / (yb * FT * yd * FT) / 1000, 3))
+                     section_ft=(yb, yd), stress_MPa=round((M / Sm + Mv / Sv) / 1000, 3), limit_MPa=lim, bearing_MPa=round(P / (yb * FT * yd * FT) / 1000, 3), seat_kN=(round(P / 2, 1), round(own * span * FT / 2, 1)))
     vp = .3 * sa * 4.0; lam = min(x1 - x0, y1 - y0) / Hs; Mw = h.p["climate"]["q50"] * 1.17 * 2.0 * 1.3 * (x1 - x0) * FT * (Hs * FT) ** 2 / 2; Rw = W["stack"] * min(x1 - x0, y1 - y0) * FT / 2
     R["stack"] = dict(top_z=round(top + S["posts"] + S["cap"], 2), shaft_top=round(top, 2), above_ridge_ft=S["above"], free_h_ft=round(Hs, 2), weight_kN=round(W["stack"]), demand_g=round(vp, 3),
                       capacity_g=round(lam, 3), sliding_fs=round(.6 / vp, 2), wind_kNm=round(Mw, 1), wind_resist_kNm=round(Rw, 1))
@@ -288,7 +307,10 @@ def checks(h, add):
     add("Heater", "Corner posts: sway (each post rocks, the lintel course rigid)", po["demand_g"], po["rocking_g"], "g", f"b/h = {po['b_ft']} / {po['h_ft']} ft; sliding on the dry beds: friction 0.6, FS {po['sliding_fs']}")
     add("Heater", "Column, in service: rocking between the flare and the attic floor (stone)", cs["demand_g"], cs["capacity_g"], "g", f"(1 + 2S/W) b/h, b {cs['b_ft']:g} ft, h {cs['h_ft']} ft, carrying {cs['carried_kN']} kN; Sa(0.2)/1.5")
     add("Heater", "Column and flue, no steel: three-hinge rocking between the flare and the stone yoke", ct["demand_g"], ct["capacity_g"], "g", f"4 (b/H)(1 + 2S/W), H {ct['h_ft']} ft; the attic floor and its frame ignored")
-    add("Heater", "Stone yoke: lean of the rake plus seismic, horizontal bending", y["stress_MPa"], y["limit_MPa"], "MPa", f"{y['load_kN']} kN at mid-span of {y['span_ft']:g} ft, one beam {y['section_ft'][0]:g} x {y['section_ft'][1]:g} ft; limit 20% MOR")
+    fl = R["flue"]
+    for k, nm in (("dead", "dead load, friction 0.4"), ("quake north", "design earthquake to the north"), ("quake south", "design earthquake to the south")):
+        add("Heater", f"Column, raked flue and stack, no steel, {nm}: share of the stone's half-width needed", fl["need"][k], 1.0, "-", f"No-tension line of force from the lights to the cap through the {fl['rake_deg']:g} degree rake, held only by the yoke's push of {abs(fl['yoke_kN'][k]):.0f} kN; above 1 it falls")
+    add("Heater", "Stone yoke: lean of the rake plus seismic, bending both ways", y["stress_MPa"], y["limit_MPa"], "MPa", f"{y['load_kN']} kN sideways at mid-span of {y['span_ft']:g} ft with its own weight, one beam {y['section_ft'][0]:g} x {y['section_ft'][1]:g} ft; its ends need seats in the ribs' crown course for {y['seat_kN'][0]} kN sideways and {y['seat_kN'][1]} kN down each; limit 20% MOR")
     add("Heater", "Stack on the ridge: rocking, stone only", st["demand_g"], st["capacity_g"], "g", f"Rigid block {HT.STACK['x'][1] - HT.STACK['x'][0]:g} x {HT.STACK['y'][1] - HT.STACK['y'][0]:g} ft, {st['free_h_ft']} ft free; 0.3 Sa Sp, Sp 4 (roof element)")
     add("Heater", "Stack on the ridge: 1/50 wind overturning", st["wind_kNm"], st["wind_resist_kNm"] / 1.5, "kNm", "Restoring moment of its own weight / 1.5")
     add("Foundation", "Heater: hearth pier on rock (heater, core, rec-room shell, stack)", br["hearth_pier_kPa"], br["rock_kPa"], "kPa", f"{br['hearth_pier_kN']} kN factored on {HT.HEARTH_PIER[2] - HT.HEARTH_PIER[0]:g} x {HT.HEARTH_PIER[3] - HT.HEARTH_PIER[1]:g} ft")

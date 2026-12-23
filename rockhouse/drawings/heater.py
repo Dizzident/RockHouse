@@ -65,7 +65,7 @@ def plan(h, v, level, labels=True):
         for n, m_, g in cuts("z", zc): v.poly(g, m_, "cut", lw=1.0, z=3)
         R = HT.REC; v.line([(CX - R["a"], CY), (CX - R["a"], R["ridge_y"] + R["a"]), (CX + R["a"], R["ridge_y"] + R["a"]), (CX + R["a"], CY)], "hidden", lw=.5)
         for y0, y1 in HT.YOKE["y"]: v.rect(HT.YOKE["x"][0], y0, HT.YOKE["x"][1], y1, "none", "hidden", lw=.4)
-        if labels: v.note((CX + R["a"], CY), (CX + 6.5, CY - 7.0), f"Flue shell: plumb to {ftin(R['bend0'])}, raked 30 deg north to the\nridge line, held by a stone yoke at {ftin(HT.YOKE['z'][0])} (dashed)", .075)
+        if labels: v.note((CX + R["a"], CY), (CX + 6.5, CY - 7.0), f"Flue shell: plumb to {ftin(R['bend0'])}, raked {R['rake']:g} deg north to the\nridge line, held by a stone yoke at {ftin(HT.YOKE['z'][0])} (dashed)", .075)
 
 
 def roof(h, v):
@@ -118,7 +118,7 @@ def sheet(h, proj):
     from .arch import ns_section
     ns_section(h, v, CX + .01, labels=False)
     v.note((CY, 4.0), (-2.5, 8.0), "Soapstone heater", .08); v.note((CY, HT.CORE["z"][0] + 2), (-2.5, 28.0), "Sandstone core through\nthe attic floor", .08)
-    v.note((CY, 40), (-2.5, 44), "Flue shell, 12 x 16 in flue", .08); v.note((HT.REC["ridge_y"], 56), (34, 64), "Stone yoke on the\nrib leaves (both sides)", .08)
+    v.note((CY, 40), (-2.5, 44), "Flue shell, 12 x 16 in flue", .08); v.note((HT.REC["ridge_y"], 56), (34, 64), "Stone yoke between the\nribs (both sides)", .08)
     v.note((HT.REC["ridge_y"], st["top_z"] - .5), (34, 78), f"Granite stack, top {ftin(st['top_z'])}", .08); v.note((CY + 7, -3.5), (36, -8), "Basin on ring beam and\nround stone wall; hearth pier", .08)
     # 2 the column from the south
     v = View(sh, "The column from the south", (12.4, 2.2), (11 * s12, 29 * s12), (CX - 5.6, -3.0), s12, '1/2" = 1\'-0"'); elevation(v)
@@ -174,7 +174,7 @@ def sheet(h, proj):
         "2. Owner 2026-12-20: the fire seen from all four sides. Gasketed ceramic glass in a light on each face; N and S are side-hinged loading doors, E and W fixed (cleaned from inside). Airwash from slots up the corner posts.",
         "3. Bell heater: firebox, two throat slots, a bell filling the flare (6 in soapstone walls), the gas falls along them to ports at the foot of a firebrick riser, 12 x 16 in flue up the column. One load a day; two in the coldest weeks.",
         "4. Soapstone set dry (no mortar): a firing heats it 25-40 K and the courses must move. The firebox and riser are firebrick in fireclay, free of the soapstone.",
-        "5. No steel holds stone. Over the firebox the column stands on four corner posts and a lintel course with its joints on the posts. The attic floor's frame bears laterally only; without it the column stands between the flare and the stone yoke.",
+        "5. No steel holds stone. Over the firebox the column stands on four corner posts and a lintel course with its joints on the posts. The attic floor's frame bears laterally only; without any floor the whole column, raked flue and stack stand, held only by the stone yoke, whose ends need 12 in seats in the crown course of the ribs.",
         "6. The bridge never touches the column: 1 ft clear at the deck. Glass guards 42 in on the oculus and the landing arc. Cleanouts: lifting flags in the hearth ring, a soapstone plug on the flare, the flue's lower bend, the stack top.",
         "7. Combustion air from a bronze grille in the round table's pedestal (facing the west arch), in a 6 x 8 in stone duct up the hearth pier to the ash pit (OBC 9.22.1.4): the fire never draws on the hall.",
         f"7a. Owner 2026-12-20: the basin's ring beam stands on one round sandstone wall, {ftin(HT.ROUND['r1'] - HT.ROUND['r0'])} thick, rock to beam, round the tasting room under the pit. Two semicircular voussoir arches {ftin(2 * HT.ROUND['R'])} wide, {ftin(HT.ROUND['spring'] + HT.ROUND['R'] - HT.ROUND['floor'])} clear at the crown, north to the lounge and west to the theater lobby; they stand by thrust, stone only. Two lit niches, a cove on the ledge under the beam.",

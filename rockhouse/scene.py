@@ -226,12 +226,15 @@ class Scene:
         top = s["ring_z"]; ST.append(Manifold.cylinder(top + .35 - z0, s["post"], quality=32).translate((c[0], c[1], z0)))      # newel, on its own footing
         ST.append(Manifold.cylinder(.06, s["post"] + .04, quality=32).translate((c[0], c[1], top + .35)))                        # cap
         ST.append(self.sector(c, s["rod_r"] - .1, s["rod_r"] + .1, 0, 2 * math.pi, top - .25, top, 96))                        # crown ring
-        for j in range(4):                                                                                                    # spokes, newel head to ring
-            a = R(s["a1st"] + 45 + 90 * j); q0, q1 = (c[0] + s["post"] * .5 * math.cos(a), c[1] + s["post"] * .5 * math.sin(a)), (c[0] + (s["rod_r"] - .05) * math.cos(a), c[1] + (s["rod_r"] - .05) * math.sin(a))
-            ST.append(self.sweep([(*q0, top - .125), (*q1, top - .125)], .17, .25))
+        sp = s["spoke"]; bz = top - .25                                               # four tapered spokes from the newel head, flat underneath (2026-12-23: the 2 x 3 in ones yielded under the stair's own weight; calcs.stairs)
+        for j in range(4):
+            a = s["a1st"] + 45 + 90 * j; P = [(s["post"] * .5, bz), (s["rod_r"] - .05, bz), (s["rod_r"] - .05, bz + sp["tip"]), (s["post"], bz + sp["root"]), (s["post"] * .5, bz + sp["root"])]
+            ST.append(Manifold.extrude(CrossSection([_ccw(P)]), sp["w"]).translate((0, 0, -sp["w"] / 2)).rotate((90, 0, 0)).rotate((0, 0, a)).translate((*c, 0)))
+        for f in Fs:                                                                  # seats: the floor and approach fins stand on brackets of the wells' ring curbs, and hold up the rods cut at the step-off
+            if f["kind"] in ("floor", "approach", "top"): ST.append(self.sector(c, s["seat"], s["well"], *sorted((R(f["a0"] + t * 3), R(f["a1"] - t * 3))), f["z"] - fin - .06, f["z"] - fin, 6))
         gaps = {k: v for k, v in s["gaps"].items()}
         def blocked(a, zb, zt):                                                       # a rod segment through a step-off (its gap, 7 ft 3 in over the floor)
-            return any(any(lo - 4 <= a + 360 * m <= hi + 4 for m in range(-8, 9)) and zb < Z[lv] + 7.25 and zt > Z[lv] - .01 for lv, (lo, hi) in gaps.items())
+            return any(any(lo - 4 <= a + 360 * m <= hi + 4 for m in range(-8, 9)) and zb < Z[lv] + 7.25 and zt > Z[lv] + rise for lv, (lo, hi) in gaps.items())
         for j in range(s["per_turn"]):                                                # 13 rods, one on each joint line
             a = Fs[0]["a0"] + t * (j * th + lap / 2); P = (c[0] + s["rod_r"] * math.cos(R(a)), c[1] + s["rod_r"] * math.sin(R(a)))
             hit = sorted(f["z"] for f in Fs if any(min(f["a0"], f["a1"] + t * lap) <= a + 360 * m <= max(f["a0"], f["a1"] + t * lap) for m in range(-8, 9)))
@@ -514,8 +517,8 @@ class Scene:
         cut("partitions_basement", FP + cyl(B["ledge"][1] + .05, B["ring_z"][0] - .05, 0))
         for n in ("floor_flags", "floor_oak"): cut(n, FP)                                # they stand on the rock through the basement floor (2026-12-19)
         cut("ceilings", cyl(HT.CEIL_HOLE, HT.CEIL - .1, HT.CEIL + .2)); sq = HT.ATTIC_HOLE
-        rim = [(cx + x * (1 + HT.FLOOR_GAP / HT.REC["a"]), cy + y * (1 + HT.FLOOR_GAP / HT.REC["a"])) for x, y in HT.rec_section()]      # the floor finish fits the shell, a 1/4 in shadow gap
-        for n in ("floor_oak", "floor_flags"): cut(n, Manifold.extrude(CrossSection([rim]), .7).translate((0, 0, 27.5)))
+        q = HT.REC["a"] + HT.FLUE_BORDER                                              # the wood stops 4 in from the flue shell; a granite border fits the shell with a 1/4 in shadow gap (2026-12-23)
+        for n in ("floor_oak", "floor_flags"): cut(n, box(cx - q, cy - q, 27.5, cx + q, cy + q, 28.2))
         h0 = self.h.D / 2 - 3; wr = L["well"]
         for n in ("floor_oak", "gallery_deck_under", "gallery_fascia"): cut(n, cyl(wr + (L["ring"] if n == "floor_oak" else .03), 11.0, 14.5))
         cut("gallery_fascia", cyl(L["r"] + .05, 11.0, 14.5) ^ box(cx - 9, h0 - .5, 11, cx + 9, h0 + .01, 15))

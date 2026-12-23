@@ -110,6 +110,23 @@ def allstone(h):
     A = json.loads((Path(__file__).resolve().parents[2] / "concepts/allstone/results.json").read_text()); assert A["stamp"] == stone_stamp(h), "concepts/allstone/results.json is for another geometry: rerun concepts/allstone/calc.py"; return A
 
 
+def fire_checks(h, add):
+    """What is left after a fire that burns everything and that nobody fights: concepts/fire/fire.py works out the depths, the numbers are read from its
+    results.json. Not here because it cannot be shown to pass: the roof planks may crack through from the heat (README there)."""
+    R = json.loads((Path(__file__).resolve().parents[2] / "concepts/fire/results.json").read_text()); assert R["stamp"] == json.loads(json.dumps(stone_stamp(h))), "concepts/fire/results.json is for another geometry: rerun concepts/fire/fire.py"
+    g = h.p["fire"]["beam_gap_in"]; e, s = R["loss_mm"]["expected"], R["loss_mm"]["severe"]; lim = .2 * h.p["materials"]["sandstone"]["mor"]
+    for nm, b in R["beams"].items():
+        if "gain_600C_mm" in b: add("Fire", f"Hot floor beam, {nm}: growth before it sags (600 C), against its free end gaps", b["gain_600C_mm"], 2 * (4.8 if "bridge" in nm else g) * 25.4, "mm", f"{b['length_m']} m of bare steel; at 600 C it keeps 47% of its strength and is failing under the floor. Past the gaps it would push the wall")
+    for nm in ("wing", "hall"):
+        add("Fire", f"{nm.capitalize()} rib burnt {e} mm deep on its soffit: geometric safety factor, friction 0.6", R["ribs"]["expected"][f"{nm} 0.6"][1], 1.5, "-", "Snow on one side; stone that passed 573 C is taken as gone", kind="min")
+        add("Fire", f"{nm.capitalize()} rib burnt {s} mm deep: stands at friction 0.4", R["ribs"]["severe"][f"{nm} 0.4"][1], 1.0, "-", "Severe case: stone that passed 460 C gone, no fall of conductivity with heat; snow on one side", kind="min")
+    for nm in ("wings", "hall"): add("Fire", f"Roof plank burnt {e} mm deep, {nm}, if it has not cracked: bending", R["planks"]["expected"][f"{nm} snow"], lim, "MPa", "Dead load and snow on the thinner plank; 20% of MOR")
+    add("Fire", f"9 ft lintel burnt {s} mm deep below and inside: bending", R["sections"]["severe"]["lintel_MPa"], lim, "MPa", "The wall above arches; 20% of MOR")
+    w = R["gable"]; add("Fire", f"Gable burnt {e} mm deep, floors gone, in 1/50 wind", w["wind_kNm_m"], w["resist"]["expected"], "kNm/m", f"Overturning factor 1.5. After the severe loss it resists {w['resist']['severe']:.0f}: shore the gables before the next winter")
+    add("Fire", "Falling floors pulling a gable in by its straps, three floors at once", w["strap_pull_kNm_m"], w["resist"]["expected"], "kNm/m", f"Straps with a weak link at {h.p['fire']['strap_kn']:g} kN cold, 40% of it at about 700 C (ASSUMED), {w['strap_ft']:g} ft apart")
+    add("Fire", "Cross wall burnt on both faces, no floors: load against buckling over its full height", w["wall_load_kN_m"], w["wall_buckling_kN_m"]["severe"] / 2, "kN/m", "Pinned at rock and roof, wall stiffness 5 GPa (ASSUMED), severe loss on each face, factor 2")
+
+
 def plank_spans(h):
     """Largest plank span, centre to centre of its bearings (ft), in the wings and in the hall. A plank ends on a frame line
     and bears on the rib leaf beside it; at a cross wall it bears on half the wall; in the end bay on the gable's sandstone."""
@@ -173,7 +190,7 @@ def cbeam(L, sup, P=(), U=(), EI=1.0, n=240):
     return dict(R=R, M=M, x=xs, v=u[0::2])
 
 
-def stair_landing(h, p=1.0, g=0.0, sw=0.0, EI=1.0):
+def stair_landing(h, p=1.0, g=0.0, sw=0.0, EI=1.0, seat=0.0):
     """A stair landing (model.stair_landings, the west one; the east is its mirror), under a floor load p (kPa), a glass guard g (kN/m) along its open
     edges and the beams' self-weight sw (kN/m). Two landing beams, each seated on the cross wall, over the gallery girder (the north one at the girder's
     end) and cantilevered to the edge member under the rib-plane edge. The deck from y0 to the midline between the beams goes to the south beam, the rest
@@ -195,17 +212,18 @@ def stair_landing(h, p=1.0, g=0.0, sw=0.0, EI=1.0):
             for s_ in getattr(seg, "geoms", [seg]):
                 if s_.length > 0: P.append(((min(max(s_.centroid.x, w0), m_) - w0) * FT, g * s_.length * FT))
         U.append((0, (m_ - w0) * FT, sw))
+        if i == 1 and seat: P += [((min(max(x, w0), m_) - w0) * FT, seat / 2) for x in (cx, cx + 2.2)]      # kN: the spiral's approach and floor fins stand on brackets of the north beam (calcs.stairs)
         r = cbeam((m_ - w0) * FT, [0, (gx - w0) * FT], P, U, EI)
         out.append(dict(y=y, L1=(gx - w0) * FT, L2=(m_ - gx) * FT, area=T.area, r=r))
     return out
 
 
-def gallery_girder(h, p=1.0, g=0.0, sw=0.0, RB=None, EI=1.0):
+def gallery_girder(h, p=1.0, g=0.0, sw=0.0, RB=None, EI=1.0, seat=0.0):
     """The west gallery girder (pieces.Shell.steel (1, 91)): continuous from the window landing's header over the two bridge girders and cantilevered
     to the stair landing's north beam. Loads: the leg's deck (3.5 ft of it), the window landing beam's reaction RB (ft2 of deck at p) and the two stair
     landing beams' girder reactions, the leg's inner-edge guard (g) and its self-weight (sw). Supports: header, bridge girder south, bridge girder north."""
     l = h.window_landings[0]; y0 = l["header"]; by = (h.D / 2 - 2.75, h.D / 2 + 2.75); ye = h.gallery_girder_end; z = lambda y: (y - y0) * FT
-    RB = window_landing(h)["RB"] if RB is None else RB; SL = stair_landing(h, p, g, sw, EI)
+    RB = window_landing(h)["RB"] if RB is None else RB; SL = stair_landing(h, p, g, sw, EI, seat)
     P = [(z(l["beam"]), p * RB * FT ** 2)] + [(z(s_["y"]), s_["r"]["R"][1]) for s_ in SL]
     U = [(0, z(ye), p * 3.5 * FT + sw), (z(h.D / 2 + 3), z(h.stair_landings[0]["y0"]), g)]
     r = cbeam(z(ye), [0, z(by[0]), z(by[1])], P, U, EI); r.update(L=z(ye), ov=(ye - by[1]) * FT, SL=SL); return r
@@ -263,15 +281,14 @@ def run(h=None):
     add("Steel", "Attic floor beam T1, coped at the stair well: vibration", 18 / math.sqrt(5 * (dt + .2 * l["floor"]) * tb * span ** 4 / (384 * E * IT) * 1000 * kd), 4.0, "Hz", f"One flange coped to the well over about {2 * math.sqrt(max(wl['well'] ** 2 - (off / FT - b_ / 2 / FT) ** 2, 0)):.1f} ft; both cut to 10 in between the rib leaves; the web runs on; deflection x {kd:.3f}", kind="min")
     ws_ = (1.25 * dt + 1.5 * l["floor"]) * tb + 1.25 * section(sT)["kg_m"] * 9.81 / 1000
     add("Steel", "Attic floor beam T1, coped at the stair well: bending", max(ws_ * y * (span - y) / 2 / I_at(y) for y in Y), phi * section(sT)["Z"] * Fyf, "kNm", "Moment over the section left at each point, as an equivalent on the full section; " + cbf)
-    # the curved curbs (pieces.ring_beam) round the stair wells, the oculus and the bridge landing: half a ring between two supports, built in by the
+    # the curved curbs (pieces.ring_beam) round the stair wells: half a ring between two supports, built in by the
     # other half (end moment w a2 for a semicircle); its twist as sideways bending of the flanges, V-load method (AISI), unbraced over a quarter ring
-    from ..heater import LANDING as LD
-    for nm, sec, a_, dd in (("Stair well curb, attic", "T1", wl["well"] + .3, d["floor"]), ("Stair well curb, main floor", "B2", wl["well"] + .3, d["main_floor"]), ("Oculus curb", "G1", LD["well"] + .3, d["floor"]), ("Bridge landing edge girder", "G1", LD["r"] - .26, d["floor"])):
+    for nm, sec, a_, dd in (("Stair well curb, attic", "T1", wl["well"] + .3, d["floor"]), ("Stair well curb, main floor", "B2", wl["well"] + .3, d["main_floor"])):
         q_ = st[sec]; s_ = section(q_); r_ = a_ * FT; w_ = (1.25 * (dd + d["partitions"]) + 1.5 * l["floor"]) * 6 * FT + 1.25 * s_["kg_m"] * 9.81 / 1000; M_ = w_ * r_ * r_; hf = (q_["d"] - q_["tf"]) / 1000
         lat = M_ * (math.pi * r_ / 2) ** 2 / (12 * r_ * hf); add("Steel", f"{nm} {sec}: bending and twist", M_ / (phi * s_["Z"] * Fyf) + lat / (phi * q_["tf"] * q_["b"] ** 2 / 4e9 * Fyf), 1.0, "-", f"Radius {a_:.1f} ft, 6 ft of floor on it, {w_:.0f} kN/m: M {M_:.0f} kNm, {lat:.0f} kNm sideways in each flange; no help from the joists")
     pk = p["rib"]["pocket"]; dt_ = d["floor"] + d["partitions"]
     for nm_, sec_, q_, sp_, tr_ in (("attic floor over the hall (T1)", "T1", 1.25 * dt_ + 1.5 * l["floor"], span, hb), ("second floor, wings (B1)", "B1", 1.25 * dt_ + 1.5 * l["bedroom"], half, wb), ("attic floor, wings (B1)", "B1", 1.25 * dt_ + 1.5 * l["floor"], half, wb), ("main floor, hall (B2)", "B2", 1.25 * d["main_floor"] + 1.5 * l["floor"], half, hb)):
-        s_ = st[sec_]; R_ = (q_ * tr_ * FT + 1.25 * section(s_)["kg_m"] * 9.81 / 1000) * sp_ / 2; bw_ = min(s_["b"] / 1000, (pk["w"] - 1) * IN); A_ = bw_ * (pk["d"] - pk["edge"] - 1) * IN
+        s_ = st[sec_]; R_ = (q_ * tr_ * FT + 1.25 * section(s_)["kg_m"] * 9.81 / 1000) * sp_ / 2; bw_ = min(s_["b"] / 1000, (pk["w"] - 1) * IN); A_ = bw_ * (pk["d"] - pk["edge"] - p["fire"]["beam_gap_in"]) * IN
         add("Steel", f"Beam end in its pocket, {nm_}: bearing on the stone", R_ / A_ / 1000, 0.25 * p["materials"]["sandstone"]["fc"], "MPa", f"{R_:.0f} kN on {bw_ * 1000:.0f} x {A_ / bw_ * 1000:.0f} mm of the pocket's sill, set {pk['edge']:g} in back from the face; no wall columns (2026-12-22). 0.25 f'c")
     beam("Attic floor beam, wings", "B1", wb * FT, d["floor"] + d["partitions"], l["floor"], sp=half)
     beam("Main floor beam (hall)", "B2", hb * FT, d["main_floor"], l["floor"], sp=half)
@@ -281,7 +298,9 @@ def run(h=None):
     # H walkway (2026-12-20): the girder runs on past the bridge to the stair landing's north beam, 7.2 ft past the north bridge girder; two landing
     # beams per side carry the stair landing (seat on the cross wall, over the girder, cantilevered to the edge member). Continuous-beam analysis (cbeam).
     WLc = window_landing(h); sG = section(st["G1"]); EI = E * sG["I"]; wf = 1.25 * d["floor"] + 1.5 * l["floor"]; sw = 1.25 * sG["kg_m"] * 9.81 / 1000; gd = 1.25 * .4
-    GF = gallery_girder(h, wf, gd, sw, EI=EI); GL = gallery_girder(h, l["floor"], EI=EI); GV = gallery_girder(h, d["floor"] + .2 * l["floor"], .4, sG["kg_m"] * 9.81 / 1000, EI=EI)
+    from .stairs import run as stair_run
+    SQ = stair_run(h)["cap"]["second"]; sq_f = 1.25 * SQ[0] + 1.5 * SQ[1]                  # the spirals' seats at the second floor, kN dead and live
+    GF = gallery_girder(h, wf, gd, sw, EI=EI, seat=sq_f); GL = gallery_girder(h, l["floor"], EI=EI, seat=SQ[1]); GV = gallery_girder(h, d["floor"] + .2 * l["floor"], .4, sG["kg_m"] * 9.81 / 1000, EI=EI, seat=SQ[0] + .2 * SQ[1])
     Mg = max(abs(GF["M"](x)) for x in GF["x"]); ovm = GF["ov"]; tipv = GL["v"][-1]
     add("Steel", "Gallery girder G1: bending (continuous, over the north bridge girder)", Mg, phi * sG["Z"] * Fyf, "kNm", f"Header to the stair landing's north beam, {GF['L'] / FT:.1f} ft over the two bridge girders, {ovm / FT:.1f} ft cantilever; " + cbf)
     add("Steel", "Gallery girder G1: live deflection at the cantilever's tip", tipv * 1000, 2 * ovm / 480 * 1000, "mm", "Cantilever with the rotation over the back span (continuous-beam solve); 2L/480")
@@ -291,7 +310,7 @@ def run(h=None):
         nm = ("south", "north")[i]; r = sf["r"]; Ms = max(abs(r["M"](x)) for x in r["x"]); sl2 = sl_["r"]
         add("Steel", f"Stair landing beam G1 ({nm}): bending", Ms, phi * sG["Z"] * Fyf, "kNm", f"{sf['L1'] / FT:.1f} ft wall seat to the gallery girder, {sf['L2'] / FT:.1f} ft cantilever to the edge member; {sf['area']:.0f} ft2 of deck; " + cbf)
         add("Steel", f"Stair landing beam G1 ({nm}): live deflection at the tip", max(abs(v) for v in sl2["v"]) * 1000, 2 * sf["L2"] / 480 * 1000, "mm", "Cantilever plus the rotation over the back span; 2L/480")
-        lo = stair_landing(h, wf, gd, sw)[i]["r"]; dl = stair_landing(h, .9 * d["floor"], .9 * .4, .9 * sG["kg_m"] * 9.81 / 1000)[i]["r"]
+        lo = stair_landing(h, wf, gd, sw, seat=sq_f)[i]["r"]; dl = stair_landing(h, .9 * d["floor"], .9 * .4, .9 * sG["kg_m"] * 9.81 / 1000)[i]["r"]
         up = max(-lo["R"][0], 0.0)
         add("Steel", f"Stair landing beam ({nm}): uplift at the cross-wall seat", up, ANCHOR["n"] * ANCHOR["T"], "kN", "Full factored load (the cantilever's deck carries most of it); seat angle held down by its anchors; " + ANCHOR["src"])
         add("Steel", f"Stair landing beam ({nm}): seat on the cross wall in shear", max(lo["R"][0], dl["R"][0], 0.0), ANCHOR["n"] * ANCHOR["V"], "kN", "Seat angle in shear on its anchors; " + ANCHOR["src"])
@@ -299,7 +318,21 @@ def run(h=None):
     add("Steel", "Stair landing edge member G1: bending", we * Le ** 2 / 8, phi * sG["Z"] * Fyf, "kNm", f"{Le / FT:.1f} ft, beam tip to beam tip under the rib-plane edge; deck edge and glass guard; " + cbf)
     R = max(GF["R"][1], GF["R"][2]) / wf / FT ** 2; sp = h.hall_x[1] - h.hall_x[0] + 1; a = h.hall_x[0] + h.fin + 6 - h.hall_x[0] + .5     # the worse bridge girder: the north one (the cantilever's back span)
     eq = 3.0 + 8 * R * a / sp ** 2                                       # two symmetric point loads as the UDL with the same mid-span moment
-    beam("Bridge girder", "G1", eq * FT, d["floor"], l["floor"], sp=sp * FT)
+    beam("Bridge girder, north", "G1", eq * FT, d["floor"], l["floor"], sp=sp * FT)
+    # the south girder is cut at the chimney's oculus: its moment goes round the ring curb, and the landing hangs on it (until 2026-12-23 it was checked as straight)
+    from .grillage import bridge
+    from ..heater import CURB_BOX
+    a_ = dict(ties=2, box_t=CURB_BOX); BF = bridge(h, wf, 1.25 * .5, tuple(GF["R"][1:3]), self_kN_m=sw, **a_); BL = bridge(h, l["floor"], 0, tuple(GL["R"][1:3]), **a_); BV = bridge(h, d["floor"] + .2 * l["floor"], .5, tuple(GV["R"][1:3]), self_kN_m=sG["kg_m"] * 9.81 / 1000, **a_); BM = BF["members"]
+    add("Steel", "Bridge round the oculus: worst bending in a girder, tie or radial", max(BM[k][0] for k in ("north", "south", "tie", "radial")), phi * sG["Z"] * Fyf, "kNm", "Grillage of both girders, the ring, the landing's arc, three radials and four ties, " + f"{BF['total']:.0f} kN on it; " + cbf)
+    for nm, k in (("Oculus ring curb", "ring"), ("Landing edge girder", "arc")):
+        q_ = dict(st["G1"], b=.6 * 304.8); Mr = phi * section(q_)["Z"] * Fyf; Am = (q_["b"] - CURB_BOX) * (q_["d"] - q_["tf"]) / 1e6; tau = BM[k][1] / (2 * Am * CURB_BOX / 1000); lat = BM[k][0] * (math.pi / 8 * (3.05 if k == "ring" else 5.37) * FT) ** 2 / (12 * (3.05 if k == "ring" else 5.37) * FT * (q_["d"] - q_["tf"]) / 1000)
+        add("Steel", f"{nm} G1, boxed: bending and twist", BM[k][0] / Mr + (tau / (.6 * phi * Fyf)) ** 2 + lat / (phi * q_["tf"] * q_["b"] ** 2 / 4e9 * Fyf), 1.0, "-", f"{BM[k][0]:.0f} kNm bending, {BM[k][1]:.0f} kNm twist on a closed box with {CURB_BOX:g} mm side plates ({tau / 1000:.0f} MPa shear)")
+    add("Steel", "Bridge landing: live deflection at its tip", BL["sag"] * 1000, (sp / 480 + 2 * (h.D / 2 - 2.75 - 14.63) / 480) * FT * 1000, "mm", f"Girder L/480 with the landing's 2L/480; {BL['stub'] * 1000:.1f} mm of it is the girder's")
+    add("Steel", "Bridge and landing: vibration", BV["hz"], 4.0, "Hz", "First mode of the grillage (Rayleigh) under dead + 0.2 live", kind="min")
+    # attic floor round the flue: two trimmers and two headers
+    from .. import heater as HTa
+    q_ = 1.25 * dt_ + 1.5 * l["floor"]; Lh_ = 2 * HTa.ATTIC_HOLE + 1.1; Lt_ = (h.frames[4] - h.frames[3]) * FT; Ph_ = q_ * Lh_ * FT / 2 * (Lt_ / 2 - HTa.ATTIC_HOLE * FT) / 2
+    add("Steel", "Attic floor trimmer T1 beside the flue: bending", q_ * 2.67 * FT * Lt_ ** 2 / 8 + Ph_ * Lt_ / 2, phi * section(st["T1"])["Z"] * Fyf, "kNm", "12 ft between hall beams; both headers' loads taken at mid-span; " + cbf)
     # window landings (owner, 2026-12-20; model.window_landings, S-103 note 2a): the landing beam cantilevers past the gallery girder to the edge member,
     # which spans from the header; the header spans the reveal jamb to jamb on anchored seat angles. The steel bears on the stone; no stone relies on it.
     W_ = WLc; sG = section(st["G1"]); EI = E * sG["I"]; wf = 1.25 * d["floor"] + 1.5 * l["floor"]; f2 = FT ** 2; sw = 1.25 * sG["kg_m"] * 9.81 / 1000
@@ -561,7 +594,9 @@ def run(h=None):
         also = "" if not sn else "; each long-wall window ({}) also qualifies alone: {:.0f} x {:.0f} mm, {:.2f} m2".format(", ".join(o.id for o in sn), *(v * 304.8 for v in casement(lo)[1:3]), casement(lo)[0]) if all(casement(o)[0] >= .35 for o in sn) else "; the long-wall windows do not qualify alone"
         add("Code", f"{r.name}: egress casement, clear opening (OBC 9.9.10.1)", max(a_, 1e-6), .35, "m2", f"{e.id}: one casement {cw * 304.8:.0f} x {ch * 304.8:.0f} mm clear (no side under 380 mm), over the fixed light, its sill {(zs - h.lv[e.level]) * 12:.0f} in above the floor (sill height to confirm against the current OBC text), opens without tools{also}", kind="min")
         add("Code", f"{r.name}: unobstructed glass, 5% of the floor (OBC 9.7.2.3)", gl, .05 * r.area, "ft2", f"{', '.join(o.id for o in W)}: {gl:.0f} ft2 of glass for {r.area:.0f} ft2", kind="min")
+    fire_checks(h, add)                                                                    # after a severe house fire (concepts/fire)
     from .heater import checks as heater_checks; heater_checks(h, add)                     # the masonry heater (rockhouse.calcs.heater)
+    from .stairs import checks as stair_checks; stair_checks(h, add)                        # the floating-fins spirals (rockhouse.calcs.stairs)
     from .mep import checks as mep_checks; mep_checks(h, add)                              # building services (rockhouse.calcs.mep)
     return C
 

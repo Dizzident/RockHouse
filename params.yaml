@@ -285,3 +285,4 @@ mep:
     cu_sizes_kw: [0.6, 0.9, 1.2, 1.5, 2.0, 2.6, 3.5]
   essentials_kw: {well_pump: [1.1, 2.0], booster: [0.75, 1.5], septic_unit: [0.25, 24.0], fridges: [0.3, 9.0], lights: [0.5, 6.0], network: [0.15, 24.0], erv_fans: [0.35, 24.0], circulators: [0.3, 24.0]}   # kW running, hours a day (ASSUMED)
   generator: {sizes_kw: [22, 26, 30, 38, 48, 60, 80, 100], margin: 1.25, charge_kw: 10.0, eff: 0.25, days: 7.0, tanks_usg: [500, 1000, 2000], fill: 0.80}
+fire: {beam_gap_in: 3.0, strap_kn: 25.0}                      # 2026-12-23 (concepts/fire): free end gap of the floor beams in their stone pockets, so hot steel never pushes a wall; a gable strap breaks here, before a falling floor pulls the gable in

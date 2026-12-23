@@ -226,3 +226,11 @@ def test_the_round_table_and_stools_leave_room(h):
         lo = max(b for b in ang + [x - 360 for x in ang] if b < a); hi = min(b for b in ang + [x + 360 for x in ang] if b > a)
         for b in (lo, hi):                                                                                          # the stool's near edge off the arch's axis, at the table's rim
             assert T["stool_r"] * math.sin(math.radians(abs(a - b))) - T["seat"] >= 1.5, (a, b)
+
+
+def test_column_flue_and_stack_stand_without_steel(h):
+    """2026-12-23: the raked flue with the stack on its head keeps its line of force inside the stone, at rest and in the design earthquake; the old knee did not."""
+    from rockhouse.calcs import heater as CH
+    R = CH.run(h); assert max(R["flue"]["need"].values()) <= 1 and R["yoke"]["stress_MPa"] < R["yoke"]["limit_MPa"]
+    assert CH.flue_line(R["weight_kN"], shell=(45.0, 30.0), yoke=56.0)[0] > 1.3                              # what the review found
+    wood = HT.REC["a"] + HT.FLUE_BORDER; assert wood - HT.REC["a"] >= 4 / 12 - 1e-9

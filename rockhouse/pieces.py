@@ -153,17 +153,17 @@ class Shell:
         m = union([Manifold.cube((L, bf, tf)).translate((0, -bf / 2, d / 2 - tf)), Manifold.cube((L, bf, tf)).translate((0, -bf / 2, -d / 2)), Manifold.cube((L, tw, d - tf)).translate((0, -tw / 2, -d / 2 + tf / 2))])
         self.add(m.transform(np.c_[x, y, up, a]), "steel", "stainless", key, (tuple(x), tuple(up), tuple(y)), "s", slide, yard="N"); return x
 
-    def ring_beam(self, r0, r1, sec):
+    def ring_beam(self, r0, r1, sec, side=0.0):
         """Curved I section, plumb web, z from 0 to its depth, about the origin. Its flanges run from r0 to r1 (feet), so a well keeps its clear
-        radius and the beams that frame in keep their stops. (Until 2026-12-22 these curbs were solid rings: 39 t of steel too much in the bill.)"""
+        radius and the beams that frame in keep their stops. (Until 2026-12-22 these curbs were solid rings: 39 t of steel too much in the bill.) side: plates (mm) at the flanges' edges that box it, so it can twist without giving."""
         s = self.h.p["steel_sections"][sec]; d, tf, tw = (s[q] / 304.8 for q in ("d", "tf", "tw")); rm = (r0 + r1) / 2
         tube = lambda a, b, z0, z1: (Manifold.cylinder(z1 - z0, b, quality=96) - Manifold.cylinder(z1 - z0 + 1, a, quality=96).translate((0, 0, -.5))).translate((0, 0, z0))
-        return union([tube(r0, r1, 0, tf), tube(r0, r1, d - tf, d), tube(rm - tw / 2, rm + tw / 2, tf / 2, d - tf / 2)])
+        t_ = side / 304.8; return union([tube(r0, r1, 0, tf), tube(r0, r1, d - tf, d), tube(rm - tw / 2, rm + tw / 2, tf / 2, d - tf / 2)] + ([tube(r0, r0 + t_, tf / 2, d - tf / 2), tube(r1 - t_, r1, tf / 2, d - tf / 2)] if side else []))
 
     def steel(self):
         """Floor steel only (owner, 2026-12-22: the roof stands on stone alone). Beams end in pockets of the jambs and the rib springers (params rib.pocket)
         on duplex shims; posts at mid-depth. Take all of it away and the stone still stands."""
-        h = self.h; S = h.p["steel_sections"]; hall = h.hall_lines; e_ = (h.p["rib"]["pocket"]["d"] - 1) / 12; a_ = attic_seat(h)[1] / 12
+        h = self.h; S = h.p["steel_sections"]; hall = h.hall_lines; e_ = (h.p["rib"]["pocket"]["d"] - h.p["fire"]["beam_gap_in"]) / 12; a_ = attic_seat(h)[1] / 12
         wells = [s_ for s_ in h.stairs if s_.get("style") == "fins"]; rw = lambda s_: s_["well"] + .6
         # main floor: the heater's pit; its stone ring beam carries the beam ends on its outer ledge (heater.beam_stops)
         def runs(g, pit=False):                                                   # a hall beam on grid g stops at the pit; it runs on past the wells (clear_of_wells)
@@ -197,13 +197,17 @@ class Shell:
         for j, y in enumerate(by):                                                # bridge girders, wall to wall across the hall: pockets in the cross walls; the south one framed round the oculus
             if abs(y - cy) < ro: e = math.sqrt(ro ** 2 - (y - cy) ** 2) - .05; [self.beam((x0_, y, 12.75), (x1_, y, 12.75), "G1", (1, 90, j + 4 * q)) for q, (x0_, x1_) in enumerate(((a - .6, cx - e), (cx + e, b + .6)))]
             else: self.beam((a - .6, y, 12.75), (b + .6, y, 12.75), "G1", (1, 90, j))
-        ring = lambda r0, r1, cut=None: self.ring_beam(r0, r1, "G1").translate((cx, cy, 12.75 - g1 / 2)) ^ (cut or box(-1e3, -1e3, -1e3, 1e3, 1e3, 1e3))
+        ring = lambda r0, r1, cut=None: self.ring_beam(r0, r1, "G1", HT.CURB_BOX).translate((cx, cy, 12.75 - g1 / 2)) ^ (cut or box(-1e3, -1e3, -1e3, 1e3, 1e3, 1e3))
         self.add(ring(L_["well"], ro), "steel", "stainless", (1, 94, 0), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "s", (0, 0, 4), yard="N")          # the oculus's ring curb: the girder stubs frame into it
-        self.add(ring(L_["r"] - .45, L_["r"] - .08, box(cx - 9, cy - 9, 0, cx + 9, by[0] - .3, 20)), "steel", "stainless", (1, 94, 1), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "s", (0, 0, 4), yard="N")   # the landing's curved edge girder
+        self.add(ring(L_["r"] - .68, L_["r"] - .08, box(cx - 9, cy - 9, 0, cx + 9, by[0] - .3, 20)), "steel", "stainless", (1, 94, 1), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "s", (0, 0, 4), yard="N")   # the landing's curved edge girder
         for k in range(3):                                                        # radial beams from the ring curb to the edge girder
             t = math.radians(225 + 45 * k); self.beam((cx + (ro - .05) * math.cos(t), cy + (ro - .05) * math.sin(t), 12.75), (cx + (L_["r"] - .4) * math.cos(t), cy + (L_["r"] - .4) * math.sin(t), 12.75), "G1", (1, 95, k))
+        ea = math.sqrt((L_["r"] - .38) ** 2 - (by[0] - cy) ** 2); ei = math.sqrt((L_["well"] + .3) ** 2 - (by[0] - cy) ** 2)      # four ties between the bridge girders, their ends fixed: they stop the cut south girder,
+        for k, x in enumerate((cx - ea, cx - ei, cx + ei, cx + ea)): self.beam((x, by[0], 12.75), (x, by[1], 12.75), "G1", (1, 89, k))            # the ring and the landing from tipping (calcs.grillage, 2026-12-23)
         hw = HT.ATTIC_HOLE + S["T1"]["b"] / 304.8 / 2 + .02                       # attic floor: two trimmers between the hall beams round the chimney's square opening
         for k, y in enumerate((cy - hw, cy + hw)): self.beam((h.frames[3] + .1, y, h.lv["attic"] - .9), (h.frames[4] - .1, y, h.lv["attic"] - .9), "T1", (1, 96, k))
+        hx = HT.ATTIC_HOLE + S["G1"]["b"] / 304.8 / 2 + .02                       # and two headers between the trimmers: the floor each side of the opening had nothing to stand on (2026-12-23)
+        for k, x in enumerate((cx - hx, cx + hx)): self.beam((x, cy - hw, h.lv["attic"] - .9), (x, cy + hw, h.lv["attic"] - .9), "G1", (1, 88, k))
         WL = h.window_landings                                                    # the window landings (2026-12-20): a header across each reveal on seat angles bolted
         for j, l in enumerate(WL): self.beam((l["bay"][0] + CLR, l["header"], 12.75), (l["bay"][1] - CLR, l["header"], 12.75), "G1", (1, 97, j))   # to its jambs, on the frame line
         for j, x in enumerate(gx): self.beam((x, WL[j]["header"], 12.75), (x, ye, 12.75), "G1", (1, 91, j))               # gallery edge girders, from the header past the bridge to the stair landing's north beam
