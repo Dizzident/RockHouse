@@ -60,7 +60,13 @@ def house(h):
         mats[key] = instance(key, M, tx, sc, dict(UVScale=(*scale, 0, 0), Tint=(*tint, 1), Glow=(*[g * s for g in glow], 0))); return mats[key]
     for n, me in ms.items():
         a = ob.get(n) or ob.get(n.replace("H_", "H_", 1)); a = a.get("atlas") if isinstance(a, dict) else a
-        for i, s in enumerate(me.get_editor_property("static_materials")): me.set_material(i, mat(str(s.get_editor_property("imported_material_slot_name")), a))
+        names = [str(s.get_editor_property("imported_material_slot_name")) for s in me.get_editor_property("static_materials")]; first = next(s for s in names if s in G)
+        gone = [i for i, s in enumerate(names) if s not in G]          # a re-import keeps the slots of materials the house no longer has (V_brass, 2026-12-22)
+        if gone:
+            SM = U.get_editor_subsystem(U.StaticMeshEditorSubsystem); used = {SM.get_lod_material_slot(me, 0, k) for k in range(me.get_num_sections(0))}; bad = [names[i] for i in gone if i in used]
+            if bad: raise KeyError(f"{n}: faces use {bad}, not in {src}")
+            U.log(f"RH {n}: unused old slots {[names[i] for i in gone]}")
+        for i, s in enumerate(names): me.set_material(i, mat(s if s in G else first, a))
         finish(me, complex_=not n.startswith(("H_bannister_bal", "H_stair_bal")))   # v1 steel balusters only; v2 glass guards (*_glass) collide per triangle and BlockAll in level()
     U.log(f"RH house {h['label']} {len(ms)} meshes, {len(mats)} materials")
 

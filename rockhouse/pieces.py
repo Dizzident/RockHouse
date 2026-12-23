@@ -672,7 +672,8 @@ def flat(m):
 
 
 def shades(P, c):
-    """Same granite shade as the finished house: match each block to the nearest stone in the baked model."""
+    """Same granite shade as the finished house: match each block to the nearest stone in the baked model. The interlocked
+    stones of the all-stone roof are joined there (75 lumps for 2,064 roof stones: patches of one colour, 2026-12-22), so then each keeps its own random shade."""
     f = ROOT / "out/lightmaps/house_lm.glb"; rng = np.random.default_rng(5); r = rng.choice(4, len(P), p=[.38, .24, .14, .24])
     if not f.exists(): return r
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components; from scipy.spatial import cKDTree
@@ -686,7 +687,7 @@ def shades(P, c):
             _, lab = connected_components(coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 2]])), shape=(k, k)), directed=False); L = lab[w]; lo = np.full((L.max() + 1, 3), 1e9); hi = -lo; np.minimum.at(lo, L, q); np.maximum.at(hi, L, q); ok = lo[:, 0] < 1e8; C[base].append(((lo + hi) / 2)[ok]); K[base].append(np.full(ok.sum(), "abcd".index(s[-1])))
     for base in C:
         I = [i for i, p in enumerate(P) if p.mat == base]
-        if I and C[base]: r[I] = np.concatenate(K[base])[cKDTree(np.vstack(C[base])).query(c[I])[1]]
+        if I and sum(map(len, C[base])) > len(I) / 2: r[I] = np.concatenate(K[base])[cKDTree(np.vstack(C[base])).query(c[I])[1]]
     return r
 
 

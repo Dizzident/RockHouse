@@ -181,7 +181,8 @@ def eyes(objs):
 
 def visibility(objs, arr):
     """Per face: can any viewer position see it, and is it more than the inside of a thin crack?"""
-    n = sum(len(arr[o.name]["s"]) for o in objs); B = 6; side = math.ceil(math.sqrt(n)); size = 2 ** math.ceil(math.log2(side * B)); per = size // B; uvs = []; k = 0
+    n = sum(len(arr[o.name]["s"]) for o in objs); B = 6; side = math.ceil(math.sqrt(n)); size = math.ceil(side * B / 64) * 64; per = size // B; log(f"visibility: {n} faces, {size}px");      # as big as needed: rounded up to a power of 2 it was 16384 px and took over 40 GB (2026-12-22)
+    uvs = []; k = 0
     for o in objs:
         a = arr[o.name]; uv = np.zeros((len(a["lv"]), 2)); nf = len(a["s"]); i = np.arange(k, k + nf); org = np.stack([i % per, i // per], 1) * B + 1; w = B - 2
         for t, corners in ((3, ((0, 0), (1, 0), (0, 1))), (4, ((0, 0), (1, 0), (1, 1), (0, 1)))):
