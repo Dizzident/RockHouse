@@ -106,7 +106,7 @@ thermal: {k_granite: 2.8, k_sandstone: 2.3, k_ground: 2.0, Rsi: 0.13, Rsi_still:
   cg: {k: 0.041, sd_m: 1500, dU_gaps: 0.04, since: 1942, fc_mpa: 0.6, gamma: 1.65, fc_hd_mpa: 1.6, creep_factor: 3.0}, window: {U: 0.8, depth_m: 0.07}, door_U: 1.6, p_lat_kpa: 2.0,
   hdd: 4800, ref: {wall_rsi: 3.08, roof_rsi: 5.02, below_rsi: 2.98, fen_U: 1.6, door_U: 1.6, fdwr_max: 0.40},
   base: {slab_cg_in: 8.0, lid_in: 1.5, gravel_in: 4.0, wall_cg_in: 13.0, thick_below: -8.0, foot_wrap: true},
-  air: {vent_ls: 150, hrv_eff: 0.75, ach50: 1.5, n_factor: 20}}
+  air: {vent_ls: 150, hrv_eff: 0.75, ach50: 0.6, n_exp: 0.65, wind_ms: 4.0, c_wind: 0.000271, t_season: -2.0}}
   # slab_cg_in 8 (2026-12-22, was 12) under 12 in of stone, so that the lids open first with a safety factor on the floor and still carry a furniture leg: with 8 in of stone on 12 in of glass the flooded floor weighed nothing. lid_in: loose granite lids over the relief shafts (House.relief).
   # Heat-loss package (owner, 2026-12-19, about 30% less UA): roof glass 13 in (roof cg_in, prescriptive U <= 0.20 outright; 14 in would let 45-degree rain past the hall eave onto the big window); base: cellular
   # glass under the basement floor (slab_cg_in on gravel_in of drained gravel on the rock), the basement wall's glass thickened to wall_cg_in
@@ -114,7 +114,12 @@ thermal: {k_granite: 2.8, k_sandstone: 2.3, k_ground: 2.0, Rsi: 0.13, Rsi_still:
   # faces (foot_wrap). Every footing stays stone on rock: no load is put on cellular glass (see the accepted risk); the footings are counted as
   # bridges. roof eave_break_in (eave_break_hall_in over the hall, whose longer 15 in planks would be overstressed at 4 in): the warm plank row over each long wall is cut back this much at its outer bed and the joint filled with glass.
   # cg gamma: kN/m3 for the dead load; fc_hd_mpa: a high-load grade's compressive strength, creep_factor: divisor for a long-term design value.
-  # air: for the design heat load only (ASSUMED): ventilation l/s through an HRV of hrv_eff, infiltration ach50 / n_factor air changes an hour.
+  # air (ASSUMED): ventilation l/s through an HRV of hrv_eff. ach50: the blower-door result the house MUST reach (2026-12-23; it was 1.5 with no air
+  # barrier named). 0.6 is 3.0 m3/h per m2 of envelope: the house is large, so it is a looser skin than 0.6 in a small house. Air barrier: the sandstone
+  # leaf itself, its beds in lime already (bedding), its upright joints and the planks' joints pointed in the same lime from the outside before the glass
+  # goes on, frames gasketed to the stone; test it while the outside is still bare. calcs.envelope.leakage: flow exponent n_exp (usual value), mean wind
+  # wind_ms and c_wind (LBL model, three storeys, shelter class 3, (L/s)2/(cm4 (m/s)2), from memory of the ASHRAE table) with the design cold; t_season:
+  # mean outdoor temperature of the heating season for the yearly figure.
   # Trade-off (calcs.envelope.tradeoff, 2026-12-19): a DESIGN-STAGE ESTIMATE in the manner of NBC 9.36.5 / SB-12 performance compliance, NOT a
   # certified energy model. hdd: heating degree-days below 18 C, ASSUMED for Muskoka (confirm against SB-1 for the municipality). ref: the
   # prescriptive effective values the reference house gets for the same areas, ASSUMED from NBC 2020 Tables 9.36.2.6.A-9.36.2.8.A and
@@ -159,7 +164,34 @@ mep:
   design: {t_cool_in: 24.0, rh_cool_in: 0.50, t_out_summer: 30.0, twb_out_summer: 22.0, daily_range: 10.0, t_snap: -25.0, p_atm: 98.0}
   # summer design db / wb (C, 1%) and daily range: ASSUMED for Muskoka (confirm against SB-1 / ASHRAE). t_snap: the mean outdoor temperature
   # over a three-day cold snap for the battery (ASSUMED). p_atm kPa at about 300 m.
-  airtight: {target_ach50: 1.0}     # proposed blower-door TARGET for the services design (the envelope calc keeps thermal.air.ach50 1.5, ASSUMED)
+  airtight: {fallback_ach50: 1.0}   # what the report also shows: the load if the test only reaches this (the design is thermal.air.ach50, a required test result)
+  emitter_wind: 2.0                 # each room's heating takes its share of the stack's inflow and this many even shares of the wind's (it blows on one or two sides, ASSUMED)
+  humid:                            # winter humidification (2026-12-23), wetted media in the DOAS supply; its heat comes from the heat pump
+    rh_cold: 0.30                   # indoor RH at the design cold; the set point resets from thermal.rh_winter down to this in cold snaps (dry windows, less load)
+    t_reset: -10.0                  # C outdoors: the reset starts here and ends at climate.t_heat
+    rh_out: 0.80                    # outdoor RH in winter (ASSUMED)
+    gain_kg_day: 8.0                # moisture from people, cooking and baths (ASSUMED, about four people)
+    units_kg_h: [5, 8, 10, 15, 20]  # evaporative humidifier sizes (ASSUMED, as listed units)
+    supply_rh_max: 0.70             # RH of the humidified supply air at t_supply, so that the ducts stay dry
+    t_supply: 28.0
+  outage: {t_min: 8.0, backup_kw: 10.0}   # one heat pump module lost: the indoor temperature to hold for good at the design cold (C, pipes safe; ASSUMED), and an
+                                    # element in the buffer tank, interlocked to run only on the power the lost module leaves free
+  hood:                             # 5 ft gas range: 130,000 BTU/h at 1 cfm per 100 BTU/h (rule of thumb); dedicated tempered make-up air (2026-12-23)
+    exhaust_ls: 613
+    makeup_ls: 620                  # slightly more than the hood takes; hood and unit interlocked: no make-up air, no hood
+    t_makeup: 13.0                  # supply temperature, C, by a glycol coil on the heat pump's buffer (ASSUMED)
+    hours_day: 1.5                  # full-speed hours a day (ASSUMED)
+    fan_w: 500
+    depress_max: 5.0                # Pa, usual limit with a fuel-burning appliance in the house (CSA F326 / F300 practice, from memory)
+  co_alarms: 11                     # six bedrooms, great hall, kitchen, rec room, lounge, plant room (OBC 9.33.4 asks for one by each sleeping area and by the heater; ASSUMED reading)
+  radon:                            # sub-floor suction (2026-12-23): a fan, because the house pulls harder than a passive stack that may not pierce the roof
+    fan_w: 80
+    fan_pa: 250                     # what the fan holds at flow_ls (ASSUMED, a high-flow radon fan)
+    flow_ls: 45.0                   # air drawn from the gravel, most of it from the washed-stone ports in the footings (ASSUMED; commission by measurement)
+    pipe_in: 6
+    margin_pa: 5.0                  # the gravel must sit this far below the room at the design cold
+  comb_air: {duct_in: 8, kg_per_kg: 12.4, draft_t_out: 10.0}   # the heater's own outdoor air: insulated duct; kg of air per kg of wood (as calcs.heater); mildest day it must draw, C
+  flue_liner: {d_in: 8, wrap_in: 1.5, k: 0.06, h_in: 10.0, h_out: 8.0, dew_margin: 10.0, wood_mc: 0.18}   # insulated stainless liner dropped in the 12 x 16 in flue; W/mK hot, W/m2K gas film, C over the water dew point (ASSUMED)
   solar:                            # ASSUMED peak solar heat gain (W/m2 of glass, July, about 45 N, clear day), glazing SHGC, outside shading
     shgf: {S: 340, N: 120, E: 630, W: 630}
     shgc: 0.30                      # triple low-e, cooling-tuned (ASSUMED)
@@ -212,9 +244,11 @@ mep:
     r_bore: 0.075                   # m (150 mm bore)
     R_b: 0.10                       # mK/W, single U in thermally enhanced grout
     depth: 150.0                    # m, active length of one bore
-    spacing: 6.0                    # m, square grid
-    field_origin: [140.0, -88.0]    # ft, south-west bore of the field (site services plan)
-    cols: 4
+    spacing: 8.0                    # m, square grid (6 until 2026-12-23: over 30 years close bores chill each other; ground is free, drilling is not)
+    years: 30                       # design life of the loop: the fluid limit is held to the end of it
+    top: 2.0                        # m, depth of the header: the active length starts here
+    field_origin: [140.0, -150.0]    # ft, south-west bore of the field (site services plan)
+    cols: 5
   dhw: {persons: 10, t_store: 60.0, t_use: 40.0, t_cold: 8.0, usable: 0.75, hp_kw: 8.0, cop: 2.8, tank_l: 400,
         peak_hour: {tub: [2, 250], shower: [3, 95], kitchen: [1, 30]}}   # peak hour at 40 C: count, litres each (ASSUMED)
   well: {lpd_person: 300, yield_ls: 0.15, depth_m: 120.0, cistern_days: 1.0, pressure_kpa: 345}   # yield ASSUMED (Shield wells 0.05-0.3 L/s): pump test required
@@ -242,6 +276,8 @@ mep:
     fu_over: 20
     per_fu: 50
     limit_lpd: 10000               # above this, an MECP Environmental Compliance Approval, not a building permit
+    route: ECA                      # the house is over the limit with its galleries counted (2026-12-23): priced with the approval. "part8" once one attic bedroom or about 75 m2 (net) of finished floor goes (26 m2 if the partitions are not counted)
+    partitions: 1.04                # finished area is measured over the partitions (ASSUMED reading): net room areas x this
     stone_loading: 75               # Type A: stone layer area = Q / 75 (L/m2/day)
     sand_T: 15                      # min/cm of the imported sand (ASSUMED)
     mantle_m: 15.0                  # imported fill mantle past the bed on the downslope side (ASSUMED reading)
@@ -249,7 +285,8 @@ mep:
   sep:                              # separations, m (ASSUMED readings of OBC Table 8.2.1.6.A/B, CSA B149.1, CSA C448, NFPA 855; confirm)
     tank: {building: 1.5, well: 15.0, lot: 3.0}
     bed: {building: 5.0, well: 15.0, lot: 3.0}
-    bore: {well: 15.0, building: 3.0, bed: 5.0, tank: 5.0, lot: 3.0}
+    bore: {well: 15.0, building: 3.0, bed: 5.0, tank: 5.0, lot: 3.0, ess: 5.0}
+    intake: {hood: 3.0, exhaust: 2.4, radon: 3.0, generator: 4.6, window: 2.0}   # fresh-air intakes from what blows out (ASHRAE 62.1 / 62.2 practice; radon: a side-wall jet falls under 200 Bq/m3 within 1-3 m, Health Canada field study)
     well: {building: 3.0, lot: 3.0}
     propane: {building: 7.5, lot: 7.5, generator: 3.0}   # 1000 USWG class (CSA B149.1 / NFPA 58: 25 ft)
     generator: {building: 1.5}
@@ -264,7 +301,8 @@ mep:
     space_rest: 0.75
     other_first_w: 6000             # loads over 1500 W with no electric range: 100% of the first 6 kW, 25% of the rest
     other_rest: 0.25
-    base_load_kwh_day: 30.0         # lighting, plug loads, kitchen, laundry, AV on a winter day (ASSUMED)
+    base_load_kwh_day: 30.0         # lighting, plug loads, kitchen, laundry, AV on a winter day (ASSUMED); pumps, septic, wine and the rest are counted on their own (elec.daily)
+    daily: {well pump: [1.1, 2.0], booster pump: [0.75, 1.5], septic treatment unit: [0.25, 24.0], wine cooling: [0.25, 24.0], radon fan: [0.08, 24.0], service cabinet heater: [0.4, 24.0], humidifier: [0.05, 24.0]}   # kW, hours a day (ASSUMED)
     base_peak_kw: 6.0
   battery: {days: 3, dod: 0.90, eta: 0.95, eol: 0.80, pcs_margin: 1.25, module_kwh: 16.08}   # usable share, discharge efficiency, capacity left at end of life; a 51.2 V 314 Ah LFP rack module (ASSUMED)
   walkin:                           # walk-in cooler and freezer (owner, 2026-12-20; model.House.pantry), ASSUMED planning values
@@ -283,5 +321,8 @@ mep:
     run_hours: 16
     margin: 1.2
     cu_sizes_kw: [0.6, 0.9, 1.2, 1.5, 2.0, 2.6, 3.5]
-  essentials_kw: {well_pump: [1.1, 2.0], booster: [0.75, 1.5], septic_unit: [0.25, 24.0], fridges: [0.3, 9.0], lights: [0.5, 6.0], network: [0.15, 24.0], erv_fans: [0.35, 24.0], circulators: [0.3, 24.0]}   # kW running, hours a day (ASSUMED)
-  generator: {sizes_kw: [22, 26, 30, 38, 48, 60, 80, 100], margin: 1.25, charge_kw: 10.0, eff: 0.25, days: 7.0, tanks_usg: [500, 1000, 2000], fill: 0.80}
+  essentials_kw: {well_pump: [1.1, 2.0], booster: [0.75, 1.5], septic_unit: [0.25, 24.0], fridges: [0.3, 9.0], lights: [0.5, 6.0], network: [0.15, 24.0], circulators: [0.3, 24.0], radon_fan: [0.08, 24.0], cabinet_heater: [0.4, 24.0]}   # kW running, hours a day (ASSUMED); the ventilation fans are added at the design flow
+  generator: {sizes_kw: [22, 26, 30, 38, 48, 60, 80, 100], margin: 1.25, charge_kw: 10.0, eff: 0.25, days: 7.0, tanks_usg: [500, 1000, 2000], fill: 0.80,
+    tank_in: {500: [37, 120], 1000: [41, 192], 2000: [41, 384]}, k_20pct: 60, vaporizers_kg_h: [15, 25, 40, 60], vaporizer_kw: 0.14, range_kw: 38.0}
+  # vaporization: D x L x K BTU/h at 0 F (inches), K 60 with the tank 20% full, x 0.25 at -15 F, 0.5 at -10 F, 0.75 at -5 F (RegO / Kohler tables): nothing is
+  # tabulated below -15 F, so none is counted. vaporizer_kw: kWh of electricity per kg vaporized. range_kw: the 130,000 BTU/h range.

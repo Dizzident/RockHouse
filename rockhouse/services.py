@@ -40,12 +40,12 @@ def off_chase(x, y, z, m=.35):
 PLANT = [
     dict(id="HP-1", name="Ground-source heat pump, module 1 (water to water)", box=(79.0, 3.0, B, 81.7, 6.0, B + 4.3), svc="N"),
     dict(id="HP-2", name="Ground-source heat pump, module 2 (water to water)", box=(83.0, 3.0, B, 85.7, 6.0, B + 4.3), svc="N"),
-    dict(id="BT", name="Heating / cooling buffer tank, 500 L", cyl=(89.5, 4.6, 1.5), z=(B, B + 6.5), svc="N"),
+    dict(id="BT", name="Heating / cooling buffer tank, 500 L, with a 10 kW element that runs only when a heat pump module is out", cyl=(89.5, 4.6, 1.5), z=(B, B + 6.5), svc="N"),
     dict(id="DHW-1", name="Hot water storage, 400 L", cyl=(93.6, 4.4, 1.2), z=(B, B + 6.0), svc="N"),
     dict(id="DHW-2", name="Hot water storage, 400 L", cyl=(96.6, 4.4, 1.2), z=(B, B + 6.0), svc="N"),
     dict(id="HP-W", name="Hot water heat pump (water to water, 8 kW)", box=(99.0, 3.2, B, 101.3, 5.6, B + 3.5), svc="N"),
     dict(id="GLH", name="Ground loop header and loop pumps (frame)", box=(108.5, 5.0, B, 109.5, 11.5, B + 6.5), svc="W"),
-    dict(id="DOAS", name="Dedicated outdoor-air unit: ERV, chilled-water coil, DX dehumidifying stage, reheat", box=(79.0, 12.0, B, 86.0, 16.0, B + 5.0), svc="N"),
+    dict(id="DOAS", name="Dedicated outdoor-air unit: ERV, chilled-water coil, DX dehumidifying stage, reheat, evaporative humidifier", box=(79.0, 12.0, B, 86.0, 16.0, B + 5.0), svc="N"),
     dict(id="HYD", name="Radiant distribution: mixing, zone pumps, basement manifolds (frame)", box=(89.0, 13.0, B, 99.0, 14.0, B + 6.5), svc="S"),
     dict(id="CIS-1", name="Water cistern, 2000 L", cyl=(80.6, 31.0, 2.25), z=(B, B + 6.5), svc="N"),
     dict(id="CIS-2", name="Water cistern, 2000 L", cyl=(86.0, 31.0, 2.25), z=(B, B + 6.5), svc="N"),
@@ -55,6 +55,7 @@ PLANT = [
     dict(id="ESW", name="Plant sub-panel and controls frame: the basement's own circuits only (the service and the main panel stand outdoors, SITE service, 2026-12-22)", box=(80.0, 45.5, B, 88.0, 46.5, B + 7.0), svc="S", clear=3.3),
     dict(id="CU-W", name="Wine cooling: three-circuit condensing unit for the cellar units WC-1, WC-2 and WC-3 (1.2, 1.2 and 0.6 kW at 13 C)", box=(98.0, 44.5, B, 101.0, 47.0, B + 3.0), svc="S"),   # its working space on the main aisle, beside ESW (2026-12-20)
     dict(id="CU", name="Walk-in condensing units, freezer and cooler: water-cooled, rejecting to the ground loop (frame)", box=(108.5, 26.0, B, 110.9, 31.0, B + 4.0), svc="W"),   # under the boxes
+    dict(id="MAU", name="Kitchen make-up air unit: filter, fan, glycol coil off the buffer tank; runs with the hood and the hood only with it (2026-12-23)", box=(108.4, 15.0, B, 110.9, 22.0, B + 3.6), svc="W"),
 ]
 # ---------------------------------------------------------------- wine cooling (owner 2026-12-20): the lounge is open to the stair wells, so the room stays at the house's
 # 22-24 C and the wine lives in glass-fronted vaults, insulated enclosures (the north wall's between the stairs, the west wall's north of D21, the lobby's
@@ -79,10 +80,10 @@ PANELS = [dict(id="W", name="Panel W (west wing)", box=(18.5, 27.5, 3.0, 18.7, 2
 SLEEVES = [
     dict(id="SL-1", wall="E gable", box=(111.9, 7.4, -7.5, 115.6, 8.6, -6.3), holds="ground loop supply and return (2 x 3 in), below frost"),
     dict(id="SL-2", wall="E gable", box=(111.9, 19.4, -6.6, 115.6, 21.0, -5.4), holds="underground feeders from the outdoor service cabinet (conduits, sealed watertight)"),
-    dict(id="SL-3", wall="E gable", box=(111.9, 12.35, -2.15, 115.6, 13.65, -0.95), holds="DOAS outdoor-air intake (12 in) to its granite snorkel"),
-    dict(id="SL-4", wall="E gable", box=(111.9, 22.55, -2.15, 115.6, 23.85, -0.95), holds="DOAS exhaust (12 in) to its snorkel, 10 ft from the intake"),
+    dict(id="SL-3", wall="E gable", box=(111.9, 12.35, -2.15, 115.6, 13.65, -0.95), holds="DOAS exhaust (12 in) to its snorkel, under the hood's outlet (intake and exhaust changed places, 2026-12-23)"),
+    dict(id="SL-4", wall="E gable", box=(111.9, 22.55, -2.15, 115.6, 23.85, -0.95), holds="DOAS outdoor-air intake (12 in) to the intake snorkel, 10 ft from the exhaust and from the hood's outlet"),
     dict(id="SL-5", wall="E gable", box=(111.9, 16.35, -1.85, 115.6, 16.95, -1.35), holds="propane to the range (sleeved, vented)"),
-    dict(id="SL-6", wall="E gable", box=(111.9, 12.35, 10.25, 115.6, 13.65, 11.35), holds="range hood exhaust (12 in), back-draft damper; make-up air: the DOAS boost covers about half, the rest needs its own intake (README, open items)"),
+    dict(id="SL-6", wall="E gable", box=(111.9, 12.35, 10.25, 115.6, 13.65, 11.35), holds="range hood exhaust (12 in), back-draft damper; make-up air by the MAU (SL-14)"),
     dict(id="SL-7", wall="N wall", box=(97.9, 49.9, -3.6, 99.1, 53.6, -2.4), holds="building sewer (4 in) to the septic tank, insulated, below frost"),
     dict(id="SL-8", wall="N wall", box=(76.6, 49.9, -7.1, 77.4, 53.6, -6.3), holds="water line from the well (1 1/4 in), below frost"),
     dict(id="SL-9", wall="N wall", box=(99.6, 49.9, -3.6, 100.4, 53.6, -2.8), holds="main vent (3 in), buried to the vent pillar"),
@@ -92,6 +93,11 @@ SLEEVES = [
     dict(id="SL-11", wall="W cross wall", box=(35.9, 31.9, -1.9, 38.1, 34.8, -1.0), holds="west wing trunks: DOAS, radiant mains, drain W, the cellar line set"),
     dict(id="SL-12", wall="E cross wall", box=(73.9, 32.9, 26.15, 76.1, 34.3, 26.95), holds="rec room DOAS supply, from chase CE (south of the east well)"),
     dict(id="SL-13", wall="E cross wall", box=(73.9, 16.3, -3.0, 76.1, 17.7, -2.1), holds="hall supply duct (12 x 7 in) into the basement storage, under its beams"),
+    dict(id="SL-14", wall="E gable", box=(111.9, 25.3, -2.25, 115.6, 26.7, -0.85), holds="kitchen make-up air intake (14 in) from the intake snorkel"),
+    dict(id="SL-15", wall="E gable", box=(111.9, 19.5, -2.2, 115.6, 20.7, -1.0), holds="the heater's outdoor combustion air (8 in, insulated) from the intake snorkel"),
+    dict(id="SL-16", wall="E cross wall", box=(73.9, 5.6, -5.8, 76.1, 6.8, -4.6), holds="the heater's combustion air into the basement storage"),
+    dict(id="SL-17", wall="round room's north arch, threshold", box=(55.3, 28.2, -14.7, 56.7, 30.6, -13.99), holds="the heater's combustion air: a 14 x 5 in slot in the top of the threshold under the arch, which carries no wall, lidded"),
+    dict(id="SL-18", wall="E gable", box=(111.9, 3.6, -2.15, 115.6, 4.4, -1.35), holds="radon exhaust (6 in) to its own snorkel, 16 ft from the intakes"),
 ]
 # ---------------------------------------------------------------- trunk runs: size in inches (round) or (w, h) rectangular; level centre lines (drains fall in the zone)
 RUNS = [
@@ -106,8 +112,8 @@ RUNS = [
     dict(id="D-R", kind="duct", size=(12, 7), pts=[(94.9, 44.9, Z3), (94.9, 44.0, Z3), (77.5, 44.0, Z3), (77.5, 33.6, Z3), (60.5, 33.6, Z3), (60.5, 6.0, Z3), (42.0, 6.0, Z3)],
          what="rec room: south floor slot (through SL-12, south of the east spiral's well, then between the wells and the heater)"),
     dict(id="D-R2", kind="duct", size=(12, 7), pts=[(60.5, 33.6, Z3), (60.5, 44.0, Z3), (52.0, 44.0, Z3)], what="rec room: north floor slot (between the two wells)"),
-    dict(id="D-I", kind="duct", size=12, pts=[(85.5, 13.0, B + 5.0), (85.5, 13.0, ZX), (111.0, 13.0, ZX), (111.0, 13.0, -1.55), (115.6, 13.0, -1.55)], what="DOAS outdoor air from the intake snorkel"),
-    dict(id="D-X", kind="duct", size=12, pts=[(80.0, 15.5, B + 5.0), (80.0, 15.5, ZX), (80.0, 23.2, ZX), (111.0, 23.2, ZX), (111.0, 23.2, -1.55), (115.6, 23.2, -1.55)], what="DOAS exhaust to its snorkel"),
+    dict(id="D-I", kind="duct", size=12, pts=[(85.5, 13.0, B + 5.0), (85.5, 13.0, ZX), (111.0, 13.0, ZX), (111.0, 13.0, -1.55), (115.6, 13.0, -1.55)], what="DOAS exhaust to its snorkel"),
+    dict(id="D-X", kind="duct", size=12, pts=[(80.0, 15.5, B + 5.0), (80.0, 15.5, ZX), (80.0, 23.2, ZX), (111.0, 23.2, ZX), (111.0, 23.2, -1.55), (115.6, 23.2, -1.55)], what="DOAS outdoor air from the intake snorkel"),
     dict(id="D-K", kind="duct", size=12, pts=[(110.8, 13.0, 8.6), (110.8, 13.0, 10.8), (115.6, 13.0, 10.8)], what="range hood exhaust (in the hood's chimney cover)"),
     dict(id="H-M", kind="pipe", size=3, pts=[(95.0, 14.0, B + 6.5), (95.0, 14.0, ZP), (95.0, 45.0, ZP), (95.0, 45.0, -1.2), (80.0, 45.0, -1.2), (80.0, 32.2, -1.2), (31.9, 32.2, -1.2),
                                              (31.9, 44.6, -1.2), (16.95, 44.6, -1.2), (16.95, 44.6, Z3)], what="radiant mains west: hall, west wing, CW"),
@@ -139,6 +145,16 @@ RUNS = [
     dict(id="E-L", kind="conduit", size=1.0, pts=[(18.6, 28.3, 3.0), (18.6, 28.3, -1.1), (18.6, 31.4, -1.1), (18.6, 31.4, 1.0)],
          what="washer, heat-pump dryer and basin-bay circuits from panel W, up into the joinery's washer bay"),
     dict(id="P-R", kind="gas", size=0.75, pts=[(115.6, 16.65, -1.6), (110.8, 16.65, -1.6), (110.8, 15.0, -1.6), (110.8, 15.0, 0.0)], what="propane to the range"),
+    # 2026-12-23: make-up air for the hood, the heater's own outdoor air, radon suction
+    dict(id="D-MI", kind="duct", size=14, pts=[(115.6, 26.0, -1.62), (111.0, 26.0, -1.62), (111.0, 26.0, -5.6), (111.0, 21.4, -5.6), (110.0, 21.4, -5.6), (110.0, 21.4, B + 3.6)], what="outdoor air to the kitchen make-up air unit"),
+    dict(id="D-MS", kind="duct", size=(14, 8), pts=[(110.0, 17.4, B + 3.6), (110.0, 17.4, .3)], what="tempered make-up air up into the plinth of the base cabinets, out by their toe-kick grilles"),
+    dict(id="D-MS2", kind="duct", size=(14, 8), pts=[(110.0, 17.4, -5.1), (110.0, 7.5, -5.1), (110.0, 7.5, .3)], what="tempered make-up air to the base cabinets on the range's other side"),
+    dict(id="H-K", kind="pipe", size=1.25, pts=[(98.6, 14.0, B + 6.5), (98.6, 14.0, ZP), (98.6, 19.3, ZP), (108.6, 19.3, ZP), (108.6, 19.3, B + 3.6)], what="glycol to the make-up air unit's coil"),
+    dict(id="A-F", kind="duct", size=10, serves="heater", pts=[(115.6, 20.1, -1.6), (111.2, 20.1, -1.6), (111.2, 20.1, -5.2), (111.2, 6.2, -5.2), (69.2, 6.2, -5.2), (69.2, 22.0, -5.2), (69.2, 22.0, B)],
+         what="the heater's outdoor combustion air, 8 in in 1 in of insulation: plant room and storage room, down to the floor; tight motorized damper just inside the gable, with a hand lever; switch and light by the heater"),
+    dict(id="A-FC", kind="duct", size=(14, 5), serves="heater", pts=[(69.2, 22.0, B), (69.2, 22.0, -14.4), (69.2, 31.5, -14.4), (56.0, 31.5, -14.4), (56.0, 23.0, -14.4)],
+         what="the same air in a lidded channel in the 12 in basement floor (2 in stone lids, 4 in of stone left under it), under the north arch into the table's pedestal"),
+    dict(id="V-RN", kind="vent", size=6, stand=True, pts=[(110.9, 4.0, B), (110.9, 4.0, -1.75), (115.6, 4.0, -1.75)], what="radon suction from the gravel under the floor's membrane, its fan in the plant room, to its own snorkel"),
     # the lounge's wine walls and bar (owner 2026-12-20; H walkway, 2026-12-20)
     dict(id="R-W", kind="pipe", size=1.5, pts=[(99.5, 45.75, B + 3.0), (99.5, 45.75, -2.5), (99.5, 47.3, -2.5), (99.5, 47.3, -1.4), (77.2, 47.3, -1.4), (77.2, 34.35, -1.4), (34.6, 34.35, -1.4),
                                                (34.6, 47.3, -1.4), (29.5, 47.3, -1.4), (29.5, 47.8, -1.4)], what="refrigerant line sets from CU-W to the cellar units (through SL-10 and SL-11, over the drain)"),
@@ -163,6 +179,8 @@ RUNS = [
 FANCOIL_SPOTS = {
     "hall": dict(box=(44.0, 1.0, -1.85, 52.0, 3.5, -1.0), grille=None, where="main-floor zone under the big window, into the south floor slot"),
     "1E1": dict(box=(104.0, 1.0, -2.95, 108.0, 4.0, -2.1), grille=(104.0, 2.3, -0.06, 108.0, 2.65, -0.01), where="plant-room ceiling under the kitchen, toe-kick floor slot"),
+    "1E4": dict(box=(103.2, 45.4, -2.95, 106.8, 48.4, -2.1), grille=(103.2, 46.9, -0.06, 106.8, 47.25, -0.01), where="plant-room ceiling under the pantry, floor slot at the toe-kick of the north cabinet (2026-12-23: the stack draws the cold in low)"),
+    "1W4": dict(box=(3.0, 44.0, -1.85, 7.0, 47.0, -1.0), grille=(3.0, 48.6, -0.06, 7.0, 49.0, -0.01), where="main-floor zone under the mudroom, floor slot at its north wall (2026-12-23)"),
     "0W1": dict(box=(27.0, 2.0, -1.85, 33.0, 6.0, -1.0), grille=(27.0, 1.0, -2.06, 33.0, 1.4, -2.0), where="main-floor zone over the theater's back, slot in its ceiling"),
     "0H1": dict(box=(39.0, 11.0, -1.85, 44.5, 14.7, -1.0), grille=(44.1, 11.0, -2.06, 44.5, 14.7, -2.0), where="main-floor zone under the hall, ceiling slot in the lobby, west of the heater's round wall and 1 ft clear of its ring beam (2026-12-20: 1 ft west, the pit grew)"),
     "0H4": dict(box=(39.0, 25.6, -1.85, 42.5, 29.0, -1.0), grille=(39.0, 29.0, -2.06, 42.5, 29.4, -2.0), where="main-floor zone over the wine room's south end, ceiling slot (2026-12-20: the round room took some of its floor)"),
@@ -173,7 +191,7 @@ FANCOIL_SPOTS = {
     "2W21": dict(box=(19.0, 30.5, 26.1, 24.0, 34.5, 26.95), grille=(18.16, 31.0, 24.2, 18.2, 34.0, 25.0), where="over the walk-in closet's ceiling, high slot in the partition"),
     "0E1": dict(box=(100.0, 20.0, -4.6, 103.0, 22.0, -2.6), grille=None, where="hydronic unit heater hung from the frame in the plant room"),
 }
-# floor slot diffusers (bronze, flush) in the bare-stone rooms: (x0, y0, x1, y1, z of the floor top)
+# floor slot diffusers (brushed stainless, flush) in the bare-stone rooms: (x0, y0, x1, y1, z of the floor top)
 SPANS = [(40.5, 48.4), (51.6, 60.4), (63.6, 72.0)]                                    # clear of the frames (x 50, 62) and their ribs
 SLOTS = [(a, 1.0, b, 1.6, 0.0) for a, b in SPANS] + [(a, 48.2, b, 48.8, 0.0) for a, b in SPANS if b < 51 or a > 61] + [(a, 1.6, b, 2.2, 28.0) for a, b in SPANS] + [(a, 48.0, b, 48.6, 28.0) for a, b in SPANS]
 
@@ -181,13 +199,14 @@ SLOTS = [(a, 1.0, b, 1.6, 0.0) for a, b in SPANS] + [(a, 48.2, b, 48.8, 0.0) for
 SITE = dict(
     well=dict(c=(-70.0, 150.0), r=.5, name="Drilled well, cased and grouted, sanitary cap 1 ft above grade"),
     tank=dict(box=(94.0, 80.0, 110.0, 88.0), name="Septic tanks (two in series) and the treatment unit"),
-    bed=dict(box=(160.0, 80.0, 203.0, 172.0), name="Type A dispersal bed on imported fill, with its mantle"),
+    bed=dict(box=(160.0, 80.0, 211.5, 181.0), name="Type A dispersal bed on imported fill, with its mantle"),
     generator=dict(box=(131.0, 39.5, 139.0, 43.0), h=4.0, pad=(129.5, 38.0, 140.5, 44.5), name="Propane standby generator, auto-start"),
     ess=dict(box=(150.0, 4.0, 160.0, 12.0), h=8.5, pad=(148.5, 2.5, 161.5, 13.5), name="Battery: listed outdoor ESS enclosure with its PCS"),
     service=dict(box=(130.5, 49.5, 138.5, 51.7), h=6.5, pad=(129.5, 48.5, 139.5, 55.2), name="Electrical service cabinet, weatherproof, on a granite plinth: main disconnect, transfer switches, main panel MDP, panel EP, surge, battery and generator ties"),   # out of the basement (2026-12-22): a flood there must not take the house's power
     propane=dict(box=(152.0, 52.0, 168.0, 55.4), h=3.6, name="Propane tank, 1000 USWG, above ground"),
     pedestal=dict(box=(130.0, 60.0, 131.5, 61.0), h=5.0, name="Meter pedestal (utility underground from the lot line)"),
-    snorkels=[dict(box=(115.6, 12.0, 117.6, 14.0), top=4.0, name="DOAS intake snorkel (granite)"), dict(box=(115.6, 22.2, 117.6, 24.2), top=4.0, name="DOAS exhaust snorkel (granite)")],
+    snorkels=[dict(box=(115.6, 12.0, 117.6, 14.0), top=4.0, name="DOAS exhaust snorkel (granite)"), dict(box=(115.6, 19.6, 117.6, 27.2), top=4.0, name="Intake snorkel (granite), three cells: heater, DOAS, kitchen make-up air"),
+              dict(box=(115.6, 3.0, 117.6, 5.0), top=4.0, name="Radon exhaust snorkel (granite)")],
     vent=dict(box=(118.0, 77.0, 120.0, 79.0), h=7.5, name="Vent pillar: granite post round the main vent, 7 1/2 ft over grade"),
 )
 SITE_LINES = [                                                                        # buried: (what, kind, points)
@@ -197,7 +216,8 @@ SITE_LINES = [                                                                  
     ("Ground loop headers", "loop", [(115.6, 8.0), (140.0, 8.0), (140.0, -88.0)]),
     ("Electrical service, underground", "elec", [(130.75, 300.0), (130.75, 61.0)]), ("Service to the cabinet, feeders on to the house", "elec", [(130.75, 60.0), (130.75, 20.2), (115.6, 20.2)]),
     ("Generator feeder", "elec", [(131.0, 41.0), (130.75, 41.0)]), ("Battery feeder", "elec", [(150.0, 8.0), (130.75, 8.0), (130.75, 20.2)]),
-    ("Propane to the generator", "gas", [(152.0, 53.7), (139.0, 43.0)]), ("Propane to the house", "gas", [(152.0, 53.7), (128.0, 53.7), (128.0, 16.65), (115.6, 16.65)]),        # east of the areaway (2026-12-20)
+    ("Propane to the house", "gas", [(152.0, 53.7), (145.0, 53.7), (145.0, 36.0), (128.0, 36.0), (128.0, 16.65), (115.6, 16.65)]),        # round the cabinet's and the generator's pads, not under them (2026-12-23)
+    ("Propane to the generator", "gas", [(145.0, 41.25), (139.0, 41.25)]),
 ]
 
 
@@ -261,6 +281,12 @@ def dist(a, b):
     dx = max(0.0, b[0] - a[2], a[0] - b[2]); dy = max(0.0, b[1] - a[3], a[1] - b[3]); return math.hypot(dx, dy)
 
 
+def pads_crossed(kind="gas"):
+    """Buried lines of one kind that run under a pad they do not serve: [(line, pad)] (review 2026-12-22, S10)."""
+    import shapely.geometry as sg
+    return [(n, k) for n, kd, pts in SITE_LINES if kd == kind for k in ("generator", "ess", "service") if not (k == "generator" and "generator" in n) and sg.LineString(pts).distance(sg.box(*SITE[k]["pad"])) < 1.0]
+
+
 def separations(h):
     """(what, from, distance m, required m) for the Part 8, gas and battery separations, from SITE and the bores."""
     from .calcs.mep import run
@@ -275,7 +301,13 @@ def separations(h):
            ("generator", "house", dist(G, house), S["generator"]["building"]),
            ("battery enclosure", "house", dist(E, house), S["ess"]["building"]), ("battery enclosure", "lot line", lotd(E), S["ess"]["lot"]), ("battery enclosure", "generator", dist(E, G), S["ess"]["generator"]),
            ("battery enclosure", "propane tank", dist(E, Pr), S["ess"]["propane"])]
+    I, X, Rn = (q["box"] for q in (SITE["snorkels"][1], SITE["snorkels"][0], SITE["snorkels"][2])); doas_in = (I[0], 22.6, I[2], I[3]); k = next(q for q in SLEEVES if q["id"] == "SL-6")["box"]      # the DOAS and make-up cells of the intake snorkel
+    dz = (k[2] + k[5]) / 2 - SITE["snorkels"][1]["top"]
+    out += [("range hood outlet", "fresh-air intakes", math.hypot(dist((k[3], k[1], k[3], k[4]), doas_in), dz), S["intake"]["hood"]), ("DOAS exhaust", "fresh-air intakes", dist(X, doas_in), S["intake"]["exhaust"]),
+            ("radon exhaust", "fresh-air intakes", dist(Rn, I), S["intake"]["radon"]), ("generator exhaust", "fresh-air intakes", dist(G, doas_in), S["intake"]["generator"])]
+    wins = [(o, (o.c - o.w / 2, -tw, o.c + o.w / 2, -tw) if o.wall == "S" else (h.L + tw, o.c - o.w / 2, h.L + tw, o.c + o.w / 2)) for o in h.openings if o.wall in "SE" and o.level in ("basement", "main") and o.kind != "bigwindow"]
+    out.append(("radon exhaust", "nearest window or door", min(dist(Rn, b) for o, b in wins), S["intake"]["window"]))
     bs = run(h)["gshp"]["bores"]; fb = (min(b[0] for b in bs), min(b[1] for b in bs), max(b[0] for b in bs), max(b[1] for b in bs))
     out += [("bore field", "well", dist(fb, well), S["bore"]["well"]), ("bore field", "house", dist(fb, house), S["bore"]["building"]), ("bore field", "dispersal bed", dist(fb, Bd), S["bore"]["bed"]),
-            ("bore field", "septic tank", dist(fb, T), S["bore"]["tank"]), ("bore field", "lot line", lotd(fb), S["bore"]["lot"])]
+            ("bore field", "septic tank", dist(fb, T), S["bore"]["tank"]), ("bore field", "lot line", lotd(fb), S["bore"]["lot"]), ("bore field", "battery enclosure", dist(fb, E), S["bore"]["ess"])]
     return [(a, b, d * FTM, req) for a, b, d, req in out]

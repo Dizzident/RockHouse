@@ -9,7 +9,7 @@ from ..calcs.mep import run
 
 S18, S14 = 1 / 8, 1 / 4
 WIN, WSZ = (-6.0, -8.0), (125.0, 68.0)                                                # plan window (model ft) and size at 1/8"
-BAND = {"basement": (-14.0, -2.0), "main": (-2.0, 12.0), "second": (12.0, 26.0), "attic": (26.0, 40.0)}
+BAND = {"basement": (-15.0, -2.0), "main": (-2.0, 12.0), "second": (12.0, 26.0), "attic": (26.0, 40.0)}
 COL = {"duct": "#2b8cbe", "pipe": "#c0392b", "drain": "#1a5e20", "vent": "#7d9f35", "water": "#1668c7", "conduit": "#6a3d9a", "gas": "#b8860b"}
 LEG = [("duct", "DOAS supply / outdoor air duct"), ("pipe", "radiant and loop mains"), ("drain", "drain, waste"), ("vent", "vent"), ("water", "water"), ("conduit", "conduit"), ("gas", "propane")]
 
@@ -102,7 +102,7 @@ def m201(h, proj, R):
     rows = [[q["id"], q["name"][:70]] for q in SV.PLANT] + [["UH", "Hydronic unit heater, plant room (calc: " + next((f"{z['fancoil_n']} x {z['fancoil_size']:g} kW" for z in R["fancoils"] if z["zone"] == "0E1"), "-") + ")"]]
     yb = sh.table(13.0, 22.9, ["Tag", "Equipment"], rows, [.8, 6.8], h=.09, title="EQUIPMENT")
     S = [["Heat pump", f"{g['modules']} x {g['module_kw']} kW modules (B0/W35), {g['cap_design']:.1f} kW at the design fluid; design load {R['heat']['design'] / 1000:.1f} kW at -30 C"],
-         ["Bore field", f"{g['n']} x {g['depth']:.0f} m in granite, 6 m apart (needs {g['L']:.0f} m; k 3.0 W/mK ASSUMED, test it)"],
+         ["Bore field", f"{g['n']} x {g['depth']:.0f} m in granite, {g['spacing']:g} m apart (needs {g['L']:.0f} m; k 3.0 W/mK ASSUMED, test it)"],
          ["Cooling", f"plant {R['cool']['plant'] / 1000:.1f} kW (rooms {R['cool']['sens'] / 1000:.1f} sensible, {R['cool']['lat'] / 1000:.1f} latent; DOAS coil {(R['cool']['coil_lat'] + R['cool']['coil_sens']) / 1000:.1f})"],
          ["DOAS", f"{d['Q']:.0f} L/s continuous (OBC {d['Q_obc']:.0f}, ASHRAE 62.2 {d['Q_622']:.0f}), {d['boost']:.0f} L/s summer; supply dew point {R['cool']['sup_dp']:.1f} C"],
          ["Hot water", f"{dh['tanks']} x {dh['tank_l']} L at 60 C, heat pump 8 kW; peak hour {dh['peak40']:.0f} L at 40 C"],
@@ -112,7 +112,7 @@ def m201(h, proj, R):
     WI = R["walkins"]["boxes"]
     sh.side_notes(["1. Plant in the unfinished east half of the basement (owner, 2026-12-20: the service stair came out). People come in from the basement lounge by D14 (solid-core, self-closing, smoke-sealed), past the bar's south end; "
                    "equipment by the areaway at the east gable (A-402): a boom truck sets it on the landing, it rolls through the 6 ft door D22 and along the dash-dot route (at least 4 ft wide, nothing below 7 ft) to every unit's working space. Largest piece: the DOAS, in two sections.",
-                   "2. Two heat pump modules: one carries the house with the heater above freezing if the other fails.", "3. Ducts and pipes hang under the beams (1.97 ft below the floor); the drains run between the joists' undersides and the beams, through designed web openings.",
+                   "2. Two heat pump modules: if one fails, the other, the heater and the buffer tank's 10 kW element (interlocked) hold 8 C or more at the design cold. MAU runs with the kitchen hood and the hood only with it.", "3. Ducts and pipes hang under the beams (1.97 ft below the floor); the drains run between the joists' undersides and the beams, through designed web openings.",
                    "4. Basement fixtures (plant drains, condensate) go to the above-floor ejector: nothing is laid under the basement floor's glass.", "5. Every service is replaceable in its own life (25-50 years) without touching stone.",
                    f"6. CU: water-cooled condensing units of the walk-in freezer ({WI['walk-in freezer']['cu_kw']:g} kW) and cooler ({WI['walk-in cooler']['cu_kw']:g} kW) under the pantry, rejecting {R['walkins']['reject_kw']:.1f} kW to the ground-loop header (G-CU); line sets R-F, R-C down the east gable's service layer; defrost and condensate drains C-F, C-C to the ejector.",
                    "7. No fuel-burning appliance in the plant room: the generator and the battery stand outdoors. Separation of the plant room from the finished basement to confirm with the building official."]); return sh
@@ -173,7 +173,7 @@ def p101(h, proj, R):
                    "2. Stack vents end in air admittance valves (accessible behind the removable top flag of each attic shower's wet wall); the one open vent leaves below grade through SL-9 and rises in a granite vent pillar on the site. "
                    "Both need approval as an alternative solution (OBC 7.5); the roof stays unpierced.", "3. Drains fall 1% in the floor zones (11 in clear under the joists); crossings of the frame beams are designed web openings.",
                    "4. Nothing under the basement floor: the plant room drains and the bar sink are pumped.", "5. Attic baths: each walk-in shower drains by a linear drain along its back wall, trapped under it, through a 2 in branch in the attic floor zone (S-AW, S-AE) to the head of its stack; the trap arm's vent rises in the wet wall.",
-                   f"6. Septic flow {s['Q']:,.0f} L/day is {100 * s['Q'] / s['limit']:.0f}% of the 10,000 L/day Part 8 limit: one more bedroom or 100 m2 more floor needs an MECP approval."]); return sh
+                   f"6. Septic flow {s['Q']:,.0f} L/day is {100 * s['Q'] / s['limit']:.0f}% of the 10,000 L/day Part 8 limit, the galleries' floor counted" + (": the ministry's approval (ECA) is needed, or one attic bedroom fewer." if s["Q"] > s["limit"] else ".")]); return sh
 
 
 def e101(h, proj, R):
@@ -195,9 +195,9 @@ def e101(h, proj, R):
     hp = R["gshp"]["module_kw"] * h.p["mep"]["gshp"]["derate_design"] / h.p["mep"]["gshp"]["cop_design"]
     MDP = [["1-2", "Heat pump module 1", "2P", A(hp)], ["3-4", "Heat pump module 2", "2P", A(hp)], ["5-6", "Hot water heat pump", "2P", A(8 / 2.8)], ["7-8", "DOAS (fans, DX stage, reheat)", "2P", A(4.5)],
            ["9-10", "Loop and zone pumps", "2P", A(1.7)], ["11-12", "Panel W (feeder)", "2P", 100], ["13-14", "Panel E (feeder)", "2P", 125], ["15-16", "Panel EP (feeder)", "2P", 100],
-           ["17", "Fan-coils and unit heater", "1P", 20], ["18", "Range hood", "1P", 20], ["19-20", "Dishwashers (2)", "1P", 20], ["21-22", "Spare", "2P", 60]]
+           ["17", "Fan-coils and unit heater", "1P", 20], ["23", "Make-up air unit (interlocked with the hood)", "1P", 20], ["24-25", "Buffer tank element, 10 kW (interlocked: one module out)", "2P", 60], ["18", "Range hood", "1P", 20], ["19-20", "Dishwashers (2)", "1P", 20], ["21-22", "Spare", "2P", 60]]
     EP = [["1-2", "Well pump", "2P", 20], ["3-4", "Booster pump", "2P", 20], ["5", "Septic treatment unit and effluent pump", "1P", 20], ["6", "Refrigerators", "1P", 20], ["13-14", "Walk-in freezer condensing unit", "2P", 20], ["15-16", "Walk-in cooler condensing unit", "2P", 15], ["17-18", "Walk-in evaporators, defrost, door heaters, lights", "2P", 20], ["7", "Essential lighting", "1P", 15],
-          ["8", "Network, alarms, controls", "1P", 15], ["9", "ERV fans (on the DOAS)", "1P", 15], ["10", "Radiant circulators (one per wing)", "1P", 15], ["11", "Ejector and bar pump", "1P", 20], ["12", "Heater fan, sump", "1P", 15]]
+          ["8", "Network, alarms, controls", "1P", 15], ["9", "ERV fans (on the DOAS)", "1P", 15], ["10", "Radiant circulators (one per wing)", "1P", 15], ["11", "Ejector and bar pump", "1P", 20], ["12", "Heater damper, sump, radon fan", "1P", 15], ["19-20", "Propane vaporizer", "2P", 20], ["21", "Service cabinet heater", "1P", 15]]
     yb = sh.table(17.2, 22.9, ["Ckt", "Load", "Pole", "A"], MDP, [.7, 3.4, .5, .5], h=.09, title=f"MAIN PANEL MDP, {el['service']} A, 120/240 V")
     sh.table(22.8, 22.9, ["Ckt", "Load", "Pole", "A"], EP, [.6, 3.6, .5, .5], h=.09, title="PANEL EP, ESSENTIALS, 100 A")
     W_ = [r for r in h.rooms if r.finish == "finished" and r.level != "basement" and (r.rects[0][0] + r.rects[0][2]) / 2 < 56 and r.name not in ("Great hall", "Entry")]
@@ -256,23 +256,25 @@ def c101(h, proj, R):
     sep = h.p["mep"]["sep"]; v.circle(w, sep["bed"]["well"] / .3048, "hidden"); v.text(w[0], w[1] - sep["bed"]["well"] / .3048 - 4, "15 m FROM THE WELL", .07, bg=True)
     for x, y in R["gshp"]["bores"]: v.circle((x, y), 1.0, "edge", "steel")
     bx = [p[0] for p in R["gshp"]["bores"]]; by = [p[1] for p in R["gshp"]["bores"]]
-    v.text((min(bx) + max(bx)) / 2, min(by) - 8, f"BORE FIELD: {R['gshp']['n']} x {R['gshp']['depth']:.0f} m, 6 m apart (header vault at the house)", .08, bg=True)
+    v.text((min(bx) + max(bx)) / 2, min(by) - 8, f"BORE FIELD: {R['gshp']['n']} x {R['gshp']['depth']:.0f} m, {R['gshp']['spacing']:g} m apart (header vault at the house)", .08, bg=True)
     for s, kd, pts in SV.SITE_LINES: v.line(pts, "edge", lw=1.4, color=COL.get({"loop": "pipe", "elec": "conduit"}.get(kd, kd), "#555555"))
     rows = [[a, b_, f"{d:.1f}", f"{req:g}", "ok" if d >= req else "SHORT"] for a, b_, d, req in SV.separations(h)]
     sh.table(17.6, 22.9, ["From", "To", "m", "Req. m", ""], rows, [2.2, 2.0, .7, .8, .7], h=.09, title="SEPARATIONS (OBC 8.2.1.6, CSA B149.1, NFPA 855; ASSUMED readings, confirm)")
     legend(sh, 17.7, 12.5, ("drain", "vent", "water", "pipe", "conduit", "gas"))
     sh.side_notes(["1. The lot is bare rock: the septic system is a treatment unit (Level IV) and a raised Type A bed on imported fill with its mantle; no in-ground bed.",
-                   "2. All lines are buried below frost in trenches blasted in the rock, insulated where shallow; they enter the house only through the sleeve stones SL-1 to SL-9.",
-                   "3. The DOAS intake and exhaust rise in two granite snorkels at the east gable, 10 ft apart; the main vent rises in a granite pillar.",
+                   "2. All lines are buried below frost in trenches blasted in the rock, insulated where shallow; they enter the house only through the sleeve stones.",
+                   "3. Three granite snorkels at the east gable: the intakes (heater, DOAS, kitchen make-up air) in one, the DOAS exhaust 10 ft south under the hood's outlet, the radon exhaust south of that. Gas lines go round the pads, never under them; a vaporizer stands by the propane tank; the main vent rises in a granite pillar.",
                    "4. Bores: thermal response test before the field is fixed; grouted full depth.", "5. Survey, a hydrogeologist's well location and the septic designer's percolation work are needed.",
                    f"6. Hail: the generator, battery and service cabinets have {h.p['hail']['lid_mm']:g} mm galvanized steel lids that overhang the louvres; the makers must accept them."]); return sh
 
 
 def sheets(h, proj):
     R = run(h)
-    n = ["1. Radiant floors heat and cool every finished room, above the dew point (a sensor stops each loop first). The DOAS supplies dried fresh air through small ducts and the bronze floor slots.",
+    n = ["1. Radiant floors heat and cool every finished room, above the dew point (a sensor stops each loop first). The DOAS supplies dried fresh air through small ducts and the brushed stainless floor slots.",
          "2. Concealed fan-coils only where the calcs say the floor cannot hold the room (FC). Nothing hangs in, or is fixed to, a bare-stone room; its air comes in through floor slots.",
          "3. Ducts and mains run in the floor zones (11 in clear under the joists); crossings of the frame beams are designed web openings. Every stone wall is crossed by a sleeve stone (SL).",
-         "4. The heater stays the only roof penetration: the DOAS breathes through snorkels at the east gable."]
+         "4. The heater stays the only roof penetration: the DOAS breathes through snorkels at the east gable.",
+         "5. Radon: a membrane on the floor's glass, sealed to walls, posts and lids; V-RN and its fan draw on the gravel under it. Eleven interlinked CO alarms: bedrooms, hall, kitchen, rec room, lounge, plant room.",
+         "6. A-F / A-FC bring the heater its own outdoor air: 8 in insulated, a tight damper at the gable, then a lidded channel in the basement floor, under the round room's north arch, into the table's pedestal."]
     return [hvac(h, proj, R, ("basement", "main"), "M-101", "HVAC plans: basement and main floor", n), hvac(h, proj, R, ("second", "attic"), "M-102", "HVAC plans: second floor and attic", n),
             m201(h, proj, R), p101(h, proj, R), e101(h, proj, R), e102(h, proj, R), c101(h, proj, R)]
