@@ -51,18 +51,18 @@
    "info": 38
   }
  },
- "seconds": 51.89776635169983,
+ "seconds": 61.3229775428772,
  "check_seconds": {
-  "a": 7.35,
-  "b": 3.23,
+  "a": 8.7,
+  "b": 2.96,
   "c": 1.38,
-  "d": 0.18,
-  "e": 0.05,
-  "f": 0.95,
-  "g": 10.01,
-  "h": 0.1,
-  "i": 1.71,
-  "j": 1.33
+  "d": 0.21,
+  "e": 0.07,
+  "f": 0.98,
+  "g": 9.02,
+  "h": 0.09,
+  "i": 1.89,
+  "j": 1.5
  },
  "light_source": "predicted from blender/build_scene.py lighting()",
  "rationale": {
@@ -309,7 +309,7 @@
     18.25,
     0.21,
     28.0,
-    29.66,
+    29.99,
     21.5,
     59.5
    ],
@@ -355,7 +355,7 @@
    "sev": "info",
    "level": "attic",
    "room": "Rec room",
-   "msg": "201 pieces of exposed stone in the room (by design: no flat ceiling)",
+   "msg": "293 pieces of exposed stone in the room (by design: no flat ceiling)",
    "at": [
     38.7,
     0.0,
@@ -374,14 +374,14 @@
    "room": "Studio",
    "msg": "2 pieces of exposed stone in the room (by design: no flat ceiling)",
    "at": [
-    82.34,
+    76.7,
     0.21,
     28.0,
     93.75,
     21.5,
     59.5
    ],
-   "key": "a:attic:Studio:exposed@88,11",
+   "key": "a:attic:Studio:exposed@85,11",
    "allowed": ""
   },
   {
@@ -391,7 +391,7 @@
    "room": "Office",
    "msg": "1 pieces of exposed stone in the room (by design: no flat ceiling)",
    "at": [
-    83.5,
+    82.34,
     28.5,
     28.0,
     84.75,
@@ -440,7 +440,7 @@
    "sev": "error",
    "level": "main",
    "room": "Kitchen",
-   "msg": "reached only through Breakfast / family room (open), Pantry (door 1-pan), Dining (open): open it off a hall, corridor, gallery or vestibule",
+   "msg": "reached only through Dining (open), Pantry (door 1-pan), Breakfast / family room (open): open it off a hall, corridor, gallery or vestibule",
    "at": [
     94.0,
     0.21,
@@ -451,23 +451,6 @@
    ],
    "key": "e:main:Kitchen:enfilade@103,13",
    "allowed": "owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall"
-  },
-  {
-   "check": "e",
-   "sev": "warning",
-   "level": "main",
-   "room": "Dining",
-   "msg": "also opens straight into Breakfast / family room (open): rooms of different use in a row",
-   "at": [
-    76.7,
-    0.21,
-    0.0,
-    94.0,
-    25.0,
-    12.0
-   ],
-   "key": "e:main:Dining:pass-through Breakfast / family room@85,13",
-   "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {
    "check": "e",
@@ -490,17 +473,17 @@
    "check": "e",
    "sev": "warning",
    "level": "main",
-   "room": "Breakfast / family room",
-   "msg": "also opens straight into Kitchen (open): rooms of different use in a row",
+   "room": "Dining",
+   "msg": "also opens straight into Breakfast / family room (open): rooms of different use in a row",
    "at": [
     76.7,
-    25.0,
+    0.21,
     0.0,
-    99.0,
-    49.79,
+    94.0,
+    25.0,
     12.0
    ],
-   "key": "e:main:Breakfast / family room:pass-through Kitchen@88,37",
+   "key": "e:main:Dining:pass-through Breakfast / family room@85,13",
    "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {
@@ -518,6 +501,23 @@
     12.0
    ],
    "key": "e:main:Breakfast / family room:pass-through Dining@88,37",
+   "allowed": "owner: one open living area, no doors between (2026-12-18)"
+  },
+  {
+   "check": "e",
+   "sev": "warning",
+   "level": "main",
+   "room": "Breakfast / family room",
+   "msg": "also opens straight into Kitchen (open): rooms of different use in a row",
+   "at": [
+    76.7,
+    25.0,
+    0.0,
+    99.0,
+    49.79,
+    12.0
+   ],
+   "key": "e:main:Breakfast / family room:pass-through Kitchen@88,37",
    "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {

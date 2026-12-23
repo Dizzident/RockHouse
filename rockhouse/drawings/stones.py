@@ -94,7 +94,7 @@ def block_types(h, proj):
     sh.ptext(.9, 4.5, "\n".join(["1. Drawn from the catalogue solids (rockhouse.stone.Kit) that the model sets and that are exported as STL in out/stl, true size in inches. The full catalogue is on ST-106.",
         "2. Every profile is a bar: sawn to section by full-length passes, then cross-cut to length. Work on a single piece is limited to kerfs, skewbacks, seats and rake cuts (the positioned faces on ST-106).",
         f"3. Outer faces honed. Joint faces sawn. Tolerance +/- 1/16 in on lands, heels, ties and kerfs; ties have {inch(W.play)} play in kerf and rebate, lugs and grooves {W.gap:g} in clearance. Ease exposed arrises 1/4 in.",
-        f"4. All granite joints are dry and {W.gap:g} in open. Do not fill, caulk or grout them. Sandstone is bedded on thin lime mortar for even bearing only.",
+        f"4. All granite joints are dry and {W.gap:g} in open. Do not fill, caulk or grout them. Sandstone walls and ribs are bedded on about {h.p['bedding']['bed_mm']} mm of hot-mixed quicklime, metakaolin and crushed sandstone, for even bearing only: weaker than the stone, and the house stands without it. Planks, keys and struts are set dry.",
         "5. Reject stone with cracks, mica bands, iron staining or sulphides. Granite absorption 0.40% maximum. Match thermal expansion within about 2 x 10^-6 per C if granites are mixed; one granite per course.",
         "6. Lift with clamps. No lifting holes in an outer face. Spares: 2% of every type, and 5% of baffle strips, stored on site."]), .12, wrap=260)
     return sh
@@ -279,7 +279,7 @@ def kitgrid(h, proj):
         f"1. Lattice: {W.width / 2:.0f} in along every wall from the inner face of the west gable (south and north walls) or of the south wall (gables), and {c * 12:.0f} in courses up from the first joint at {ftin(h.wall_z0)}. {round(14 / c)} courses to a {ftin(14)} storey; every floor is a course joint.",
         f"2. The roof is on the same lattice: one roof course of {R.course:.2f} in on the slope is {h.course * 12 * 18 / 21:.0f} in on plan and {c * 12:.0f} in of rise, so a gable rake steps one half bar per course and every rake stone is the same (WRL, WRR).",
         f"3. Stock lengths only. Granite skin: {W.width:.0f} and {W.width / 2:.0f} in. Sandstone: 54 and 36 in, closers 24 and 18 in; the cross walls also need a 30 in closer where a door jamb is off the half-bar lattice. Pier blocks: 36, 24 or 18 in each way.",
-        "4. Every pier, jamb and opening falls on the lattice; each window fills the skin panel between two piers. Sills and heads sit on course joints. Cross-wall door jambs are on the 6 in module with heads 8'-9\" above the floor, so each lintel is one of two lengths.",
+        "4. Every pier, jamb and opening falls on the lattice; each window fills the skin panel between two piers. Sills and heads sit on course joints. Cross-wall door jambs are on the 6 in module with heads 8'-9\" above the floor, so each lintel is one of two lengths. All sandstone lintels are two courses deep.",
         f"5. Cross-line piers are {ftin(h.p['pier'].get('cross_width', 5))} wide so the skin panels beside them are whole bars; the hall roof runs {inch(h.p['roof'].get('hall_past', 0) * 12)} past them. plank_z0 {ftin(h.p['roof']['plank_z0'])} puts the roof line through the lattice.",
         "6. Running bond: perpends of one course stand at least 9 in from those below; the model fills every run from stock with no cut piece."]), .12, wrap=160)
     return sh
@@ -294,8 +294,8 @@ def rib_pier_head(h, proj):
     KD.draw(v, KD.cut(h, M, win=w), None, "edge", lw=.5)
     label_codes(v, B, .065, only=lambda p, g: p.kind == "sandstone_rib" and g.area > 2.2)
     v.note((0, h.p["rib"]["spring_z"] + 1), (-17, 24), f"Springers RS: level courses of the\nsandstone wall", .085)
-    v.note((14, h.rib_intrados(14) + 2), (2, 60), "One ring of wedges RW on the v2 soffit,\neach with a level seat for its plank", .085)
-    v.note((D / 2 - 2, 58), (8, 68), "Level crown courses RL36 over the key", .085)
+    v.note((14, h.rib_intrados(14) + 2), (2, 60), "One ring of wedges RW on the v2 soffit, each in two\nparts (L, R), splits staggered, with a level plank seat", .085)
+    v.note((D / 2 - 2, 58), (8, 68), "Level crown courses RL24 + RL12 over the key", .085)
     # springers and seats, larger
     s2 = .5; w2 = (-8.5, 27.5, 9.5, 42.5); b = View(sh, "Springers and plank seats", (9.4, 14.6), ((w2[2] - w2[0]) * s2, (w2[3] - w2[1]) * s2), w2[:2], s2, '1/2" = 1\'-0"')
     B2 = KD.seen(h, M, rib, w2, near=0.0, far=-1.2); KD.draw(v=b, items=B2, fill=lambda p: "sandstone" if p.kind == "sandstone_rib" else "granite", layer="edge", lw=.5)
@@ -319,7 +319,7 @@ def rib_pier_head(h, proj):
     G = {x.item: x for x in checks.run(h)}; fa = [x for x in G.values() if "lat arch" in x.item]
     sh.ptext(19.0, 8.0, "NOTES", .16, bold=True)
     sh.ptext(19.0, 7.65, "\n".join([
-        f"1. Rib: solid sandstone {2 * h.p['rib']['leaf_in']:.0f} in wide, one ring of {sum(1 for d in K.rib if d['code'].startswith('RW')) + 1} wedges and {sum(1 for d in K.rib if d['code'].startswith('RC'))} crown pieces per half on the v2 soffit, joints square to it. Below plank level the rib is {sum(1 for d in K.rib if d['code'].startswith('RS'))} level-bedded springers in the sandstone wall (tas-de-charge). Springers are assumed, not designed: structural engineer to confirm.",
+        f"1. Rib: sandstone {2 * h.p['rib']['leaf_in']:.0f} in wide, each stone from course 16 up in two parts (24 and 12 in, splits staggered), one ring of {sum(1 for d in K.rib if d['code'].startswith('RW')) + 1} wedges and {sum(1 for d in K.rib if d['code'].startswith('RC'))} crown pieces per half on the v2 soffit, joints square to it. Below plank level the rib is {sum(1 for d in K.rib if d['code'].startswith('RS'))} level-bedded springers in the sandstone wall (tas-de-charge). Springers are assumed, not designed: structural engineer to confirm.",
         f"2. Rib, wall and pier stand with stone sliding on stone down to a friction of {max(v['friction'] for k in checks.allstone(h)['gravity'].values() for v in k.values()):.2f} (0.6 assumed; to be measured). The springer courses are what make it work.",
         f"3. Planks: {R.plank_t:g} in in the wings, {R.plank_hall:g} in over the hall, plumb beds, one rebate, two key grooves in each bed and a tongue groove in each end (S-106). Each end sits on a level seat cut in the rib wedge, wall or pier step below it.",
         f"4. Piers are plain granite blocks standing outside the cellular glass, their backs {inch(h.p['stone_unit']['wall']['pier_back'])} from the skin face; the glass runs on behind them. The end pier forms the corner: there are no corner stones. Where a skin panel ends against a pier, the pier block carries the baffle kerfs (a, b); at a corner the gable skin meets its back face (ca, cb).",

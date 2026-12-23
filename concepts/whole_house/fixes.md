@@ -1,6 +1,6 @@
-# Four stone fixes, on trial (2026-12-23)
+# Four stone fixes (adopted by the owner, 2026-12-23)
 
-Branch `stone-fixes`, switched by `stone_fixes` in `params.yaml` (`RH_FIX=none` gives the v2 house back). Assumed inputs and an unproven simulator, as in `README.md`: **not an engineer's approval.**
+Switched by `stone_fixes` in `params.yaml` (`RH_FIX=none` gives the house before them back). Assumed inputs and an unproven simulator, as in `README.md`: **not an engineer's approval.**
 
 | Fix | What changed |
 |---|---|
@@ -10,7 +10,7 @@ Branch `stone-fixes`, switched by `stone_fixes` in `params.yaml` (`RH_FIX=none` 
 | Beds | About 4 mm of hot-mixed quicklime, metakaolin and crushed sandstone under wall and rib stones; about 75 mm of the same with crushed granite on the rock under the footings (`bedding` in `params.yaml`) |
 
 ## Results, same tests
-| | v2 | With the fixes |
+| | Before | With the fixes |
 |---|---|---|
 | Earthquakes, 34 runs, to 7x | no collapse; a filler falls in 2 of 3 runs at 2.1x with friction 0.5, in all at 5x | nothing falls |
 | Lose a rib stone | up to 24 stones, 32.4 t | up to 9 stones, 1.6 t |

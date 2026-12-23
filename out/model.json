@@ -164,6 +164,26 @@
    "pier_width": 8.0,
    "thickness": 2.25
   },
+  "stone_fixes": {
+   "arch": true,
+   "lintel": true,
+   "rib": true,
+   "lime": true,
+   "pad": true
+  },
+  "bedding": {
+   "binder": "quicklime + metakaolin",
+   "bed_mm": 4,
+   "lump_mm": 2,
+   "bed_sand": "crushed sandstone offcuts",
+   "bed_mpa": [
+    2,
+    5
+   ],
+   "pad_mm": 75,
+   "pad_stone": "crushed granite offcuts",
+   "pad_mpa": 5
+  },
   "stone_unit": {
    "roof": {
     "t": 18.0,

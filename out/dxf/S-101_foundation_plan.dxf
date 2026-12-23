@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461397.982858796
+2461398.6134953704
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461397.983784722
+2461398.614537037
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{5D916E4F-94DC-45F2-9DB1-CDCB7517CCF4}
+{C98838F0-7899-4B23-801B-C71CF4C2F44A}
   9
 $VERSIONGUID
   2
-{2E2F760B-AE10-43F8-96C8-DC85EA869C28}
+{4121065D-FE8A-44FA-8E56-6EF9030934F4}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -30179,17 +30179,17 @@ AcDbMText
  71
 1
   3
-1. Strip footings: granite blocks 2'-3" thick,\P   5'-0" wide, underside -18'-0" on sound rock\P   cleaned and levelled with lean mortar. Two\P   rows under all four outside walls; under the\P   two cross walls single blocks 8'-0" long laid\P   ACROS
+1. Strip footings: granite blocks 2'-3" thick,\P   5'-0" wide, underside -18'-0" on sound rock,\P   cleaned and levelled with about 75 mm of hot-\P   mixed quicklime, metakaolin and crushed\P   granite (no Portland cement). Two rows under\P   all fou
   3
-S the wall, so no joint runs under it.\P2. Pier footings: -4'-6" to -2'-6", single\P   blocks 8'-0" x 2'-6" laid ACROSS the pier,\P   one to a row, from its back to 1'-6" past its\P   nose. Never two blocks side by side: the\P   joint would fall unde
+r outside walls; under the two cross\P   walls single blocks 8'-0" long laid ACROSS\P   the wall, so no joint runs under it.\P2. Pier footings: -4'-6" to -2'-6", single\P   blocks 8'-0" x 2'-6" laid ACROSS the pier,\P   one to a row, from its back to
   3
-r the load.\P3. Pier footings sit beside the basement cut.\P   Keep the rock bench intact. If joints dip\P   toward the cut, take piers down to basement\P   level.\P4. No columns in the walls (2026-12-22): the\P   jambs at every frame are solid 36 in
+ 1'-6" past its\P   nose. Never two blocks side by side: the\P   joint would fall under the load.\P3. Pier footings sit beside the basement cut.\P   Keep the rock bench intact. If joints dip\P   toward the cut, take piers down to basement\P   level.\
   3
- stone\P   from the footing to the rib, and the floor\P   beams sit in pockets in them.\P5. Mid-depth C1 posts (y = 25'-0") bear on 3 ft\P   square granite pads.\P6. ROCK: ASSUMED to carry 1000 kPa, earthquake\P   included. If the stones' friction pr
+P4. No columns in the walls (2026-12-22): the\P   jambs at every frame are solid 36 in stone\P   from the footing to the rib, and the floor\P   beams sit in pockets in them.\P5. Mid-depth C1 posts (y = 25'-0") bear on 3 ft\P   square granite pads.\P6
   3
-oves as\P   low as 0.5 the rock must carry 1380 kPa.\P   Geotechnical engineer to prove both.\P7. Heater (A-503): a 5'-0" square sandstone\P   hearth pier and a round sandstone wall 2'-0"\P   thick (16'-8 1/2" inside, two 4'-0" voussoir\P   arches), 
+. ROCK: ASSUMED to carry 1000 kPa, earthquake\P   included. If the stones' friction proves as\P   low as 0.5 the rock must carry 1380 kPa.\P   Geotechnical engineer to prove both.\P7. Heater (A-503): a 5'-0" square sandstone\P   hearth pier and a rou
   1
-through the basement floor to the\P   rock at -16'-0", carry the pit's stone ring\P   beam (17'-2 1/2" to 22'-0" across, dashed).\P   No C1 post under the pit.
+nd sandstone wall 2'-0"\P   thick (16'-8 1/2" inside, two 4'-0" voussoir\P   arches), through the basement floor to the\P   rock at -16'-0", carry the pit's stone ring\P   beam (17'-2 1/2" to 22'-0" across, dashed).\P   No C1 post under the pit.
   7
 Arial
   0
@@ -31299,7 +31299,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T04:35:19.251706+00:00
+1.4.5 @ 2026-12-23T19:43:26.783708+00:00
   0
 VISUALSTYLE
   5
@@ -37861,7 +37861,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T04:36:39.773650+00:00
+1.4.5 @ 2026-12-23T19:44:56.390431+00:00
   0
 ENDSEC
   0

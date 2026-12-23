@@ -12,9 +12,9 @@ This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at 
 
 | File | Contents |
 |---|---|
-| `out/RockHouse_drawings.pdf` | 40 sheets, 24 x 36 in: four floor plans, roof plan, elevations, sections, kitchen, stairs, windows, schedules, foundation, framing, steel, the stone kit (ST-101 to ST-106) and the services (M-101, M-102, M-201, P-101, E-101, E-102, C-101) |
+| `out/RockHouse_drawings.pdf` | 42 sheets, 24 x 36 in: four floor plans, roof plan, elevations, sections, kitchen, stairs, windows, schedules, foundation, framing, steel, the stone kit (ST-101 to ST-106) and the services (M-101, M-102, M-201, P-101, E-101, E-102, C-101) |
 | `out/dxf/` | The same sheets for CAD |
-| `out/RockHouse_calculations.pdf` | Loads and 173 checks. Also stone stability without steel, the sawn joints, rain, a v1 / v2 comparison, assumptions and sources |
+| `out/RockHouse_calculations.pdf` | Loads and all the checks. Also stone stability without steel, the sawn joints, rain, a v1 / v2 comparison, assumptions and sources |
 | `docs/kit_research.md` | How the stone kit was reduced and what it costs, with what is measured and what is assumed |
 | `out/v1/bill.json`, `out/v2/bill.json` | Every stone type and steel member, with counts, volumes and faces. Price them with `python -m rockhouse.cost out/v2/bill.json` |
 | `out/stills/` | Rendered views |
@@ -240,7 +240,7 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
   - **Snow and weak stone:** the hall planks went from 15 to 17 1/2 in. All checks pass under 10,000-year snow and with sandstone 20% weaker (the steel roof failed that by 15%). With it 45% weaker the planks bend up to 1.43 times their limit (1.68 before; the wing planks got worse, 1.06 to 1.43).
   - **It depends on:** a geotechnical engineer proving the rock (1,000 kPa, 1,380 if friction is as low as 0.5); friction measured at 0.6 or more on the real stone; every key and tongue driven tight; the upright joints beside the rib jambs packed; the level pier struts behind the east cross wall packed; every ring stone sounded for seams; gables strapped to the floors (72 straps; without them they rock but do not fall); attic sprinklers; and a structural engineer accepting dry stone with no ductility and the factor of 1.5.
   - **Building it:** one 8 t rolling support frame builds all eight ribs. Springers from RS14 up lean inward and need props until the ring closes. Never brace the first rib to a gable; shore the gables; never strip a whole roof slope at once.
-  - **Costs:** about the same as with the steel roof: $27.4M low, $63.3M mid, $110.3M high (with the 96 in footings), against $27.0M, $62.0M and $107.7M. The steel saved is spent on small granite parts. (An earlier study of the same roof guessed about equal.) The wider plates cost about 12% more heat through the roof.
+  - **Costs:** about the same as with the steel roof: $27.4M low, $63.3M mid, $110.3M high (with the 96 in footings), against $27.0M, $62.0M and $107.7M. The steel saved is spent on small granite parts. The four stone fixes of 2026-12-23 add $0.33M / $0.91M / $1.68M: now $27.8M, $64.3M and $112.2M. (An earlier study of the same roof guessed about equal.) The wider plates cost about 12% more heat through the roof.
 - **Skin plinth over the basement cut:** a real conflict. The plinth needs rock from y -2.54 ft; the cut is at -4.0 ft on the drawing and -5.0 in the model. A rock joint dipping about 46 to 63 degrees under a pier, if one exists there, would slide (factor about 0.6).
 - **Life safety:** the spiral stairs' crown ring spokes, the flue shell over the rec room, and the oculus girder. The heater takes its air from indoors.
 - **Code:** the attic has no legal way out but spiral stairs; bedroom window openings start 1.33 m over the floor (limit 1.0); the building area, 630 m2, is probably past Part 9's limit.
@@ -292,8 +292,10 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
     Sa(0.2) = 0.116 g at Bracebridge and 0.129 g at Huntsville against the 0.20 g placeholder used here, but the stone alone is not shown to hold it (calculation review above). A 1-in-10,000-year event may be about twice the code
     value (ESTIMATE). Central Italy, California and Japan are several times past it: the 10,000-year aim holds only in quiet regions. The site's hazard curve
     out to 1 in 10,000 years is needed, and the steel-free ribs may need more than they have.
-    **Whole-house block simulation, 2026-12-23** ([results and limits](concepts/whole_house/README.md)): 9,195 loose stones, no collapse in 34 runs to 7 times the 1-in-2,475-year shaking or in 60 what-if runs. Open findings, design not yet changed:
-    a filler stone beside the kitchen arch can fall; one lost collar stone brings down that rib (up to 32 t); uneven beds put hundreds of wall stones past the 10,000-year stress limit; the sandstone lintels are unproven for 10,000 years.
+    **Whole-house block simulation, 2026-12-23** ([results and limits](concepts/whole_house/README.md)): 9,195 loose stones, no collapse in 34 runs to 7 times the 1-in-2,475-year shaking or in 60 what-if runs. It found a loose stone by the kitchen arch,
+    ribs and an arch that one lost stone could bring down (up to 32 t), overstressed sandstone lintels and wall stones overstressed by uneven beds. **Fixed the same day** ([what changed, results, cost](concepts/whole_house/fixes.md)):
+    ribs and kitchen arch in bonded halves, lintels two courses deep, thin beds and a levelling layer of quicklime, metakaolin and crushed stone (no Portland cement). Now nothing falls in any earthquake run and a lost rib or arch stone drops 1.6 t at most.
+    Still open: an outer lintel lost whole drops up to 4.4 t; some wall stones and pier struts stay over the long-term limit where beds are uneven; no floor stops a falling stone; the bedding mix is untested.
 19. **Roof water numbers are model results, not tests.** In a strong gust, drips off the lip blow over the gutter into the drained cavity; the stone tongue under the gutter is only 7/8 in thick for the bottom foot of each bar. How much water clings to a worn edge, real gust pressures, moss, grit and insect nests in the gutters can only be settled by a spray test on a full-size panel, new and
     with worn edges. Not modelled close up: the ridge, gable and hall step. The chimney and ice were added on 2026-12-22.
     At the upper wear rate there is no margin left at 10,000 years, and the outer 4 in of the gable leg's half lap is gone. The ridge strips stand on the glass: if it perishes they drop and the wind path from slope to slope reopens.

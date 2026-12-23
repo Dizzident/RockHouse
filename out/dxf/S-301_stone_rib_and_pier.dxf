@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461397.98287037
+2461398.6135300924
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461397.983796296
+2461398.614548611
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{0614BF0C-87A2-4986-AD31-EB27B620A438}
+{23EB884D-1B57-41E1-8159-53AF5E30142A}
   9
 $VERSIONGUID
   2
-{40242DFE-ECD2-4C54-BA44-92C783E8870F}
+{1AEE7A89-EE99-4B61-A608-F53FA836C20D}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -17663,15 +17663,17 @@ AcDbMText
   3
 and 1.97 (hall), above the usual target of 2 for permanent arches. The lowest factor among the cases that fit is 1.04. This is how the roof works from the first day:\P   there is no steel in it.\P3. Earthquake: a rib alone starts to rock at about 0.1
   3
-00 g with the roof shaken 1.5 times as hard, against 0.123 g asked. The deck, keyed and tongued (S-106), carries the rest to the cross walls and gables, which\P   stand it. Friction 0.6 must be measured on the real stone.\P4. Ribs: one solid ring, 36
+00 g with the roof shaken 1.5 times as hard, against 0.123 g asked. The deck, keyed and tongued (S-106), carries the rest to the cross walls and gables, which\P   stand it. Friction 0.6 must be measured on the real stone.\P4. Ribs: one ring, 36 in wi
   3
- in wide, of sandstone wedges with joints sawn square to the soffit, on level-bedded springers in the sandstone wall; no mortar needed for stability. The haunches stand in the attic rooms.\P   Stones on ST-105. Two leaves (concept A, 2026-12-18): rib
+de, of sandstone wedges with joints sawn square to the soffit, each wedge from course 16 up in two parts (24 and 12 in) with the splits staggered, so that the loss of one part does not\P   drop the ring, on level-bedded springers in the sandstone wal
   3
- and sandstone wall, and the granite pier outside 0'-6" of cellular glass (pink). The thrust crosses the glass on granite struts at every frame pier\P   (A-502): level struts PS and climbing struts PZ, one pair a course on most courses, hooked at bot
+l; no mortar needed for stability. The haunches stand in the attic rooms. Stones on ST-105. Two leaves (concept A, 2026-12-18): rib and sandstone wall,\P   and the granite pier outside 0'-6" of cellular glass (pink). The thrust crosses the glass on g
   3
-h ends so they bond the leaves in tension too. The glass carries nothing; no steel crosses it.\P5. Drawn thrust lines use the frame spacing of the model (10'-0" wing, 13'-0" hall). The table is from the calculation report (thrust.run), which still us
+ranite struts at every frame pier (A-502): level struts PS and climbing struts PZ, one pair a course on most courses,\P   hooked at both ends so they bond the leaves in tension too. The glass carries nothing; no steel crosses it.\P5. Drawn thrust lin
+  3
+es use the frame spacing of the model (10'-0" wing, 13'-0" hall). The table is from the calculation report (thrust.run), which still uses 9 ft and 12 ft; the safety factors differ by less than\P   0.01.\P6. Take the support frame down slowly and even
   1
-es 9 ft and 12 ft; the safety factors differ by less than\P   0.01.\P6. Take the support frame down slowly and evenly: each ring settles a few millimetres as its joints close (S-106).
+ly: each ring settles a few millimetres as its joints close (S-106).
   7
 Arial
   0
@@ -18781,7 +18783,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T04:35:20.433607+00:00
+1.4.5 @ 2026-12-23T19:43:29.673066+00:00
   0
 VISUALSTYLE
   5
@@ -25343,7 +25345,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T04:36:40.602863+00:00
+1.4.5 @ 2026-12-23T19:44:57.320860+00:00
   0
 ENDSEC
   0

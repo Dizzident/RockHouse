@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461397.983240741
+2461398.613912037
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461397.983796296
+2461398.614548611
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{517E64EE-3F96-4638-B99F-D3B4AEACC42C}
+{A10A7386-AEE5-4D7B-B34E-FCB09F35274D}
   9
 $VERSIONGUID
   2
-{D13A8046-6B95-4B15-BCCA-073168B5D631}
+{3A3E0005-0EA3-4922-978C-2045EBA36D21}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -22265,11 +22265,11 @@ AcDbMText
   3
 cut to length. Work on a single piece is limited to kerfs, skewbacks, seats and rake cuts (the positioned faces on ST-106).\P3. Outer faces honed. Joint faces sawn. Tolerance +/- 1/16 in on lands, heels, ties and kerfs; ties have 3/8" play in kerf an
   3
-d rebate, lugs and grooves 0.375 in clearance. Ease exposed arrises 1/4 in.\P4. All granite joints are dry and 0.375 in open. Do not fill, caulk or grout them. Sandstone is bedded on thin lime mortar for even bearing only.\P5. Reject stone with crack
+d rebate, lugs and grooves 0.375 in clearance. Ease exposed arrises 1/4 in.\P4. All granite joints are dry and 0.375 in open. Do not fill, caulk or grout them. Sandstone walls and ribs are bedded on about 4 mm of hot-mixed quicklime, metakaolin and c
   3
-s, mica bands, iron staining or sulphides. Granite absorption 0.40% maximum. Match thermal expansion within about 2 x 10^-6 per C if granites are mixed; one granite per course.\P6. Lift with clamps. No lifting holes in an outer face. Spares: 2% of ev
+rushed sandstone, for even bearing only: weaker than the stone, and the house stands\P   without it. Planks, keys and struts are set dry.\P5. Reject stone with cracks, mica bands, iron staining or sulphides. Granite absorption 0.40% maximum. Match th
   1
-ery type, and 5% of baffle strips, stored on site.
+ermal expansion within about 2 x 10^-6 per C if granites are mixed; one granite per course.\P6. Lift with clamps. No lifting holes in an outer face. Spares: 2% of every type, and 5% of baffle strips, stored on site.
   7
 Arial
   0
@@ -23379,7 +23379,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T04:35:52.240772+00:00
+1.4.5 @ 2026-12-23T19:44:02.519547+00:00
   0
 VISUALSTYLE
   5
@@ -29941,7 +29941,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T04:36:40.964885+00:00
+1.4.5 @ 2026-12-23T19:44:57.768727+00:00
   0
 ENDSEC
   0

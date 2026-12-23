@@ -1,7 +1,7 @@
 # Whole-house stability study (2026-12-23)
 
 All 9,195 load-bearing stones (10,053 t with skin, snow and floors as weight) as separate blocks that only touch: joints push and rub, nothing pulls.
-**A design-stage study with assumed inputs, not an engineer's approval.** No design change has been made because of it.
+**A design-stage study with assumed inputs, not an engineer's approval.** The four fixes that came of it: `fixes.md`.
 
 | File | What it does |
 |---|---|
@@ -29,7 +29,7 @@ Textbook checks: sliding +4.4%, tipping +7.4%, sawn stack +6.0%, rocking time -1
    With no collapse in 60, the chance per run is below 5% (95% confidence). Shaking beyond 6x has about a 13% chance in 10,000 years and was only tried in the 7x runs.
    What matters: strength of shaking, friction, flatness of the beds and joint stiffness. Snow, wear, density and rock stiffness matter little.
 
-Fixes for these findings are on trial: `fixes.md`.
+Fixed for the most part the same day: `fixes.md`. The results below and above are for the house before that.
 
 **Gap found: the sandstone lintels had no hand calculation.** With arching, LR96 / LR132 / LR102 carry 0.32 / 0.97 / 0.40 MPa (limit 1.2). The simulator, whose stones cannot bend, gives up to 3.5 MPa: below breaking (6), but three times the long-term limit. Unproven for 10,000 years.
 
