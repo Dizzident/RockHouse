@@ -7,7 +7,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
-ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT)); OUT = ROOT / "out/whole_house"; F = .3048
+ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT)); OUT = Path(os.environ.get("WH_OUT") or ROOT / "out/whole_house"); F = .3048
 STR = ("footing", "sandstone_wall", "sandstone_rib", "sandstone_plank", "granite_pier", "granite_key", "granite_plank")
 TOL = .09                                                       # ft: faces further apart than this never meet
 
@@ -70,6 +70,13 @@ def main():
     from rockhouse.pieces import Shell
     from rockhouse.stonedata import GAMMA
     h = House(); S = Shell(h); P = [p for p in S.P if (p.kind in STR and p.part not in ("granite_struts", "granite_areaway")) or (p.code or "")[:2] in ("PS", "PZ")]      # PS, PZ: the granite struts between pier and wall; print(len(P), Counter((p.part or "-", p.kind) for p in P).most_common())
+    if os.environ.get("WH_CRACK"):                              # the listed stones cracked right through at mid-length, both halves in place
+        from copy import copy; ck = set(json.loads(Path(os.environ["WH_CRACK"]).read_text())); Q = []
+        for i, p in enumerate(P):
+            if i not in ck: Q.append(p); continue
+            b = p.m.bounding_box(); ax = int(b[4] - b[1] > b[3] - b[0]); e = [0., 0, 0]; e[ax] = 1.
+            for m in p.m.split_by_plane(e, (b[ax] + b[ax + 3]) / 2): q = copy(p); q.m = m; Q.append(q)
+        P = Q; print("cracked", len(ck), "->", len(P))
     B = np.array([p.m.bounding_box() for p in P]); FC = [faces(p.m) for p in P]; print("faces", sum(map(len, FC)))
     from scipy.sparse import coo_matrix
     order = np.argsort(B[:, 0]); J = []

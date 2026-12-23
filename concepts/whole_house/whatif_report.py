@@ -4,7 +4,7 @@ import json
 import numpy as np
 from scipy.stats import spearmanr
 import sim
-R = sorted((json.loads(l) for f in sim.OUT.glob("whatif_[01].jsonl") for l in open(f)), key=lambda d: d["run"]); g = lambda k: np.array([d[k] for d in R], float); s = g("scale"); rate = lambda x: x ** -1.88 / 2475
+R = sorted((json.loads(l) for f in sim.OUT.glob("whatif_[0-9].jsonl") for l in open(f)), key=lambda d: d["run"]); g = lambda k: np.array([d[k] for d in R], float); s = g("scale"); rate = lambda x: x ** -1.88 / 2475
 print(len(R), "runs; collapses (over 30 stones down):", sum(d["stopped"] for d in R), "; runs in which any stone fell:", sum(d["over_300mm"] > 0 for d in R))
 for a, b in ((1, 2.1), (2.1, 3.5), (3.5, 6.01)): q = (s >= a) & (s < b); print(f"  {a}-{b} x: {q.sum()} runs, a stone fell in {(g('over_300mm')[q] > 0).sum()}, more than 10 fell in {(g('over_300mm')[q] > 10).sum()}, 99% of the stones ended within (mm, median / worst run) {np.median(g('left_mm')[q]):.0f} / {g('left_mm')[q].max():.0f}")
 def logistic(y):

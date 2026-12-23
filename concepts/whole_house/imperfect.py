@@ -6,11 +6,16 @@ import numpy as np
 import sim
 
 
-def spoil(M, tol, seed):
+def limed(M):
+    """Contacts with a lime and sand bed under the fixes of 2026-12-23: the indoor sandstone and rib stones on each other and the footings, not the granite outdoors, the planks, the keys or the struts."""
+    k = M.kind.astype(str); s = np.isin(k, ["sandstone_wall", "sandstone_rib"]); f = k == "footing"; o = s | f; j = np.maximum(M.j, 0); return o[M.i] & (o[j] | (M.j < 0)) & (abs(M.n[:, 2]) > .5)
+
+
+def spoil(M, tol, seed, lime=None, rock=None):
     """tol (mm): the whole width of the error of a sawn face, 1/16 in either way = 3.2 mm. Gaps are measured from the first spot that touches."""
-    r = np.random.default_rng(seed); t = tol / 1000; nz = M.n[:, 2]; bed = abs(nz) > .5; up = np.where(nz < 0, M.i, M.j); lo = np.where(nz < 0, M.j, M.i); h = r.uniform(-t / 2, t / 2, len(M.m) + 1) * .5      # height error, half of it: the mason sorts stones by height in a course
+    r = np.random.default_rng(seed); t = tol / 1000; w = np.ones(len(M.a)) if lime is None else np.where(limed(M), lime / tol, 1.); w = w if rock is None else np.where(M.j < 0, rock / tol, w); nz = M.n[:, 2]; bed = abs(nz) > .5; up = np.where(nz < 0, M.i, M.j); lo = np.where(nz < 0, M.j, M.i); h = r.uniform(-t / 2, t / 2, len(M.m) + 1) * .5      # height error, half of it: the mason sorts stones by height in a course
     pid = np.unique(np.c_[M.i, M.j], axis=0, return_inverse=True)[1].ravel(); npair = pid.max() + 1; ga, gb = r.uniform(-1, 1, (2, npair)); L = np.zeros((npair, 3)); lo3 = np.full((npair, 3), 1e9); hi3 = -lo3; np.minimum.at(lo3, pid, M.pt); np.maximum.at(hi3, pid, M.pt); c = (lo3 + hi3) / 2; e = np.maximum(hi3 - lo3, .05); q = (M.pt - c[pid]) / e[pid]
-    g = t / 2 * (ga[pid] * q[:, 0] + gb[pid] * q[:, 1]) + r.uniform(0, t / 8, len(pid)) - h[lo]; a = np.full(len(M.m) + 1, 1e9); np.minimum.at(a, up[bed], g[bed]); G = np.maximum(M.g, 0).copy(); G[bed] += (g - a[up])[bed]; u = ~bed & (M.g < 1e-3); G[u] += r.uniform(0, t / 4, npair)[pid[u]]; M.g = G
+    g = t / 2 * (ga[pid] * q[:, 0] + gb[pid] * q[:, 1]) + r.uniform(0, t / 8, len(pid)) - h[lo]; g *= w; a = np.full(len(M.m) + 1, 1e9); np.minimum.at(a, up[bed], g[bed]); G = np.maximum(M.g, 0).copy(); G[bed] += (g - a[up])[bed]; u = ~bed & (M.g < 1e-3); G[u] += r.uniform(0, t / 4, npair)[pid[u]]; M.g = G
 
 
 def bending(M, F0):
@@ -32,7 +37,8 @@ def measure(M, r):
 
 if __name__ == "__main__":
     mu, seed = float(sys.argv[1]), int(sys.argv[2])
-    for tol in map(float, sys.argv[3:]):
+    for a in sys.argv[3:]:                                    # TOL, or TOL:LIME, or TOL:LIME:ROCK: stones sawn to TOL, the lime beds leaving LIME of it; the rock under the footings trimmed to ROCK, with no levelling layer
+        tol, lime = (*map(float, a.split(":")), None)[:2]; rock = float(a.split(":")[2]) if a.count(":") > 1 else None
         M = sim.house(mu); M.mat = np.load(sim.OUT / "blocks.npz")["mat"]
-        if tol: spoil(M, tol, seed)
-        r = M.run(settle=5.); d = np.linalg.norm(r["u"], axis=1) * 1000; R, u = measure(M, r); print(json.dumps(dict(tol_mm=tol, seed=seed, mu=mu, speed=round(r["speed"], 5), settle_mm=[round(float(v), 1) for v in np.percentile(d, [50, 99, 100])], **R)), flush=True); np.savez_compressed(sim.OUT / f"imperfect_{tol:g}_{seed}_{mu:g}.npz", use=u, F0=r["F0"], u=r["u"])
+        if tol: spoil(M, tol, seed, lime, rock)
+        r = M.run(settle=5.); d = np.linalg.norm(r["u"], axis=1) * 1000; R, u = measure(M, r); print(json.dumps(dict(tol_mm=tol, lime_mm=lime, rock_mm=rock, seed=seed, mu=mu, speed=round(r["speed"], 5), settle_mm=[round(float(v), 1) for v in np.percentile(d, [50, 99, 100])], **R)), flush=True); np.savez_compressed(sim.OUT / f"imperfect_{tol:g}{f'l{lime:g}' if lime else ''}{f'r{rock:g}' if rock else ''}_{seed}_{mu:g}.npz", use=u, F0=r["F0"], u=r["u"])

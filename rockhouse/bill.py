@@ -19,6 +19,7 @@ import numpy as np
 import trimesh
 import yaml
 from .model import House, ROOT, FT
+from .stone import fixes
 
 M3 = FT ** 3
 REJECT = yaml.safe_load((ROOT / "kit/stones.yaml").read_text())["reject"]
@@ -82,10 +83,18 @@ def same(a, b, mirror=False):
 
 TRIM = [31]                                                                 # roof stones trimmed round the heater's stack (Shell.trimmed), set by pieces()
 
+LIME = [0, 0]                                                              # m2 of lime bed and m3 of levelling layer under the footings, set by pieces()
+
+
+def lime(h, S):
+    """m2 of thin bed (params bedding; stone_fixes.lime) under every indoor wall stone and rib stone, and m3 of levelling layer on the rock under every footing block (stone_fixes.pad), by the stone's own width and mean length."""
+    def area(*kinds): k = [p for p in S.P if p.kind in kinds]; b = np.array([p.m.bounding_box() for p in k]); return float((np.array([p.m.volume() for p in k]) / (b[:, 5] - b[:, 2])).sum()) * FT ** 2
+    fx = fixes(h); return [round(area("sandstone_wall", "sandstone_rib")) if "lime" in fx else 0, round(area("footing") * h.p["bedding"]["pad_mm"] / 1000, 1) if "pad" in fx else 0]
+
 
 def pieces(h):
     from .pieces import Shell
-    S = Shell(h); TRIM[0] = S.trimmed; K = S.kit; n = defaultdict(int); types = defaultdict(lambda: dict(n=0, hands=set())); steel_ft3 = floor_ft3 = 0; out = []
+    S = Shell(h); TRIM[0] = S.trimmed; LIME[:] = lime(h, S); K = S.kit; n = defaultdict(int); types = defaultdict(lambda: dict(n=0, hands=set())); steel_ft3 = floor_ft3 = 0; out = []
     for p in S.P:
         if p.code: n[p.code] += 1; continue
         v, a, f, I, s, dims = shape(p.m); floor = p.kind == "steel" and p.key[0] == 1       # pieces.Shell.steel: 1 = floors, posts and curbs; the roof has none since 2026-12-22
@@ -188,7 +197,7 @@ def kitchen(h):
 
 def build(h=None):
     h = h or House(); P, steel, floor = pieces(h)
-    return dict(version=h.p["project"].get("version", "v1"), pieces=P, steel_ft3=steel, steel_floor_ft3=floor, heater=heater(h), services=services(h), fitout=fitout(h), kitchen=kitchen(h), **rest(h))
+    return dict(**({"lime_bed_m2": LIME[0]} if LIME[0] else {}), **({"footing_pad_m3": LIME[1]} if LIME[1] else {}), version=h.p["project"].get("version", "v1"), pieces=P, steel_ft3=steel, steel_floor_ft3=floor, heater=heater(h), services=services(h), fitout=fitout(h), kitchen=kitchen(h), **rest(h))
 
 
 if __name__ == "__main__":

@@ -28,6 +28,9 @@ stone_handling:
               src: "ASSUMED; low = shared over a production run of houses"}
   temporary: {v: [0.08, 0.15], unit: "share of stone work: scaffold, cranes standing, protection", src: ASSUMED}
 
+lime_bed_m2: {v: [35, 125], unit: "$/m2 of bed: about 4 mm of hot-mixed quicklime, metakaolin and crushed sandstone under the wall stones and the ribs: material, mixing and sieving on site, wetting, screeding, about 0.03 to 0.10 crew hours a stone more than a dry bed", src: ASSUMED}
+footing_pad_m3: {v: [900, 2500], unit: "$/m3: the same binder with crushed granite, about 75 mm on the cleaned rock under the footings, screeded level", src: ASSUMED}
+bedding_tests: {v: [40000, 120000], unit: "$: trial mixes, small walls, frost, salt and healing tests, once; shared by later houses", src: ASSUMED}
 support_frame: {v: [150000, 300000], unit: "$: one rolling steel frame that carries a rib until its ring closes, with jacks, rails, side bracing, and raking shores for the gables; reusable on the next house", src: "ASSUMED (concepts/allstone/frame.py: about 8 t, 403 kN a ring)"}
 gable_tie: {v: [170, 400], unit: "$ each: stainless strap and anchors from a floor to a gable, renewable from the room", src: ASSUMED}
 steel_t:     {v: [12000, 30000], unit: "$/t duplex 2205, fabricated and erected",

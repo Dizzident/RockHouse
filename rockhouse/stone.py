@@ -17,6 +17,7 @@ Sandstone   a rebated bar behind the skin, plain blocks elsewhere; planks are ba
 The functions block(), backing(), special(), make() return the same solids in the axes the shop drawings were written for
 (u along, s up, n inward), as before."""
 import math
+import os
 from functools import lru_cache
 from pathlib import Path
 import numpy as np
@@ -452,6 +453,14 @@ def ridge_plank(J, L, hgt=None, end=None):
 
 
 # ------------------------------------------------------------ ribs and the kitchen arch
+def fixes(h):
+    """The stone fixes of 2026-12-23 (params stone_fixes; RH_FIX=arch,lintel,rib or none tries them one by one)."""
+    e = os.environ.get("RH_FIX"); return {k for k, v in h.p.get("stone_fixes", {}).items() if v} if e is None else set(e.split(",")) - {"none"}
+
+
+def bond_cut(n): return 24 if n % 2 else 12          # in along the rib's 36: where ring stone n is split, so no split stands over another
+
+
 def on_lattice(h):
     """True if this house stands on the kit lattice: 18 in of plan to one 21 in wall course, the plank line through the
     lattice, 24 in of sandstone, 50 ft deep. Then its stones are the catalogue's. Design studies also try houses that are not."""
@@ -545,14 +554,16 @@ def arch_stones(h, n=8, depth=30.0, thick=24.0):
     out = []; ok = lambda q: abs(CrossSection([_ccw(q)]).area()) > 150 and np.ptp(np.array(q)[:, 1]) > 5; thin = []
     for k in range(k0, k1):
         band = fill ^ _cs([(-1, 21 * k), (W, 21 * k), (W, 21 * k + 21), (-1, 21 * k + 21)])
+        long_ = "arch" in fixes(h) and band.bounds()[2] - band.bounds()[0] > 48      # a long filler hung out over the ring and carried the wall in bending: split, its inner half loads the ring
         for a in range(0, int(m), 36):
-            cell = band ^ _cs([(a, 0), (a + 36, 0), (a + 36, 999), (a, 999)]) if 21 * k + 21 > zc + R + depth - 12 else band if a == 0 else None      # only the course over the crown is long enough to need perpends
+            cell = band ^ _cs([(a, 0), (a + 36, 0), (a + 36, 999), (a, 999)]) if 21 * k + 21 > zc + R + depth - 12 or long_ else band if a == 0 else None      # only the course over the crown is long enough to need perpends
             for q in (cell.to_polygons() if cell is not None else []):
                 if not ok(q): thin += [a] if k == k1 - 1 else []; continue
                 q = np.array(q); i = len(out); rect = len(q) == 4 and abs(abs(CrossSection([q]).area()) - np.ptp(q[:, 0]) * 21) < 1e-6; code = f"SC{round(np.ptp(q[:, 0]))}" if rect else f"AF{k}{'abcdef'[a // 36]}"
                 name = "Stone beside the kitchen arch, course %d" % k; out.append(dict(code=code, name=name, poly=q * (-1, 1) + (W, 0), flip=True, k=k))               # the far half: mirror images
                 cut = (CrossSection([q]) - pocket).to_polygons(); same = len(cut) == 1 and abs(abs(CrossSection(cut).area()) - abs(CrossSection([q]).area())) < 1e-6
                 if same: out.append(dict(code=code, name=name, poly=q, flip=False, k=k))
+                elif "arch" in fixes(h): out.append(dict(code=f"AF{k}{'abcdef'[a // 36]}p", name=name + ", with the girder pocket sawn half way through", poly=q, flip=False, k=k, pocket=(W - y - 9, 142, W - y + 9, 21 * k1 + 1)))
                 else: out += [dict(code=f"AF{k}{'abcdef'[a // 36]}p{t or ''}", name=name + ", at the girder pocket", poly=np.array(c), flip=False, k=k) for t, c in enumerate(cut) if ok(c)]
     cap = None
     if thin:                                                             # over the crown the last band is a feather edge: there the course above is cut to the back of the ring instead
@@ -621,12 +632,23 @@ class Kit:
         add("SB36n", f"Sandstone jamb bar behind a frame pier, 36 in, pocketed for two climbing pier struts, notched {PK['w']:g} x {PK['d']:g} in for the end of a floor beam", *S, lambda: sand_bar(W, 36) - two() - cube(18 - PK["w"] / 2, 24 - PK["d"], -1, 18 + PK["w"] / 2, 25, c + 1))
         add("BP12", f"Pad stone under a floor beam's end, {PK['w']:g} in, {PK['pad']:g} in high, between the ends of two lintels", *S, lambda: cuboid(PK["w"], 24, PK["pad"]))
         for L in (54, 36, 30, 24, 18, 12): add(f"SC{L}", f"Sandstone block, {L} in", *S, lambda L=L: cuboid(L, 24, c))
-        for L in (48, 54): add(f"LT{L}", f"Sandstone lintel, {L} in", *S, lambda L=L: cuboid(L, 24, c))
-        for L in (96, 102, 132): add(f"LR{L}", f"Sandstone lintel over an outer opening, {L} in (12 in bearing each side, 18 in at a corner), rebated like the bars for the ties", *S, lambda L=L: sand_bar(W, L))
+        FX = fixes(h)
+        if "lintel" in FX:                                                       # two courses deep: bending stress a quarter of one course (2026-12-23). The ends of an outer lintel stop at one course, under the jamb stones
+            for L in (48, 54): add(f"LT{L}", f"Sandstone lintel, {L} in, two courses deep", *S, lambda L=L: cuboid(L, 24, 2 * c))
+            add("LT48p", "Sandstone lintel, 48 in, two courses deep, pocketed for a bridge girder", *S, lambda: cuboid(48, 24, 2 * c) - cube(6, -1, c, 24, 12, 2 * c + 1))
+            for L, sfx, a_, b_ in ((96, "", 12, 84), (102, "", 0, 90), (102, "r", 12, 102)): add(f"LR{L}{sfx}", f"Sandstone lintel over an outer opening, {L} in, two courses deep, its ends one course where a jamb stone stands on them", *S, lambda L=L, a_=a_, b_=b_: sand_bar(W, L) + cube(a_, 0, c - .01, b_, 24, 2 * c))
+            for sfx, y0_, y1_ in (("f", 0, 12), ("b", 12, 24)): add(f"LR132{sfx}", f"Sandstone lintel over a hall opening, 132 in, two courses deep, {'outer' if sfx == 'f' else 'inner'} half", *S, lambda y0_=y0_, y1_=y1_: ((sand_bar(W, 132) + cube(12, 0, c - .01, 120, 24, 2 * c)) ^ cube(-1, y0_, -1, 133, y1_, 99)).translate((0, -y0_, 0)))
+        else:
+          for L in (48, 54): add(f"LT{L}", f"Sandstone lintel, {L} in", *S, lambda L=L: cuboid(L, 24, c))
+          for L in (96, 102, 132): add(f"LR{L}", f"Sandstone lintel over an outer opening, {L} in (12 in bearing each side, 18 in at a corner), rebated like the bars for the ties", *S, lambda L=L: sand_bar(W, L))
         add("SP18", "Sandstone block behind a girder pocket", *S, lambda: cuboid(18, 12, c))
         self.arch = A = arch_stones(h); add("AV", "Kitchen arch voussoir", *S, lambda: slab(A["vous"], 0, A["thick"]), "xyz")
+        if "arch" in FX: [add(f"AV{w_}", f"Kitchen arch voussoir, {w_} in part", *S, lambda w_=w_: slab(A["vous"], 0, w_), "xyz") for w_ in (16, 8)]      # every ring stone in two through the wall, the splits staggered like the ribs'
         for d in A["fill"]:
-            if d["code"] not in self.types: q = np.array(d["poly"]) * ((-1, 1) if d["flip"] else (1, 1)); add(d["code"], d["name"], *S, lambda q=q: slab(q - q.min(0), 0, A["thick"]))
+            if d["code"] not in self.types: q = np.array(d["poly"]) * ((-1, 1) if d["flip"] else (1, 1)); add(d["code"], d["name"], *S, lambda q=q, b=d.get("pocket"): slab(q - q.min(0), 0, A["thick"]) - (cube(b[0], -1, b[1], b[2], 12, b[3]).translate((-q[:, 0].min(), 0, -q[:, 1].min())) if b else Manifold()))
+        if "arch" in FX:                                                         # the skewback the ring stands on, in two as well
+            sk = next(d for d in A["fill"] if d["k"] == A["k"][0] and d["code"].startswith("AF")); q = np.array(sk["poly"]) * ((-1, 1) if sk["flip"] else (1, 1)); self.skew = sk["code"]
+            for w_ in (16, 8): add(f"{self.skew}{w_}", sk["name"] + f", under the foot of the ring, {w_} in part", *S, lambda q=q, w_=w_: slab(q - q.min(0), 0, w_))
         # ribs
         self.rib, self.rib_joints, self.rib_info = rib_stones(h); self.leaf = 2 * h.p["rib"]["leaf_in"] + h.p["rib"]["slot_in"]
         Z = pocketed(h); self.beam_seat = rib_pockets(h)
@@ -635,6 +657,10 @@ class Kit:
                 note = (", pocketed for two climbing pier struts" if d["code"] in Z else "") + (f", notched {PK['w']:g} in wide from the soffit for the end of an attic floor beam" if zt else "")
                 add(d["code"] + sfx, d["name"] + note, "sandstone_rib", "sandstone", lambda q=np.array(d["poly"]), z=d["code"] in Z, zt=zt: bar(q - q.min(0), 0, self.leaf) - (two() if z else Manifold())
                     - (cube(18 - PK["w"] / 2, attic_seat(h)[0] - q[:, 0].min(), zt[0] - q[:, 1].min(), 18 + PK["w"] / 2, 99, zt[1] - q[:, 1].min()) if zt else Manifold()), "yxz")
+                if "rib" in FX and d["order"] >= 5:                              # from course 16 up: every ring stone in two, the splits staggered from stone to stone, so no one stone carries the ring alone
+                    w_ = bond_cut(d["order"])
+                    for e_, x0_, x1_ in (("L", 0, w_), ("R", w_, self.leaf)): add(d["code"] + sfx + e_, d["name"] + note + f", {x1_ - x0_:g} in part", "sandstone_rib", "sandstone", lambda k=d["code"] + sfx, x0_=x0_, x1_=x1_: (self.solid(k) ^ cube(x0_, -99, -99, x1_, 999, 999)).translate((-x0_, 0, 0)), "yxz")
+        if "rib" in FX: [add(f"RL{w_}", f"Rib crown block, {w_} in part", "sandstone_rib", "sandstone", lambda w_=w_: bar([(0, 0), (36, 0), (36, c), (0, c)], 0, w_), "yxz") for w_ in (24, 12)]
         add("RL36", "Rib crown block", "sandstone_rib", "sandstone", lambda: bar([(0, 0), (36, 0), (36, c), (0, c)], 0, self.leaf), "yxz")
         # planks: seats at a rib or pier, at a cross wall, and the stopped seats of the end bay over the gable wall or the end pier
         fr, cr, e = 18.25, 30.25, 51 - g / 2; og, op, hp = (e - 24.25, e + .25), (e - h.tw * 12 - .25, e + 18.25), 57.25; neg = lambda q: (-q[1], -q[0]); th = R.plank_hall

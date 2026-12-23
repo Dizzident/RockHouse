@@ -18,7 +18,7 @@ import numpy as np
 from manifold3d import Manifold
 from .model import House, ROOT
 from .scene import box, union
-from .stone import Kit, attic_seat, rib_pockets, roof_axes, short_springers, strut_rows, strut_x, pocketed, ZX
+from .stone import Kit, attic_seat, rib_pockets, roof_axes, short_springers, strut_rows, strut_x, pocketed, ZX, fixes, bond_cut
 from . import heater as HT
 
 OUT = ROOT / "out" / "pieces"; COLS = 128
@@ -97,6 +97,9 @@ def pier_footings(h):
     return out
 
 
+SWAP_BOND = {("E", 20): 30, ("W", 20): 30}          # in: where this course wants its joints when the gable lintels are two courses deep, so none stands over another (found by trying every course)
+
+
 class Shell:
     def __init__(self, h, kit=None):
         self.h = h; self.kit = kit or Kit(h); self.P = []; self.J = defaultdict(list); self.stacked = 0; self.own = {}; L, D, t = h.L * 12, h.D * 12, h.tw * 12; c0, c1 = h.p["plan"]["wing"] * 12, h.hall_x[1] * 12; cw = h.p["plan"]["cross_wall"] * 12
@@ -105,7 +108,7 @@ class Shell:
         self.u = dict(S=lambda x: x, N=lambda x: L - x, W=lambda y: D - y, E=lambda y: y, CW=lambda y: y, CE=lambda y: D - y)
         W = self.kit.W; f = math.radians(W.fall_deg); cf, sf = math.cos(f), math.sin(f); self.BF = M4([[1, 0, 0], [0, cf, sf], [0, -sf, cf]], (0, W.cover + W.groove_w / 2 + .1 * sf, .1 * cf))     # a baffle leans with its kerfs
         self.nb, self.ns, self.t = W.pier_back, W.sand, t                     # pier back and sandstone face, from the skin face; skin face from the inner face
-        self.cover = defaultdict(list); self.pending = []                     # sandstone laid, by (wall, course): (u0, u1); wall ties waiting for the course above
+        self.fx = fixes(h); self.swap = SWAP_BOND if "lintel" in self.fx else {}; self.deep = {}; self.cover = defaultdict(list); self.pending = []                     # sandstone laid, by (wall, course): (u0, u1); wall ties waiting for the course above
         self.footings(); self.steel(); self.walls(); self.cross_walls(); self.ribs(); self.planks(); self.roof(); self.stack()
 
     def add(self, m, *a, **k): self.P.append(Piece(m, *a, **k))
@@ -254,6 +257,7 @@ class Shell:
                         if k in sb: self.put("SB36n" if k == -1 or (k == 7 and not hall_[g]) else "SB36", F.at(g - 18, self.ns, 21 * k), (k, 0, f), part="sandstone_walls")
                         [self.put("SR6", F.at(g + x, self.ns, 21 * k), (k, 0, f), part="sandstone_walls") for x, d in ((-24, -1), (18, 1)) if ex[g, d]]        # a 6 in bar to the jamb of an inset window
                         ch.append((g - 18 - 6 * ex[g, -1], g + 18 + 6 * ex[g, 1]))
+                    elif "lintel" in self.fx and k == 14 and hall_[g] and any(o[3] == 13 for o in ops): self.put("SR36", F.at(g - 18, self.ns, 21 * k), (k, 0, f), part="sandstone_walls"); ch.append((g - 18, g + 18))      # it stands on the ends of two deep hall lintels
                     elif head[g] or seat: self.put("BP12" if seat else "SR12", F.at(g - 6, self.ns, 21 * k), (k, 0, f), part="sandstone_walls"); ch.append((g - 6, g + 6))
                 holes = ch + self.lintels(F, ops, k, a, L - b, ch)
                 self.leaf(F, k, a, L - b, holes, self.ns, WALL, "SC" if k < 0 else "ST" if k == 18 else "SR")
@@ -273,10 +277,16 @@ class Shell:
         out = []
         for a, b, ks, kh, kind in ops:
             if ks < k < kh: out.append((a, b))
+            elif k == kh + 1 and (F.name, kh, a) in self.deep: out.append(self.deep[F.name, kh, a])
             elif k == kh:
                 gs = [g for g in [a - h1 for h0, h1 in holes if h1 <= a] + [h0 - b for h0, h1 in holes if h0 >= b] if g > 0]; e = min(gs) if gs and min(gs) < 24 else 12
                 x0, x1 = a - e, b + e; x0, x1 = (lo if 0 < x0 - lo < 12 else x0), (hi if 0 < hi - x1 < 12 else x1)
-                out.append((x0, x1)); self.put(f"LR{x1 - x0}", F.at(x0, self.ns, 21 * k), (k, 0, F.name), part="sandstone_walls"); self.cover[F.name, k].append((x0, x1))
+                out.append((x0, x1))
+                if "lintel" in self.fx:
+                    u = (x0 if x1 - x0 == 102 and x0 == lo else x0 + 12, x1 if x1 - x0 == 102 and x1 == hi else x1 - 12); self.deep[F.name, k, a] = u; n_ = f"LR{x1 - x0}" + ("r" if x1 - x0 == 102 and u[0] > x0 else "")
+                    for c_, dy in ((n_ + "f", 0), (n_ + "b", 12)) if x1 - x0 == 132 else ((n_, 0),): self.put(c_, F.at(x0, self.ns + dy, 21 * k), (k, 0, F.name), part="sandstone_walls")
+                else: self.put(f"LR{x1 - x0}", F.at(x0, self.ns, 21 * k), (k, 0, F.name), part="sandstone_walls")
+                self.cover[F.name, k].append((x0, x1))
         return out
 
     def tie_up(self):
@@ -293,7 +303,7 @@ class Shell:
         for h0, h1 in sorted(holes) + [(b, b)]:
             h0, h1 = max(h0, a), min(h1, b)
             if h0 > x:
-                r = fill(x, h0, self.J[f, k - 1] + hang, stock, pref=0 if k % 2 == 0 else 18)
+                r = fill(x, h0, self.J[f, k - 1] + hang, stock, pref=self.swap.get((f, k), 0 if k % 2 == 0 else 18))
                 if r is None: raise ValueError(f"wall {f} course {k}: {x}..{h0} cannot be filled from stock")
                 u = x
                 for l in r:
@@ -433,18 +443,26 @@ class Shell:
             for k in range(-9, 36):
                 a, b = (0, D) if k <= 18 else (18 * k - 348, 948 - 18 * k); holes = [o[:2] for o in doors if o[2] <= k < o[3]]
                 for o in doors:
-                    if k == o[3]: holes.append((o[0] - 6, o[1] + 6)); self.put(f"LT{o[1] - o[0] + 12}", F.at(o[0] - 6, 0, 21 * k), (k, 0, f), part="sandstone_walls")
+                    x0 = o[0] - 6; cut_ = "lintel" in self.fx and any(p0 < o[1] + 6 and p1 > x0 for p0, p1 in pockets) and o[3] + 1 in (6, 7)      # the girder's pocket falls in the lintel's upper course
+                    if cut_: assert min(p0 for p0, p1 in pockets if p1 > x0) == x0 + 6 and o[1] - o[0] == 36
+                    if "lintel" in self.fx and k == o[3] + 1: holes.append((x0, o[1] + 6))
+                    if k == o[3]: holes.append((o[0] - 6, o[1] + 6)); self.put(f"LT{o[1] - o[0] + 12}" + "p" * cut_, F.at(o[0] - 6, 0, 21 * k), (k, 0, f), part="sandstone_walls")
                 if arch and arch[2] <= k < A["k"][0]: holes.append(arch[:2])
                 if arch and A["k"][0] <= k < A["k"][1]: holes.append((a0, a0 + A["width"]))
                 if arch and A["cap"] and k == A["k"][1]: holes.append((a0 + A["cap"][0], a0 + A["cap"][1]))        # the stones over the crown stand in this course
                 for p0, p1 in pockets if k in (6, 7) else []:
-                    if not (arch and a0 <= p0 < a0 + A["width"]): holes.append((p0, p1)); self.put("SP18", F.at(p0, 12, 21 * k), (k, 0, f), part="sandstone_walls")
+                    if not (arch and a0 <= p0 < a0 + A["width"]) and not any(h0 <= p0 < h1 for h0, h1 in holes): holes.append((p0, p1)); self.put("SP18", F.at(p0, 12, 21 * k), (k, 0, f), part="sandstone_walls")
                 self.leaf(F, k, a, b, holes, 0, CROSS, "SC")
             if arch:
                 m, zc = A["centre"]
-                for i, q in enumerate(A["angles"]): self.put("AV", F.at(a0 + m, 0, zc) @ M4([[math.cos(q), 0, math.sin(q)], [0, 1, 0], [-math.sin(q), 0, math.cos(q)]]), (A["k"][0] + 1 + min(i, len(A["angles"]) - 1 - i), 0, f), part="sandstone_walls")
+                for i, q in enumerate(A["angles"]):
+                  for c_, y0 in ((("AV16", 0), ("AV8", 16)) if i % 2 else (("AV8", 0), ("AV16", 8))) if "arch" in self.fx else (("AV", 0),): self.put(c_, F.at(a0 + m, y0, zc) @ M4([[math.cos(q), 0, math.sin(q)], [0, 1, 0], [-math.sin(q), 0, math.cos(q)]]), (A["k"][0] + 1 + min(i, len(A["angles"]) - 1 - i), 0, f), part="sandstone_walls")
                 for d in A["fill"]:
                     q = np.array(d["poly"]); lo, hi = q.min(0), q.max(0); T = F.at(a0 + hi[0], A["thick"], lo[1]) @ turned(0, 0) if d["flip"] and d["code"].startswith("AF") else F.at(a0 + lo[0], 0, lo[1])
+                    if "arch" in self.fx and d["code"] == self.kit.skew:
+                        far = d["flip"]; s_ = 8 if far else 16                   # measured from the west face; the foot of the ring that stands on it is split the other way
+                        for w_, y0 in ((s_, 0), (24 - s_, s_)): self.put(f"{d['code']}{w_}", F.at(a0 + hi[0], y0 + w_, lo[1]) @ turned(0, 0) if far else F.at(a0 + lo[0], y0, lo[1]), (d["k"], 0, f), part="sandstone_walls")
+                        continue
                     self.put(d["code"], T, (d["k"], 0, f), part="sandstone_walls")
 
     # ---- ribs
@@ -455,10 +473,14 @@ class Shell:
             F = self.F[side]
             for j, g in enumerate(h.frames):
                 for i, x0 in enumerate(((g if side == "HS" else h.L - g) * 12 - lf / 2,)):
-                    for d in K.rib: lo = np.array(d["poly"]).min(0); self.put(d["code"] + ("t" if g in h.hall_lines and d["code"] + "t" in K.types else ""), F.at(x0, lo[0], lo[1]), (d["order"], j, i), part="sandstone_ribs")
+                    for d in K.rib:
+                        lo = np.array(d["poly"]).min(0); c_ = d["code"] + ("t" if g in h.hall_lines and d["code"] + "t" in K.types else "")
+                        for e_, dx in (("L", 0), ("R", bond_cut(d["order"]))) if c_ + "L" in K.types else (("", 0),): self.put(c_ + e_, F.at(x0 + dx, lo[0], lo[1]), (d["order"], j, i), part="sandstone_ribs")
                     if side == "HS":
                         for k in range(K.rib_info["crown"], 36):
-                            for y in range(18 * k - 348, 948 - 18 * k, 36): self.put("RL36", F.at(x0, y, c * k), (n + k, j, i), part="sandstone_ribs")
+                            for y in range(18 * k - 348, 948 - 18 * k, 36):
+                                w_ = bond_cut(n + k)
+                                for c_, dx in ((f"RL{w_}", 0), (f"RL{36 - w_}", w_)) if "rib" in self.fx else (("RL36", 0),): self.put(c_, F.at(x0 + dx, y, c * k), (n + k, j, i), part="sandstone_ribs")
 
     # ---- roof
     def bays(self):

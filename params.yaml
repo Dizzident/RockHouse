@@ -35,6 +35,12 @@ rib: {leaf_in: 18.0, slot_in: 0.0, pocket: {w: 12.0, d: 10.0, edge: 1.0, pad: 15
 # the load (cross_width, pier_width; 2026-12-22, earthquake pressure on the rock, concepts/allstone/toe.py)
 footing: {wall_width: 5.0, cross_width: 8.0, pier_width: 8.0, thickness: 2.25}
 
+stone_fixes: {arch: true, lintel: true, rib: true, lime: true, pad: true}   # 2026-12-23, on trial: kitchen-arch filler in one stone, lintels two courses deep, ribs in bonded halves (concepts/whole_house/fixes.md)
+# Beds and footing layer (owner, 2026-12-23: the Roman recipe if it gets us further, made of ordinary building materials where they do as well). Hot-mixed quicklime with
+# metakaolin in place of volcanic ash; lumps of lime left in, sieved to lump_mm so they fit the bed. The house must stand with the binder gone (it does in the simulator).
+# mpa: ASSUMED targets for the trial mixes, bed [least, most] so that it stays far weaker than the stone; pad least. Fallback: bagged natural hydraulic lime NHL 3.5.
+bedding: {binder: quicklime + metakaolin, bed_mm: 4, lump_mm: 2, bed_sand: crushed sandstone offcuts, bed_mpa: [2, 5], pad_mm: 75, pad_stone: crushed granite offcuts, pad_mpa: 5}
+
 stone_unit:                         # sawn bar profiles (inches). Kit: 36 in blocks, 21 in wall courses (8 to a 14 ft storey); pitch atan(21/18)
   # roof bar: v2 Z section on the 27.66 in course; land = bearing strip on the bar below. The bar stands on two plumb granite struts (roof strut_in square) through the
   # cellular glass (roof cg_in) and the drained cavity: each strut's foot in the level rebate of a plank (heel wide, heel_stop deep), its head in a level slot sawn along

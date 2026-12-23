@@ -1,7 +1,7 @@
 """Whole-house stability study, analysis 2: one stone vanishes from the house at rest; what follows it down?
   .venv/bin/python concepts/whole_house/missing.py [K of N [long]]     -> out/whole_house/missing_K.jsonl
 One stone of every kind and place that matters. Stones fall free: they do not land on each other here, so what the falling stones break is not in these numbers."""
-import json, sys
+import json, os, sys
 import numpy as np
 import sim
 
@@ -11,7 +11,7 @@ def cases(M):
     def near(sel, at, name):
         k = np.nonzero(sel)[0]
         if len(k): i = int(k[np.argmin(np.linalg.norm(f[k] - np.array(at), axis=1))]); C.append((name, i))
-    lines = sorted(set(f[co == "RK20"][:, 0].round(0))); w = min(lines, key=lambda x: abs(x - 18)); hl = min(lines, key=lambda x: abs(x - 50)); print("rib lines", lines, "wing", w, "hall", hl)
+    lines = sorted(set(f[co == "RS11"][:, 0].round(0))); w = min(lines, key=lambda x: abs(x - 18)); hl = min(lines, key=lambda x: abs(x - 50)); print("rib lines", lines, "wing", w, "hall", hl)
     for nm, x in (("wing", w), ("hall", hl)):
         on = (kd == "sandstone_rib") & (abs(f[:, 0] - x) < 1.6) & (f[:, 1] < 25.4)
         for c in sorted(set(co[on])): near(on & (co == c), (x, 10, 40), f"{nm} rib stone {c}")
@@ -23,9 +23,9 @@ def cases(M):
         for c in ("PS", "PZ"): near(co == c, (x, -2.5, 20), f"{nm} pier strut {c}")
         for y in (0, 10, 21): near(np.char.endswith(kd, "plank"), (x + 5, y, 34 + 1.17 * y), f"{nm} roof plank at y {y}")
         near(co == "DK", (x + 5, 12, 48), f"{nm} deck key DK"); near(co == "DT", (x, 12, 48), f"{nm} deck key DT")
-    for i in np.nonzero(co == "AV")[0]: C.append((f"kitchen arch stone at y {f[i, 1]:.0f}", int(i)))
+    for i in np.nonzero(np.char.startswith(co, "AV"))[0]: C.append((f"kitchen arch stone {co[i]} at y {f[i, 1]:.0f}", int(i)))
     for c in sorted(set(co[np.char.startswith(co, "AF")])): near(co == c, (75, 13, 12), f"arch filler {c}")
-    for c in ("LR96", "LR132", "LR102", "LT48", "SB36", "ST54", "BP12"): near(co == c, (56, 0, 12), f"wall stone {c}")
+    for c in ("LR96", "LR132", "LR132f", "LR132b", "LR102", "RL24", "LT48", "SB36", "ST54", "BP12"): near(co == c, (56, 0, 12), f"wall stone {c}")
     for nm, x in (("cross wall CE", 75), ("cross wall CW", 37), ("west gable", -1), ("east gable", 113)):
         for y, z in ((3, -3), (22, 0), (25, 20), (47, 10), (25, 45), (25, 54)): near((kd == "sandstone_wall") & (abs(f[:, 0] - x) < 1.2), (x, y, z), f"{nm} at y {y}, z {z}")
         near((kd == "footing") & (abs(f[:, 0] - x) < 3), (x, 22, -6), f"{nm} footing")
@@ -36,7 +36,7 @@ def cases(M):
 
 
 if __name__ == "__main__":
-    k, n = (int(sys.argv[1]), int(sys.argv[3])) if len(sys.argv) > 3 else (0, 1); M, st = sim.settled(); L = cases(M); print(len(L), "cases"); LONG = "long" in sys.argv; O = open(sim.OUT / f"missing_{'long_' if LONG else ''}{k}.jsonl", "w")
+    k, n = (int(sys.argv[1]), int(sys.argv[3])) if len(sys.argv) > 3 else (0, 1); M, st = sim.settled(); L = [c for c in cases(M) if os.environ.get("WH_ONLY", "") in c[0]]; print(len(L), "cases"); LONG = "long" in sys.argv; O = open(sim.OUT / f"missing_{'long_' if LONG else ''}{k}.jsonl", "w")
     if LONG:                                                                # those still on the move after 3 s are followed for 8
         old = [json.loads(l) for f in sim.OUT.glob("missing_[0-9].jsonl") for l in open(f)]; go = {d["i"] for d in old if d["next_mm"] > 30}; L = [c for c in L if c[1] in go]; print(len(L), "long")
     for name, i in L[k::n]:

@@ -1,9 +1,9 @@
 """Whole-house stability study, step 2: the house of geometry.py on the simulator of dem.cu. `python concepts/whole_house/sim.py check` runs the textbook cases.
 Sizes in metres, newtons, kilograms. The floors, the skins and the snow are weights on the stones that carry them: they brace nothing (the stone-only rule)."""
-import ctypes, json, subprocess, sys
+import ctypes, json, os, subprocess, sys
 from pathlib import Path
 import numpy as np
-ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT)); OUT = ROOT / "out/whole_house"; G = 9.81; F = .3048
+ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT)); OUT = Path(os.environ.get("WH_OUT") or ROOT / "out/whole_house"); G = 9.81; F = .3048
 KN, KT, BETA = 5e9, .4, 1e-4        # joint stiffness (Pa/m, ASSUMED: sawn dry joints 1 to 10 GPa/m), shear share, damping of the joints (s): about 0.3% at 10 Hz, so friction does the damping
 _so, _cu = OUT / "dem.so", Path(__file__).with_name("dem.cu")
 if not _so.exists() or _so.stat().st_mtime < _cu.stat().st_mtime: subprocess.run(["nvcc", "-O3", "-shared", "-Xcompiler", "-fPIC", "-o", str(_so), str(_cu)], check=True)

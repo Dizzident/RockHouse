@@ -374,6 +374,12 @@ def run(h=None):
         a_, o = worst; Ll = o.w * FT; tri = Ll * (Ll / 2 * math.tan(math.radians(60))) / 2 * cw_ * FT * ss["gamma"]; Wl = Ll * h.course * FT * cw_ * FT * ss["gamma"]
         Ml = Pg * a_ * (o.w - a_) / o.w * FT + tri * Ll / 6 + Wl * Ll / 8; Sl = cw_ * FT * (h.course * FT) ** 2 / 6
         add("Stone", f"Cross-wall lintel under a bridge girder ({o.id})", Ml / Sl / 1000, lim, "MPa", f"One-piece sandstone lintel, one course deep, {o.w:g} ft door; girder reaction {Pg:.0f} kN (service) {a_ * 12:.0f} in from a jamb plus the 60 degree triangle of wall; 20% of MOR")
+    # sandstone lintels over the outer openings and the cross-wall doors: 60 degree triangle of wall with its own weight (2026-12-23: they had no check before)
+    from ..stone import fixes
+    nc = 2 if "lintel" in fixes(h) else 1; dl = nc * h.course * FT
+    for nm, ws, tk in (("outer opening", "SNEW", h.ts), ("cross-wall door", ("CE", "CW"), cw_)):
+        o = max((q for q in h.openings if q.wall in ws and q.kind != "arch"), key=lambda q: q.w); Ll = (o.w + 1) * FT; b_ = tk * FT; tri = Ll * (Ll / 2 * math.tan(math.radians(60))) / 2 * b_ * ss["gamma"]; Wl = Ll * dl * b_ * ss["gamma"]
+        add("Stone", f"Sandstone lintel, widest {nm} ({o.w:g} ft)", (tri * Ll / 6 + Wl * Ll / 8) / (b_ * dl ** 2 / 6) / 1000, lim, "MPa", f"{nc} course{'s' * (nc > 1)} deep; the wall above arches, only a 60 degree triangle and the lintel's own weight bend it; 20% of MOR. With no arching at all: concepts/whole_house")
     # kitchen relieving arch
     ar = next(o for o in h.openings if o.kind == "arch"); a2 = ar.w * FT
     wq = 2 * FT * GS * 26 * FT + L["roof_dead"] * 10.5 * FT + L["snow"] * 10.5 * FT; H = wq * a2 ** 2 / (8 * 10 * FT)
@@ -413,6 +419,10 @@ def run(h=None):
     g_ = max(*(fb(RK[k]["limit"], pw_, p["pier"]["width"]) for k in RK), *(fb(max(v["rock_kpa"][s] or 1e9 for s in ("south", "north")), cw_, h.ts) for w in ("CW", "CE") for v in AS["wall"][w].values()))
     add("Foundation", "Footing block bending across, in the earthquake", g_, gr["mor"] / 2, "MPa", f"The rock pressing at the full limit allowed in each case ({p['rock_bearing_kpa']} kPa, {p['rock_quake_poor_kpa']} with poor friction); half the MOR for a short load")
     lw = (h.ts * GS * (h.z_plank(0) + 16) + h.tg * 26.5 * (h.z_plank(0) + 16)) * FT ** 2 + L["roof_dead"] * 4 * FT
+    if "pad" in fixes(h):
+        q_ = p["bedding"]["pad_mpa"] * 1000; sr = "Hot-mixed quicklime, metakaolin and crushed granite, "
+        add("Foundation", "Levelling layer under the footings: squeezing, for good", p["rock_bearing_kpa"], .2 * q_, "kPa", sr + f"{p['bedding']['pad_mm']} mm between stone and rock; the most the rock may carry, against 20% of its ASSUMED {p['bedding']['pad_mpa']} MPa")
+        add("Foundation", "Levelling layer under the footings: squeezing, earthquake", p["rock_quake_poor_kpa"], .6 * q_, "kPa", sr + "60% of its strength for a short load")
     add("Foundation", "Ring wall bearing on rock", lw / (h.ts * FT), p["rock_bearing_kpa"], "kPa", "Full height, no openings; on the wall's own thickness")
     # ---- seismic with stone walls only
     q_ = quantities(h); W = (q_["sandstone_walls"] + q_["ribs"] + q_["planks"]) * FT ** 3 * GS + (q_["roof_granite"] + q_["wall_granite"] + q_["pier_granite"]) * FT ** 3 * 26.5
