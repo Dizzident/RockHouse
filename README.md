@@ -1,12 +1,44 @@
 # RockHouse
 
-A granite, sandstone and stainless steel house for bedrock in Muskoka, Ontario. The stone shell is designed for 10,000 years without maintenance and uses no sealant.
+A granite and sandstone house, with steel only in its floors, for bedrock in Muskoka, Ontario. The stone shell is designed for 10,000 years without maintenance and uses no sealant.
 
-![South side](out/stills/exterior_south.png)
+![South side](docs/images/exterior_south.jpg)
 
 > **Not for construction.** These are unsealed design documents. An Ontario professional engineer must check, correct and seal the structure, and an architect or qualified designer must confirm code compliance, before a permit application or any building work.
 
-This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at the git tag `v1`. v2 aims for the most finished floor per dollar. It is 50 ft deep, has a finished attic, and is built from a kit of 200 sawn stone shapes, down from 577 shapes in v2 rev B and 613 in v1.
+This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at the git tag `v1`. v2 aims for the most finished floor per dollar. It is 50 ft deep, has a finished attic, and is built from a kit of 227 sawn stone shapes, down from 577 shapes in v2 rev B and 613 in v1.
+
+## Renderings
+
+Made from the model on 2026-12-23.
+
+### Outside
+
+| | |
+|---|---|
+| ![From the south-west: granite skin, all-stone roof, stone chimney](docs/images/aerial.jpg)<br>From the south-west: granite skin, all-stone roof, stone chimney | ![North side, with the entrance](docs/images/exterior_north.jpg)<br>North side, with the entrance |
+| ![Front door between the granite piers](docs/images/entry.jpg)<br>Front door between the granite piers | |
+
+### Great hall
+
+| | |
+|---|---|
+| ![From the front door: soapstone heater in its sunken sofa ring, bridge above](docs/images/heater_entry.jpg)<br>From the front door: soapstone heater in its sunken sofa ring, bridge above | ![Back toward the entrance, with a floating stair and the kitchen arch](docs/images/great_hall_up.jpg)<br>Back toward the entrance, with a floating stair and the kitchen arch |
+| ![Floating stone treads on a brushed steel post, behind glass](docs/images/entry_stairs.jpg)<br>Floating stone treads on a brushed steel post, behind glass | ![Below the hall: the round stone tasting room](docs/images/lounge.jpg)<br>Below the hall: the round stone tasting room |
+
+### Rooms
+
+| | |
+|---|---|
+| ![Kitchen: light oak, granite, a 5 ft range](docs/images/kitchen.jpg)<br>Kitchen: light oak, granite, a 5 ft range | ![Dining, open to the kitchen](docs/images/dining.jpg)<br>Dining, open to the kitchen |
+| ![A corner bedroom](docs/images/bedroom.jpg)<br>A corner bedroom | ![Wine cellar](docs/images/wine_cellar.jpg)<br>Wine cellar |
+| ![Movie theater](docs/images/theater.jpg)<br>Movie theater | ![Attic rec room under the stone roof](docs/images/attic.jpg)<br>Attic rec room under the stone roof |
+
+### Structure
+
+![The stone ribs and roof planks that hold up the roof, with no steel](docs/images/rec_flue.jpg)
+
+The stone ribs and roof planks that hold up the roof, with no steel.
 
 ## What is here
 
@@ -17,7 +49,7 @@ This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at 
 | `out/RockHouse_calculations.pdf` | Loads and all the checks. Also stone stability without steel, the sawn joints, rain, a v1 / v2 comparison, assumptions and sources |
 | `docs/kit_research.md` | How the stone kit was reduced and what it costs, with what is measured and what is assumed |
 | `out/v1/bill.json`, `out/v2/bill.json` | Every stone type and steel member, with counts, volumes and faces. Price them with `python -m rockhouse.cost out/v2/bill.json` |
-| `out/stills/` | Rendered views |
+| `docs/images/` | The rendered views below (`blender/stills.py` makes them) |
 | `out/rockhouse.blend`, `out/rockhouse.glb` | 3D model, 1:1 scale |
 | `out/stl/` | The main stone types. Print a few at reduced scale and test the joints by hand |
 | Releases | Walkthrough video, 1080p |
