@@ -138,7 +138,8 @@ def rest(h):
         out["floor"] = round((h.L * h.D - hp) * B["slab_cg_in"] / 12, 1)
     nf = sum(q.area for q in h.rooms if q.level == "basement"); tb = 2.0 - (B["slab_cg_in"] + B["gravel_in"]) / 12 if B else 0          # the basement floor's stone and gravel: missing from the bill until 2026-12-23
     if r.get("eave_break_in"): out["eave_break"] = round(2 * (h.roof_zones[-1][1] - h.roof_zones[0][1] + h.roof_zones[0][1] - h.roof_zones[0][0]) * (r["eave_break_in"] + .375) / 12 * r["plank_in"] / 12 / c, 1)
-    return dict(stone_roof=dict(frame=1, gable_ties=72) if h.p.get("deck") else {}, floor_ft2=dict(area), glazing_ft2=glaze, ext_doors=ext_doors, int_doors=int_doors,
+    from .calcs.stairs import run as stair_run
+    return dict(stair_extra_t=round(stair_run(h)["extra_t"], 2), stone_roof=dict(frame=1, gable_ties=72) if h.p.get("deck") else {}, floor_ft2=dict(area), glazing_ft2=glaze, ext_doors=ext_doors, int_doors=int_doors,
                 soil_ft3=soil, basement_floor_ft3=round(nf * tb, 1), basement_gravel_ft3=round(nf * B["gravel_in"] / 12, 1) if B else 0, rock_ft3=rock_cut, footprint_ft2=out_w * out_d, cg_ft3=out,
                 outlet_drain_m=round((2 * (h.L + h.D + 4 * h.tw + 34 + h.p["pier"]["hall_depth"] + h.p["pier"]["depth"]) + 2 * math.hypot(36, 34)) * .3048, 1))   # the loop, and two outlets as far as G-002 draws them: the run to the low point is unknown
 

@@ -64,6 +64,7 @@ def price(bill, scenario="low", choice=None, C=COST):
     out["stone: temporary works"]["scaffold, cranes"] = stone_work * v(sh["temporary"])
     fl = bill.get("steel_floor_ft3", 0); out["steel"]["duplex 2205"] = (bill["steel_ft3"] - fl) * M3 * 7.8 * v(C["steel_t"])
     if fl: out["steel"]["galvanized floor steel"] = fl * M3 * 7.8 * v(C["steel_floor_t"])
+    if bill.get("stair_extra_t"): out["steel"]["spiral stairs: deeper spokes and fin seats"] = bill["stair_extra_t"] * v(C["steel_t"])      # the spirals themselves are not priced yet (README, Known limits)
     if bill.get("stone_roof"): out["stone: temporary works"]["rolling support frame for the ribs"] = bill["stone_roof"]["frame"] * v(C["support_frame"]); out["steel"]["gable to floor ties"] = bill["stone_roof"]["gable_ties"] * v(C["gable_tie"])
     for k, f3 in bill.get("cg_ft3", {}).items(): out["insulation"][f"cellular glass, {k}"] = f3 * M3 * v(C["cellular_glass_m3"])
     if bill.get("basement_floor_ft3"): out["stone: basement floor"]["sandstone slabs, 12 in, on the glass"] = bill["basement_floor_ft3"] * M3 * v(C["basement_floor_m3"]); out["stone: basement floor"]["drained gravel under the glass"] = bill["basement_gravel_ft3"] * M3 * v(C["gravel_m3"])

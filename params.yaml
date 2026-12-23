@@ -326,3 +326,4 @@ mep:
     tank_in: {500: [37, 120], 1000: [41, 192], 2000: [41, 384]}, k_20pct: 60, vaporizers_kg_h: [15, 25, 40, 60], vaporizer_kw: 0.14, range_kw: 38.0}
   # vaporization: D x L x K BTU/h at 0 F (inches), K 60 with the tank 20% full, x 0.25 at -15 F, 0.5 at -10 F, 0.75 at -5 F (RegO / Kohler tables): nothing is
   # tabulated below -15 F, so none is counted. vaporizer_kw: kWh of electricity per kg vaporized. range_kw: the 130,000 BTU/h range.
+fire: {beam_gap_in: 3.0, strap_kn: 25.0}                      # 2026-12-23 (concepts/fire): free end gap of the floor beams in their stone pockets, so hot steel never pushes a wall; a gable strap breaks here, before a falling floor pulls the gable in

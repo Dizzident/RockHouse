@@ -18,8 +18,8 @@ What it is, from the rock up:
   * the bridge's round landing, 11.5 ft across, with a 5.5 ft oculus round the column (black honed edge ring, glass guards); the column
     never touches the deck;
   * above the ceiling a plain sandstone core to the attic floor, then the flue's shell in the rec room: a 3 ft rounded-square sandstone
-    shell, plumb to z 45, raked 30 degrees north for 5 ft to the ridge line, plumb again to the roof, held by a stone yoke (two stone beams
-    between the twin rib leaves at z 55-57);
+    shell, plumb to z 33, raked gently (12.8 degrees) north over 22 ft to the ridge line, plumb again to the roof, held by a stone yoke (two stone beams
+    between the twin rib leaves at z 57.75-59.5);
   * a granite stack astride the ridge, stone only (no steel holds it), 3 ft above the ridge, with a granite cap on four posts.
 """
 from rockhouse.stonedata import KG_M3
@@ -60,13 +60,18 @@ AIR = dict(duct=(.5, .67), wash=(.125, .25), grille=90.0)               # combus
                                                                             # air is ducted from outdoors under the floor into the round table's pedestal; a closed cleanout plate there faces the north arch
 PIER_FOOT = -16.0                                                           # the hearth pier and the round wall stand on the rock, through the basement floor's cellular glass (2026-12-19)
 LANDING = dict(r=5.75, well=2.75, ring=.5, guard=3.37, deck=(12.1, 13.83, 14.0))   # landing radius, oculus radius, honed edge ring width, guard radius, deck z
+CURB_BOX = 12.0                                                             # mm: side plates that box the oculus's ring curb and the landing's edge girder (calcs.grillage)
 CEIL_HOLE = COLLAR["R"] + COLLAR["nose"] + .02                              # the hall ceiling's opening: a 1/4 in shadow gap round the collar's nose
 CORE = dict(a=1.5, n=4.0, z=(CEIL, 27.83))                                  # plain sandstone core, ceiling to the attic floor slab: the rec shell's section, unturned, so the
                                                                             # two meet flush where the shell rises through the attic floor (owner 2026-12-20: they did not line up)
-REC = dict(a=1.5, n=4.0, wall=.7, z0=27.83, bend0=45.0, rake=30.0, ridge_y=25.0)    # rec-room shell; plumb to bend0, raked north to the ridge line
-YOKE = dict(z=(55.0, 57.0), x=(51.5, 60.5), y=((20.5, 23.5), (26.5, 29.5)))   # two stone beams between the rib leaves' inner faces, either side of the shell
+REC = dict(a=1.5, n=4.0, wall=.7, z0=27.83, bend0=33.0, rake=12.8, ridge_y=25.0)    # rec-room shell; plumb to bend0, raked north to the ridge line: a slow rake (2026-12-23; it was 30 degrees from
+                                                                            # z 45), because the stack's weight 5 ft off the shaft's axis left the stone at the old knee (calcs.heater.flue_line)
+YOKE = dict(z=(57.75, 59.5), x=(51.5, 60.5), y=((20.5, 23.5), (26.5, 29.5)), lug=.25, seat=1.0, drop=1.0, bevel=(.95, 1.11))   # two stone beams between the ribs' inner faces, either side of the shell, each with a 3 in lug past
+                                                                            # it east and west; level with the second crown course of the ribs (z 57.75), where leaving out one 12 in block makes each end's seat (pieces.seats). Between the ribs
+                                                                            # the beam hangs `drop` lower than its ends, its outer top edge beveled clear of the roof planks
 STACK = dict(x=(54.0, 58.0), y=(23.0, 27.0), z0=60.0, above=3.0, posts=.83, cap=.67, cap_over=.25, flue=(12, 16), lap=(1.0, 1.25), play=.025, gutter=(.1, .12, .11))      # lap: the stack's own stones over the roof, along the ridge and down the slope (ft); play under them; gutter in the cut ridge stones: from the stack, width, depth
 ATTIC_HOLE = REC["a"] + .2                                                  # square opening in the attic floor's steel (trimmers round it); the floor finish
+FLUE_BORDER = 4 / 12                                                        # no wood within 4 in of the flue shell at the attic floor: a honed black granite border (2026-12-23)
 FLOOR_GAP = .02                                                             # is cut to the shell's own outline with a 1/4 in shadow gap (owner 2026-12-20: no open hole)
 RHO = dict(soapstone=2950.0, sandstone=KG_M3, granite=2700.0, black_granite=2950.0, firebrick=2000.0)   # kg/m3
 FT, FT3 = .3048, .0283168
@@ -648,7 +653,12 @@ def solids(by0=22.0):
     SH = union([shell(cx, cy, REC["z0"], zb0), shell(cx, cy, zb0, zb1, tn), shell(cx, yr, zb1, STACK["z0"])])
     plug = box(cx - .45, cy - REC["a"] - .06, zb0 - 1.1, cx + .45, cy - REC["a"] + .5, zb0 - .2)                        # cleanout at the lower bend: a dry-set soapstone plug
     out["heater_rec_shell"] = ("ashlar", SH - plug); out["heater_cleanout"] = ("soapstone", plug - box(cx - fw, cy - fdp - .3, 0, cx + fw, cy + fdp, 99))
-    out["heater_yoke"] = ("ashlar", union([box(YOKE["x"][0], y0, YOKE["z"][0], YOKE["x"][1], y1, YOKE["z"][1]) for y0, y1 in YOKE["y"]]))
+    Q = YOKE; (a0, a1), (b0, b1), (z0_, z1_), (x0_, x1_), (by, bz) = *Q["y"], Q["z"], Q["x"], Q["bevel"]; zl = z0_ - Q["drop"]; ends = box(x0_ - Q["seat"], a0, z0_, x1_ + Q["seat"], b1, z1_ + 1) + box(x0_ + .02, a0 - 1, zl - 1, x1_ - .02, b1 + 1, z1_ + 1)
+    beam = [(a0, zl), (a1, zl), (a1, z1_), (a0 + by, z1_), (a0, z1_ - bz)]; prism = lambda P: Manifold.extrude(CrossSection([P]), x1_ - x0_ + 2 * Q["seat"]).transform(np.array([[0, 0, 1, x0_ - Q["seat"]], [1, 0, 0, 0], [0, 1, 0, 0]], float))
+    seat_ = [box(xa, y0, z0_, xb, y1, z1_) for xa, xb in ((x0_ - Q["seat"], x0_), (x1_, x1_ + Q["seat"])) for y0, y1 in Q["y"]]
+    lugs = [box(xa, y0, zl, xb, y1, z1_) for xa, xb in ((x0_ + .02, cx - REC["a"] - .02), (cx + REC["a"] + .02, x1_ - .02)) for y0, y1 in ((a1, a1 + Q["lug"]), (b0 - Q["lug"], b0))]
+    out["heater_yoke"] = ("ashlar", union([(prism(beam) + prism([(a0 + b1 - y, z) for y, z in beam][::-1])) ^ ends] + seat_ + lugs))
+    sq = REC["a"] + FLUE_BORDER; out["heater_flue_border"] = ("counter", box(cx - sq, cy - sq, REC["z0"], cx + sq, cy + sq, 28.0) - Z([(cx + x * (1 + FLOOR_GAP / REC["a"]), cy + y * (1 + FLOOR_GAP / REC["a"])) for x, y in sec], REC["z0"] - 1, 28.0 + 1))
     # the bridge's round landing about the column, the oculus with its honed edge ring; the deck never touches the column
     south = box(cx - 9, cy - 9, 11, cx + 9, by0, 15); wr = L["well"]
     out["heater_landing_deck"] = ("drywall", (cyl(L["r"], L["deck"][0], L["deck"][1]) ^ south) - cyl(wr + .03, 11, 15))

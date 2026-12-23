@@ -528,7 +528,7 @@ def attic_seat(h):
     """(back of the pocket, end of the beam, edge of the bearing) in y inches for the attic floor beams' ends, which sit in the rib springers: the
     pocket is `d` deep from the soffit at the seat's level."""
     k = h.p["rib"]["pocket"]; C = rib_stones(h)[2]["soffit"]; y = float(np.interp(k["attic"], C[:, 1][:int(np.argmax(C[:, 1])) + 1], C[:, 0][:int(np.argmax(C[:, 1])) + 1])); b = round((y - k["d"]) * 4) / 4
-    return b, b + 1.0, y - k["edge"]
+    return b, b + h.p["fire"]["beam_gap_in"], y - k["edge"]
 
 
 def rib_pockets(h):

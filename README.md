@@ -121,8 +121,9 @@ bridge. The model is `rockhouse/heater.py`, the checks `rockhouse/calcs/heater.p
   - A black honed ring edges the oculus, with 42 in glass guards on it and on the landing's arc.
   - The deck stays 1 ft clear of the stone all round.
 - **Above the ceiling:** a sandstone core runs to the attic floor. In the rec room the flue rises in a 3 ft rounded-square sandstone
-  shell: plumb to z 45, raked 30 degrees north for 5 ft, then plumb on the ridge line.
-  - A stone yoke between the two hall ribs at z 55-57 holds the rake's lean.
+  shell: plumb to z 33, raked gently (12.8 degrees) 5 ft north by z 55, then plumb on the ridge line. (2026-12-23: the old 30 degree knee at z 45 could not hold the stack's weight, 5 ft off the shaft's axis.)
+  - A stone yoke between the two hall ribs at z 57.75-59.5 holds the rake's lean; column, flue and stack then stand with no floor and no steel. Each end sits 12 in deep in the ribs' second crown course, where one 12 in block is left out; no stone is cut for it.
+  - The wood floor of the rec room stops 4 in from the shell, at a black granite border.
   - A granite stack astride the ridge rises 3 ft above it, to a cap on four posts at z 76 ft 1 in.
   - No flashing and no collar: two courses of the stack's own stones lap over the roof, one down the slopes and one over the ridge. In the water model the joint
     stays dry for 10,000 years at 8.7 mm of wear per 1,000 years; at 25 mm it starts to leak between 6,000 and 8,000 years.
@@ -283,7 +284,7 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
   - **Building it:** one 8 t rolling support frame builds all eight ribs. Springers from RS14 up lean inward and need props until the ring closes. Never brace the first rib to a gable; shore the gables; never strip a whole roof slope at once.
   - **Costs:** about the same as with the steel roof: $27.4M low, $63.3M mid, $110.3M high (with the 96 in footings), against $27.0M, $62.0M and $107.7M. The steel saved is spent on small granite parts. The four stone fixes of 2026-12-23 add $0.33M / $0.91M / $1.68M: now $27.8M, $64.3M and $112.2M. (An earlier study of the same roof guessed about equal.) The wider plates cost about 12% more heat through the roof.
 - **Skin plinth over the basement cut:** a real conflict. The plinth needs rock from y -2.54 ft; the cut is at -4.0 ft on the drawing and -5.0 in the model. A rock joint dipping about 46 to 63 degrees under a pier, if one exists there, would slide (factor about 0.6).
-- **Life safety:** the spiral stairs' crown ring spokes, the flue shell over the rec room, and the oculus girder. (The heater now takes its air from outdoors, on trial.)
+- **Life safety:** the spiral stairs' crown ring spokes, the flue shell over the rec room and the oculus girder were redesigned and are now checked (2026-12-23: deeper spokes and seated fins, a slower rake, a boxed ring curb with four ties). The spirals are still missing from the price. The heater now takes its air from outdoors.
 - **Code:** the attic has no legal way out but spiral stairs; bedroom window openings start 1.33 m over the floor (limit 1.0); the building area, 630 m2, is probably past Part 9's limit.
 - **Services (S1-S12): answered on trial, 2026-12-23** (see Building services). Peak heating was confirmed (105 kW dry, 122 humidified, as drawn) and is 80 kW with a tested air barrier; bores, septic, battery, propane,
   gas lines, make-up air, radon and the basement floor's missing cost are in the calcs and the bill. Still open: the planks run out through the gable walls' glass (about 36 W/K, 1.8 kW), which needs a stone change to stop.
@@ -319,6 +320,7 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
 14. **Attic escape: the working plan is the two spirals plus sprinklers** (owner, 2026-12-22, "for now"). Not designed yet, and an alternative solution only the building official can accept: both spirals stand in one open entry. The fallback is an ordinary stair closed off from the entry.
     The design must: use a wet system with every pipe inside the insulation; higher-temperature heads by the heater, the range and in the attic gables' sun; concealed heads, none fixed to bare stone; a flow alarm and an easy shut-off; draw on the two 2,000 L cisterns with a pump on the backup power.
     If Part 3 governs, a larger standard (NFPA 13 or 13R) and more stored water may be needed.
+    **A fire nobody fights** ([study](concepts/fire/README.md)): the ribs and walls should still stand; floors and stairs are lost, and many roof planks may crack and fall. Sprinklers are the best protection the roof has.
 15. **The wall lip passes the upper weathering rate with almost nothing to spare** (125.4 mm of stone in front of the baffle against 125 mm, ratio 0.997).
     The bar was thickened to 11 1/8 in and the glass thinned to 6 1/2 in for it; the wall U is 0.320, just under the code's 0.325.
 16. **Heat loss (package of 2026-12-19).** Roof glass 13 in (U 0.175), 8 in of glass under the basement floor on drained gravel (12 until 2026-12-22; more stone holds it down in a flood), the basement wall's glass

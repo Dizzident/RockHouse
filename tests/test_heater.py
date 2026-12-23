@@ -234,3 +234,11 @@ def test_flue_stays_dry_and_draws_on_outdoor_air():
     from rockhouse.model import House
     h = House(); f = CH.run(h)["flue"]
     assert f["t_wall"] > f["dew"] + h.p["mep"]["flue_liner"]["dew_margin"] and f["t_bare"] < f["dew"] and f["od_in"] < min(HT.STACK["flue"]) and f["draft"] > f["loss"] and f["start"] > 0
+
+
+def test_column_flue_and_stack_stand_without_steel(h):
+    """2026-12-23: the raked flue with the stack on its head keeps its line of force inside the stone, at rest and in the design earthquake; the old knee did not."""
+    from rockhouse.calcs import heater as CH
+    R = CH.run(h); assert max(R["flue_line"]["need"].values()) <= 1 and R["yoke"]["stress_MPa"] < R["yoke"]["limit_MPa"]
+    assert CH.flue_line(R["weight_kN"], shell=(45.0, 30.0), yoke=56.0)[0] > 1.3                              # what the review found
+    wood = HT.REC["a"] + HT.FLUE_BORDER; assert wood - HT.REC["a"] >= 4 / 12 - 1e-9

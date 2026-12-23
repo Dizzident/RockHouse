@@ -289,7 +289,8 @@ def build():
                    ["Ring beam", f"{HR['ring_beam']['stress_MPa']:.2f} MPa (limit {HR['ring_beam']['limit_MPa']:.1f}) over each {HR['ring_beam']['clear_ft']:g} ft arch", "stone, simple span, all of the pit on the ring; the wall carries it elsewhere"],
                    ["Hall beams at the pit", f"B2 stop on the ring's ledge: spans {', '.join(f'{L_:.1f}' for g_, sd, L_ in HR['floor_beams']['spans_ft'][:2])} ft", "wall to ledge; ledge to the spiral's curb"],
                    ["Column, no steel", f"{HR['column_stone_only']['capacity_g']:.2f} g against {HR['column_stone_only']['demand_g']:.3f} g", "three-hinge rocking, flare to yoke"],
-                   ["Stone yoke", f"{y_['stress_MPa']:.2f} MPa (limit {y_['limit_MPa']:.1f}); lean {y_['lean_thrust_kN']} kN + seismic {y_['seismic_kN']} kN", "horizontal bending, one beam"],
+                   ["Raked flue and stack, no steel", f"{HR['flue']['need']['dead']:.0%} of the stone's half-width used at rest, {max(HR['flue']['need'].values()):.0%} in the design earthquake", "no-tension line of force, lights to cap"],
+                   ["Stone yoke", f"{y_['stress_MPa']:.2f} MPa (limit {y_['limit_MPa']:.1f}); lean {y_['lean_thrust_kN']} kN + seismic {y_['seismic_kN']} kN", "bending both ways, one beam"],
                    ["Stack", f"rocking {st_['capacity_g']:.2f} g against {st_['demand_g']:.2f} g; top z {st_['top_z']:g}", "stone only, 3 ft above the ridge"],
                    ["Basin slab", f"{bs_['stress_MPa']:.2f} MPa (limit {bs_['limit_MPa']:.1f})", f"{bs_['span_m']} m radial span"]], [.2, .5, .3]),
           P("<b>No steel holds stone.</b> The attic floor's steel frame round the core gives lateral bearing only; without it the column and flue still stand between the flare and the stone yoke on the rib leaves. "
