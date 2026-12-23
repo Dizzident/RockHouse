@@ -109,6 +109,7 @@ class Shell:
         W = self.kit.W; f = math.radians(W.fall_deg); cf, sf = math.cos(f), math.sin(f); self.BF = M4([[1, 0, 0], [0, cf, sf], [0, -sf, cf]], (0, W.cover + W.groove_w / 2 + .1 * sf, .1 * cf))     # a baffle leans with its kerfs
         self.nb, self.ns, self.t = W.pier_back, W.sand, t                     # pier back and sandstone face, from the skin face; skin face from the inner face
         self.fx = fixes(h); self.swap = SWAP_BOND if "lintel" in self.fx else {}; self.deep = {}; self.cover = defaultdict(list); self.pending = []                     # sandstone laid, by (wall, course): (u0, u1); wall ties waiting for the course above
+        self.wall_, self.cross_ = [{l: c for l, c in s.items() if l != 54 or not self.fx & o} for s, o in ((WALL, {"short"}), (CROSS, {"short", "shortcross"}))]      # 2026-12-23: no 54 in wall blocks where uneven beds overstress them
         self.footings(); self.steel(); self.walls(); self.cross_walls(); self.ribs(); self.planks(); self.roof(); self.stack()
 
     def add(self, m, *a, **k): self.P.append(Piece(m, *a, **k))
@@ -260,14 +261,14 @@ class Shell:
                     elif "lintel" in self.fx and k == 14 and hall_[g] and any(o[3] == 13 for o in ops): self.put("SR36", F.at(g - 18, self.ns, 21 * k), (k, 0, f), part="sandstone_walls"); ch.append((g - 18, g + 18))      # it stands on the ends of two deep hall lintels
                     elif head[g] or seat: self.put("BP12" if seat else "SR12", F.at(g - 6, self.ns, 21 * k), (k, 0, f), part="sandstone_walls"); ch.append((g - 6, g + 6))
                 holes = ch + self.lintels(F, ops, k, a, L - b, ch)
-                self.leaf(F, k, a, L - b, holes, self.ns, WALL, "SC" if k < 0 else "ST" if k == 18 else "SR")
+                self.leaf(F, k, a, L - b, holes, self.ns, self.wall_, "SC" if k < 0 else "ST" if k == 18 else "SR")
         for f, ends in (("W", (("N", 1), ("S", 0))), ("E", (("S", 1), ("N", 0)))):          # the long-wall corner at each end of a gable
             F = self.F[f]; ops = self.openings(f); self.gable_skin(F, ops)
             for k in range(-9, 36):
                 long = [k < 19 and self.own[w][e, k] for w, e in ends]; a, b = (18 * k - 348, 948 - 18 * k) if k >= 19 else (0 if long[0] else -24, D if long[1] else D + 24)
                 for u, q in zip((-24, D), long):
                     if q and k >= 0: self.put("SQ24", F.at(u, self.ns, 21 * k), (k, 0, f), part="sandstone_walls"); self.cover[f, k].append((u, u + 24))
-                self.leaf(F, k, a, b, self.lintels(F, ops, k, a, b), self.ns, WALL, "SC" if k < 0 and not (f == "E" and -8 <= k) else "SR")   # the areaway's skin ties into the east gable's basement courses
+                self.leaf(F, k, a, b, self.lintels(F, ops, k, a, b), self.ns, self.wall_, "SC" if k < 0 and not (f == "E" and -8 <= k) else "SR")   # the areaway's skin ties into the east gable's basement courses
         self.areaway(); self.tie_up()
 
     def lintels(self, F, ops, k, lo, hi, holes=()):
@@ -284,7 +285,7 @@ class Shell:
                 out.append((x0, x1))
                 if "lintel" in self.fx:
                     u = (x0 if x1 - x0 == 102 and x0 == lo else x0 + 12, x1 if x1 - x0 == 102 and x1 == hi else x1 - 12); self.deep[F.name, k, a] = u; n_ = f"LR{x1 - x0}" + ("r" if x1 - x0 == 102 and u[0] > x0 else "")
-                    for c_, dy in ((n_ + "f", 0), (n_ + "b", 12)) if x1 - x0 == 132 else ((n_, 0),): self.put(c_, F.at(x0, self.ns + dy, 21 * k), (k, 0, F.name), part="sandstone_walls")
+                    for c_, dy in ((n_ + "f", 0), (n_ + "b", 12)) if x1 - x0 == 132 or "halves" in self.fx else ((n_, 0),): self.put(c_, F.at(x0, self.ns + dy, 21 * k), (k, 0, F.name), part="sandstone_walls")
                 else: self.put(f"LR{x1 - x0}", F.at(x0, self.ns, 21 * k), (k, 0, F.name), part="sandstone_walls")
                 self.cover[F.name, k].append((x0, x1))
         return out
@@ -452,7 +453,7 @@ class Shell:
                 if arch and A["cap"] and k == A["k"][1]: holes.append((a0 + A["cap"][0], a0 + A["cap"][1]))        # the stones over the crown stand in this course
                 for p0, p1 in pockets if k in (6, 7) else []:
                     if not (arch and a0 <= p0 < a0 + A["width"]) and not any(h0 <= p0 < h1 for h0, h1 in holes): holes.append((p0, p1)); self.put("SP18", F.at(p0, 12, 21 * k), (k, 0, f), part="sandstone_walls")
-                self.leaf(F, k, a, b, holes, 0, CROSS, "SC")
+                self.leaf(F, k, a, b, holes, 0, self.cross_, "SC")
             if arch:
                 m, zc = A["centre"]
                 for i, q in enumerate(A["angles"]):
