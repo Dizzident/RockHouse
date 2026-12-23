@@ -109,7 +109,7 @@ class Shell:
         W = self.kit.W; f = math.radians(W.fall_deg); cf, sf = math.cos(f), math.sin(f); self.BF = M4([[1, 0, 0], [0, cf, sf], [0, -sf, cf]], (0, W.cover + W.groove_w / 2 + .1 * sf, .1 * cf))     # a baffle leans with its kerfs
         self.nb, self.ns, self.t = W.pier_back, W.sand, t                     # pier back and sandstone face, from the skin face; skin face from the inner face
         self.fx = fixes(h); self.swap = SWAP_BOND if "lintel" in self.fx else {}; self.deep = {}; self.cover = defaultdict(list); self.pending = []                     # sandstone laid, by (wall, course): (u0, u1); wall ties waiting for the course above
-        self.wall_, self.cross_ = [{l: c for l, c in s.items() if l != 54 or not self.fx & o} for s, o in ((WALL, {"short"}), (CROSS, {"short", "shortcross"}))]      # 2026-12-23: no 54 in wall blocks where uneven beds overstress them
+        self.wall_, self.cross_ = [{**s, **({54: 15., 30: 4.} if self.fx & o else {})} for s, o in ((WALL, {"short"}), (CROSS, {"short", "shortcross"}))]      # 2026-12-23: uneven beds overstress 54 in blocks, so one is used only where nothing else keeps a joint off the joint below
         self.footings(); self.steel(); self.walls(); self.cross_walls(); self.ribs(); self.planks(); self.roof(); self.stack()
 
     def add(self, m, *a, **k): self.P.append(Piece(m, *a, **k))

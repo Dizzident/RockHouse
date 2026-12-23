@@ -625,7 +625,7 @@ class Kit:
                     lambda b=b, f=f: pier_block(W, 36, b, f) - sum((zstrut_pocket(W, l + ZX[i][0]).translate((0, b - W.pier_back, 0)) for i, l in enumerate((0, 24))), Manifold()))
         add("FT", "Footing block", "footing", "granite_smooth", lambda: cuboid(36, 30, 27)); add("FT54", "Footing block, 54 in", "footing", "granite_smooth", lambda: cuboid(54, 30, 27)); add("FT96", "Footing block, 96 in", "footing", "granite_smooth", lambda: cuboid(96, 30, 27))
         # sandstone walls
-        for L in (54, 36, 24, 18, 12):
+        for L in (54, 36, 24, 18, 12, *((30,) if fixes(h) & {'short', 'shortcross'} else ())):
             add(f"SR{L}", f"Sandstone bar behind the skin, {L} in", *S, lambda L=L: sand_bar(W, L)); add(f"ST{L}", f"Sandstone wall-head bar, {L} in", *S, lambda L=L: sand_bar(W, L, cope=True))
         add("SR6", "Sandstone bar behind the skin, 6 in: between a rib springer and the jamb of an inset window", *S, lambda: sand_bar(W, 6))
         add("SQ24", "Sandstone corner bar, 36 deep", *S, lambda: sand_bar(W, 24, 36.0))
