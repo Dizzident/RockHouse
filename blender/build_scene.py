@@ -83,8 +83,8 @@ def mats():
     granite("granite_smooth", [(0, (.6, .58, .57)), (1, (.5, .5, .5))], .35, island=False); granite("counter", [(0, (.30, .31, .33)), (1, (.46, .46, .48))], .12, island=False, spk=260); granite("detail", [(0, (.55, .53, .53)), (1, (.45, .45, .47))], .5, island=False, spk=160)
     granite("flags", [(0, (.62, .60, .58)), (1, (.74, .72, .70))], .3, island=False, joints=(.91, .61, "xy")); granite("flags_out", [(0, (.34, .33, .32)), (1, (.44, .43, .42))], .6, island=False, joints=(1.2, .9, "xy"))
     g = N("sandstone"); v = g.coord(); s = g.n("ShaderNodeSeparateXYZ"); g.l(v, s.inputs[0]); ad = g.n("ShaderNodeMath", operation="ADD"); g.l(s.outputs[0], ad.inputs[0]); g.l(s.outputs[1], ad.inputs[1]); cb = g.n("ShaderNodeCombineXYZ"); g.l(ad.outputs[0], cb.inputs[0]); g.l(s.outputs[2], cb.inputs[1])
-    br = g.n("ShaderNodeTexBrick", i_Scale=1.0); br.inputs["Brick Width"].default_value = 1.1; br.inputs["Row Height"].default_value = .6; br.inputs["Mortar Size"].default_value = .004; br.inputs["Color1"].default_value = (.63, .46, .28, 1); br.inputs["Color2"].default_value = (.74, .58, .38, 1); br.inputs["Mortar"].default_value = (.33, .24, .15, 1); g.l(cb.outputs[0], br.inputs["Vector"])
-    nz = g.n("ShaderNodeTexNoise", i_Scale=3.0, i_Detail=8.0); g.l(g.coord((1, 1, 9)), nz.inputs["Vector"]); c = g.mix(br.outputs["Color"], g.ramp(nz.outputs["Fac"], [(.3, (.72, .62, .52)), (.7, (1.0, .95, .88))]), .8, "MULTIPLY"); g.bump(nz.outputs["Fac"], .25, .01); g.set(c, .85)
+    br = g.n("ShaderNodeTexBrick", i_Scale=1.0); br.inputs["Brick Width"].default_value = 1.1; br.inputs["Row Height"].default_value = .6; br.inputs["Mortar Size"].default_value = .004; br.inputs["Color1"].default_value = (0.706, 0.626, 0.541, 1); br.inputs["Color2"].default_value = (0.829, 0.754, 0.659, 1); br.inputs["Mortar"].default_value = (0.37, 0.327, 0.285, 1); g.l(cb.outputs[0], br.inputs["Vector"])
+    nz = g.n("ShaderNodeTexNoise", i_Scale=3.0, i_Detail=8.0); g.l(g.coord((1, 1, 9)), nz.inputs["Vector"]); c = g.mix(br.outputs["Color"], g.ramp(nz.outputs["Fac"], [(.3, (.72, .68, .64)), (.7, (1.0, .98, .95))]), .8, "MULTIPLY"); g.bump(nz.outputs["Fac"], .25, .01); g.set(c, .85)
     g = N("ashlar"); ph = OUT / "textures_photo" / "P_ashlar.jpg"                  # exposed walls: dressed faces, one stone per mesh island (rockhouse.scene bare_faces)
     geo = g.n("ShaderNodeNewGeometry"); tc = g.n("ShaderNodeTexCoord"); mp = g.n("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1 / 3.0,) * 3; g.l(tc.outputs["Object"], mp.inputs["Vector"])
     vm = g.n("ShaderNodeVectorMath", operation="MULTIPLY"); vm.inputs[1].default_value = (7.31, 3.17, 5.73); g.l(geo.outputs["Random Per Island"], vm.inputs[0]); g.l(vm.outputs[0], mp.inputs["Location"])   # each stone its own piece of the tile
@@ -96,7 +96,7 @@ def mats():
             return t.outputs["Color"]
         c = img(ph); rg = g.n("ShaderNodeMath", operation="MULTIPLY", i_1=1.05); g.l(img(ph.with_name("P_ashlar_r.jpg"), True), rg.inputs[0]); g.l(rg.outputs[0], g.b.inputs["Roughness"])
         g.bump(c, .25, .004); g.l(g.mix(c, tint, 1.0, "MULTIPLY"), g.b.inputs["Base Color"])
-    else: nz = g.n("ShaderNodeTexNoise", i_Scale=3.0, i_Detail=8.0); g.l(mp.outputs["Vector"], nz.inputs["Vector"]); g.bump(nz.outputs["Fac"], .2, .01); g.set(g.mix(g.ramp(nz.outputs["Fac"], [(.3, (.62, .50, .36)), (.7, (.74, .62, .47))]), tint, 1.0, "MULTIPLY"), .85)
+    else: nz = g.n("ShaderNodeTexNoise", i_Scale=3.0, i_Detail=8.0); g.l(mp.outputs["Vector"], nz.inputs["Vector"]); g.bump(nz.outputs["Fac"], .2, .01); g.set(g.mix(g.ramp(nz.outputs["Fac"], [(.3, (0.694, 0.638, 0.572)), (.7, (0.829, 0.772, 0.702))]), tint, 1.0, "MULTIPLY"), .85)
     g = N("mortar"); nz = g.n("ShaderNodeTexNoise", i_Scale=40.0, i_Detail=4.0); g.bump(nz.outputs["Fac"], .3, .005); g.set(g.ramp(nz.outputs["Fac"], [(.3, (.26, .23, .19)), (.7, (.32, .28, .23))]), .95)     # lime mortar, raked back
     def wood(name, a, b, rough, plank=None, axis=(1, 14, 14)):
         g = N(name); nz = g.n("ShaderNodeTexNoise", i_Scale=2.2, i_Detail=6.0, i_Distortion=.6); g.l(g.coord(axis), nz.inputs["Vector"]); c = g.ramp(nz.outputs["Fac"], [(.3, a), (.7, b)])
@@ -506,11 +506,11 @@ def kitchen():
             if i: out.append((c, B(i)[ax + 2], i)); a = B(i)[ax + 2]
         return out
     def run_x(x0, x1, y0, y1, fx1):                                      # run on the south wall, fronts face north; fx1: end of the fronts (blind corner beyond)
-        bx("toe", "black", x0, y0, 0, x1, y1 - .25, .33, 0); [bx("carcass", "cabinet", *b, 0) for b in round_sink(x0, y0, x1, y1 - .08)]
+        bx("toe", "black", x0, y0, 0, x1, y1 - .25, .33, 0); [bx("carcass", "oak_z", *b, 0) for b in round_sink(x0, y0, x1, y1 - .08)]
         for a, b_, dw in fronts(x0, fx1, [i for i in items("dishwasher", "main") if inside(B(i), (x0, y0, x1, y1))], 0):
             if dw: bx("dishwasher", "stainless", a + .02, y1 - .08, .36, b_ - .02, y1 + .01, 2.8, .015); bx("dw_handle", "brushed_steel", a + .2, y1 + .08, 2.55, b_ - .2, y1 + .14, 2.61, .02); [bx("dw_post", "brushed_steel", u, y1, 2.56, u + .05, y1 + .1, 2.6, 0) for u in (a + .3, b_ - .35)]; continue
-            bx("door", "cabinet", a + .02, y1 - .08, .36, b_ - .02, y1, 2.1, .015); bx("drawer", "cabinet", a + .02, y1 - .08, 2.14, b_ - .02, y1, 2.8, .015); bx("pull", "brushed_steel", (a + b_) / 2 - .25, y1, 2.45, (a + b_) / 2 + .25, y1 + .07, 2.49, .01)
-    def run_y(x1, y0, y1, n, z0=.33, z1=2.83, dep=2.0, sgn=-1, drawers=True, mat="cabinet"):      # fronts face west (sgn -1) or east
+            bx("door", "oak_z", a + .02, y1 - .08, .36, b_ - .02, y1, 2.1, .015); bx("drawer", "oak_z", a + .02, y1 - .08, 2.14, b_ - .02, y1, 2.8, .015); bx("pull", "brushed_steel", (a + b_) / 2 - .25, y1, 2.45, (a + b_) / 2 + .25, y1 + .07, 2.49, .01)
+    def run_y(x1, y0, y1, n, z0=.33, z1=2.83, dep=2.0, sgn=-1, drawers=True, mat="oak_z"):      # fronts face west (sgn -1) or east
         w = (y1 - y0) / n; xf = x1 + sgn * dep; a, b = sorted((x1, xf - sgn * .08)); bx("carcass", mat, a, y0, z0, b, y1, z1, 0)
         if z0 < 1: bx("toe", "black", *((a + .2, y0, 0, b, y1, z0) if sgn < 0 else (a, y0, 0, b - .2, y1, z0)), 0)
         for i in range(n):
@@ -540,14 +540,14 @@ def kitchen():
         x0, y0, x1, y1 = B(i); bx("counter_led", "lamp", x0 + .12, y0 + .15, i["z0"] - .03, x0 + .2, y1 - .15, i["z0"], 0); light(x0 + .3, (y0 + y1) / 2, i["z0"] - .06, .25, y1 - y0 - .4, 1.5 * (y1 - y0), (1, .93, .85))
     for i in items("upper glass cabinet", "main"):                      # the second row: framed glass doors, glass shelves, lit from the top; a rail for the ladder under its doors
         x0, y0, x1, y1 = B(i); z0, z1 = i["z0"], i["z1"]; n = max(1, round((y1 - y0) / 1.6)); w = (y1 - y0) / n; t = .06; xd = x0 + .08
-        many("glass_carcass", "cabinet", [(x1 - t, y0, z0, x1, y1, z1), (xd, y0, z0, x1 - t, y1, z0 + t), (xd, y0, z1 - .25, x1 - t, y1, z1), (xd, y0, z0 + t, x1 - t, y0 + t, z1 - .25), (xd, y1 - t, z0 + t, x1 - t, y1, z1 - .25)])
+        many("glass_carcass", "oak_z", [(x1 - t, y0, z0, x1, y1, z1), (xd, y0, z0, x1 - t, y1, z0 + t), (xd, y0, z1 - .25, x1 - t, y1, z1), (xd, y0, z0 + t, x1 - t, y0 + t, z1 - .25), (xd, y1 - t, z0 + t, x1 - t, y1, z1 - .25)])
         fr_ = []; gl_ = []; sh_ = [(xd + .05, y0 + t, z0 + zz, x1 - t, y1 - t, z0 + zz + .03) for zz in (1.1, 2.15)]
         for k in range(n):
             a, b_ = y0 + k * w + .02, y0 + (k + 1) * w - .02; s_ = .17; fr_ += [(x0, a, z0 + .02, xd, a + s_, z1 - .02), (x0, b_ - s_, z0 + .02, xd, b_, z1 - .02), (x0, a + s_, z0 + .02, xd, b_ - s_, z0 + .02 + s_), (x0, a + s_, z1 - .02 - s_, xd, b_ - s_, z1 - .02)]
             gl_.append((x0 + .03, a + s_, z0 + .02 + s_, x0 + .05, b_ - s_, z1 - .02 - s_)); bx("pull", "brushed_steel", x0 - .07, (a + b_) / 2 - .25, z0 + .09, x0, (a + b_) / 2 + .25, z0 + .13, .01)
             for zz in (t, 1.13, 2.18):                                 # dishes and glasses
                 for q_ in (.3, .5, .7): u = a + q_ * (b_ - a); cyl("dish", "white_ceramic", (xd + x1) / 2, u, z0 + zz, z0 + zz + (.28 if zz < 2 else .4), .1, .15 if zz < 2 else .11, n=16)
-        many("glass_door_frame", "cabinet", fr_); many("glass_door", "glass", gl_); many("glass_shelf", "glass", sh_)
+        many("glass_door_frame", "oak_z", fr_); many("glass_door", "glass", gl_); many("glass_shelf", "glass", sh_)
         bx("cabinet_led", "lamp", xd + .06, y0 + .1, z1 - .28, xd + .12, y1 - .1, z1 - .25, 0); light((xd + x1) / 2, (y0 + y1) / 2, z1 - .3, .5, y1 - y0 - .4, .8 * (y1 - y0), (1, .93, .85))
         tube([(x0 - .2, y0 + .05, z0 - .02), (x0 - .2, y1 - .05, z0 - .02)], .035, "brushed_steel"); [bx("rail_post", "brushed_steel", x0 - .2, y - .03, z0 - .04, x0, y + .03, z0, 0) for y in (y0 + .2, (y0 + y1) / 2, y1 - .2)]
     run = min(items("upper glass cabinet", "main"), key=lambda i: i["y0"], default=None)
@@ -572,15 +572,15 @@ def kitchen():
     ib, it = item("island base"), item("island granite top")
     if ib and it:
         s = next((k for k in sinks if inside(B(k), B(it))), None); de = (mid(s)[0] if s else ib["x1"]) >= mid(ib)[0]; x0, y0, x1, y1 = B(ib)
-        [bx("island_core", "cabinet_light", *b, 0) for b in round_sink(x0 + (0 if de else .08), y0, x1 - (.08 if de else 0), y1)]; bx("island_toe", "black", x0 + .2, y0 + .2, 0, x1 - .3, y1 - .2, .33, 0)
+        [bx("island_core", "oak_z", *b, 0) for b in round_sink(x0 + (0 if de else .08), y0, x1 - (.08 if de else 0), y1)]; bx("island_toe", "black", x0 + .2, y0 + .2, 0, x1 - .3, y1 - .2, .33, 0)
         xd = x1 - .08 if de else x0
         own = items("dishwasher (island)") + items("waste pull-out") + [dict(s, y0=s["y0"] - .3, y1=s["y1"] + .3)] * bool(s)
         for a, b_, i_ in fronts(y0, y1, own, 1):
-            y, w = a, b_ - a; bx("ipanel", "cabinet_light", *((x0 - .08, y + .1, .45, x0, y + w - .1, 2.7) if de else (x1, y + .1, .45, x1 + .08, y + w - .1, 2.7)), .015); px = xd + .08 if de else xd - .07; nm = i_["name"] if i_ else ""
+            y, w = a, b_ - a; bx("ipanel", "oak_z", *((x0 - .08, y + .1, .45, x0, y + w - .1, 2.7) if de else (x1, y + .1, .45, x1 + .08, y + w - .1, 2.7)), .015); px = xd + .08 if de else xd - .07; nm = i_["name"] if i_ else ""
             if nm.startswith("dishwasher"): bx("dishwasher", "stainless", xd, y + .02, .36, xd + .09, y + w - .02, 2.8, .015); bx("dw_handle", "brushed_steel", px + .07, y + .2, 2.55, px + .13, y + w - .2, 2.61, .02); [bx("dw_post", "brushed_steel", px, u, 2.56, px + .1, u + .05, 2.6, 0) for u in (y + .3, y + w - .35)]; continue
-            if nm.startswith("waste"): bx("idoor", "cabinet_light", xd, y + .02, .36, xd + .08, y + w - .02, 2.8, .015); bx("pull", "brushed_steel", px, y + w / 2 - .45, 2.6, px + .07, y + w / 2 + .45, 2.64, .01); continue
-            if nm: [(bx("idoor", "cabinet_light", xd, u + .02, .36, xd + .08, u + w / 2 - .02, 2.8, .015), bx("pull", "brushed_steel", px, u + w / 4 - .25, 2.6, px + .07, u + w / 4 + .25, 2.64, .01)) for u in (y, y + w / 2)]; continue      # under the sink
-            bx("idoor", "cabinet_light", xd, y + .02, .36, xd + .08, y + w - .02, 2.1, .015); bx("idrawer", "cabinet_light", xd, y + .02, 2.14, xd + .08, y + w - .02, 2.8, .015); bx("pull", "brushed_steel", px, y + w / 2 - .25, 2.45, px + .07, y + w / 2 + .25, 2.49, .01)
+            if nm.startswith("waste"): bx("idoor", "oak_z", xd, y + .02, .36, xd + .08, y + w - .02, 2.8, .015); bx("pull", "brushed_steel", px, y + w / 2 - .45, 2.6, px + .07, y + w / 2 + .45, 2.64, .01); continue
+            if nm: [(bx("idoor", "oak_z", xd, u + .02, .36, xd + .08, u + w / 2 - .02, 2.8, .015), bx("pull", "brushed_steel", px, u + w / 4 - .25, 2.6, px + .07, u + w / 4 + .25, 2.64, .01)) for u in (y, y + w / 2)]; continue      # under the sink
+            bx("idoor", "oak_z", xd, y + .02, .36, xd + .08, y + w - .02, 2.1, .015); bx("idrawer", "oak_z", xd, y + .02, 2.14, xd + .08, y + w - .02, 2.8, .015); bx("pull", "brushed_steel", px, y + w / 2 - .25, 2.45, px + .07, y + w / 2 + .25, 2.49, .01)
         tx, ty = mid(it); h = (it["y1"] - it["y0"]) / 2
         for y in (ty - h * .55, ty, ty + h * .55): pendant(tx, y, ceil, 6.7, "brushed_steel")
         x, y = it["x0"] + 2, it["y1"] - 2.8; cyl("bowl", "white_ceramic", x, y, 3.0, 3.3, .3, .55, n=32); [cyl("apple", "food", x + a, y + b, 3.25, 3.45, .13, .09) for a, b in ((0, 0), (.22, .1), (-.2, .12), (.02, -.23))]
@@ -617,9 +617,9 @@ def pantry():
     P = M.get("pantry")
     if not P: return
     x0, y0, x1, y1 = P["counter"]; n = max(1, round((x1 - x0) / 2.2)); w = (x1 - x0) / n                  # fronts face south, into the work aisle
-    bx("toe", "black", x0, y0 + .25, 0, x1, y1, .33, 0); bx("carcass", "cabinet", x0, y0 + .08, .33, x1, y1, 2.83, 0)
+    bx("toe", "black", x0, y0 + .25, 0, x1, y1, .33, 0); bx("carcass", "oak_z", x0, y0 + .08, .33, x1, y1, 2.83, 0)
     for i in range(n):
-        a, b = x0 + i * w + .02, x0 + (i + 1) * w - .02; bx("door", "cabinet", a, y0, .36, b, y0 + .08, 2.1, .015); bx("drawer", "cabinet", a, y0, 2.14, b, y0 + .08, 2.8, .015); bx("pull", "brushed_steel", (a + b) / 2 - .25, y0 - .07, 2.45, (a + b) / 2 + .25, y0, 2.49, .01)
+        a, b = x0 + i * w + .02, x0 + (i + 1) * w - .02; bx("door", "oak_z", a, y0, .36, b, y0 + .08, 2.1, .015); bx("drawer", "oak_z", a, y0, 2.14, b, y0 + .08, 2.8, .015); bx("pull", "brushed_steel", (a + b) / 2 - .25, y0 - .07, 2.45, (a + b) / 2 + .25, y0, 2.49, .01)
     bx("counter", "counter", x0, y0 - .06, 2.83, x1, y1, 3.0, .01)
     for k, (xa, h_) in enumerate(((x0 + 1.2, .5), (x0 + 2.0, .7), (x1 - 2.4, .45))): cyl("crock", "white_ceramic", xa, y0 + .9, 3.0, 3.0 + h_, .28, .24, n=20)
     T = .42                                                                                                       # panel thickness

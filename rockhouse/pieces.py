@@ -696,6 +696,7 @@ def sawn_sandstone(n=1024):
     rng = np.random.default_rng(3); g = lambda sy, sx: (lambda a: (a - a.mean()) / a.std())(gaussian_filter(rng.normal(size=(n, n)), (sy, sx), mode="wrap")); grain, mid, bed, cloud, iron = g(.8, .8), g(5, 8), g(7, 90), g(70, 80), g(40, 55)
     v = 1 + .08 * grain + .03 * mid + .012 * bed + .045 * cloud; w = np.clip(iron - 1.6, 0, 1)[..., None] * .25; rgb = np.array([.69, .59, .455]) * v[..., None]; rgb = rgb * (1 - w) + rgb * np.array([.92, .72, .52]) * w
     h = .9 * grain + .5 * mid + .1 * bed; dx, dy = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * .09, (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * .09; N = np.dstack([-dx, dy, np.ones_like(h)]); N /= np.linalg.norm(N, axis=2, keepdims=True)
+    from .photo_textures import pale; rgb = pale(rgb)
     Image.fromarray((np.clip(rgb, 0, 1) * 255).astype("u1")).save(OUT / "P_sawn.jpg", quality=93); Image.fromarray(((N * .5 + .5) * 255).astype("u1")).save(OUT / "P_sawn_n.png"); Image.fromarray((np.clip(.86 + .05 * grain, 0, 1) * 255).astype("u1")).save(OUT / "P_sawn_r.jpg", quality=93)
 
 

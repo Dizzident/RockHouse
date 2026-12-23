@@ -83,6 +83,14 @@ def bedding(c, seed=7):
     return c * v[..., None] * (1 + t * np.float32([.006, -.024, -.070]))
 
 
+def pale(c, sat=.42, value=1.12):
+    """The pale stone the owner chose (2026-12-22, "avoid gold colors"): the golden sandstone scan with less colour and a little more light. Works on
+    linear light; c in sRGB. v2 only: v1 keeps its golden stone (P_sandstone.jpg beside P_sandstone_pale.jpg)."""
+    import numpy as np
+    c = np.clip(c, 0, 1); l = np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4); m = l.max(-1, keepdims=True); l = np.clip((m - (m - l) * sat) * value, 0, 1)
+    return np.where(l <= .0031308, l * 12.92, 1.055 * l ** (1 / 2.4) - .055).astype(np.float32)
+
+
 def convert():
     import numpy as np
     from PIL import Image
@@ -101,7 +109,7 @@ def convert():
             line = gaussian_filter(line, 1.2 * k, mode="wrap"); line /= max(line.max(), 1e-6)
             c = c * (1 - .62 * line[..., None]); n[..., 0] += np.gradient(line, axis=1) * 2.2 * k; n[..., 1] += np.gradient(line, axis=0) * 2.2 * k; r = r * (1 - line[..., None]) + .9 * line[..., None]
         n /= np.linalg.norm(n, axis=-1, keepdims=True); sv = lambda x, f: Image.fromarray((x.clip(0, 1) * 255 + .5).astype("u1")).save(DST / f, quality=94)
-        sv(c, f"P_{slot}.jpg"); sv(n * .5 + .5, f"P_{slot}_n.png"); sv(np.repeat(r, 3, -1), f"P_{slot}_r.jpg"); J[slot] = size; print(slot, c.shape, f"{max(size) / c.shape[0] * 1000:.2f} mm a texel")
+        sv(c, f"P_{slot}.jpg"); slot == "sandstone" and sv(pale(c), "P_sandstone_pale.jpg"); sv(n * .5 + .5, f"P_{slot}_n.png"); sv(np.repeat(r, 3, -1), f"P_{slot}_r.jpg"); J[slot] = size; print(slot, c.shape, f"{max(size) / c.shape[0] * 1000:.2f} mm a texel")
         del c, n, r
     json.dump(J, open(DST / "slots.json", "w"), indent=1); ashlar()
     used = sorted({v[0] for v in SLOTS.values()}); open(DST / "SOURCES.md", "w").write("# Photographic surfaces (CC0 1.0)\n\n" + "\n".join(f"- {a} ({res(a) // 1024}K): https://{'ambientcg.com/view?id=' if a[0].isupper() else 'polyhaven.com/a/'}{a}" for a in used) + "\n")
@@ -154,7 +162,7 @@ def ashlar(asset="sandstone_blocks_08", tint=(1.16, 1.10, 1.00), hw=34, flat=.45
     for yc in beds:
         for A, f in ((c, None), (n, 1), (r, None)): fill(A, yc, 0, xs, f)
     Lb = np.stack([gaussian_filter(c[..., i], 24 * sc, mode="wrap") for i in range(3)], -1); c *= (Lb.mean((0, 1), dtype=np.float64).astype(np.float32) / Lb) ** flat           # soften the grey arris bands and seams the fill leaves
-    c = bedding(c * np.float32(tint)); n /= np.linalg.norm(n, axis=-1, keepdims=True); sv = lambda x, f: Image.fromarray((x.clip(0, 1) * 255 + .5).astype("u1")).save(DST / f, quality=94)
+    c = pale(bedding(c * np.float32(tint))); n /= np.linalg.norm(n, axis=-1, keepdims=True); sv = lambda x, f: Image.fromarray((x.clip(0, 1) * 255 + .5).astype("u1")).save(DST / f, quality=94)
     sv(c, "P_ashlar.jpg"); sv(n * .5 + .5, "P_ashlar_n.png"); sv(r, "P_ashlar_r.jpg")
     J = json.load(open(DST / "slots.json")) if (DST / "slots.json").exists() else {}; J["ashlar"] = list(SLOTS["sandstone"][1]); json.dump(J, open(DST / "slots.json", "w"), indent=1)
     return len(Y), sum(len(P) for *_, P in X)

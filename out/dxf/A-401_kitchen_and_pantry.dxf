@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461397.7666666666
+2461397.8015625
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461397.767685185
+2461397.8025694443
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{1B1C093F-2C33-4404-B9C5-C48ABE124593}
+{43000D49-49E3-42EE-B93A-45617C239B64}
   9
 $VERSIONGUID
   2
-{C6E1F3FD-D93E-4725-AEC2-3696FF8E875D}
+{3F425406-4E04-447E-A814-3CF5D5EB2706}
   9
 $EXTNAMES
 290
@@ -28753,17 +28753,17 @@ h on propane. Gas fitter to design.\P4. Hood 6'-0" wide, as deep as the range, o
   3
 1,300 cfm at full speed: the fresh-air unit can replace\P   about 740, so the hood needs its own interlocked, tempered make-\P   up intake (mechanical engineer to design).\P5. Aisle: 4'-8 1/2" from the island to the east counters, 4'-6" to\P   the ra
   3
-nge. A dishwasher beside each sink; waste, recycling and\P   compost in a pull-out beside the island sink. Upper cabinets run\P   to the ceiling: closed doors below, lit glass doors above, with a\P   ladder on a rail and LED strips over the counters.
+nge. A dishwasher beside each sink; waste, recycling and\P   compost in a pull-out beside the island sink. Cabinets in light\P   oak. Upper cabinets run to the ceiling: closed doors below, lit\P   glass doors above, with a ladder on a rail and LED st
   3
-\P6. Pantry (owner, 2026-12-20): open walk-in pantry off the kitchen\P   through a 4'-0" cased opening, with the walk-in cooler and\P   freezer, open shelving, and a granite work counter under W31\P   whose top stays below the sill: nothing stands in
+rips over\P   the counters.\P6. Pantry (owner, 2026-12-20): open walk-in pantry off the kitchen\P   through a 4'-0" cased opening, with the walk-in cooler and\P   freezer, open shelving, and a granite work counter under W31\P   whose top stays below 
   3
- front of the\P   window (views 4 and 5).\P7. Floor beam B2 under the island at grid 11. Counter and cabinet\P   load is within the 4.5 kPa main floor dead load.\P8. Walk-ins: factory panels, 5 in foamed polyurethane, brushed\P   stainless outside, w
+the sill: nothing stands in front of the\P   window (views 4 and 5).\P7. Floor beam B2 under the island at grid 11. Counter and cabinet\P   load is within the 4.5 kPa main floor dead load.\P8. Walk-ins: factory panels, 5 in foamed polyurethane, brush
   3
-hite-coated steel inside, insulated floor\P   panels recessed into the slab (freezer: heated sub-floor).\P   Freezer -23 C, cooler 3 C. Water-cooled condensing units in the\P   plant room under them reject to the ground loop (M-101); line\P   sets an
+ed\P   stainless outside, white-coated steel inside, insulated floor\P   panels recessed into the slab (freezer: heated sub-floor).\P   Freezer -23 C, cooler 3 C. Water-cooled condensing units in the\P   plant room under them reject to the ground loo
   3
-d drains run in the east gable's service layer; circuits\P   on panel EP (E-101).\P9. Walk-in doors: sliding, on a top track along the box face so an\P   open door never narrows the aisle; heated-frame freezer door with\P   a strip curtain and an ins
+p (M-101); line\P   sets and drains run in the east gable's service layer; circuits\P   on panel EP (E-101).\P9. Walk-in doors: sliding, on a top track along the box face so an\P   open door never narrows the aisle; heated-frame freezer door with\P  
   1
-ide release; alarms on temperature and\P   door-ajar to the house system.
+ a strip curtain and an inside release; alarms on temperature and\P   door-ajar to the house system.
   7
 Arial
   0
@@ -30245,7 +30245,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T23:24:00.359950+00:00
+1.4.5 @ 2026-12-23T00:14:15.808731+00:00
   0
 VISUALSTYLE
   5
@@ -36807,7 +36807,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-22T23:25:28.554309+00:00
+1.4.5 @ 2026-12-23T00:15:42.101622+00:00
   0
 ENDSEC
   0

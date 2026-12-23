@@ -50,7 +50,7 @@ def house(h):
         if "baseColorTexture" in p:
             base = img[J["textures"][p["baseColorTexture"]["index"]]["source"]]; f = f"{OUTH}/textures/{base}.jpg"; base = base.split(".")[0]; ph = json.load(open(PH + "/slots.json")); scale = (1, 1)
             if base in ph:
-                tx.update(Tex=texture(f"{PH}/P_{base}.jpg", kind="color_hq"), Nrm=texture(f"{PH}/P_{base}_n.png", kind="normal_dx"), Rgh=texture(f"{PH}/P_{base}_r.jpg", kind="mask")); scale = [o / n for o, n in zip(TILE.get(base, (1, 1)), ph[base])]
+                tx.update(Tex=texture(f"{PH}/P_{base}{'_pale' if base == 'sandstone' and not sx else ''}.jpg", kind="color_hq"), Nrm=texture(f"{PH}/P_{base}_n.png", kind="normal_dx"), Rgh=texture(f"{PH}/P_{base}_r.jpg", kind="mask")); scale = [o / n for o, n in zip(TILE.get(base, (1, 1)), ph[base])]
             else: tx["Tex"] = texture(f, "Tex" + sx)
         if atlas in bake: tx["LampBake"], tx["SkyBake"] = bake[atlas]
         glow = m.get("emissiveFactor", [0, 0, 0]); s = m.get("extensions", {}).get("KHR_materials_emissive_strength", {}).get("emissiveStrength", 1); k = "granite_roof" if "granite_roof" in slot else "granite" if "granite" in slot else base or ""

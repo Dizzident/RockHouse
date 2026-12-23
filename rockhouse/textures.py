@@ -78,6 +78,7 @@ def sstep(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
 
 
 def build():
+    from .photo_textures import pale
     OUT.mkdir(parents=True, exist_ok=True); rng = np.random.default_rng(11)
     q, f, b, big = noise(rng, 3.0), noise(rng, 2.6), noise(rng, 1.8), noise(rng, 60)
     def granite(name, light, pink, dark, k=1.0):
@@ -86,7 +87,7 @@ def build():
     granite("granite_roof_a", (.49, .50, .52), (.56, .55, .55), (.16, .16, .17)); granite("granite_roof_b", (.43, .45, .48), (.50, .50, .52), (.14, .14, .16)); granite("granite_roof_c", (.55, .52, .51), (.60, .53, .50), (.18, .17, .17)); granite("granite_roof_d", (.46, .47, .49), (.53, .53, .54), (.15, .15, .16))
     granite("counter", (.55, .56, .58), (.66, .66, .67), (.12, .12, .13))
     bed, spk = noise(rng, 160, 5), noise(rng, 1.4); ids, jt = grid(2, 2, 4); tint = rng.uniform(.90, 1.06, 16)[ids]
-    a = lerp(.65 * bed + .35 * spk, (0, (.72, .56, .38)), (.5, (.80, .66, .47)), (1, (.88, .76, .58))) * tint[..., None]; save("sandstone", np.where(jt[..., None], a * .55, a))
+    a = lerp(.65 * bed + .35 * spk, (0, (.72, .56, .38)), (.5, (.80, .66, .47)), (1, (.88, .76, .58))) * tint[..., None]; a = pale(a); save("sandstone", np.where(jt[..., None], a * .55, a))
     def wood(name, c0, c1, planks=None):
         g = .6 * noise(rng, 190, 7) + .4 * noise(rng, 60, 1.6); a = lerp(g, (.1, c0), (.9, c1))
         if planks: ids, jt = grid(2, planks, 2); t = rng.uniform(.84, 1.08, 2 * planks)[ids]; a = np.where(jt[..., None], a * .45, a * t[..., None])
@@ -99,7 +100,7 @@ def build():
     # and thin pale talc veins, drawn out and fading in and out so they never close into rings
     cl, mo, vn, vm = noise(rng, 110), noise(rng, 5), noise(rng, 150, 45), noise(rng, 220); a = lerp(.75 * cl + .25 * mo, (0, (.31, .36, .35)), (.5, (.39, .44, .42)), (1, (.48, .53, .51)))
     vein = np.clip(1 - np.abs(vn - .5) / .007, 0, 1) ** 1.5 * np.clip((vm - .5) / .18, 0, 1); save("soapstone", a + (np.array([.58, .63, .61]) - a) * (.38 * vein)[..., None])
-    save("ashlar", lerp(.65 * bed + .35 * spk, (0, (.72, .56, .38)), (.5, (.80, .66, .47)), (1, (.88, .76, .58))))        # the exposed walls' dressed faces: no joints (theirs are geometry), 1 m tile
+    save("ashlar", pale(lerp(.65 * bed + .35 * spk, (0, (.72, .56, .38)), (.5, (.80, .66, .47)), (1, (.88, .76, .58)))))        # the exposed walls' dressed faces: no joints (theirs are geometry), 1 m tile
     embers_logs(rng); fire()
     from . import photo_textures as ph                                                                                   # and the joint-free photo for Blender and Unreal
     if not (ph.DST / "P_ashlar.jpg").exists() and (ph.src("sandstone_blocks_08") / "color.jpg").exists(): ph.ashlar()
