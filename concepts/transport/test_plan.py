@@ -35,7 +35,7 @@ def check(R):
 
 def test_house():
     cfg, loads, parts = check(H / "results"); p = Path(cfg["pieces"]["bill"]); p = p if p.is_absolute() else Path(cfg["pieces"]["house"] or H.parents[1]) / p; bill = json.loads(p.read_text())["pieces"]; C = Counter(q["code"] for q in parts); assert len(parts) == sum(t["count"] for t in bill) and all(C[t["code"]] == t["count"] for t in bill if t["kind"] not in ("steel", "granite_stack"))
-    kg = {t["code"]: t["ft3"] * .3048 ** 3 * (23.0 if t["mat"] == "sandstone" else None or 0) / 9.81 * 1000 for t in bill if t["kind"] not in ("steel", "granite_stack")}; assert all(abs(float(q["kg"]) - kg[q["code"]]) < 1 for q in parts if kg.get(q["code"]))
+    kg = {t["code"]: t["ft3"] * .3048 ** 3 * (yaml.safe_load((H.parents[1] / "params.yaml").read_text())["materials"]["sandstone"]["gamma"] if t["mat"] == "sandstone" else None or 0) / 9.81 * 1000 for t in bill if t["kind"] not in ("steel", "granite_stack")}; assert all(abs(float(q["kg"]) - kg[q["code"]]) < 1 for q in parts if kg.get(q["code"]))
     S = json.loads((H / "results/summary.json").read_text()); assert S["floor"] <= S["cost_mid"]["total"]
 
 

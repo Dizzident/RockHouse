@@ -1,4 +1,5 @@
 """Calculation report: uv run python -m rockhouse.report  ->  out/RockHouse_calculations.pdf"""
+from rockhouse.stonedata import PCF, label
 import io
 import math
 import matplotlib
@@ -24,7 +25,7 @@ num = lambda v, u: f"{v:,.3f} {u}" if u == "g" else (f"{v:,.2f}" if u == "-" els
 
 
 def tbl(head, rows, widths, flag=None):
-    t = Table([[Paragraph(f"<b>{x}</b>", C) for x in head]] + [[Paragraph(str(x), C) for x in r] for r in rows], colWidths=[w * W for w in widths], repeatRows=1)
+    t = Table([[Paragraph(label(f"<b>{x}</b>"), C) for x in head]] + [[Paragraph(label(str(x)), C) for x in r] for r in rows], colWidths=[w * W for w in widths], repeatRows=1)
     st = [("GRID", (0, 0), (-1, -1), .3, colors.HexColor("#b5b9c0")), ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e3e7ee")), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 2.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5)]
     for i in flag or []: st.append(("BACKGROUND", (0, i + 1), (-1, i + 1), colors.HexColor("#fdf1d8")))
     t.setStyle(TableStyle(st)); return t
@@ -96,7 +97,7 @@ def bill_compare():
 def envelope_section(h, n):
     """Concept A: build-ups, thermal before and after, bridges, ties and struts, drying, with the owner's accepted risk."""
     E_ = envelope(h); w, r, wi, pr, gd, co, ev, tz, sk, rs, st, dr, bs = (E_[k] for k in ("wall", "roof", "window", "pier", "grade", "corner", "eave", "ties", "skin", "roof_struts", "struts", "drying", "base"))
-    P = lambda t, s=B: Paragraph(t, s); W_ = h.p["stone_unit"]["wall"]; R_ = h.p["roof"]; out = []
+    P = lambda t, s=B: Paragraph(label(t), s); W_ = h.p["stone_unit"]["wall"]; R_ = h.p["roof"]; out = []
     out += [CondPageBreak(3 * inch), P(f"{n}. Envelope: cellular glass between the leaves", H1),
             P(f"The owner chose concept A of docs/research/insulated_interlock.md on 2026-12-18. The slip lining is gone: the sandstone is the warm inner leaf and stays bare in the great hall, the entry and the rec room; the drywall rooms keep a {h.fin * 12:.1f} in finish. "
               f"Outside it: {W_['cavity'] - W_['drain']:g} in of cellular glass in two dry-laid boards, a {W_['drain']:g} in drained gap and the {W_['t']:g} in granite skin. The skin bars stand on their own land; two loose granite ties a bar hook them to the sandstone. "
@@ -160,7 +161,7 @@ def services_section(h, n):
     """Building services (rockhouse.calcs.mep, rockhouse.services): loads, the plant, water and septic, power and backup, and what is hidden where."""
     from .calcs.mep import run
     from . import services as SV
-    R = run(h); P = lambda t, s=B: Paragraph(t, s); hd, c, g, d, el, b, gn, sp = R["heat"], R["cool"], R["gshp"], R["doas"], R["elec"], R["battery"], R["generator"], R["septic"]; M = h.p["mep"]
+    R = run(h); P = lambda t, s=B: Paragraph(label(t), s); hd, c, g, d, el, b, gn, sp = R["heat"], R["cool"], R["gshp"], R["doas"], R["elec"], R["battery"], R["generator"], R["septic"]; M = h.p["mep"]
     out = [CondPageBreak(3 * inch), P(f"{n}. Building services", H1),
            P("The owner's brief of 2026-12-19: full climate control at 22-24 C with the humidity held all year, blended into the building; a ground-source heat pump on vertical bores in the rock; "
              "radiant floors that heat and cool, kept above the dew point; a dedicated outdoor-air unit (an ERV with a dehumidifying coil) bringing dried fresh air through small ducts; concealed fan-coils only where the floor "
@@ -212,7 +213,7 @@ def services_section(h, n):
 
 
 def build():
-    h = House(); p = h.p; L = checks.loads(h); CK = checks.run(h); q = checks.quantities(h); T = thrust_run(h); P = lambda t, s=B: Paragraph(t, s); E = []; gw = ST.granite_weights(h)
+    h = House(); p = h.p; L = checks.loads(h); CK = checks.run(h); q = checks.quantities(h); T = thrust_run(h); P = lambda t, s=B: Paragraph(label(t), s); E = []; gw = ST.granite_weights(h)
     n_bad = sum(not c.ok for c in CK); tight = sorted((c for c in CK if c.ratio <= 1), key=lambda c: -c.ratio)[:8]; AS = checks.allstone(h); g0 = min(min(v["starts"]) for k, v in AS["rib"].items() if "0.6" in k); g5 = min(min(v["starts"]) for k, v in AS["rib"].items() if "0.5" in k); W5 = min(q for v in AS["wall"].values() for q in v["0.5"].get("with_pier", v["0.5"]["alone"]))
     pj = p["project"]; ver, rev = pj.get("version", ""), pj["rev"]
     E += [P("RockHouse calculation report", S["Title"]), P(f"Version {ver}, revision {rev}, {pj['date']}. Plan {h.L:g} ft x {h.D:g} ft inside the stone, roof pitch {math.degrees(h.pitch):.1f} deg, frame bays {h.bays[0]:g} ft (wings) and {h.bays[1]:g} ft (great hall)."), P("<b>Issued for engineering review. Not for construction.</b> These are unsealed design calculations. An Ontario professional engineer must check and seal the structure, with site-specific climate, ground and stone test data, before anything is built.")]
@@ -233,7 +234,7 @@ def build():
              f"Rsi {p['thermal']['Rsi']} ({p['thermal']['Rsi_still']} still air, {p['thermal']['Rsi_up']} roof), drained gap R {p['thermal']['R_vent']}; indoor {p['thermal']['t_in']} C, RH {100 * p['thermal']['rh_winter']:.0f}% all winter; outdoor {p['climate']['t_min']} C", "ASSUMED handbook values; cellular glass design value. Test the quarry stone"]]
     E += [tbl(["Item", "Value", "Basis"], rows, [.24, .3, .46], [i for i, r in enumerate(rows) if "PLACEHOLDER" in r[2] or "ASSUMED" in r[2]]), P("Shaded rows are placeholders or assumptions to confirm.", C)]
     E += [P("3. Loads and weight", H1), P(f"Roof dead load is {L['roof_dead']:.1f} kPa on plan: granite {L['granite'] - L['glass']:.1f}, cellular glass {L['glass']:.2f} and sandstone {L['plank']:.1f}. The granite figure uses the true bar solids, including lands, heels, tails and noses, which weigh {100 * (gw['roof_factor'] - 1):.1f}% more than a flat slab. Ridge saddles add {L['ridge_line']:.1f} kN/m and eave blocks {L['eave_line']:.1f} kN/m. Factored roof load is {L['roof_factored']:.1f} kPa (1.25 dead + 1.5 snow).")]
-    gr = [("Roof granite", "roof_granite", 168.7), ("Wall granite", "wall_granite", 168.7), ("Pier granite", "pier_granite", 168.7), ("Sandstone walls", "sandstone_walls", 146.4), ("Sandstone ribs", "ribs", 146.4), ("Sandstone planks", "planks", 146.4)]
+    gr = [("Roof granite", "roof_granite", 168.7), ("Wall granite", "wall_granite", 168.7), ("Pier granite", "pier_granite", 168.7), ("Sandstone walls", "sandstone_walls", PCF), ("Sandstone ribs", "ribs", PCF), ("Sandstone planks", "planks", PCF)]
     E += [tbl(["Stone", "Cubic feet", "Short tons"], [[a, f"{q[k]:,.0f}", f"{q[k] * g / 2000:,.0f}"] for a, k, g in gr] + [["<b>Total</b>", f"{sum(q[k] for _, k, _ in gr):,.0f}", f"{sum(q[k] * g / 2000 for _, k, g in gr):,.0f}"]], [.5, .25, .25])]
     E += [P("4. Member and envelope checks", H1), P("Use = demand divided by limit. Steel follows the CSA S16 / AISC 370 form with a resistance factor of 0.9.")]
     for g in dict.fromkeys(x.group for x in CK): E += [P(g, H2), tbl(["Item", "Demand", "Limit", "Use", "Basis"], [[label(x)[0], num(x.demand, x.unit), ("at least " if x.kind == "min" else "") + num(x.capacity, x.unit), f"{x.ratio:.2f}" if x.ratio > 0 else "clear", label(x)[1]] for x in CK if x.group == g], [.3, .15, .16, .07, .32])]

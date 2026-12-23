@@ -2,6 +2,7 @@
 
 Every detail here is a cut through, or a view of, the stones that pieces.Shell sets: nothing is redrawn by hand. Sizes in
 notes come from stone.Joint and the catalogue (stone.Kit); counts come from the placed pieces."""
+from rockhouse.stonedata import PCF
 import json
 import math
 from collections import Counter, defaultdict
@@ -14,7 +15,7 @@ from .. import stone as ST
 from ..calcs import checks
 from ..model import ROOT
 
-GRAN, SAND = 168.7, 146.4          # lb / cu ft
+GRAN, SAND = 168.7, PCF          # lb / cu ft
 IN = '1 1/2" = 1\'-0"'
 
 

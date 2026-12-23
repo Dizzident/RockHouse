@@ -16,7 +16,7 @@ from rockhouse.cost import price, STONES                               # noqa: E
 from rockhouse.model import House                                            # noqa: E402
 
 FT = .3048; M3 = FT ** 3; G = 9.81
-RHO = {"granite": STONES["stones"]["grey_granite"]["gamma"] / G, "sandstone": STONES["stones"]["quartz_sandstone"]["gamma"] / G, "steel": 7.8}      # t/m3, as rockhouse.cost has them
+RHO = {"granite": STONES["stones"]["grey_granite"]["gamma"] / G, "sandstone": STONES["stones"][STONES["slots"]["backing"]["default"]]["gamma"] / G, "steel": 7.8}      # t/m3, as rockhouse.cost has them
 WALL = ("sandstone_wall", "granite_wall", "granite_pier", "granite_head", "granite_baffle", "granite_tie")
 COVER = ("granite_strut", "granite_strip", "granite_roof", "granite_eave", "granite_verge")
 SPLIT_COURSE = 19                                                             # walls go up together to this course (the springers RS11 to RS19 are built in); above it the gables and cross walls rise bay by bay

@@ -2,6 +2,7 @@
 dimension nudges the kit asks for. Inches; x east, y north, z up; origin at the inside south-west corner, main floor.
 
 MEASURED = read from the v2 model. NUDGE = a change this study proposes so that runs land on the block lattice."""
+from rockhouse.stonedata import GAMMA as GS
 import math
 
 BLOCK, HALF, COURSE, MODULE = 36, 18, 21, 6          # approved kit decisions: 36 in blocks, 21 in courses, 6 in planning module
@@ -58,7 +59,7 @@ ROOF_KPA = dict(dead=32.124, snow=3.2)               # on plan
 # MEASURED on v2 (rockhouse.calcs.checks): plank bending on the plain 14 in section, and the limit (20% of the modulus of rupture)
 PLANK_MPA = dict(wing=0.5956, hall=1.0902, limit=1.2)
 V2_POCKET_Z = 0.861                                  # MEASURED: tension-side section modulus of the v2 plank at a key pocket / plain section
-GAMMA = dict(granite=26.5, sandstone=23.0)           # kN/m3
+GAMMA = dict(granite=26.5, sandstone=GS)           # kN/m3
 ENVELOPE = (59.06, 39.37, 31.50)                     # reject-block envelope 1.5 x 1.0 x 0.8 m
 REJECT_KERF = 0.4                                    # 10 mm wire or blade kerf when a reject block is broken down
 

@@ -22,6 +22,7 @@ What it is, from the rock up:
     between the twin rib leaves at z 55-57);
   * a granite stack astride the ridge, stone only (no steel holds it), 3 ft above the ridge, with a granite cap on four posts.
 """
+from rockhouse.stonedata import KG_M3
 import math
 import numpy as np
 
@@ -67,7 +68,7 @@ YOKE = dict(z=(55.0, 57.0), x=(51.5, 60.5), y=((20.5, 23.5), (26.5, 29.5)))   # 
 STACK = dict(x=(54.0, 58.0), y=(23.0, 27.0), z0=60.0, above=3.0, posts=.83, cap=.67, cap_over=.25, flue=(12, 16))
 ATTIC_HOLE = REC["a"] + .2                                                  # square opening in the attic floor's steel (trimmers round it); the floor finish
 FLOOR_GAP = .02                                                             # is cut to the shell's own outline with a 1/4 in shadow gap (owner 2026-12-20: no open hole)
-RHO = dict(soapstone=2950.0, sandstone=2350.0, granite=2700.0, black_granite=2950.0, firebrick=2000.0)   # kg/m3
+RHO = dict(soapstone=2950.0, sandstone=KG_M3, granite=2700.0, black_granite=2950.0, firebrick=2000.0)   # kg/m3
 FT, FT3 = .3048, .0283168
 
 

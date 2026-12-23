@@ -1,4 +1,5 @@
 """Tiny drafting layer: draw once in feet, emit a 24x36 PDF page and a DXF (model space 1:1 in inches + paper layout)."""
+from rockhouse.stonedata import label
 import math
 import textwrap
 import ezdxf
@@ -107,7 +108,7 @@ class View:
     def text(self, x, y, s, h=0.1, ha="center", va="center", rot=0, bold=False, color="#111111", bg=False, layer="text"):
         px, py = self.P(x, y)
         if self.clip is not None and not self.clip.buffer(.35 / self.s).contains(sg.Point(x, y)): return
-        self.ax.text(px, py, s, fontsize=h * 72 / 0.72 * 0.72, ha=ha, va=va, rotation=rot, rotation_mode="anchor", fontweight="bold" if bold else "normal", color=color, zorder=8,
+        s = label(s); self.ax.text(px, py, s, fontsize=h * 72 / 0.72 * 0.72, ha=ha, va=va, rotation=rot, rotation_mode="anchor", fontweight="bold" if bold else "normal", color=color, zorder=8,
                      linespacing=1.15, bbox=dict(fc="white", ec="none", pad=0.6, alpha=.85) if bg else None)
         al = {"left": 1, "center": 2, "right": 3}[ha] + {"top": 0, "center": 3, "bottom": 6, "baseline": 6}[va]
         self.msp.add_mtext(s.replace("\n", "\\P"), dxfattribs={"layer": layer, "char_height": h * self.u2in / self.s * .72, "insert": self.D(x, y), "attachment_point": al, "rotation": rot, "style": "Arial"})
@@ -175,7 +176,7 @@ class Sheet:
 
     def ptext(self, x, y, s, h=.12, ha="left", va="top", bold=False, color="#111111", rot=0, wrap=None):
         if wrap: s = "\n".join(textwrap.fill(l, wrap, subsequent_indent="   " if l[:2].strip().rstrip(".").isdigit() or l[:1] == "-" else "") for l in s.split("\n"))
-        self.ax.text(x, y, s, fontsize=h * 72, ha=ha, va=va, fontweight="bold" if bold else "normal", color=color, rotation=rot, zorder=8, linespacing=1.3)
+        s = label(s); self.ax.text(x, y, s, fontsize=h * 72, ha=ha, va=va, fontweight="bold" if bold else "normal", color=color, rotation=rot, zorder=8, linespacing=1.3)
         al = {"left": 1, "center": 2, "right": 3}[ha] + {"top": 0, "center": 3, "bottom": 6}[va]
         self.layout.add_mtext(s.replace("\n", "\\P"), dxfattribs={"char_height": h * .72, "insert": (x, y), "attachment_point": al, "rotation": rot, "style": "Arial", "layer": "text"})
 

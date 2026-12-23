@@ -1,4 +1,5 @@
 """Cover, details, stone shop drawings, structure, schedules, services. Every size comes from the model."""
+from rockhouse.stonedata import PCF
 import math
 import numpy as np
 import shapely.geometry as sg
@@ -13,7 +14,7 @@ from ..calcs import checks
 from .. import stone as ST
 from ..model import ROOT
 
-GRAN, SAND = 168.7, 146.4          # lb / cu ft
+GRAN, SAND = 168.7, PCF          # lb / cu ft
 
 
 def item(h, name): return next(i for i in h.items if i.name == name)

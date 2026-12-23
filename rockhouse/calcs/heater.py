@@ -17,6 +17,7 @@ Stone only: no steel holds stone. Over the firebox the column stands on four soa
 between them); it is held at the top, in service, by the attic floor's frame round the core (lateral bearing only), and always by the stone
 yoke between the rib leaves at z 55-57.
 Units: feet in, SI out. x east, y north, z up; main floor z = 0."""
+from rockhouse.stonedata import FC as SFC, GAMMA as GS
 import math
 from functools import lru_cache
 import shapely.geometry as sg
@@ -166,12 +167,12 @@ def run(h):
                         column_on_pier_MPa=round(1.25 * (W["column"] + W["firebox"] + W["riser"] + W["core"] + W["rec_shell"] + W["stack"]) / (HT.area_se(*HT.section(HT.FL)) * FT ** 2) / 1000, 3))
     # the basin slab: radial strips from the hearth pier to the ring beam, under the flags, the sofas and people
     t_ = (HT.BASIN["slab"][1] - HT.BASIN["slab"][0]) * FT; L_ = (HT.BASIN["ring"][0] - min(hp[2] - hp[0], hp[3] - hp[1]) / 2) * FT
-    w_ = 1.25 * (t_ * 23.0 + .5 * FT * 23.0) + 1.5 * LIVE_PIT; Mb = w_ * L_ ** 2 / 8
+    w_ = 1.25 * (t_ * GS + .5 * FT * GS) + 1.5 * LIVE_PIT; Mb = w_ * L_ ** 2 / 8
     R["basin"] = dict(span_m=round(L_, 2), t_m=round(t_, 3), w_kPa=round(w_, 1), stress_MPa=round(Mb / (t_ ** 2 / 6) / 1000, 3), limit_MPa=lim)
     return R
 
 
-def arch_loads(w_kNm, w_right=None, gamma=23.0):
+def arch_loads(w_kNm, w_right=None, gamma=GS):
     """The ring of one round-room arch as voussoirs: [(x ft from the crown line, z ft, W kN)] from left springing to right, and the joints
     [(theta, rho_in, rho_out)]. Each voussoir carries its own stone, the coursed stone over its extrados up to the ring beam, and the ring
     beam's line load w over its plan length (all of the beam's load over the arch on the arch: the beam's own span ignored). w_right: the
@@ -301,5 +302,5 @@ def checks(h, add):
     add("Heater", "Round room arches: sliding on the voussoir joints along that thrust line", round(max(bal["shear_ratio"], unb["shear_ratio"]), 3), round(bal["mu"], 3), "-", "shear / normal force on the worst joint; friction 0.6 / 1.5 (the safety factors above are for lines that also do not slide)")
     add("Heater", "Round wall: the shorter wall between the arches under one arch's thrust (resultant in the kern)", rw["jamb_e_ft"], rw["jamb_kern_ft"], "ft", f"{rw['jamb_ft']} ft run, its weight (0.9) and its share of the beam; thrust at the springing")
     add("Heater", "Pit ring beam over each round-room arch: bending, stone", rb["stress_MPa"], rb["limit_MPa"], "MPa", f"{rb['clear_ft']} ft clear over an arch (the wall carries it elsewhere), {rb['w_kNm']} kN/m factored (all of the pit on the ring); ring and ledge as one L section, the basin over it ignored; simple span, the arch under it ignored; limit 20% MOR")
-    add("Foundation", "Heater: soapstone base on the basin over the hearth pier", br["column_on_pier_MPa"], .25 * 70, "MPa", "0.25 f'c of the sandstone below")
+    add("Foundation", "Heater: soapstone base on the basin over the hearth pier", br["column_on_pier_MPa"], .25 * SFC, "MPa", "0.25 f'c of the sandstone below")
     add("Heater", "Pit basin slab: radial span, hearth pier to ring beam", bs["stress_MPa"], bs["limit_MPa"], "MPa", f"{bs['span_m']} m span, {bs['t_m'] * 1000:.0f} mm sandstone, {bs['w_kPa']} kPa factored; limit 20% MOR")

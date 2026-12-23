@@ -1,9 +1,10 @@
 """East-west sway of a whole long wall in elevation: every sandstone stone a rigid block, the roof on its rib heads as keyed bodies (review of 2026-12-22,
 concepts/allstone; run by calc.py). wall() returns the ground acceleration (g) it stands, the roof shaken amp times as hard."""
+from rockhouse.stonedata import GAMMA as GS
 import collections, numpy as np
 from scipy.optimize import linprog
 from scipy.sparse import coo_matrix
-FT = .3048; G = {'granite': 26.5, 'granite_smooth': 26.5, 'granite_roof': 26.5, 'sandstone': 23.0}; FR = [9, 18, 27, 50, 62, 85, 94, 103]; TH = 2.
+FT = .3048; G = {'granite': 26.5, 'granite_smooth': 26.5, 'granite_roof': 26.5, 'sandstone': GS}; FR = [9, 18, 27, 50, 62, 85, 94, 103]; TH = 2.
 ROOF = {'granite_ridge', 'granite_roof_N', 'granite_roof_S', 'granite_struts', 'deck_keys', 'sandstone_planks'}
 gable = lambda p: p[1] == 'sandstone_walls' and p[3][2] in 'WE'
 cross = lambda p: p[1] == 'sandstone_walls' and p[3][2] in ('CW', 'CE')
@@ -42,7 +43,7 @@ def wall(P,face,mu=.6,amp=1.5,shr=.95,heads=True,rod=0.,rodtop=16,push=1,z0k=0,d
     for b in sorted(B):
         if M and M[-1][0]==b[0] and any(abs(b[1]-g)<.02 for g in FR) and abs(M[-1][2]-b[1])<.02 and M[-1][2]-M[-1][1]<1.6 and b[2]-b[1]<1.6: M[-1][2]=b[2]
         else: M.append(list(b))
-    B=M; n=len(B); H=1.75; W=[ (b[2]-b[1])*H*TH*FT**3*23*(1.5 if b[0]>=11 and any(abs((b[1]+b[2])/2-g)<.8 for g in FR) else 1.) for b in B]
+    B=M; n=len(B); H=1.75; W=[ (b[2]-b[1])*H*TH*FT**3*GS*(1.5 if b[0]>=11 and any(abs((b[1]+b[2])/2-g)<.8 for g in FR) else 1.) for b in B]
     topk=max(b[0] for b in B); zt=(topk+1)*H; half=lambda f:sum(p[5] for p in P if f(p))/2
     Wr=half(lambda p:rf(p) and p[6][2]>34)+half(rib)*1.5*.8; zr=sum(p[5]*p[6][2] for p in P if rf(p))/sum(p[5] for p in P if rf(p))
     # what gables, cross walls, skin and piers add at the wall head per side (demand less their own rocking resistance)

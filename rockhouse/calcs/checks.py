@@ -1,4 +1,5 @@
 """Member, envelope, foundation and durability checks. Each returns rows: demand vs capacity with its basis."""
+from rockhouse.stonedata import GAMMA as GS
 import json
 from pathlib import Path
 import math
@@ -318,7 +319,7 @@ def run(h=None):
     for nm, R in (("west jamb", W_["Rw"]), ("east jamb, the rib pier", W_["Re"])):
         add("Steel", f"Window landing header: seat on the {nm}", wf * R * f2 + sw * Lh / 2, ANCHOR["n"] * ANCHOR["V"], "kN", "Seat angle in shear on its anchors; the bearing stress on the stone is negligible; " + ANCHOR["src"])
     # kitchen arch lintel: 60 degree triangle of wall
-    b = (next(o.w for o in h.openings if o.id == "A01") + 1) * FT; tri = 2 * FT * 23 * (b / 2 * math.tan(math.radians(60))); s = section(st["L1"]); M = 1.25 * tri * b ** 2 / 12
+    b = (next(o.w for o in h.openings if o.id == "A01") + 1) * FT; tri = 2 * FT * GS * (b / 2 * math.tan(math.radians(60))); s = section(st["L1"]); M = 1.25 * tri * b ** 2 / 12
     add("Steel", "Kitchen arch lintel L1 pair", M, 2 * phi * s["Z"] * Fy, "kNm", "Triangular load inside 60 deg relieving arch")
     s = section(st["M1"]); lm = 22.5 * FT; w = L["gust"] * 3.0 * FT
     add("Steel", "Window mullion M1: wind bending", w * lm ** 2 / 8, phi * s["Z"] * Fy, "kNm", "9 ft panel between piers, 3 lights")
@@ -375,11 +376,11 @@ def run(h=None):
         add("Stone", f"Cross-wall lintel under a bridge girder ({o.id})", Ml / Sl / 1000, lim, "MPa", f"One-piece sandstone lintel, one course deep, {o.w:g} ft door; girder reaction {Pg:.0f} kN (service) {a_ * 12:.0f} in from a jamb plus the 60 degree triangle of wall; 20% of MOR")
     # kitchen relieving arch
     ar = next(o for o in h.openings if o.kind == "arch"); a2 = ar.w * FT
-    wq = 2 * FT * 23 * 26 * FT + L["roof_dead"] * 10.5 * FT + L["snow"] * 10.5 * FT; H = wq * a2 ** 2 / (8 * 10 * FT)
-    Wab = 2 * FT * 23 * (3 * FT) * 44 * FT + 5 * FT * 26.5 * ((h.tw + p["pier"]["hall_depth"]) * FT) * 26 * FT + wq * a2 / 2
+    wq = 2 * FT * GS * 26 * FT + L["roof_dead"] * 10.5 * FT + L["snow"] * 10.5 * FT; H = wq * a2 ** 2 / (8 * 10 * FT)
+    Wab = 2 * FT * GS * (3 * FT) * 44 * FT + 5 * FT * 26.5 * ((h.tw + p["pier"]["hall_depth"]) * FT) * 26 * FT + wq * a2 / 2
     add("Stone", "Kitchen relieving arch: sliding of south abutment", H, 0.6 * Wab / 1.5, "kN", "10 ft rise; friction 0.6, factor 1.5, no steel")
     # gable wall free-standing in wind, no floors, no steel
-    hg = (h.z_plank(0) + (h.z_plank(18) - h.z_plank(0)) / 2) * FT + 3.5 * FT; q = L["gust"] / 1.4; Wg = (h.ts * 23 + h.tg * 26.5) * FT * hg
+    hg = (h.z_plank(0) + (h.z_plank(18) - h.z_plank(0)) / 2) * FT + 3.5 * FT; q = L["gust"] / 1.4; Wg = (h.ts * GS + h.tg * 26.5) * FT * hg
     ew = h.p["pier"]["end_width"]
     cant = (q * hg ** 2 / 2, Wg * h.tw * FT / 2 / 1.5)
     # the same wall spanning sideways between its corner returns as a flat arch with no tension (Heyman): lever arm 0.8 t
@@ -411,10 +412,10 @@ def run(h=None):
     add("Foundation", "Footing block bending across, no steel, at rest", g_, gr["mor"] * p["materials"]["long_term_stress_ratio"], "MPa", f"One granite block {pw_:g} ft long and {p['footing']['thickness']:g} ft thick across the pier or cross wall, rock pressing evenly on its overhang; long-term limit, a fifth of the MOR")
     g_ = max(*(fb(RK[k]["limit"], pw_, p["pier"]["width"]) for k in RK), *(fb(max(v["rock_kpa"][s] or 1e9 for s in ("south", "north")), cw_, h.ts) for w in ("CW", "CE") for v in AS["wall"][w].values()))
     add("Foundation", "Footing block bending across, in the earthquake", g_, gr["mor"] / 2, "MPa", f"The rock pressing at the full limit allowed in each case ({p['rock_bearing_kpa']} kPa, {p['rock_quake_poor_kpa']} with poor friction); half the MOR for a short load")
-    lw = (h.ts * 23 * (h.z_plank(0) + 16) + h.tg * 26.5 * (h.z_plank(0) + 16)) * FT ** 2 + L["roof_dead"] * 4 * FT
+    lw = (h.ts * GS * (h.z_plank(0) + 16) + h.tg * 26.5 * (h.z_plank(0) + 16)) * FT ** 2 + L["roof_dead"] * 4 * FT
     add("Foundation", "Ring wall bearing on rock", lw / (h.ts * FT), p["rock_bearing_kpa"], "kPa", "Full height, no openings; on the wall's own thickness")
     # ---- seismic with stone walls only
-    q_ = quantities(h); W = (q_["sandstone_walls"] + q_["ribs"] + q_["planks"]) * FT ** 3 * 23 + (q_["roof_granite"] + q_["wall_granite"] + q_["pier_granite"]) * FT ** 3 * 26.5
+    q_ = quantities(h); W = (q_["sandstone_walls"] + q_["ribs"] + q_["planks"]) * FT ** 3 * GS + (q_["roof_granite"] + q_["wall_granite"] + q_["pier_granite"]) * FT ** 3 * 26.5
     V = p["climate"]["Sa02"] * W
     An = (2 * h.tw + 2 * 2) * h.D * FT ** 2
     Ae = sum((x1 - x0) * (h.tw + abs(yo - yi)) for g, s_, x0, x1, yi, yo in h.piers) * FT ** 2

@@ -1,5 +1,6 @@
 """In-plane strength of a cross wall or gable: every real stone of the shell a rigid block with friction joints and no tension (review of 2026-12-22,
 concepts/allstone; run by calc.py). solve() returns the multiple of the design earthquake it stands. Joints may open as they slide (associated flow), so it errs high."""
+from rockhouse.stonedata import GAMMA as GS
 import numpy as np
 from scipy.optimize import linprog
 from scipy.sparse import coo_matrix
@@ -50,7 +51,7 @@ def solve(w,sg,mu,a=.123,amp=1.5,zh=33.25,R=0.,roofw=0.,roofself=0.,shr=1.,B=Non
     def load(i,p,fy,fz,vec):
         vec[3*i]+=fy; vec[3*i+1]+=fz; vec[3*i+2]+=((p[0]-zc[i][0])*fz-(p[1]-zc[i][1])*fy)*F
     for i,b in enumerate(B):
-        W=b[2]*F**3*23; load(i,zc[i],0,-W,r); load(i,zc[i],sg*a*(amp if zc[i][1]>zh else 1)*W,0,lam)
+        W=b[2]*F**3*GS; load(i,zc[i],0,-W,r); load(i,zc[i],sg*a*(amp if zc[i][1]>zh else 1)*W,0,lam)
     # roof: on the uppermost blocks, by plan width not covered from above
     top=[]
     for y in np.arange(2.25,48,.5):

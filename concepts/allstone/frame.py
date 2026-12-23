@@ -1,11 +1,12 @@
 """Rolling support frame for one 36 in solid rib: plane truss, two planes, standing on the attic floor beams."""
+from rockhouse.stonedata import GAMMA as GS
 import numpy as np, math
 from shapely.geometry import Polygon
 from rockhouse.model import House
 from rockhouse.stone import rib_stones
 h=House(); St,Jn,_=rib_stones(h); IN=.0254; D=h.D*12
 vou=[d for d in St if d['code'][:2] in('RK','RW','RC')]
-W=[(Polygon(d['poly']).area*36*IN**3*23.0, Polygon(d['poly']).centroid.x) for d in vou]    # kN each, y in
+W=[(Polygon(d['poly']).area*36*IN**3*GS, Polygon(d['poly']).centroid.x) for d in vou]    # kN each, y in
 gap=6.; zf=h.lv['attic']*12+10
 sof=lambda y:h.rib_intrados(y/12)*12-gap
 ys=[80,104,130,158,190,226,262,300]; top=[(y,sof(y)) for y in ys]+[(D-y,sof(y)) for y in ys[-2::-1]]

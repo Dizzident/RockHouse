@@ -1,6 +1,7 @@
 """The all-stone rib (one solid 36 in rib, the wall and the granite pier of a frame line) as rigid blocks: a linear program on every real bed and joint, no
 tension, friction at each. Roof loads course by course, no steel. Written in the review of 2026-12-22 (concepts/allstone), run by concepts/allstone/calc.py.
 A static answer: it says that a safe line of force exists inside the stone at this friction, not that the stone will find it."""
+from rockhouse.stonedata import GAMMA as GS
 import math, numpy as np
 from scipy.optimize import linprog
 from scipy.sparse import lil_matrix, hstack, csr_matrix
@@ -25,15 +26,15 @@ def build(trib=10,dS=7.5,dN=7.5,win=.35,wr=36,mu=.6,shrink=1.,snow=(0,0),gd=1.,a
         def load(B,y,z,w,wh=None,a=1.):
             if fz: a=fz(z)
             F.append((B,y*I,z*I,(w if wh is None else wh)*a,w,s))
-        for i,q in enumerate(St[:n_]): a_,y,z=area(q); load((s,'R',i),y,z,gd*a_*I*I*w_*23,None,amp if z>399 else 1.)
+        for i,q in enumerate(St[:n_]): a_,y,z=area(q); load((s,'R',i),y,z,gd*a_*I*I*w_*GS,None,amp if z>399 else 1.)
         if crown and n_==NR:
             for k in range(32,36):
                 e=np.linspace(18*k-348,300,12)
-                for u,v in zip(e,e[1:]): load((s,'R',top((u+v)/2)),(u+v)/2,21*k+10.5,gd*(v-u)*21*I*I*w_*23,None,amp)
+                for u,v in zip(e,e[1:]): load((s,'R',top((u+v)/2)),(u+v)/2,21*k+10.5,gd*(v-u)*21*I*I*w_*GS,None,amp)
         for k in range(-2,19):
             if A(k)[1]=='R' and A(k)[2]>=n_: continue
-            f=.5 if k==18 else 1; bay=(b-max(pw,w_))*(1-win); w=24*21*I*I*bay*f*23
-            if k<11: w+=24*21*I*I*w_*23
+            f=.5 if k==18 else 1; bay=(b-max(pw,w_))*(1-win); w=24*21*I*I*bay*f*GS
+            if k<11: w+=24*21*I*I*w_*GS
             Bw=A(k) if k<15 else (s,'R',2)                                  # wall over the heads stands on the lintels: it reaches the rib at course 13
             if Bw[1]=='R' and Bw[2]>=n_: Bw=A(k)
             load(Bw,-12,21*k+10.5,gd*w)
@@ -44,7 +45,7 @@ def build(trib=10,dS=7.5,dN=7.5,win=.35,wr=36,mu=.6,shrink=1.,snow=(0,0),gd=1.,a
         sn=snow[0 if s=='S' else 1]; pl,br=planks['SN'.index(s)],bars['SN'.index(s)]; up=1 if (s=='S')==(SG<0) else -1   # windward slope: the one the push comes from
         ys=np.linspace(eave,300,int((300-eave)/2)+1)
         for u,v in zip(ys,ys[1:]):
-            y=(u+v)/2; j=int((y+372)//18); g=26.5 if j<=j0 else 23; dy=(v-u)*I*b
+            y=(u+v)/2; j=int((y+372)//18); g=26.5 if j<=j0 else GS; dy=(v-u)*I*b
             wp=(t_pl*I*.96*g/c*dy if j>=j0 and j<=pl else 0); wg=((18*I*1.0067-er/1000)*26.5/c+13*I*1.65/c)*dy if j<=br else 0; w=wp+wg
             if w==0 and sn==0 and not wind: continue
             B=(s,'P',min(17,max(j-1,first-1))) if y<-30 else A(j-1) if j<=20 else (s,'R',I20) if j==21 else (s,'R',j-12) if j<=31 else (s,'R',top(y))
@@ -53,7 +54,7 @@ def build(trib=10,dS=7.5,dN=7.5,win=.35,wr=36,mu=.6,shrink=1.,snow=(0,0),gd=1.,a
             if B[1]=='P' and deck: load(B,y,z,full,0); load((s,'R',decto),y,z,0,w,amp)
             else: load(B,y,z,full,w,amp)
             if wind and j<=br: q=.5*wind*dy; tgt=(s,'R',decto) if (B[1]=='P' and deck) else B; H.append((tgt,y,z,q*h.tan)); load(B,y,z,-up*-q if False else (q if up>0 else -q),0)
-        for y,v_,g in ((eave+9,1.4,26.5),(294,4.368/2,26.5),(297,2.352/2,23)):
+        for y,v_,g in ((eave+9,1.4,26.5),(294,4.368/2,26.5),(297,2.352/2,GS)):
             if (y<0 and br<99 and br<j0) or (y>0 and br<36): continue
             w=v_*FT*FT*g*b; z=(h.z_plank(y/12)+h.roof_dz)*12; B=(s,'P',first-1) if y<0 else (s,'R',NR-1)
             if y<0 and deck: load(B,y,z,gd*w,0); load((s,'R',decto),y,z,0,w,amp)
