@@ -226,3 +226,11 @@ def test_the_round_table_and_stools_leave_room(h):
         lo = max(b for b in ang + [x - 360 for x in ang] if b < a); hi = min(b for b in ang + [x + 360 for x in ang] if b > a)
         for b in (lo, hi):                                                                                          # the stool's near edge off the arch's axis, at the table's rim
             assert T["stool_r"] * math.sin(math.radians(abs(a - b))) - T["seat"] >= 1.5, (a, b)
+
+
+def test_flue_stays_dry_and_draws_on_outdoor_air():
+    """Review 2026-12-22 S7, S9: the lined flue is over the smoke's dew point to its top, fits the stone flue, and draws with its own air duct; the bare one is wet."""
+    from rockhouse.calcs import heater as CH
+    from rockhouse.model import House
+    h = House(); f = CH.run(h)["flue"]
+    assert f["t_wall"] > f["dew"] + h.p["mep"]["flue_liner"]["dew_margin"] and f["t_bare"] < f["dew"] and f["od_in"] < min(HT.STACK["flue"]) and f["draft"] > f["loss"] and f["start"] > 0

@@ -723,10 +723,11 @@ class Audit:
             X = union([M ^ m for m in self.stones(b)] + [M ^ m for _, m, pb in ins if bhit(b, pb)]) - SLU
             if vol(X) > 1e-3: self.add("j", "error", l_, rn, f"{n} ({k}) runs into stone or its insulation outside a sleeve stone ({vol(X):.3f} cu ft)", bb(X), f"{n} stone")
             for hn, m, pb in H:
+                if src and src.get("serves") == "heater" and hn != "heater_ring_beam": continue                      # its own air duct
                 if bhit(q.bounding_box(), pb) and vol(q ^ m) > 1e-4: self.add("j", "error", l_, rn, f"{n} ({k}) comes within 1 ft of {hn}", bb(q ^ m), f"{n}|{hn}")
             if k != "slot" and bhit(b, bb_) and vol(M ^ bare) > 1e-4: self.add("j", "error", l_, rn, f"{n} ({k}) stands in a bare-stone room or on its stone", bb(M ^ bare), f"{n} bare")
             for o, omat, om, ob in other:
-                if not bhit(b, ob): continue
+                if not bhit(b, ob) or (src and src.get("serves") == "heater" and o == "floor_flags"): continue      # the lidded channel in the floor
                 X = M ^ om
                 if vol(X) < 1e-4: continue
                 if o.startswith("steel_beams") and k in RUN and ax in (0, 1):
@@ -738,7 +739,7 @@ class Audit:
                 for it in h.items:
                     ib = (it.x0, it.y0, it.z0, it.x1, it.y1, it.z1)
                     if bhit(b, ib, -.01): self.add("j", "error", l_, rn, f"{n} stands in the {it.name}", list(b), f"{n}|{it.name}")
-            if b[5] < -2.0 and k != "plant":                                         # plant-room headroom: runs over the floor, but where they drop into their equipment
+            if b[5] < -2.0 and b[2] >= -14 and k != "plant" and not (src and src.get("serves") == "heater" and ax == 2):                                         # plant-room headroom: runs over the floor, but where they drop into their equipment
                 over = any(bhit((b[0], b[1], -14, b[3], b[4], -7), (SV.plan(p)[0] - .7, SV.plan(p)[1] - .7, -14, SV.plan(p)[2] + .7, SV.plan(p)[3] + .7, -7)) for p in SV.PLANT)
                 if b[2] < -14 + HEADROOM and not (ax == 2 and over): self.add("j", "error", l_, rn, f"{n} ({k}) leaves {b[2] + 14:.2f} ft headroom in the plant room", list(b), f"{n} headroom")
         runs = [(n, k, b, src) for n, k, b, ax, src in I if k in RUN]; plant = [(n, b, src) for n, k, b, ax, src in I if k == "plant"]

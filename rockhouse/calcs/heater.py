@@ -117,6 +117,7 @@ def run(h):
                       rocking_g=round(b_post / h_post, 3), demand_g=round(h.p["climate"]["Sa02"], 3), sliding_fs=round(.6 / h.p["climate"]["Sa02"], 1))
     R["lintel"] = dict(clear_ft=round(Lc, 2), span_ft=round(Le, 2), b_ft=round(b_l, 2), d_ft=d_l, share_kN=round(P_sh, 1), stress_MPa=round(M_l / S_l / 1000, 2), arching_MPa=round(M_a / S_l / 1000, 3),
                        limit_MPa=round(r_lt * SOAP["mor"], 2), short_MPa=round(SOAP["mor"] / 3, 2))
+    R["flue"] = flue(h, mdot, T_out, top)
     R["clearances"] = clearances(); R["hearth_ext"] = HT.hearth_ext()
     a_d = HT.AIR["duct"][0] * HT.AIR["duct"][1] * FT ** 2; R["air"] = dict(duct_m2=round(a_d, 4), min_m2=round(math.pi * .05 ** 2, 4))
     # ---- stability, stone only
@@ -170,6 +171,28 @@ def run(h):
     w_ = 1.25 * (t_ * GS + .5 * FT * GS) + 1.5 * LIVE_PIT; Mb = w_ * L_ ** 2 / 8
     R["basin"] = dict(span_m=round(L_, 2), t_m=round(t_, 3), w_kPa=round(w_, 1), stress_MPa=round(Mb / (t_ ** 2 / 6) / 1000, 3), limit_MPa=lim)
     return R
+
+
+def flue(h, mdot, t_base, top):
+    """The flue gas up the 12 x 16 in flue, bare and with an insulated liner in it (params mep.flue_liner, review 2026-12-22 S9): gas and wall temperature
+    at the top at the design cold against the water dew point of wood smoke; the draft on the mildest day it must draw, less the losses of the outdoor air
+    duct (services A-F, A-FC), the liner and the bell; and the start with a cold flue, the firebox door open to the house."""
+    from .. import services as SV
+    from .mep import W_rh, dew
+    P = h.p["mep"]; q = P["flue_liner"]; c = P["comb_air"]; to, ti = h.p["climate"]["t_heat"], h.p["thermal"]["t_in"]; zr = h.z_plank(h.D / 2); cp = CP_GAS * 1000
+    r1 = q["d_in"] / 2 * .0254; r2 = r1 + q["wrap_in"] * .0254; Ul = 1 / (1 / q["h_in"] + r1 * math.log(r2 / r1) / q["k"] + r1 / (r2 * q["h_out"])); W, D_ = (x * .0254 for x in HT.STACK["flue"])
+    def up(U, per, t, zs=((HT.CEIL, zr, ti), (zr, top, to))):
+        for a, b, te in zs: t = te + (t - te) * math.exp(-U * per * (b - a) * FT / (mdot * cp))
+        return t
+    t_lin = up(Ul, 2 * math.pi * r1, t_base); t_bare = up(q["h_in"] / 2, 2 * (W + D_), t_base, ((HT.CEIL, zr, ti), (zr, top, to)))      # bare: a big slow flue (half the film) with its stone still at the temperature round it
+    w_dry = 1 - q["wood_mc"]; w = (.54 * w_dry + q["wood_mc"]) / GAS_KG; pw = w / (1 - w); td = dew(pw, h.p["mep"]["design"]["p_atm"]); t_wall = t_lin - Ul * (t_lin - to) / q["h_in"]
+    rho = lambda t: 98000 / (287.05 * (t + 273.15)); H = (top - HT.FL) * FT; tm = (t_base + t_lin) / 2; draft = 9.81 * H * (rho(c["draft_t_out"]) - rho(tm))
+    m = FUEL / BURN_H / 3600 * c["kg_per_kg"]; run_ = {r["id"]: r for r in SV.RUNS}; La, Lc = SV.length(run_["A-F"]) * FT, SV.length(run_["A-FC"]) * FT
+    da = c["duct_in"] * .0254; va = m / rho(to) / (math.pi * da ** 2 / 4); cw, ch = (x * .0254 for x in run_["A-FC"]["size"]); vc = m / rho(to) / (cw * ch); dh = 2 * cw * ch / (cw + ch)
+    duct = .5 * rho(to) * ((.025 * La / da + 8 * .4 + 2) * va ** 2 + (.025 * Lc / dh + 5 * .6 + 1) * vc ** 2); vf = m / rho(tm) / (math.pi * r1 ** 2); loss = duct + .5 * rho(tm) * (.03 * (top - HT.CEIL) * FT / (2 * r1) + 4) * vf ** 2 + 4.0      # 4 Pa: grate, bell and ports (ASSUMED)
+    hood = .5 * P["hood"]["depress_max"]; start = 9.81 * (rho(c["draft_t_out"]) - rho(ti)) * H - 9.81 * (rho(c["draft_t_out"]) - rho(ti)) * (h.z_plank(0) - HT.FL) * FT - hood        # the flue at room temperature against a house whose neutral plane is as high as the eave
+    return dict(t_base=round(t_base), t_top=round(t_lin), t_wall=round(t_wall), t_bare=round(t_bare), dew=round(td, 1), draft=round(draft, 1), loss=round(loss, 1), duct_loss=round(duct, 1), air_ls=round(m / 1.2 * 1000, 1),
+                start=round(start, 1), od_in=q["d_in"] + 2 * q["wrap_in"], len_m=round((top - HT.CEIL) * FT, 1), duct_m2=round(math.pi * da ** 2 / 4, 4))
 
 
 def arch_loads(w_kNm, w_right=None, gamma=GS):
@@ -281,6 +304,12 @@ def checks(h, add):
         add("Fire code", f"Hearth in front of the {f} light (OBC 9.22.5.1, CSA B365, MFeuV 4.(8))", c["front_req_ft"] * 12, c["front_ft"] * 12, "in", f"{x['front_mm']} mm: 400 mm + {x['obc_front_mm'] - 400} mm for the fire chamber floor {x['raise_mm']} mm above the hearth; black granite ring r {HT.PIT['hearth_r']:g} ft")
         add("Fire code", f"Hearth beside the {f} light", c["side_req_ft"] * 12, c["side_ft"] * 12, "in", f"{x['side_mm']} mm each side (MFeuV; OBC 200 mm), measured at the full depth in front")
         add("Fire code", f"Upholstery from the {f} glass, any direction (IRC R1002.5, 36 in)", 36.0, c["upholstery_ft"] * 12, "in", f"The 48 in zone in front of the glass (CSA B365 fuelling side) lies in the 3 ft aisle: {'clear' if c['zone_clear'] else 'NOT CLEAR'}, {c['aisle_ft']:.1f} ft to the pit rim")
+    fl = R["flue"]
+    add("Heater", f"Flue top at {h.p['climate']['t_heat']} C: wall of the insulated liner stays over the smoke's water dew point (+ {h.p['mep']['flue_liner']['dew_margin']:g} K)", fl["dew"] + h.p["mep"]["flue_liner"]["dew_margin"], max(fl["t_wall"], .1), "C",
+        f"gas {fl['t_base']} C at the ceiling, {fl['t_top']} C at the top, {fl['len_m']} m up; dew point {fl['dew']} C. In the bare 12 x 16 in flue it would leave at about {fl['t_bare']} C and wet the stone with tar and acid. The liner, {fl['od_in']:g} in over its insulation, drops in and comes out from the top")
+    add("Heater", f"Draft with the heater's own outdoor air at {h.p['mep']['comb_air']['draft_t_out']:g} C outside, against every loss", fl["loss"], max(fl["draft"], .01), "Pa", f"{fl['air_ls']} L/s of outdoor air; {fl['duct_loss']} Pa of it lost in the duct (services A-F, A-FC)")
+    add("Heater", "Lighting it with a cold flue and the door open: the flue's pull less the house's own", 1.0, max(fl["start"], .01), "Pa", "At least 1 Pa (ASSUMED). The flue starts at room temperature; the house's neutral plane is taken as high as the eave and the hood at half its limit")
+    add("Fire code", "Outdoor combustion air duct vs OBC 9.22.1.4 (100 mm diameter)", R["air"]["min_m2"] * 1e4, fl["duct_m2"] * 1e4, "cm2", "8 in round from the intake snorkel, tight damper, no opening to the rooms")
     add("Fire code", "Combustion air duct vs OBC 9.22.1.4 (100 mm diameter)", R["air"]["min_m2"] * 1e4, R["air"]["duct_m2"] * 1e4, "cm2", f"{HT.AIR['duct'][0] * 12:.0f} x {HT.AIR['duct'][1] * 12:.0f} in stone duct up the hearth pier to the ash pit and the airwash slots")
     add("Heater", "Four corner posts beside the lights: compression", po["stress_MPa"], po["limit_MPa"], "MPa", f"{po['load_kN']} kN factored (everything above) on {po['area_m2']} m2 of soapstone; limit 0.2 f'c, f'c {SOAP['fc']:g} MPa (ASSUMED, {SOAP['src']})")
     add("Heater", "Lintel over each light: perimeter share, no arching", li["stress_MPa"], li["short_MPa"], "MPa", f"{li['share_kN']} kN on {li['span_ft']} ft, {li['b_ft']} x {li['d_ft']:g} ft soapstone; MOR/3 (a bound: the stone above arches)")

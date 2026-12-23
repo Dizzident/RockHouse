@@ -56,8 +56,8 @@ ROUND = dict(r0=8.35, r1=10.35, foot=-16.0, floor=-14.0, top=-4.75, course=1.75,
 ROUND_TABLE = dict(r=5.35, ped=4.3, z=-11.5, top=.15, stool_r=5.6, seat=.55, stool_h=1.5, stools=(0, 36, 60, 120, 144, 216, 252, 288, 324))   # 10.7 ft round, 30 in high,
                                                                             # 9 stools; none on the arch axes (90, 180): the walks in stay open
 HEARTH_PIER = (53.5, 17.5, 58.5, 22.5)                                      # solid under the heater (the 4.6 ft square base), basement floor to the basin
-AIR = dict(duct=(.5, .67), wash=(.125, .25), grille=180.0)               # combustion air: a 6 x 8 in stone duct up the hearth pier; an airwash slot up each corner post. Its grille
-                                                                            # is in the round table's pedestal, facing the west arch (the duct runs in through the pedestal)
+AIR = dict(duct=(.5, .67), wash=(.125, .25), grille=90.0)               # combustion air: a 6 x 8 in stone duct up the hearth pier; an airwash slot up each corner post. Its
+                                                                            # air is ducted from outdoors under the floor into the round table's pedestal; a closed cleanout plate there faces the north arch
 PIER_FOOT = -16.0                                                           # the hearth pier and the round wall stand on the rock, through the basement floor's cellular glass (2026-12-19)
 LANDING = dict(r=5.75, well=2.75, ring=.5, guard=3.37, deck=(12.1, 13.83, 14.0))   # landing radius, oculus radius, honed edge ring width, guard radius, deck z
 CEIL_HOLE = COLLAR["R"] + COLLAR["nose"] + .02                              # the hall ceiling's opening: a 1/4 in shadow gap round the collar's nose
@@ -599,19 +599,19 @@ def solids(by0=22.0):
     RW = round_wall(); out["heater_round_wall"] = ("ashlar", union(RW["stones"])); out["heater_round_arches"] = ("ashlar", union(RW["arches"])); out["heater_round_joints"] = ("mortar", RW["joints"])
     hp = HEARTH_PIER; out["heater_hearth_pier"] = ("sandstone", box(*hp[:2], PIER_FOOT, *hp[2:], B["slab"][0]))
     # the round table wraps the hearth pier: a sandstone pedestal (four stones, one to each face of the pier, joints on its diagonals) under a honed
-    # black granite top; the combustion air comes in by a bronze grille in the pedestal, facing the west arch, along a duct to the pier's stone
+    # black granite top; the combustion air comes from outdoors (services A-F, 2026-12-23) up through the floor inside the pedestal, along a duct to the pier's stone
     # duct, up it to the ash pit, under the grate and up an airwash slot in each corner post to the head of each light
     T = ROUND_TABLE; fl = ROUND["floor"]; zt = T["z"] - T["top"]; J = ROUND["joint"] / 2; pier = box(*hp[:2], fl - 1, *hp[2:], T["z"] + 1)
     ga = math.radians(AIR["grille"]); gx, gy = cx + T["ped"] * math.cos(ga), cy + T["ped"] * math.sin(ga); hw = .5
     gr = box(gx - .04, gy - hw, -13.4, gx + .04, gy + hw, -12.9) if abs(math.cos(ga)) > .5 else box(gx - hw, gy - .04, -13.4, gx + hw, gy + .04, -12.9)
-    duct = box(min(gx, hp[0]) - .05, gy - .33, -13.35, max(gx, hp[0]) + .01, gy + .33, -12.95) + gr
+    duct = box(min(gx, hp[0]) - .05, gy - .33, -13.35, max(gx, hp[0]) + .01, gy + .33, -12.95) + gr if abs(math.cos(ga)) > .5 else box(gx - .33, hp[3] - .01, -13.35, gx + .33, gy + .05, -12.95) + gr + box(gx - .63, hp[3] + .55, fl - .01, gx + .63, hp[3] + 1.25, -12.95)
     Q = []
     for k in range(4):
         a0, a1 = math.radians(45 + 90 * k) + J / T["ped"], math.radians(135 + 90 * k) - J / T["ped"]; A = np.linspace(a0, a1, 32)
         Q.append(Z([(cx + T["ped"] * math.cos(a), cy + T["ped"] * math.sin(a)) for a in A] + [(cx, cy)], fl, zt) - pier - duct)
     out["heater_table_base"] = ("ashlar", union(Q)); out["heater_table_joints"] = ("mortar", (cyl(T["ped"] - .04, fl, zt) - pier - duct) - union(Q))
     out["heater_table_top"] = ("counter", cyl(T["r"], zt, T["z"]) - pier)
-    out["heater_air_grille"] = ("bronze", gr)                              # a bronze grille in the pedestal's face; the duct behind it is open
+    out["heater_air_grille"] = ("stainless", gr)                           # a closed, gasketed cleanout plate in the pedestal's face (it was an open grille: the fire drew on the house)
     # the firebox, glazed on all four faces: a firebrick box free of the soapstone, a steel frame through the wall round each light, the glass 1 3/4 in
     # behind the stone's face; above it the bell (6 in soapstone walls) with a firebrick riser up its middle into the flue (Blender draws the fluted skin, Column)
     w, d, hh, zf = FB["w"] / 2, FB["d"] / 2, FB["h"], FB["zf"]; t = FB["liner"]; fr = FB["frame"]
