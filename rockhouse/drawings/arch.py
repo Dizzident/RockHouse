@@ -526,7 +526,7 @@ def roof_plan(h, proj):
     from ..calcs.checks import quantities
     q = quantities(h); J = h.p["stone_unit"]["roof"]; r = h.p["roof"]
     sh.ptext(1.1, 4.75, "NOTES", .13, bold=True)
-    sh.ptext(1.1, 4.45, "\n".join(["1. One ridge, two planes. No valleys, dormers, skylights or vents. One penetration: the heater's granite stack astride the ridge (A-503), no flashing, a skirt course lapping the roof bars. Pitch " + f"{math.degrees(h.pitch):.1f} deg (21 in rise in 18 in run).",
+    sh.ptext(1.1, 4.45, "\n".join(["1. One ridge, two planes. No valleys, dormers, skylights or vents. One penetration: the heater's granite stack astride the ridge (A-503), no flashing: two of its own stones lap the roof, so no upright joint faces the rain. Pitch " + f"{math.degrees(h.pitch):.1f} deg (21 in rise in 18 in run).",
         "2. The range hood leaves through the east gable. Bath fans, plumbing vents and combustion flues leave through the north recess walls below the eave.",
         f"3. Roof build-up, outside in: {r['granite_in']:.0f} in lapped granite bars, {r['cavity_in']:.0f} in drained cavity, {r.get('cg_in', 0):g} in cellular glass, {r['plank_in']:.0f} in sandstone planks ({r.get('plank_hall_in', r['plank_in']):.0f} in over the hall) on level seats, on solid 36 in stone ribs, no steel.",
         f"4. Roof granite bars {J['width']:.0f} in long, {J['course']:.2f} in courses up the slope ({h.course * 12 * 18 / 21:.0f} in on plan, one wall course of rise), running bond with an {J['width'] / 2:.0f} in half bar at alternate verges. Every bar drawn is placed by the model.",

@@ -91,7 +91,9 @@ bridge. The model is `rockhouse/heater.py`, the checks `rockhouse/calcs/heater.p
 - **Above the ceiling:** a sandstone core runs to the attic floor. In the rec room the flue rises in a 3 ft rounded-square sandstone
   shell: plumb to z 45, raked 30 degrees north for 5 ft, then plumb on the ridge line.
   - A stone yoke between the two hall ribs at z 55-57 holds the rake's lean.
-  - A granite stack astride the ridge rises 3 ft above it, to a cap on four posts at z 75 ft 1 in.
+  - A granite stack astride the ridge rises 3 ft above it, to a cap on four posts at z 76 ft 1 in.
+  - No flashing and no collar: two courses of the stack's own stones lap over the roof, one down the slopes and one over the ridge. In the water model the joint
+    stays dry for 10,000 years at 8.7 mm of wear per 1,000 years; at 25 mm it starts to leak between 6,000 and 8,000 years.
   - No steel holds stone. The attic floor's frame round the core gives lateral bearing only.
 - **Output:** 24 kg of wood a firing gives 78 kWh: 6.5 kW over 12 h, from one firing a day (two in the coldest weeks). About 13 kWh of it
   comes straight through the glass while it burns.
@@ -104,7 +106,7 @@ bridge. The model is `rockhouse/heater.py`, the checks `rockhouse/calcs/heater.p
   The lintels work at 0.1 MPa with the stone arching over them, 2.3 MPa if it did not (MOR 10 MPa ASSUMED).
 - **Stone-only checks:**
   - The column and flue, with no steel, rock at 0.68 g against 0.13 g.
-  - The yoke works at 0.61 MPa (limit 1.2). The stack rocks at 0.48 g against 0.24 g.
+  - The yoke works at 0.60 MPa (limit 1.2). The stack rocks at 0.48 g against 0.15 g.
   - The hearth pier bears 392 kPa and the round wall under the ring beam 198 kPa (it replaced the eight ring piers, 2026-12-20, round the tasting room under the pit), against 1000 kPa. Its two 4 ft voussoir arches stand by thrust in stone alone (geometric safety 3.5, 2.4 with one half unloaded).
   - The ring beam works at 0.97 MPa between piers (limit 1.2), the basin slab at 0.90 MPa.
 - **What moved:** the great hall's sofas, rug, coffee table and ring chandelier are gone.
@@ -115,7 +117,7 @@ bridge. The model is `rockhouse/heater.py`, the checks `rockhouse/calcs/heater.p
   `heater` lines in `kit/costs.yaml` carry it.
 - **Risks (accepted):**
   - The stack is a stone thermal bridge through the roof's cellular glass, about 2.8 W/K.
-  - The 31 roof stones round the stack are trimmed on site, the only field cuts in the kit.
+  - The 22 roof stones round the stack are trimmed on site, the only field cuts in the kit.
   - The surface temperatures come from a simple release model. A certified heater mason must size and sign the core.
   - No listed four-sided heater core exists. This is an engineered, unlisted design (ASTM E1602 / CSA B365 route) that the building
     official must accept. The large glass makes the burn hotter at the glass and stores less; four lights need more cleaning.
@@ -291,7 +293,7 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
     value (ESTIMATE). Central Italy, California and Japan are several times past it: the 10,000-year aim holds only in quiet regions. The site's hazard curve
     out to 1 in 10,000 years is needed, and the steel-free ribs may need more than they have.
 19. **Roof water numbers are model results, not tests.** In a strong gust, drips off the lip blow over the gutter into the drained cavity; the stone tongue under the gutter is only 7/8 in thick for the bottom foot of each bar. How much water clings to a worn edge, real gust pressures, moss, grit and insect nests in the gutters can only be settled by a spray test on a full-size panel, new and
-    with worn edges. Not modelled close up: the ridge, gable, hall step, chimney and ice.
+    with worn edges. Not modelled close up: the ridge, gable and hall step. The chimney and ice were added on 2026-12-22.
     At the upper wear rate there is no margin left at 10,000 years, and the outer 4 in of the gable leg's half lap is gone. The ridge strips stand on the glass: if it perishes they drop and the wind path from slope to slope reopens.
     The sandstone plank ends at the gables can get wet and freeze: use granite or frost-tested stone there.
 20. **Stone that can stand wet** (wall foot, footings, basement floor, areaway, first courses above grade) must be granite, or sandstone that passes both a saturation test and freeze-thaw

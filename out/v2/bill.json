@@ -4060,23 +4060,6 @@
   },
   {
    "id": "S001",
-   "kind": "granite_stack",
-   "code": "HS1",
-   "name": "Heater stack piece, 1.8 x 4.0 x 4.0 ft",
-   "mat": "granite",
-   "count": 8,
-   "ft3": 25.667,
-   "ft2": 65.5,
-   "faces": 10,
-   "dims": [
-    1.75,
-    4.0,
-    4.0
-   ],
-   "chiral": false
-  },
-  {
-   "id": "S002",
    "kind": "steel",
    "grade": "floor",
    "mat": "stainless",
@@ -4092,7 +4075,7 @@
    "chiral": false
   },
   {
-   "id": "S003",
+   "id": "S002",
    "kind": "steel",
    "grade": "floor",
    "mat": "stainless",
@@ -4108,7 +4091,7 @@
    "chiral": false
   },
   {
-   "id": "S004",
+   "id": "S003",
    "kind": "steel",
    "grade": "floor",
    "mat": "stainless",
@@ -4124,7 +4107,7 @@
    "chiral": false
   },
   {
-   "id": "S005",
+   "id": "S004",
    "kind": "steel",
    "grade": "floor",
    "mat": "stainless",
@@ -4136,6 +4119,23 @@
     0.69,
     0.79,
     11.95
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S005",
+   "kind": "granite_stack",
+   "code": "HS1",
+   "name": "Heater stack piece, 1.4 x 4.0 x 4.0 ft",
+   "mat": "granite",
+   "count": 5,
+   "ft3": 20.7,
+   "ft2": 58.5,
+   "faces": 10,
+   "dims": [
+    1.41,
+    4.0,
+    4.0
    ],
    "chiral": false
   },
@@ -4431,6 +4431,23 @@
   },
   {
    "id": "S024",
+   "kind": "granite_stack",
+   "code": "HS4",
+   "name": "Heater stack piece, 3.0 x 3.2 x 6.0 ft",
+   "mat": "granite",
+   "count": 2,
+   "ft3": 25.807,
+   "ft2": 83.87,
+   "faces": 100,
+   "dims": [
+    2.96,
+    3.25,
+    6.0
+   ],
+   "chiral": true
+  },
+  {
+   "id": "S025",
    "kind": "steel",
    "grade": "floor",
    "mat": "stainless",
@@ -4446,7 +4463,7 @@
    "chiral": false
   },
   {
-   "id": "S025",
+   "id": "S026",
    "kind": "steel",
    "grade": "floor",
    "mat": "stainless",
@@ -4462,7 +4479,7 @@
    "chiral": false
   },
   {
-   "id": "S026",
+   "id": "S027",
    "kind": "steel",
    "grade": "floor",
    "mat": "stainless",
@@ -4478,36 +4495,19 @@
    "chiral": false
   },
   {
-   "id": "S027",
-   "kind": "granite_stack",
-   "code": "HS4",
-   "name": "Heater stack piece, 0.6 x 4.0 x 4.0 ft",
-   "mat": "granite",
-   "count": 1,
-   "ft3": 8.519,
-   "ft2": 41.34,
-   "faces": 10,
-   "dims": [
-    0.58,
-    4.0,
-    4.0
-   ],
-   "chiral": false
-  },
-  {
    "id": "S028",
    "kind": "granite_stack",
    "code": "HS5",
-   "name": "Heater stack piece, 5.2 x 5.4 x 5.4 ft",
+   "name": "Heater stack piece, 3.0 x 3.3 x 6.0 ft",
    "mat": "granite",
    "count": 1,
-   "ft3": 10.042,
-   "ft2": 129.5,
-   "faces": 76,
+   "ft3": 39.642,
+   "ft2": 92.37,
+   "faces": 32,
    "dims": [
-    5.19,
-    5.4,
-    5.4
+    3.0,
+    3.32,
+    6.02
    ],
    "chiral": false
   },
@@ -4515,6 +4515,40 @@
    "id": "S029",
    "kind": "granite_stack",
    "code": "HS6",
+   "name": "Heater stack piece, 3.0 x 3.3 x 6.0 ft",
+   "mat": "granite",
+   "count": 1,
+   "ft3": 39.647,
+   "ft2": 92.72,
+   "faces": 38,
+   "dims": [
+    3.0,
+    3.32,
+    6.02
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S030",
+   "kind": "granite_stack",
+   "code": "HS7",
+   "name": "Heater stack piece, 2.1 x 4.0 x 4.0 ft",
+   "mat": "granite",
+   "count": 1,
+   "ft3": 30.067,
+   "ft2": 71.7,
+   "faces": 10,
+   "dims": [
+    2.05,
+    4.0,
+    4.0
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S031",
+   "kind": "granite_stack",
+   "code": "HS8",
    "name": "Heater stack piece, 0.7 x 4.5 x 4.5 ft",
    "mat": "granite",
    "count": 1,
@@ -4541,7 +4575,7 @@
   "sofa_quadrants": 4,
   "glass_guard_ft": 39.2,
   "roof_trims": 38,
-  "mass_t": 216.8,
+  "mass_t": 220.6,
   "round_wall_stones": 134,
   "round_wall_types": 19,
   "round_table_stools": 9

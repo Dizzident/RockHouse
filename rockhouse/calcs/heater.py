@@ -73,7 +73,7 @@ def run(h):
     W = dict(column=kN(col, "soapstone"), firebox=kN(v("heater_firebox"), "firebrick"), riser=kN(v("heater_riser"), "firebrick"), core=kN(v("heater_core") - fw * fd * (HT.CORE["z"][1] - HT.CORE["z"][0]), "sandstone"),
              rec_shell=kN(v("heater_rec_shell") + v("heater_cleanout"), "sandstone"), yoke=kN(v("heater_yoke"), "sandstone"))
     S = HT.STACK; x0, x1 = S["x"]; y0, y1 = S["y"]; top = HT.stack_top(h.ridge_top); zl = min(h.z_top(y0), h.z_top(y1)); Hs = top - zl + S["posts"] + S["cap"]
-    A_st = (x1 - x0) * (y1 - y0) - fw * fd; W["stack"] = kN(A_st * (top - S["z0"]) + (x1 - x0 + 2 * S["cap_over"]) * (y1 - y0 + 2 * S["cap_over"]) * S["cap"] + 4 * .25 * S["posts"], "granite")
+    A_st = (x1 - x0) * (y1 - y0) - fw * fd; W["stack"] = kN(A_st * (top - S["z0"]) + (x1 - x0 + 2 * S["cap_over"]) * (y1 - y0 + 2 * S["cap_over"]) * S["cap"] + 4 * .25 * S["posts"] + 54.8, "granite")     # 54.8 ft3: the laps over the roof (pieces.Shell.stack; test_heater compares the whole with the stones)
     pit = {n: kN(m_[1], m_[0]) for n, m_ in V.items() if n.startswith("heater_pit") or n in ("heater_hearth_ring", "heater_toe_plinths")}
     W.update(pit_stone=sum(pit.values()), basin=kN(v("heater_basin"), "sandstone"), ring_beam=kN(v("heater_ring_beam"), "sandstone"),
              round_wall=kN(v("heater_round_wall") + v("heater_round_arches") + v("heater_round_joints"), "sandstone"), hearth_pier=kN(v("heater_hearth_pier"), "sandstone"),

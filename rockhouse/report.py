@@ -1,5 +1,5 @@
 """Calculation report: uv run python -m rockhouse.report  ->  out/RockHouse_calculations.pdf"""
-from rockhouse.stonedata import PCF, label
+from rockhouse.stonedata import PCF, label as stone_words
 import io
 import math
 import matplotlib
@@ -25,7 +25,7 @@ num = lambda v, u: f"{v:,.3f} {u}" if u == "g" else (f"{v:,.2f}" if u == "-" els
 
 
 def tbl(head, rows, widths, flag=None):
-    t = Table([[Paragraph(label(f"<b>{x}</b>"), C) for x in head]] + [[Paragraph(label(str(x)), C) for x in r] for r in rows], colWidths=[w * W for w in widths], repeatRows=1)
+    t = Table([[Paragraph(stone_words(f"<b>{x}</b>"), C) for x in head]] + [[Paragraph(stone_words(str(x)), C) for x in r] for r in rows], colWidths=[w * W for w in widths], repeatRows=1)
     st = [("GRID", (0, 0), (-1, -1), .3, colors.HexColor("#b5b9c0")), ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e3e7ee")), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 2.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5)]
     for i in flag or []: st.append(("BACKGROUND", (0, i + 1), (-1, i + 1), colors.HexColor("#fdf1d8")))
     t.setStyle(TableStyle(st)); return t
@@ -97,7 +97,7 @@ def bill_compare():
 def envelope_section(h, n):
     """Concept A: build-ups, thermal before and after, bridges, ties and struts, drying, with the owner's accepted risk."""
     E_ = envelope(h); w, r, wi, pr, gd, co, ev, tz, sk, rs, st, dr, bs = (E_[k] for k in ("wall", "roof", "window", "pier", "grade", "corner", "eave", "ties", "skin", "roof_struts", "struts", "drying", "base"))
-    P = lambda t, s=B: Paragraph(label(t), s); W_ = h.p["stone_unit"]["wall"]; R_ = h.p["roof"]; out = []
+    P = lambda t, s=B: Paragraph(stone_words(t), s); W_ = h.p["stone_unit"]["wall"]; R_ = h.p["roof"]; out = []
     out += [CondPageBreak(3 * inch), P(f"{n}. Envelope: cellular glass between the leaves", H1),
             P(f"The owner chose concept A of docs/research/insulated_interlock.md on 2026-12-18. The slip lining is gone: the sandstone is the warm inner leaf and stays bare in the great hall, the entry and the rec room; the drywall rooms keep a {h.fin * 12:.1f} in finish. "
               f"Outside it: {W_['cavity'] - W_['drain']:g} in of cellular glass in two dry-laid boards, a {W_['drain']:g} in drained gap and the {W_['t']:g} in granite skin. The skin bars stand on their own land; two loose granite ties a bar hook them to the sandstone. "
@@ -161,7 +161,7 @@ def services_section(h, n):
     """Building services (rockhouse.calcs.mep, rockhouse.services): loads, the plant, water and septic, power and backup, and what is hidden where."""
     from .calcs.mep import run
     from . import services as SV
-    R = run(h); P = lambda t, s=B: Paragraph(label(t), s); hd, c, g, d, el, b, gn, sp = R["heat"], R["cool"], R["gshp"], R["doas"], R["elec"], R["battery"], R["generator"], R["septic"]; M = h.p["mep"]
+    R = run(h); P = lambda t, s=B: Paragraph(stone_words(t), s); hd, c, g, d, el, b, gn, sp = R["heat"], R["cool"], R["gshp"], R["doas"], R["elec"], R["battery"], R["generator"], R["septic"]; M = h.p["mep"]
     out = [CondPageBreak(3 * inch), P(f"{n}. Building services", H1),
            P("The owner's brief of 2026-12-19: full climate control at 22-24 C with the humidity held all year, blended into the building; a ground-source heat pump on vertical bores in the rock; "
              "radiant floors that heat and cool, kept above the dew point; a dedicated outdoor-air unit (an ERV with a dehumidifying coil) bringing dried fresh air through small ducts; concealed fan-coils only where the floor "
@@ -213,7 +213,7 @@ def services_section(h, n):
 
 
 def build():
-    h = House(); p = h.p; L = checks.loads(h); CK = checks.run(h); q = checks.quantities(h); T = thrust_run(h); P = lambda t, s=B: Paragraph(label(t), s); E = []; gw = ST.granite_weights(h)
+    h = House(); p = h.p; L = checks.loads(h); CK = checks.run(h); q = checks.quantities(h); T = thrust_run(h); P = lambda t, s=B: Paragraph(stone_words(t), s); E = []; gw = ST.granite_weights(h)
     n_bad = sum(not c.ok for c in CK); tight = sorted((c for c in CK if c.ratio <= 1), key=lambda c: -c.ratio)[:8]; AS = checks.allstone(h); g0 = min(min(v["starts"]) for k, v in AS["rib"].items() if "0.6" in k); g5 = min(min(v["starts"]) for k, v in AS["rib"].items() if "0.5" in k); W5 = min(q for v in AS["wall"].values() for q in v["0.5"].get("with_pier", v["0.5"]["alone"]))
     pj = p["project"]; ver, rev = pj.get("version", ""), pj["rev"]
     E += [P("RockHouse calculation report", S["Title"]), P(f"Version {ver}, revision {rev}, {pj['date']}. Plan {h.L:g} ft x {h.D:g} ft inside the stone, roof pitch {math.degrees(h.pitch):.1f} deg, frame bays {h.bays[0]:g} ft (wings) and {h.bays[1]:g} ft (great hall)."), P("<b>Issued for engineering review. Not for construction.</b> These are unsealed design calculations. An Ontario professional engineer must check and seal the structure, with site-specific climate, ground and stone test data, before anything is built.")]
@@ -290,7 +290,7 @@ def build():
                    ["Stack", f"rocking {st_['capacity_g']:.2f} g against {st_['demand_g']:.2f} g; top z {st_['top_z']:g}", "stone only, 3 ft above the ridge"],
                    ["Basin slab", f"{bs_['stress_MPa']:.2f} MPa (limit {bs_['limit_MPa']:.1f})", f"{bs_['span_m']} m radial span"]], [.2, .5, .3]),
           P("<b>No steel holds stone.</b> The attic floor's steel frame round the core gives lateral bearing only; without it the column and flue still stand between the flare and the stone yoke on the rib leaves. "
-            "The stack bears on the flue shell and laps the roof with a skirt course, no flashing and no sealant. The 31 roof stones it displaces are trimmed on site. "
+            "The stack bears on the flue shell and laps the roof with two courses of its own stones, no flashing and no sealant. The 22 roof stones it touches are trimmed on site. "
             "<b>Risks:</b> (1) the stack is a stone thermal bridge through the roof's cellular glass, about 2.8 W/K; (2) a firing heats the soapstone 35-40 K, so its joints are dry and its courses free to move "
             "(no mortar in the soapstone); (3) the surface temperatures use a simple release curve and a 9 W/m2K coefficient: a heater mason's own sizing must confirm them; (4) the pit's live load and the rock under the piers need the geotechnical report.")]
     n += 1; E += services_section(h, n)

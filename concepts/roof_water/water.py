@@ -45,7 +45,7 @@ def zones(h):
     """name: (x0, x1, y0, y1) in inches; z follows the roof."""
     Z = [[round(v * 12) for v in z] for z in h.roof_zones]; e = Z[0][2]; r = h.D * 6; S = HT.STACK
     return dict(corner=(Z[0][0] + 100 + CX, Z[0][0] + 126 + CX, e + 142 + CY, e + 158 + CY), field=(Z[0][0] + 100, Z[0][0] + 148, e + 131, e + 171), eave=(Z[0][0] + 100, Z[0][0] + 148, e - 4, e + 72), ridge=(Z[0][0] + 100, Z[0][0] + 144, r - 26, r + 26), verge=(Z[0][0] - 3, Z[0][0] + 45, e + 131, e + 171),
-                hallstep=(Z[1][0] - 22, Z[1][0] + 26, e - 22, e + 22), stack=(S["x"][0] * 12 - 24, S["x"][0] * 12 + 24, S["y"][0] * 12 - 24, S["y"][0] * 12 + 20))
+                hallstep=(Z[1][0] - 22, Z[1][0] + 26, e - 22, e + 22), stack=(S["x"][0] * 12 - 19, S["x"][0] * 12 + 6, S["y"][0] * 12 - 26, S["y"][1] * 12 + 26))      # the whole stack from slope to slope: a cut through it would let the weather in at the cut (2026-12-22)
 
 
 def fat_strip(S, p):
@@ -59,7 +59,7 @@ def fat_strip(S, p):
 class Zone:
     def __init__(self, S, name, opt="A"):
         h = S.h; self.h, self.name, self.opt = h, name, opt; x0, x1, y0, y1 = zones(h)[name]; f = lambda y: h.z_top(min(max(y / 12, -99), h.D / 2)) * 12
-        z1 = max(f(y0), f(y1), f(min(y1, h.D * 6)) if y1 > h.D * 6 else -1e9) + (16 if name == "ridge" else 12); th = 36 / math.cos(h.pitch) + 4; z0 = min(f(y0), f(min(y1, h.D * 12 - y1)) if y1 > h.D * 6 else 1e9) - (th if name != "eave" else 26); z0 = max(z0, z1 - 122)
+        z1 = max(f(y0), f(y1), f(min(y1, h.D * 6)) if y1 > h.D * 6 else -1e9) + (16 if name == "ridge" else 36 if name == "stack" else 12); th = 36 / math.cos(h.pitch) + 4; z0 = min(f(y0), f(min(y1, h.D * 12 - y1)) if y1 > h.D * 6 else 1e9) - (th if name != "eave" else 26); z0 = max(z0, z1 - 122)
         if name == "corner": z0 = f(y0) - 21 / math.cos(h.pitch); z1 = f(y1) + 3
         self.o = np.array([x0, y0, z0], float); self.n = tuple(int(round(q / V)) for q in (x1 - x0, y1 - y0, z1 - z0)); self.g = np.zeros(self.n, np.int16); self.pc = [None]
         lo, hi = self.o / 12, np.array([x1, y1, z1]) / 12
@@ -100,7 +100,7 @@ class Zone:
         self.cav = (self.depth > 18.3) & (self.depth < 19) & (self.inroof & (ym > e + leg + 2)[:, None] if self.name == "eave" else True)
         self.sup = np.broadcast_to(self.cav, self.n); x = self.o[0] + (np.arange(self.n[0]) + .5) * V; Z = self.h.roof_zones; zx = {"verge": Z[0][0] * 12, "hallstep": Z[1][0] * 12}.get(self.name)
         if self.name == "stack":
-            y = self.o[1] + (np.arange(self.n[1]) + .5) * V; Q = HT.STACK; self.sup = self.sup & ~((x > Q["x"][0] * 12 - .1)[:, None, None] & ((y > Q["y"][0] * 12 - .1) & (y < Q["y"][1] * 12 + .1))[None, :, None])      # the flue and the stack's own stones are not the cavity
+            y = self.o[1] + (np.arange(self.n[1]) + .5) * V; Q = HT.STACK; self.sup = np.broadcast_to((self.depth > 15) & (self.depth < 19), self.n) & ~((x > Q["x"][0] * 12 + 3)[:, None, None] & ((y > Q["y"][0] * 12 + 3) & (y < Q["y"][1] * 12 - 3))[None, :, None])      # not the flue; the joint round the stack counts: below it is the attic
         if zx is not None: self.sup = self.sup & (x > zx + 7)[:, None, None]                # inside the verge leg: beyond it is open air
 
     def rained(self, tilts=(0, 15, 30, 45, 60), sides=(0, .35, -.35)):
@@ -109,14 +109,14 @@ class Zone:
         lo = 0 if self.name == "eave" else sky(0); hi = sky(-1)
         for t in tilts:
             for s in sides:
-                for sg in ((1, -1) if self.name == "ridge" and t else (1,)): C.rain(P(self.g), P(r), *self.n, d_(s * math.tan(math.radians(max(t, 20)))), d_(sg * math.tan(math.radians(t))), lo, hi)
+                for sg in ((1, -1) if self.name in ("ridge", "stack") and t else (1,)): C.rain(P(self.g), P(r), *self.n, d_(s * math.tan(math.radians(max(t, 20)))), d_(sg * math.tan(math.radians(t))), lo, hi)
         return r
 
     def outside(self, r):
         """Where water has left the roof: struck by rain, or in the open air below the eave."""
         o = r.copy()
         o[:, 0, :] = 1                                                          # the cut across the slope: water runs on down the roof
-        if self.name == "ridge": o[:, -1, :] = 1
+        if self.name in ("ridge", "stack"): o[:, -1, :] = 1
         if self.name == "verge": o[0] = 1
         return o
 
@@ -124,7 +124,7 @@ class Zone:
         """(least lift in mm of water that brings it to a target, its path [(x, y, z, depth) in]); None if hmax does not."""
         r = self.rained() if r is None else r; o = self.outside(r) if outs is None else outs; D = np.empty(self.n, np.int16); C.spill(P(self.g), P(o), P(D), *self.n); t = (self.sup & (self.g == 0) if tgt is None else tgt).astype(np.uint8)
         self.D = D; A = np.empty(self.n, np.int16); F = np.empty(self.n, np.uint8); C.falls(P(self.g), P(F), *self.n); par = np.empty(self.n, np.int32)
-        i = C.least(P(self.g), P(r if src is None else src), P(D), P(F), P(t), P(A), P(par), *self.n, int(hmax / MM * 16), int(round(16 * SIDE)), 2 if self.name == "ridge" else 1)
+        i = C.least(P(self.g), P(r if src is None else src), P(D), P(F), P(t), P(A), P(par), *self.n, int(hmax / MM * 16), int(round(16 * SIDE)), 2 if self.name in ("ridge", "stack") else 1)
         if i < 0: return None, []
         b = float(A.ravel()[i]) / 16 * MM; W = []; pf = par.ravel(); self.A = A
         while i >= 0 and len(W) < 20000: x, y, z = np.unravel_index(i, self.n); W.append((x, y, z)); i = pf[i]

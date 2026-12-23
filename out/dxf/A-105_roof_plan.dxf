@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461397.801400463
+2461397.9825925925
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461397.8025347223
+2461397.983738426
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{BAB0CD9A-B9EA-40F8-872D-767BA5E9D881}
+{EE8DFE83-D8B1-4EF0-9D6B-5EBAFC83CBF6}
   9
 $VERSIONGUID
   2
-{28BD307B-8CAC-4B0B-871B-6F4399EF235B}
+{80B513A1-6CD2-4388-9326-BD231AF646D4}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -354285,13 +354285,9 @@ joint
 100
 AcDbPolyline
  90
-24
+16
  70
 1
- 10
-843.0
- 20
-586.6984172530882
  10
 843.0
  20
@@ -354299,33 +354295,17 @@ AcDbPolyline
  10
 843.0
  20
+600.5999999999999
+ 10
+852.2400000000001
+ 20
+600.5999999999999
+ 10
+852.2400000000001
+ 20
 602.31741021603
  10
-843.0
- 20
-606.4933215290395
- 10
-847.3750000000001
- 20
-606.4933215290395
- 10
-847.3750000000001
- 20
-605.7340649266741
- 10
-849.8749999999999
- 20
-605.7340649266741
- 10
-849.8749999999999
- 20
-606.4933215290395
- 10
-851.3749999999999
- 20
-606.4933215290395
- 10
-851.3749999999999
+852.2400000000001
  20
 610.8590469926401
  10
@@ -354349,41 +354329,29 @@ AcDbPolyline
  20
 565.1409530073599
  10
-851.3749999999999
+852.2400000000001
  20
 565.1409530073599
  10
-851.3749999999999
- 20
-569.5066784709605
- 10
-849.8749999999999
- 20
-569.5066784709605
- 10
-849.8749999999999
- 20
-570.2659350733259
- 10
-847.3750000000001
- 20
-570.2659350733259
- 10
-847.3750000000001
- 20
-569.5066784709605
- 10
-843.0
- 20
-569.5066784709605
- 10
-843.0
+852.2400000000001
  20
 573.68258978397
+ 10
+852.2400000000001
+ 20
+575.4000000000001
+ 10
+843.0
+ 20
+575.4000000000001
  10
 843.0
  20
 586.6984172530882
+ 10
+843.0
+ 20
+589.3015827469118
   0
 LWPOLYLINE
   5
@@ -354397,9 +354365,41 @@ joint
 100
 AcDbPolyline
  90
-12
+10
  70
 1
+ 10
+840.2400000000001
+ 20
+589.3015827469118
+ 10
+840.2400000000001
+ 20
+600.5999999999999
+ 10
+842.625
+ 20
+600.5999999999999
+ 10
+850.9999999999999
+ 20
+600.5999999999999
+ 10
+850.9999999999999
+ 20
+588.0
+ 10
+850.9999999999999
+ 20
+575.4000000000001
+ 10
+842.625
+ 20
+575.4000000000001
+ 10
+840.2400000000001
+ 20
+575.4000000000001
  10
 840.2400000000001
  20
@@ -354408,46 +354408,6 @@ AcDbPolyline
 840.2400000000001
  20
 589.3015827469118
- 10
-840.2400000000001
- 20
-602.31741021603
- 10
-840.2400000000001
- 20
-610.8590469926401
- 10
-850.9999999999999
- 20
-610.8590469926401
- 10
-850.9999999999999
- 20
-606.7780427549264
- 10
-850.9999999999999
- 20
-588.0
- 10
-850.9999999999999
- 20
-569.2219572450736
- 10
-850.9999999999999
- 20
-565.1409530073599
- 10
-840.2400000000001
- 20
-565.1409530073599
- 10
-840.2400000000001
- 20
-573.68258978397
- 10
-840.2400000000001
- 20
-586.6984172530882
   0
 LWPOLYLINE
   5
@@ -354461,7 +354421,7 @@ joint
 100
 AcDbPolyline
  90
-25
+29
  70
 1
  10
@@ -354505,13 +354465,21 @@ AcDbPolyline
  20
 610.8590469926401
  10
-791.7599999999999
+779.7599999999999
  20
 610.8590469926401
  10
-791.7599999999999
+779.7599999999999
  20
 602.31741021603
+ 10
+779.7599999999999
+ 20
+600.5999999999999
+ 10
+791.7599999999999
+ 20
+600.5999999999999
  10
 791.7599999999999
  20
@@ -354523,9 +354491,17 @@ AcDbPolyline
  10
 791.7599999999999
  20
+575.4000000000001
+ 10
+779.7599999999999
+ 20
+575.4000000000001
+ 10
+779.7599999999999
+ 20
 573.68258978397
  10
-791.7599999999999
+779.7599999999999
  20
 565.1409530073599
  10
@@ -360907,15 +360883,15 @@ AcDbMText
  71
 1
   3
-1. One ridge, two planes. No valleys, dormers, skylights or vents. One penetration: the heater's granite stack astride the ridge (A-503), no flashing,\P   a skirt course lapping the roof bars. Pitch 49.4 deg (21 in rise in 18 in run).\P2. The range h
+1. One ridge, two planes. No valleys, dormers, skylights or vents. One penetration: the heater's granite stack astride the ridge (A-503), no flashing:\P   two of its own stones lap the roof, so no upright joint faces the rain. Pitch 49.4 deg (21 in r
   3
-ood leaves through the east gable. Bath fans, plumbing vents and combustion flues leave through the north recess walls below the eave.\P3. Roof build-up, outside in: 18 in lapped granite bars, 1 in drained cavity, 13 in cellular glass, 14 in sandston
+ise in 18 in run).\P2. The range hood leaves through the east gable. Bath fans, plumbing vents and combustion flues leave through the north recess walls below the eave.\P3. Roof build-up, outside in: 18 in lapped granite bars, 1 in drained cavity, 13
   3
-e planks (18 in over the hall) on\P   level seats, on solid 36 in stone ribs, no steel.\P4. Roof granite bars 36 in long, 27.66 in courses up the slope (18 in on plan, one wall course of rise), running bond with an 18 in half bar at\P   alternate ver
+ in cellular glass, 14 in sandstone planks (18 in over the hall) on\P   level seats, on solid 36 in stone ribs, no steel.\P4. Roof granite bars 36 in long, 27.66 in courses up the slope (18 in on plan, one wall course of rise), running bond with an 1
   3
-ges. Every bar drawn is placed by the model.\P5. No gutters. Water falls from the drip edge to a granite splash apron falling 5% away from the building.\P6. The attic is finished: the sandstone planks are its ceiling. Ice dams are the main way water 
+8 in half bar at\P   alternate verges. Every bar drawn is placed by the model.\P5. No gutters. Water falls from the drip edge to a granite splash apron falling 5% away from the building.\P6. The attic is finished: the sandstone planks are its ceiling
   1
-could rise above the laps; keep the attic side of the\P   planks dry and the cavity vented.
+. Ice dams are the main way water could rise above the laps; keep the attic side of the\P   planks dry and the cavity vented.
   7
 Arial
   0
@@ -362053,7 +362029,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T00:14:01.118466+00:00
+1.4.5 @ 2026-12-23T04:34:56.489648+00:00
   0
 VISUALSTYLE
   5
@@ -368615,7 +368591,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T00:15:39.257703+00:00
+1.4.5 @ 2026-12-23T04:36:35.687414+00:00
   0
 ENDSEC
   0

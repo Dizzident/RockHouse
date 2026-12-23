@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461397.802013889
+2461397.983240741
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461397.802592593
+2461397.983796296
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{56D995D7-1D87-4C35-B939-0C6AB572542A}
+{517E64EE-3F96-4638-B99F-D3B4AEACC42C}
   9
 $VERSIONGUID
   2
-{CD6A63E7-8B95-45D8-B3C2-A70158CE7788}
+{D13A8046-6B95-4B15-BCCA-073168B5D631}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -20091,7 +20091,7 @@ AcDbMText
  71
 2
   1
-24 in deep behind the cellular glass. The rebate in its bed takes the tails and\P   lugs of the ties below. Lengths 36, 24, 18 and 12 in.\PVolume 10.24 cu ft, 1,498 lb
+24 in deep behind the cellular glass. The rebate in its bed takes the tails and\P   lugs of the ties below. Lengths 36, 24, 18 and 12 in.\PVolume 10.24 cu ft, 1,499 lb
   7
 Arial
   0
@@ -23379,7 +23379,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T00:14:54.910637+00:00
+1.4.5 @ 2026-12-23T04:35:52.240772+00:00
   0
 VISUALSTYLE
   5
@@ -29941,7 +29941,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T00:15:44.512654+00:00
+1.4.5 @ 2026-12-23T04:36:40.964885+00:00
   0
 ENDSEC
   0

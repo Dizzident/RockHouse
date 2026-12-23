@@ -530,8 +530,8 @@ class Shell:
 
 
     def stack(self):
-        """The heater's stack astride the ridge (rockhouse.heater): granite courses on the flue shell, a skirt course sawn to the roof's slope that
-        laps over the cut roof bars like a verge leg, four posts and a cap. Stone only: no steel holds it. The roof stones it displaces are trimmed
+        """The heater's stack astride the ridge (rockhouse.heater): granite courses on the flue shell, two of them widened to
+        lap over the cut roof stones like a verge leg, four posts and a cap. Stone only: no steel holds it. The roof stones it displaces are trimmed
         round it on site (they keep their codes; `trimmed` counts them) and their cut ends bear on the stack's corbel course."""
         h = self.h; S = HT.STACK; x0, x1 = S["x"]; y0, y1 = S["y"]; rt = max(p.m.bounding_box()[5] for p in self.P if p.part == "granite_ridge"); top = HT.stack_top(rt); O = box(x0 - .02, y0 - .02, S["z0"] - .01, x1 + .02, y1 + .02, top + 5)
         roof = ("sandstone_planks", "granite_roof_S", "granite_roof_N", "granite_ridge", "granite_struts", "roof_strips", "deck_keys"); keep = []; self.trimmed = 0; self.cut_on_site = []
@@ -545,10 +545,12 @@ class Shell:
                 self.cut_on_site.append(p)
             keep.append(p)
         self.P = keep; fw, fd = S["flue"][0] / 12 / 2, S["flue"][1] / 12 / 2; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; flue = box(cx - fw, cy - fd, S["z0"] - 1, cx + fw, cy + fd, top + 5); c = 1.75
-        z = S["z0"]; k = 0
-        while z < top - 1e-6:                                                     # 21 in courses, the last one cut to the top
-            zz = min(z + c, top); self.add(box(x0, y0, z, x1, y1, zz) - flue, "granite_stack", "granite", (100 + k, 0, "R"), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "n", (0, 0, 3.5), yard="N", part="granite_stack"); z = zz; k += 1
-        D = h.D; e = .7; Y = [y0 - e, D / 2, y1 + e]; sk = lambda dz: [(y, h.z_top(y) + dz) for y in Y]
+        # beds: 21 in courses up to the roof; HAT_A and HAT_B, two stones of the stack itself, lap the roof (see below); one course above them
+        D = h.D; e, ey = S["lap"]; lift = h.ridge_top - h.ridge; zA, zB, zC = h.z_top(y0) - .75, h.z_top(y0) + 1.4, h.ridge_top + .95; k = 0
+        n = math.ceil((zA - S["z0"]) / c); Zs = [S["z0"] + (zA - S["z0"]) * i / n for i in range(n + 1)]
+        core = lambda a, b: box(x0, y0, a, x1, y1, b) - flue
+        def lay_(m, j=0): self.add(m, "granite_stack", "granite", (100 + k, j, "R"), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "n", (0, 0, 3.5), yard="N", part="granite_stack")
+        for a, b in zip(Zs, Zs[1:]): lay_(core(a, b)); k += 1
         from .scene import prism_x
         # closers (2026-12-22, concepts/roof_water): the stack takes the top course's upstand away, so its bed joint was open straight through to the cut round the
         # stack. One stone each side, the stack's width, sits on the wash of the course below, its face in the plane of the roof and its back against the stack
@@ -560,12 +562,34 @@ class Shell:
             for p in self.P:
                 if p.part in roof and hits(p.m.bounding_box(), m.bounding_box()): m = m - p.m
             m = max(m.decompose(), key=lambda q: q.bounding_box()[5]); self.add(m, "granite_stack", "granite", (100 + k, 2 if sd == "S" else 3, "R"), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "n", (0, 0, 3.5), yard="N", part="granite_stack")
-        # the collar laps the closers and the cut bars by 8 in and rides over the cut end of the ridge saddle
-        lift = h.ridge_top - h.ridge; ys = 2.1; cap = [(D / 2 - ys, h.z_top(D / 2 - ys) + .2), (D / 2 - ys, h.z_top(D / 2 - ys) + lift + .45), (D / 2, h.ridge + lift + .45), (D / 2 + ys, h.z_top(D / 2 - ys) + lift + .45), (D / 2 + ys, h.z_top(D / 2 - ys) + .2), (D / 2, h.ridge + .2)]
-        skirt = (prism_x(sk(-.15) + sk(.55)[::-1], x0 - e, x1 + e) + prism_x(cap, x0 - e, x1 + e)) - box(x0, y0, 0, x1, y1, 99); sb = skirt.bounding_box()
-        for p in self.P:                                                          # its underside sawn to the laps of the bars it covers, so it sits on them
-            if (p.part in roof or p.part == "granite_stack") and hits(p.m.bounding_box(), sb): skirt = skirt - p.m
-        self.add(skirt, "granite_stack", "granite", (100 + k, 1, "R"), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "n", (0, 0, 3.5), yard="N", part="granite_stack")
+        # No collar (owner, 2026-12-22): a loose ring round the stack leaves an upright joint that the rain on the stack's faces runs straight into. The stack's own
+        # stones lap the roof instead: A down the two slopes, B over the cut ends of the ridge saddle. Both stand on the stack alone, S["play"] clear of the roof.
+        # In the cut ends, under B's lap, a gutter takes what blows in and empties on the slope under A
+        ov = [p for p in self.P if (p.part in roof or p.part == "granite_stack") and hits(p.m.bounding_box(), (x0 - e, y0 - ey - .1, zA - .6, x1 + e, y1 + ey + .1, zC))]; ys = 2.1; nk = 1.05; gx, gw, gd = S["gutter"]
+        for p in ov:
+            if p.part != "granite_ridge": continue
+            v0_ = p.m.volume()
+            for u in (x0 - e - .02, x1):                                            # the saddle's overhanging feet are sawn off plumb beside the stack: under them ran a tunnel along the ridge for the rain
+                for v_, w_ in ((0, D / 2 - nk), (D / 2 + nk, D)): p.m = p.m - box(u, v_, 0, u + e + .02, w_, 99)
+            for u in (x0 - gx - gw, x1 + gx): p.m = p.m - prism_x([(D / 2 - ys - .3, h.z_top(D / 2 - ys - .3) + lift - gd), (D / 2, h.ridge_top - gd), (D / 2 + ys + .3, h.z_top(D / 2 - ys - .3) + lift - gd), (D / 2 + ys + .3, h.ridge_top + 1), (D / 2 - ys - .3, h.ridge_top + 1)], u, u + gw)
+            if p.m.volume() < v0_ - 1e-6 and not any(p is q for q in self.cut_on_site): self.cut_on_site.append(p)
+        clear = [q for p in ov if p.part != "granite_stack" or p.key[1] in (2, 3) for q in (p.m, p.m.translate((0, 0, S["play"] / 2)), p.m.translate((0, 0, S["play"])))]
+        t1, t0, kf = 1.0, .8, .04                                                   # A's lap: thick at the stack, thinner at its foot; a drip kerf under each lap
+        A = core(zA, zB); wd = .85; yb_ = D / 2 - ys - .06 - wd      # wd: 10 in of stone past the saddle's end; the rain takes 3.4 in of it in 10,000 years
+        for sd in (0, 1):
+            m = prism_x([(y0 - ey, h.z_top(y0 - ey) - .1), (y0, h.z_top(y0) - .1), (y0, h.z_top(y0) + t1), (y0 - ey, h.z_top(y0 - ey) + t0)], x0 - e, x1 + e) - prism_x([(y0 - ey + .12, h.z_top(y0 - ey + .12) - 1), (y0 - ey + .12 + kf, h.z_top(y0 - ey + .12 + kf) - 1), (y0 - ey + .12 + kf, h.z_top(y0 - ey + .12 + kf) + S["play"] + kf), (y0 - ey + .12, h.z_top(y0 - ey + .12) + S["play"] + kf)], x0 - e + .3, x1 + e - .3)
+            for u, w in ((x0 - e, x0), (x1, x1 + e)): m = m + prism_x([(y0 - .3, h.z_top(y0 - .3) - .1), (D / 2, h.ridge - .1), (D / 2, zB), (yb_, zB), (yb_ - .1, h.z_top(yb_ - .1) + t0)], u, w)      # its cheeks close the flank up to the saddle's end and B
+            A = A + (m if sd == 0 else m.mirror((0, 1, 0)).translate((0, D, 0)))
+        yb = yb_; low = lambda y: max(h.z_top(y) + lift - .06, zB); B = core(zB, zC); yl = D / 2 - nk - S["play"]
+        for xa, xb, w0, w1 in ((x0 - e, x0, -.12, 0), (x1, x1 + e, 0, -.12)):        # the two shoulders, their tops falling 1 1/2 in outward
+            m = prism_x([(yb, zB), (yl, zB), (yl, h.ridge_top - .06 - (D / 2 - yl) * h.tan), (D / 2, h.ridge_top - .06), (D - yl, h.ridge_top - .06 - (D / 2 - yl) * h.tan), (D - yl, zB), (D - yb, zB), (D - yb, zC), (yb, zC)], xa, xb); nn = math.hypot(w1 - w0, xb - xa); m = m.trim_by_plane(((w1 - w0) / nn, 0, -(xb - xa) / nn), ((w1 - w0) * xa - (xb - xa) * (zC + w0 - .1)) / nn)
+            B = B + m
+        for q in clear: A = A - q; B = B - q
+        for p in ov:                                                               # A comes down after the saddle: nothing of it under the saddle's end
+            if p.part == "granite_ridge": A = A - box(*p.m.bounding_box()[:2], zA - 1, *p.m.bounding_box()[3:5], zB + 1).__xor__(prism_x([(D / 2 - nk - S["play"], 0), (D / 2 + nk + S["play"], 0), (D / 2 + nk + S["play"], 99), (D / 2 - nk - S["play"], 99)], x0 - e - 1, x1 + e + 1)) + core(zA, zB)
+        B = B - A; big = lambda m: max(m.decompose(), key=lambda q: q.volume())      # crumbs left by the sawing
+        A, B = big(A), big(B); cy = D / 2      # each in two halves, their joints crossed: A's is under B, B's stands over A and the flue
+        lay_(A.trim_by_plane((0, -1, 0), -cy)); lay_(A.trim_by_plane((0, 1, 0), cy), 1); k += 1; lay_(B.trim_by_plane((-1, 0, 0), -cx)); lay_(B.trim_by_plane((1, 0, 0), cx), 1); k += 1; lay_(core(zC, top)); k += 1
         for px in (x0 + .1, x1 - .6):
             for py in (y0 + .1, y1 - .6): self.add(box(px, py, top, px + .5, py + .5, top + S["posts"]), "granite_stack", "granite", (101 + k, 0, "R"), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "n", (0, 0, 3.5), yard="N", part="granite_stack")
         o = S["cap_over"]; self.add(box(x0 - o, y0 - o, top + S["posts"], x1 + o, y1 + o, top + S["posts"] + S["cap"]), "granite_stack", "granite", (102 + k, 0, "R"), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "n", (0, 0, 3.5), yard="N", part="granite_stack")

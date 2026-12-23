@@ -109,6 +109,8 @@ def test_stack_is_stone_and_clears_the_ridge(h):
     from rockhouse.pieces import Shell
     S = Shell(h); st = [p for p in S.P if p.part == "granite_stack"]; assert st and all(p.mat == "granite" for p in st)
     assert S.stack_top >= h.ridge_top + 3.0 - 1e-6 and S.trimmed > 0
+    kN = sum(p.m.volume() for p in st) * h.p["materials"]["granite"]["gamma"] * .3048 ** 3; assert CH.run(h)["weight_kN"]["stack"] == pytest.approx(kN, rel=.01)      # the calcs carry the stones that are really there, laps and all
+    assert all(p.m.volume() * .0765 < 3.4 for p in st)                      # no stone of the stack heavier than the heaviest of the roof (t)
     assert not any(p.kind == "steel" and (p.m ^ q.m).volume() > 1e-4 for p in S.P for q in st if p.kind == "steel")
 
 

@@ -65,7 +65,7 @@ CORE = dict(a=1.5, n=4.0, z=(CEIL, 27.83))                                  # pl
                                                                             # two meet flush where the shell rises through the attic floor (owner 2026-12-20: they did not line up)
 REC = dict(a=1.5, n=4.0, wall=.7, z0=27.83, bend0=45.0, rake=30.0, ridge_y=25.0)    # rec-room shell; plumb to bend0, raked north to the ridge line
 YOKE = dict(z=(55.0, 57.0), x=(51.5, 60.5), y=((20.5, 23.5), (26.5, 29.5)))   # two stone beams between the rib leaves' inner faces, either side of the shell
-STACK = dict(x=(54.0, 58.0), y=(23.0, 27.0), z0=60.0, above=3.0, posts=.83, cap=.67, cap_over=.25, flue=(12, 16))
+STACK = dict(x=(54.0, 58.0), y=(23.0, 27.0), z0=60.0, above=3.0, posts=.83, cap=.67, cap_over=.25, flue=(12, 16), lap=(1.0, 1.25), play=.025, gutter=(.1, .12, .11))      # lap: the stack's own stones over the roof, along the ridge and down the slope (ft); play under them; gutter in the cut ridge stones: from the stack, width, depth
 ATTIC_HOLE = REC["a"] + .2                                                  # square opening in the attic floor's steel (trimmers round it); the floor finish
 FLOOR_GAP = .02                                                             # is cut to the shell's own outline with a 1/4 in shadow gap (owner 2026-12-20: no open hole)
 RHO = dict(soapstone=2950.0, sandstone=KG_M3, granite=2700.0, black_granite=2950.0, firebrick=2000.0)   # kg/m3
