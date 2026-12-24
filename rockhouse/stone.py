@@ -635,6 +635,8 @@ class Kit:
         add("BP12", f"Pad stone under a floor beam's end, {PK['w']:g} in, {PK['pad']:g} in high, between the ends of two lintels", *S, lambda: cuboid(PK["w"], 24, PK["pad"]))
         for L in (54, 36, 30, 24, 18, 12): add(f"SC{L}", f"Sandstone block, {L} in", *S, lambda L=L: cuboid(L, 24, c))
         FX = fixes(h)
+        if "legs" in FX:                                                         # the legs under the kitchen arch: each block in two through the wall, like the ring that stands on them
+            for L in (54, 36, 30, 24, 18): [add(f"SC{L}x{w_}", f"Sandstone block, {L} in, {w_} in part of the wall's thickness", *S, lambda L=L, w_=w_: cuboid(L, w_, c)) for w_ in (16, 8)]
         if "lintel" in FX:                                                       # two courses deep: bending stress a quarter of one course (2026-12-23). The ends of an outer lintel stop at one course, under the jamb stones
             for L in (48, 54): add(f"LT{L}", f"Sandstone lintel, {L} in, two courses deep", *S, lambda L=L: cuboid(L, 24, 2 * c))
             add("LT48p", "Sandstone lintel, 48 in, two courses deep, pocketed for a bridge girder", *S, lambda: cuboid(48, 24, 2 * c) - cube(6, -1, c, 24, 12, 2 * c + 1))

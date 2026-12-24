@@ -60,8 +60,8 @@ Induction (1 h) -> colour vest -> paired with a lead (at most five each) -> one 
 7. An engineer or their deputy signs each floor, each rib and the roof.
 
 ## Settle first
-- Ontario: awareness training for all, approved working-at-heights training for anyone relying on fall protection, valid 3 years. The age limit (16 in an older text) and how unpaid people are treated were **not confirmed**. Ask a construction safety lawyer, the workers' insurance board and the site insurer.
-- Pay newcomers or make it a training course. Unpaid drop-ins may not be insurable.
+- Ontario: awareness training for all, approved working-at-heights training for anyone relying on fall protection, valid 3 years. The age limit (16 in an older text) was **not confirmed**. Ask a construction safety lawyer, the workers' insurance board and the site insurer.
+- Newcomers are paid workers (owner, 2026-12-23): employees with insurance cover from the first hour, not drop-in volunteers. Their pay is not yet a line of its own in the cost model.
 - Guedelon castle, France, is the nearest example: about 700 short-stay helpers a year and about 40 professionals. Its 2025 papers ask individuals to be in building-trade training and to pass an interview.
 
 ## Trial first

@@ -48,21 +48,21 @@
   "j": {
    "error": 0,
    "warning": 0,
-   "info": 38
+   "info": 44
   }
  },
- "seconds": 61.3229775428772,
+ "seconds": 49.39788031578064,
  "check_seconds": {
-  "a": 8.7,
-  "b": 2.96,
-  "c": 1.38,
-  "d": 0.21,
-  "e": 0.07,
-  "f": 0.98,
-  "g": 9.02,
+  "a": 7.69,
+  "b": 3.15,
+  "c": 1.57,
+  "d": 0.22,
+  "e": 0.06,
+  "f": 1.01,
+  "g": 11.09,
   "h": 0.09,
-  "i": 1.89,
-  "j": 1.5
+  "i": 2.43,
+  "j": 1.86
  },
  "light_source": "predicted from blender/build_scene.py lighting()",
  "rationale": {
@@ -355,7 +355,7 @@
    "sev": "info",
    "level": "attic",
    "room": "Rec room",
-   "msg": "293 pieces of exposed stone in the room (by design: no flat ceiling)",
+   "msg": "289 pieces of exposed stone in the room (by design: no flat ceiling)",
    "at": [
     38.7,
     0.0,
@@ -440,7 +440,7 @@
    "sev": "error",
    "level": "main",
    "room": "Kitchen",
-   "msg": "reached only through Dining (open), Pantry (door 1-pan), Breakfast / family room (open): open it off a hall, corridor, gallery or vestibule",
+   "msg": "reached only through Pantry (door 1-pan), Breakfast / family room (open), Dining (open): open it off a hall, corridor, gallery or vestibule",
    "at": [
     94.0,
     0.21,
@@ -457,23 +457,6 @@
    "sev": "warning",
    "level": "main",
    "room": "Dining",
-   "msg": "also opens straight into Kitchen (open): rooms of different use in a row",
-   "at": [
-    76.7,
-    0.21,
-    0.0,
-    94.0,
-    25.0,
-    12.0
-   ],
-   "key": "e:main:Dining:pass-through Kitchen@85,13",
-   "allowed": "owner: one open living area, no doors between (2026-12-18)"
-  },
-  {
-   "check": "e",
-   "sev": "warning",
-   "level": "main",
-   "room": "Dining",
    "msg": "also opens straight into Breakfast / family room (open): rooms of different use in a row",
    "at": [
     76.7,
@@ -484,6 +467,23 @@
     12.0
    ],
    "key": "e:main:Dining:pass-through Breakfast / family room@85,13",
+   "allowed": "owner: one open living area, no doors between (2026-12-18)"
+  },
+  {
+   "check": "e",
+   "sev": "warning",
+   "level": "main",
+   "room": "Dining",
+   "msg": "also opens straight into Kitchen (open): rooms of different use in a row",
+   "at": [
+    76.7,
+    0.21,
+    0.0,
+    94.0,
+    25.0,
+    12.0
+   ],
+   "key": "e:main:Dining:pass-through Kitchen@85,13",
    "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {
@@ -607,10 +607,27 @@
   },
   {
    "check": "i",
+   "sev": "error",
+   "level": "basement",
+   "room": "Lounge, bar and wine wall",
+   "msg": "heater_round_wall runs into services_ducts (1.239 cu ft)",
+   "at": [
+    55.38,
+    28.33,
+    -14.65,
+    56.62,
+    30.35,
+    -14.15
+   ],
+   "key": "i:basement:Lounge, bar and wine wall:heater_round_wall|services_ducts@56,29",
+   "allowed": "PROPOSED, not cut in the stone model: the heater's outdoor air (A-FC, SL-17) needs a 14 x 6 in lidded slot in the top of the threshold under the round room's north arch, which carries no wall. The owner decides (trial of 2026-12-23)."
+  },
+  {
+   "check": "i",
    "sev": "info",
    "level": "main",
    "room": "Great hall",
-   "msg": "33 heater parts checked; column to deck 1.05 ft at the deck",
+   "msg": "34 heater parts checked; column to deck 1.05 ft at the deck",
    "at": [
     56.0,
     20.0,
@@ -944,7 +961,7 @@
    "sev": "info",
    "level": "-",
    "room": "site",
-   "msg": "dispersal bed to lot line: 29.6 m (over the 3 m required)",
+   "msg": "dispersal bed to lot line: 27.0 m (over the 3 m required)",
    "at": [
     0.0,
     0.0
@@ -1087,7 +1104,72 @@
    "sev": "info",
    "level": "-",
    "room": "site",
-   "msg": "bore field to well: 84.1 m (over the 15 m required)",
+   "msg": "range hood outlet to fresh-air intakes: 3.4 m (over the 3 m required)",
+   "at": [
+    0.0,
+    0.0
+   ],
+   "key": "j:-:site:sep range hood outlet|fresh-air intakes@0,0",
+   "allowed": ""
+  },
+  {
+   "check": "j",
+   "sev": "info",
+   "level": "-",
+   "room": "site",
+   "msg": "DOAS exhaust to fresh-air intakes: 2.6 m (over the 2.4 m required)",
+   "at": [
+    0.0,
+    0.0
+   ],
+   "key": "j:-:site:sep DOAS exhaust|fresh-air intakes@0,0",
+   "allowed": ""
+  },
+  {
+   "check": "j",
+   "sev": "info",
+   "level": "-",
+   "room": "site",
+   "msg": "radon exhaust to fresh-air intakes: 4.5 m (over the 3 m required)",
+   "at": [
+    0.0,
+    0.0
+   ],
+   "key": "j:-:site:sep radon exhaust|fresh-air intakes@0,0",
+   "allowed": ""
+  },
+  {
+   "check": "j",
+   "sev": "info",
+   "level": "-",
+   "room": "site",
+   "msg": "generator exhaust to fresh-air intakes: 5.5 m (over the 4.6 m required)",
+   "at": [
+    0.0,
+    0.0
+   ],
+   "key": "j:-:site:sep generator exhaust|fresh-air intakes@0,0",
+   "allowed": ""
+  },
+  {
+   "check": "j",
+   "sev": "info",
+   "level": "-",
+   "room": "site",
+   "msg": "radon exhaust to nearest window or door: 2.5 m (over the 2 m required)",
+   "at": [
+    0.0,
+    0.0
+   ],
+   "key": "j:-:site:sep radon exhaust|nearest window or door@0,0",
+   "allowed": ""
+  },
+  {
+   "check": "j",
+   "sev": "info",
+   "level": "-",
+   "room": "site",
+   "msg": "bore field to well: 87.4 m (over the 15 m required)",
    "at": [
     0.0,
     0.0
@@ -1100,7 +1182,7 @@
    "sev": "info",
    "level": "-",
    "room": "site",
-   "msg": "bore field to house: 10.8 m (over the 3 m required)",
+   "msg": "bore field to house: 14.7 m (over the 3 m required)",
    "at": [
     0.0,
     0.0
@@ -1113,7 +1195,7 @@
    "sev": "info",
    "level": "-",
    "room": "site",
-   "msg": "bore field to dispersal bed: 33.2 m (over the 5 m required)",
+   "msg": "bore field to dispersal bed: 38.1 m (over the 5 m required)",
    "at": [
     0.0,
     0.0
@@ -1126,7 +1208,7 @@
    "sev": "info",
    "level": "-",
    "room": "site",
-   "msg": "bore field to septic tank: 34.4 m (over the 5 m required)",
+   "msg": "bore field to septic tank: 39.2 m (over the 5 m required)",
    "at": [
     0.0,
     0.0
@@ -1139,12 +1221,25 @@
    "sev": "info",
    "level": "-",
    "room": "site",
-   "msg": "bore field to lot line: 30.8 m (over the 3 m required)",
+   "msg": "bore field to lot line: 16.8 m (over the 3 m required)",
    "at": [
     0.0,
     0.0
    ],
    "key": "j:-:site:sep bore field|lot line@0,0",
+   "allowed": ""
+  },
+  {
+   "check": "j",
+   "sev": "info",
+   "level": "-",
+   "room": "site",
+   "msg": "bore field to battery enclosure: 14.9 m (over the 5 m required)",
+   "at": [
+    0.0,
+    0.0
+   ],
+   "key": "j:-:site:sep bore field|battery enclosure@0,0",
    "allowed": ""
   },
   {
@@ -1166,7 +1261,7 @@
    "sev": "info",
    "level": "-",
    "room": "-",
-   "msg": "13 sleeve stones; 36 crossings of frame lines by E-W runs in the floor zones (web openings; 8 of them drawn in the plant room and storage)",
+   "msg": "18 sleeve stones; 36 crossings of frame lines by E-W runs in the floor zones (web openings; 8 of them drawn in the plant room and storage)",
    "at": [
     0.0,
     0.0

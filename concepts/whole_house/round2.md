@@ -32,3 +32,18 @@ Yearly swing in stone temperature; upright joints open and close, level joints s
 | 45 C, empty | 32 | 34 mm; ribs 7.8 and rising 0.27 a year | 1,240 (1,311 before) | 1.1 mm a year |
 
 **Open weakness:** left unheated, the house does not come to rest in the time followed. At 45 C the movement hardly slows, and 32 years say nothing safe about 10,000. An earlier version of the run that also opened level joints moved more (71 mm in 8 years); that is judged an artefact of the method, not proven to be one.
+
+## The legs of the kitchen arch (2026-12-24): a weak spot in the adopted design too
+Every stone of the cross walls and gables taken out in turn (`every.py`, friction 0.6). "Down" = moved more than 100 mm. Earlier counts used 300 mm and so missed a column of 59 stones that dropped and jammed.
+
+| Design | Stones tried | None down | 1-5 | 6-20 | More | Worst |
+|---|---|---|---|---|---|---|
+| Adopted | 1,879 | 1,526 | 346 | 1 | **6** | 65 stones, 46 t |
+| Trial, legs of single stones | 2,617 | 2,229 | 383 | 0 | **5** | 89 stones, 52 t |
+| Trial, legs in two halves (`legs`) | 2,636 | 2,247 | 389 | 0 | 0 | 5 stones |
+
+All but one of the bad cases are in the arch's legs (cross wall CE, y 0-4.5 and 23-27.5 ft): one stone a course carried the arch and the wall above it. The legs are now two stones a course, 16 and 8 in, the split staggered, from course -3 to the arch's springing. The last case, at the foot of cross wall CW (6 stones, 2.7 t), no longer occurs with fewer 54 in blocks.
+
+**Dropped:** window beams in halves (`halves`). With them, losing rib stone RS11 brought down 102 stones (54 t) instead of 6 (1 t).
+**What-if runs, 60 each, a stone fell in:** adopted 4, all improvements 10, without `halves` 7, with or without `strut`. 4 against 7 is within chance.
+**Still running on the chosen set:** missing stones elsewhere, uneven beds, earthquakes, what-ifs with the new legs, water. Building stages, ice and slow movement above were run on the earlier set and are not repeated.

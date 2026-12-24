@@ -35,7 +35,7 @@ rib: {leaf_in: 18.0, slot_in: 0.0, pocket: {w: 12.0, d: 10.0, edge: 1.0, pad: 15
 # the load (cross_width, pier_width; 2026-12-22, earthquake pressure on the rock, concepts/allstone/toe.py)
 footing: {wall_width: 5.0, cross_width: 8.0, pier_width: 8.0, thickness: 2.25}
 
-stone_fixes: {arch: true, lintel: true, rib: true, lime: true, pad: true, halves: true, short: true, strut: true}   # adopted by the owner 2026-12-23: kitchen arch in bonded halves, lintels two courses deep, ribs in bonded halves, lime beds and a levelling layer (concepts/whole_house/fixes.md)
+stone_fixes: {arch: true, lintel: true, rib: true, lime: true, pad: true, short: true, strut: true, legs: true}   # adopted by the owner 2026-12-23: kitchen arch in bonded halves, lintels two courses deep, ribs in bonded halves, lime beds and a levelling layer (concepts/whole_house/fixes.md)
 # Beds and footing layer (owner, 2026-12-23: the Roman recipe if it gets us further, made of ordinary building materials where they do as well). Hot-mixed quicklime with
 # metakaolin in place of volcanic ash; lumps of lime left in, sieved to lump_mm so they fit the bed. The house must stand with the binder gone (it does in the simulator).
 # mpa: ASSUMED targets for the trial mixes, bed [least, most] so that it stays far weaker than the stone; pad least. Fallback: bagged natural hydraulic lime NHL 3.5.

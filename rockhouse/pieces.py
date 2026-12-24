@@ -108,6 +108,9 @@ def pier_footings(h):
 SWAP_BOND = {("E", 20): 30, ("W", 20): 30}          # in: where this course wants its joints when the gable lintels are two courses deep, so none stands over another (found by trying every course)
 
 
+LEGS = (-3,)                                         # the course from which the blocks under the legs of the kitchen arch are split in two (2026-12-24)
+
+
 class Shell:
     def __init__(self, h, kit=None):
         self.h = h; self.kit = kit or Kit(h); self.P = []; self.J = defaultdict(list); self.stacked = 0; self.own = {}; L, D, t = h.L * 12, h.D * 12, h.tw * 12; c0, c1 = h.p["plan"]["wing"] * 12, h.hall_x[1] * 12; cw = h.p["plan"]["cross_wall"] * 12
@@ -118,7 +121,7 @@ class Shell:
         self.nb, self.ns, self.t = W.pier_back, W.sand, t                     # pier back and sandstone face, from the skin face; skin face from the inner face
         self.fx = fixes(h); self.swap = SWAP_BOND if "lintel" in self.fx else {}; self.deep = {}; self.cover = defaultdict(list); self.pending = []                     # sandstone laid, by (wall, course): (u0, u1); wall ties waiting for the course above
         self.wall_, self.cross_ = [{**s, **({54: 15., 30: 4.} if self.fx & o else {})} for s, o in ((WALL, {"short"}), (CROSS, {"short", "shortcross"}))]      # 2026-12-23: uneven beds overstress 54 in blocks, so one is used only where nothing else keeps a joint off the joint below
-        self.footings(); self.steel(); self.walls(); self.cross_walls(); self.ribs(); self.planks(); self.roof(); self.stack()
+        self.legs = {}; self.footings(); self.steel(); self.walls(); self.cross_walls(); self.ribs(); self.planks(); self.roof(); self.stack()
 
     def add(self, m, *a, **k): self.P.append(Piece(m, *a, **k))
 
@@ -320,7 +323,10 @@ class Shell:
                 if r is None: raise ValueError(f"wall {f} course {k}: {x}..{h0} cannot be filled from stock")
                 u = x
                 for l in r:
-                    self.put(f"{pre}{l}", F.at(u, n0, 21 * k), (k, 0, f), part=part); self.cover[f, k].append((u, u + l)); u += l
+                    if l > 12 and any(q0 <= k <= q1 and u < u1 and u + l > u0 for q0, q1, u0, u1 in self.legs.get(f, ())):      # under the arch: two stones a course, the split staggered course by course, so one can be lost
+                        w_ = 8 if k % 2 else 16; self.put(f"{pre}{l}x{w_}", F.at(u, n0, 21 * k), (k, 0, f), part=part); self.put(f"{pre}{l}x{24 - w_}", F.at(u, n0 + w_, 21 * k), (k, 0, f), part=part)
+                    else: self.put(f"{pre}{l}", F.at(u, n0, 21 * k), (k, 0, f), part=part)
+                    self.cover[f, k].append((u, u + l)); u += l
                     if u < h0: self.J[f, k].append(u); self.stacked += any(abs(u - j) < 9 for j in self.J[f, k - 1])
             x = max(x, h1)
 
@@ -452,7 +458,7 @@ class Shell:
         """Plain blocks, a one-piece lintel over every door, pockets for the bridge girders, and the kitchen arch."""
         h = self.h; D = round(h.D * 12); A = self.kit.arch; pockets = [(round(D / 2 + s * 33 - 9), round(D / 2 + s * 33 + 9)) for s in (-1, 1)]
         for f in ("CW", "CE"):
-            F = self.F[f]; ops = self.openings(f); arch = next((o for o in ops if o[4] == "arch"), None); doors = [o for o in ops if o[4] != "arch"]; a0 = arch[0] - 36 if arch else None
+            F = self.F[f]; ops = self.openings(f); arch = next((o for o in ops if o[4] == "arch"), None); self.legs = {f: [(LEGS[0], self.kit.arch["k"][0] - 1, max(0, arch[0] - 36), arch[0]), (LEGS[0], self.kit.arch["k"][0] - 1, arch[1], arch[1] + 36)]} if arch and "legs" in self.fx else {}; doors = [o for o in ops if o[4] != "arch"]; a0 = arch[0] - 36 if arch else None
             for k in range(-9, 36):
                 a, b = (0, D) if k <= 18 else (18 * k - 348, 948 - 18 * k); holes = [o[:2] for o in doors if o[2] <= k < o[3]]
                 for o in doors:
