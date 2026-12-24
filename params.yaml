@@ -276,7 +276,7 @@ mep:
     fu_over: 20
     per_fu: 50
     limit_lpd: 10000               # above this, an MECP Environmental Compliance Approval, not a building permit
-    route: ECA                      # the house is over the limit with its galleries counted (2026-12-23): priced with the approval. "part8" once one attic bedroom or about 75 m2 (net) of finished floor goes (26 m2 if the partitions are not counted)
+    route: ECA                      # the house is over the limit with its galleries counted (2026-12-23): priced with the approval. Owner, 2026-12-24: applies for the ECA, keeps every bedroom. "part8" only if one attic bedroom or about 75 m2 (net) of finished floor went (26 m2 if the partitions are not counted)
     partitions: 1.04                # finished area is measured over the partitions (ASSUMED reading): net room areas x this
     stone_loading: 75               # Type A: stone layer area = Q / 75 (L/m2/day)
     sand_T: 15                      # min/cm of the imported sand (ASSUMED)

@@ -179,8 +179,9 @@ A design-stage sizing for the engineers, not a stamped design.
 - **Heater:** its own outdoor air by a damped, insulated duct under the basement floor, and an insulated stainless liner in the stone flue, so that the smoke does not condense on the stone.
 - **Radon:** a gas membrane under the basement's stone floor and a fan on the gravel below it. A passive pipe cannot win: the house itself pulls 32 Pa at -30 C and no pipe may cross the roof.
 - **Water:** a 120 m drilled well, two 2000 L cisterns, treatment; two 400 L hot water tanks on an 8 kW heat pump.
-- **Septic:** 10,400 L/day design flow with the galleries' floor counted, **over the 10,000 L/day Part 8 limit**: the ministry's approval (ECA) is priced. One attic bedroom fewer brings it
-  to 9,900. A Level IV treatment unit and a raised Type A bed on imported fill on the bare rock.
+- **Septic: ministry approval REQUIRED before construction.** The design flow is 10,400 L/day with the galleries' floor counted, over the 10,000 L/day limit of the building code's Part 8. A building permit is not enough:
+  it needs an Environmental Compliance Approval (ECA) from Ontario's environment ministry. The owner will apply for it (2026-12-24) and all bedrooms stay; the study, design and application are priced. Not yet applied for or granted.
+  A Level IV treatment unit and a raised Type A bed on imported fill on the bare rock.
 - **Power:** a 320 A service (CEC 8-200: 221 A, x 1.25 for growth), a 48 kW propane generator with a 1000 USWG tank (7 days) and an electric vaporizer (the tank gives no useful vapour at -30 C),
   and a battery of **2,605 kWh** (162 x 16 kWh LFP modules, PCS 45 kW) for three days of the whole house at a -25 C cold snap.
   An essentials-only battery (well, septic, fridges and the walk-ins, lights, network, fans, circulators) would be **306 kWh**.
@@ -197,7 +198,7 @@ A design-stage sizing for the engineers, not a stamped design.
   mid about $62.2M. Fixtures, lighting and AV are fit-out allowances, named as such.
 - **Cost of these corrections:** +$0.66M low, +$1.22M mid, +$1.90M high, markups included (house: $28.4M, $65.5M and $114.1M). About $0.26M of the mid figure is
   the basement's 12 in stone floor (about 340 t), which the bill had left out.
-- **Open items:** the blower-door test, the thermal response test, the radon suction measured under the finished floor, a pump test of the well, the septic designer, the venting's alternative-solution approval,
+- **Open items:** the septic system's ECA (required, above), the blower-door test, the thermal response test, the radon suction measured under the finished floor, a pump test of the well, the septic designer, the venting's alternative-solution approval,
   the beam web openings (steel designer), the battery's ESA and utility review, and a CSA F280 room-by-room calculation.
 
 ## How the shell works

@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.5527083334
+2461399.5881365743
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.5528472224
+2461399.588263889
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{2BC67AE4-9BD1-4DCC-8A44-8FFCEC8F3CBB}
+{932A2377-1013-47B6-9B62-E76A3DF6B64E}
   9
 $VERSIONGUID
   2
-{02B68585-EAD7-4DF1-A0DD-C1D743AFC8E0}
+{B5DECCFF-5C46-4517-8F02-28345933DB6D}
   9
 $EXTNAMES
 290
@@ -36833,15 +36833,15 @@ AcDbMText
  71
 1
   3
-1. The lot is bare rock: the septic system is a\P   treatment unit (Level IV) and a raised Type A\P   bed on imported fill with its mantle; no in-\P   ground bed.\P2. All lines are buried below frost in trenches\P   blasted in the rock, insulated whe
+1. The lot is bare rock: the septic system is a\P   treatment unit (Level IV) and a raised Type A\P   bed on imported fill with its mantle; no in-\P   ground bed. MINISTRY APPROVAL (ECA) REQUIRED\P   BEFORE CONSTRUCTION.\P2. All lines are buried belo
   3
-re shallow;\P   they enter the house only through the sleeve\P   stones.\P3. Three granite snorkels at the east gable: the\P   intakes (heater, DOAS, kitchen make-up air)\P   in one, the DOAS exhaust 10 ft south under\P   the hood's outlet, the radon
+w frost in trenches\P   blasted in the rock, insulated where shallow;\P   they enter the house only through the sleeve\P   stones.\P3. Three granite snorkels at the east gable: the\P   intakes (heater, DOAS, kitchen make-up air)\P   in one, the DOAS 
   3
- exhaust south of\P   that. Gas lines go round the pads, never\P   under them; a vaporizer stands by the propane\P   tank; the main vent rises in a granite\P   pillar.\P4. Bores: thermal response test before the field\P   is fixed; grouted full depth
+exhaust 10 ft south under\P   the hood's outlet, the radon exhaust south of\P   that. Gas lines go round the pads, never\P   under them; a vaporizer stands by the propane\P   tank; the main vent rises in a granite\P   pillar.\P4. Bores: thermal respo
   3
-.\P5. Survey, a hydrogeologist's well location and\P   the septic designer's percolation work are\P   needed.\P6. Hail: the generator, battery and service\P   cabinets have 3 mm galvanized steel lids that\P   overhang the louvres; the makers must acc
+nse test before the field\P   is fixed; grouted full depth.\P5. Survey, a hydrogeologist's well location and\P   the septic designer's percolation work are\P   needed.\P6. Hail: the generator, battery and service\P   cabinets have 3 mm galvanized ste
   1
-ept\P   them.
+el lids that\P   overhang the louvres; the makers must accept\P   them.
   7
 Arial
   0
@@ -37951,7 +37951,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T18:15:54.857658+00:00
+1.4.5 @ 2026-12-24T19:06:55.285018+00:00
   0
 VISUALSTYLE
   5
@@ -44513,7 +44513,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T18:16:06.611686+00:00
+1.4.5 @ 2026-12-24T19:07:06.525941+00:00
   0
 ENDSEC
   0

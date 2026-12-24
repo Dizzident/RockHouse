@@ -173,7 +173,7 @@ def p101(h, proj, R):
                    "2. Stack vents end in air admittance valves (accessible behind the removable top flag of each attic shower's wet wall); the one open vent leaves below grade through SL-9 and rises in a granite vent pillar on the site. "
                    "Both need approval as an alternative solution (OBC 7.5); the roof stays unpierced.", "3. Drains fall 1% in the floor zones (11 in clear under the joists); crossings of the frame beams are designed web openings.",
                    "4. Nothing under the basement floor: the plant room drains and the bar sink are pumped.", "5. Attic baths: each walk-in shower drains by a linear drain along its back wall, trapped under it, through a 2 in branch in the attic floor zone (S-AW, S-AE) to the head of its stack; the trap arm's vent rises in the wet wall.",
-                   f"6. Septic flow {s['Q']:,.0f} L/day is {100 * s['Q'] / s['limit']:.0f}% of the 10,000 L/day Part 8 limit, the galleries' floor counted" + (": the ministry's approval (ECA) is needed, or one attic bedroom fewer." if s["Q"] > s["limit"] else ".")]); return sh
+                   f"6. Septic flow {s['Q']:,.0f} L/day is {100 * s['Q'] / s['limit']:.0f}% of the 10,000 L/day Part 8 limit, the galleries' floor counted" + (": MINISTRY APPROVAL (ECA) REQUIRED BEFORE CONSTRUCTION." if s["Q"] > s["limit"] else ".")]); return sh
 
 
 def e101(h, proj, R):
@@ -261,7 +261,7 @@ def c101(h, proj, R):
     rows = [[a, b_, f"{d:.1f}", f"{req:g}", "ok" if d >= req else "SHORT"] for a, b_, d, req in SV.separations(h)]
     sh.table(17.6, 22.9, ["From", "To", "m", "Req. m", ""], rows, [2.2, 2.0, .7, .8, .7], h=.09, title="SEPARATIONS (OBC 8.2.1.6, CSA B149.1, NFPA 855; ASSUMED readings, confirm)")
     legend(sh, 17.7, 12.5, ("drain", "vent", "water", "pipe", "conduit", "gas"))
-    sh.side_notes(["1. The lot is bare rock: the septic system is a treatment unit (Level IV) and a raised Type A bed on imported fill with its mantle; no in-ground bed.",
+    sh.side_notes(["1. The lot is bare rock: the septic system is a treatment unit (Level IV) and a raised Type A bed on imported fill with its mantle; no in-ground bed." + (" MINISTRY APPROVAL (ECA) REQUIRED BEFORE CONSTRUCTION." if h.p["mep"]["septic"]["route"] == "ECA" else ""),
                    "2. All lines are buried below frost in trenches blasted in the rock, insulated where shallow; they enter the house only through the sleeve stones.",
                    "3. Three granite snorkels at the east gable: the intakes (heater, DOAS, kitchen make-up air) in one, the DOAS exhaust 10 ft south under the hood's outlet, the radon exhaust south of that. Gas lines go round the pads, never under them; a vaporizer stands by the propane tank; the main vent rises in a granite pillar.",
                    "4. Bores: thermal response test before the field is fixed; grouted full depth.", "5. Survey, a hydrogeologist's well location and the septic designer's percolation work are needed.",

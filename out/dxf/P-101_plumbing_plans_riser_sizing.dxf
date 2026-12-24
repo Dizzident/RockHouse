@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.5526851853
+2461399.5881134258
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.5528472224
+2461399.588263889
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{CA5BFE38-AD5F-424E-AE7E-C024997BBC1F}
+{743B69AD-EE64-4F3E-A276-146AD0E1F0ED}
   9
 $VERSIONGUID
   2
-{058DE12F-D506-4AC6-AEEA-D3C9CBAF2F2F}
+{77B3DC6B-FDBC-4A70-99A8-5318EA6916EC}
   9
 $EXTNAMES
 290
@@ -123843,9 +123843,9 @@ tone but through the sleeve stones.\P2. Stack vents end in air admittance valves
   3
 Nothing under the basement floor: the plant\P   room drains and the bar sink are pumped.\P5. Attic baths: each walk-in shower drains by a\P   linear drain along its back wall, trapped\P   under it, through a 2 in branch in the attic\P   floor zone (S
   3
--AW, S-AE) to the head of its\P   stack; the trap arm's vent rises in the wet\P   wall.\P6. Septic flow 10,400 L/day is 104% of the\P   10,000 L/day Part 8 limit, the galleries'\P   floor counted: the ministry's approval (ECA)\P   is needed, or one a
+-AW, S-AE) to the head of its\P   stack; the trap arm's vent rises in the wet\P   wall.\P6. Septic flow 10,400 L/day is 104% of the\P   10,000 L/day Part 8 limit, the galleries'\P   floor counted: MINISTRY APPROVAL (ECA)\P   REQUIRED BEFORE CONSTRUCT
   1
-ttic bedroom fewer.
+ION.
   7
 Arial
   0
@@ -124955,7 +124955,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T18:15:52.408243+00:00
+1.4.5 @ 2026-12-24T19:06:53.046050+00:00
   0
 VISUALSTYLE
   5
@@ -131517,7 +131517,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T18:16:06.131248+00:00
+1.4.5 @ 2026-12-24T19:07:06.072273+00:00
   0
 ENDSEC
   0
