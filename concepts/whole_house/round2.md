@@ -47,3 +47,12 @@ All but one of the bad cases are in the arch's legs (cross wall CE, y 0-4.5 and 
 **Dropped:** window beams in halves (`halves`). With them, losing rib stone RS11 brought down 102 stones (54 t) instead of 6 (1 t).
 **What-if runs, 60 each, a stone fell in:** adopted 4, all improvements 10, without `halves` 7, with or without `strut`. 4 against 7 is within chance.
 **Still running on the chosen set:** missing stones elsewhere, uneven beds, earthquakes, what-ifs with the new legs, water. Building stages, ice and slow movement above were run on the earlier set and are not repeated.
+
+## The chosen set, final runs (2026-12-24): `short`, `strut`, `legs`; no `halves`
+- **Missing stones, 195 cases:** none down 121, 1-5 69, 6-12 5; worst LR102, 12 stones, 4.4 t ("down" = over 100 mm).
+- **Earthquakes, 34 runs to 7 x (friction 0.6) and 3.5 x (0.5):** nothing falls.
+- **What-ifs, 60:** a stone fell in 6, at most 4 stones, none below 3.5 x; no collapse. Chance that a stone falls in 10,000 years 25 / 16 / 10% at friction 0.5 / 0.6 / 0.7 (adopted 21 / 13 / 8: within chance of each other).
+- **Water to the top of the wall:** 7 mm, nothing over the long-term limit. Ice over the top 6 ft: 33 mm at 50 kPa, collapse at 100 kPa. The loose stone under the west door still slides (202 mm at 10 kPa).
+- **Uneven beds, limed:** RS15 up to 0.92 of its strength (adopted 0.88): full wet bed. With the lime gone, one 8 in leg half reaches 1.08 in one run of three; losing any leg half brings down at most 2 stones.
+- **Cost, low / mid / high:** $28.7M / $66.1M / $115.2M against $27.8M / $64.3M / $112.2M. 238 shapes against 227, 133 tests pass, audit clean.
+This replaces "still running" above.
