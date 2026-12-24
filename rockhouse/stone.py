@@ -138,10 +138,12 @@ def sand_section(J, depth=24.0):
     return [(0, r1), (nib, r1), (nib, rg), (rw, rg), (rw, 0), (depth, 0), (depth, J.course), (0, J.course)]
 
 
-def pier_strut(J, w=None):
+def pier_strut(J, w=None, ease=False):
     """Granite strut across the cellular glass behind a pier, w wide (kit x), J.tie high: from the pier's back face to the back of the
     rebate in the sandstone (or rib springer) bed, where it bears. It carries the rib's thrust in compression; it lies on the course below."""
-    w = w or J.strut_w; return cube(0, J.pier_back, 0, w, J.sand + sand_rebate(J)[3], J.tie)
+    w = w or J.strut_w; y0, y1 = J.pier_back, J.sand + sand_rebate(J)[3]
+    if not ease: return cube(0, y0, 0, w, y1, J.tie)
+    e = J.tie / 4; return bar([(y0, e), (y0 + e, 0), (y1 - e, 0), (y1, e), (y1, J.tie - e), (y1 - e, J.tie), (y0 + e, J.tie), (y0, J.tie - e)], 0, w)      # its long edges eased 45 degrees: each end bears on the middle half of its height, so uneven stones cannot load it along one edge and bend it (2026-12-23)
 
 
 def zstrut_section(J):
@@ -526,7 +528,7 @@ def attic_seat(h):
     """(back of the pocket, end of the beam, edge of the bearing) in y inches for the attic floor beams' ends, which sit in the rib springers: the
     pocket is `d` deep from the soffit at the seat's level."""
     k = h.p["rib"]["pocket"]; C = rib_stones(h)[2]["soffit"]; y = float(np.interp(k["attic"], C[:, 1][:int(np.argmax(C[:, 1])) + 1], C[:, 0][:int(np.argmax(C[:, 1])) + 1])); b = round((y - k["d"]) * 4) / 4
-    return b, b + 1.0, y - k["edge"]
+    return b, b + h.p["fire"]["beam_gap_in"], y - k["edge"]
 
 
 def rib_pockets(h):
@@ -600,7 +602,7 @@ class Kit:
             add(f"WB{L}c", f"Wall bar, {L} in, top course of a long wall: top cut parallel to the planks over it", *G, lambda L=L: wall_bar(W, L, cope=True))
         for L in (42, 24): add(f"WB{L}", f"Wall bar, {L} in, at the end of a gable course: runs on behind the corner pier's back", *G, lambda L=L: wall_bar(W, L))
         add("WT", "Wall tie: loose granite, dovetail nose in the bar's back kerf, tail and lug in the sandstone bed rebate", "granite_tie", "granite", lambda: tie(W), "yzx")
-        add("PS", f"Level pier strut: granite, {W.strut_w:g} x {W.tie:g} in, across the cellular glass from the pier's back into the sandstone bed rebate", "granite_tie", "granite", lambda: pier_strut(W), "yzx")
+        add("PS", f"Level pier strut: granite, {W.strut_w:g} x {W.tie:g} in, across the cellular glass from the pier's back into the sandstone bed rebate", "granite_tie", "granite", lambda: pier_strut(W, ease="strut" in fixes(h)), "yzx")
         add("PZ", f"Climbing pier strut: granite slab {W.zstrut_w:g} in wide, {W.web:g} in thick, from a toe on the pier, its foot hooked under the pier block, two courses up into the sandstone bed rebate", "granite_tie", "granite", lambda: zstrut(W), "yzx")
         for L in (36, 24): add(f"GP{L}", f"Skin plinth block on the levelled rock, {L} in, {W.t + W.drain:g} in deep", "footing", "granite", lambda L=L: cuboid(L, W.t + W.drain, c))
         add("WRL", "Gable rake bar, rising to the right", *G, lambda: wall_bar(W, 48, (False, True), rake="L")); add("WRR", "Gable rake bar, rising to the left", *G, lambda: wall_bar(W, 48, (True, False), rake="R"))
@@ -623,7 +625,7 @@ class Kit:
                     lambda b=b, f=f: pier_block(W, 36, b, f) - sum((zstrut_pocket(W, l + ZX[i][0]).translate((0, b - W.pier_back, 0)) for i, l in enumerate((0, 24))), Manifold()))
         add("FT", "Footing block", "footing", "granite_smooth", lambda: cuboid(36, 30, 27)); add("FT54", "Footing block, 54 in", "footing", "granite_smooth", lambda: cuboid(54, 30, 27)); add("FT96", "Footing block, 96 in", "footing", "granite_smooth", lambda: cuboid(96, 30, 27))
         # sandstone walls
-        for L in (54, 36, 24, 18, 12):
+        for L in (54, 36, 24, 18, 12, *((30,) if fixes(h) & {'short', 'shortcross'} else ())):
             add(f"SR{L}", f"Sandstone bar behind the skin, {L} in", *S, lambda L=L: sand_bar(W, L)); add(f"ST{L}", f"Sandstone wall-head bar, {L} in", *S, lambda L=L: sand_bar(W, L, cope=True))
         add("SR6", "Sandstone bar behind the skin, 6 in: between a rib springer and the jamb of an inset window", *S, lambda: sand_bar(W, 6))
         add("SQ24", "Sandstone corner bar, 36 deep", *S, lambda: sand_bar(W, 24, 36.0))
@@ -633,10 +635,15 @@ class Kit:
         add("BP12", f"Pad stone under a floor beam's end, {PK['w']:g} in, {PK['pad']:g} in high, between the ends of two lintels", *S, lambda: cuboid(PK["w"], 24, PK["pad"]))
         for L in (54, 36, 30, 24, 18, 12): add(f"SC{L}", f"Sandstone block, {L} in", *S, lambda L=L: cuboid(L, 24, c))
         FX = fixes(h)
+        if "legs" in FX:                                                         # the legs under the kitchen arch: each block in two through the wall, like the ring that stands on them
+            for L in (54, 36, 30, 24, 18): [add(f"SC{L}x{w_}", f"Sandstone block, {L} in, {w_} in part of the wall's thickness", *S, lambda L=L, w_=w_: cuboid(L, w_, c)) for w_ in (16, 8)]
         if "lintel" in FX:                                                       # two courses deep: bending stress a quarter of one course (2026-12-23). The ends of an outer lintel stop at one course, under the jamb stones
             for L in (48, 54): add(f"LT{L}", f"Sandstone lintel, {L} in, two courses deep", *S, lambda L=L: cuboid(L, 24, 2 * c))
             add("LT48p", "Sandstone lintel, 48 in, two courses deep, pocketed for a bridge girder", *S, lambda: cuboid(48, 24, 2 * c) - cube(6, -1, c, 24, 12, 2 * c + 1))
             for L, sfx, a_, b_ in ((96, "", 12, 84), (102, "", 0, 90), (102, "r", 12, 102)): add(f"LR{L}{sfx}", f"Sandstone lintel over an outer opening, {L} in, two courses deep, its ends one course where a jamb stone stands on them", *S, lambda L=L, a_=a_, b_=b_: sand_bar(W, L) + cube(a_, 0, c - .01, b_, 24, 2 * c))
+            if "halves" in FX:                                                   # an outer and an inner half, like the hall's: one can crack or be lost and the other still carries
+                for L, sfx, a_, b_ in ((96, "", 12, 84), (102, "", 0, 90), (102, "r", 12, 102)):
+                    for hf, y0_, y1_ in (("f", 0, 12), ("b", 12, 24)): add(f"LR{L}{sfx}{hf}", f"Sandstone lintel over an outer opening, {L} in, two courses deep, {'outer' if hf == 'f' else 'inner'} half", *S, lambda L=L, a_=a_, b_=b_, y0_=y0_, y1_=y1_: ((sand_bar(W, L) + cube(a_, 0, c - .01, b_, 24, 2 * c)) ^ cube(-1, y0_, -1, L + 1, y1_, 99)).translate((0, -y0_, 0)))
             for sfx, y0_, y1_ in (("f", 0, 12), ("b", 12, 24)): add(f"LR132{sfx}", f"Sandstone lintel over a hall opening, 132 in, two courses deep, {'outer' if sfx == 'f' else 'inner'} half", *S, lambda y0_=y0_, y1_=y1_: ((sand_bar(W, 132) + cube(12, 0, c - .01, 120, 24, 2 * c)) ^ cube(-1, y0_, -1, 133, y1_, 99)).translate((0, -y0_, 0)))
         else:
           for L in (48, 54): add(f"LT{L}", f"Sandstone lintel, {L} in", *S, lambda L=L: cuboid(L, 24, c))

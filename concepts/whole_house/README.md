@@ -1,7 +1,7 @@
 # Whole-house stability study (2026-12-23)
 
 All 9,195 load-bearing stones (10,053 t with skin, snow and floors as weight) as separate blocks that only touch: joints push and rub, nothing pulls.
-**A design-stage study with assumed inputs, not an engineer's approval.** The four fixes that came of it: `fixes.md`.
+**A design-stage study with assumed inputs, not an engineer's approval.** The four fixes that came of it: `fixes.md`; the second round, adopted 2026-12-24: `round2.md`.
 
 | File | What it does |
 |---|---|
@@ -40,3 +40,4 @@ Fixed for the most part the same day: `fixes.md`. The results below and above ar
 - Joint stiffness, friction, bed error and all what-if spreads are ASSUMED; the earthquake records are synthetic.
 - Not covered: construction stages, fire, slow ratcheting by heat and ice, basement water pressure.
 - First runs had two simulator faults (forces applied at different points on two slid stones; fallen stones still counted as touching). The first faked collapses. Missing stones were rerun in full. The quakes were rerun after the first; after the second only three of the strongest, with the same stones falling. 52 of the 60 what-if runs also predate the second fix.
+- **Speed (2026-12-24):** `dem.cu` works joint by joint instead of point by point and takes a 20% longer step: about three times as fast. `sim.vanish` takes out eight far-apart stones at once and repeats alone any that disturbs its neighbours. Same results as before in the missing-stone, earthquake, water and rest runs; in the most violent what-if runs, which stones fall shifts with any rounding change.

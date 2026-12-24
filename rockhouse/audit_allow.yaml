@@ -43,3 +43,5 @@
   reason: "owner chose the mudroom-to-laundry route (2026-12-18)"
 - key: "e:main:Study / laundry:pass-through Mudroom@*"
   reason: "owner chose the mudroom-to-laundry route (2026-12-18), kept when the laundry and music room became the study / laundry (2026-12-20); the study also opens off the corridor (1-std)"
+- key: "i:basement:Lounge, bar and wine wall:heater_round_wall|services_ducts@56,29"
+  reason: "PROPOSED, not cut in the stone model: the heater's outdoor air (A-FC, SL-17) needs a 14 x 6 in lidded slot in the top of the threshold under the round room's north arch, which carries no wall. The owner decides (trial of 2026-12-23)."

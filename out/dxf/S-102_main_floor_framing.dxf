@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461398.6134953704
+2461399.5517824073
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461398.614537037
+2461399.552800926
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{BE8A738B-1CF3-4410-B867-CC13F22E7748}
+{AF3785DA-5CFE-449A-9880-4ED89825C876}
   9
 $VERSIONGUID
   2
-{0FD6EA8D-4B00-4619-A75F-629CE9C1A93C}
+{33639F95-9C83-46DE-BF23-4F7697DB262C}
   9
 $EXTNAMES
 290
@@ -40628,8 +40628,10 @@ AcDbMText
 plex trays in the hall, kitchen and wet\P   rooms; joists at 16 in with subfloor\P   elsewhere. Joists span frame to frame (east-\P   west).\P3. Ring each spiral stair well with a curved\P   galvanized I curb (B2 section) hung from B2\P   (at grids 6
   3
  and 7 the B2 web runs on past the\P   well, its flange on that side coped to it:\P   never cut the web). The service stair's\P   opening is gone: the floor is whole over the\P   pantry.\P4. Isolate every steel-to-stone bearing with a\P   1/8 in dupl
+  3
+ex shim pack. Leave 3 in free\P   behind every beam end, never packed: in a\P   house fire a beam grows about 5 in before it\P   sags, and must not push the wall.\P5. Posts and pads are in the basement partitions\P   and the unfinished areas; keep th
   1
-ex shim pack. Leave 1 in expansion\P   gap at beam ends.\P5. Posts and pads are in the basement partitions\P   and the unfinished areas; keep them clear of\P   the theater seating.
+em clear of\P   the theater seating.
   7
 Arial
   0
@@ -41739,7 +41741,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T19:43:26.873180+00:00
+1.4.5 @ 2026-12-24T18:14:34.878459+00:00
   0
 VISUALSTYLE
   5
@@ -48301,7 +48303,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T19:44:56.521900+00:00
+1.4.5 @ 2026-12-24T18:16:02.914386+00:00
   0
 ENDSEC
   0

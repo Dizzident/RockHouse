@@ -39,7 +39,8 @@ if __name__ == "__main__":
     k, n = (int(sys.argv[1]), int(sys.argv[3])) if len(sys.argv) > 3 else (0, 1); M, st = sim.settled(); L = [c for c in cases(M) if os.environ.get("WH_ONLY", "") in c[0]]; print(len(L), "cases"); LONG = "long" in sys.argv; O = open(sim.OUT / f"missing_{'long_' if LONG else ''}{k}.jsonl", "w")
     if LONG:                                                                # those still on the move after 3 s are followed for 8
         old = [json.loads(l) for f in sim.OUT.glob("missing_[0-9].jsonl") for l in open(f)]; go = {d["i"] for d in old if d["next_mm"] > 30}; L = [c for c in L if c[1] in go]; print(len(L), "long")
-    for name, i in L[k::n]:
-        r = M.run(np.zeros((1600 if LONG else 600, 3)), dr=.005, settle=0, tail=0, state=st, drop=[i], stop=False); d = np.linalg.norm(r["left"], axis=1); d[i] = 0; mx = d; fell = np.nonzero(d > .3)[0]; tab = {}
+    name = {i: c for c, i in L[k::n]}
+    for i, d in sim.vanish(M, st, list(name), 1600 if LONG else 600, **(dict(group=1, look=1600) if LONG else {})):
+        fell = np.nonzero(d > .3)[0]; tab = {}
         for q in fell: tab[str(M.kind[q])] = tab.get(str(M.kind[q]), 0) + 1
-        O.write(json.dumps(dict(name=name, i=i, code=str(M.code[i]), at=(M.cen[i] / .3048).round(1).tolist(), kg=round(float(M.m0[i])), fell=len(fell), over_25mm=int((d > .025).sum()), fell_t=round(float(M.m0[fell].sum()) / 1000, 1), kinds=tab, next_mm=round(float(np.sort(d[d <= .3])[-1]) * 1000, 1), x=[round(float(v), 1) for v in ((M.cen[fell, 0].min() / .3048, M.cen[fell, 0].max() / .3048) if len(fell) else (0, 0))])) + "\n"); O.flush()
+        O.write(json.dumps(dict(name=name[i], i=i, code=str(M.code[i]), at=(M.cen[i] / .3048).round(1).tolist(), kg=round(float(M.m0[i])), fell=len(fell), down100=int((d > .1).sum()), over_25mm=int((d > .025).sum()), fell_t=round(float(M.m0[fell].sum()) / 1000, 1), kinds=tab, next_mm=round(float(np.sort(d[d <= .3])[-1]) * 1000, 1), x=[round(float(v), 1) for v in ((M.cen[fell, 0].min() / .3048, M.cen[fell, 0].max() / .3048) if len(fell) else (0, 0))])) + "\n"); O.flush()

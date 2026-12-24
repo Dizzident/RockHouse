@@ -169,7 +169,10 @@
    "lintel": true,
    "rib": true,
    "lime": true,
-   "pad": true
+   "pad": true,
+   "short": true,
+   "strut": true,
+   "legs": true
   },
   "bedding": {
    "binder": "quicklime + metakaolin",
@@ -394,8 +397,11 @@
    "air": {
     "vent_ls": 150,
     "hrv_eff": 0.75,
-    "ach50": 1.5,
-    "n_factor": 20
+    "ach50": 0.6,
+    "n_exp": 0.65,
+    "wind_ms": 4.0,
+    "c_wind": 0.000271,
+    "t_season": -2.0
    }
   },
   "live": {
@@ -482,7 +488,57 @@
     "p_atm": 98.0
    },
    "airtight": {
-    "target_ach50": 1.0
+    "fallback_ach50": 1.0
+   },
+   "emitter_wind": 2.0,
+   "humid": {
+    "rh_cold": 0.3,
+    "t_reset": -10.0,
+    "rh_out": 0.8,
+    "gain_kg_day": 8.0,
+    "units_kg_h": [
+     5,
+     8,
+     10,
+     15,
+     20
+    ],
+    "supply_rh_max": 0.7,
+    "t_supply": 28.0
+   },
+   "outage": {
+    "t_min": 8.0,
+    "backup_kw": 10.0
+   },
+   "hood": {
+    "exhaust_ls": 613,
+    "makeup_ls": 620,
+    "t_makeup": 13.0,
+    "hours_day": 1.5,
+    "fan_w": 500,
+    "depress_max": 5.0
+   },
+   "co_alarms": 11,
+   "radon": {
+    "fan_w": 80,
+    "fan_pa": 250,
+    "flow_ls": 45.0,
+    "pipe_in": 6,
+    "margin_pa": 5.0
+   },
+   "comb_air": {
+    "duct_in": 8,
+    "kg_per_kg": 12.4,
+    "draft_t_out": 10.0
+   },
+   "flue_liner": {
+    "d_in": 8,
+    "wrap_in": 1.5,
+    "k": 0.06,
+    "h_in": 10.0,
+    "h_out": 8.0,
+    "dew_margin": 10.0,
+    "wood_mc": 0.18
    },
    "solar": {
     "shgf": {
@@ -631,12 +687,14 @@
     "r_bore": 0.075,
     "R_b": 0.1,
     "depth": 150.0,
-    "spacing": 6.0,
+    "spacing": 8.0,
+    "years": 30,
+    "top": 2.0,
     "field_origin": [
      140.0,
-     -88.0
+     -150.0
     ],
-    "cols": 4
+    "cols": 5
    },
    "dhw": {
     "persons": 10,
@@ -779,6 +837,8 @@
     "fu_over": 20,
     "per_fu": 50,
     "limit_lpd": 10000,
+    "route": "ECA",
+    "partitions": 1.04,
     "stone_loading": 75,
     "sand_T": 15,
     "mantle_m": 15.0,
@@ -800,7 +860,15 @@
      "building": 3.0,
      "bed": 5.0,
      "tank": 5.0,
-     "lot": 3.0
+     "lot": 3.0,
+     "ess": 5.0
+    },
+    "intake": {
+     "hood": 3.0,
+     "exhaust": 2.4,
+     "radon": 3.0,
+     "generator": 4.6,
+     "window": 2.0
     },
     "well": {
      "building": 3.0,
@@ -848,6 +916,36 @@
     "other_first_w": 6000,
     "other_rest": 0.25,
     "base_load_kwh_day": 30.0,
+    "daily": {
+     "well pump": [
+      1.1,
+      2.0
+     ],
+     "booster pump": [
+      0.75,
+      1.5
+     ],
+     "septic treatment unit": [
+      0.25,
+      24.0
+     ],
+     "wine cooling": [
+      0.25,
+      24.0
+     ],
+     "radon fan": [
+      0.08,
+      24.0
+     ],
+     "service cabinet heater": [
+      0.4,
+      24.0
+     ],
+     "humidifier": [
+      0.05,
+      24.0
+     ]
+    },
     "base_peak_kw": 6.0
    },
    "battery": {
@@ -935,12 +1033,16 @@
      0.15,
      24.0
     ],
-    "erv_fans": [
-     0.35,
-     24.0
-    ],
     "circulators": [
      0.3,
+     24.0
+    ],
+    "radon_fan": [
+     0.08,
+     24.0
+    ],
+    "cabinet_heater": [
+     0.4,
      24.0
     ]
    },
@@ -964,8 +1066,35 @@
      1000,
      2000
     ],
-    "fill": 0.8
+    "fill": 0.8,
+    "tank_in": {
+     "500": [
+      37,
+      120
+     ],
+     "1000": [
+      41,
+      192
+     ],
+     "2000": [
+      41,
+      384
+     ]
+    },
+    "k_20pct": 60,
+    "vaporizers_kg_h": [
+     15,
+     25,
+     40,
+     60
+    ],
+    "vaporizer_kw": 0.14,
+    "range_kw": 38.0
    }
+  },
+  "fire": {
+   "beam_gap_in": 3.0,
+   "strap_kn": 25.0
   }
  },
  "openings": [
@@ -5299,6 +5428,12 @@
    "ring_z": 35.25,
    "glass_r": 5.06,
    "rail_r": 4.9,
+   "spoke": {
+    "w": 0.20833333333333334,
+    "root": 0.5,
+    "tip": 0.25
+   },
+   "seat": 4.85,
    "turn": "ccw",
    "a1st": 72.46153846153834,
    "z0": -14.0,
@@ -5353,6 +5488,12 @@
    "ring_z": 35.25,
    "glass_r": 5.06,
    "rail_r": 4.9,
+   "spoke": {
+    "w": 0.20833333333333334,
+    "root": 0.5,
+    "tip": 0.25
+   },
+   "seat": 4.85,
    "turn": "cw",
    "a1st": 107.53846153846166,
    "z0": -14.0,
@@ -6189,7 +6330,7 @@
     0.125,
     0.25
    ],
-   "grille": 180.0
+   "grille": 90.0
   },
   "landing": {
    "r": 5.75,
@@ -6216,15 +6357,15 @@
    "n": 4.0,
    "wall": 0.7,
    "z0": 27.83,
-   "bend0": 45.0,
-   "rake": 30.0,
+   "bend0": 33.0,
+   "rake": 12.8,
    "ridge_y": 25.0,
-   "bend1": 53.66025403784439
+   "bend1": 55.00758219494867
   },
   "yoke": {
    "z": [
-    55.0,
-    57.0
+    57.75,
+    59.5
    ],
    "x": [
     51.5,
@@ -6239,6 +6380,13 @@
      26.5,
      29.5
     ]
+   ],
+   "lug": 0.25,
+   "seat": 1.0,
+   "drop": 1.0,
+   "bevel": [
+    0.95,
+    1.11
    ]
   },
   "stack": {

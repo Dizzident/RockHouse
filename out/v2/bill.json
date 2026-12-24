@@ -1,5 +1,5 @@
 {
- "lime_bed_m2": 2395,
+ "lime_bed_m2": 2394,
  "footing_pad_m3": 35.7,
  "version": "v2",
  "pieces": [
@@ -1851,7 +1851,7 @@
    "name": "Wall tie: loose granite, dovetail nose in the bar's back kerf, tail and lug in the sandstone bed rebate",
    "kind": "granite_tie",
    "mat": "granite",
-   "count": 2603,
+   "count": 2582,
    "ft3": 0.019,
    "ft2": 0.62,
    "faces": 14,
@@ -1890,10 +1890,10 @@
    "kind": "granite_tie",
    "mat": "granite",
    "count": 224,
-   "ft3": 0.047,
-   "ft2": 1.05,
-   "faces": 6,
-   "passes": 6,
+   "ft3": 0.046,
+   "ft2": 1.02,
+   "faces": 10,
+   "passes": 10,
    "positioned": 0,
    "dims": [
     0.13,
@@ -2822,25 +2822,6 @@
    "chiral": false
   },
   {
-   "id": "RL12",
-   "code": "RL12",
-   "name": "Rib crown block, 12 in part",
-   "kind": "sandstone_rib",
-   "mat": "sandstone",
-   "count": 80,
-   "ft3": 5.25,
-   "ft2": 20.0,
-   "faces": 6,
-   "passes": 6,
-   "positioned": 0,
-   "dims": [
-    1.0,
-    1.75,
-    3.0
-   ],
-   "chiral": false
-  },
-  {
    "id": "RL24",
    "code": "RL24",
    "name": "Rib crown block, 24 in part",
@@ -2859,6 +2840,25 @@
    ],
    "chiral": false,
    "shape_of": "G36x24"
+  },
+  {
+   "id": "RL12",
+   "code": "RL12",
+   "name": "Rib crown block, 12 in part",
+   "kind": "sandstone_rib",
+   "mat": "sandstone",
+   "count": 76,
+   "ft3": 5.25,
+   "ft2": 20.0,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    1.0,
+    1.75,
+    3.0
+   ],
+   "chiral": false
   },
   {
    "id": "RC1L",
@@ -3679,54 +3679,12 @@
    "shape_of": "RS16R"
   },
   {
-   "id": "SC54",
-   "code": "SC54",
-   "name": "Sandstone block, 54 in",
-   "kind": "sandstone_wall",
-   "mat": "sandstone",
-   "count": 1003,
-   "ft3": 15.75,
-   "ft2": 40.75,
-   "faces": 6,
-   "passes": 6,
-   "positioned": 0,
-   "dims": [
-    1.75,
-    2.0,
-    4.5
-   ],
-   "chiral": false,
-   "reject": true,
-   "split_ft2": 5.6
-  },
-  {
-   "id": "SR54",
-   "code": "SR54",
-   "name": "Sandstone bar behind the skin, 54 in",
-   "kind": "sandstone_wall",
-   "mat": "sandstone",
-   "count": 644,
-   "ft3": 15.353,
-   "ft2": 41.98,
-   "faces": 10,
-   "passes": 10,
-   "positioned": 0,
-   "dims": [
-    1.75,
-    2.0,
-    4.5
-   ],
-   "chiral": false,
-   "reject": true,
-   "split_ft2": 5.6
-  },
-  {
    "id": "SC36",
    "code": "SC36",
    "name": "Sandstone block, 36 in",
    "kind": "sandstone_wall",
    "mat": "sandstone",
-   "count": 302,
+   "count": 1681,
    "ft3": 10.5,
    "ft2": 29.5,
    "faces": 6,
@@ -3748,7 +3706,7 @@
    "name": "Sandstone bar behind the skin, 36 in",
    "kind": "sandstone_wall",
    "mat": "sandstone",
-   "count": 261,
+   "count": 1055,
    "ft3": 10.236,
    "ft2": 30.26,
    "faces": 10,
@@ -3758,6 +3716,27 @@
     1.75,
     2.0,
     3.0
+   ],
+   "chiral": false,
+   "reject": true,
+   "split_ft2": 5.6
+  },
+  {
+   "id": "SR18",
+   "code": "SR18",
+   "name": "Sandstone bar behind the skin, 18 in",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 259,
+   "ft3": 5.118,
+   "ft2": 18.54,
+   "faces": 10,
+   "passes": 10,
+   "positioned": 0,
+   "dims": [
+    1.5,
+    1.75,
+    2.0
    ],
    "chiral": false,
    "reject": true,
@@ -3785,12 +3764,34 @@
    "split_ft2": 5.6
   },
   {
+   "id": "SC18",
+   "code": "SC18",
+   "name": "Sandstone block, 18 in",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 146,
+   "ft3": 5.25,
+   "ft2": 18.25,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    1.5,
+    1.75,
+    2.0
+   ],
+   "chiral": false,
+   "reject": true,
+   "split_ft2": 5.6,
+   "shape_of": "G24x18"
+  },
+  {
    "id": "SR24",
    "code": "SR24",
    "name": "Sandstone bar behind the skin, 24 in",
    "kind": "sandstone_wall",
    "mat": "sandstone",
-   "count": 93,
+   "count": 134,
    "ft3": 6.824,
    "ft2": 22.45,
    "faces": 10,
@@ -3806,33 +3807,12 @@
    "split_ft2": 5.6
   },
   {
-   "id": "SR18",
-   "code": "SR18",
-   "name": "Sandstone bar behind the skin, 18 in",
-   "kind": "sandstone_wall",
-   "mat": "sandstone",
-   "count": 92,
-   "ft3": 5.118,
-   "ft2": 18.54,
-   "faces": 10,
-   "passes": 10,
-   "positioned": 0,
-   "dims": [
-    1.5,
-    1.75,
-    2.0
-   ],
-   "chiral": false,
-   "reject": true,
-   "split_ft2": 5.6
-  },
-  {
    "id": "SC24",
    "code": "SC24",
    "name": "Sandstone block, 24 in",
    "kind": "sandstone_wall",
    "mat": "sandstone",
-   "count": 88,
+   "count": 89,
    "ft3": 7.0,
    "ft2": 22.0,
    "faces": 6,
@@ -3870,16 +3850,100 @@
    "split_ft2": 5.6
   },
   {
+   "id": "SR30",
+   "code": "SR30",
+   "name": "Sandstone bar behind the skin, 30 in",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 67,
+   "ft3": 8.53,
+   "ft2": 26.35,
+   "faces": 10,
+   "passes": 10,
+   "positioned": 0,
+   "dims": [
+    1.75,
+    2.0,
+    2.5
+   ],
+   "chiral": false,
+   "reject": true,
+   "split_ft2": 5.6
+  },
+  {
    "id": "SR12",
    "code": "SR12",
    "name": "Sandstone bar behind the skin, 12 in",
    "kind": "sandstone_wall",
    "mat": "sandstone",
-   "count": 58,
+   "count": 65,
    "ft3": 3.412,
    "ft2": 14.64,
    "faces": 10,
    "passes": 10,
+   "positioned": 0,
+   "dims": [
+    1.0,
+    1.75,
+    2.0
+   ],
+   "chiral": false,
+   "reject": true,
+   "split_ft2": 5.6
+  },
+  {
+   "id": "SC30",
+   "code": "SC30",
+   "name": "Sandstone block, 30 in",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 58,
+   "ft3": 8.75,
+   "ft2": 25.75,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    1.75,
+    2.0,
+    2.5
+   ],
+   "chiral": false,
+   "reject": true,
+   "split_ft2": 5.6
+  },
+  {
+   "id": "ST36",
+   "code": "ST36",
+   "name": "Sandstone wall-head bar, 36 in",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 44,
+   "ft3": 8.95,
+   "ft2": 27.78,
+   "faces": 11,
+   "passes": 11,
+   "positioned": 0,
+   "dims": [
+    1.75,
+    2.0,
+    3.0
+   ],
+   "chiral": false,
+   "reject": true,
+   "split_ft2": 5.6
+  },
+  {
+   "id": "SC12",
+   "code": "SC12",
+   "name": "Sandstone block, 12 in",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 42,
+   "ft3": 3.5,
+   "ft2": 14.5,
+   "faces": 6,
+   "passes": 6,
    "positioned": 0,
    "dims": [
     1.0,
@@ -3908,49 +3972,6 @@
     8.0
    ],
    "chiral": false
-  },
-  {
-   "id": "SC18",
-   "code": "SC18",
-   "name": "Sandstone block, 18 in",
-   "kind": "sandstone_wall",
-   "mat": "sandstone",
-   "count": 35,
-   "ft3": 5.25,
-   "ft2": 18.25,
-   "faces": 6,
-   "passes": 6,
-   "positioned": 0,
-   "dims": [
-    1.5,
-    1.75,
-    2.0
-   ],
-   "chiral": false,
-   "reject": true,
-   "split_ft2": 5.6,
-   "shape_of": "G24x18"
-  },
-  {
-   "id": "SC30",
-   "code": "SC30",
-   "name": "Sandstone block, 30 in",
-   "kind": "sandstone_wall",
-   "mat": "sandstone",
-   "count": 29,
-   "ft3": 8.75,
-   "ft2": 25.75,
-   "faces": 6,
-   "passes": 6,
-   "positioned": 0,
-   "dims": [
-    1.75,
-    2.0,
-    2.5
-   ],
-   "chiral": false,
-   "reject": true,
-   "split_ft2": 5.6
   },
   {
    "id": "BP12",
@@ -3993,16 +4014,16 @@
    "split_ft2": 5.6
   },
   {
-   "id": "ST54",
-   "code": "ST54",
-   "name": "Sandstone wall-head bar, 54 in",
+   "id": "SC54",
+   "code": "SC54",
+   "name": "Sandstone block, 54 in",
    "kind": "sandstone_wall",
    "mat": "sandstone",
-   "count": 24,
-   "ft3": 13.425,
-   "ft2": 38.69,
-   "faces": 11,
-   "passes": 11,
+   "count": 14,
+   "ft3": 15.75,
+   "ft2": 40.75,
+   "faces": 6,
+   "passes": 6,
    "positioned": 0,
    "dims": [
     1.75,
@@ -4014,42 +4035,63 @@
    "split_ft2": 5.6
   },
   {
-   "id": "SC12",
-   "code": "SC12",
-   "name": "Sandstone block, 12 in",
+   "id": "SC36x16",
+   "code": "SC36x16",
+   "name": "Sandstone block, 36 in, 16 in part of the wall's thickness",
    "kind": "sandstone_wall",
    "mat": "sandstone",
-   "count": 20,
-   "ft3": 3.5,
-   "ft2": 14.5,
+   "count": 12,
+   "ft3": 7.0,
+   "ft2": 23.17,
    "faces": 6,
    "passes": 6,
    "positioned": 0,
    "dims": [
-    1.0,
+    1.33,
     1.75,
-    2.0
+    3.0
    ],
    "chiral": false,
    "reject": true,
    "split_ft2": 5.6
   },
   {
-   "id": "ST36",
-   "code": "ST36",
-   "name": "Sandstone wall-head bar, 36 in",
+   "id": "SC36x8",
+   "code": "SC36x8",
+   "name": "Sandstone block, 36 in, 8 in part of the wall's thickness",
    "kind": "sandstone_wall",
    "mat": "sandstone",
-   "count": 18,
-   "ft3": 8.95,
-   "ft2": 27.78,
+   "count": 12,
+   "ft3": 3.5,
+   "ft2": 16.83,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    0.67,
+    1.75,
+    3.0
+   ],
+   "chiral": false,
+   "reject": true,
+   "split_ft2": 5.6
+  },
+  {
+   "id": "ST18",
+   "code": "ST18",
+   "name": "Sandstone wall-head bar, 18 in",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 10,
+   "ft3": 4.475,
+   "ft2": 16.88,
    "faces": 11,
    "passes": 11,
    "positioned": 0,
    "dims": [
+    1.5,
     1.75,
-    2.0,
-    3.0
+    2.0
    ],
    "chiral": false,
    "reject": true,
@@ -4256,21 +4298,42 @@
    "chiral": false
   },
   {
-   "id": "ST18",
-   "code": "ST18",
-   "name": "Sandstone wall-head bar, 18 in",
+   "id": "SC18x16",
+   "code": "SC18x16",
+   "name": "Sandstone block, 18 in, 16 in part of the wall's thickness",
    "kind": "sandstone_wall",
    "mat": "sandstone",
    "count": 4,
-   "ft3": 4.475,
-   "ft2": 16.88,
-   "faces": 11,
-   "passes": 11,
+   "ft3": 3.5,
+   "ft2": 13.92,
+   "faces": 6,
+   "passes": 6,
    "positioned": 0,
    "dims": [
+    1.33,
     1.5,
-    1.75,
-    2.0
+    1.75
+   ],
+   "chiral": false,
+   "reject": true,
+   "split_ft2": 5.6
+  },
+  {
+   "id": "SC18x8",
+   "code": "SC18x8",
+   "name": "Sandstone block, 18 in, 8 in part of the wall's thickness",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 4,
+   "ft3": 1.75,
+   "ft2": 9.58,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    0.67,
+    1.5,
+    1.75
    ],
    "chiral": false,
    "reject": true,
@@ -4292,6 +4355,27 @@
     1.75,
     2.0,
     2.0
+   ],
+   "chiral": false,
+   "reject": true,
+   "split_ft2": 5.6
+  },
+  {
+   "id": "ST30",
+   "code": "ST30",
+   "name": "Sandstone wall-head bar, 30 in",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 4,
+   "ft3": 7.458,
+   "ft2": 24.15,
+   "faces": 11,
+   "passes": 11,
+   "positioned": 0,
+   "dims": [
+    1.75,
+    2.0,
+    2.5
    ],
    "chiral": false,
    "reject": true,
@@ -4401,6 +4485,111 @@
    "chiral": false,
    "reject": true,
    "split_ft2": 6.4
+  },
+  {
+   "id": "SC24x16",
+   "code": "SC24x16",
+   "name": "Sandstone block, 24 in, 16 in part of the wall's thickness",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 2,
+   "ft3": 4.667,
+   "ft2": 17.0,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    1.33,
+    1.75,
+    2.0
+   ],
+   "chiral": false,
+   "reject": true,
+   "split_ft2": 5.6
+  },
+  {
+   "id": "SC24x8",
+   "code": "SC24x8",
+   "name": "Sandstone block, 24 in, 8 in part of the wall's thickness",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 2,
+   "ft3": 2.333,
+   "ft2": 12.0,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    0.67,
+    1.75,
+    2.0
+   ],
+   "chiral": false,
+   "reject": true,
+   "split_ft2": 5.6
+  },
+  {
+   "id": "SR54",
+   "code": "SR54",
+   "name": "Sandstone bar behind the skin, 54 in",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 2,
+   "ft3": 15.353,
+   "ft2": 41.98,
+   "faces": 10,
+   "passes": 10,
+   "positioned": 0,
+   "dims": [
+    1.75,
+    2.0,
+    4.5
+   ],
+   "chiral": false,
+   "reject": true,
+   "split_ft2": 5.6
+  },
+  {
+   "id": "ST12",
+   "code": "ST12",
+   "name": "Sandstone wall-head bar, 12 in",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 2,
+   "ft3": 2.983,
+   "ft2": 13.24,
+   "faces": 11,
+   "passes": 11,
+   "positioned": 0,
+   "dims": [
+    1.0,
+    1.75,
+    2.0
+   ],
+   "chiral": false,
+   "reject": true,
+   "split_ft2": 5.6
+  },
+  {
+   "id": "ST54",
+   "code": "ST54",
+   "name": "Sandstone wall-head bar, 54 in",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 2,
+   "ft3": 13.425,
+   "ft2": 38.69,
+   "faces": 11,
+   "passes": 11,
+   "positioned": 0,
+   "dims": [
+    1.75,
+    2.0,
+    4.5
+   ],
+   "chiral": false,
+   "reject": true,
+   "split_ft2": 5.6
   },
   {
    "id": "AF6b",
@@ -4548,6 +4737,48 @@
    "chiral": false
   },
   {
+   "id": "SC54x16",
+   "code": "SC54x16",
+   "name": "Sandstone block, 54 in, 16 in part of the wall's thickness",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 1,
+   "ft3": 10.5,
+   "ft2": 32.42,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    1.33,
+    1.75,
+    4.5
+   ],
+   "chiral": false,
+   "reject": true,
+   "split_ft2": 5.6
+  },
+  {
+   "id": "SC54x8",
+   "code": "SC54x8",
+   "name": "Sandstone block, 54 in, 8 in part of the wall's thickness",
+   "kind": "sandstone_wall",
+   "mat": "sandstone",
+   "count": 1,
+   "ft3": 5.25,
+   "ft2": 24.08,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "dims": [
+    0.67,
+    1.75,
+    4.5
+   ],
+   "chiral": false,
+   "reject": true,
+   "split_ft2": 5.6
+  },
+  {
    "id": "S000",
    "kind": "steel",
    "grade": "floor",
@@ -4569,13 +4800,13 @@
    "grade": "floor",
    "mat": "stainless",
    "count": 6,
-   "ft3": 9.014,
-   "ft2": 317.33,
+   "ft3": 8.955,
+   "ft2": 315.27,
    "faces": 14,
    "dims": [
     0.69,
     1.74,
-    51.5
+    51.17
    ],
    "chiral": false
   },
@@ -4585,13 +4816,13 @@
    "grade": "floor",
    "mat": "stainless",
    "count": 6,
-   "ft3": 8.27,
-   "ft2": 291.17,
+   "ft3": 8.211,
+   "ft2": 289.12,
    "faces": 14,
    "dims": [
     0.69,
     1.74,
-    47.25
+    46.92
    ],
    "chiral": false
   },
@@ -4601,13 +4832,13 @@
    "grade": "floor",
    "mat": "stainless",
    "count": 6,
-   "ft3": 10.909,
-   "ft2": 337.67,
+   "ft3": 10.839,
+   "ft2": 335.49,
    "faces": 14,
    "dims": [
     0.75,
     1.8,
-    51.5
+    51.17
    ],
    "chiral": false
   },
@@ -4699,13 +4930,13 @@
    "grade": "floor",
    "mat": "stainless",
    "count": 3,
-   "ft3": 0.329,
-   "ft2": 12.0,
-   "faces": 30,
+   "ft3": 0.285,
+   "ft2": 10.36,
+   "faces": 20,
    "dims": [
     0.66,
     1.64,
-    2.05
+    1.74
    ],
    "chiral": false
   },
@@ -4715,13 +4946,13 @@
    "grade": "floor",
    "mat": "stainless",
    "count": 2,
-   "ft3": 13.863,
-   "ft2": 418.96,
+   "ft3": 13.771,
+   "ft2": 416.12,
    "faces": 60,
    "dims": [
     0.98,
     2.62,
-    47.25
+    46.92
    ],
    "chiral": false
   },
@@ -4731,13 +4962,13 @@
    "grade": "floor",
    "mat": "stainless",
    "count": 2,
-   "ft3": 2.672,
-   "ft2": 83.02,
+   "ft3": 2.637,
+   "ft2": 81.93,
    "faces": 14,
    "dims": [
     0.75,
     1.8,
-    12.61
+    12.45
    ],
    "chiral": false
   },
@@ -4747,13 +4978,13 @@
    "grade": "floor",
    "mat": "stainless",
    "count": 2,
-   "ft3": 4.625,
-   "ft2": 145.16,
+   "ft3": 4.59,
+   "ft2": 144.07,
    "faces": 40,
    "dims": [
     0.75,
     1.8,
-    22.61
+    22.45
    ],
    "chiral": false
   },
@@ -4811,6 +5042,38 @@
    "grade": "floor",
    "mat": "stainless",
    "count": 2,
+   "ft3": 0.839,
+   "ft2": 30.43,
+   "faces": 22,
+   "dims": [
+    0.66,
+    1.64,
+    5.46
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S017",
+   "kind": "steel",
+   "grade": "floor",
+   "mat": "stainless",
+   "count": 2,
+   "ft3": 0.812,
+   "ft2": 29.21,
+   "faces": 28,
+   "dims": [
+    0.66,
+    1.64,
+    5.38
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S018",
+   "kind": "steel",
+   "grade": "floor",
+   "mat": "stainless",
+   "count": 2,
    "ft3": 3.45,
    "ft2": 104.67,
    "faces": 22,
@@ -4822,7 +5085,23 @@
    "chiral": false
   },
   {
-   "id": "S017",
+   "id": "S019",
+   "kind": "steel",
+   "grade": "floor",
+   "mat": "stainless",
+   "count": 2,
+   "ft3": 0.726,
+   "ft2": 25.84,
+   "faces": 14,
+   "dims": [
+    0.66,
+    1.64,
+    4.38
+   ],
+   "chiral": false
+  },
+  {
+   "id": "S020",
    "kind": "steel",
    "grade": "floor",
    "mat": "stainless",
@@ -4838,7 +5117,7 @@
    "chiral": false
   },
   {
-   "id": "S018",
+   "id": "S021",
    "kind": "steel",
    "grade": "floor",
    "mat": "stainless",
@@ -4854,7 +5133,7 @@
    "chiral": false
   },
   {
-   "id": "S019",
+   "id": "S022",
    "kind": "steel",
    "grade": "floor",
    "mat": "stainless",
@@ -4870,7 +5149,7 @@
    "chiral": false
   },
   {
-   "id": "S020",
+   "id": "S023",
    "kind": "steel",
    "grade": "floor",
    "mat": "stainless",
@@ -4886,7 +5165,7 @@
    "chiral": false
   },
   {
-   "id": "S021",
+   "id": "S024",
    "kind": "steel",
    "grade": "floor",
    "mat": "stainless",
@@ -4902,7 +5181,7 @@
    "chiral": false
   },
   {
-   "id": "S022",
+   "id": "S025",
    "kind": "steel",
    "grade": "floor",
    "mat": "stainless",
@@ -4918,7 +5197,7 @@
    "chiral": false
   },
   {
-   "id": "S023",
+   "id": "S026",
    "kind": "granite_stack",
    "code": "HS3",
    "name": "Heater stack piece, 0.8 x 1.7 x 4.0 ft",
@@ -4935,7 +5214,7 @@
    "chiral": false
   },
   {
-   "id": "S024",
+   "id": "S027",
    "kind": "granite_stack",
    "code": "HS4",
    "name": "Heater stack piece, 3.0 x 3.2 x 6.0 ft",
@@ -4952,7 +5231,7 @@
    "chiral": true
   },
   {
-   "id": "S025",
+   "id": "S028",
    "kind": "steel",
    "grade": "floor",
    "mat": "stainless",
@@ -4968,30 +5247,30 @@
    "chiral": false
   },
   {
-   "id": "S026",
+   "id": "S029",
    "kind": "steel",
    "grade": "floor",
    "mat": "stainless",
    "count": 1,
-   "ft3": 2.978,
-   "ft2": 106.88,
-   "faces": 586,
+   "ft3": 5.198,
+   "ft2": 217.26,
+   "faces": 604,
    "dims": [
     1.64,
-    6.69,
+    6.7,
     6.7
    ],
    "chiral": false
   },
   {
-   "id": "S027",
+   "id": "S030",
    "kind": "steel",
    "grade": "floor",
    "mat": "stainless",
    "count": 1,
-   "ft3": 2.516,
-   "ft2": 99.48,
-   "faces": 376,
+   "ft3": 5.682,
+   "ft2": 237.19,
+   "faces": 390,
    "dims": [
     1.64,
     7.62,
@@ -5000,7 +5279,7 @@
    "chiral": false
   },
   {
-   "id": "S028",
+   "id": "S031",
    "kind": "granite_stack",
    "code": "HS5",
    "name": "Heater stack piece, 3.0 x 3.3 x 6.0 ft",
@@ -5017,7 +5296,7 @@
    "chiral": false
   },
   {
-   "id": "S029",
+   "id": "S032",
    "kind": "granite_stack",
    "code": "HS6",
    "name": "Heater stack piece, 3.0 x 3.3 x 6.0 ft",
@@ -5034,7 +5313,7 @@
    "chiral": false
   },
   {
-   "id": "S030",
+   "id": "S033",
    "kind": "granite_stack",
    "code": "HS7",
    "name": "Heater stack piece, 2.1 x 4.0 x 4.0 ft",
@@ -5051,7 +5330,7 @@
    "chiral": false
   },
   {
-   "id": "S031",
+   "id": "S034",
    "kind": "granite_stack",
    "code": "HS8",
    "name": "Heater stack piece, 0.7 x 4.5 x 4.5 ft",
@@ -5068,45 +5347,53 @@
    "chiral": false
   }
  ],
- "steel_ft3": 309.8096870736892,
- "steel_floor_ft3": 309.8096870736892,
+ "steel_ft3": 318.36790728165556,
+ "steel_floor_ft3": 318.36790728165556,
  "heater": {
   "soapstone_ft3": 191.9,
-  "sandstone_ft3": 2598.7,
-  "black_granite_ft3": 67.2,
+  "sandstone_ft3": 2657.9,
+  "black_granite_ft3": 68.0,
   "sandstone_pit_ft3": 52.7,
   "firebrick_ft3": 12.9,
   "soapstone_blocks": 104,
   "sofa_quadrants": 4,
   "glass_guard_ft": 39.2,
   "roof_trims": 38,
-  "mass_t": 220.6,
+  "mass_t": 224.5,
   "round_wall_stones": 134,
   "round_wall_types": 19,
   "round_table_stools": 9
  },
  "services": {
-  "gshp_kw": 66,
-  "bore_m": 2250,
-  "bores": 15,
+  "air_barrier_m2": 2036,
+  "humidifier_kg_h": 10,
+  "makeup_ls": 620,
+  "co_alarms": 11,
+  "radon_m2": 476,
+  "liner_m": 15.4,
+  "vaporizer_kg_h": 25,
+  "septic_eca": 1,
+  "gshp_kw": 90,
+  "bore_m": 3750,
+  "bores": 25,
   "radiant_m2": 1062.8,
   "doas_ls": 348,
-  "fancoils": 5,
-  "duct_m": 151.6,
-  "trunk_m": 333.7,
+  "fancoils": 7,
+  "duct_m": 201.9,
+  "trunk_m": 347.0,
   "slot_m": 27.9,
   "fixtures": 42,
   "dhw_tanks": 2,
   "well_m": 120.0,
-  "septic_lpd": 9800,
-  "bed_fill_m2": 456.8,
+  "septic_lpd": 10400,
+  "bed_fill_m2": 474.9,
   "service_a": 320,
-  "gen_kw": 38,
+  "gen_kw": 48,
   "propane_usg": 1000,
-  "ess_kwh": 2058,
-  "ess_kwh_essentials": 225,
-  "pcs_kw": 40,
-  "sleeves": 13,
+  "ess_kwh": 2605,
+  "ess_kwh_essentials": 306,
+  "pcs_kw": 45,
+  "sleeves": 18,
   "chases": 4
  },
  "fitout": {
@@ -5123,6 +5410,7 @@
   "upper_ft": 15.99,
   "slab_ft2": 20.5
  },
+ "stair_extra_t": 0.55,
  "stone_roof": {
   "frame": 1,
   "gable_ties": 72
@@ -5138,6 +5426,8 @@
  "ext_doors": 3,
  "int_doors": 31,
  "soil_ft3": 14278.0,
+ "basement_floor_ft3": 5119.9,
+ "basement_gravel_ft3": 1706.6,
  "rock_ft3": 89237.5,
  "footprint_ft2": 7139.0,
  "cg_ft3": {

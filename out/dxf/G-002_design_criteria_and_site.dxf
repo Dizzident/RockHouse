@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461398.613125
+2461399.551423611
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461398.6144675924
+2461399.5527430554
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{DEBBCBE8-C9FB-4AC8-8852-3DAAE7A4039F}
+{00FD9D3C-2B48-4DF9-BD7F-22E02E9C601F}
   9
 $VERSIONGUID
   2
-{E5068B97-0F80-4883-AD1E-265F2032DF37}
+{7C2428DC-ECBB-4351-88B6-3FF1E302CB60}
   9
 $EXTNAMES
 290
@@ -10761,11 +10761,11 @@ AcDbMText
   3
 ncluding the finished attic.\P3. Height and zoning variance. Septic, well, gas (propane) and fire access approvals.\P4. Energy compliance (SB-12). Walls U 0.320 W/m2K meet the prescriptive 0.325 and the roof's 0.199\P   the 0.20; the basement floor a
   3
-nd walls are insulated, the footings stone on rock. Design-stage\P   trade-off (A-502, calc report 8): 958 W/K against a reference 1205 W/K, bridges counted; design\P   heat load about 60 kW at -30 C. Not a certified model: an energy advisor's SB-12 
+nd walls are insulated, the footings stone on rock. Design-stage\P   trade-off (A-502, calc report 8): 993 W/K against a reference 1205 W/K, bridges counted; design\P   heat load about 70 kW at -30 C. Not a certified model: an energy advisor's SB-12 
   3
-model is needed.\P5. Bedroom egress windows, smoke and CO alarms, radon rough-in. Exits from the basement theater and\P   from the finished attic.\P6. CSA S16 does not cover stainless design directly. Engineer to select the governing standard, for\P 
+model is needed.\P5. Bedroom egress windows, smoke and CO alarms, radon membrane and fan (A-101 note 7). Exits from\P   the basement theater and from the finished attic.\P6. CSA S16 does not cover stainless design directly. Engineer to select the gov
   1
-  example AISC 370.
+erning standard, for\P   example AISC 370.
   7
 Arial
   0
@@ -11875,7 +11875,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T19:42:54.701422+00:00
+1.4.5 @ 2026-12-24T18:14:03.970841+00:00
   0
 VISUALSTYLE
   5
@@ -18437,7 +18437,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T19:44:50.904333+00:00
+1.4.5 @ 2026-12-24T18:15:57.419647+00:00
   0
 ENDSEC
   0

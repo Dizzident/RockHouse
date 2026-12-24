@@ -6,7 +6,7 @@ A granite and sandstone house, with steel only in its floors, for bedrock in Mus
 
 > **Not for construction.** These are unsealed design documents. An Ontario professional engineer must check, correct and seal the structure, and an architect or qualified designer must confirm code compliance, before a permit application or any building work.
 
-This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at the git tag `v1`. v2 aims for the most finished floor per dollar. It is 50 ft deep, has a finished attic, and is built from a kit of 227 sawn stone shapes, down from 577 shapes in v2 rev B and 613 in v1.
+This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at the git tag `v1`. v2 aims for the most finished floor per dollar. It is 50 ft deep, has a finished attic, and is built from a kit of 238 sawn stone shapes, down from 577 shapes in v2 rev B and 613 in v1.
 
 ## Renderings
 
@@ -121,8 +121,9 @@ bridge. The model is `rockhouse/heater.py`, the checks `rockhouse/calcs/heater.p
   - A black honed ring edges the oculus, with 42 in glass guards on it and on the landing's arc.
   - The deck stays 1 ft clear of the stone all round.
 - **Above the ceiling:** a sandstone core runs to the attic floor. In the rec room the flue rises in a 3 ft rounded-square sandstone
-  shell: plumb to z 45, raked 30 degrees north for 5 ft, then plumb on the ridge line.
-  - A stone yoke between the two hall ribs at z 55-57 holds the rake's lean.
+  shell: plumb to z 33, raked gently (12.8 degrees) 5 ft north by z 55, then plumb on the ridge line. (2026-12-23: the old 30 degree knee at z 45 could not hold the stack's weight, 5 ft off the shaft's axis.)
+  - A stone yoke between the two hall ribs at z 57.75-59.5 holds the rake's lean; column, flue and stack then stand with no floor and no steel. Each end sits 12 in deep in the ribs' second crown course, where one 12 in block is left out; no stone is cut for it.
+  - The wood floor of the rec room stops 4 in from the shell, at a black granite border.
   - A granite stack astride the ridge rises 3 ft above it, to a cap on four posts at z 76 ft 1 in.
   - No flashing and no collar: two courses of the stack's own stones lap over the roof, one down the slopes and one over the ridge. In the water model the joint
     stays dry for 10,000 years at 8.7 mm of wear per 1,000 years; at 25 mm it starts to leak between 6,000 and 8,000 years.
@@ -162,32 +163,41 @@ engineered septic system, and grid power backed by a propane generator and a thr
 (every assumed input is marked in `params.yaml`, `mep:`), the layout `rockhouse/services.py`, the drawings M-101 to C-101, the report section 12.
 A design-stage sizing for the engineers, not a stamped design.
 
-- **Loads:** design heat load 60.6 kW at -30 C with the ventilation flow below (58.4 kW in the envelope calc at 150 L/s); 56.4 kW at the
-  1.0 ACH50 airtightness **target** (a test target, not counted). Cooling 25 kW sensible and 3.2 kW latent in the rooms; 35 kW at the plant.
-- **Heat and cool:** a ground-source heat pump, 2 x 33 kW water-to-water modules, on **14 bores of 150 m** in the granite (ground conductivity
-  3.0 W/mK ASSUMED: a thermal response test fixes the field). Radiant floors heat and cool every finished room, kept 6 K over the 13 C dew point.
-  Concealed fan-coils where the floor cannot hold the room: the kitchen, the theater and its lobby, the hall (into its south floor slot),
-  the laundry and bedroom 4; a unit heater in the plant room. The heater is a supplementary source.
-- **Air:** a dedicated outdoor-air unit (ERV, chilled-water coil, DX dehumidifying stage, reheat), 248 L/s (ASHRAE 62.2; OBC 155 L/s), 347 L/s in summer.
+**Corrected 2026-12-23, adopted 2026-12-24** after the review's services findings.
+
+- **Loads:** design heat load **80 kW** at -30 C: 47 kW through the envelope, 21 air leakage, 5 ventilation, 6 to humidify to 30% and 2 for the
+  kitchen hood's make-up air. As first drawn it was 122 kW by the same model (105 without humidifying; the reviewer's figure is 106): a warm house 20 m tall
+  draws in far more air at -30 C than the yearly average used before, and no air barrier was named. **The fix is a required 0.6 ACH50**: the joints of the
+  sandstone leaf and of the planks are pointed in the bedding lime from outside before the glass goes on, and the bare house is blower-door tested.
+  At 1.0 ACH50 the load would be 98 kW and the plant too small. Cooling 26 kW sensible and 4 kW latent in the rooms; 36 kW at the plant.
+- **Heat and cool:** a ground-source heat pump, 2 x 45 kW water-to-water modules, on **25 bores of 150 m**, 8 m apart, sized for 30 years with the hot water counted
+  (ground conductivity 3.0 W/mK ASSUMED: a thermal response test fixes the field). Radiant floors heat and cool every finished room, kept 6 K over the 13 C dew point.
+  Concealed fan-coils where the floor cannot hold the room: the kitchen, pantry and mudroom, the theater and its lobby, the hall (into its south floor slot);
+  a unit heater in the plant room. The heater is a supplementary source. With one module lost the house holds about 10 C at -30 C, with the heater and a 10 kW element in the buffer tank.
+- **Air:** a dedicated outdoor-air unit (ERV, chilled-water coil, DX dehumidifying stage, reheat, evaporative humidifier), 248 L/s (ASHRAE 62.2; OBC 155 L/s), 348 L/s in summer.
+  The indoor humidity resets from 40% to 30% in cold snaps. The kitchen hood (613 L/s) has its own tempered make-up air unit, interlocked. Eleven CO alarms.
+- **Heater:** its own outdoor air by a damped, insulated duct under the basement floor, and an insulated stainless liner in the stone flue, so that the smoke does not condense on the stone.
+- **Radon:** a gas membrane under the basement's stone floor and a fan on the gravel below it. A passive pipe cannot win: the house itself pulls 32 Pa at -30 C and no pipe may cross the roof.
 - **Water:** a 120 m drilled well, two 2000 L cisterns, treatment; two 400 L hot water tanks on an 8 kW heat pump.
-- **Septic:** 9,800 L/day design flow, 98% of the Part 8 limit (one more bedroom needs an MECP approval); a Level IV treatment unit and a raised
-  Type A bed on imported fill on the bare rock.
-- **Power:** a 320 A service (CEC 8-200: 198 A, x 1.25 for growth), a 38 kW propane generator with a 1000 USWG tank (7 days),
-  and a battery of **2,026 kWh** (126 x 16 kWh LFP modules, PCS 40 kW) for three days of the whole house at a -25 C cold snap
-  (1,946 kWh / 121 modules before the walk-in cooler and freezer, 2026-12-20: they add about 17 kWh a day).
-  An essentials-only battery (well, septic, fridges and the walk-ins, lights, network, fans, circulators) would be **225 kWh**.
+- **Septic:** 10,400 L/day design flow with the galleries' floor counted, **over the 10,000 L/day Part 8 limit**: the ministry's approval (ECA) is priced. One attic bedroom fewer brings it
+  to 9,900. A Level IV treatment unit and a raised Type A bed on imported fill on the bare rock.
+- **Power:** a 320 A service (CEC 8-200: 221 A, x 1.25 for growth), a 48 kW propane generator with a 1000 USWG tank (7 days) and an electric vaporizer (the tank gives no useful vapour at -30 C),
+  and a battery of **2,605 kWh** (162 x 16 kWh LFP modules, PCS 45 kW) for three days of the whole house at a -25 C cold snap.
+  An essentials-only battery (well, septic, fridges and the walk-ins, lights, network, fans, circulators) would be **306 kWh**.
 - **Battery cost:** at CATL's recent cell prices (LFP cells US$59-65/kWh, CATL Mall; a TENER-class container US$80-105/kWh), 1.38 CAD/USD and
-  0-10% duty, inside a listed system (UL 9540 / CSA C22.2 No. 340) with its PCS, pad, fire separation and install: about $0.41-0.82M whole-house,
-  $0.12-0.33M essentials only (scaled from the 1,946 / 161 kWh figures).
+  0-10% duty, inside a listed system (UL 9540 / CSA C22.2 No. 340) with its PCS, pad, fire separation and install: about $0.49-0.99M whole-house,
+  $0.11-0.28M essentials only.
 - **Hidden where:** the plant in the unfinished east half of the basement on free-standing frames; trunks in the floor zones (11 in clear under
   the joists) through designed web openings in the frame beams; risers in drywall chases with access panels (study / laundry, two ensuites, the pantry's west wall);
-  the panels on partitions. The bare-stone rooms get bronze floor slots only. 13 sleeve stones, set in their courses, are the only services in stone.
-- **No roof penetration** but the heater's stack: the DOAS breathes through two granite snorkels at the east gable, the stacks end in air
+  the panels on partitions. The bare-stone rooms get brushed stainless floor slots only. 18 sleeve stones, set in their courses, are the only services in stone.
+- **No roof penetration** but the heater's stack: the DOAS breathes through granite snorkels at the east gable, the stacks end in air
   admittance valves and the one open vent runs below grade to a granite vent pillar (an alternative solution, OBC 7.5).
 - **Cost:** services are now itemized (`services` in `kit/costs.yaml`) in place of the flat $90-200/ft2, and the site allowance drops to
   $250k-1.0M (the septic, well and power moved into services): +$0.96M on the mid estimate (+$0.38M low, +$1.65M high), markups included;
   mid about $62.2M. Fixtures, lighting and AV are fit-out allowances, named as such.
-- **Open items:** the thermal response test, a pump test of the well, the septic designer, the venting's alternative-solution approval,
+- **Cost of these corrections:** +$0.66M low, +$1.22M mid, +$1.90M high, markups included (house: $28.4M, $65.5M and $114.1M). About $0.26M of the mid figure is
+  the basement's 12 in stone floor (about 340 t), which the bill had left out.
+- **Open items:** the blower-door test, the thermal response test, the radon suction measured under the finished floor, a pump test of the well, the septic designer, the venting's alternative-solution approval,
   the beam web openings (steel designer), the battery's ESA and utility review, and a CSA F280 room-by-room calculation.
 
 ## How the shell works
@@ -260,7 +270,7 @@ Earthquakes change the design most. **The figures in this section are withdrawn 
 
 ## Calculation review of 2026-12-22: open findings
 
-Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`). **The 236 checks pass, but the review shows some of them are wrong and that important ones are missing. Nothing below is fixed yet.**
+Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`). **The 236 checks pass, but the review shows some of them are wrong and that important ones are missing.** Items are open unless they say otherwise.
 
 - **Stone-only earthquake package** (`docs/review_2026-12-22/quake_design.md`): replaced by the all-stone roof.
 - **All-stone roof: ADOPTED 2026-12-22** (no rafters, ties or wall columns; floor steel kept). Design in `docs/review_2026-12-22/allstone_design.md` and `rods_and_tongues.md`, the second reviewer's attack in `allstone_refutation.md`, calculations in `concepts/allstone`, sheet S-106.
@@ -272,16 +282,17 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
   - **Snow and weak stone:** the hall planks went from 15 to 17 1/2 in. All checks pass under 10,000-year snow and with sandstone 20% weaker (the steel roof failed that by 15%). With it 45% weaker the planks bend up to 1.43 times their limit (1.68 before; the wing planks got worse, 1.06 to 1.43).
   - **It depends on:** a geotechnical engineer proving the rock (1,000 kPa, 1,380 if friction is as low as 0.5); friction measured at 0.6 or more on the real stone; every key and tongue driven tight; the upright joints beside the rib jambs packed; the level pier struts behind the east cross wall packed; every ring stone sounded for seams; gables strapped to the floors (72 straps; without them they rock but do not fall); attic sprinklers; and a structural engineer accepting dry stone with no ductility and the factor of 1.5.
   - **Building it:** one 8 t rolling support frame builds all eight ribs. Springers from RS14 up lean inward and need props until the ring closes. Never brace the first rib to a gable; shore the gables; never strip a whole roof slope at once.
-  - **Costs:** about the same as with the steel roof: $27.4M low, $63.3M mid, $110.3M high (with the 96 in footings), against $27.0M, $62.0M and $107.7M. The steel saved is spent on small granite parts. The four stone fixes of 2026-12-23 add $0.33M / $0.91M / $1.68M: now $27.8M, $64.3M and $112.2M. (An earlier study of the same roof guessed about equal.) The wider plates cost about 12% more heat through the roof.
+  - **Costs:** about the same as with the steel roof: $27.4M low, $63.3M mid, $110.3M high (with the 96 in footings), against $27.0M, $62.0M and $107.7M. The steel saved is spent on small granite parts. The four stone fixes of 2026-12-23 add $0.33M / $0.91M / $1.68M: $27.8M, $64.3M and $112.2M. With the second round and the corrected services of 2026-12-24: **$28.7M, $66.1M and $115.2M.** (An earlier study of the same roof guessed about equal.) The wider plates cost about 12% more heat through the roof.
 - **Skin plinth over the basement cut:** a real conflict. The plinth needs rock from y -2.54 ft; the cut is at -4.0 ft on the drawing and -5.0 in the model. A rock joint dipping about 46 to 63 degrees under a pier, if one exists there, would slide (factor about 0.6).
-- **Life safety:** the spiral stairs' crown ring spokes, the flue shell over the rec room, and the oculus girder. The heater takes its air from indoors.
+- **Life safety:** the spiral stairs' crown ring spokes, the flue shell over the rec room and the oculus girder were redesigned and are now checked (2026-12-23: deeper spokes and seated fins, a slower rake, a boxed ring curb with four ties). The spirals are still missing from the price. The heater now takes its air from outdoors.
 - **Code:** the attic has no legal way out but spiral stairs; bedroom window openings start 1.33 m over the floor (limit 1.0); the building area, 630 m2, is probably past Part 9's limit.
-- **Services:** peak heating is about 106 kW as drawn, not 59; the bore, septic and battery checks leave out loads.
+- **Services (S1-S12): answered 2026-12-23, adopted 2026-12-24** (see Building services). Peak heating was confirmed (105 kW dry, 122 humidified, as drawn) and is 80 kW with a tested air barrier; bores, septic, battery, propane,
+  gas lines, make-up air, radon and the basement floor's missing cost are in the calcs and the bill. Still open: the planks run out through the gable walls' glass (about 36 W/K, 1.8 kW), which needs a stone change to stop.
 - **Water:** the drains are now sized (hail, below); the basement wall has no water pressure check; the wall bars leave their land after about 77 mm of wear (about 8,800 years at the design rate) and then lean lightly on their ties, which hold them.
 - **Hail:** now checked (owner, 2026-12-22) against the US record stone, 0.88 kg at up to about 47 m/s (`params.yaml`, `hail`). Every window gets a laminated, impact-rated outer pane, the strongest in the gables; the outdoor cabinets get 3 mm steel lids;
   the two outlet drains are 10 x 10 in granite channels, each able to carry a hail storm alone (39 of 60 L/s). The roof edges hold after 10,000 years at the design wear rate; at the upper rate such a stone would break a lip.
   Ice hardness, chipping (10 mm), hail depth and the cloudburst rate are ASSUMED, and the glass rating is a timber test, so a sample window needs an ice test. Slush in the roof's own small outlets was not modelled: the leak study's blocked-outlet cases cost at most 6 mm of its 48 mm head.
-- **Also:** the heater's surface reaches 83 C with two firings a day (limit 80, ASSUMED); the essentials battery is about 10% short; three attic rooms are short of heat at the corrected air leakage; friction 0.6 is an average, not a safe low value.
+- **Also:** the heater's surface reaches 83 C with two firings a day (limit 80, ASSUMED); (the essentials battery and the attic rooms' heat are settled in the corrected services); friction 0.6 is an average, not a safe low value.
 - **Not reviewed:** most single rooms' heating and cooling; for checks 77-83, 168-170 and 176-178 only the formulas were read.
 - **Cost:** the kerfs' sliver faces are priced as cuts (too high), and sales tax, the spiral stairs and most guards are left out (too low).
 
@@ -309,13 +320,14 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
 14. **Attic escape: the working plan is the two spirals plus sprinklers** (owner, 2026-12-22, "for now"). Not designed yet, and an alternative solution only the building official can accept: both spirals stand in one open entry. The fallback is an ordinary stair closed off from the entry.
     The design must: use a wet system with every pipe inside the insulation; higher-temperature heads by the heater, the range and in the attic gables' sun; concealed heads, none fixed to bare stone; a flow alarm and an easy shut-off; draw on the two 2,000 L cisterns with a pump on the backup power.
     If Part 3 governs, a larger standard (NFPA 13 or 13R) and more stored water may be needed.
+    **A fire nobody fights** ([study](concepts/fire/README.md)): the ribs and walls should still stand; floors and stairs are lost, and many roof planks may crack and fall. Sprinklers are the best protection the roof has.
 15. **The wall lip passes the upper weathering rate with almost nothing to spare** (125.4 mm of stone in front of the baffle against 125 mm, ratio 0.997).
     The bar was thickened to 11 1/8 in and the glass thinned to 6 1/2 in for it; the wall U is 0.320, just under the code's 0.325.
 16. **Heat loss (package of 2026-12-19).** Roof glass 13 in (U 0.175), 8 in of glass under the basement floor on drained gravel (12 until 2026-12-22; more stone holds it down in a flood), the basement wall's glass
     taken down to the footings and thickened to 13 in below -8 ft, the eave bridge broken. Every footing stays stone on rock (the glass's creep under load over
     10,000 years is unknown) and is counted as a bridge. The heater's piers stand on the rock through the floor's glass (10 W/K) and its stack crosses the roof (2 W/K).
-    Whole-house UA about 944 W/K against 1,190 before (21% less; the 30% aim is missed: walls, U 0.8 windows and pier struts are untouched) and 1,205 W/K for a prescriptive reference house with a bare floor. Heating about 109 MWh a year through the
-    envelope plus 34 for air; **design heat load about 59 kW at -30 C (ASSUMED)**, 13 of it air leakage at 1.5 ACH50. A **design-stage estimate, not a
+    Whole-house UA about 993 W/K, 36 of it at the verges, where the planks run out through the gable walls' glass (counted since 2026-12-23), against 1,190 before (17% less; the 30% aim is missed: walls, U 0.8 windows and pier struts are untouched) and 1,205 W/K for a prescriptive reference house with a bare floor. Heating about 114 MWh a year through the
+    envelope plus 32 for air; **design heat load about 70 kW at -30 C (ASSUMED)**, 21 of it air leakage at a required 0.6 ACH50 (80 kW with the services' own air and humidifying). A **design-stage estimate, not a
     certified SB-12 energy model**: an energy advisor's model and a blower-door target are needed. 14 in of roof glass would let 45-degree rain past the hall
     eave onto the big window.
 17. **The verges and the ridge** are still cold bridges: the planks run out under the granite at the gable heads. The eave break and the footings are 2-D results; the corners need a 3-D model.
@@ -328,6 +340,8 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
     ribs and an arch that one lost stone could bring down (up to 32 t), overstressed sandstone lintels and wall stones overstressed by uneven beds. **Fixed the same day** ([what changed, results, cost](concepts/whole_house/fixes.md)):
     ribs and kitchen arch in bonded halves, lintels two courses deep, thin beds and a levelling layer of quicklime, metakaolin and crushed stone (no Portland cement). Now nothing falls in any earthquake run and a lost rib or arch stone drops 1.6 t at most.
     Still open: an outer lintel lost whole drops up to 4.4 t; some wall stones and pier struts stay over the long-term limit where beds are uneven; no floor stops a falling stone; the bedding mix is untested.
+    **Second round, adopted 2026-12-24** ([results](concepts/whole_house/round2.md)): taking out every stone of the cross walls showed that the legs under the kitchen arch, one stone a course, could bring down up to 46 t. Each course is now two stones, and no cross-wall stone lost drops more than 5 others.
+    Fewer 54 in blocks cut the wall stones over the long-term limit from about 283 to 108. Still open: ice pressing hard on the basement walls (keep the gap drained and open at the top) and stones that creep with the seasons in a house left unheated.
 19. **Roof water numbers are model results, not tests.** In a strong gust, drips off the lip blow over the gutter into the drained cavity; the stone tongue under the gutter is only 7/8 in thick for the bottom foot of each bar. How much water clings to a worn edge, real gust pressures, moss, grit and insect nests in the gutters can only be settled by a spray test on a full-size panel, new and
     with worn edges. Not modelled close up: the ridge, gable and hall step. The chimney and ice were added on 2026-12-22.
     At the upper wear rate there is no margin left at 10,000 years, and the outer 4 in of the gable leg's half lap is gone. The ridge strips stand on the glass: if it perishes they drop and the wind path from slope to slope reopens.

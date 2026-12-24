@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461398.6132175927
+2461399.5515046297
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461398.614490741
+2461399.5527546294
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{BC1E65BA-1423-4122-91E4-99104398847B}
+{B5B1846E-57E4-4186-A0BB-401DF6DA698A}
   9
 $VERSIONGUID
   2
-{A6C4BA6B-73A2-4C3F-86C6-A70334CA8381}
+{C38A5693-5F68-4892-959B-1D035FFD83C5}
   9
 $EXTNAMES
 290
@@ -360885,13 +360885,13 @@ AcDbMText
   3
 1. One ridge, two planes. No valleys, dormers, skylights or vents. One penetration: the heater's granite stack astride the ridge (A-503), no flashing:\P   two of its own stones lap the roof, so no upright joint faces the rain. Pitch 49.4 deg (21 in r
   3
-ise in 18 in run).\P2. The range hood leaves through the east gable. Bath fans, plumbing vents and combustion flues leave through the north recess walls below the eave.\P3. Roof build-up, outside in: 18 in lapped granite bars, 1 in drained cavity, 13
+ise in 18 in run).\P2. The range hood leaves through the east gable, over the DOAS exhaust; its make-up air comes from its own unit in the plant room. Bath air goes to\P   the DOAS, the plumbing vent to its pillar (C-101); the heater's stack is the o
   3
- in cellular glass, 14 in sandstone planks (18 in over the hall) on\P   level seats, on solid 36 in stone ribs, no steel.\P4. Roof granite bars 36 in long, 27.66 in courses up the slope (18 in on plan, one wall course of rise), running bond with an 1
+nly flue.\P3. Roof build-up, outside in: 18 in lapped granite bars, 1 in drained cavity, 13 in cellular glass, 14 in sandstone planks (18 in over the hall) on\P   level seats, on solid 36 in stone ribs, no steel.\P4. Roof granite bars 36 in long, 27.
   3
-8 in half bar at\P   alternate verges. Every bar drawn is placed by the model.\P5. No gutters. Water falls from the drip edge to a granite splash apron falling 5% away from the building.\P6. The attic is finished: the sandstone planks are its ceiling
+66 in courses up the slope (18 in on plan, one wall course of rise), running bond with an 18 in half bar at\P   alternate verges. Every bar drawn is placed by the model.\P5. No gutters. Water falls from the drip edge to a granite splash apron falling
   1
-. Ice dams are the main way water could rise above the laps; keep the attic side of the\P   planks dry and the cavity vented.
+ 5% away from the building.\P6. The attic is finished: the sandstone planks are its ceiling. Ice dams are the main way water could rise above the laps; keep the attic side of the\P   planks dry and the cavity vented.
   7
 Arial
   0
@@ -362029,7 +362029,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T19:43:02.314090+00:00
+1.4.5 @ 2026-12-24T18:14:10.473371+00:00
   0
 VISUALSTYLE
   5
@@ -368591,7 +368591,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T19:44:52.006093+00:00
+1.4.5 @ 2026-12-24T18:15:58.528252+00:00
   0
 ENDSEC
   0

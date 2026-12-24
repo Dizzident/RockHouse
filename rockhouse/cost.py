@@ -64,8 +64,10 @@ def price(bill, scenario="low", choice=None, C=COST):
     out["stone: temporary works"]["scaffold, cranes"] = stone_work * v(sh["temporary"])
     fl = bill.get("steel_floor_ft3", 0); out["steel"]["duplex 2205"] = (bill["steel_ft3"] - fl) * M3 * 7.8 * v(C["steel_t"])
     if fl: out["steel"]["galvanized floor steel"] = fl * M3 * 7.8 * v(C["steel_floor_t"])
+    if bill.get("stair_extra_t"): out["steel"]["spiral stairs: deeper spokes and fin seats"] = bill["stair_extra_t"] * v(C["steel_t"])      # the spirals themselves are not priced yet (README, Known limits)
     if bill.get("stone_roof"): out["stone: temporary works"]["rolling support frame for the ribs"] = bill["stone_roof"]["frame"] * v(C["support_frame"]); out["steel"]["gable to floor ties"] = bill["stone_roof"]["gable_ties"] * v(C["gable_tie"])
     for k, f3 in bill.get("cg_ft3", {}).items(): out["insulation"][f"cellular glass, {k}"] = f3 * M3 * v(C["cellular_glass_m3"])
+    if bill.get("basement_floor_ft3"): out["stone: basement floor"]["sandstone slabs, 12 in, on the glass"] = bill["basement_floor_ft3"] * M3 * v(C["basement_floor_m3"]); out["stone: basement floor"]["drained gravel under the glass"] = bill["basement_gravel_ft3"] * M3 * v(C["gravel_m3"])
     out["excavation"]["soil"] = bill["soil_ft3"] * M3 * v(C["excavation"]["soil_m3"]); out["excavation"]["rock"] = bill["rock_ft3"] * M3 * v(C["excavation"]["rock_m3"])
     fin = sum(a for k, a in bill["floor_ft2"].items() if k.endswith(":finished")); unf = sum(a for k, a in bill["floor_ft2"].items() if k.endswith(":unfinished"))
     out["interior"]["finished rooms"] = fin * v(C["interior"]["finished_ft2"]); out["interior"]["unfinished rooms"] = unf * v(C["interior"]["unfinished_ft2"])
@@ -107,16 +109,22 @@ def services(out, q, c, v, fin):
     """Itemized building services (rockhouse.bill.services x kit/costs.yaml services). Fit-out allowances are named as such."""
     m = out["services: heating, cooling, air"]; m["ground-source heat pumps"] = q["gshp_kw"] * v(c["gshp_kw"]); m[f"bore field ({q['bores']} bores, {q['bore_m']} m)"] = q["bore_m"] * v(c["bore_m"])
     m["loop field header and trenches"] = v(c["loop_field"]); m["hydronic plant"] = v(c["hydronic_plant"]); m["radiant floors (heat and cool)"] = q["radiant_m2"] * v(c["radiant_m2"])
-    m["DOAS unit"] = v(c["doas"]); m["ducts, risers, branches"] = q["duct_m"] * v(c["duct_m"]); m["bronze floor slots"] = q["slot_m"] * v(c["slot_m"])
+    m["DOAS unit"] = v(c["doas"]); m["ducts, risers, branches"] = q["duct_m"] * v(c["duct_m"]); m["floor slots"] = q["slot_m"] * v(c["slot_m"])
     m[f"concealed fan-coils ({q['fancoils']})"] = q["fancoils"] * v(c["fancoil"]); m["controls"] = v(c["controls"])
+    if "makeup_ls" in q:                                                                        # 2026-12-23: the review's services findings
+        m["air barrier: joints pointed from outside, blower-door tests"] = q["air_barrier_m2"] * v(c["air_barrier_m2"]) + v(c["air_test"]); m[f"humidifier {q['humidifier_kg_h']} kg/h"] = v(c["humidifier"]); m["kitchen make-up air unit, interlocked"] = v(c["makeup_unit"])
+        m["buffer tank's back-up element"] = v(c["backup_element"]); m["heater's outdoor air: damper, channel, lids"] = v(c["comb_air"]); m[f"flue liner, insulated ({q['liner_m']} m)"] = q["liner_m"] * v(c["liner_m"]); m["radon: membrane, collars, fan"] = q["radon_m2"] * v(c["radon_m2"]) + v(c["radon_fan"])
+        m["intake and radon snorkels"] = v(c["snorkels"])
     p_ = out["services: plumbing, water, septic"]; p_["hot water"] = v(c["dhw"]); p_[f"rough-in ({q['fixtures']} fixtures)"] = q["fixtures"] * v(c["plumbing_fixture"])
     p_["fixtures (fit-out allowance)"] = q["fixtures"] * v(c["fixture_fitout"]); p_["trunk pipe, gas, conduit"] = q["trunk_m"] * v(c["trunk_m"])
     p_["well"] = q["well_m"] * v(c["well_m"]) + v(c["well_kit"]); p_["water treatment"] = v(c["treatment"]); p_["septic tanks and treatment unit"] = v(c["septic_unit"])
+    if q.get("septic_eca"): p_["septic: ministry approval (ECA), studies"] = v(c["septic_eca"])
     p_["raised dispersal bed on rock"] = q["bed_fill_m2"] * v(c["bed_fill_m2"]); p_["site trenches in rock"] = v(c["site_trench"])
     p_[f"sleeve stones ({q['sleeves']}) and chases ({q['chases']})"] = q["sleeves"] * v(c["sleeve"]) + q["chases"] * v(c["chase"])
     e = out["services: electrical, power"]; e[f"service {q['service_a']} A, transfer, panels"] = v(c["elec_service"]); e["branch wiring"] = fin * v(c["wiring_ft2"])
     e["lighting (fit-out allowance)"] = fin * v(c["lighting_ft2"]); e["network, AV, security (fit-out allowance)"] = fin * v(c["low_voltage_ft2"])
     e[f"generator {q['gen_kw']} kW"] = v(c["generator"]); e[f"propane {q['propane_usg']} USWG"] = v(c["propane"])
+    if "vaporizer_kg_h" in q: e[f"propane vaporizer {q['vaporizer_kg_h']} kg/h"] = v(c["vaporizer"]); e["carbon monoxide alarms, cabinet heater"] = v(c["co_cabinet"])
     for k, x in battery(c["battery"], q["ess_kwh"], q["pcs_kw"], v).items(): e[f"battery {q['ess_kwh']} kWh: {k}"] = x
 
 

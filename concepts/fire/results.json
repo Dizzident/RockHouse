@@ -1,0 +1,364 @@
+{
+ "fuel": {
+  "contents": 948.0,
+  "building": 411,
+  "total": 1359,
+  "all_GJ": 2448
+ },
+ "fires": {
+  "attic, ribs and planks bare": {
+   "O": 0.022,
+   "gamma": 0.09,
+   "t_max_h": 3.77,
+   "T_max": 787,
+   "fuel_controlled": false,
+   "b": 2200,
+   "fuel_MJ_m2_of_surface": 422,
+   "k falls": {
+    "300 C": 136,
+    "460 C": 59,
+    "573 C": 30,
+    "back": 66
+   },
+   "k constant": {
+    "300 C": 189,
+    "460 C": 87,
+    "573 C": 44,
+    "back": 86
+   },
+   "steel min to 550 C": {
+    "T1": 64,
+    "B1": 62,
+    "G1": 62
+   }
+  },
+  "bedroom, plasterboard lined": {
+   "O": 0.076,
+   "gamma": 17.73,
+   "t_max_h": 0.84,
+   "T_max": 1323,
+   "fuel_controlled": false,
+   "b": 520,
+   "fuel_MJ_m2_of_surface": 317,
+   "k falls": {
+    "300 C": 75,
+    "460 C": 49,
+    "573 C": 38,
+    "back": 31
+   },
+   "k constant": {
+    "300 C": 110,
+    "460 C": 77,
+    "573 C": 60,
+    "back": 38
+   },
+   "steel min to 550 C": {
+    "T1": 5,
+    "B1": 4,
+    "G1": 4
+   }
+  },
+  "great hall, bare stone": {
+   "O": 0.2,
+   "gamma": 8.41,
+   "t_max_h": 0.46,
+   "T_max": 1146,
+   "fuel_controlled": false,
+   "b": 2000,
+   "fuel_MJ_m2_of_surface": 459,
+   "k falls": {
+    "300 C": 54,
+    "460 C": 32,
+    "573 C": 23,
+    "back": 27
+   },
+   "k constant": {
+    "300 C": 77,
+    "460 C": 48,
+    "573 C": 35,
+    "back": 31
+   },
+   "steel min to 550 C": {
+    "T1": 6,
+    "B1": 6,
+    "G1": 6
+   }
+  },
+  "whole shell, floors down": {
+   "O": 0.177,
+   "gamma": 5.43,
+   "t_max_h": 0.94,
+   "T_max": 1191,
+   "fuel_controlled": false,
+   "b": 2200,
+   "fuel_MJ_m2_of_surface": 836,
+   "k falls": {
+    "300 C": 79,
+    "460 C": 48,
+    "573 C": 35,
+    "back": 33
+   },
+   "k constant": {
+    "300 C": 115,
+    "460 C": 75,
+    "573 C": 56,
+    "back": 40
+   },
+   "steel min to 550 C": {
+    "T1": 7,
+    "B1": 6,
+    "G1": 6
+   }
+  },
+  "whole shell, then a bed of debris burning 12 h": {
+   "O": 0.177,
+   "gamma": 5.43,
+   "t_max_h": 0.94,
+   "T_max": 1191,
+   "fuel_controlled": false,
+   "b": 2200,
+   "fuel_MJ_m2_of_surface": 836,
+   "k falls": {
+    "300 C": 161,
+    "460 C": 60,
+    "573 C": 35,
+    "back": 69
+   },
+   "k constant": {
+    "300 C": 223,
+    "460 C": 87,
+    "573 C": 56,
+    "back": 93
+   },
+   "steel min to 550 C": {
+    "T1": 7,
+    "B1": 6,
+    "G1": 6
+   }
+  }
+ },
+ "loss_mm": {
+  "expected": 30,
+  "severe": 87,
+  "extreme": 189
+ },
+ "plank_thermal": {
+  "wings": {
+   "tension_MPa": 24.4,
+   "hour": 3.8,
+   "depth_mm": 138,
+   "back_C": 124
+  },
+  "hall": {
+   "tension_MPa": 25.4,
+   "hour": 4.2,
+   "depth_mm": 172,
+   "back_C": 98
+  }
+ },
+ "ribs": {
+  "new": {
+   "wing 0.4": [
+    1.32,
+    1.24
+   ],
+   "wing 0.6": [
+    2.17,
+    2.16
+   ],
+   "wing quake": 0.107,
+   "hall 0.4": [
+    1.37,
+    1.28
+   ],
+   "hall 0.6": [
+    2.13,
+    2.1
+   ],
+   "hall quake": 0.106
+  },
+  "expected": {
+   "wing 0.4": [
+    1.28,
+    1.2
+   ],
+   "wing 0.6": [
+    2.17,
+    2.16
+   ],
+   "wing quake": 0.104,
+   "hall 0.4": [
+    1.33,
+    1.24
+   ],
+   "hall 0.6": [
+    2.13,
+    2.05
+   ],
+   "hall quake": 0.103
+  },
+  "severe": {
+   "wing 0.4": [
+    1.19,
+    1.11
+   ],
+   "wing 0.6": [
+    2.17,
+    2.1
+   ],
+   "wing quake": 0.099,
+   "hall 0.4": [
+    1.23,
+    1.15
+   ],
+   "hall 0.6": [
+    2.05,
+    1.97
+   ],
+   "hall quake": 0.095
+  },
+  "extreme": {
+   "wing 0.4": [
+    1.02,
+    0.0
+   ],
+   "wing 0.6": [
+    2.01,
+    1.94
+   ],
+   "wing quake": 0.088,
+   "hall 0.4": [
+    1.06,
+    0.0
+   ],
+   "hall 0.6": [
+    1.89,
+    1.82
+   ],
+   "hall quake": 0.082
+  }
+ },
+ "planks": {
+  "new": {
+   "wings dead": 0.67,
+   "wings snow": 0.74,
+   "wings arch thrust": 62,
+   "hall dead": 0.82,
+   "hall snow": 0.9,
+   "hall arch thrust": 85
+  },
+  "expected": {
+   "wings dead": 0.79,
+   "wings snow": 0.88,
+   "wings arch thrust": 67,
+   "hall dead": 0.9,
+   "hall snow": 0.98,
+   "hall arch thrust": 90
+  },
+  "severe": {
+   "wings dead": 1.16,
+   "wings snow": 1.29,
+   "wings arch thrust": 78,
+   "hall dead": 1.14,
+   "hall snow": 1.26,
+   "hall arch thrust": 100
+  },
+  "extreme": {
+   "wings dead": 3.17,
+   "wings snow": 3.58,
+   "wings arch thrust": 124,
+   "hall dead": 2.24,
+   "hall snow": 2.49,
+   "hall arch thrust": 132
+  }
+ },
+ "sections": {
+  "new": {
+   "lintel_MPa": 0.4,
+   "wall_mm": 610,
+   "cross_wall_mm": 610,
+   "rib_wide_mm": 914,
+   "arch_ring_thick_mm": 610,
+   "arch_ring_deep_mm": 762
+  },
+  "expected": {
+   "lintel_MPa": 0.44,
+   "wall_mm": 580,
+   "cross_wall_mm": 550,
+   "rib_wide_mm": 854,
+   "arch_ring_thick_mm": 550,
+   "arch_ring_deep_mm": 732
+  },
+  "severe": {
+   "lintel_MPa": 0.55,
+   "wall_mm": 523,
+   "cross_wall_mm": 436,
+   "rib_wide_mm": 740,
+   "arch_ring_thick_mm": 436,
+   "arch_ring_deep_mm": 675
+  },
+  "extreme": {
+   "lintel_MPa": 0.85,
+   "wall_mm": 421,
+   "cross_wall_mm": 232,
+   "rib_wide_mm": 536,
+   "arch_ring_thick_mm": 232,
+   "arch_ring_deep_mm": 573
+  }
+ },
+ "mor": 6.0,
+ "beams": {
+  "hall, attic floor": {
+   "length_m": 14.2,
+   "gain_600C_mm": 120,
+   "touches_at_C": {
+    "1 in": 290,
+    "3 in": 735
+   },
+   "squash_at_touch_MN": {
+    "1 in": 9.8,
+    "3 in": 1.8
+   }
+  },
+  "wings, second floor": {
+   "length_m": 15.4,
+   "gain_600C_mm": 129,
+   "touches_at_C": {
+    "1 in": 275,
+    "3 in": 690
+   },
+   "squash_at_touch_MN": {
+    "1 in": 5.6,
+    "3 in": 1.4
+   }
+  },
+  "bridge girder": {
+   "length_m": 11.3,
+   "gain_600C_mm": 95,
+   "touches_at_C": {
+    "4.8 in": null
+   },
+   "squash_at_touch_MN": {}
+  }
+ },
+ "gable": {
+  "wind_kNm_m": 111.9,
+  "resist": {
+   "new": 134.4,
+   "expected": 127.2,
+   "severe": 113.9,
+   "extreme": 92.2
+  },
+  "strap_pull_kNm_m": 101.2,
+  "strap_ft": 8.3,
+  "wall_height_m": 21.4,
+  "wall_load_kN_m": 230,
+  "wall_buckling_kN_m": {
+   "new": 2046,
+   "expected": 1499,
+   "severe": 747,
+   "extreme": 113
+  }
+ },
+ "stamp": "f7a74901f562"
+}

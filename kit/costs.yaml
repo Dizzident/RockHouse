@@ -29,6 +29,8 @@ stone_handling:
   temporary: {v: [0.08, 0.15], unit: "share of stone work: scaffold, cranes standing, protection", src: ASSUMED}
 
 lime_bed_m2: {v: [35, 125], unit: "$/m2 of bed: about 4 mm of hot-mixed quicklime, metakaolin and crushed sandstone under the wall stones and the ribs: material, mixing and sieving on site, wetting, screeding, about 0.03 to 0.10 crew hours a stone more than a dry bed", src: ASSUMED}
+basement_floor_m3: {v: [550, 1900], unit: "$/m3: the 12 in stone of the basement floor, reject sandstone, slabs and flags laid (missing from the bill until 2026-12-23)", src: "ASSUMED: what the house's reclaimed backing stone comes to per m3 in this file"}
+gravel_m3: {v: [60, 140], unit: "$/m3: washed gravel under the basement floor's glass, placed", src: ASSUMED}
 footing_pad_m3: {v: [900, 2500], unit: "$/m3: the same binder with crushed granite, about 75 mm on the cleaned rock under the footings, screeded level", src: ASSUMED}
 bedding_tests: {v: [40000, 120000], unit: "$: trial mixes, small walls, frost, salt and healing tests, once; shared by later houses", src: ASSUMED}
 support_frame: {v: [150000, 300000], unit: "$: one rolling steel frame that carries a rib until its ring closes, with jacks, rails, side bracing, and raking shores for the gables; reusable on the next house", src: "ASSUMED (concepts/allstone/frame.py: about 8 t, 403 kN a ring)"}
@@ -50,7 +52,7 @@ kitchen:          # over the fit-out allowance above (owner, 2026-12-22)
   upper_ft:       {v: [500, 1400], unit: "$/ft of second-row upper cabinet with lit glass doors, and the closed one over the refrigerator", src: ASSUMED}
   slab_ft2:       {v: [90, 220], unit: "$/ft2 granite slab from the range to the hood", src: ASSUMED}
   ladder:         {v: [2000, 6000], unit: "$ oak ladder, two rails", src: ASSUMED}
-  hood:           {v: [6000, 18000], unit: "$ the wider, deeper hood over a standard one, with the interlocked, tempered make-up air unit it needs", src: ASSUMED}
+  hood:           {v: [4000, 11000], unit: "$ the wider, deeper hood over a standard one (its make-up air unit is in services since 2026-12-23)", src: ASSUMED}
   fittings:       {v: [1500, 4500], unit: "$ LED strips over the counters, waste pull-out", src: ASSUMED}
 cellular_glass_m3: {v: [700, 1600], unit: "$/m3 cellular glass board, supplied and laid dry behind the skin and on the planks (owner, 2026-12-18; an accepted risk, see README)",
                    src: "ASSUMED; a premium board, priced well above foam plastics"}
@@ -68,8 +70,21 @@ services:                         # building services, itemized from rockhouse.c
   radiant_m2:     {v: [110, 215], unit: "$/m2 of active radiant floor: tubing, manifolds, zone valves (heating and cooling)", src: ASSUMED}
   doas:           {v: [25000, 60000], unit: "$: the dedicated outdoor-air unit: ERV core, chilled-water coil, DX dehumidifying stage, reheat", src: ASSUMED}
   duct_m:         {v: [250, 600], unit: "$/m of trunk duct, risers and the room branches it feeds (insulated, sealed)", src: ASSUMED}
-  slot_m:         {v: [800, 2000], unit: "$/m of bronze floor slot diffuser with its plenum", src: ASSUMED}
+  slot_m:         {v: [800, 2000], unit: "$/m of floor slot diffuser with its plenum", src: ASSUMED}
   fancoil:        {v: [5000, 12000], unit: "$ each, concealed, with its ducting, grille and drain", src: ASSUMED}
+  air_barrier_m2: {v: [25, 70], unit: "$/m2 of envelope above grade: upright joints of the sandstone and the planks pointed in the bedding lime from outside, frames gasketed", src: ASSUMED}
+  air_test:       {v: [8000, 20000], unit: "$: blower-door tests with smoke while the outside is bare, the leaks closed, and the final test", src: ASSUMED}
+  humidifier:     {v: [6000, 15000], unit: "$: evaporative humidifier section in the DOAS, water treatment tie-in, drain, controls", src: ASSUMED}
+  makeup_unit:    {v: [14000, 32000], unit: "$: 620 L/s make-up air unit: filter, fan, glycol coil, damper, interlock with the hood", src: ASSUMED}
+  backup_element: {v: [1500, 4000], unit: "$: 10 kW element in the buffer tank with its interlock", src: ASSUMED}
+  comb_air:       {v: [6000, 15000], unit: "$: the heater's outdoor air: damper and controls, the lidded floor channel, the pedestal's connection (its duct is in duct_m)", src: ASSUMED}
+  liner_m:        {v: [350, 750], unit: "$/m: 8 in stainless flue liner with 1 1/2 in insulation, lowered in the stone flue, replaceable from the top", src: ASSUMED}
+  radon_m2:       {v: [15, 35], unit: "$/m2: gas membrane on the cellular glass, taped, collars at walls, posts and lids", src: ASSUMED}
+  radon_fan:      {v: [4000, 10000], unit: "$: suction points, pipe, fan, gauge, alarm, commissioning and a 91 day test", src: ASSUMED}
+  snorkels:       {v: [6000, 15000], unit: "$: the wider intake snorkel and the radon one, granite, screened", src: ASSUMED}
+  septic_eca:     {v: [25000, 70000], unit: "$: hydrogeological study, design and application for the ministry's approval over 10,000 L/day", src: ASSUMED}
+  vaporizer:      {v: [8000, 18000], unit: "$: electric propane vaporizer, 25 kg/h, by the tank, wired and commissioned", src: ASSUMED}
+  co_cabinet:     {v: [2000, 6000], unit: "$: eleven interconnected CO alarms; the service cabinet's 400 W heater and thermostat", src: ASSUMED}
   controls:       {v: [25000, 80000], unit: "$: controls for every zone, dew-point sensors, the plant's sequences", src: ASSUMED}
   dhw:            {v: [20000, 45000], unit: "$: hot water heat pump, two tanks, recirculation", src: ASSUMED}
   plumbing_fixture: {v: [2500, 5000], unit: "$ per fixture: rough-in, drains, vents, supply (the fixtures themselves are fit-out)", src: ASSUMED}
@@ -87,7 +102,7 @@ services:                         # building services, itemized from rockhouse.c
   wiring_ft2:     {v: [12, 25], unit: "$/ft2 finished: branch wiring, devices", src: ASSUMED}
   lighting_ft2:   {v: [8, 30], unit: "$/ft2 finished: fixtures and controls, an allowance (fit-out)", src: ASSUMED}
   low_voltage_ft2: {v: [10, 40], unit: "$/ft2 finished: network, AV, security, an allowance (fit-out)", src: ASSUMED}
-  generator:      {v: [35000, 70000], unit: "$: propane standby generator with its pad and auto-start", src: ASSUMED}
+  generator:      {v: [40000, 80000], unit: "$: propane standby generator, 45-50 kW (35-70k at 38 kW) with its pad and auto-start", src: ASSUMED}
   propane:        {v: [6000, 15000], unit: "$: the tank, its regulator and buried lines", src: ASSUMED}
   battery:                        # three days, whole house; essentials-only priced alongside in the report (rockhouse.cost.battery)
     cells_usd_kwh:   {v: [59, 65], unit: "USD/kWh LFP cells (CATL Mall: 314 Ah at US$59/kWh, 587 Ah at US$65/kWh)",

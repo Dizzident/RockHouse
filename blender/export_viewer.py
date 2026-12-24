@@ -99,9 +99,12 @@ def open_joints(me, isl):
     size = np.maximum(hi - lo, 4 * GAP); co[o] = (lo + hi) / 2 + (co[o] - (lo + hi) / 2) * (1 - GAP / size); me.vertices.foreach_set("co", co.ravel()); me.update()
 
 
+DG = None          # the house worked out once for all objects (main): asked for anew it is worked out again for each of 5,000, 0.2 s a time (2026-12-24)
+
+
 def process(o):
     """World-space box UVs in metres, new materials, per-block granite shade."""
-    dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); me.transform(o.matrix_world)
+    dg = DG or bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); me.transform(o.matrix_world)
     keep_uv = any(m and m.name in ("screen", "fire") for m in me.materials)              # the flame cards keep their flipbook cells
     if not keep_uv:
         while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
@@ -143,7 +146,7 @@ def main():
         o = bpy.data.objects.get(nm)
         if o is None: continue
         co = np.array([v.co for v in o.data.vertices]); c = Vector((co[:, 0].min() if s < 0 else co[:, 0].max(), (co[:, 1].min() + co[:, 1].max()) / 2, 0)); o.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(s * math.radians(88), 4, "Z") @ Matrix.Translation(-c)
-    bpy.context.view_layer.update()
+    bpy.context.view_layer.update(); global DG; DG = bpy.context.evaluated_depsgraph_get()
     for o in list(C["house"].objects): house.append(join("H_" + o.name, [process(o)]))
     dots = [o for o in C["lights"].objects if o.type in ("MESH", "CURVE")]
     for o in list(C["furniture"].objects) + dots:

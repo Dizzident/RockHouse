@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461398.613912037
+2461399.552175926
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461398.614548611
+2461399.552824074
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{A10A7386-AEE5-4D7B-B34E-FCB09F35274D}
+{FEA149D0-7574-432A-A71E-498230253ED1}
   9
 $VERSIONGUID
   2
-{3A3E0005-0EA3-4922-978C-2045EBA36D21}
+{C9010FAE-E304-497B-ADA3-5E461BB70F85}
   9
 $EXTNAMES
 290
@@ -8177,7 +8177,7 @@ AcDbMText
  71
 2
   1
-Loose granite, 1 1/2" square, two to a bar: dovetail nose in the bar's kerf,\Pacross the 0.375 in gap and 6.5 in of cellular glass, tail and lug in the\Psandstone bed rebate. 3/8" play. 2,603 set.\PVolume 0.02 cu ft, 3 lb
+Loose granite, 1 1/2" square, two to a bar: dovetail nose in the bar's kerf,\Pacross the 0.375 in gap and 6.5 in of cellular glass, tail and lug in the\Psandstone bed rebate. 3/8" play. 2,582 set.\PVolume 0.02 cu ft, 3 lb
   7
 Arial
   0
@@ -23379,7 +23379,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T19:44:02.519547+00:00
+1.4.5 @ 2026-12-24T18:15:08.591072+00:00
   0
 VISUALSTYLE
   5
@@ -29941,7 +29941,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T19:44:57.768727+00:00
+1.4.5 @ 2026-12-24T18:16:04.115630+00:00
   0
 ENDSEC
   0

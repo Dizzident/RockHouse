@@ -136,9 +136,11 @@ def rest(h):
         from . import heater as HT_
         hp = math.pi * (HT_.ROUND["r1"] ** 2 - HT_.ROUND["r0"] ** 2) + (HT_.HEARTH_PIER[2] - HT_.HEARTH_PIER[0]) * (HT_.HEARTH_PIER[3] - HT_.HEARTH_PIER[1])   # the round wall and the hearth pier
         out["floor"] = round((h.L * h.D - hp) * B["slab_cg_in"] / 12, 1)
+    nf = sum(q.area for q in h.rooms if q.level == "basement"); tb = 2.0 - (B["slab_cg_in"] + B["gravel_in"]) / 12 if B else 0          # the basement floor's stone and gravel: missing from the bill until 2026-12-23
     if r.get("eave_break_in"): out["eave_break"] = round(2 * (h.roof_zones[-1][1] - h.roof_zones[0][1] + h.roof_zones[0][1] - h.roof_zones[0][0]) * (r["eave_break_in"] + .375) / 12 * r["plank_in"] / 12 / c, 1)
-    return dict(stone_roof=dict(frame=1, gable_ties=72) if h.p.get("deck") else {}, floor_ft2=dict(area), glazing_ft2=glaze, ext_doors=ext_doors, int_doors=int_doors,
-                soil_ft3=soil, rock_ft3=rock_cut, footprint_ft2=out_w * out_d, cg_ft3=out,
+    from .calcs.stairs import run as stair_run
+    return dict(stair_extra_t=round(stair_run(h)["extra_t"], 2), stone_roof=dict(frame=1, gable_ties=72) if h.p.get("deck") else {}, floor_ft2=dict(area), glazing_ft2=glaze, ext_doors=ext_doors, int_doors=int_doors,
+                soil_ft3=soil, basement_floor_ft3=round(nf * tb, 1), basement_gravel_ft3=round(nf * B["gravel_in"] / 12, 1) if B else 0, rock_ft3=rock_cut, footprint_ft2=out_w * out_d, cg_ft3=out,
                 outlet_drain_m=round((2 * (h.L + h.D + 4 * h.tw + 34 + h.p["pier"]["hall_depth"] + h.p["pier"]["depth"]) + 2 * math.hypot(36, 34)) * .3048, 1))   # the loop, and two outlets as far as G-002 draws them: the run to the low point is unknown
 
 
@@ -176,13 +178,21 @@ def fitout(h):
                 arcade=sum(1 for n in I if n.startswith("arcade cabinet")), popcorn=int("popcorn machine" in I), cellar_units=2)
 
 
+def heater_flue(h):
+    from .calcs import heater as CH
+    return CH.run(h)["flue"]
+
+
 def services(h):
     """Building services quantities (rockhouse.calcs.mep, rockhouse.services) for the itemized price in rockhouse.cost."""
     from .calcs.mep import run
     from . import services as SV
     R = run(h); g, b, e = R["gshp"], R["battery"], R["elec"]; FTM = .3048
     duct = sum(SV.length(r) for r in SV.RUNS if r["kind"] == "duct") * FTM; pipe = sum(SV.length(r) for r in SV.RUNS if r["kind"] != "duct") * FTM
-    return dict(gshp_kw=g["modules"] * g["module_kw"], bore_m=round(g["n"] * g["depth"]), bores=g["n"], radiant_m2=round(sum(z["A"] * z["active"] for z in R["zones"]), 1),
+    lk = R["leak"]; hr = heater_flue(h)
+    return dict(air_barrier_m2=round(3600 * lk["C"] * 50 ** h.p["thermal"]["air"]["n_exp"] / lk["q50_m3h_m2"]), humidifier_kg_h=R["humid"]["unit"], makeup_ls=R["hood"]["makeup"], co_alarms=h.p["mep"]["co_alarms"], radon_m2=round(sum(r.area for r in h.rooms if r.level == "basement") * FTM ** 2),
+                liner_m=hr["len_m"], vaporizer_kg_h=R["propane"]["vaporizer"], septic_eca=int(R["septic"]["Q"] > R["septic"]["limit"]),
+                gshp_kw=g["modules"] * g["module_kw"], bore_m=round(g["n"] * g["depth"]), bores=g["n"], radiant_m2=round(sum(z["A"] * z["active"] for z in R["zones"]), 1),
                 doas_ls=round(R["doas"]["boost"]), fancoils=sum(z.get("fancoil_n", 0) for z in R["fancoils"]), duct_m=round(duct, 1), trunk_m=round(pipe, 1),
                 slot_m=round(sum((q[2] - q[0]) for q in SV.SLOTS) * FTM, 1), fixtures=len(R["fixtures"]["list"]), dhw_tanks=R["dhw"]["tanks"], well_m=R["well"]["depth"],
                 septic_lpd=R["septic"]["Q"], bed_fill_m2=round(R["septic"]["fill"], 1), service_a=e["service"], gen_kw=R["generator"]["kw"], propane_usg=R["generator"]["tank_usg"],

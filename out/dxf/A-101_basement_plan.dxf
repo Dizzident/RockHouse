@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461398.613159722
+2461399.551458333
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461398.6144791665
+2461399.5527430554
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{62DC7B75-4166-4E05-A1BF-F86397838E09}
+{C0D88EFE-8665-4E85-87B9-1A9E3CB2585E}
   9
 $VERSIONGUID
   2
-{C006AC82-4A2A-4CE5-B495-B9942D8B2B8F}
+{F9814B27-642F-4EBD-84A4-8797C9501F47}
   9
 $EXTNAMES
 290
@@ -77815,17 +77815,19 @@ f\P   the lounge, one open floor with the theater\P   lobby, and, as the second 
   3
  areaway stair to grade (21 risers). D14:\P   solid-core, self-closing, smoke-sealed; the\P   plant room holds no fuel-burning appliance\P   (battery and generator outdoors). Exit and\P   separation to confirm with the building\P   official.\P6. C1 p
   3
-osts at mid-depth (y = 25'-0") under\P   every floor beam, on granite pads.\P7. Radon is common on Shield granite: vent the\P   drain layer to a north recess. FLOOD: in a\P   long enough time the drains will fail. 9\P   relief shafts, 10 in square, r
+osts at mid-depth (y = 25'-0") under\P   every floor beam, on granite pads.\P7. Radon is common on Shield granite: a gas\P   membrane on the glass under this floor,\P   sealed to the walls, posts and lids, and a\P   fan drawing on the gravel through 
   3
-un from the\P   gravel to loose 1.5 in granite lids on\P   gaskets, flush with the floor (marked FR).\P   Leave one footing perpend in three open 1 in,\P   packed with washed stone, in the outer walls,\P   the cross walls and the ring under the\P   t
+a 6 in pipe\P   (V-RN, M-101); a trapped, non-return joint\P   where the drains leave. Test for 91 days.\P   FLOOD: in a long enough time the drains will\P   fail. 9 relief shafts, 10 in square, run from\P   the gravel to loose 1.5 in granite lids on
   3
-asting room, so that the outside gravel and\P   the gravel under the floor stay at one level.\P   Do not fix or cover the lids; keep machine\P   wheels off them. The main electrical panel is\P   outdoors, above grade.\P8. Under the great hall's heate
+\P   gaskets, flush with the floor (marked FR).\P   Leave one footing perpend in three open 1 in,\P   packed with washed stone, in the outer walls,\P   the cross walls and the ring under the\P   tasting room, so that the outside gravel and\P   the gr
   3
-r pit (owner\P   2026-12-20): the stone ring beam stands on a\P   round sandstone wall, rock to beam, round the\P   tasting room 0H5 and its round table about\P   the hearth pier. Two 4 ft voussoir arches:\P   north into the lounge, west into the the
+avel under the floor stay at one level.\P   Do not fix or cover the lids; keep machine\P   wheels off them. The main electrical panel is\P   outdoors, above grade.\P8. Under the great hall's heater pit (owner\P   2026-12-20): the stone ring beam stan
   3
-ater\P   lobby (A-503).\P9. Owner, 2026-12-20 (H walkway): the north half\P   is one lounge: glass wine walls at 13 C on\P   the north wall (between the stairs) and the\P   west wall, a fluted soapstone bar with a\P   backlit onyx back bar on the eas
+ds on a\P   round sandstone wall, rock to beam, round the\P   tasting room 0H5 and its round table about\P   the hearth pier. Two 4 ft voussoir arches:\P   north into the lounge, west into the theater\P   lobby (A-503).\P9. Owner, 2026-12-20 (H walkw
+  3
+ay): the north half\P   is one lounge: glass wine walls at 13 C on\P   the north wall (between the stairs) and the\P   west wall, a fluted soapstone bar with a\P   backlit onyx back bar on the east wall, a\P   seating group between the stairs; a popc
   1
-t wall, a\P   seating group between the stairs; a popcorn\P   cart and four arcade cabinets in the lobby. 3\P   ft clear paths to the plant room door and the\P   round room. See A-403.\P10. Finished area 2,502 sf. Unfinished area\P   2,617 sf.
+orn\P   cart and four arcade cabinets in the lobby. 3\P   ft clear paths to the plant room door and the\P   round room. See A-403.\P10. Finished area 2,502 sf. Unfinished area\P   2,617 sf.
   7
 Arial
   0
@@ -78935,7 +78937,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T19:42:57.705088+00:00
+1.4.5 @ 2026-12-24T18:14:06.526385+00:00
   0
 VISUALSTYLE
   5
@@ -85497,7 +85499,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T19:44:51.095090+00:00
+1.4.5 @ 2026-12-24T18:15:57.617579+00:00
   0
 ENDSEC
   0

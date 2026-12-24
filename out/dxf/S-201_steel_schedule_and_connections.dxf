@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461398.6135300924
+2461399.55181713
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461398.614548611
+2461399.5528125
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{3FBD9E1D-9BF2-4D97-9680-FE2437F30ADC}
+{64B2E901-4FF9-4208-B40F-7DCC058279EF}
   9
 $VERSIONGUID
   2
-{6C2F3AED-72CB-45C1-8078-FD327239B51A}
+{AE7383F3-4CF6-4074-8520-B74C19AF402B}
   9
 $EXTNAMES
 290
@@ -6133,7 +6133,7 @@ AcDbPolyline
  10
 9.866141732283463
  20
-19.0
+21.0
  10
 9.866141732283463
  20
@@ -6145,11 +6145,11 @@ AcDbPolyline
  10
 18.133858267716537
  20
-19.0
+21.0
  10
 9.866141732283463
  20
-19.0
+21.0
   0
 HATCH
   5
@@ -6195,7 +6195,7 @@ SOLID
  10
 9.866141732283463
  20
-19.0
+21.0
  10
 9.866141732283463
  20
@@ -6207,11 +6207,11 @@ SOLID
  10
 18.133858267716537
  20
-19.0
+21.0
  10
 9.866141732283463
  20
-19.0
+21.0
  97
 0
  75
@@ -6239,7 +6239,7 @@ AcDbPolyline
  10
 9.466141732283464
  20
-19.0
+21.0
  10
 9.466141732283464
  20
@@ -6251,11 +6251,11 @@ AcDbPolyline
  10
 18.533858267716536
  20
-19.0
+21.0
  10
 9.466141732283464
  20
-19.0
+21.0
   0
 DIMENSION
   5
@@ -6401,7 +6401,7 @@ AcDbMText
  71
 4
   1
-1 in clear all round:\Prust cannot jack the stone
+1 in clear at the sides, 3 in at the end:\Pno rust jacks the stone, no hot beam\Ppushes it
   7
 Arial
   0
@@ -8035,7 +8035,7 @@ AcDbMText
  71
 4
   1
-Stainless strap to three\Pjoists, about 72 in the\Phouse, renewable
+Stainless strap to three\Pjoists, about 72 in the\Phouse, renewable; a weak link breaks\Pat 25 kN, before a falling floor\Ppulls the gable in
   7
 Arial
   0
@@ -11035,7 +11035,7 @@ AcDbMText
  71
 4
   1
-47'-2 1/2"
+46'-11"
   7
 Arial
   0
@@ -11285,7 +11285,7 @@ AcDbMText
  71
 4
   1
-47'-2 1/2", 51'-6"
+46'-11", 51'-6"
   7
 Arial
   0
@@ -11313,7 +11313,7 @@ AcDbMText
  71
 4
   1
-23.1
+23.0
   7
 Arial
   0
@@ -14361,7 +14361,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T19:43:29.625032+00:00
+1.4.5 @ 2026-12-24T18:14:37.230959+00:00
   0
 VISUALSTYLE
   5
@@ -20923,7 +20923,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T19:44:57.213916+00:00
+1.4.5 @ 2026-12-24T18:16:03.607523+00:00
   0
 ENDSEC
   0

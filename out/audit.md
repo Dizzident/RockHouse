@@ -1,6 +1,6 @@
 # RockHouse pre-delivery audit
 
-Run time 61.3 s. Lights: predicted from blender/build_scene.py lighting() (304). Allowlist: rockhouse/audit_allow.yaml.
+Run time 33.8 s. Lights: out/viewer/layout.json (309). Allowlist: rockhouse/audit_allow.yaml.
 
 | check | errors | warnings | info | what it guards |
 |---|---|---|---|---|
@@ -13,9 +13,9 @@ Run time 61.3 s. Lights: predicted from blender/build_scene.py lighting() (304).
 | g | 0 | 0 | 0 | Coplanar faces of two parts flicker (z-fighting) in the game. |
 | h | 0 | 0 | 0 | The entry's gallery windows ran up past the hall ceiling: glass disappeared into the ceiling. Openings and glass stay clear of ceilings, floors, partitions and stairs. |
 | i | 0 | 0 | 1 | The heater is 100 t of stone through four floors: it may touch nothing it does not bear on, the bridge must never touch it, and the fire needs its clearances. |
-| j | 0 | 0 | 38 | Services last 25-50 years in a 10,000-year house: never in the stone but through designed sleeves, never on bare stone, clear of the heater, reachable from inside, with headroom, working space and the site separations. |
+| j | 0 | 0 | 44 | Services last 25-50 years in a 10,000-year house: never in the stone but through designed sleeves, never on bare stone, clear of the heater, reachable from inside, with headroom, working space and the site separations. |
 
-## Infos (48)
+## Infos (54)
 
 ### main / -
 - **j** R-F passes through drywall_shell (sleeved and fire-stopped)  `at [111.81, 37.42, 0.0, 111.97, 37.58, 7.7]`  `j:main:-:R-F|drywall_shell@112,38`
@@ -24,7 +24,7 @@ Run time 61.3 s. Lights: predicted from blender/build_scene.py lighting() (304).
 - **j** C-C passes through drywall_shell (sleeved and fire-stopped)  `at [111.81, 29.42, 0.0, 111.97, 29.58, 7.4]`  `j:main:-:C-C|drywall_shell@112,30`
 
 ### main / Great hall
-- **i** 33 heater parts checked; column to deck 1.05 ft at the deck  `at [56.0, 20.0, 0.0]`  `i:main:Great hall:summary@56,20`
+- **i** 34 heater parts checked; column to deck 1.05 ft at the deck  `at [56.0, 20.0, 0.0]`  `i:main:Great hall:summary@56,20`
 
 ### main / Kitchen
 - **j** D-K passes through drywall_shell (sleeved and fire-stopped)  `at [111.79, 12.46, 10.26, 112.0, 13.54, 11.34]`  `j:main:Kitchen:D-K|drywall_shell@112,13`
@@ -70,13 +70,13 @@ Run time 61.3 s. Lights: predicted from blender/build_scene.py lighting() (304).
 - **a** 1 pieces of exposed stone in the room (by design: no flat ceiling)  `at [82.34, 28.5, 28.0, 84.75, 49.79, 59.5]`  `a:attic:Office:exposed@84,39`
 
 ### attic / Rec room
-- **a** 293 pieces of exposed stone in the room (by design: no flat ceiling)  `at [38.7, 0.0, 28.01, 73.3, 50.0, 64.25]`  `a:attic:Rec room:exposed@56,25`
+- **a** 289 pieces of exposed stone in the room (by design: no flat ceiling)  `at [38.7, 0.0, 28.01, 73.3, 50.0, 64.25]`  `a:attic:Rec room:exposed@56,25`
 
 ### attic / Studio
 - **a** 2 pieces of exposed stone in the room (by design: no flat ceiling)  `at [76.7, 0.21, 28.0, 93.75, 21.5, 59.5]`  `a:attic:Studio:exposed@85,11`
 
 ### - / -
-- **j** 13 sleeve stones; 36 crossings of frame lines by E-W runs in the floor zones (web openings; 8 of them drawn in the plant room and storage)  `at [0.0, 0.0]`  `j:-:-:summary@0,0`
+- **j** 18 sleeve stones; 36 crossings of frame lines by E-W runs in the floor zones (web openings; 8 of them drawn in the plant room and storage)  `at [0.0, 0.0]`  `j:-:-:summary@0,0`
 
 ### - / site
 - **j** septic tank to house: 8.1 m (over the 1.5 m required)  `at [0.0, 0.0]`  `j:-:site:sep septic tank|house@0,0`
@@ -84,7 +84,7 @@ Run time 61.3 s. Lights: predicted from blender/build_scene.py lighting() (304).
 - **j** septic tank to lot line: 57.9 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep septic tank|lot line@0,0`
 - **j** dispersal bed to house: 15.8 m (over the 5 m required)  `at [0.0, 0.0]`  `j:-:site:sep dispersal bed|house@0,0`
 - **j** dispersal bed to well: 70.1 m (over the 15 m required)  `at [0.0, 0.0]`  `j:-:site:sep dispersal bed|well@0,0`
-- **j** dispersal bed to lot line: 29.6 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep dispersal bed|lot line@0,0`
+- **j** dispersal bed to lot line: 27.0 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep dispersal bed|lot line@0,0`
 - **j** well to house: 35.7 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep well|house@0,0`
 - **j** well to lot line: 21.3 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep well|lot line@0,0`
 - **j** propane tank to house: 11.1 m (over the 7.5 m required)  `at [0.0, 0.0]`  `j:-:site:sep propane tank|house@0,0`
@@ -95,13 +95,19 @@ Run time 61.3 s. Lights: predicted from blender/build_scene.py lighting() (304).
 - **j** battery enclosure to lot line: 42.7 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep battery enclosure|lot line@0,0`
 - **j** battery enclosure to generator: 9.0 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep battery enclosure|generator@0,0`
 - **j** battery enclosure to propane tank: 12.2 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep battery enclosure|propane tank@0,0`
-- **j** bore field to well: 84.1 m (over the 15 m required)  `at [0.0, 0.0]`  `j:-:site:sep bore field|well@0,0`
-- **j** bore field to house: 10.8 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep bore field|house@0,0`
-- **j** bore field to dispersal bed: 33.2 m (over the 5 m required)  `at [0.0, 0.0]`  `j:-:site:sep bore field|dispersal bed@0,0`
-- **j** bore field to septic tank: 34.4 m (over the 5 m required)  `at [0.0, 0.0]`  `j:-:site:sep bore field|septic tank@0,0`
-- **j** bore field to lot line: 30.8 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep bore field|lot line@0,0`
+- **j** range hood outlet to fresh-air intakes: 3.4 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep range hood outlet|fresh-air intakes@0,0`
+- **j** DOAS exhaust to fresh-air intakes: 2.6 m (over the 2.4 m required)  `at [0.0, 0.0]`  `j:-:site:sep DOAS exhaust|fresh-air intakes@0,0`
+- **j** radon exhaust to fresh-air intakes: 4.5 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep radon exhaust|fresh-air intakes@0,0`
+- **j** generator exhaust to fresh-air intakes: 5.5 m (over the 4.6 m required)  `at [0.0, 0.0]`  `j:-:site:sep generator exhaust|fresh-air intakes@0,0`
+- **j** radon exhaust to nearest window or door: 2.5 m (over the 2 m required)  `at [0.0, 0.0]`  `j:-:site:sep radon exhaust|nearest window or door@0,0`
+- **j** bore field to well: 87.4 m (over the 15 m required)  `at [0.0, 0.0]`  `j:-:site:sep bore field|well@0,0`
+- **j** bore field to house: 14.7 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep bore field|house@0,0`
+- **j** bore field to dispersal bed: 38.1 m (over the 5 m required)  `at [0.0, 0.0]`  `j:-:site:sep bore field|dispersal bed@0,0`
+- **j** bore field to septic tank: 39.2 m (over the 5 m required)  `at [0.0, 0.0]`  `j:-:site:sep bore field|septic tank@0,0`
+- **j** bore field to lot line: 16.8 m (over the 3 m required)  `at [0.0, 0.0]`  `j:-:site:sep bore field|lot line@0,0`
+- **j** bore field to battery enclosure: 14.9 m (over the 5 m required)  `at [0.0, 0.0]`  `j:-:site:sep bore field|battery enclosure@0,0`
 
-## Allowed (22)
+## Allowed (23)
 
 - **a** sandstone_ribs protrudes 0.34 ft into the room (0.48 cu ft) `a:main:Great hall:stone in room@50,0`: Exposed by design: the rib springs from the bare stone pier between glass bays W51 and W52; ceiling and drywall cut clean round it
 - **a** sandstone_ribs protrudes 0.98 ft into the room (3.39 cu ft) `a:main:Great hall:stone in room@50,0`: Exposed by design: the rib springs from the bare stone pier between glass bays W51 and W52; ceiling and drywall cut clean round it
@@ -115,13 +121,14 @@ Run time 61.3 s. Lights: predicted from blender/build_scene.py lighting() (304).
 - **a** sandstone_ribs protrudes 0.98 ft into the room (3.39 cu ft) `a:main:Entry:stone in room@62,50`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 1.46 ft into the room (4.43 cu ft) `a:main:Entry:stone in room@62,49`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 0.34 ft into the room (0.48 cu ft) `a:main:Entry:stone in room@62,50`: owner: exposed sandstone in hall (2026-12-18)
-- **e** reached only through Dining (open), Pantry (door 1-pan), Breakfast / family room (open): open it off a hall, corridor, gallery or vestibule `e:main:Kitchen:enfilade@103,13`: owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall
+- **e** reached only through Breakfast / family room (open), Pantry (door 1-pan), Dining (open): open it off a hall, corridor, gallery or vestibule `e:main:Kitchen:enfilade@103,13`: owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall
 - **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Dining:pass-through Kitchen@85,13`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Breakfast / family room (open): rooms of different use in a row `e:main:Dining:pass-through Breakfast / family room@85,13`: owner: one open living area, no doors between (2026-12-18)
-- **e** also opens straight into Dining (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Dining@88,37`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Kitchen@88,37`: owner: one open living area, no doors between (2026-12-18)
+- **e** also opens straight into Dining (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Dining@88,37`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Study / laundry (door 1-lau): rooms of different use in a row `e:main:Mudroom:pass-through Study / laundry@6,38`: owner chose the mudroom-to-laundry route (2026-12-18)
 - **e** also opens straight into Mudroom (door 1-lau): rooms of different use in a row `e:main:Study / laundry:pass-through Mudroom@24,40`: owner chose the mudroom-to-laundry route (2026-12-18), kept when the laundry and music room became the study / laundry (2026-12-20); the study also opens off the corridor (1-std)
 - **e** also opens straight into Wine cellar (door 0-th): rooms of different use in a row `e:basement:Movie theater:pass-through Wine cellar@18,12`: Owner asked for the basement route to pass through a large wine fridge into the theater
 - **e** also opens straight into Mechanical / unfinished (xdoor D14): rooms of different use in a row `e:basement:Lounge, bar and wine wall:pass-through Mechanical / unfinished@43,38`: owner 2026-12-20 (H walkway): the plant room door opens off the open lounge's clear path, as it opened off the lower hall
 - **e** reached only through Lounge, bar and wine wall (xdoor D14): open it off a hall, corridor, gallery or vestibule `e:basement:Mechanical / unfinished:enfilade@94,25`: owner 2026-12-20: the plant room is reached from the open basement (the lounge, which replaced the lower hall)
+- **i** heater_round_wall runs into services_ducts (1.239 cu ft) `i:basement:Lounge, bar and wine wall:heater_round_wall|services_ducts@56,29`: PROPOSED, not cut in the stone model: the heater's outdoor air (A-FC, SL-17) needs a 14 x 6 in lidded slot in the top of the threshold under the round room's north arch, which carries no wall. The owner decides (trial of 2026-12-23).

@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461398.613402778
+2461399.551712963
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461398.614525463
+2461399.552789352
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{3A8C10D1-BC30-47E7-9E9F-BD9B0C19FF18}
+{9F146894-3CEC-41C7-9F13-D75952693480}
   9
 $VERSIONGUID
   2
-{9470679D-DE8D-4ED5-BF5D-549CF4002FBB}
+{71539444-BD91-4408-8968-866C4BB77E35}
   9
 $EXTNAMES
 290
@@ -41647,7 +41647,7 @@ AcDbMText
  71
 4
   1
-Crown ring at 35'-3" on 4 spokes from the newel head
+Crown ring at 35'-3" on 4 tapered spokes\P(2 1/2 x 6 in at the newel head)
   7
 Arial
   0
@@ -44433,7 +44433,7 @@ AcDbMText
  71
 4
   1
-Newel 7 1/2" brushed stainless tube
+Newel 7 1/2" brushed stainless, solid
   7
 Arial
   0
@@ -55639,21 +55639,23 @@ face (min 190),\P   391 mm at mid-width; clear width newel to handrail 1.38 m (m
   3
 ; the fin flush with each floor runs out to the well. Every fin\P   has a brushed-stainless anti-slip insert 35 x 4 mm, 32 mm back from the nosing, with an 8 mm carborundum grit line.\P4. Structure: brushed-stainless newel 7 1/2" on its own granite p
   3
-ad on rock; split collars clamp every fin. 13 x 5/8 in brushed-stainless rods on the\P   fin joint lines thread the lapped corners and hang the fin tips from a crown ring at 35'-3" (7'-3" over the attic floor), carried on four spokes\P   from the new
+ad on rock; split collars clamp every fin. 13 x 5/8 in brushed-stainless rods on the\P   fin joint lines thread the lapped corners and hang the fin tips from a crown ring at 35'-3" (7'-3" over the attic floor), carried on four duplex\P   spokes from 
   3
-el head. Rods stop short of every step-off. The fins flush with the floors are pinned to the well curbs for lateral restraint. The fins\P   hang on steel: structural engineer to design and confirm.\P5. Guard: frameless laminated glass helix (2 x 10 m
+the newel head, 2 1/2 in wide, 6 in deep there and 3 in at the ring, flat underneath. Rods stop short of every step-off, but for a\P   short stub under the first fin above each floor. The floor fin and the one before it stand on brackets of the well 
   3
-m, SGP interlayer) just outside the fins, 3'-0" over the nosing line (900 mm), on brushed-stainless\P   point fittings into the fin ends; brushed-stainless handrail on pins, 865-965 mm over the nosings. It opens only where you step off at each floor.
+curb (the landing beam at the\P   second floor) and carry the rods cut there. All checked (calculation report, Stairs); structural engineer to confirm.\P5. Guard: frameless laminated glass helix (2 x 10 mm, SGP interlayer) just outside the fins, 3'-0
   3
-\P6. Floor openings: glass guards 42 in (1070 mm) in brushed-stainless base shoes with cap channels ring the wells at the main floor and the attic and\P   follow the gallery tip, open at the step-off. Every well is lined between the ceiling below and
+" over the nosing line (900 mm), on brushed-stainless\P   point fittings into the fin ends; brushed-stainless handrail on pins, 865-965 mm over the nosings. It opens only where you step off at each floor.\P6. Floor openings: glass guards 42 in (1070 
   3
- the floor above.\P7. All metal on the stairs and on every glass guard in the house is brushed stainless (no bronze or brass).\P8. Areaway (owner, 2026-12-20, in place of the service stair): the basement's second way out and the plant's way in. Landi
+mm) in brushed-stainless base shoes with cap channels ring the wells at the main floor and the attic and\P   follow the gallery tip, open at the step-off. Every well is lined between the ceiling below and the floor above.\P7. All metal on the stairs 
   3
-ng 9'-0" x 15'-0" at the\P   basement floor, trench drain at the door; 21-riser solid granite stair with a 3 ft landing half way, up to a sill 6 in over grade (one step down\P   outside), 4'-0" wide; lining walls of catalogue blocks on granite footin
+and on every glass guard in the house is brushed stainless (no bronze or brass).\P8. Areaway (owner, 2026-12-20, in place of the service stair): the basement's second way out and the plant's way in. Landing 9'-0" x 15'-0" at the\P   basement floor, t
   3
-gs; glass guard 3'-6" over grade on the wall tops, its panels over the\P   landing lift out so a boom truck can set a unit on the landing. Door D22: 6'-0" insulated stainless pair, panic hardware, opening out; the gable's\P   skin is carried down rou
+rench drain at the door; 21-riser solid granite stair with a 3 ft landing half way, up to a sill 6 in over grade (one step down\P   outside), 4'-0" wide; lining walls of catalogue blocks on granite footings; glass guard 3'-6" over grade on the wall t
+  3
+ops, its panels over the\P   landing lift out so a boom truck can set a unit on the landing. Door D22: 6'-0" insulated stainless pair, panic hardware, opening out; the gable's\P   skin is carried down round it (flat arch, threshold stone).\P9. Guard 
   1
-nd it (flat arch, threshold stone).\P9. Guard design loads to OBC 4.1.5.14: 0.75 kN/m on the cap or handrail and a 1.0 kN point load. The glazier's engineer sizes the glass, shoes and\P   fittings; a broken ply must still stand.
+design loads to OBC 4.1.5.14: 0.75 kN/m on the cap or handrail and a 1.0 kN point load. The glazier's engineer sizes the glass, shoes and\P   fittings; a broken ply must still stand.
   7
 Arial
   0
@@ -56763,7 +56765,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T19:43:18.892407+00:00
+1.4.5 @ 2026-12-24T18:14:28.057823+00:00
   0
 VISUALSTYLE
   5
@@ -63325,7 +63327,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T19:44:55.297923+00:00
+1.4.5 @ 2026-12-24T18:16:01.693935+00:00
   0
 ENDSEC
   0

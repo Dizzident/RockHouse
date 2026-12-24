@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461398.6144444444
+2461399.5527083334
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461398.6144675924
+2461399.5527430554
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{9B3D46D4-20CE-46C5-B6B0-C6276FADD4FB}
+{EEF9F0F4-37C6-424F-9422-92D2355A8B07}
   9
 $VERSIONGUID
   2
-{E3749291-38D8-4B42-89FC-431610EE3016}
+{B46D9FB4-4DD5-4E03-8F05-E5F1E4D7C200}
   9
 $EXTNAMES
 290
@@ -259067,7 +259067,7 @@ ervice. Nobody has evidence of stainless performance beyond about a century, so 
   3
 .\P4. The granite uses no sealant. It keeps water out by lapped joints, upstands and drained gutters. This is verified by geometry and calculation only. Build a full-size\P   wall and roof panel and test it for wind-driven rain before ordering stone.
   3
-\P5. The stone is a kit of sawn bars: 36 and 18 in granite skin bars on a 21 in course, 8 courses to a storey, every floor on a joint, every pier and opening on the 18 in\P   lattice. 23,716 stones of 229 types; see ST-101 to ST-106.\P6. Snow, wind a
+\P5. The stone is a kit of sawn bars: 36 and 18 in granite skin bars on a 21 in course, 8 courses to a storey, every floor on a joint, every pier and opening on the 18 in\P   lattice. 24,732 stones of 240 types; see ST-101 to ST-106.\P6. Snow, wind a
   1
 nd earthquake values are conservative placeholders. Replace them with the OBC SB-1 values for the actual municipality. Sandstone properties are assumed;\P   quarry testing is required.
   7
@@ -260179,7 +260179,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T19:44:48.412571+00:00
+1.4.5 @ 2026-12-24T18:15:54.944962+00:00
   0
 VISUALSTYLE
   5
@@ -266741,7 +266741,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T19:44:50.642682+00:00
+1.4.5 @ 2026-12-24T18:15:57.156309+00:00
   0
 ENDSEC
   0

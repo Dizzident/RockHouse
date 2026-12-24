@@ -28,7 +28,7 @@ class Model:
         return np.sqrt(2 * np.maximum(K / s.m, T / lam))
 
     def dt(s):
-        w = s.freq().max(); z = BETA * w / 2; return .7 * 2 / w * (np.sqrt(1 + z * z) - z)
+        w = s.freq().max(); z = BETA * w / 2; return .84 * 2 / w * (np.sqrt(1 + z * z) - z)            # .7 until 2026-12-24: same answers to .95 of the limit
 
     def run(s, rec=None, dr=.005, settle=2., tail=1., damp=6., watch=(), every=.01, stop=30, dt=None, state=None, drop=()):
         dt = dt or s.dt(); nb, nc = len(s.m), len(s.a); jj = np.maximum(s.j, 0); kn = np.where(s.off[s.i] | ((s.j >= 0) & (s.off[jj] > 0)), 0, s.kn); ev = max(1, int(every / dt)); na = 0 if rec is None else len(rec); nr = int((na * dr + tail) / dt) if na else 0
@@ -86,6 +86,18 @@ def settled(mu=.6, tag="", change=None, **k):
     r = M.run(settle=4.); st = r["state"]; M.rest = r
     if np.abs(r["u"]).max() > .1 or r["speed"] > 2e-3: raise RuntimeError(f"does not come to rest: moved {np.abs(r['u']).max():.3f} m, speed {r['speed']:.4f}")
     st[: 13 * len(M.m)].reshape(-1, 13)[:, 3:9] = 0; np.save(q, st); return M, st
+
+
+def vanish(M, st, idx, n=600, look=120, apart=16., group=8):
+    """Take out each stone of idx: up to `group` at once, at least `apart` ft from each other, for a short look; alone for n steps of 5 ms wherever more than one other moves 5 mm.
+    Gives (stone, moves of every stone in m). Against 195 full runs one by one this gave every count right; looser settings did not (2026-12-24)."""
+    f = M.cen / F; run = lambda g, k: (lambda d: (d.__setitem__(g, 0), d)[1])(np.linalg.norm(M.run(np.zeros((k, 3)), dr=.005, settle=0, tail=0, state=st, drop=[int(q) for q in g], stop=False)["left"], axis=1)); left = [int(i) for i in idx]
+    while left:
+        g = []
+        for i in list(left):
+            if len(g) < group and all(np.linalg.norm(f[i] - f[q]) > apart for q in g): g.append(i); left.remove(i)
+        d = run(g, look); who = np.array(g)[np.argmin(np.linalg.norm(f[:, None] - f[g][None], axis=2), axis=1)]
+        for i in g: e = np.where(who == i, d, 0); yield i, (run([i], n) if (e > .005).sum() > 1 and look < n else e)
 
 
 def slab(sizes, mu=.6, tilt=0.):

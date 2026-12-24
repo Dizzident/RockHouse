@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461398.6144097224
+2461399.5526851853
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461398.6145717595
+2461399.552835648
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{3C7B86B0-5939-4695-B545-B77E60EDAAE8}
+{24D2493B-24C5-48B1-AB73-8CACB07BC0BD}
   9
 $VERSIONGUID
   2
-{7D0CD499-FAA9-46E3-A396-40C78DA03324}
+{AE551D9A-4D91-40E0-B6EF-10FC00B604D0}
   9
 $EXTNAMES
 290
@@ -37051,7 +37051,7 @@ AcDbMText
  71
 5
   1
-PRIMARY BEDROOM\PH 1.8 / C 1.3 kW
+PRIMARY BEDROOM\PH 2.4 / C 1.3 kW
   7
 Arial
   0
@@ -37077,7 +37077,7 @@ AcDbMText
  71
 5
   1
-ENSUITE\PH 0.7 / C 0.5 kW
+ENSUITE\PH 1.0 / C 0.5 kW
   7
 Arial
   0
@@ -37155,7 +37155,7 @@ AcDbMText
  71
 5
   1
-BEDROOM 2\PH 1.8 / C 1.1 kW
+BEDROOM 2\PH 2.4 / C 1.1 kW
   7
 Arial
   0
@@ -37181,7 +37181,7 @@ AcDbMText
  71
 5
   1
-ENSUITE\PH 0.7 / C 0.4 kW
+ENSUITE\PH 1.0 / C 0.4 kW
   7
 Arial
   0
@@ -37259,7 +37259,7 @@ AcDbMText
  71
 5
   1
-BEDROOM 3\PH 1.8 / C 1.1 kW
+BEDROOM 3\PH 2.4 / C 1.1 kW
   7
 Arial
   0
@@ -37285,7 +37285,7 @@ AcDbMText
  71
 5
   1
-ENSUITE\PH 0.7 / C 0.4 kW
+ENSUITE\PH 1.0 / C 0.4 kW
   7
 Arial
   0
@@ -37363,7 +37363,7 @@ AcDbMText
  71
 5
   1
-BEDROOM 4\PH 1.8 / C 1.3 kW
+BEDROOM 4\PH 2.4 / C 1.3 kW
   7
 Arial
   0
@@ -37389,7 +37389,7 @@ AcDbMText
  71
 5
   1
-ENSUITE\PH 0.7 / C 0.5 kW
+ENSUITE\PH 1.0 / C 0.5 kW
   7
 Arial
   0
@@ -37467,7 +37467,7 @@ AcDbMText
  71
 5
   1
-GALLERY WEST\PH 7.7 / C 7.0 kW\PFAN-COIL 1 x 1.5 kW
+GALLERY WEST\PH 11.2 / C 7.0 kW\PFAN-COIL 1 x 1.5 kW
   7
 Arial
   0
@@ -57213,7 +57213,7 @@ AcDbMText
  71
 5
   1
-ATTIC BEDROOM WEST\PH 5.7 / C 1.9 kW
+ATTIC BEDROOM WEST\PH 5.7 / C 2.0 kW
   7
 Arial
   0
@@ -57317,7 +57317,7 @@ AcDbMText
  71
 5
   1
-REC ROOM\PH 5.6 / C 1.8 kW
+REC ROOM\PH 5.6 / C 1.9 kW
   7
 Arial
   0
@@ -57421,7 +57421,7 @@ AcDbMText
  71
 5
   1
-ATTIC BEDROOM EAST\PH 5.7 / C 1.9 kW
+ATTIC BEDROOM EAST\PH 5.7 / C 2.0 kW
   7
 Arial
   0
@@ -59645,7 +59645,7 @@ AcDbMText
  71
 4
   1
-1.75
+2.41
   7
 Arial
   0
@@ -59701,7 +59701,7 @@ AcDbMText
  71
 4
   1
-1.26
+1.27
   7
 Arial
   0
@@ -59923,7 +59923,7 @@ AcDbMText
  71
 4
   1
-0.72
+0.98
   7
 Arial
   0
@@ -60201,7 +60201,7 @@ AcDbMText
  71
 4
   1
-1.75
+2.41
   7
 Arial
   0
@@ -60257,7 +60257,7 @@ AcDbMText
  71
 4
   1
-1.09
+1.10
   7
 Arial
   0
@@ -60479,7 +60479,7 @@ AcDbMText
  71
 4
   1
-0.72
+0.98
   7
 Arial
   0
@@ -60757,7 +60757,7 @@ AcDbMText
  71
 4
   1
-1.75
+2.41
   7
 Arial
   0
@@ -60813,7 +60813,7 @@ AcDbMText
  71
 4
   1
-1.09
+1.10
   7
 Arial
   0
@@ -61035,7 +61035,7 @@ AcDbMText
  71
 4
   1
-0.72
+0.98
   7
 Arial
   0
@@ -61313,7 +61313,7 @@ AcDbMText
  71
 4
   1
-1.75
+2.41
   7
 Arial
   0
@@ -61369,7 +61369,7 @@ AcDbMText
  71
 4
   1
-1.26
+1.27
   7
 Arial
   0
@@ -61591,7 +61591,7 @@ AcDbMText
  71
 4
   1
-0.72
+0.98
   7
 Arial
   0
@@ -62425,7 +62425,7 @@ AcDbMText
  71
 4
   1
-5.69
+5.75
   7
 Arial
   0
@@ -62481,7 +62481,7 @@ AcDbMText
  71
 4
   1
-1.95
+1.98
   7
 Arial
   0
@@ -62759,7 +62759,7 @@ AcDbMText
  71
 4
   1
-0.56
+0.57
   7
 Arial
   0
@@ -63315,7 +63315,7 @@ AcDbMText
  71
 4
   1
-0.09
+0.10
   7
 Arial
   0
@@ -63537,7 +63537,7 @@ AcDbMText
  71
 4
   1
-5.63
+5.65
   7
 Arial
   0
@@ -63593,7 +63593,7 @@ AcDbMText
  71
 4
   1
-1.81
+1.85
   7
 Arial
   0
@@ -63871,7 +63871,7 @@ AcDbMText
  71
 4
   1
-0.50
+0.51
   7
 Arial
   0
@@ -64149,7 +64149,7 @@ AcDbMText
  71
 4
   1
-0.39
+0.40
   7
 Arial
   0
@@ -64649,7 +64649,7 @@ AcDbMText
  71
 4
   1
-5.69
+5.75
   7
 Arial
   0
@@ -64705,7 +64705,7 @@ AcDbMText
  71
 4
   1
-1.95
+1.98
   7
 Arial
   0
@@ -65157,11 +65157,15 @@ AcDbMText
  71
 1
   3
-1. Radiant floors heat and cool every finished\P   room, above the dew point (a sensor stops\P   each loop first). The DOAS supplies dried\P   fresh air through small ducts and the bronze\P   floor slots.\P2. Concealed fan-coils only where the calcs 
+1. Radiant floors heat and cool every finished\P   room, above the dew point (a sensor stops\P   each loop first). The DOAS supplies dried\P   fresh air through small ducts and the brushed\P   stainless floor slots.\P2. Concealed fan-coils only where
   3
-say\P   the floor cannot hold the room (FC). Nothing\P   hangs in, or is fixed to, a bare-stone room;\P   its air comes in through floor slots.\P3. Ducts and mains run in the floor zones (11 in\P   clear under the joists); crossings of the\P   frame 
+ the calcs say\P   the floor cannot hold the room (FC). Nothing\P   hangs in, or is fixed to, a bare-stone room;\P   its air comes in through floor slots.\P3. Ducts and mains run in the floor zones (11 in\P   clear under the joists); crossings of the
+  3
+\P   frame beams are designed web openings. Every\P   stone wall is crossed by a sleeve stone (SL).\P4. The heater stays the only roof penetration:\P   the DOAS breathes through snorkels at the\P   east gable.\P5. Radon: a membrane on the floor's gla
+  3
+ss,\P   sealed to walls, posts and lids; V-RN and its\P   fan draw on the gravel under it. Eleven\P   interlinked CO alarms: bedrooms, hall,\P   kitchen, rec room, lounge, plant room.\P6. A-F / A-FC bring the heater its own outdoor\P   air: 8 in insu
   1
-beams are designed web openings. Every\P   stone wall is crossed by a sleeve stone (SL).\P4. The heater stays the only roof penetration:\P   the DOAS breathes through snorkels at the\P   east gable.
+lated, a tight damper at the\P   gable, then a lidded channel in the basement\P   floor, under the round room's north arch,\P   into the table's pedestal.
   7
 Arial
   0
@@ -66271,7 +66275,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T19:44:45.511813+00:00
+1.4.5 @ 2026-12-24T18:15:52.097747+00:00
   0
 VISUALSTYLE
   5
@@ -72833,7 +72837,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T19:44:59.796816+00:00
+1.4.5 @ 2026-12-24T18:16:05.778728+00:00
   0
 ENDSEC
   0

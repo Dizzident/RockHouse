@@ -317,14 +317,32 @@ def slab_U(h, Rf=0.0):
     return 2 * c["k_ground"] / (math.pi * B + dt + .5 * z) * math.log(math.pi * B / (dt + .5 * z) + 1)
 
 
+def leakage(h, ach50, to, ti=None, wind=None):
+    """Air leakage at an outdoor temperature `to` from the blower-door figure (review 2026-12-22: ACH50 / 20 is a yearly average for a low house, not a
+    -30 C value for one 20 m tall). Leaks spread evenly over the envelope above grade (walls, gables, roof), flow C dP^n; the stack pressure
+    g (rho_o - rho_i)(z - z_n) with the neutral plane z_n where the mass in equals the mass out; no floor resists it (the open hall and the
+    spiral wells join every storey). Wind joins in quadrature (LBL three-storey coefficient). Params thermal.air. Returns the outdoor air taken in
+    (kg/s, and L/s at 1.2 kg/m3), the parts, the neutral plane (ft) and the suction at the basement floor (Pa)."""
+    a = h.p["thermal"]["air"]; ti = h.p["thermal"]["t_in"] if ti is None else ti; wind = a["wind_ms"] if wind is None else wind; n = a["n_exp"]
+    L, D, g, ze = h.L, h.D, h.lv["grade"], h.z_plank(0); zr = ze + D / 2 * h.tan; V = (L * D * (ze - h.lv["basement"]) + L * D * (D / 2 * h.tan) / 2) * FT ** 3
+    z = np.linspace(g, zr, 401); z = (z[:-1] + z[1:]) / 2; dz = (zr - g) / 400; w = np.where(z < ze, 2 * (L + D), 2 * L / math.sin(h.pitch) + 2 * D * (zr - z) / (zr - ze)) * dz     # ft2 of envelope in each height step
+    w = w / w.sum(); C = ach50 * V / 3600 / 50 ** n; r = lambda t: 98000 / (287.05 * (t + 273.15)); ro, ri = r(to), r(ti)
+    def flows(zn): dp = 9.81 * (ro - ri) * (z - zn) * FT; q = C * w * np.abs(dp) ** n; return ro * q[dp < 0].sum(), ri * q[dp > 0].sum()
+    lo, hi = g, zr
+    for _ in range(50):
+        zn = (lo + hi) / 2; i, o = flows(zn); lo, hi = (lo, zn) if (i > o) == (ro > ri) else (zn, hi)      # in summer the cool air sinks: in high, out low
+    m_s = flows(zn)[0]; ela = C * 4 ** n / math.sqrt(2 * 4 / 1.2) * 1e4; m_w = ro * ela * math.sqrt(a["c_wind"]) * wind / 1000; m = math.hypot(m_s, m_w)
+    return dict(kg_s=m, ls=m / 1.2 * 1000, stack=m_s, wind=m_w, z_n=zn, suction=9.81 * (ro - ri) * (zn - h.lv["basement"]) * FT, C=C, ela_cm2=ela, volume_m3=V, q50_m3h_m2=ach50 * V / (((2 * (L + D) * (ze - g) + 2 * L * (zr - ze) / math.sin(h.pitch) + D * (zr - ze)) * FT * FT)))
+
+
 def tradeoff(h, E):
     """Whole-house heat loss, proposed against a reference house (NBC 9.36.5 / SB-12 performance path in outline): the same areas, inner faces,
     with the prescriptive effective values (params thermal.ref) and no thermal bridges, against the proposed U-values plus every bridge the calcs
-    found (window reveals, corners, piers, grade line, eave, the pier struts and their bond, the footings through the floor's glass). Glazing above
+    found (window reveals, corners, piers, grade line, eave, verges, the pier struts and their bond, the footings through the floor's glass). Glazing above
     the FDWR cap goes to wall in the reference. The basement floor is in both (ISO 13370): the reference's is bare, as NBC allows below the frost
     line; the proposed has its glass. A DESIGN-STAGE ESTIMATE, not an energy model: no solar or internal gains, steady state. Also the design heat
     load at t_heat (above-grade parts and the basement walls at the air temperature, no soil credit; the floor and the footings at t_deep) with
-    ventilation through the HRV and infiltration (params thermal.air, ASSUMED). Returns areas (m2), UA (W/K), annual heating (kWh, UA x HDD x 24)."""
+    ventilation through the HRV and the air leakage at that temperature (leakage(), params thermal.air, ASSUMED). Returns areas (m2), UA (W/K), annual heating (kWh, UA x HDD x 24)."""
     c = h.p["thermal"]; R = c["ref"]; A2 = FT * FT; L, D = h.L, h.D; g = h.lv["grade"]; ze = h.z_plank(0); hw = ze - g; hg = D / 2 * h.tan; b_ = E["base"]
     O = [o for o in h.openings if o.wall in "SNWE" and o.kind in ("window", "bigwindow", "door")]
     win = sum(o.w * o.h for o in O if o.kind != "door") * A2; door = sum(o.w * o.h for o in O if o.kind == "door") * A2; per = sum(2 * (o.w + o.h) for o in O) * FT
@@ -335,7 +353,8 @@ def tradeoff(h, E):
     br = {"window and door reveals": E["window"]["psi"] * per, "outside corners": E["corner"]["psi"] * 4 * hw * FT, "piers": E["pier"]["psi"] * n_p * hw * FT,
           "grade line": E["grade"]["psi"] * P_ * FT, "eave (planks over the wall head)": (E["eave"]["psi"] * (L - (xr[1] - xr[0])) + E["eave"]["psi_hall"] * (xr[1] - xr[0])) * 2 * FT, "pier struts and bond (PS, PZ)": E["struts"]["total"],
           "outer wall footings, stone on rock": b_["psi_outer"] * P_ * FT, "cross-wall footings": b_["psi_cross"] * 2 * D * FT, "post pads and stair newels": b_["chi_post"] * n_post,
-          "heater round wall and pier through the floor's glass": b_["chi_heater"], "heater stack through the roof": E["stack"]["chi"]}
+          "heater round wall and pier through the floor's glass": b_["chi_heater"], "heater stack through the roof": E["stack"]["chi"],
+          "verges (planks run out through the gable walls' glass)": E["eave"]["psi_run_on"] * 4 * (D / 2) / math.cos(h.pitch) * FT}
     prop = {"walls above grade": w * wall, "roof, wings": r * roof, "roof, hall": rh * roof_hall, "windows": c["window"]["U"] * win, "doors": c["door_U"] * door,
             "basement walls": b_["U_bg_thin"] * thin + b_["U_bg_thick"] * thick, "basement floor": Us * slab}
     fen = win + door; cap = R["fdwr_max"] * gross; sc = min(1.0, cap / fen); rw, rd = win * sc, door * sc
@@ -346,13 +365,13 @@ def tradeoff(h, E):
     # design heat load
     a = c["air"]; td = h.p["climate"]["t_heat"]; dTa = c["t_in"] - td; dTg = c["t_in"] - c["t_deep"]
     ground = prop["basement floor"] + br["outer wall footings, stone on rock"] + br["cross-wall footings"] + br["post pads and stair newels"] + br["heater round wall and pier through the floor's glass"]
-    V = (L * D * (ze - h.lv["basement"]) + L * D * hg / 2) * FT ** 3; UA_vent = 1.2 * a["vent_ls"] * (1 - a["hrv_eff"]); UA_inf = 1200 * a["ach50"] / a["n_factor"] * V / 3600
+    V = (L * D * (ze - h.lv["basement"]) + L * D * hg / 2) * FT ** 3; UA_vent = 1.2 * a["vent_ls"] * (1 - a["hrv_eff"]); LK = leakage(h, a["ach50"], td); UA_inf = LK["kg_s"] * 1006; UA_inf_s = leakage(h, a["ach50"], a["t_season"])["kg_s"] * 1006
     load = dict(t_heat=td, dT_air=dTa, dT_ground=dTg, transmission_air=(UAp - ground) * dTa, transmission_ground=ground * dTg, ventilation=UA_vent * dTa, infiltration=UA_inf * dTa, volume_m3=V,
-                UA_vent=UA_vent, UA_inf=UA_inf)
+                UA_vent=UA_vent, UA_inf=UA_inf, UA_inf_season=UA_inf_s, leak=LK)
     load["total"] = load["transmission_air"] + load["transmission_ground"] + load["ventilation"] + load["infiltration"]
     return dict(areas=dict(walls=wall, gross_wall=gross, windows=win, doors=door, roof=roof, roof_hall=roof_hall, basement_walls=below, basement_walls_thick=thick, slab=slab), fdwr=fen / gross, ref_fen_scale=sc,
                 proposed=prop, bridges=br, reference=ref, UA_prop=UAp, UA_ref=UAr, UA_bridges=sum(br.values()), U_slab=Us, U_slab_bare=U0s, hdd=c["hdd"],
-                kWh_prop=kwh(UAp), kWh_ref=kwh(UAr), kWh_air=kwh(UA_vent + UA_inf), margin=UAr - UAp, roof_excess=roof_p - roof_ref, window_credit=R["fen_U"] * rw - c["window"]["U"] * win,
+                kWh_prop=kwh(UAp), kWh_ref=kwh(UAr), kWh_air=kwh(UA_vent + UA_inf_s), margin=UAr - UAp, roof_excess=roof_p - roof_ref, window_credit=R["fen_U"] * rw - c["window"]["U"] * win,
                 U_window_break_even=Uw_be, roof_U_to_close=(roof_p - (UAp - UAr)) / (roof + roof_hall) if UAp > UAr else None, load=load)
 
 

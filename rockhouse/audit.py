@@ -380,7 +380,8 @@ class Audit:
                 elif z > st["z1"] - 6 or not under: self.add("c", "error", lv, rn, f"light hangs in the well of {st['name']}", at, f"light well {S['nm']}")
             up = box(x - .12, y - .12, l["mount"] - .05, x + .12, y + .12, l["mount"] + .35)                 # something to hang from
             pend = l["kind"] == "exported" and any(rv["exposed"] and rv["r"].level == "attic" and rv["r"].name == rn for rv in self.rooms)   # exported attic pendant: cord to the planks
-            if not pend and not self.hits(up):
+            fit = any(re.match(r"upper .*cabinet|range hood", i.name) and i.level == lv and i.x0 - .05 < x < i.x1 + .05 and i.y0 - .05 < y < i.y1 + .05 and i.z0 - .05 < l["mount"] + .35 and i.z0 > z - .05 for i in self.h.items)      # under a wall cabinet or the hood (2026-12-24)
+            if not pend and not fit and not self.hits(up):
                 if seen: self.add("c", "error", lv, rn, f"light floats: nothing within 0.35 ft above its mount at z {l['mount']:.2f}", at, "light floating")
                 else: bare[(lv, rn)].append(at)
             body = box(x - .2, y - .2, bot, x + .2, y + .2, min(l["top"], l["mount"] - .05))
@@ -723,10 +724,11 @@ class Audit:
             X = union([M ^ m for m in self.stones(b)] + [M ^ m for _, m, pb in ins if bhit(b, pb)]) - SLU
             if vol(X) > 1e-3: self.add("j", "error", l_, rn, f"{n} ({k}) runs into stone or its insulation outside a sleeve stone ({vol(X):.3f} cu ft)", bb(X), f"{n} stone")
             for hn, m, pb in H:
+                if src and src.get("serves") == "heater" and hn != "heater_ring_beam": continue                      # its own air duct
                 if bhit(q.bounding_box(), pb) and vol(q ^ m) > 1e-4: self.add("j", "error", l_, rn, f"{n} ({k}) comes within 1 ft of {hn}", bb(q ^ m), f"{n}|{hn}")
             if k != "slot" and bhit(b, bb_) and vol(M ^ bare) > 1e-4: self.add("j", "error", l_, rn, f"{n} ({k}) stands in a bare-stone room or on its stone", bb(M ^ bare), f"{n} bare")
             for o, omat, om, ob in other:
-                if not bhit(b, ob): continue
+                if not bhit(b, ob) or (src and src.get("serves") == "heater" and o == "floor_flags"): continue      # the lidded channel in the floor
                 X = M ^ om
                 if vol(X) < 1e-4: continue
                 if o.startswith("steel_beams") and k in RUN and ax in (0, 1):
@@ -738,7 +740,7 @@ class Audit:
                 for it in h.items:
                     ib = (it.x0, it.y0, it.z0, it.x1, it.y1, it.z1)
                     if bhit(b, ib, -.01): self.add("j", "error", l_, rn, f"{n} stands in the {it.name}", list(b), f"{n}|{it.name}")
-            if b[5] < -2.0 and k != "plant":                                         # plant-room headroom: runs over the floor, but where they drop into their equipment
+            if b[5] < -2.0 and b[2] >= -14 and k != "plant" and not (src and src.get("serves") == "heater" and ax == 2):                                         # plant-room headroom: runs over the floor, but where they drop into their equipment
                 over = any(bhit((b[0], b[1], -14, b[3], b[4], -7), (SV.plan(p)[0] - .7, SV.plan(p)[1] - .7, -14, SV.plan(p)[2] + .7, SV.plan(p)[3] + .7, -7)) for p in SV.PLANT)
                 if b[2] < -14 + HEADROOM and not (ax == 2 and over): self.add("j", "error", l_, rn, f"{n} ({k}) leaves {b[2] + 14:.2f} ft headroom in the plant room", list(b), f"{n} headroom")
         runs = [(n, k, b, src) for n, k, b, ax, src in I if k in RUN]; plant = [(n, b, src) for n, k, b, ax, src in I if k == "plant"]
