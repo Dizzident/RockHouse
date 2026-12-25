@@ -83,6 +83,7 @@ def same(a, b, mirror=False):
 
 TRIM = [31]                                                                 # roof stones trimmed round the heater's stack (Shell.trimmed), set by pieces()
 
+FEET = [0]                                                                 # m2 of lime bed under the feet of the plates of bay-long roof bars
 LIME = [0, 0]                                                              # m2 of lime bed and m3 of levelling layer under the footings, set by pieces()
 
 
@@ -94,7 +95,7 @@ def lime(h, S):
 
 def pieces(h):
     from .pieces import Shell
-    S = Shell(h); TRIM[0] = S.trimmed; LIME[:] = lime(h, S); K = S.kit; n = defaultdict(int); types = defaultdict(lambda: dict(n=0, hands=set())); steel_ft3 = floor_ft3 = 0; out = []
+    S = Shell(h); TRIM[0] = S.trimmed; LIME[:] = lime(h, S); K = S.kit; FEET[0] = round(sum(p.part == "granite_struts" for p in S.P) * K.R.plate_w * K.R.strut * .0254 ** 2, 1) if K.bay else 0; n = defaultdict(int); types = defaultdict(lambda: dict(n=0, hands=set())); steel_ft3 = floor_ft3 = 0; out = []
     for p in S.P:
         if p.code: n[p.code] += 1; continue
         v, a, f, I, s, dims = shape(p.m); floor = p.kind == "steel" and p.key[0] == 1       # pieces.Shell.steel: 1 = floors, posts and curbs; the roof has none since 2026-12-22
@@ -207,7 +208,7 @@ def kitchen(h):
 
 def build(h=None):
     h = h or House(); P, steel, floor = pieces(h)
-    return dict(**({"lime_bed_m2": LIME[0]} if LIME[0] else {}), **({"footing_pad_m3": LIME[1]} if LIME[1] else {}), version=h.p["project"].get("version", "v1"), pieces=P, steel_ft3=steel, steel_floor_ft3=floor, heater=heater(h), services=services(h), fitout=fitout(h), kitchen=kitchen(h), **rest(h))
+    return dict(**({"lime_bed_m2": LIME[0]} if LIME[0] else {}), **({"footing_pad_m3": LIME[1]} if LIME[1] else {}), **({"plate_bed_m2": FEET[0]} if FEET[0] else {}), version=h.p["project"].get("version", "v1"), pieces=P, steel_ft3=steel, steel_floor_ft3=floor, heater=heater(h), services=services(h), fitout=fitout(h), kitchen=kitchen(h), **rest(h))
 
 
 if __name__ == "__main__":

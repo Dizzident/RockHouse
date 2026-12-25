@@ -486,11 +486,12 @@ def envelope_sheet(h, proj):
                          ((xj + .4, -(i0 + i1) / 2), (xj + 1.0, -3.0), "Glass stops at the jamb line")):
         v.note(tip, at, txt, .085)
     # 5. roof section through its struts, mid-slope in a wing
-    RT = min((p for p in P if p.code == "RTu" and p.key[2] == "HS" and 12 < ctr(p)[0] < 30 and 6 < ctr(p)[1] < 12), key=lambda p: (abs(ctr(p)[1] - 9), ctr(p)[0])); xr, yr, zr = ctr(RT)
+    bay = ST.roof_bars(h) == "bay"; rp = R_["bay"] if bay else R_
+    RT = min((p for p in P if p.code == ("RTA" if bay else "RTu") and p.key[2] == "HS" and 12 < ctr(p)[0] < 30 and 6 < ctr(p)[1] < 12), key=lambda p: (abs(ctr(p)[1] - 9), ctr(p)[0])); xr, yr, zr = ctr(RT)
     s5 = .75; v = View(sh, "Roof section through the struts", (.9, 1.5), (8.4, 9.9), (yr - 5.0, zr - 6.0), s5, '3/4" = 1\'-0"'); u1 = yr - 5.0 + 8.4 / s5; z1 = zr - 6.0 + 9.9 / s5
     c0, c1 = R_["plank_in"] / 12 / cs, (R_["plank_in"] + R_["cg_in"]) / 12 / cs; zp_ = h.z_plank
     ins(v, sg.Polygon([(yr - 6, zp_(yr - 6) + c0), (u1 + 1, zp_(u1 + 1) + c0), (u1 + 1, zp_(u1 + 1) + c1), (yr - 6, zp_(yr - 6) + c1)])); cutv(v, "x", xr, (yr - 5.1, zr - 6.1, u1, z1))
-    for tip, at, txt in (((yr, zr), (yr - 4.8, zr + 6.0), f"Granite plates RTu and RTd, {inch(R_['strut_in'])} x {inch(R_['strut_w'])}, one of each a bar:\none leans up the slope, one down, from the plank's rebate"), ((yr + 1.2, zp_(yr + 1.2) + (c0 + c1) / 2), (yr + 1.8, zr - 4.0), f"Cellular glass {R_['cg_in']:g} in on the planks"),
+    for tip, at, txt in (((yr, zr), (yr - 4.8, zr + 6.0), f"Granite plates {'RTA and RTB' if bay else 'RTu and RTd'}, {inch(rp['strut_in'])} x {inch(rp['strut_w'])}, {'two of each a bay-long bar' if bay else 'one of each a bar'}:\none leans up the slope, one down, from the plank's rebate"), ((yr + 1.2, zp_(yr + 1.2) + (c0 + c1) / 2), (yr + 1.8, zr - 4.0), f"Cellular glass {R_['cg_in']:g} in on the planks"),
                          ((yr - 1.0, zp_(yr - 1.0) + c0 / 2), (yr - 4.8, zr - 4.6), f"Sandstone plank {R_['plank_in']:g} in, bare below"), ((yr + .5, zp_(yr + .5) + c1 + .9), (yr - 4.8, zr + 4.6), f"Granite roof bar {R_['granite_in']:g} in over a {R_['cavity_in']:g} in drained cavity")):
         v.note(tip, at, txt, .085)
     # 6. grade line: the glass runs down to the footing (west gable, looking north)
@@ -720,14 +721,14 @@ def framing(h, proj):
 
 def stone_roof(h, proj):
     """S-106: the parts that lock the stone roof together, from the kit, and the order of building it."""
-    sh = Sheet("S-106", "Stone roof: how it locks together", proj); K = KD.model(h).K; R = K.R; n = KD.counts(h); D_ = h.p["deck"]; A = checks.allstone(h); q = R.u["strip"]
+    sh = Sheet("S-106", "Stone roof: how it locks together", proj); K = KD.model(h).K; R = K.R; n = KD.counts(h); D_ = h.p["deck"]; A = checks.allstone(h); q = R.u["strip"]; bay = ST.roof_bars(h) == "bay"; sk = checks.shake_result(A, bay)
     kit = lambda c: ST.to_trimesh(K.solid(c).transform(ST.SWAP)); c_ = lambda *k: sum(n[i] for i in k if i in n)
     T = [("P108", "Plank with its grooves", 1, f"Two grooves in each bed for the keys, just clear of the ribs where a plank bends least; one in each end for a tongue. All sawn straight through."),
          ("DK", "Deck key", 3, f"Granite dovetail wedge, {D_['key']['end']:g} in at the ends, {D_['key']['waist']:g} at the waist, {D_['key']['z'][1] - D_['key']['z'][0]:g} high. Dropped in from above and driven tight. {c_('DK', 'DK4', 'DK1'):,} set."),
          ("DT", "Deck tongue", 3, f"Level granite wedge in the ends of two planks on one rib, {D_['tongue']['h']:g} in high. Slid in from the uphill side before the next course. {c_('DT'):,} set."),
-         ("RTu", "Leaning plate RTu", 2, f"Granite, {inch(R.strut)} x {inch(R.plate_w)}, leaning up the slope. Its partner RTd leans down. Every bar stands on one of each, so no shaking tips both. {c_('RTu', 'RTd', 'RTr'):,} set."),
-         ("RB", "Side-joint strip", 2, f"Loose granite, {inch(q['t'])} thick, in a kerf of each bar behind the lap: a second line against rain, and the stop that keeps the bars on their plates. {c_('RB', 'RBr'):,} set."),
-         ("RJLv", "Verge bar, 54 in", .6, "One and a half bars in one piece with its leg over the plank ends. It replaces the half bar at the gables, which had one plate to stand on.")]
+         ("RTA" if bay else "RTu", f"Leaning plate {'RTA' if bay else 'RTu'}", 2, f"Granite, {inch(R.strut)} x {inch(R.plate_w)}, leaning up the slope. Its partner {'RTB' if bay else 'RTd'} leans down. {'A pair of each under every bay-long bar, one pair at each end' if bay else 'Every bar stands on one of each'}, so no shaking tips both. {c_('RTu', 'RTd', 'RTr', 'RTA', 'RTB'):,} set."),
+         ("RB", "Side-joint strip", 2, f"Loose granite, {inch(q['t'])} thick, in a kerf of each bar behind the lap: a second line against rain, and the stop that keeps the bars on their plates. {c_('RB', 'RBr', 'RBD'):,} set."),
+         ("RDv54L", "Verge bar, two courses", .6, "Two courses in one stone with its leg over the plank ends, standing on plates like its neighbours.") if bay else ("RJLv", "Verge bar, 54 in", .6, "One and a half bars in one piece with its leg over the plank ends. It replaces the half bar at the gables, which had one plate to stand on.")]
     for i, (code, name, sc, txt) in enumerate(T):
         m = kit(code); m.apply_scale(sc); x, y = .9 + (i % 3) * 6.4, 17.2 - (i // 3) * 6.4; iso(sh, m, (x, y + 1.1), (6.0, 4.6), f"{code}  {name.upper()}" + (f"  (x{sc:g})" if sc > 1 else ""), az=-38, el=28)
         sh.ptext(x + 3.0, y + .75, f"{txt}\n{K.solid(code).volume() * .0254 ** 3 * (2700 if K.types[code]['mat'].startswith('granite') else 2345):,.0f} kg", .13, ha="center", wrap=62)
@@ -737,13 +738,13 @@ def stone_roof(h, proj):
         f"1. Gravity needs no key: every plank sits on level seats and every rib is an arch. The stone stands down to a friction of {max(v['friction'] for k in g.values() for v in k.values()):.2f}; {mu:g} is assumed.",
         f"2. In an earthquake along the ribs (north-south) a rib alone would start to rock. The planks, keyed along their beds and tongued at their ends, act as one plate a slope and carry the push, up to {max(q[0] for v in A['rib'].values() for q in v['hand_over'])} kN a rib, to the cross walls and gables.",
         f"3. The weakest wall is the east cross wall pushed south: it stands {min(w['CE']['0.6']['with_pier']):.2f} times the design earthquake, {min(w['CE']['0.5']['with_pier']):.2f} if friction is only 0.5, and both count the granite pier behind it.",
-        f"4. The roof bars were shaken with 16 earthquakes in a 3-D model: no plate fell at the design level or at {2.1:g} times it. They moved {A['shake']['1.0']['max_mm']:.0f} and {A['shake']['2.1']['max_mm']:.0f} mm at most."]), .155, wrap=78)
+        f"4. The roof bars were shaken with 16 earthquakes in a 3-D model: " + (f"no plate fell at the design level or at {2.1:g} times it. They moved {sk['1.0']['max_mm']:.0f} and {sk['2.1']['max_mm']:.0f} mm at most." if all(s in sk and not sk[s]["fallen"] for s in ("1.0", "2.1")) else "NOT SHOWN for these bars (calculation report).")]), .155, wrap=78)
     sh.ptext(20.6, 15.6, "THE STONE DEPENDS ON THESE", .16, bold=True)
     sh.ptext(20.6, 15.2, "\n".join([
         f"A. Friction of the sawn stone MEASURED, wet and dusty, at {mu:g} or more.", "B. Every key and tongue driven tight. Loose ones do nothing until the roof has already moved an inch.",
         "C. Upright joints beside the rib jambs, both long walls, packed solid with lime mortar.", "D. The level pier struts (PS) behind the east cross wall packed tight, so its south pier helps it.",
         "E. Every ring stone sounded for seams before it is set: there is no steel to catch a rib that loses one.", "F. Gables strapped to each floor (S-201). When the straps are gone the gables rock but do not fall.",
-        "G. Sprinklers in the attic.", "H. A structural engineer accepts dry stone with no ductility, and the factor of 1.5 on the roof."]), .155, wrap=78)
+        "G. Sprinklers in the attic.", "H. A structural engineer accepts dry stone with no ductility, and the factor of 1.5 on the roof."] + (["J. Every roof plate's foot set in a fresh 4 mm bed of the house's lime mix in the plank's rebate, the bar lowered while it is soft, so that all its plates carry. The head stays dry."] if bay else [])), .155, wrap=78)
     sh.ptext(.9, 9.9, "ORDER OF WORK", .16, bold=True)
     sh.ptext(.9, 9.5, "\n".join([
         "1. Walls, piers and floors up to the attic. Floor beams go into their pockets as the jambs rise. Attic floor boarded: it is the working deck.",
@@ -752,7 +753,7 @@ def stone_roof(h, proj):
         "4. Lay the ring stones from both sides at once, crown last. Close the crown, pack the joints, lower the jacks a quarter turn at a time, both sides together. Leave the rib braced sideways.",
         "5. Roll the frame to the next rib. When two ribs stand, lay the planks between them from the eave up: plank, tongue in its end, two keys in its bed, next plank. The planks brace the ribs: only then take the side bracing off.",
         "6. Gables rise with the planks. A free gable has raking shores on both sides: in a strong wind it stands only 15 to 22 ft above its last tie.",
-        "7. When all planks of a slope are keyed: glass boards, then from the eave up and from right to left: two plates, the bar, the strip in its side joint. Ridge last."]), .155, wrap=190)
+        "7. When all planks of a slope are keyed: glass boards, then from the eave up and from right to left: " + (f"the plates through their slots in the boards, which hold them at their lean, each foot in fresh lime; the bar straight down from the crane while the beds are soft, nobody's hands under it (one wall of each slot is plumb); the strip in its side joint. Beside the hall's low roof the one-course bars' plates stand {h.p['roof']['bay']['step_in']:g} in further in" if bay else "two plates, the bar, the strip in its side joint") + ". Ridge last."]), .155, wrap=190)
     sh.ptext(.9, 3.9, "LATER", .16, bold=True)
     sh.ptext(.9, 3.5, "Re-roof by small patches, never a whole slope at once: with both bays beside a rib stripped on one side the rib is close to falling. A roof bar, plate, strip or glass board can be changed alone; a plank comes out upward after the bars and keys above it.", .155, wrap=190)
     return sh

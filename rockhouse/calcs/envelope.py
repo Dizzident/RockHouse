@@ -11,6 +11,7 @@ import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as sl
 from ..model import House, FT
+from ..stone import roof_bars
 
 IN = 0.0254
 # The owner's accepted risk (2026-12-18), the same words in the README, the calculation report, sheet A-502 and docs/research/insulated_interlock.md
@@ -35,7 +36,8 @@ class P:
         s.tie = W["tie"] * IN; s.bar = W["width"] * IN * W["course"] * IN; s.course = W["course"] * IN
         b = c.get("base", {}); s.cg_bg = b.get("wall_cg_in", W["cavity"] - W["drain"]) * IN; s.slab_cg = b.get("slab_cg_in", 0.0) * IN; s.gravel = b.get("gravel_in", 0.0) * IN
         s.z_thick = b.get("thick_below", h.lv["rock"]) * FT; s.wrap = b.get("foot_wrap", False); s.brk = r.get("eave_break_in", 0.0) * IN; s.brk_h = r.get("eave_break_hall_in", r.get("eave_break_in", 0.0)) * IN; s.rgap = h.p["stone_unit"]["roof"]["gap"] * IN
-        s.cg_r = r["cg_in"] * IN; s.plank = r["plank_in"] * IN; s.plank_hall = r.get("plank_hall_in", r["plank_in"]) * IN; s.strut = r["strut_in"] * IN; s.strut_A = s.strut * r.get("strut_w", r["strut_in"]) * IN; s.rbar = W["width"] * IN * r["course"] * FT
+        rs = r["bay"] if roof_bars(h) == "bay" else r
+        s.cg_r = r["cg_in"] * IN; s.plank = r["plank_in"] * IN; s.plank_hall = r.get("plank_hall_in", r["plank_in"]) * IN; s.strut = rs["strut_in"] * IN; s.strut_A = s.strut * rs.get("strut_w", rs["strut_in"]) * IN; s.rbar = W["width"] * IN * r["course"] * FT
 
 
 # ---------------------------------------------------------------------------------------------------------------- finite volumes
@@ -91,9 +93,9 @@ def wall_U(p):
     R_ins = p.cg / p.kc; RT = p.c["Rsi"] + p.ts / p.ks + R_ins + p.c["R_vent"]; return RT, 1 / RT, p.c["cg"]["dU_gaps"] * (R_ins / RT) ** 2
 
 
-def roof_U(p, hall=False):
+def roof_U(p, hall=False, dU=None):
     """Rsi up | sandstone plank | cellular glass | ventilated cavity (granite ignored). Returns R_T, U0, dU air gaps."""
-    R_ins = p.cg_r / p.kc; RT = p.c["Rsi_up"] + (p.plank_hall if hall else p.plank) / p.ks + R_ins + p.c["R_vent"]; return RT, 1 / RT, p.c["cg"]["dU_gaps"] * (R_ins / RT) ** 2
+    R_ins = p.cg_r / p.kc; RT = p.c["Rsi_up"] + (p.plank_hall if hall else p.plank) / p.ks + R_ins + p.c["R_vent"]; return RT, 1 / RT, (p.c["cg"]["dU_gaps"] if dU is None else dU) * (R_ins / RT) ** 2
 
 
 @lru_cache(maxsize=None)
@@ -255,10 +257,12 @@ def compute(h):
     out["wall"] = dict(R_T=RT, U0=U0, dU_gaps=dUg, chi_tie=chi_t, chi_tie_closed=chi_cf, ties_m2=n_t, dU_ties=dUt, U=U, t_si=ts_, t_si_still=tss, rh_max=rh(p, ts_), rh_max_still=rh(p, tss),
                        t_sand_out=p.ti - p.dT * (c["Rsi"] + p.ts / p.ks) / RT, glaser=gl, rh_glaser=rh_g, U_nbc=1 / 3.08, cg_in=p.cg / IN, layers=[("sandstone", p.ts, p.ks), ("cellular glass", p.cg, p.kc), ("drained gap", p.gap, None), ("granite skin", p.tg, p.kg)])
     # ---- roof
+    bay = roof_bars(h) == "bay"; strut_w = h.p["roof"]["bay"]["strut_w"] if bay else h.p["roof"]["strut_w"]
+    if bay: from . import bayroof; F_ = bayroof.facts(h); n_bay = len(F_["plates"]) / F_["area"]
     for nm, hall in (("roof", False), ("roof_hall", True)):
-        RTr, U0r, dUgr = roof_U(p, hall); a_s = math.sqrt(p.strut_A / math.pi); chi_s, _, _ = point_chi(p, a_s, p.kg, p.cg_r, h.p["roof"]["cavity_in"] * IN, h.p["roof"]["granite_in"] * IN, p.kg, p.rbar / 2) if not hall else (out["roof"]["chi_strut"], 0, 0)
-        n_s = 2 / p.rbar; b_ = h.p["roof"]["boards"]; dUc = n_s * channel_psi(b_["chan"], b_["chan_d"], p.cg_r / IN) * p.kc * 2 * 2 ** .5 * (h.p["roof"]["strut_w"] / 2 + 3.25) * IN; Ur = U0r + dUgr + n_s * chi_s + dUc; tr, trs = tsi(p, Ur, c["Rsi_up"], c["Rsi_up"]), tsi(p, Ur, c["Rsi_still"], c["Rsi_up"])
-        out[nm] = dict(R_T=RTr, U0=U0r, dU_gaps=dUgr, chi_strut=chi_s, struts_m2=n_s, dU_struts=n_s * chi_s, dU_channels=dUc, U=Ur, t_si=tr, t_si_still=trs, rh_max=rh(p, tr), rh_max_still=rh(p, trs), U_before=None, U_nbc=1 / 5.02)
+        RTr, U0r, dUgr = roof_U(p, hall, h.p["roof"]["bay"]["dU_gaps"] if bay else None); a_s = math.sqrt(p.strut_A / math.pi); chi_s, _, _ = point_chi(p, a_s, p.kg, p.cg_r, h.p["roof"]["cavity_in"] * IN, h.p["roof"]["granite_in"] * IN, p.kg, 1 / n_bay if bay else p.rbar / 2) if not hall else (out["roof"]["chi_strut"], 0, 0)
+        n_s = n_bay if bay else 2 / p.rbar; b_ = h.p["roof"]["boards"]; dUc = n_s * channel_psi(b_["chan"], b_["chan_d"], p.cg_r / IN) * p.kc * 2 * 2 ** .5 * (strut_w / 2 + 3.25) * IN; Ur = U0r + dUgr + n_s * chi_s + dUc; tr, trs = tsi(p, Ur, c["Rsi_up"], c["Rsi_up"]), tsi(p, Ur, c["Rsi_still"], c["Rsi_up"])
+        out[nm] = dict(R_T=RTr, U0=U0r, dU_gaps=dUgr, chi_strut=chi_s, struts_m2=n_s, dU_struts=n_s * chi_s, dU_channels=dUc, U=Ur, t_si=tr, t_si_still=trs, rh_max=rh(p, tr), rh_max_still=rh(p, trs), U_before=None, U_nbc=1 / 5.02, U_level2=Ur - dUgr + roof_U(p, hall)[2])
     Rr0 = p.c["Rsi_up"] + p.plank / p.ks + c["R_cavity"] + h.p["roof"]["granite_in"] * IN / p.kg + c["Rse"]; out["roof"]["U_before"] = 1 / Rr0
     # ---- linear bridges
     rv = reveal(p); pr = pier(p, h.p["pier"]["depth"] * FT + p.tg + p.gap + p.cg - p.pb, h.p["pier"]["width"] * FT); co = corner(p); gr = grade(p); gs = grade(p, stop=True)
@@ -304,6 +308,10 @@ def compute(h):
     # ---- roof struts
     rb = verify(h, "roof"); Wb = rb["weight_lb"] * 4.448e-3; snow = (0.8 * h.p["climate"]["Ss"] + h.p["climate"]["Sr"]) * p.rbar * math.cos(h.pitch); N = (Wb + snow) / 2
     out["roof_struts"] = dict(bar_kN=Wb, snow_kN=snow, per_strut_kN=N, sigma=N / p.strut_A / 1000, limit=ltr * ss["sandstone"]["fc"], downslope_kN=Wb * math.sin(h.pitch), friction_kN=.6 * Wb * math.cos(h.pitch))
+    if bay:                                                             # the most loaded plate of any bar, and the longest and most leaning plate
+        P_ = [q for q in F_["plates"]]; Sn = (0.8 * h.p["climate"]["Ss"] + h.p["climate"]["Sr"]); Ns = bayroof.loads(h, Sn); i = max(range(len(P_)), key=Ns.__getitem__); q = F_["bars"][P_[i]["bar"]]
+        out["roof_struts"] = dict(bar_kN=q["weight"], snow_kN=Sn * q["plan"], per_strut_kN=Ns[i], sigma=Ns[i] / p.strut_A / 1000, limit=ltr * ss["sandstone"]["fc"], code=q["code"], length_m=max(v["length"] for v in P_) * IN,
+                                  lean=max(v["lean"] for v in P_), plates=len(P_), plates_m2=n_bay)
     # ---- construction moisture: vapour-only receding front to the room (an upper bound: liquid flow in the stone is faster)
     w = c["moisture_build"] * c["rho_sandstone"]; dp = es(18.0) - c["rh_winter"] * es(p.ti); t_y = c["mu_sandstone"] * w * p.ts ** 2 / (2 * 2e-10 * dp) / 3.156e7
     out["drying"] = dict(kg_m2=w * p.ts, w=w, dp=dp, years_vapour=t_y, first_year_kg_m2=w * math.sqrt(2 * 2e-10 * dp * 3.156e7 / (c["mu_sandstone"] * w)))

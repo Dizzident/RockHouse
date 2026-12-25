@@ -10,6 +10,7 @@ World axes are the model's: feet, x east, y north, z up. data.exr holds four tex
 import hashlib
 import json
 import math
+import os
 import struct
 import sys
 import itertools
@@ -18,7 +19,7 @@ import numpy as np
 from manifold3d import Manifold
 from .model import House, ROOT
 from .scene import box, union
-from .stone import Kit, attic_seat, rib_pockets, roof_axes, short_springers, strut_rows, strut_x, pocketed, ZX, fixes, bond_cut
+from .stone import Kit, two_course, attic_seat, rib_pockets, roof_axes, short_springers, strut_rows, strut_x, pocketed, ZX, fixes, bond_cut
 from . import heater as HT
 
 OUT = ROOT / "out" / "pieces"; COLS = 128
@@ -32,6 +33,7 @@ def fingerprint(root=ROOT):
     unreal/RockHouse/Scripts/rh.py repeats this to refuse stale pieces."""
     h = hashlib.sha1()
     for f in SOURCES: q = root / f; h.update(f.encode() + b"\0" + (q.read_bytes() if q.exists() else b"-") + b"\0")
+    if os.environ.get("RH_ROOF_BARS"): h.update(os.environ["RH_ROOF_BARS"].encode())      # stone.roof_bars(): its params half is in params.yaml above
     return h.hexdigest()
 
 
@@ -539,7 +541,8 @@ class Shell:
         hall roof up to the wing eave. The top course has no leg; at a gable it runs on to the ridge line."""
         h = self.h; K = self.kit; R = K.R; ROOF = M4(roof_axes(K.R)[:, :3]); Z = [[round(v * 12) for v in z] for z in h.roof_zones]; x0, x1 = Z[0][0], Z[-1][1]; e = Z[0][2]; top = round((h.D * 6 - e) / 18) - 2
         pre = dict(field="R", eave="RE", ridge="RR")
-        for side in ("HS", "HN"):
+        if K.bay: self.bay_bars(ROOF, e)
+        for side in () if K.bay else ("HS", "HN"):
             F = self.F[side]; low = round((Z[1][2] - e) / 18) if side == "HS" else 0
             for j in range(low, top + 1):
                 if j == top: runs = [(x0, x1, "ridge")]
@@ -569,6 +572,18 @@ class Shell:
             while u < ue: l = min(36, ue - u); self.put(f"RZ{l}", self.F["HS"].at(u, h.D * 6 - w_ / 2, h.ridge * 12 + z0_), (top, -u, "HS"), (0, 0, 3.0), part="granite_struts"); u += l
         while x < x1: self.put("SDa" if x == x0 else "SD" if x1 - x > 18 else "SD18", self.F["HS"].at(x, h.D * 6, h.ridge * 12) @ SAD, (-x, 0, "R"), (0, 0, 3.5), part="granite_ridge"); x += 36
 
+
+    def bay_bars(self, ROOF, e):
+        """The roof of bay-long bars (stone.bay_layout): the same parts as roof(). A two-course bar is keyed to its upper course, whose plank holds its plate B."""
+        h = self.h; R = self.kit.R
+        rows = {c: {k: strut_rows(two_course(R) if c == 2 else R, k) for k in (("field",) if c == 2 else ("field", "eave", "ridge"))} for c in (1, 2)}
+        for q in self.kit.bay:
+            side, x, y, n, c, kind = q["side"], q["x"], q["y"], q["n"], q["courses"], q["kind"]; F = self.F[side]; j = (y - e) // 18 + c - 1; z = h.z_top(y / 12) * 12
+            self.put(q["code"], F.at(x, y, z) @ ROOF, (j, -x, side), (0, 0, 3.0), part="granite_roof_" + side[1])
+            for s, yf, _, fl in rows[c][kind]:
+                for s_, u in q["legs"]:
+                    if s_ == s: self.put("RTr" if kind == "ridge" else ("RTA" if s < 0 else "RTB") if c == 2 else "RTu" if s < 0 else "RTd", F.at(x + u, y + yf - R.strut / 2, z + fl), (j, -x, side), (0, 0, 2.0), part="granite_struts")
+            if q["sq"] != "R": self.put("RBr" if kind == "ridge" else "RBD" if c == 2 else "RB", F.at(x + n, y, z) @ ROOF, (j, -x - n, side, 2), (0, 0, 2.4), part="roof_strips")
 
     def stack(self):
         """The heater's stack astride the ridge (rockhouse.heater): granite courses on the flue shell, two of them widened to

@@ -59,7 +59,8 @@ def main():
         res = dict(stamp=stone_stamp(House()), demand=A, roof_factor=AMP, rib={f"{n} {m}": v for (n, m), v in rb.items()}, rock={f"{n} {m}": v for (n, m), v in rk.items()}, gravity={k: v.result() for k, v in gr.items()}, wall={k: v.result() for k, v in wl.items()}, long={k: v.result() for k, v in lg.items()},
                    gable_strip=dict(free=r2(gable_strip(66.7)), tied=r2(gable_strip(24, z0=-99., top=-99.))))
     old = json.loads(OUT.read_text()) if OUT.exists() else {}
-    if "shake" in old: res["shake"] = old["shake"]                                # shake.py's own result
+    for k in ("shake", "shake_bay"):
+        if k in old: res[k] = old[k]                                              # shake.py's own results
     OUT.write_text(json.dumps(res, indent=1)); print(json.dumps(res, indent=1))
 
 

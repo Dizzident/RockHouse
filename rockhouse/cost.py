@@ -59,6 +59,7 @@ def price(bill, scenario="low", choice=None, C=COST):
         g["setting"] += n * sh["setting"]["crew_h"][i] * (sh["setting"]["h_hand"][i] if hand else sh["setting"]["h_piece"][i] + sh["setting"]["h_tonne"][i] * tonnes_each)
         g["programs and jigs"] += (0 if "shape_of" in t else 2 if t["chiral"] else 1) * v(sh["per_type"])
     if bill.get("lime_bed_m2"): out["stone: lime beds"]["wall and rib beds"] = bill["lime_bed_m2"] * v(C["lime_bed_m2"]); out["stone: lime beds"]["trial mixes, frost and healing tests"] = v(C["bedding_tests"])
+    if bill.get("plate_bed_m2"): out["stone: lime beds"]["under the feet of the roof plates"] = bill["plate_bed_m2"] * v(C["lime_bed_m2"])
     if bill.get("footing_pad_m3"): out["stone: lime beds"]["levelling layer under the footings"] = bill["footing_pad_m3"] * v(C["footing_pad_m3"])
     stone_work = sum(sum(g.values()) for k, g in out.items())
     out["stone: temporary works"]["scaffold, cranes"] = stone_work * v(sh["temporary"])

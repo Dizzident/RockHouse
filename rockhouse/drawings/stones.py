@@ -71,24 +71,25 @@ def block_types(h, proj):
     from .details import iso
     sh = Sheet("ST-101", "Stone types", proj); W, R = J(h); K = KD.model(h).K; n = KD.counts(h)
     def kit(code): return ST.to_trimesh(K.solid(code).transform(ST.SWAP))
+    bay = ST.roof_bars(h) == "bay"; q = max((b for b in K.bay if b["courses"] == 2 and not b["sq"]), key=lambda b: b["n"]) if bay else None
     T = [("W1", "Wall bar WB36", lambda: ST.to_trimesh(ST.make(h, "W1")), f"Sawn granite bar {W.width:.0f} x {W.course:.0f} x {W.t:g} in: wash, level land, upstand, a dovetail kerf along the back for the ties, a baffle kerf in each end. No tail: it stands on its land. Half bar WB18. {n['WB36'] + n['WB18']:,} set.", -38),
          ("WT", "Wall tie WT", lambda: kit("WT"), f"Loose granite, {inch(W.tie)} square, two to a bar: dovetail nose in the bar's kerf, across the {W.drain:g} in gap and {W.cavity - W.drain:g} in of cellular glass, tail and lug in the sandstone bed rebate. {inch(W.play)} play. {n['WT']:,} set.", -38),
          ("BF", "Baffle strip", lambda: kit("BF"), f"Loose granite strip {W.groove_w - .125:g} in thick standing in the kerfs of two bars; it closes the perpend and drains on to the wash below. {n['BF']:,} set.", -38),
          ("W2", "Pier block with baffle kerfs", lambda: ST.to_trimesh(ST.make(h, "W2")), "Plain pier block (36, 24 or 18 in each way, 21 in high), here with the kerfs that take the baffle where a skin panel ends against the pier.", 45),
          ("W3", "Window sill", lambda: ST.to_trimesh(ST.make(h, "W3")), f"One piece through the wall, 72 or 108 in; wash falls out from the glass line, rebate over the course below. {sum(v for k, v in n.items() if k[:2] in ('SL', 'TH'))} set.", -38),
-         ("R1", "Roof bar RF", lambda: ST.to_trimesh(ST.make(h, "R1")), f"v2 Z section on a {R.course:.2f} in course ({h.course * 12 * 18 / 21:.0f} in on plan): land, level heel in the plank rebate, sawn side lap with a gutter slot. {n['RF']:,} set.", -38),
+         (q["code"], f"Roof bar {q['code']}", lambda: kit(q["code"]), f"Two courses of the v2 Z section in one stone, {q['n']} in long: the longest field bar; land, level heel, side lap with a gutter slot, two plates at each end. {len(K.bay):,} roof bars of this family set.", -38) if bay else ("R1", "Roof bar RF", lambda: ST.to_trimesh(ST.make(h, "R1")), f"v2 Z section on a {R.course:.2f} in course ({h.course * 12 * 18 / 21:.0f} in on plan): land, level heel in the plank rebate, sawn side lap with a gutter slot. {n['RF']:,} set.", -38),
          ("R2", "Roof eave bar RE", lambda: ST.to_trimesh(ST.make(h, "R2")), "First course: square nose and drip, two heels, one in the granite eave plank and one in the plank above.", -38),
          ("R4", "Ridge saddle SD", lambda: ST.to_trimesh(ST.make(h, "R4")), "Over both top courses, 36 in long, its outer layer laps the next saddle with a gutter slot under it.", -38),
          ("HVLe", "Flat-arch end voussoir", lambda: kit("HVLe"), "Through the wall, one course deep. Its nose sits in the skewback of the pier; keys HK24 or HK12 close the arch.", -38),
          ("SR36", "Sandstone bar SR36", lambda: kit("SR36"), f"{h.ts * 12:.0f} in deep behind the cellular glass. The rebate in its bed takes the tails and lugs of the ties below. Lengths 36, 24, 18 and 12 in.", -38),
          ("PH144", "Hall plank PH144", lambda: kit("PH144"), f"Sandstone bar {R.plank_hall:g} in thick over the hall ({R.plank_t:g} in in the wings), plumb beds, one rebate for the bar heels, a level sawn seat at each end.", -38),
-         ("RTu", "Leaning plate RTu", lambda: kit("RTu"), f"Granite, {inch(R.strut)} x {inch(R.plate_w)}: one RTu and one RTd under each roof bar, leaning opposite ways. Foot in the plank rebate, head in a slot under the bar, through {R.cg:g} in of cellular glass. {n['RTu'] + n['RTd']:,} set.", -38)]
+         ("RTA" if bay else "RTu", f"Leaning plate {'RTA' if bay else 'RTu'}", lambda: kit("RTA" if bay else "RTu"), f"Granite, {inch(R.strut)} x {inch(R.plate_w)}: {'two RTA and two RTB under each bay-long bar' if bay else 'one RTu and one RTd under each roof bar'}, leaning opposite ways. Foot in the plank rebate, head in a slot under the bar, through {R.cg:g} in of cellular glass. {sum(n[c] for c in ('RTu', 'RTd', 'RTA', 'RTB')):,} set.", -38)]
     for i, (code, name, mk, txt, az) in enumerate(T):
         m = mk(); c, r = i % 4, i // 4; x, y = .9 + c * 7.6, 17.4 - r * 6.15
-        if code in ("WT", "RTu"): m.apply_scale(3.0)                     # small pieces drawn three times larger
+        if code in ("WT", "RTu", "RTA"): m.apply_scale(3.0)                     # small pieces drawn three times larger
         if code in ("R4", "W3"): mm = m.copy(); mm.vertices = np.c_[m.vertices[:, 2], m.vertices[:, 1], m.vertices[:, 0]]; mm.invert(); m = mm
-        iso(sh, m, (x, y + .9), (7.0, 4.7), f"{code}  {name.upper()}" + ("  (x3)" if code in ("WT", "RTu") else ""), az=az, el=28)
-        w = abs(m.volume) / 1728 / (27 if code in ("WT", "RTu") else 1); g = SAND if code in ("SR36", "PH144", "RW25") else GRAN
+        iso(sh, m, (x, y + .9), (7.0, 4.7), f"{code}  {name.upper()}" + ("  (x3)" if code in ("WT", "RTu", "RTA") else ""), az=az, el=28)
+        w = abs(m.volume) / 1728 / (27 if code in ("WT", "RTu", "RTA") else 1); g = SAND if code in ("SR36", "PH144", "RW25") else GRAN
         sh.ptext(x + 3.5, y + .55, f"{txt}\nVolume {w:.2f} cu ft, {w * g:,.0f} lb", .1, ha="center", wrap=82)
     sh.ptext(.9, 4.85, "SHOP NOTES", .16, bold=True)
     sh.ptext(.9, 4.5, "\n".join(["1. Drawn from the catalogue solids (rockhouse.stone.Kit) that the model sets and that are exported as STL in out/stl, true size in inches. The full catalogue is on ST-106.",
@@ -135,7 +136,8 @@ def bars(h, proj):
     r.note((yy - 2, zpk(yy - 2) + t1 + .5), (w3[0] + 2, zz + 26), "The bar bears on the land of the bar below and\non two leaning granite plates through the glass", .1)
     r.note((yy + 16, zpk(yy + 16) - 6), (w3[2] - 2, zz - 30), f"{R.plank_t:g} in sandstone plank, rebated;\n{R.plank_hall:g} in over the hall", .1, ha="right")
     r.note((yy - 14, zpk(yy - 14) + t1 + .5), (w3[2] - 2, zz - 20), f"{R.cavity:g} in cavity drains down the slope\nto the eave", .1, ha="right")
-    r.note((yy + 4, zpk(yy + 4) + (t0 + t1) / 2), (w3[2] - 2, zz - 10), f"{R.cg:g} in cellular glass on the planks; two granite plates,\n{inch(R.strut)} x {inch(R.plate_w)}, carry each bar through it (A-502)", .1, ha="right")
+    bay = ST.roof_bars(h) == "bay"
+    r.note((yy + 4, zpk(yy + 4) + (t0 + t1) / 2), (w3[2] - 2, zz - 10), f"{R.cg:g} in cellular glass on the planks; {'pairs of' if bay else 'two'} granite plates,\n{inch(R.strut)} x {inch(R.plate_w)}, carry each bar through it (A-502)", .1, ha="right")
     # 4. roof side lap: two field bars from the catalogue, cut square to the slope at mid-course
     K = Mo.K; A = K.solid("RF"); Bm = A.translate((R.width, 0, 0)); zm = R.course / 2 + 2; Mk = np.array([[1, 0, 0, 0], [0, -1, 0, 0], [0, 0, -1, zm]], float)
     s4 = .1875; w4 = (R.width - 22, -R.t - 3, R.width + 26, 4)
@@ -221,8 +223,8 @@ def edges(h, proj):
     # the lapped outer layer of glass boards
     b_ = h.p["roof"]["boards"]; tp, k = b_["top"], R.slope; c_ = R.course; cg = h.p["roof"]["cg_in"]
     f = View(sh, "Outer glass board, from above", (19.3, 1.9), (41 * .11, 40 * .11), (-2, -6), .11, '1 5/16" = 1\'-0"', unit="in"); f.rect(0, 0, 36, c_, "glass", "edge")
-    f.line([(36 - b_["side"], 0), (36 - b_["side"], c_)], "dim"); f.line([(0, b_["lap"]), (36, b_["lap"])], "dim"); a_ = h.p["roof"]["strut_in"] / 2; w_ = R.plate_w / 2 + 3.25; q_ = R.plate_w / 2
-    for x in (9, 27): f.rect(x - q_, c_ / 2 - a_, x + q_, c_ / 2 + a_, "granite", "edge"); f.line([(x - w_, c_ / 2 + 1), (x, c_ / 2 + w_ + 1), (x + w_, c_ / 2 + 1)], "cut", lw=4.0)
+    f.line([(36 - b_["side"], 0), (36 - b_["side"], c_)], "dim"); f.line([(0, b_["lap"]), (36, b_["lap"])], "dim"); bay = ST.roof_bars(h) == "bay"; rp = h.p["roof"]["bay"] if bay else h.p["roof"]; a_ = rp["strut_in"] / 2; q_ = rp["strut_w"] / 2; w_ = q_ + 3.25
+    for x in ([v + q_ for v in rp["lanes"]] if bay else (9, 27)): f.rect(x - q_, c_ / 2 - a_, x + q_, c_ / 2 + a_, "granite", "edge"); f.line([(x - w_, c_ / 2 + 1), (x, c_ / 2 + w_ + 1), (x + w_, c_ / 2 + 1)], "cut", lw=4.0)
     f.note((29, c_ / 2 + 3), (12, c_ + 3.5), f"Channel {b_['chan']:g} wide x {b_['chan_d']:g} deep round the uphill side of each strut", .09); f.text(18, -3, "DOWN THE SLOPE", .08); f.text(18, 5.6, "LAP LINES (HIDDEN)", .07)
     q = View(sh, "Board laps: side (left), up the slope (right)", (25.2, 1.9), (36 * .16, 18 * .16), (-7, -15), .16, '1 15/16" = 1\'-0"', unit="in"); m_ = tp / 2; sd, sl = b_["side"], b_["slot"]; g_ = .15
     q.poly([(-6, 0), (-g_, 0), (-g_, -m_ + g_), (-sd - g_, -m_ + g_), (-sd - g_, -tp), (-6, -tp)], "glass", "edge"); q.poly([(0, 0), (6, 0), (6, -tp), (-sd, -tp), (-sd, -m_), (-sd / 2 - sl / 2, -m_), (-sd / 2 - sl / 2, -m_ - sl), (-sd / 2 + sl / 2, -m_ - sl), (-sd / 2 + sl / 2, -m_), (0, -m_)], "glass", "edge")

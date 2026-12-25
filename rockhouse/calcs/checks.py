@@ -6,7 +6,7 @@ import math
 import numpy as np
 from dataclasses import dataclass
 from ..model import House, FT
-from ..stone import granite_weights, Joint, plank_section, wall_section, pier_edge, SKEW, zstrut_tension
+from ..stone import granite_weights, roof_bars, Joint, plank_section, wall_section, pier_edge, SKEW, zstrut_tension
 from .envelope import envelope, es
 
 IN = 0.0254
@@ -102,12 +102,68 @@ def bend(P, M):
 def stone_stamp(h):
     """Fingerprint of everything the stone-only results (concepts/allstone/results.json) depend on in params.yaml."""
     import hashlib
-    p = h.p; pick = {k: p.get(k) for k in ("plan", "wall", "levels", "rib", "roof", "pier", "deck", "stone_unit", "openings", "footing", "materials")}; return hashlib.sha1(json.dumps(pick, sort_keys=True, default=str).encode()).hexdigest()[:12]
+    p = h.p; pick = {k: p.get(k) for k in ("plan", "wall", "levels", "rib", "roof", "pier", "deck", "stone_unit", "openings", "footing", "materials")}; pick["roof"] = {k: v for k, v in p["roof"].items() if k not in ("bars", "bay")}; return hashlib.sha1(json.dumps(pick, sort_keys=True, default=str).encode()).hexdigest()[:12]      # the bars' size: the rigid-block and fire results are of ribs, walls and planks
 
 
 def allstone(h):
     """Results of concepts/allstone/calc.py (rigid blocks, no steel); refuses another geometry."""
     A = json.loads((Path(__file__).resolve().parents[2] / "concepts/allstone/results.json").read_text()); assert A["stamp"] == stone_stamp(h), "concepts/allstone/results.json is for another geometry: rerun concepts/allstone/calc.py"; return A
+
+
+def grooved(P, d):
+    """A plank's section cut by the grooves of the deck keys, d deep in both beds."""
+    import shapely.geometry as sg
+    Q = sg.Polygon(P).buffer(0).intersection(sg.box(d, -100, max(q[0] for q in P) - d, 100)); Q = max(getattr(Q, "geoms", [Q]), key=lambda q: q.area); return [tuple(q) for q in Q.exterior.coords[:-1]]
+
+
+def groove_at(p):
+    """The keys' grooves, m from a plank's bearing centre: a plank that also serves beside a cross wall clears its 5 ft pier."""
+    return (max(p["pier"]["cross_width"] * 6 - 6, p["rib"]["leaf_in"] / 2) + p["deck"]["key"]["clear"]) * IN
+
+
+def shake_result(AS, bay):
+    """The stored shake run of the roof that is built: 'shake' (36 in bars, filled by hand) or 'shake_bay' (written by concepts/v2_roof/shake_all.py): '1.0' and
+    '2.1' (runs, fallen, max_mm), note, and for the bay-long bars lean_g (direction -> g at which plates move and fall), the worse of a plain slope and the slope over the hall.
+    {} if it is missing."""
+    r = AS.get("shake_bay" if bay else "shake") or {}; g = r.get("lean_g") or {}; hall = r.get("hall") or {}      # its "now" entries are today's roof, run beside it
+    both = {s: dict(r[s], runs=r[s]["runs"] + q["runs"], fallen=r[s]["fallen"] + q["fallen"], max_mm=max(r[s]["max_mm"], q["max_mm"])) for s, q in hall.items() if s in r}
+    return dict(r, **both, lean_g={d: min((g[k][d] for k in ("bay", "hall") if d in g.get(k, {})), key=lambda v: v.get("falls", 9)) for d in g.get("bay", {})})
+
+
+def bay_checks(h, add, L, rs, own, PL):
+    """What bay-long roof bars ask for beyond the checks of the short ones (calcs.bayroof)."""
+    from . import bayroof as BR
+    p = h.p; ss, gr = p["materials"]["sandstone"], p["materials"]["granite"]; lt = p["materials"]["long_term_stress_ratio"]; R = Joint(h, "roof")
+    rare = BR.one_heavy(BR.planks(h, BR.SNOW_10K, 1.0), BR.PEAK)
+    for nm, t, hall in (("wings", R.plank_t, False), ("hall", R.plank_hall, True)):
+        P = plank_section(R, t); A = props(P)[0] * IN ** 2
+        for lab, Q, lim_b, k in (("", PL, lt, "20% of MOR, the lasting limit (also for shear: no shear strength is given, the principal tension is what cracks)"), (", 1-in-10,000-year snow, sandstone 20% weaker", rare, .8 * .5, "half the MOR, a short load, on stone 20% weaker")):
+            mine = [q for q in Q if q["hall"] == hall]
+            V = max(BR.shear(q, own(P), q["face"][e], e) for q in mine for e in (0, 1))
+            add("Stone", f"Roof plank at the rib's face, {nm}{lab}: shear", 1.5 * V / A / 1000, lim_b * ss["mor"], "MPa", f"{V:.0f} kN just inside the face, plates near it and beyond included, 1.5 V/A on the rebated section; {k}")
+            if lab:
+                M = max(BR.moment(q, own(P), v) for q in mine for v in np.linspace(0, q["span"], 121))
+                add("Stone", f"Roof plank at its rebate, {nm}{lab}: bending", bend(P, M), lim_b * ss["mor"], "MPa", f"{M:.1f} kNm, {BR.SNOW_10K} kPa of snow on the bars; {k}")
+    # bed gone or badly set under one plate: rare and local, a plank beside it helps
+    gone = BR.one_heavy(BR.planks(h, L["snow"], 1.0), BR.BED); N = BR.BED * max(BR.loads(h, L["snow"], 1.0)); how = f"one plate at {BR.BED:g} times the mean, {N:.0f} kN, with snow; the others on that plank at the mean"
+    rp = p["roof"]["bay"]; Pcr = math.pi ** 2 * gr["E"] * 1000 * rp["strut_w"] * rp["strut_in"] ** 3 * IN ** 4 / 12 / rs["length_m"] ** 2
+    add("Envelope", "Plate bed gone or badly set: buckling", N, Pcr / 2, "kN", f"One plate at {BR.BED:g} times the mean, with snow; Euler over 2, not 3")
+    add("Envelope", "Plate bed gone or badly set: bearing on the sandstone", N / (rp["strut_w"] * rp["strut_in"] * IN ** 2) / 1000, .3 * ss["fc"], "MPa", f"{N:.0f} kN on the level end; 0.3 f'c, not 0.2")
+    for nm, t, hall in (("wings", R.plank_t, False), ("hall", R.plank_hall, True)):
+        P = plank_section(R, t); Pk = grooved(P, p["deck"]["key"]["d"]); x_ = groove_at(p); mine = [q for q in gone if q["hall"] == hall]; lim = .5 * ss["mor"]
+        add("Stone", f"Plate bed gone or badly set, {nm} plank at its rebate: bending", bend(P, max(BR.moment(q, own(P), x) for q in mine for x in np.linspace(0, q["span"], 61))), lim, "MPa", how + "; half the MOR")
+        add("Stone", f"Plate bed gone or badly set, {nm} plank at the grooves of the deck keys", bend(Pk, max(BR.moment(q, own(P), x) for q in mine for x in (x_, q["span"] - x_))), lim, "MPa", how + "; half the MOR")
+        add("Stone", f"Plate bed gone or badly set, {nm} plank at the rib's face: shear", 1.5 * max(BR.shear(q, own(P), q["face"][e], e) for q in mine for e in (0, 1)) / (props(P)[0] * IN ** 2) / 1000, lim, "MPa", how + "; half the MOR")
+    Rm = BR.lower_room(h); add("Envelope", "A roof bar lowered straight down: least room between its slots and its plates", min(Rm.values()) * 25.4, 25.4 / 8, "mm", "The bar raised 0 to 3 in above its seats, level, to the nearer wall: " + ", ".join(f"{k} {v * 25.4:.1f}" for k, v in Rm.items()) + " mm", kind="min")
+    B = BR.bar(h); how = f"{B['code']}, {B['n']} in, on the outer plates {B['span']:.2f} m apart, land below ignored: own {B['weight']:.0f} kN and {B['above']:.0f} kN of the row above on its land"
+    add("Stone", "Roof bar as a beam, lasting load", B["lasting"], lt * gr["mor"], "MPa", how + "; true section with slot and weep, free to bend sideways; 20% of MOR")
+    add("Stone", "Roof bar as a beam, 1-in-10,000-year snow and a hail layer", B["total"], .5 * gr["mor"], "MPa", how + f", {B['snow']:.0f} kN of snow and hail; of it {B['across']:.2f} MPa from the part across the slope and {B['along']:.2f} from the part along it (not at the same fibre); half the MOR for a short load")
+    for lab in ("design", "upper"):
+        add("Durability", f"Roof bar as a beam after 10,000 years' weathering on its face, {lab} rate ({B[f'worn_{lab}_mm']:.0f} mm), with that snow", B["worn_" + lab], .5 * gr["mor"], "MPa", "The same bar and load with the face worn away; half the MOR")
+    add("Stone", "Roof bar lifted at two points (its own weight, twice)", B["lift"], .5 * gr["mor"], "MPa", f"{B['weight']:.0f} kN slung at its very ends, the worst way up it can lie; half the MOR")
+    add("Envelope", "Roof plate heads and feet: friction the lean asks for on the level ends", rs["lean"], .6 / 1.5, "-", f"The most leaning plate, {math.degrees(math.atan(rs['lean'])):.1f} degrees; friction 0.6, factor 1.5. The corner of the slot only catches a plate unloaded for a moment")
+    dT = p["climate"]["t_max"] + 30 - p["climate"]["t_min"]; n = max(q["n"] for q in BR.facts(h)["bars"])
+    add("Durability", "Longest roof bar's thermal movement vs its side joint", gr["alpha"] * n * 25.4 * dT, R.gap * 25.4, "mm", f"{n} in bar, {dT} C range including sun heating")
 
 
 def fire_checks(h, add):
@@ -359,29 +415,38 @@ def run(h=None):
     add("Steel", "Window mullion M1: wind deflection", 5 * (w / 1.4 * .75) * lm ** 4 / (384 * E * s["I"]) * 1000, lm / 175 * 1000, "mm", "L/175, service wind")
     # ---- stone
     lt = p["materials"]["long_term_stress_ratio"]; ss, gr = p["materials"]["sandstone"], p["materials"]["granite"]
+    bay = roof_bars(h) == "bay"
+    if bay:                                                      # bay-long bars: the skin comes down on the planks at the plates, near their ends (calcs.bayroof)
+        from . import bayroof as BR
+        PL = BR.one_heavy(BR.planks(h, L["snow"], 1.0), BR.PEAK); own = lambda P: props(P)[0] * IN ** 2 * ss["gamma"] + L["glass"] * 18 * IN      # a plank and its glass, kN/m
+        worst = lambda f, hall, warm=None: max(f(q) for q in PL if q["hall"] == hall and (warm is None or q["warm"] == warm))
     # roof planks: real section with the rebate for the bar heels; the plank carries itself, one course of granite and its snow
     R = Joint(h, "roof"); gw = granite_weights(h); Kp = h.tan; strip = 18 * IN; lim = lt * ss["mor"]; cs_ = math.cos(h.pitch); spans = plank_spans(h); rb = p["rib"]
     def plank_w(t): P = plank_section(R, t); return P, props(P)[0] * IN ** 2 * ss["gamma"] + (L["granite"] + L["snow"]) * strip      # kN/m, service
     for nm, t, sp in (("wings", R.plank_t, spans[0]), ("hall", R.plank_hall, spans[1])):
-        P, w = plank_w(t); add("Stone", f"Roof plank at its rebate, {nm}: bending over {sp:g} ft", bend(P, w * (sp * FT) ** 2 / 8), lim, "MPa",
-                               f"{t:g} in bar less the rebate for the bar heels, {w:.1f} kN/m, simple span between bearing centres; tension limited to 20% of MOR for long-term crack growth")
+        P, w = plank_w(t); M_ = w * (sp * FT) ** 2 / 8; said = f"{w:.1f} kN/m"
+        if bay: M_ = worst(lambda q: max(BR.moment(q, own(P), x) for x in np.linspace(0, q["span"], 121)), nm == "hall"); said = f"own weight and glass {own(P):.1f} kN/m, the bars' weight and snow at their plates, the most loaded plank; {w * (sp * FT) ** 2 / 8:.1f} kNm if spread, {M_:.1f} here"
+        add("Stone", f"Roof plank at its rebate, {nm}: bending over {sp:g} ft", bend(P, M_), lim, "MPa",
+            f"{t:g} in bar less the rebate for the bar heels, {said}, simple span between bearing centres; tension limited to 20% of MOR for long-term crack growth")
     bk = p["roof"].get("eave_break_hall_in", p["roof"].get("eave_break_in", 0))
     if bk:                                                                       # the warm row over a long wall, its lower bed cut back for the eave break: the hall's span is the longest
         import shapely.geometry as sg_
         Pc = [tuple(q) for q in sg_.Polygon(plank_section(R, R.plank_hall)).intersection(sg_.box(bk, -100, 100, 100)).exterior.coords[:-1]]; wc = props(Pc)[0] * IN ** 2 * ss["gamma"] + (L["granite"] + L["snow"]) * strip
-        add("Stone", f"Roof plank cut back {bk:g} in for the eave break, hall: bending over {spans[1]:g} ft", bend(Pc, wc * (spans[1] * FT) ** 2 / 8), lim, "MPa", f"{R.plank_hall:g} in plank less the rebate and the {bk:g} in cut at its lower bed, carrying a full course of granite and snow, {wc:.1f} kN/m")
-    import shapely.geometry as sg_k
+        Mc = worst(lambda q: max(BR.moment(q, own(Pc), x) for x in np.linspace(0, q["span"], 121)), True, True) if bay else wc * (spans[1] * FT) ** 2 / 8
+        add("Stone", f"Roof plank cut back {bk:g} in for the eave break, hall: bending over {spans[1]:g} ft", bend(Pc, Mc), lim, "MPa", f"{R.plank_hall:g} in plank less the rebate and the {bk:g} in cut at its lower bed, carrying a full course of granite and snow, {wc:.1f} kN/m")
     D_ = p["deck"]["key"]
     for nm, t, sp in (("wings", R.plank_t, spans[0]), ("hall", R.plank_hall, spans[1])):      # at the grooves of the deck keys, both beds cut
-        P, w = plank_w(t); y1_ = max(q[0] for q in P); Pk = sg_k.Polygon(P).buffer(0).intersection(sg_k.box(D_["d"], -100, y1_ - D_["d"], 100)); Pk = max(getattr(Pk, "geoms", [Pk]), key=lambda q: q.area); x_ = (max(p["pier"]["cross_width"] * 6 - 6, rb["leaf_in"] / 2) + D_["clear"]) * IN      # a plank that also serves beside a cross wall, whose 5 ft pier it clears: 27 in from the bearing's centre
-        add("Stone", f"Roof plank at the grooves of the deck keys, {nm}", bend([tuple(q) for q in Pk.exterior.coords[:-1]], w * x_ * (sp * FT - x_) / 2), lim, "MPa", f"Both beds grooved {D_['d']:g} in deep, {x_ / IN:.0f} in from the bearing's centre, where the plank bends least; 20% of MOR")
-    P, w = plank_w(R.plank_hall); Lp = (h.bay("hall") * 12 - R.gap) * IN; Rr = w * Lp / 2; sw = (R.seat[1] + R.drop) / Kp - R.seat[0]; A_, cy = props(P)[:2]
+        P, w = plank_w(t); Pk = grooved(P, D_["d"]); x_ = groove_at(p)      # 27 in from the bearing's centre
+        Mk = worst(lambda q: max(BR.moment(q, own(P), x) for x in (x_, q["span"] - x_)), nm == "hall") if bay else w * x_ * (sp * FT - x_) / 2
+        add("Stone", f"Roof plank at the grooves of the deck keys, {nm}", bend(Pk, Mk), lim, "MPa", f"Both beds grooved {D_['d']:g} in deep, {x_ / IN:.0f} in from the bearing's centre, where the plank bends least; 20% of MOR")
+    P, w = plank_w(R.plank_hall); Lp = (h.bay("hall") * 12 - R.gap) * IN; Rr = w * Lp / 2; Rr = worst(lambda q: max(BR.reaction(q, own(P), e_) for e_ in (0, 1)), True) if bay else Rr; sw = (R.seat[1] + R.drop) / Kp - R.seat[0]; A_, cy = props(P)[:2]
     add("Stone", "Plank seat on a rib, hall: bearing", Rr / (rb["leaf_in"] * IN * sw * IN) / 1000, 0.25 * ss["fc"], "MPa", f"Half a {h.bay('hall'):g} ft plank with granite and snow, {Rr:.0f} kN, on a level sawn seat {sw:.1f} x {rb['leaf_in']:g} in; 0.25 f'c")
     yr = (A_ * IN ** 2 * ss["gamma"] * cy + (L["granite"] + L["snow"]) * strip * (R.seat[0] + R.heel / 2)) / w                                      # line of the load: own weight at the centroid, the granite on the heel
     add("Stone", "Plank seat, hall: line of load from the middle of the seat", abs(yr - R.seat[0] - sw / 2), sw / 2, "in", "Level seat with a plumb stop: the plank neither slides nor tips; no load on its neighbours")
     # end-bay plank: runs over the gable to the verge in one piece. Hogging over the gable puts the rebate in tension
     Z = h.roof_zones; a1 = -h.ts - (Z[0][0] + .5); a2 = -h.ts - Z[0][0]; P, w = plank_w(R.plank_t); wp = props(P)[0] * IN ** 2 * ss["gamma"]; leg = gw["verge"] * R.course / 12 * FT ** 3 * gr["gamma"]
     Mh = wp * (a1 * FT) ** 2 / 2 + (w - wp) * (a2 * FT) ** 2 / 2 + leg * a2 * FT
+    if bay: Mh = own(P) * (a1 * FT) ** 2 / 2 + max(sum(N * max(o - (q["s0"] * IN + a), q["s0"] * IN + a - (h.L * 12 * IN - o), 0) for a, N in q["at"]) for q in PL for o in [-h.ts * 12 * IN])      # the plates that stand outboard of the sandstone
     add("Stone", "End-bay plank: bending over the gable, verge side", bend(P, -Mh), lim, "MPa", f"Cantilever {a1 * 12:.0f} in past the sandstone with the verge bar and its leg; rebate on the tension side")
     # flat arches over the outer openings
     FA, sl, ov = flat_arches(h); mu = p["friction"]["stone_stone"]; big = max(FA, key=lambda q: q["H"]); steep = max(FA, key=lambda q: q["slide"])
@@ -493,9 +558,10 @@ def run(h=None):
     K_ = p["deck"]["key"]; kh = (K_["z"][1] - K_["z"][0]) * IN; q_ = 90.0 / 2; gw_ = K_["waist"] * IN
     add("Seismic", "Deck key: bending across its waist", q_ * (K_["d"] / 2 * IN + Joint(h, "roof").gap * IN / 2) / (kh * gw_ ** 2 / 6) / 1000, gr["mor"] / 2, "MPa", f"90 kN along the worst joint (low courses, whole roof pushed along the house, review 2026-12-22) on two keys, each {K_['waist']:g} x {kh / IN:.3g} in at the waist; half the MOR for a short load")
     add("Seismic", "Deck key: bearing on the side of its groove", q_ / (K_["d"] * IN * kh) / 1000, 0.25 * ss["fc"], "MPa", "Same force on one flank in the sandstone; 0.25 f'c")
-    sk_ = AS["shake"]
-    for sc in ("1.0", "2.1"):
-        v_ = sk_[sc]; add("Seismic", f"Roof bars shaken, {'design earthquake' if sc == '1.0' else 'about the 1 in 10,000 year one (2.1 times, estimate)'}: struts fallen", v_["fallen"], 0.5, "of 16", f"3-D rigid-body run of 6 courses x 5 bars on their granite plates (concepts/allstone/shake.py), {v_['runs']} synthetic records matched to the site, x 1.5 at the roof, friction 0.5, stops in the joints; bars move {v_['max_mm']:g} mm at most. {sk_['note']}")
+    sk_ = shake_result(AS, bay); gone = [s for s in ("1.0", "2.1") if s not in sk_]
+    if gone: add("Seismic", f"Roof bars shaken: concepts/allstone/results.json has no 'shake_bay' result at {' and '.join(gone)} times the design earthquake", 1, .5, "-", "The stored 'shake' run is of 36 in bars; it says nothing about bay-long ones")
+    for sc in [s for s in ("1.0", "2.1") if s not in gone]:
+        v_ = sk_[sc]; add("Seismic", f"Roof bars shaken, {'design earthquake' if sc == '1.0' else 'about the 1 in 10,000 year one (2.1 times, estimate)'}: struts fallen", v_["fallen"], 0.5, f"of {v_['runs']}", f"3-D rigid-body run of {'a whole slope, eave to ridge, three stones wide,' if bay else '6 courses x 5 bars'} on their granite plates ({'concepts/v2_roof/slope.py' if bay else 'concepts/allstone/shake.py'}), {'16 records on a plain slope and 5 over the hall' if bay else str(v_['runs']) + ' synthetic records'} matched to the site, x 1.5 at the roof, friction 0.5, stops in the joints; bars move {v_['max_mm']:g} mm at most. {sk_['note']}" + (". A plain slope leaned slowly until a plate falls: " + ", ".join(f"{d} {v['falls']:g} g" for d, v in sk_["lean_g"].items() if "falls" in v) if sk_.get("lean_g") else ""))
     # ---- envelope
     for nm, k, sn in (("Roof", "roof", math.sin(h.pitch)), ("Wall", "wall", 1.0)):
         u = p["stone_unit"][k]
@@ -526,7 +592,7 @@ def run(h=None):
     E = envelope(h); t = E; w, rf, wi, pr, gd, co, ev, tz, sk, rs, st_, dr = (E[k] for k in ("wall", "roof", "window", "pier", "grade", "corner", "eave", "ties", "skin", "roof_struts", "struts", "drying"))
     c_ = p["thermal"]; cgk = c_["cg"]["k"]; to_ = t["t_out"]; rhp = 100 * t["rh_in"]
     add("Thermal", f"Outer wall U: {w['cg_in']:g} in cellular glass, two granite ties a bar, air gaps between the boards", w["U"], w["U_nbc"], "W/m2K", f"ISO 6946: U0 {w['U0']:.3f} (granite skin beyond the drained gap ignored, R {c_['R_vent']}) + boards dry-laid, Annex F level 2, {w['dU_gaps']:.3f} + ties {w['ties_m2']:.1f}/m2 x chi {w['chi_tie']:.4f} W/K (axisymmetric finite volumes; closed form {w['chi_tie_closed']:.4f}) = {w['dU_ties']:.3f}. Limit: NBC 9.36.2.6 zone 7A, RSI 3.08; cellular glass k {cgk} W/mK")
-    add("Thermal", f"Roof U: {p['roof']['cg_in']:g} in cellular glass on the planks, two granite plates a bar", rf["U"], rf["U_nbc"], "W/m2K", f"U0 {rf['U0']:.3f} + air gaps {rf['dU_gaps']:.3f} (ISO 6946 Annex F level 2, kept though the boards are laid in staggered layers) + struts {rf['struts_m2']:.1f}/m2 x {rf['chi_strut']:.4f} W/K = {rf['dU_struts']:.3f} + the water channels cut in the glass above them {rf['dU_channels']:.4f}; it was {rf['U_before']:.2f} with bare planks and 0.33 with 5 1/2 in of glass. Meets NBC's prescriptive cathedral roof (RSI 5.02) outright (2026-12-19)")
+    add("Thermal", f"Roof U: {p['roof']['cg_in']:g} in cellular glass on the planks, {f"{rf['struts_m2']:.1f} granite plates a m2" if bay else "two granite plates a bar"}", rf["U"], rf["U_nbc"], "W/m2K", f"U0 {rf['U0']:.3f} + air gaps {rf['dU_gaps']:.3f} " + (f"(ISO 6946 Annex F level 1: two layers of boards, joints staggered, lie on the planks with no cavity on the warm side, BR 443 4.8.1; with level 2 U would be {rf['U_level2']:.3f}{', over the limit' if rf['U_level2'] > rf['U_nbc'] else ''})" if bay else "(ISO 6946 Annex F level 2, kept though the boards are laid in staggered layers)") + f" + struts {rf['struts_m2']:.1f}/m2 x {rf['chi_strut']:.4f} W/K = {rf['dU_struts']:.3f} + the water channels cut in the glass above them {rf['dU_channels']:.4f}; it was {rf['U_before']:.2f} with bare planks and 0.33 with 5 1/2 in of glass. Meets NBC's prescriptive cathedral roof (RSI 5.02) outright (2026-12-19)")
     add("Thermal", f"Wall face at {to_} C where air is still (Rsi {t['Rsi_still']}): indoor RH vs condensation", rhp, 100 * w["rh_max_still"], "%", f"Face {w['t_si_still']:.1f} C ({w['t_si']:.1f} C at Rsi {t['Rsi']}); the sandstone's outer face stays at {w['t_sand_out']:.1f} C. The bare sandstone of the hall, entry and rec room is the warm inner leaf")
     add("Thermal", f"Wall: indoor RH vs interstitial condensation (Glaser) at {to_} C", rhp, 100 * w["rh_glaser"], "%", f"Highest indoor RH with none anywhere in the build-up, outdoor 90% RH; cellular glass sd {c_['cg']['sd_m']} m is the vapour control, on the cold side of the sandstone")
     add("Thermal", f"Window jamb: frame in the cellular glass plane, deep sandstone reveal (2-D plan) at {to_} C: indoor RH vs condensation", rhp, 100 * wi["rh_max"], "%", f"psi {wi['psi']:.3f} W/mK; coldest jamb face {wi['t_jamb']:.1f} C. At the inner sandstone face (v2's rule) psi was 1.85 and the jamb -5.7 C")
@@ -570,9 +636,11 @@ def run(h=None):
     add("Envelope", "Skin tie: lug bearing on the sandstone nib, one tie missing", tz["lug_bearing_one"], tz["limit_lug"], "MPa", f"{p['stone_unit']['wall']['lug']:g} in lug on the nib of the sandstone's bed rebate; limit 0.2 f'c sandstone")
     add("Envelope", "Skin tie: nose bearing in the bar's kerf", tz["nose_bearing"], tz["limit_nose"], "MPa", "Half the kerf depth less the play; limit 0.2 f'c granite")
     add("Envelope", "Skin bar: centre of weight on its land", sk["cg_n_in"], sk["land_in"], "in", f"Section with the tie kerf: {sk['cg_n_in']:.2f} in from the face, land {sk['land_in']:g}-{sk['lip_in']:g} in. Alone it stands to {sk['a_alone_g']:.3f} g; past that it leans on its ties within the {p['stone_unit']['wall']['play']:g} in play ({1000 * sk['lean_kN']:.0f} N a bar)", kind="min")
-    Ls = (p["roof"]["cavity_in"] + p["roof"]["cg_in"]) / math.cos(h.pitch) * IN + .05; sz_ = f"{p['roof']['strut_w']:g} x {p['roof']['strut_in']:g} in"; Is = p["roof"]["strut_w"] * p["roof"]["strut_in"] ** 3 * IN ** 4 / 12; Pcr = math.pi ** 2 * gr["E"] * 1000 * Is / Ls ** 2
+    rp = p["roof"]["bay"] if bay else p["roof"]
+    Ls = rs["length_m"] if bay else (p["roof"]["cavity_in"] + p["roof"]["cg_in"]) / math.cos(h.pitch) * IN + .05; sz_ = f"{rp['strut_w']:g} x {rp['strut_in']:g} in"; Is = rp["strut_w"] * rp["strut_in"] ** 3 * IN ** 4 / 12; Pcr = math.pi ** 2 * gr["E"] * 1000 * Is / Ls ** 2
     add("Envelope", "Roof strut: buckling across its thin way, pinned (bar and snow)", rs["per_strut_kN"], Pcr / 3, "kN", f"{sz_} granite plate, {Ls / IN:.0f} in from the plank's rebate to the bar's slot through {p['roof']['cg_in']:g} in of glass; Euler with E {gr['E'] / 1000:g} GPa over 3")
-    add("Envelope", "Roof strut: bearing on the sandstone plank (bar and snow)", rs["sigma"], rs["limit"], "MPa", f"Bar {rs['bar_kN']:.1f} kN + snow {rs['snow_kN']:.1f} kN on two {sz_} plates; down the slope {rs['downslope_kN']:.1f} kN is held by the struts' heads in the bar's slot. Limit 0.2 f'c sandstone")
+    add("Envelope", "Roof strut: bearing on the sandstone plank (bar and snow)", rs["sigma"], rs["limit"], "MPa", f"The most loaded plate of the roof, under a {rs['code']}: {rs['per_strut_kN']:.1f} kN, {BR.PEAK} times the mean, on its {sz_} level end. Limit 0.2 f'c sandstone" if bay else f"Bar {rs['bar_kN']:.1f} kN + snow {rs['snow_kN']:.1f} kN on two {sz_} plates; down the slope {rs['downslope_kN']:.1f} kN is held by the struts' heads in the bar's slot. Limit 0.2 f'c sandstone")
+    if bay: bay_checks(h, add, L, rs, own, PL)
     for nm, trib, sd, wn_ in (("Wing", wb, wd, .35), ("Hall", hb, p["pier"]["hall_depth"], .6)):
         lo, hi = 0.0, 14.0
         for _ in range(10):

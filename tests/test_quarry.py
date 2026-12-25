@@ -6,6 +6,7 @@ from rockhouse import cost
 from rockhouse.bill import build
 from rockhouse.model import ROOT, FT
 from rockhouse.pieces import Shell
+from rockhouse.stone import roof_bars
 from rockhouse.model import House
 
 
@@ -18,7 +19,8 @@ def test_only_stone_in_compression_comes_from_rejects(bill):
     for t in R:
         assert t["kind"] in ("footing", "sandstone_wall", "granite_pier", "granite_wall", "granite_head") and "lintel" not in t["name"].lower()
         assert all(a <= e for a, e in zip(sorted(t["dims"]), env)), t["id"]
-    v = lambda L: sum(t["ft3"] * t["count"] for t in L); assert .56 < v(R) / v([t for t in bill["pieces"] if t["kind"] != "steel"]) < .75       # .60 until the 96 in footing blocks (earthquake pressure on the rock, 2026-12-22): they bend, and no reject block is that long
+    least = .55 if roof_bars(House()) == "bay" else .56      # bay-long roof bars are prime stone and weigh a little more
+    v = lambda L: sum(t["ft3"] * t["count"] for t in L); assert least < v(R) / v([t for t in bill["pieces"] if t["kind"] != "steel"]) < .75       # .60 until the 96 in footing blocks (earthquake pressure on the rock, 2026-12-22): they bend, and no reject block is that long
 
 
 def test_split_faces_leave_the_beds_sawn(bill):
