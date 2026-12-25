@@ -10,7 +10,7 @@ This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at 
 
 ## Renderings
 
-Made from the model on 2026-12-23.
+Made from the model on 2026-12-24.
 
 ### Outside
 
