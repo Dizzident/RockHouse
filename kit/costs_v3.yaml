@@ -1,0 +1,58 @@
+# Prices v3 needs that v2 never did, in 2025 Canadian dollars, [low, high] as in kit/costs.yaml, which prices everything else unchanged.
+# low: an established supply; high: a one-off. ASSUMED means a planning estimate that needs a quote.
+light_fill_m3:   {v: [130, 230], unit: "$/m3 placed: expanded clay or shale (fired, as lasting as pottery): the insulation over the vaults and under the floor. Foamed glass gravel only as a stopgap: thin glass walls rot in damp ground within some centuries",
+                  src: "foamed glass gravel US$70-100/yd3 (greenbuildingadvisor.com, undated) = C$125-180/m3, plus C$10-50 to place by conveyor; expanded clay ASSUMED alike"}
+flags_m2:        {v: [106, 418], unit: "$/m2 of hill: granite flags 4-6 in thick split from reject blocks, a third more for the laps, lapped like slates by an excavator with a vacuum lifter",
+                  src: "built up from kit/costs.yaml and kit/stones.yaml: raw block 80-350 $/m3 at a yield of 0.45-0.30 on 0.17 m3/m2, freight 40-150 $/t on 0.45 t/m2, splitting 25-70 $/m2; laying 25-60 $/m2 ASSUMED"}
+clay_m3:         {v: [80, 250], unit: "$/m3: 3 in of local silty clay, puddled wet under the flags as in a canal: it seals the laps if the drain above ever silts up", src: ASSUMED}
+rubble_m3:       {v: [45, 110], unit: "$/m3: clean crushed rock and cobbles, drainage layer, placed", src: "ASSUMED; under kit/costs.yaml gravel_m3 (60-140), which is washed and laid in a cellar"}
+hill_soil_m3:    {v: [35, 100], unit: "$/m3: stony topsoil, much of it stripped from the lot, spread and sown with meadow", src: ASSUMED}
+hill_fill_m3:    {v: [25, 70], unit: "$/m3: flank of the hill: rock and gravel fill, shaped", src: ASSUMED}
+rough_t:         {v: [70, 200], unit: "$/t: rough quarry blocks of 2-5 t as they come, coursed by an excavator: the abutments behind the end walls",
+                  src: "wall stone C$249.50/t retail (greelysand.com), utility armour rock C$127/t (Ottawa classified): bulk rejects ASSUMED cheaper, plus placing"}
+seal_m2:         {v: [45, 140], unit: "$/m2: 40 mm of quicklime, metakaolin and crushed brick on the back of the vaults (Roman cistern render), in the warm: second line against water, and the air barrier", src: "ASSUMED; lime_bed_m2 is 35-125 for a tenth of it in every joint"}
+valley_drain_m:  {v: [120, 350], unit: "$/m: channel over each wall, formed in the render, washed stone, outlet through the end wall", src: ASSUMED}
+floor_flags_m3:  {v: [550, 1900], unit: "$/m3: 5 in stone floor on the light fill, laid", src: "kit/costs.yaml basement_floor_m3"}
+panel_ft2:       {v: [80, 190], unit: "$/ft2: insulated oak-faced panel wall in an arch where there is no glass; replaceable", src: ASSUMED}
+heater:          {v: [60000, 150000], unit: "$: masonry heater with a listed two-sided core in soapstone, granite chimney through the hill", src: "ASSUMED; v2's four-sided one is 350-920 thousand"}
+# services: v2's plant is 90 kW with 25 bores for 16,800 ft2; these are the same items at house size
+centering:       {v: [80000, 170000], unit: "$: two light rolling centres 10 ft long, steel ribs and timber lagging, for a vault 14 to 18 ft high; reused down the row and on the next house",
+                  src: "ASSUMED; v2's support_frame (150-300 thousand) carries a 403 kN ring 54 ft up, this one about 190 kN at a quarter of the height"}
+struts:          {v: [15000, 40000], unit: "$: steel struts between the inner walls at the springing while the wings go up, taken out as the middle vault closes; props for the wedges over the doors", src: ASSUMED}
+trim:            {v: [200, 800], unit: "$ per front-wall stone split roughly to the curve of the arch and pinned in a thick lime bed, as the spandrels of stone bridges", src: ASSUMED}
+cold_joint_ft:   {v: [35, 110], unit: "$/ft: cellular glass strip in the 7 in joint between the cold porch and the warm vault, closed with lime outside", src: ASSUMED}
+edge_ft:         {v: [60, 160], unit: "$/ft: 42 in galvanized fence inside a juniper hedge along the tops of the front walls: the roof can be walked on", src: ASSUMED}
+services:
+  loop_field:     {v: [10000, 25000], src: "ASSUMED: header and trenches for 3 to 5 bores (v2: 25)"}
+  hydronic_plant: {v: [22000, 50000], src: "ASSUMED: one small heat pump's buffer, pumps, manifolds"}
+  doas:           {v: [16000, 38000], src: "ASSUMED: about 130 L/s (v2: 348)"}
+  controls:       {v: [15000, 45000], src: ASSUMED}
+  makeup_unit:    {v: [10000, 22000], src: "ASSUMED: 400 L/s hood"}
+  site_trench:    {v: [20000, 60000], src: ASSUMED}
+  elec_service:   {v: [22000, 50000], src: "ASSUMED: 200 A (v2: 320 A)"}
+  generator:      {v: [18000, 38000], src: "ASSUMED: 20 kW (v2: 48)"}
+  treatment:      {v: [12000, 35000], src: as v2}
+battery:
+  pad_fire:       {v: [3000, 10000], src: "ASSUMED: wall or floor racks in the plant room (v2: a 2.6 MWh container on its own pad)"}
+  install:        {v: [12000, 35000], src: ASSUMED}
+
+# The fit-out counted item by item (concepts/v3/plan.py), a second opinion beside kit/costs.yaml's flat finished_ft2 (250-600 $/ft2: "framing, insulation, drywall, floors, millwork, kitchen, baths, paint").
+# In v3 the walls and ceilings are the bare stone already priced, and nothing is framed or insulated from inside. Plumbing, fixtures, lighting, network and doors are priced elsewhere for both.
+fitout:
+  partition_ft2:  {v: [22, 60], unit: "$/ft2 (one side): sound-insulated partition, lime plaster both sides, its head cut to the vault", src: "Ontario $15-30/ft2 soundproof drywall partition (renoquotes.com, renohouse.ca 2026) and up for the curved head and lime plaster; ASSUMED"}
+  floor_m3:       {v: [550, 1900], unit: "$/m3: 5 in stone flags on the glass gravel, laid", src: "kit/costs.yaml basement_floor_m3"}
+  floor_hone_m2:  {v: [20, 60], unit: "$/m2: honed and sealed", src: "kit/costs.yaml finish_m2, sandstone"}
+  stone_inside_m2: {v: [20, 60], unit: "$/m2 of vault and wall seen from inside: joints pointed, brushed, dust-sealed", src: ASSUMED}
+  kitchen:        {v: [130000, 330000], unit: "$: light oak cabinets (45 ft of base, tall and upper units), granite counters and island, hood, panel-ready appliances", src: "high-end Toronto kitchens $90-150k and up (homestars.com, contractor guides 2026); custom cabinets $500-1,500/ft; ASSUMED above that"}
+  pantry:         {v: [12000, 35000], unit: "$: shelves, counter, cooler", src: ASSUMED}
+  bath_primary:   {v: [30000, 80000], unit: "$: stone and glass, vanity, mirrors, heated bench; fixtures and pipes are in services", src: "Toronto primary ensuites $40-100k with the plumbing (renohouse.ca, expertsca, 2026)"}
+  bath:           {v: [14000, 38000], unit: "$ each, the same for the other bathrooms", src: "Toronto $25-45k with the plumbing; ASSUMED"}
+  powder:         {v: [6000, 18000], unit: "$", src: ASSUMED}
+  closet_ft:      {v: [350, 1100], unit: "$/ft of oak wardrobe or closet wall", src: "custom $500-1,200 US/ft (homeadvisor.com), Toronto walk-ins $3-50k (renohouse.ca)"}
+  low_strip_ft:   {v: [250, 800], unit: "$/ft: oak doors and shelves in the low strip along the outer walls of the wings", src: ASSUMED}
+  laundry_mud:    {v: [15000, 45000], unit: "$: benches, lockers, cabinets", src: ASSUMED}
+  office_loft:    {v: [25000, 80000], unit: "$: desk, shelves in the office and the library", src: ASSUMED}
+  loft_ft2:       {v: [140, 320], unit: "$/ft2: oak posts, beams and deck, glass guard; furniture to the structure: nothing of stone hangs on it", src: ASSUMED}
+  loft_stair:     {v: [22000, 60000], unit: "$: oak and brushed stainless spiral", src: ASSUMED}
+  quiet:          {v: [15000, 50000], unit: "$: wool felt and acoustic plaster against the echo of stone rooms", src: ASSUMED}
+  clean_ft2:      {v: [1, 3], unit: "$/ft2", src: ASSUMED}

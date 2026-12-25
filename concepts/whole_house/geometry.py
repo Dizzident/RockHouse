@@ -21,7 +21,7 @@ def faces(m):
     used = np.zeros(len(T), bool); out = []
     for i in range(len(T)):
         if used[i]: continue
-        s = ~used & (n @ n[i] > .9998) & (abs(V[T] @ n[i] - d[i]).max(1) < .006); used |= s; u = np.cross(n[i], [0, 0, 1.]) if abs(n[i][2]) < .9 else np.array([1., 0, 0]); u /= np.linalg.norm(u); v = np.cross(n[i], u)
+        s = ~used & (n @ n[i] > .9998) & (abs(V[T] @ n[i] - d[i]).max(1) < .006); used |= s; u = np.cross(n[i], [0, 0, 1.]) if abs(n[i][2]) < .9 else np.array([1., 0, 0]) - n[i][0] * n[i]; u /= np.linalg.norm(u); v = np.cross(n[i], u)
         P = [Polygon(np.c_[V[t] @ u, V[t] @ v]) for t in T[s]]; P = [p if p.is_valid else p.buffer(0) for p in P if p.area > 1e-6]
         if not P: continue
         g = unary_union([p.buffer(1e-4) for p in P])
