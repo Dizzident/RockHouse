@@ -74,12 +74,17 @@ def eave_strips(h):
 J_IN = .006                                                              # the inner walls' stones are drawn this much in from their true outline: the design's 3 mm joint as one fine shadow line
 
 
+def roof_drawn(m):
+    """A roof stone as it is drawn: .012 ft short at each end, so that the joint shows."""
+    b = m.bounding_box(); c = [(b[a] + b[a + 3]) / 2 for a in range(3)]; return m.translate([-v for v in c]).scale([1 - 2 * .012 / (b[3] - b[0]), 1, 1]).translate(c)
+
+
 def stones(h):
     G = {}; core = {}; lid = h.head + h.nose - .03                        # the roof slabs' lowest underside: no lime above it
     for n, p in enumerate(h.S):
         b = p["m"].bounding_box(); part, k = p["part"], p["kind"]
         if k in ("slab", "ridge"):
-            c = [(b[a] + b[a + 3]) / 2 for a in range(3)]; f = [1 - 2 * .012 / (b[3] - b[0]), 1, 1]; m = p["m"].translate([-v for v in c]).scale(f).translate(c).to_mesh(); G.setdefault("roof", []).append((np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts))); continue
+            m = roof_drawn(p["m"]).to_mesh(); G.setdefault("roof", []).append((np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts))); continue
         q = p["poly"]
         if p.get("frame"): m = p["m"].to_mesh(); G.setdefault("frame", []).append((np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts))); continue
         lo, hi = h.X[0] - M_ / 2, h.X[-1] + M_ / 2; e = [(a, sg) for a, sg, hit in ((0, -1, b[0] < lo + .01), (0, 1, b[3] > hi - .01), (1, -1, b[1] < .01), (1, 1, b[4] > h.D - .01)) if hit]
