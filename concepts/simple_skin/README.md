@@ -25,9 +25,18 @@
 - **Weight:** 12 in slabs weigh a tenth less than the bars, so the thrust, earthquake and snow results should stay close. v2's block simulator counts the skin only as weight, and weight mattered little in its 60 what-if houses (`concepts/whole_house/README.md`). 9 in slabs weigh 30% less, and every one of them would have to be run again.
 
 ## Before anyone adopts it
-1. The owner sees how it looks: broad steps of 4 ft 7 in instead of 2 ft 4 in.
+1. The owner sees how it looks: broad steps of 4 ft 7 in instead of 2 ft 4 in (`picture.py`: `out/simple_skin/aerial.png`, `exterior_south.png`, `exterior_north.png`, each with v2 as it is now on the left).
 2. v2's block simulator with the new roof: at rest, snow on one side, the seven earthquakes, a cracked slab.
 3. The hall's deeper eave, the chimney and the gables drawn in stone.
 4. A slab lap under a fan and a hose. The same test proves v3's roof.
+
+## What drawing it showed (2026-12-25)
+- **Gables:** the barge stones have to cover the ends of the sandstone planks, so they are 2 to 3 ft deep, not the 1.5 ft priced.
+- **Hall eave:** its 7.5 ft does not divide into rows of 4 ft 7 in; three rows of 3 ft 10 in fit.
+- **Chimney:** the new ridge sits about 1 ft lower, so the saddle stones round the chimney change.
+- **Eaves:** strips that close the slot under the lowest slabs are drawn, not priced (in v3 they are about $12k before markups).
+- **Tone:** a slab is ten times as big as a bar, so differences between stones show as patches. Sorting them by tone would calm it, as in v4's roof pictures.
+
+These are meant to fit in the $0.5M kept for the undrawn parts; that has not been counted.
 
 Not looked at: v2's wall skin ($5.1M).
