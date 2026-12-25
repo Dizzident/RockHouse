@@ -6,7 +6,7 @@ A granite and sandstone house, with steel only in its floors, for bedrock in Mus
 
 > **Not for construction.** These are unsealed design documents. An Ontario professional engineer must check, correct and seal the structure, and an architect or qualified designer must confirm code compliance, before a permit application or any building work.
 
-This is **v2** (revision C), and beside it [**v3**](#v3-a-smaller-house-for-under-c10m), a smaller house for under C$10M, and [**v4**](#v4-the-same-house-with-plainer-rooms-about-c67m), the same with plainer rooms. v1, a 36 ft deep house with two floors, is kept at the git tag `v1`. v2 aims for the most finished floor per dollar. It is 50 ft deep, has a finished attic, and is built from a kit of 238 sawn stone shapes, down from 577 shapes in v2 rev B and 613 in v1.
+This is **v2** (revision C), and beside it [**v3**](#v3-a-smaller-house-for-under-c10m), a smaller house for under C$10M, and [**v4**](#v4-the-same-house-with-plainer-rooms-about-c67m), the same with plainer rooms. v1, a 36 ft deep house with two floors, is kept at the git tag `v1`. v2 aims for the most finished floor per dollar. It is 50 ft deep, has a finished attic, and is built from a kit of 247 sawn stone shapes, down from 577 shapes in v2 rev B and 613 in v1.
 
 ## Renderings
 
@@ -440,8 +440,8 @@ The menu's **House** row shows v2, v1, v3, v4 or all side by side, with v3 in th
 | F | Top face button | Torch |
 | 1 to 9, 0 | | Jump to a place in the house in use |
 
-**Build mode** moves 21,218 separate pieces in the order they would be set: every footing, steel member, sandstone bar, rib wedge, granite bar, joint strip, wall tie and strut (v1: 7,171).
-Every stone comes from the 200 types on sheet ST-106. The steel has no bolts or plates.
+**Build mode** moves 24,814 separate pieces in the order they would be set: every footing, steel member, sandstone bar, rib wedge, granite bar, joint strip, wall tie and strut (v1: 7,171).
+Every stone comes from the 247 types on sheet ST-106. The steel has no bolts or plates.
 
 Photo textures are CC0 scans from Poly Haven and ambientCG, listed in `landscape/SOURCES.md` and `rockhouse/photo_textures.py`. The weather sounds are synthesised.
 
