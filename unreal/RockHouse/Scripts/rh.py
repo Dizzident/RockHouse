@@ -5,7 +5,7 @@ import unreal as U
 ROOT = os.path.abspath(os.path.join(U.Paths.convert_relative_path_to_full(U.Paths.project_dir()), "../..")); OUT = ROOT + "/out"
 W = "/Game/World"; EAL = U.EditorAssetLibrary; MEL = U.MaterialEditingLibrary; AT = U.AssetToolsHelpers.get_asset_tools()
 F1, F2, F3, F4 = (getattr(U.CustomMaterialOutputType, f"CMOT_FLOAT{k}") for k in (1, 2, 3, 4)); MP = U.MaterialProperty
-SCALARS = dict(Build=1, Yard=0, Build1=1, Yard1=0, RayTraced=0, Spring=0, Autumn=0, LeafDrop=0, Snow=0, TreeSnow=0, Ice=0, Cloud=.15, Rain=0, SnowFall=0, Wet=0, Wind=.3, WindPhase=0, RainPhase=0, Storm=0, Flash=0, Lamps=1, SunUp=1, Day=1, Baked=1)
+SCALARS = dict(Build=1, Yard=0, Build1=1, Yard1=0, Build3=1, Yard3=0, Privacy=1, RayTraced=0, Spring=0, Autumn=0, LeafDrop=0, Snow=0, TreeSnow=0, Ice=0, Cloud=.15, Rain=0, SnowFall=0, Wet=0, Wind=.3, WindPhase=0, RainPhase=0, Storm=0, Flash=0, Lamps=1, SunUp=1, Day=1, Baked=1)
 VECTORS = dict(Eye=(0, 0, 0, 0), SkyColor=(.6, .7, 1, 0), ToSun=(.4, .4, .8, 0), ToMoon=(0, .6, .7, 0), SunColor=(7, 6.6, 6, 0), LampColor=(1, .8, .6, 0))
 
 
@@ -127,13 +127,19 @@ def pieces_fresh(out):
 V1_DX = float(re.search(r"^V1_DX = ([\d.]+)", open(ROOT + "/landscape/world.py").read(), re.M).group(1))      # one number for the landscape and the game
 
 
+V3_DX = float(re.search(r"^V3_DX = (-?[\d.]+)", open(ROOT + "/landscape/world.py").read(), re.M).group(1))
+
+
 def houses():
-    """The houses in the world: v2 from out/ at the origin, and the frozen v1 (build_v1.sh makes out/house_v1/out) V1_DX ft east. RH_V1=0 leaves v1 out.
+    """The houses in the world: v2 from out/ at the origin, the frozen v1 (build_v1.sh makes out/house_v1/out) V1_DX ft east and v3 (build_v3.sh makes out/house_v3)
+    V3_DX ft, that is west. RH_V1=0 and RH_V3=0 leave them out. A house appears once its stones and light bake exist; RH_V3=1 takes v3 before its bake (no house, only the rest).
     n is the suffix of each house's assets and material parameters (Build, Build1); boxes are in world feet, x east, y north."""
     r = [dict(n="", label="v2", out=OUT, dx=0.)]; v1 = OUT + "/house_v1/out"
     if os.environ.get("RH_V1", "1") != "0" and os.path.exists(v1 + "/lightmaps/ready.json") and os.path.exists(v1 + "/pieces/pieces.json"): r.append(dict(n="1", label="v1", out=v1, dx=V1_DX))
+    v3 = OUT + "/house_v3"; want = os.environ.get("RH_V3", "")
+    if want != "0" and os.path.exists(v3 + "/pieces/pieces.json") and os.path.exists(v3 + "/viewer/layout.json") and (want == "1" or os.path.exists(v3 + "/lightmaps/ready.json")): r.append(dict(n="3", label="v3", out=v3, dx=V3_DX))
     for h in r:
         M = json.load(open(h["out"] + "/model.json")); L, D = M["p"]["plan"]["length"], M["p"]["plan"]["depth"]; dx = h["dx"]
         h.update(L=L, D=D, ridge=M["ridge"], roofs=[(x0 + dx, y0, x1 + dx, y1) for x0, x1, y0, y1 in M["roof_zones"]], yards=[(x0 + dx, y0, x1 + dx, y1) for v in json.load(open(h["out"] + "/pieces/pieces.json"))["yards"].values() for x0, y0, x1, y1 in v],
-                 theater=[r["rects"][0] for r in M["rooms"] if r["name"] == "Movie theater"][0], spawns=json.load(open(h["out"] + "/viewer/layout.json"))["spawns"])
+                 theater=next((r["rects"][0] for r in M["rooms"] if r["name"] == "Movie theater"), (-99, -99, -99, -99)), spawns=json.load(open(h["out"] + "/viewer/layout.json"))["spawns"])
     return r

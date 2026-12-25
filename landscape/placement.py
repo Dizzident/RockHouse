@@ -124,14 +124,38 @@ def understorey(G, tk):
     dw = lambda x, y: smooth(.5, .9, canopy(x, y)) * (yard_dist(x, y) > 3) * (drive_edge(x, y) > 11) * (path_edge(x, y) > 11) * near(x, y, 90); Q = scatter(64, big, dw, 9, None, 60); Q = Q[tk.query(Q)[0] > 3.5]; put("log_A", Q[::2], rng.uniform(.6, 1.15, len(Q[::2])), sink=.15); put("stump_A", Q[1::2], rng.uniform(.8, 1.5, len(Q[1::2])), sink=.15)
 
 
-def lawn(step=2.75):
+def lawn(step=2.75, seed=97, yards=None):
     """Mown turf on the stone yards and round the houses (they were a bare picture of grass). Its own random numbers: nothing else moves."""
-    r = np.random.default_rng(97); x0, y0, x1, y1 = min(q[0] for q in YARDS) - 25, min(q[1] for q in YARDS) - 15, max(q[2] for q in YARDS) + 25, max(q[3] for q in YARDS) + 40
+    Y = yards or YARDS; r = np.random.default_rng(seed); x0, y0, x1, y1 = min(q[0] for q in Y) - 25, min(q[1] for q in Y) - 15, max(q[2] for q in Y) + 25, max(q[3] for q in Y) + 40
+    if yards: x1 = min(x1, -131.)                                                 # east of that the other houses' turf already lies
     x, y = (q.ravel() for q in np.meshgrid(np.arange(x0, x1, step), np.arange(y0, y1, step))); x, y = x + r.uniform(-.35, .35, x.size), y + r.uniform(-.35, .35, x.size)
     ok = (rect_dist(APRON, x, y) > .9) & (rect_dist(WALK, x, y) > .9) & (drive_edge(x, y) > 1.6) & (path_edge(x, y) > 1.) & (cover(x, y).sum(-1) < .45) & (height(x, y) > WATER + 1); x, y = x[ok], y[ok]; w = r.random(len(x)) < .5
     for k, q in (("lawn_A", w), ("lawn_B", ~w)):
-        P_ = np.c_[x[q], y[q]]; OUTP[k] = [[round(float(a), 2), round(float(b), 2), round(float(z), 2), round(float(t), 1), round(float(s), 3)] for (a, b), z, t, s in zip(P_, Z(P_), r.integers(0, 4, len(P_)) * 90 + r.uniform(-8, 8, len(P_)), r.uniform(.9, 1.15, len(P_)))]
+        P_ = np.c_[x[q], y[q]]; OUTP.setdefault(k, []).extend([[round(float(a), 2), round(float(b), 2), round(float(z), 2), round(float(t), 1), round(float(s), 3)] for (a, b), z, t, s in zip(P_, Z(P_), r.integers(0, 4, len(P_)) * 90 + r.uniform(-8, 8, len(P_)), r.uniform(.9, 1.15, len(P_)))])
     print("lawn squares", len(x))
+
+
+SIGHT = np.array([[40., 212.], [V3_DX + 35.4, 40.]])      # from the forecourt to v3
+
+
+def v3():
+    """Clear what was drawn where v3 now stands (its apron, walk, yards, drive branch, view to the lake and the sight line from the forecourt), turf its yards.
+    Everything else stays exactly as drawn; what stays takes its height from the new ground."""
+    r = np.random.default_rng(131); apron, walk, walls, yards = APRON[-1], WALK[-1], WALLS[-1], YARDS[-len(V3_YARDS):]; a, b = SIGHT; u = b - a; gone = 0
+    for k in list(OUTP):
+        if k.startswith("far_") or not OUTP[k]: continue
+        q = np.array(OUTP[k]); x, y = q[:, 0], q[:, 1]; tree = k.rsplit("_", 1)[0] in {"whitepine", "hemlock", "whitespruce", "sugarmaple", "redmaple", "paperbirch", "redoak"}; tall = tree or k.startswith(("sapling", "serviceberry"))
+        yd = np.minimum.reduce([rect_dist(c, x, y) for c in yards]); de = line_edge(BRANCH, x, y)[0]
+        out = (rect_dist(apron, x, y) <= 1.) | (yd <= (8 if tree else 1)) | (rect_dist(walk, x, y) <= (9 if tree else 1)) | (de <= (4.2 if tree else 1.1))
+        if tall:
+            out |= (rect_dist(walk, x, y) <= 25) & (y < 150)                      # nothing tall beside v3's front walk, between the drive branch and the apron
+            t = np.clip(((q[:, :2] - a) @ u) / (u @ u), 0, 1); off = np.linalg.norm(q[:, :2] - a - t[:, None] * u, axis=1)
+            out |= (rect_dist(walls, x, y) < (50 if tree else 20)) | (off < 8 + 22 * t) | ((corridor3(x, y) > .5) & (r.random(len(q)) < .9))
+        near = rect_dist((V3_DX - 130, -200, -131, 260), x, y) <= 0; keep = ~out
+        z = Z(q[:, :2]); sink = {True: .25, False: .05}[tree]
+        OUTP[k] = [[v[0], v[1], round(float(h - sink * v[4]), 2), v[3], v[4]] if n and not k.startswith(("boulder", "lawn", "log", "stump")) else v for v, h, n, m in zip(OUTP[k], z, near, keep) if m]; gone += int((~keep).sum())
+    print("v3: cleared", gone)
+    lawn(seed=197, yards=yards)
 
 
 def check():
@@ -141,4 +165,5 @@ def check():
 
 
 if __name__ == "__main__":
-    tk = trees(); G = beds(); understorey(G, tk); far(tk); check(); lawn(); json.dump({k: OUTP[k] for k in sorted(OUTP)}, open(OUT / "placement.json", "w"), separators=(",", ":"))
+    with without_v3(): tk = trees(); G = beds(); understorey(G, tk); far(tk); lawn()
+    v3(); check(); json.dump({k: OUTP[k] for k in sorted(OUTP)}, open(OUT / "placement.json", "w"), separators=(",", ":"))

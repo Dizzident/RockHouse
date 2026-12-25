@@ -136,6 +136,7 @@ void ARHVisitor::TickDesktop(float Dt)
 	if (Pressed({ EKeys::Tab, EKeys::Gamepad_Special_Right }, "Menu")) ShowMenu(!bMenu);
 	if (Pressed({ EKeys::F, EKeys::Gamepad_FaceButton_Top }, "Torch")) ToggleTorch();
 	if (Pressed({ EKeys::B, EKeys::Gamepad_FaceButton_Right }, "Build")) if (ARHBuilder* B = ARHBuilder::Get(this)) B->Toggle();
+	if (Pressed({ EKeys::G }, "Privacy")) if (ARHEnvironment* E = ARHEnvironment::Get(this)) E->bPrivate = !E->bPrivate;
 	if (Pressed({ EKeys::L, EKeys::Gamepad_FaceButton_Left }, "Bolt")) if (ARHEnvironment* E = ARHEnvironment::Get(this)) E->Strike();
 	const FKey Num[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight, EKeys::Nine, EKeys::Zero };
 	for (int32 I = 0; I < 10; ++I) if (Pressed({ Num[I] }, FName("Place", I + 1))) GoTo(I);
@@ -188,11 +189,13 @@ ARHGameMode::ARHGameMode() { DefaultPawnClass = ARHVisitor::StaticClass(); Prima
 
 void ARHGameMode::BeginPlay()
 {
-	Super::BeginPlay(); FString File, Text; if (!FParse::Value(FCommandLine::Get(), TEXT("RHShots="), File) || !FFileHelper::LoadFileToString(Text, *File)) return;
+	Super::BeginPlay(); FString File, Text; if (!FParse::Value(FCommandLine::Get(), TEXT("RHShots="), File)) return;
+	auto Fail = [&File](const TCHAR* Why) { UE_LOG(LogTemp, Error, TEXT("RHSHOT %s: %s"), Why, *File); FPlatformMisc::RequestExit(false); };          // an off-screen run must not idle
+	if (!FFileHelper::LoadFileToString(Text, *File)) { Fail(TEXT("cannot read the shots file")); return; }
 	if (!FParse::Value(FCommandLine::Get(), TEXT("RHOut="), OutDir)) OutDir = FPaths::ProjectSavedDir() / TEXT("Shots");
-	TArray<TSharedPtr<FJsonValue>> L; if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), L)) return;
+	TArray<TSharedPtr<FJsonValue>> L; if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), L)) { Fail(TEXT("the shots file is not a JSON list")); return; }
 	auto Vec = [](const TSharedPtr<FJsonObject>& O, const TCHAR* K) { const TArray<TSharedPtr<FJsonValue>>& A = O->GetArrayField(K); return FVector(A[0]->AsNumber(), A[1]->AsNumber(), A[2]->AsNumber()); };
-	for (const TSharedPtr<FJsonValue>& J : L) { const TSharedPtr<FJsonObject> O = J->AsObject(); FShot S; S.Name = O->GetStringField(TEXT("name")); S.Eye = Vec(O, TEXT("eye")); S.Target = Vec(O, TEXT("target")); O->TryGetNumberField(TEXT("season"), S.Season); O->TryGetNumberField(TEXT("weather"), S.Weather); O->TryGetNumberField(TEXT("hour"), S.Hour); O->TryGetNumberField(TEXT("lamps"), S.Lamps); O->TryGetNumberField(TEXT("flash"), S.Flash); O->TryGetNumberField(TEXT("build"), S.Build); O->TryGetNumberField(TEXT("toggle"), S.Toggle); O->TryGetNumberField(TEXT("menu"), S.Menu); O->TryGetNumberField(TEXT("fov"), S.Fov); O->TryGetNumberField(TEXT("scale"), S.Scale); O->TryGetNumberField(TEXT("house"), S.House); const TArray<TSharedPtr<FJsonValue>>* WK; if (O->TryGetArrayField(TEXT("walk"), WK)) for (const TSharedPtr<FJsonValue>& P : *WK) { const TArray<TSharedPtr<FJsonValue>>& A = P->AsArray(); S.Walk.Add(FVector(A[0]->AsNumber(), A[1]->AsNumber(), A[2]->AsNumber())); } Shots.Add(S); }
+	for (const TSharedPtr<FJsonValue>& J : L) { const TSharedPtr<FJsonObject> O = J->AsObject(); FShot S; S.Name = O->GetStringField(TEXT("name")); S.Eye = Vec(O, TEXT("eye")); S.Target = Vec(O, TEXT("target")); O->TryGetNumberField(TEXT("season"), S.Season); O->TryGetNumberField(TEXT("weather"), S.Weather); O->TryGetNumberField(TEXT("hour"), S.Hour); O->TryGetNumberField(TEXT("lamps"), S.Lamps); O->TryGetNumberField(TEXT("flash"), S.Flash); O->TryGetNumberField(TEXT("build"), S.Build); O->TryGetNumberField(TEXT("toggle"), S.Toggle); O->TryGetNumberField(TEXT("menu"), S.Menu); O->TryGetNumberField(TEXT("fov"), S.Fov); O->TryGetNumberField(TEXT("scale"), S.Scale); O->TryGetNumberField(TEXT("house"), S.House); O->TryGetNumberField(TEXT("privacy"), S.Privacy); const TArray<TSharedPtr<FJsonValue>>* WK; if (O->TryGetArrayField(TEXT("walk"), WK)) for (const TSharedPtr<FJsonValue>& P : *WK) { const TArray<TSharedPtr<FJsonValue>>& A = P->AsArray(); S.Walk.Add(FVector(A[0]->AsNumber(), A[1]->AsNumber(), A[2]->AsNumber())); } Shots.Add(S); }
 	Wait = 6;
 }
 
@@ -227,6 +230,6 @@ void ARHGameMode::Tick(float Dt)
 	Wait -= Dt; if (Wait > 0) return;
 	if (Shots.IsValidIndex(Shot) && Frames >= 0) { UE_LOG(LogTemp, Display, TEXT("RHSHOT %s frame %.2f ms gpu %.2f ms"), *Shots[Shot].Name, FrameSum / FMath::Max(Frames, 1), GpuSum / FMath::Max(Frames, 1)); GEngine->Exec(GetWorld(), TEXT("DumpTextureStreamingStats")); FScreenshotRequest::RequestScreenshot(OutDir / Shots[Shot].Name + TEXT(".png"), Shots[Shot].Menu > 0, false); Frames = -1; Wait = .4f; return; }
 	if (++Shot >= Shots.Num()) { UE_LOG(LogTemp, Display, TEXT("RHSHOT done")); FPlatformMisc::RequestExit(false); Shots.Empty(); return; }
-	if (E) { const FShot& S = Shots[Shot]; E->SetSeason((ERHSeason)S.Season); E->SetWeather((ERHWeather)S.Weather); E->SetHour(S.Hour); E->SetLamps(S.Lamps != 0); E->Settle(); ARHBuilder::Show(this, S.House); ARHBuilder* B = nullptr; float Near = MAX_flt; for (ARHBuilder* C : ARHBuilder::All(this)) { const float D = FVector::Dist2D(Ft(S.Eye), Ft(C->Origin + C->Size / 2)); if (C->IsShown() && D < Near) { Near = D; B = C; } } if (B) { B->Jump(S.Build); if (S.Toggle) { B->Seconds = S.Toggle; B->Toggle(); } } if (ARHVisitor* Who = Cast<ARHVisitor>(UGameplayStatics::GetPlayerPawn(this, 0))) { Who->SetFOV(S.Fov); Who->SetRoomy(S.Scale); if (Who->bMenu != (S.Menu > 0)) Who->ShowMenu(S.Menu > 0); } }
+	if (E) { const FShot& S = Shots[Shot]; E->SetSeason((ERHSeason)S.Season); E->SetWeather((ERHWeather)S.Weather); E->SetHour(S.Hour); E->SetLamps(S.Lamps != 0); E->bPrivate = S.Privacy != 0; E->Settle(); ARHBuilder::Show(this, S.House); ARHBuilder* B = nullptr; float Near = MAX_flt; for (ARHBuilder* C : ARHBuilder::All(this)) { const float D = FVector::Dist2D(Ft(S.Eye), Ft(C->Origin + C->Size / 2)); if (C->IsShown() && D < Near) { Near = D; B = C; } } if (B) { B->Jump(S.Build); if (S.Toggle) { B->Seconds = S.Toggle; B->Toggle(); } } if (ARHVisitor* Who = Cast<ARHVisitor>(UGameplayStatics::GetPlayerPawn(this, 0))) { Who->SetFOV(S.Fov); Who->SetRoomy(S.Scale); if (Who->bMenu != (S.Menu > 0)) Who->ShowMenu(S.Menu > 0); } }
 	Frames = 0; FrameSum = GpuSum = 0; bTaken = false; Wait = 2.5f; WalkI = -1;
 }

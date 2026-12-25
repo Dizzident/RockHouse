@@ -96,8 +96,8 @@ void ARHBuilder::Apply()
 	if (Params) { UKismetMaterialLibrary::SetScalarParameterValue(this, Params, FName(TEXT("Build") + Suffix), Build); UKismetMaterialLibrary::SetScalarParameterValue(this, Params, FName(TEXT("Yard") + Suffix), FMath::InterpEaseInOut(0.f, 1.f, Yard, 2.f)); }
 	const int32 Want = !bShown ? 2 : Build >= 1 ? 1 : 0; if (Want == Shown) return; Shown = Want;
 	// On the monitor the finished outside is the interlocking blocks themselves. The headset shows the simpler stones, which carry the baked light.
-	// A hidden house leaves its apron and walk (tag Site), so the ground is whole
-	for (AActor* A : House) { const bool bOn = Want == 1 || (Want == 2 && A->ActorHasTag(TEXT("Site"))); A->SetActorHiddenInGame(!bOn || (bRealSkin && A->ActorHasTag(TEXT("Twin")))); A->SetActorEnableCollision(bOn); }
+	// A hidden house leaves its apron and walk (tag Site), so the ground is whole; what its apron leaves open (basement, areaway) is closed by a cover (tag Cover)
+	for (AActor* A : House) { const bool bOn = A->ActorHasTag(TEXT("Cover")) ? Want == 2 : Want == 1 || (Want == 2 && A->ActorHasTag(TEXT("Site"))); A->SetActorHiddenInGame(!bOn || (bRealSkin && A->ActorHasTag(TEXT("Twin")))); A->SetActorEnableCollision(bOn); }
 	for (AActor* A : Pieces)
 	{
 		const bool bSkin = bRealSkin && A->ActorHasTag(TEXT("Skin")); A->SetActorHiddenInGame(Want == 2 || (Want == 1 && !bSkin));

@@ -110,8 +110,15 @@ def flagstones(M, steep):
     return k
 
 
+def branch(M):
+    """The drive to v3's front walk, off the west side of the forecourt: setts and kerbs. Made last, so that nothing else's random numbers move."""
+    i0 = int(np.argmax(np.hypot(*(BRANCH["p"] - RING_C).T) > RING_R + RING_W / 2 - 1.5)); strip(M, BRANCH, max(i0 - 2, 0), len(BRANCH["s"]))
+    ap = lambda q: rect_dist(WALK, *q) < .6 or rect_dist(APRON, *q) < .5 or drive_edge(np.array([q[0]]), np.array([q[1]]))[0] < -.05
+    for s in (-1, 1): edging(M, BRANCH["p"][i0:] + s * BRANCH["n"][i0:] * (BRANCH["hw"][i0:, None] + .3), BRANCH["z"][i0:], ap)
+
+
 def main():
-    M = driveway(); t = write(OUT / "driveway.glb", {"driveway": M}, FT); print("driveway tris", t, "length ft", round(DRIVE["s"][-1], 1), "max grade", round(float(np.abs(np.gradient(DRIVE["z"], DRIVE["s"])).max()), 3))
+    M = driveway()
     W = {k: Mesh() for k in ("gate_piers", "forecourt_wall", "garden_wall", "steps_and_walls", "bench")}; g = gate(W["gate_piers"]); print("gate piers at", np.round(g, 1).tolist())
     a = np.radians(np.linspace(48, 148, 40)); wall(W["forecourt_wall"], RING_C + 47 * np.c_[np.cos(a), np.sin(a)], 1.5, 1.6); wall(W["garden_wall"], [(130.6, -22), (131.4, -5), (131.2, 14), (130.4, 34)], 1.5, 1.5)          # between the apron (x 128) and the E stone yard (x 134)
     st, k = steps(W["steps_and_walls"]); e = np.flatnonzero(np.diff(st.astype(int)) == 1); print("stone steps", k, "in", len(e), "flights; max path grade", round(float(np.abs(np.gradient(PATH["z"], PATH["s"])).max()), 3))
@@ -119,6 +126,7 @@ def main():
         for s in (-1, 1): q = PATH["p"][i + 2] + s * PATH["n"][i + 2] * 3.3; wall(W["steps_and_walls"], [q, q + s * PATH["n"][i + 2] * 9 + [0, rng.uniform(-2, 2)]], 1.1, 1.5)
     b = LOOK + (9, 5); zb = float(height(*b[:, None])[0]); [block(W["bench"], "granite", (x - .5, -.7, -.5), (x + .5, .7, 1.12), .06, .03, .2, (*b, zb)) for x in (-2.2, 2.2)]; block(W["bench"], "granite", (-3.4, -.85, 1.12), (3.4, .85, 1.55), .07, .03, .2, (*b, zb))
     print("walls tris", write(OUT / "walls.glb", W, FT), {k: m.tris() for k, m in W.items()}); P = Mesh(); k = flagstones(P, st); print("flagstones", k, "tris", write(OUT / "path.glb", {"path": P}, FT))
+    branch(M); t = write(OUT / "driveway.glb", {"driveway": M}, FT); print("driveway tris", t, "length ft", round(DRIVE["s"][-1], 1), "max grade", round(float(np.abs(np.gradient(DRIVE["z"], DRIVE["s"])).max()), 3), "| v3 branch ft", round(BRANCH["s"][-1], 1), "max grade", round(float(np.abs(np.gradient(BRANCH["z"], BRANCH["s"])).max()), 3))
 
 
 if __name__ == "__main__": main()

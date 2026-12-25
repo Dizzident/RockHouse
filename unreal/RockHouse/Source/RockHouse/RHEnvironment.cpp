@@ -74,7 +74,9 @@ void ARHEnvironment::BeginPlay()
 		float Bloom = .1f; FParse::Value(FCommandLine::Get(), TEXT("RHBloom="), Bloom); P.bOverride_BloomIntensity = true; P.BloomIntensity = Bloom;
 	}
 	bRayTraced = RayTracedMode(); Scalar("RayTraced", bRayTraced ? 1 : 0);
-	if (bRayTraced && GlassFast && GlassLit) for (TObjectIterator<UStaticMeshComponent> It; It; ++It) if (It->GetWorld() == GetWorld()) for (int32 I = 0; I < It->GetNumMaterials(); ++I) if (It->GetMaterial(I) == GlassFast) It->SetMaterial(I, GlassLit);
+	TMap<UMaterialInterface*, UMaterialInterface*> Swap; if (GlassFast && GlassLit) Swap.Add(GlassFast, GlassLit);
+	for (int32 I = 0; I < FMath::Min(MoreFast.Num(), MoreLit.Num()); ++I) if (MoreFast[I] && MoreLit[I]) Swap.Add(MoreFast[I], MoreLit[I]);
+	if (bRayTraced) for (TObjectIterator<UStaticMeshComponent> It; It; ++It) if (It->GetWorld() == GetWorld()) for (int32 I = 0; I < It->GetNumMaterials(); ++I) if (UMaterialInterface** To = Swap.Find(It->GetMaterial(I))) It->SetMaterial(I, *To);
 	// Room light stays the path-traced bake, which is cleaner than anything live; rays add the reflections. -RHLiveLamps lights the rooms live instead.
 	const bool bLive = bRayTraced && FParse::Param(FCommandLine::Get(), TEXT("RHLiveLamps")); Scalar("Baked", bLive ? 0 : 1); if (bLive) BuildLamps();
 	UpdateTargets(); Settle();
@@ -93,7 +95,7 @@ void ARHEnvironment::SetSeason(ERHSeason S) { Season = S; if (S == ERHSeason::Wi
 void ARHEnvironment::SetWeather(ERHWeather W) { Weather = W; if (W == ERHWeather::Storm) NextStrike = 2; UpdateTargets(); }
 void ARHEnvironment::SetHour(float H) { Want.Hour = Now.Hour = FMath::Fmod(H + 24, 24); }
 void ARHEnvironment::SetLamps(bool bOn) { Want.Lamps = bOn ? 1 : 0; }
-void ARHEnvironment::Settle() { const float H = Now.Hour; Now = Want; Now.Hour = Want.Hour = H; }
+void ARHEnvironment::Settle() { const float H = Now.Hour; Now = Want; Now.Hour = Want.Hour = H; Privacy = bPrivate ? 1 : 0; }
 
 void ARHEnvironment::UpdateTargets()
 {
@@ -114,6 +116,7 @@ void ARHEnvironment::Tick(float Dt)
 	for (auto& P : { TTuple<float*, float, float>{ &Now.Spring, Want.Spring, 5 }, { &Now.Autumn, Want.Autumn, 6 }, { &Now.LeafDrop, Want.LeafDrop, 7 }, { &Now.Snow, Want.Snow, 9 }, { &Now.TreeSnow, Want.TreeSnow, 8 }, { &Now.Ice, Want.Ice, 8 },
 		{ &Now.Cloud, Want.Cloud, 6 }, { &Now.Rain, Want.Rain, 5 }, { &Now.SnowFall, Want.SnowFall, 5 }, { &Now.Wet, Want.Wet, Want.Wet > Now.Wet ? 6.f : 20.f }, { &Now.Fog, Want.Fog, 7 }, { &Now.Wind, Want.Wind, 5 }, { &Now.Storm, Want.Storm, 5 }, { &Now.Lamps, Want.Lamps, .6f } })
 		Ease(*P.Get<0>(), P.Get<1>(), Dt, P.Get<2>());
+	Ease(Privacy, bPrivate ? 1.f : 0.f, Dt, .25f); Scalar("Privacy", Privacy);		// the film switches in a fraction of a second
 	if (bPassTime) Now.Hour = Want.Hour = FMath::Fmod(Now.Hour + Dt / 60.f, 24.f);		// one hour a minute
 
 	FVector Eye = Ft(56, 60, 4);

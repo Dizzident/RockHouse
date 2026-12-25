@@ -373,7 +373,7 @@ uv run python concepts/transport/plan.py               # trucks a week to keep t
 ## Walk through it (Unreal Engine 5.9, Linux)
 
 ```bash
-unreal/RockHouse/setup.sh /path/to/UE_5.9   # once: makes the landscape, lighting and level, for v2 and the original v1. No window opens
+unreal/RockHouse/setup.sh /path/to/UE_5.9   # once: makes the landscape, lighting and level, for v2, the original v1 and v3. No window opens
 unreal/RockHouse/play.sh                    # ray tracing and HDR on the monitor; add -nohdr to turn HDR off
 unreal/RockHouse/play.sh fast               # lighter rendering
 unreal/RockHouse/play.sh vr                 # headset; not tested yet
@@ -381,16 +381,17 @@ unreal/RockHouse/play.sh vr                 # headset; not tested yet
 
 Needs a card with hardware ray tracing. The lighting bake takes about half an hour on an RTX 4080 SUPER for each house; `QUALITY=draft` takes about five minutes.
 
-Both houses stand on the site, south faces in line towards the lake: v2 at the original spot and the original v1 (git tag `v1`) 344 ft to the east, their stone yards touching.
-`build_v1.sh` checks out the tag in `out/house_v1` and builds it; `RH_V1=0 unreal/RockHouse/setup.sh` leaves it out.
-The menu's **House** row shows v2, v1 or both side by side. Places, number keys and build mode act on the house shown, or with both shown, the nearer one.
+Three houses stand on the site, south faces in line towards the lake: v2 at the original spot, the original v1 (git tag `v1`) 344 ft to the east and v3, the house under C$10M, 265 ft to the west with a drive branch to its door.
+`build_v1.sh` checks out the tag in `out/house_v1` and builds it, `build_v3.sh` builds v3 in `out/house_v3`; `RH_V1=0` or `RH_V3=0 unreal/RockHouse/setup.sh` leaves one out.
+The menu's **House** row shows v2, v1, v3 or all side by side. Places, number keys and build mode act on the house shown, or with all shown, the nearest one.
 
 | Key | Gamepad | |
 |---|---|---|
 | WASD, mouse, Shift | Sticks, left shoulder | Walk (1.4 m/s at true size), look, hurry |
 | B | Right face button | Take the house apart into piles of stone and steel, or build it again |
-| Tab | Menu | Season, weather, time of day, house (v2, v1, side by side), places, build speed, house size (1.5 times as the owner likes it, 1.25, or true size), view width (60 to 110 degrees; both kept between runs), HDR peak |
+| Tab | Menu | Season, weather, time of day, house (v2, v1, v3, side by side), privacy glass, places, build speed, house size (1.5 times as the owner likes it, 1.25, or true size), view width (60 to 110 degrees; both kept between runs), HDR peak |
 | L | Left face button | Lightning |
+| G | | v3's switchable glass: clear or frosted (frosted is its state without power, and the start) |
 | F | Top face button | Torch |
 | 1 to 9, 0 | | Jump to a place in the house in use |
 

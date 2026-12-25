@@ -13,6 +13,7 @@ uv run python -m rockhouse.pieces --if-stale                                    
 step out/look/agx_lut.exr $B -P "$HERE/Scripts/look_lut.py"                                 # Blender's AgX look as a grading LUT
 step out/lightmaps/ready.json $B out/rockhouse.blend -P blender/bake_light.py -- --quality "${QUALITY:-final}" --work out/lightmaps/work      # final: about 50 minutes; QUALITY=draft: about 5
 [ "${RH_V1:-1}" = 0 ] || step out/house_v1/out/lightmaps/ready.json ./build_v1.sh                # the original v1 beside it, from git tag v1: about the same again
+[ "${RH_V3:-1}" = 0 ] || ./build_v3.sh                                                        # v3, the smaller house, west of v2
 "$HERE/build.sh" "$UE_ROOT"
 LOG=$HERE/Saved/Logs/setup.log; mkdir -p "${LOG%/*}"
 "$UE_ROOT/Engine/Binaries/Linux/UnrealEditor" "$HERE/RockHouse.uproject" -ExecutePythonScript="$HERE/Scripts/build_world.py" -RenderOffscreen -unattended -nosplash -nosound > "$LOG" 2>&1 || true

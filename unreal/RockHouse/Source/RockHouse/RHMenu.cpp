@@ -37,7 +37,7 @@ TSharedRef<SWidget> SRHMenu::Row(const FString& Title, const TArray<TSharedRef<S
 	TSharedRef<SWrapBox> Box = SNew(SWrapBox).UseAllottedSize(true);
 	for (const TSharedRef<SWidget>& I : Items) Box->AddSlot()[I];
 	return SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().AutoWidth().Padding(0, 18, 12, 0)[SNew(SBox).WidthOverride(110)[SNew(STextBlock).Text(FText::FromString(Title)).Font(FCoreStyle::GetDefaultFontStyle("Bold", 16)).ColorAndOpacity(FLinearColor(.75f, .72f, .64f))]]
+		+ SHorizontalBox::Slot().AutoWidth().Padding(0, 18, 12, 0)[SNew(SBox).WidthOverride(132)[SNew(STextBlock).Text(FText::FromString(Title)).Font(FCoreStyle::GetDefaultFontStyle("Bold", 16)).ColorAndOpacity(FLinearColor(.75f, .72f, .64f))]]
 		+ SHorizontalBox::Slot().FillWidth(1)[Box];
 }
 
@@ -63,7 +63,7 @@ void SRHMenu::Construct(const FArguments& Args, ARHVisitor* Visitor)
 		B->SetVisibility(TAttribute<EVisibility>::CreateLambda([Place, I]() { return Place(I).IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible; })); Places.Add(B);
 	}
 	TArray<TSharedRef<SWidget>> Houses; const TArray<ARHBuilder*> All = ARHBuilder::All(Visitor);
-	for (int32 I = 0; I < All.Num(); ++I) Houses.Add(Button(All[I]->Label == TEXT("v1") ? TEXT("v1 (original)") : All[I]->Label == TEXT("v2") ? TEXT("v2 (kit)") : All[I]->Label, [W, I]() { if (W.IsValid()) { W->ShowHouse(I); W->ShowMenu(false); } }, [W, I]() { return W.IsValid() && ARHBuilder::Showing(W.Get()) == I; }));
+	for (int32 I = 0; I < All.Num(); ++I) Houses.Add(Button(All[I]->Label == TEXT("v1") ? TEXT("v1 (original)") : All[I]->Label == TEXT("v2") ? TEXT("v2 (kit)") : All[I]->Label == TEXT("v3") ? TEXT("v3 (under $10M)") : All[I]->Label, [W, I]() { if (W.IsValid()) { W->ShowHouse(I); W->ShowMenu(false); } }, [W, I]() { return W.IsValid() && ARHBuilder::Showing(W.Get()) == I; }));
 	if (All.Num() > 1) Houses.Add(Button(TEXT("Side by side"), [W]() { if (W.IsValid()) W->ShowHouse(-1); }, [W]() { return W.IsValid() && ARHBuilder::Showing(W.Get()) < 0; }));
 	Comfort.Add(Button(TEXT("Smooth walking"), [W]() { if (W.IsValid()) W->bTeleport = !W->bTeleport; }, [W]() { return W.IsValid() && !W->bTeleport; }));
 	Comfort.Add(Button(TEXT("Snap turning"), [W]() { if (W.IsValid()) W->bSnapTurn = !W->bSnapTurn; }, [W]() { return W.IsValid() && W->bSnapTurn; }));
@@ -75,6 +75,10 @@ void SRHMenu::Construct(const FArguments& Args, ARHVisitor* Visitor)
 	Site.Add(Button(TEXT("Pause"), [Bld]() { if (auto* B = Bld()) B->bPause = !B->bPause; }, [Bld]() { auto* B = Bld(); return B && B->bPause; }));
 	for (const TPair<const TCHAR*, float>& T : { TPair<const TCHAR*, float>(TEXT("30 seconds"), 30.f), TPair<const TCHAR*, float>(TEXT("90 seconds"), 90.f), TPair<const TCHAR*, float>(TEXT("5 minutes"), 300.f) })
 		Site.Add(Button(T.Key, [Bld, S = T.Value]() { if (auto* B = Bld()) B->Seconds = S; }, [Bld, S = T.Value]() { auto* B = Bld(); return B && FMath::IsNearlyEqual(B->Seconds, S); }));
+	TArray<TSharedRef<SWidget>> Glass;
+	for (const TPair<const TCHAR*, bool>& T : { TPair<const TCHAR*, bool>(TEXT("Clear"), false), TPair<const TCHAR*, bool>(TEXT("Frosted (G)"), true) })
+		Glass.Add(Button(T.Key, [Env, P = T.Value]() { if (auto* E = Env()) E->bPrivate = P; }, [Env, P = T.Value]() { auto* E = Env(); return E && E->bPrivate == P; }));
+	const bool bSwitchable = All.ContainsByPredicate([](const ARHBuilder* B) { return B->Label == TEXT("v3"); });
 	TArray<TSharedRef<SWidget>> Screen;
 	for (int32 N : { 840, 1000, 1500, 2000 }) Screen.Add(Button(FString::Printf(TEXT("%d nits"), N), [N]() { RHSetHDRPeak(N); }, [N]() { return RHGetHDRPeak() == N; }));
 	static const FSliderStyle Slide = [] { const FSlateRoundedBoxBrush Bar(FLinearColor::White, 3.f, FVector2D(6, 6)), Knob(FLinearColor::White, 13.f, FVector2D(26, 26)); FSliderStyle Z; Z.SetNormalBarImage(Bar).SetHoveredBarImage(Bar).SetDisabledBarImage(Bar).SetNormalThumbImage(Knob).SetHoveredThumbImage(Knob).SetDisabledThumbImage(Knob).SetBarThickness(6.f); return Z; }();
@@ -98,6 +102,7 @@ void SRHMenu::Construct(const FArguments& Args, ARHVisitor* Visitor)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[SNew(SBox).Visibility(Houses.Num() > 1 ? EVisibility::Visible : EVisibility::Collapsed)[Row(TEXT("House"), Houses)]]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Go to"), Places)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Build"), Site)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[SNew(SBox).Visibility(bSwitchable ? EVisibility::Visible : EVisibility::Collapsed)[Row(TEXT("Privacy glass"), Glass)]]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("Options"), Comfort)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[Row(TEXT("House size"), Sizes)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6)[SNew(SBox).Visibility(Visitor->IsVR() ? EVisibility::Collapsed : EVisibility::Visible)[Row(TEXT("View width"), View)]]

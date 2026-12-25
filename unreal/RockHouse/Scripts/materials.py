@@ -59,7 +59,7 @@ float gust = .55 + .45 * sin(t * .31 + k * .6); o.xy = float2(.83, .55) * (sin(t
 o += float3(sin(t * 5.1 + WP.y * .05 + VC.r * 40), cos(t * 4.3 + WP.x * .05 + VC.r * 60), sin(t * 4.7 + WP.x * .06)) * g * 2.2 * Flutter * Wind;
 CLEARED
 """
-# While a house is in pieces, anything growing where its stone is stacked shrinks into the ground. Each house has its own Yard parameter (Yard, Yard1).
+# While a house is in pieces, anything growing where its stone is stacked shrinks into the ground. Each house has its own Yard parameter (Yard, Yard1, Yard3).
 HOUSES = houses()
 CLEARED = "float yd = 0; " + "".join(f"if (At.x > {(x0 - 4) * 30.48:.0f} && At.x < {(x1 + 4) * 30.48:.0f} && -At.y > {(y0 - 4) * 30.48:.0f} && -At.y < {(y1 + 4) * 30.48:.0f}) yd = Yard{h['n']}; " for h in HOUSES for x0, y0, x1, y1 in h["yards"]) + "return yd > 0 ? lerp(o, At - float3(0, 0, 60) - WP, yd) : o;"
 # Rooms and roofs of every house, in feet: glass mirrors the room when seen from inside, and rain and snow stop under the roofs
@@ -73,7 +73,10 @@ def root(g):
     return g.once("root", lambda: (lambda t: (MEL.connect_material_expressions(g.node("Constant3Vector", constant=U.LinearColor(0, 0, 0, 0)), "", t, ""), t)[1])(g.node("TransformPosition", transform_source_type=U.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_LOCAL, transform_type=U.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD)))
 
 
-def wind(g, flutter): return g.custom(WIND, F3, At=root(g), Yard=g.p("Yard"), Yard1=g.p("Yard1"), VC=(g.node("VertexColor"), ""), WP=g.node("WorldPosition"), PR=g.node("PerInstanceRandom"), Phase=g.p("WindPhase"), Wind=g.p("Wind"), Sway=g.scalar("Sway", 1), Flutter=g.scalar("Flutter", flutter))
+def yards(g): return dict(Yard=g.p("Yard"), Yard1=g.p("Yard1"), Yard3=g.p("Yard3"))      # one for each house (rh.houses)
+
+
+def wind(g, flutter): return g.custom(WIND, F3, At=root(g), **yards(g), VC=(g.node("VertexColor"), ""), WP=g.node("WorldPosition"), PR=g.node("PerInstanceRandom"), Phase=g.p("WindPhase"), Wind=g.p("Wind"), Sway=g.scalar("Sway", 1), Flutter=g.scalar("Flutter", flutter))
 
 
 SEASON = """
@@ -96,8 +99,8 @@ def piece(data, noise):
     a baffle into the kerfs of its joint, a roof bar its heel into the plank rebate. Every kind in out/pieces/pieces.json (granite_baffle, granite_head and granite_plank included)
     is drawn by material slot (granite_*, granite_roof_*, granite_smooth, sandstone, stainless) in build_world.pieces(), so new kinds need no change here."""
     g = Mat("M_Piece", tangent_space_normal=False); d = g.texobj("Data", data, "LINEAR_COLOR"); here = g.node("WorldPosition"); still = g.node("WorldPosition", world_position_shader_offset=U.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS)
-    # Each house has its own Build parameter (Slot 0: Build, 1: Build1) and sits Offset (cm) from the origin its data texture was written for
-    build = g.custom("return lerp(B0, B1, Slot);", F1, B0=g.p("Build"), B1=g.p("Build1"), Slot=g.scalar("Slot", 0)); off = g.vector("Offset", (0, 0, 0))
+    # Each house has its own Build parameter (Slot 0: Build, 1: Build1, 2: Build3) and sits Offset (cm) from the origin its data texture was written for
+    build = g.custom("return Slot > 1.5 ? B2 : lerp(B0, B1, Slot);", F1, B0=g.p("Build"), B1=g.p("Build1"), B2=g.p("Build3"), Slot=g.scalar("Slot", 0)); off = g.vector("Offset", (0, 0, 0))
     move = g.custom(PIECE + """float3 C = a.xyz * 100 + Off, over = C + s.xyz * 100, P = k <= .74 ? lerp(b.xyz * 100 + Off, over, f) + float3(0, 0, s.w * 400 * f * (1 - f)) : lerp(over, C, g); return k >= 1 ? 0 : TURN(WP - C) + P - WP;""", F3, Data=d, UV=g.uv(0), Build=build, Off=off, WP=still)
     c = g.custom(COMMON + PIECE + """
 float3 X = float3(WP.x, -WP.y, WP.z) / 100, m = abs(WN); float2 u; float3 T, B2; if (m.x > m.y && m.x > m.z) { u = X.yz; T = float3(0, -1, 0); B2 = float3(0, 0, 1); } else if (m.y > m.z) { u = X.xz; T = float3(1, 0, 0); B2 = float3(0, 0, 1); } else { u = X.xy; T = float3(1, 0, 0); B2 = float3(0, -1, 0); }
@@ -136,7 +139,7 @@ def impostor():
     t = g.node("TextureSampleParameter2D", parameter_name="Tex", texture=white()); MEL.connect_material_expressions(u, "", t, "UVs")
     c = g.custom("Al = T.a; return T.rgb * lerp(.85, 1.15, frac(PR * 9.1)) * lerp(1, .8, Wet) * lerp(1, float3(1.6, 1.5, 1.2), Spring * (Rows > 3));", F3, dict(Al=F1), T=(t, "RGBA"), PR=pr, Wet=g.p("Wet"), Spring=g.p("Spring"), Rows=g.scalar("Rows", 4))
     n = g.custom("return normalize(lerp(WN * (F > 0 ? 1 : -1), float3(0, 0, 1), .55));", F3, WN=g.node("VertexNormalWS"), F=g.node("TwoSidedSign")); g.m.set_editor_property("tangent_space_normal", False)
-    g.out(BASE_COLOR=(c, "return"), OPACITY_MASK=(c, "Al"), NORMAL=n, ROUGHNESS=g.scalar("Rough", .85), SPECULAR=g.scalar("Spec", .15), WORLD_POSITION_OFFSET=g.custom("float3 o = 0; " + CLEARED, F3, At=root(g), Yard=g.p("Yard"), Yard1=g.p("Yard1"), WP=g.node("WorldPosition"))); return g.done("INSTANCED_STATIC_MESHES")
+    g.out(BASE_COLOR=(c, "return"), OPACITY_MASK=(c, "Al"), NORMAL=n, ROUGHNESS=g.scalar("Rough", .85), SPECULAR=g.scalar("Spec", .15), WORLD_POSITION_OFFSET=g.custom("float3 o = 0; " + CLEARED, F3, At=root(g), **yards(g), WP=g.node("WorldPosition"))); return g.done("INSTANCED_STATIC_MESHES")
 
 
 SNOWTOP = """
@@ -152,7 +155,7 @@ def ground(noise):
     g = Mat("M_Surface"); t = g.node("TextureSampleParameter2D", parameter_name="Tex", texture=white()); n = g.node("TextureSampleParameter2D", parameter_name="NormalTex", texture=flat(), sampler_type=U.MaterialSamplerType.SAMPLERTYPE_NORMAL); r = g.node("TextureSampleParameter2D", parameter_name="RoughTex", texture=white_mask(), sampler_type=U.MaterialSamplerType.SAMPLERTYPE_MASKS); u = g.custom("return UV * Tile;", F2, UV=g.uv(0), Tile=g.scalar("Tile", 1))
     for x in (t, n, r): MEL.connect_material_expressions(u, "", x, "UVs")
     c = g.custom("float3 C = T * Tint; float3 N = Nt; float R = max(Rt, .58);" + SNOWTOP + "Ro = R; No = N; return C;", F3, dict(Ro=F1, No=F3), T=(t, "RGB"), Nt=(n, "RGB"), Rt=(r, "R"), Tint=g.vector("Tint", (1, 1, 1)), WN=g.node("VertexNormalWS"), WP=g.node("WorldPosition"), Noise=g.texobj("Noise", noise, "MASKS"), Puddles=g.scalar("Puddles", .5), Melt=g.scalar("Melt", 0), Wet=g.p("Wet"), Snow=g.p("Snow"))
-    g.out(BASE_COLOR=(c, "return"), ROUGHNESS=(c, "Ro"), NORMAL=(c, "No"), WORLD_POSITION_OFFSET=g.custom("float3 o = 0; " + CLEARED.replace("float3(0, 0, 60)", "float3(0, 0, 260)"), F3, At=root(g), Yard=g.p("Yard"), Yard1=g.p("Yard1"), WP=g.node("WorldPosition"))); return g.done("INSTANCED_STATIC_MESHES")
+    g.out(BASE_COLOR=(c, "return"), ROUGHNESS=(c, "Ro"), NORMAL=(c, "No"), WORLD_POSITION_OFFSET=g.custom("float3 o = 0; " + CLEARED.replace("float3(0, 0, 60)", "float3(0, 0, 260)"), F3, At=root(g), **yards(g), WP=g.node("WorldPosition"))); return g.done("INSTANCED_STATIC_MESHES")
 
 
 @keep("M_Terrain")
@@ -245,6 +248,36 @@ def glass_lit():
     sp = g.custom(f"""float3 e = CP / 30.48, q = WP / 30.48; bool window = !({deep}), indoors = {inside};
 return Spec * lerp(1, Muted, Day * (window && indoors));     // a window seen from a room by day""", F1, WP=g.node("WorldPosition"), CP=g.node("CameraPositionWS"), Day=g.p("Day"), Spec=g.scalar("Specular", .5), Muted=g.scalar("DayRoomMirror", .2))
     g.out(BASE_COLOR=g.node("Constant3Vector", constant=U.LinearColor(0, 0, 0, 0)), METALLIC=k(0.), SPECULAR=sp, ROUGHNESS=g.scalar("Roughness", .03), OPACITY=k(0.)); return g.done()
+
+
+@keep("M_Privacy", "M_PrivacyLit")
+def privacy():
+    """v3's switchable glass (V_glass_bath, V_glass_door) and its always-frosted pane (V_glass_frost, the instance with Always=1). Privacy 0 clear, 1 frosted (the state without
+    power, so the default). Frosted is a white surface that lets light through and no shape: opaque, its own light by day (sky and sun) and by night (the lamps). Clear is the
+    plain glass of each mode: M_Glass in the headset and fast mode, M_GlassLit with ray tracing (ARHEnvironment swaps them, as for the other glass)."""
+    FROST = """
+float P = max(Privacy, Always); float3 e = CP / 30.48, q = WP / 30.48; bool room = """ + ROOMS + """;
+// frosted: white, lit from behind by the day and from either side by the lamps; seen from a room by day it is the brightest thing on the wall
+float3 day = lerp(SkyC, dot(SkyC, float3(.33, .34, .33)).xxx, .5) * (room ? .55 : .30) + SunC / 7.5 * SunUp * (room ? .07 : .14);
+float3 F = day + LampC * float3(1.0, .82, .62) * (room ? .48 : .10) * (1 - .8 * Day); float grain = .97 + .06 * frac(sin(dot(floor(WP * .9), float3(12.9, 78.2, 37.7))) * 43758.5); F *= grain;
+"""
+    g = Mat("M_Privacy", blend_mode=U.BlendMode.BLEND_TRANSLUCENT, shading_model=U.MaterialShadingModel.MSM_UNLIT, two_sided=True)
+    common = lambda g: dict(WP=g.node("WorldPosition"), CP=g.node("CameraPositionWS"), SkyC=(g.p("SkyColor"), ""), SunC=(g.p("SunColor"), ""), LampC=(g.p("LampColor"), ""), SunUp=g.p("SunUp"), Day=g.p("Day"), Privacy=g.p("Privacy"), Always=g.scalar("Always", 0))
+    c = g.custom(FROST + """float nv = abs(dot(normalize(WN), CV)); float f = .05 + .95 * pow(1 - nv, 5); float3 R = reflect(-CV, normalize(WN)); float3 sky = lerp(SkyC * .30, SkyC, smoothstep(-.15, .35, R.z));
+if (room) sky = LampC * float3(.40, .30, .21) + SkyC * .02; float Ac = saturate(f * .9 + .03); float3 clear = (sky * f * .9 + float3(.0004, .0008, .0007) * LampC) / Ac;
+Al = lerp(Ac, 1, P); return lerp(clear, F, P);
+""", F3, dict(Al=F1), WN=g.node("VertexNormalWS"), CV=g.node("CameraVectorWS"), **common(g))
+    g.out(EMISSIVE_COLOR=(c, "return"), OPACITY=(c, "Al")); a = g.done()
+    g = Mat("M_PrivacyLit", blend_mode=U.BlendMode.BLEND_TRANSLUCENT, shading_model=U.MaterialShadingModel.MSM_THIN_TRANSLUCENT, translucency_lighting_mode=U.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING, two_sided=False, allow_front_layer_translucency=True)
+    t = g.node("ThinTranslucentMaterialOutput"); c = g.custom(FROST + """Op = P; Ro = lerp(.03, .65, P); T = float3(.955, .965, .962) * (1 - P); Sp = lerp(.5 * lerp(1, .2, Day * room), .25, P); return F * P;""", F3, dict(Op=F1, Ro=F1, T=F3, Sp=F1), **common(g))
+    if not MEL.connect_material_expressions(c, "T", t, "TransmittanceColor") and not MEL.connect_material_expressions(c, "T", t, "Transmittance Color"): U.log_error("RH cannot connect the privacy glass transmittance")
+    g.out(BASE_COLOR=g.node("Constant3Vector", constant=U.LinearColor(0, 0, 0, 0)), METALLIC=g.node("Constant", r=0.), EMISSIVE_COLOR=(c, "return"), OPACITY=(c, "Op"), ROUGHNESS=(c, "Ro"), SPECULAR=(c, "Sp")); b = g.done()
+    return {"M_Privacy": a, "M_PrivacyLit": b}
+
+
+def privacy_glass():
+    """(fast, lit) instances of the two kinds of pane: {"switch": (..), "frost": (..)}."""
+    m = privacy(); return {k: tuple(instance(f"privacy_{k}{q}", m[n], scalar=dict(Always=a)) for q, n in (("", "M_Privacy"), ("_lit", "M_PrivacyLit"))) for k, a in (("switch", 0), ("frost", 1))}
 
 
 @keep("M_Rain", "M_SnowFall", "M_Bolt")

@@ -51,6 +51,11 @@ public:
 	/** Windows and glass guards carry GlassFast (unlit, for the headset); with ray tracing BeginPlay swaps in GlassLit (thin translucent, Lumen reflections). */
 	UPROPERTY(EditAnywhere, Category = "RockHouse") TObjectPtr<UMaterialInterface> GlassFast;
 	UPROPERTY(EditAnywhere, Category = "RockHouse") TObjectPtr<UMaterialInterface> GlassLit;
+	/** Other glass swapped the same way, pair by pair: v3's switchable and frosted panes (materials.privacy_glass). */
+	UPROPERTY(EditAnywhere, Category = "RockHouse") TArray<TObjectPtr<UMaterialInterface>> MoreFast;
+	UPROPERTY(EditAnywhere, Category = "RockHouse") TArray<TObjectPtr<UMaterialInterface>> MoreLit;
+	/** v3's switchable glass: frosted (the state without power, so the default) or clear. */
+	bool bPrivate = true;
 	/** Blender's AgX view with the Medium High Contrast look, as a grading LUT on top of Unreal's tone curve (Scripts/look_lut.py). -RHNoLook leaves Unreal's own look. */
 	UPROPERTY(EditAnywhere, Category = "RockHouse") TObjectPtr<UTexture> LookLUT;
 	UPROPERTY(EditAnywhere, Category = "RockHouse") TObjectPtr<USoundBase> RainSound;
@@ -92,5 +97,6 @@ private:
 	void Scalar(FName N, float V);
 	void Color(FName N, FLinearColor V);
 
+	float Privacy = 1;
 	float Flash = 0, FlashAge = 100, NextStrike = 4, Indoors = 0, Cinema = 0, WindPhase = 0, RainPhase = 0; FVector FlashFrom = FVector::ZeroVector; FRandomStream Rand;
 };
