@@ -4,7 +4,7 @@
 Lengths in feet, x east from the middle of the house, y north from the lake face. RH_MAIN: the checkout that holds out/landscape and out/textures_photo."""
 import json, math, os, random, sys
 from pathlib import Path
-import bpy
+import bmesh, bpy
 import numpy as np
 from mathutils import Vector
 ROOT = Path(__file__).resolve().parents[2]; MAIN = Path(os.environ.get("RH_MAIN", ROOT)); FRONT = os.environ.get("RH_FRONT", "mirror"); DEEP = FRONT in ("open", "mirror"); D = ROOT / ("out/v3_house" + ("" if FRONT == "mirror" else "_" + FRONT)); F = .3048; X0 = 56.                      # x of the middle of the house on v2's lot
@@ -78,7 +78,7 @@ def recess_outside(g, sx, less):
 def house(b):
     K = {}; Z_ = np.load(D / "scene.npz")
     for k in Z_.files: n, m, q = k.split("|"); K.setdefault(n, {"mat": m})[q] = Z_[k]
-    bev = dict(stones_in_sandstone=.02, stones_in_granite=.02, stones_roof=.035, stones_frame=.03, stones_in_recess=.02, porch_chimneys=.04, frames=.012, frames_out=.012, fins=.025)
+    bev = dict(stones_in_sandstone=.02, stones_in_granite=.02, stones_roof=.035, stones_frame=.03, stones_in_recess=.02, porch_chimneys=.04, lake_door=.012, lake_door_out=.012, frames=.012, frames_out=.012, fins=.025)
     for n, q in K.items():
         o = b["mesh"](n, q["v"], q["f"], q["mat"])
         if n == "stones_roof" and os.environ.get("RH_ROOF"):             # the roof from off-colour rejects (roof.py)
@@ -98,10 +98,53 @@ def heater(b, x, y):
     if p.exists():
         for i, (dx, dy, c, r) in enumerate(((1, 0, 1, 2), (0, 1, 2, 1), (.7, .7, 3, 3), (.7, -.7, 2, 3))):
             P = [(x - dx * .85, y - dy * .85, f0), (x + dx * .85, y + dy * .85, f0), (x + dx * .85, y + dy * .85, f0 + 1.7), (x - dx * .85, y - dy * .85, f0 + 1.7)]; q = b["mesh"]("flame", P, [[0, 1, 2, 3]], "fire"); uv = q.data.uv_layers.new(name="UVMap"); [setattr(uv.data[j], "uv", ((c + a) / 4, (r + e) / 4)) for j, (a, e) in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]
+    loft_flue(b, x, y)
     d = bpy.data.lights.new("fire", "POINT"); d.energy = 34; d.color = (1, .52, .22); d.shadow_soft_size = .2; o = bpy.data.objects.new("fire", d); o.location = (x * F, y * F, (f0 + .9) * F); b["col"]("lights").objects.link(o)
 
 
+def loft_flue(b, x, y):
+    """The flue between the heater's column and the chimney: a plain round soapstone column in the loft on the heater's axis, three drums, up into the lined
+    slope; from its head a shallow box under the slope to the ridge at W3, in the lining's plaster, that carries the insulated flue pipe (not drawn: it is inside)."""
+    bpy.context.view_layer.update(); lining = bpy.data.objects["lining"]; z0 = Z(18)
+    def ceil(px, py):
+        hit, p, *_ = lining.ray_cast(Vector((px, py, z0 + .5)) * F, Vector((0, 0, 1))); assert hit, (px, py); return p.z / F
+    ya, yb = y - .6, y + .6; za, zb = ceil(x, ya), ceil(x, yb); k = (zb - za) / (yb - ya); plane = lambda py: za + k * (py - ya)       # the south slope
+    r, n = .75, 72; A = [(x + r * math.cos(t), y + r * math.sin(t), math.cos(t), math.sin(t)) for t in np.linspace(0, 2 * math.pi, n, endpoint=False)]
+    H = ceil(x, y - r) - z0; rings = [[(px, py, z0) for px, py, _, _ in A]]
+    for j in (z0 + H / 3, z0 + 2 * H / 3):                              # two fine joints, slightly recessed
+        rings += [[(px - d * c, py - d * sn, j + dz) for px, py, c, sn in A] for dz, d in ((-.006, 0), (-.006, .02), (.006, .02), (.006, 0))]
+    rings.append([(px, py, plane(py) + .2) for px, py, _, _ in A])
+    def solid(name, rings, mat, smooth):
+        m = len(rings[0]); V = [p for q in rings for p in q]; f = [list(range(m)), list(range((len(rings) - 1) * m, len(rings) * m))] + [[j * m + i, j * m + (i + 1) % m, (j + 1) * m + (i + 1) % m, (j + 1) * m + i] for j in range(len(rings) - 1) for i in range(m)]
+        o = b["mesh"](name, V, f, mat, "house"); g = bmesh.new(); g.from_mesh(o.data); bmesh.ops.recalc_face_normals(g, faces=g.faces)
+        if smooth:
+            for q in g.faces: q.smooth = True
+            for e in g.edges: e.smooth = len(e.link_faces) == 2 and e.calc_face_angle() < math.radians(32)
+        g.to_mesh(o.data); g.free(); return o
+    solid("flue_column", rings, "soapstone", True)
+    W, end, ridge = 1.52, Vector((X(37) - .75, Y(14))), I_D[0] / 2            # the box: along a straight line in plan from the column's head to under the chimney
+    d = Vector((end.x - x, end.y - y)).normalized(); e = Vector((d.y, -d.x)) * W / 2; p0 = Vector((x, y)) - d * .78
+    t1 = (ridge + 1. - y) / d.y; p1 = Vector((x, y)) + d * t1; P = [p0 + e, p1 + e, p1 - e, p0 - e]
+    def clip(P, axis, lim):                                              # cut the footprint at the wall's face and at the ridge
+        out = []
+        for i, a in enumerate(P):
+            c = P[(i + 1) % len(P)]; ia, ic = a[axis] <= lim, c[axis] <= lim
+            if ia: out.append(a)
+            if ia != ic: out.append(a.lerp(c, (lim - a[axis]) / (c[axis] - a[axis])))
+        return out
+    P = clip(clip(P, 0, X(37) + .05), 1, ridge)
+    solid("flue_box", [[(p.x, p.y, plane(p.y) - .35) for p in P], [(p.x, p.y, plane(p.y) + .1) for p in P]], "plaster", False)
+    lo, up = 35.42, plane(ridge) + .1                                    # the chimney's foot (export.outside: 35.5 ft, 2.7 ft square) hangs past both faces of W3 under the ridge: boxed in, flat below
+    solid("flue_foot_1", [[(q, ridge - (up - lo), lo), (q, ridge + (up - lo), lo), (q, ridge, up)] for q in (X(38) - .02, X(38) + .86)], "plaster", False)     # the attic hall's face; "flue_head" below boxes the loft's
+    ch = bpy.data.objects["porch_chimneys"]; low = min(v.co.z / F for v in ch.data.vertices if v.co.z / F > 30 and abs(v.co.y / F - Y(14)) < 2 and abs(v.co.x / F - X(37)) < 2)           # the chimney's foot comes down through the ridge's ceiling
+    b["bx"]("flue_head", "plaster", min(p.x for p in P if p.y > ridge - 1.5) - .01, Y(14) - 1.45, low - .1, X(37) + .06, Y(14) + 1.45, low + 1.5, 0, "house")
+
+
+I_D = []                                                                 # the house's depth, for loft_flue()
+
+
 def furnish(b, I):
+    I_D[:] = [I["D"]]
     bx, cyl, tube, light, many, sofa, chair, stool, lamp, mesh, MAT = (b[k] for k in ("bx", "cyl", "tube", "light", "many", "sofa", "chair", "stool", "lamp", "mesh", "MAT")); warm = (1, .90, .78); f1, f2 = Z(10), Z(18); rnd = random.Random(3)
     # ---- great hall: the fire on the line of the two arches; sofa with its back to the hall's low bookcase, two chairs by the bare wall
     hx, hy = X(37) - 2.9, Y(7.5); heater(b, hx, hy); bx("rug", "wool", X(24.2), Y(4.2), 0, X(33.2), Y(11.8), .05, 0); sofa(X(25.4), Y(11.9), X(33), Y(14.2), 0, "N", "sofa_v3", 3); bx("lowcase", "oak_x", X(25.2), Y(14.25), 0, X(33.2), Y(14.95), 2.5, .02); bx("ctable", "oak_x", X(27.0), Y(7.0), .95, X(31.0), Y(9.0), 1.2, .03); many("cleg", "steel_dark", [(x, y, 0, x + .12, y + .12, .95) for x in (X(27.2), X(30.7)) for y in (Y(7.2), Y(8.7))])
@@ -112,6 +155,33 @@ def furnish(b, I):
     bx("dtable", "oak_y", X(15.6), Y(3.9), 2.28, X(18.4), Y(11.1), 2.48, .03); many("dleg", "oak_z", [(x, y, 0, x + .3, y + .3, 2.28) for x in (X(15.8), X(17.9)) for y in (Y(4.4), Y(10.4))]); [chair(x, Y(4.9 + 1.7 * i), f, "chair_v3") for i in range(4) for x, f in ((X(15.6) - .5, "E"), (X(18.4) + .5, "W"))]; cyl("vase", "white_ceramic", X(17), Y(7.5), 2.48, 3.3, .17, .26, n=28); bx("sideboard", "oak_x", X(13.6), Y(13.35), .4, X(20.4), Y(14.75), 2.7, .02)
     def pend(x, y, low, top, r=.62): cyl("cord", "black", x, y, low + .5, top, .012, n=6, c="lights"); cyl("shade", "linen", x, y, low, low + .5, r, r * .72, n=36, c="lights"); cyl("bulb", "lamp", x, y, low + .06, low + .2, r * .45, n=20, c="lights"); light(x, y, low - .02, r * 1.5, r * 1.5, 12, warm)
     [pend(X(17), Y(v), 6.1, f1 - .95) for v in (5.2, 7.5, 9.8)]; [pend(X(7.45), Y(v), 6.4, f1 - .95, .45) for v in ((5.2, 7.9) if PF.KITCHEN else (4.6, 6.6, 8.6))]
+    def gooseneck(x, y):
+        """One bent tube: up from the island's top, half a circle over towards the sink, a short way down."""
+        r, z = .37, 4.3; P = [(x, y, 3.0), (x, y, z)] + [(x - r + r * math.cos(a), y, z + r * math.sin(a)) for a in np.linspace(0, math.pi, 25)[1:]] + [(x - 2 * r, y, z - .14)]
+        o = tube(P, .042, "brushed_steel"); o.data.bevel_resolution = 6; o.data.use_fill_caps = True; cyl("tap_foot", "brushed_steel", x, y, 3.0, 3.09, .085, n=32); bx("tap_lever", "brushed_steel", x - .035, y + .06, 3.3, x + .035, y + .36, 3.37, .02)
+    def undercut(a, b, c, d, hole, z=2.0):
+        """The island's body, hollow where the sink's bowl hangs."""
+        x0, y0, x1, y1 = hole[0] - .09, hole[1] - .09, hole[2] + .09, hole[3] + .09
+        bx("island", "oak_z", a, b, .3, c, d, z, .005)
+        for q in ((a, b, x0, d), (x1, b, c, d), (x0, b, x1, y0), (x0, y1, x1, d)): bx("island", "oak_z", q[0], q[1], z, q[2], q[3], 2.83, 0)
+    def rounded(x0, y0, x1, y1, r, k=8):
+        """A rectangle with rounded corners, counterclockwise."""
+        return [(cx + r * math.cos(a), cy + r * math.sin(a)) for cx, cy, a0 in ((x1 - r, y1 - r, 0), (x0 + r, y1 - r, 1), (x0 + r, y0 + r, 2), (x1 - r, y0 + r, 3)) for a in np.linspace(a0 * math.pi / 2, (a0 + 1) * math.pi / 2, k)]
+    def counter_with_bowl(a, b, c, d, hole):
+        """The stone top cut out with a polished edge, and under it a brushed steel bowl .75 ft deep with rounded corners and a drain."""
+        x0, y0, x1, y1 = hole; r = .14
+        for q in ((a, b, x0, d), (x1, b, c, d), (x0, b, x1, y0), (x0, y1, x1, d)): bx("island_top", "counter", q[0], q[1], 2.83, q[2], q[3], 3.0, 0)
+        for cx, cy, sx, sy in ((x0, y0, 1, 1), (x1, y0, -1, 1), (x1, y1, -1, -1), (x0, y1, 1, -1)):      # the cut-out's round corners
+            P = [(cx, cy)] + [(cx + sx * r * (1 - math.sin(t)), cy + sy * r * (1 - math.cos(t))) for t in np.linspace(0, math.pi / 2, 9)]; n = len(P); P = P if sx * sy > 0 else P[::-1]
+            mesh("island_top", [(x, y, z) for z in (2.83, 3.0) for x, y in P], [list(range(n))[::-1], list(range(n, 2 * n))] + [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)], "counter", "furniture")
+        ring = lambda inset, z: [(x, y, z) for x, y in rounded(x0 + inset, y0 + inset, x1 - inset, y1 - inset, max(r - inset, .03))]
+        L = [ring(.11, 2.08), ring(.04, 2.10), ring(.0, 2.17), ring(-.02, 2.83), ring(-.07, 2.83), ring(-.07, 2.80), ring(-.05, 2.80), ring(-.03, 2.17), ring(.08, 2.05)]; n = len(L[0])
+        f = [list(range(n)), list(range((len(L) - 1) * n, len(L) * n))[::-1]] + [[k * n + i, (k + 1) * n + i, (k + 1) * n + (i + 1) % n, k * n + (i + 1) % n] for k in range(len(L) - 1) for i in range(n)]
+        o = mesh("sink_bowl", [p for q in L for p in q], f, "brushed_steel", "furniture"); g = bmesh.new(); g.from_mesh(o.data); bmesh.ops.recalc_face_normals(g, faces=g.faces)
+        for q in g.faces: q.smooth = True
+        for e in g.edges: e.smooth = len(e.link_faces) == 2 and e.calc_face_angle() < math.radians(40)
+        g.to_mesh(o.data); g.free()
+        mx, my = (x0 + x1) / 2, (y0 + y1) / 2; cyl("drain", "brushed_steel", mx, my, 2.08, 2.092, .17, n=32); cyl("drain_hole", "black", mx, my, 2.092, 2.095, .09, n=32)
     # ---- kitchen: counters west and north, island on the line of the arches
     if PF.KITCHEN: PF.kitchen(b, f1)
     else:
@@ -127,10 +197,11 @@ def furnish(b, I):
                 if tall: bx("pull", "brushed_steel", xw + d, v - .16, h[0], xw + d + .07, v - .11, h[1], .01) if ax == "y" else bx("pull", "brushed_steel", v - .16, yn - d - .07, h[0], v - .11, yn - d, h[1], .01)
                 else: bx("pull", "brushed_steel", xw + d, m - .3, 2.55, xw + d + .07, m + .3, 2.59, .01) if ax == "y" else bx("pull", "brushed_steel", m - .3, yn - d - .07, 2.55, m + .3, yn - d, 2.59, .01)
         run("y", Y(1.9), Y(10.2)); bx("counter", "counter", xw, Y(1.85), 2.85, xw + d + .08, Y(10.2), 3.0, .01); bx("splash", "counter", xw, Y(1.85), 3.0, xw + .06, Y(10.2), 4.6, 0); bx("fridge", "stainless", xw, Y(10.25), .2, xw + d + .05, Y(12.85), 7.0, .03); bx("fridge_gap", "black", xw + d + .04, Y(11.55) - .015, .25, xw + d + .06, Y(11.55) + .015, 6.95, 0); [bx("fhandle", "brushed_steel", xw + d + .12, Y(11.55) + s, 2.6, xw + d + .2, Y(11.55) + s + .08, 5.4, .02) for s in (-.3, .22)]; run("y", Y(12.9), Y(14.75), tall=True, z1=7.0, n=1); bx("over", "oak_z", xw, Y(10.25), 7.0, xw + d, Y(14.75), 8.2, .01)
+        for y in (Y(10.2), Y(12.85)): bx("fridge_end", "oak_z", xw, y, 0, xw + d + .05, y + .05 * M_, 7.0, .004)       # full-height oak on both sides of the fridge: no slot beside it
         x0, x1 = X(4.3), X(7.7); run("x", X(3.55), x0 - .03, n=1); run("x", x1 + .03, X(8.2), n=1); bx("range", "stainless", x0, yn - d - .06, .3, x1, yn - .05, 2.95, .02); bx("oven", "black", x0 + .25, yn - d - .09, .8, x1 - .25, yn - d - .05, 2.0, .02); tube([(x0 + .3, yn - d - .2, 2.2), (x1 - .3, yn - d - .2, 2.2)], .035, "brushed_steel"); [cyl("knob", "brushed_steel", x0 + .45 + .62 * i, 2.62, yn - d - .16, yn - d - .05, .07, axis="y", n=14) for i in range(6)]; bx("range_top", "black", x0 + .05, yn - d + .05, 2.95, x1 - .05, yn - .1, 3.02, .01); bx("hood", "plaster", x0 - .1, yn - 1.9, 5.8, x1 + .1, yn - .01, 6.7, .04); bx("hood", "plaster", x0 + .6, yn - 1.5, 6.7, x1 - .6, yn - .01, f1 - .95, .04); bx("hood_lip", "oak_x", x0 - .15, yn - 1.95, 5.65, x1 + .15, yn - .01, 5.82, .02); light((x0 + x1) / 2, yn - 1., 5.6, 2.4, .5, 8, warm)
         for a, b_ in ((X(3.55), x0), (x1, X(8.2))): bx("counter", "counter", a, yn - d - .08, 2.85, b_, yn - .02, 3.0, .01)
-        bx("splash", "counter", X(3.55), yn - .06, 3.0, X(8.2), yn - .01, 5.6, 0); ix0, ix1, iy0, iy1 = X(6.0), X(8.9), Y(3.2), Y(9.9); bx("island", "oak_z", ix0 + .1, iy0 + .15, .3, ix1 - 1.1, iy1 - .15, 2.83, .01); bx("island_toe", "black", ix0 + .3, iy0 + .3, 0, ix1 - 1.3, iy1 - .3, .3, 0); bx("island_top", "counter", ix0, iy0, 2.83, ix1, iy1, 3.0, .015); [bx("island_end", "oak_z", ix0 + .05, y, 0, ix1 - .05, y + .16, 2.83, .01) for y in (iy0 + .02, iy1 - .18)]; [bx("ifront", "oak_z", ix0 + .03, iy0 + .25 + 1.86 * i, .32, ix0 + .1, iy0 + .25 + 1.86 * i + 1.83, 2.8, .01) for i in range(4)]
-        bx("sink", "black", ix0 + .5, Y(5.6), 2.99, ix0 + 1.8, Y(7.4), 3.005, 0); cyl("tap", "brushed_steel", ix0 + 2.0, Y(6.5), 3.0, 4.3, .045); tube([(ix0 + 2.0, Y(6.5), 4.3), (ix0 + 1.8, Y(6.5), 4.5), (ix0 + 1.4, Y(6.5), 4.5), (ix0 + 1.25, Y(6.5), 4.25)], .04, "brushed_steel"); [stool(ix1 + .15, Y(4.1 + 1.6 * i), 0, "E", 2.2, "chair_v3") for i in range(4)]; cyl("bowl", "white_ceramic", X(7.9), Y(8.6), 3.0, 3.35, .35, .65, n=36)
+        bx("splash", "counter", X(3.55), yn - .06, 3.0, X(8.2), yn - .01, 5.6, 0); ix0, ix1, iy0, iy1 = X(6.0), X(8.9), Y(3.2), Y(9.9); sink = (ix0 + .5, Y(5.6), ix0 + 1.8, Y(7.4)); undercut(ix0 + .1, iy0 + .15, ix1 - 1.1, iy1 - .15, sink); bx("island_toe", "black", ix0 + .3, iy0 + .3, 0, ix1 - 1.3, iy1 - .3, .3, 0); counter_with_bowl(ix0, iy0, ix1, iy1, sink); [bx("island_end", "oak_z", ix0 + .05, y, 0, ix1 - .05, y + .16, 2.83, .01) for y in (iy0 + .02, iy1 - .18)]; [bx("ifront", "oak_z", ix0 + .03, iy0 + .25 + 1.86 * i, .32, ix0 + .1, iy0 + .25 + 1.86 * i + 1.83, 2.8, .01) for i in range(4)]
+        gooseneck(ix0 + 2.0, Y(6.5)); [stool(ix1 + .15, Y(4.1 + 1.6 * i), 0, "E", 2.2, "chair_v3") for i in range(4)]; cyl("bowl", "white_ceramic", X(7.9), Y(8.6), 3.0, 3.35, .35, .65, n=36)
     # ---- landing library: books on the west wall, two chairs, glass guard to the hall
     z = f1; x0, y0, y1 = X(23) + .02, Y(15.4), Y(21.4); w = (y1 - y0) / 3; H = [z + .12 + k * 1.2 for k in range(7)]; S = {}
     if PF.PLAIN: PF.standards(b, x0, y0, y1, z, H, z + 7.4)
@@ -147,11 +218,22 @@ def furnish(b, I):
     tr = .55 if DEEP else .71; bx("stable", "oak_x", tx - tr, ty - tr, z + 1.5, tx + tr, ty + tr, z + 1.62, .02); cyl("stem", "steel_dark", tx, ty, z, z + 1.5, .06); lamp(tx, ty, z + 1.62)
     for xh, yh in () if FRONT == "now" else ((1.5, Y(25) + .28 if DEEP else Y(28) - .64), (-14.8, Y(28) - .64)):       # long pulls on the two outer doors
         bx("pull_out", "brushed_steel", xh - .05, yh + .14, 2.2, xh + .05, yh + .22, 5.6, .02); [bx("pull_out", "brushed_steel", xh - .03, yh, q, xh + .03, yh + .16, q + .06, .005) for q in (2.5, 5.2)]
+    if FRONT == "mirror":                                               # a pull on each leaf of the lake door, on both faces, by the meeting stiles
+        for s, side in ((-1, "w"), (1, "e")):
+            for y, out_ in ((.62, -1), (.88, 1)):
+                bx("pull_lake_" + side, "brushed_steel", s * .17 - .025, min(y + out_ * .10, y + out_ * .15), 3.0, s * .17 + .025, max(y + out_ * .10, y + out_ * .15), 4.4, .012)
+                for q in (3.2, 4.15): bx("pull_lake_" + side, "brushed_steel", s * .17 - .018, min(y, y + out_ * .12), q, s * .17 + .018, max(y, y + out_ * .12), q + .05, .005)
     bx("rug", "wool", X(25), Y(17), z, X(35), Y(24.6), z + .04, 0)
     y = Y(15); bx("guard", "glass", X(23) + .05, y + .06, z + .05, X(37) - .05, y + .1, z + 3.4, 0); bx("guard_shoe", "brushed_steel", X(23) + .02, y + .02, z - .02, X(37) - .02, y + .14, z + .2, .005); bx("guard_rail", "brushed_steel", X(23) + .02, y + .03, z + 3.4, X(37) - .02, y + .13, z + 3.5, .01); bx("fascia", "oak_x", X(23) + .02, y - .05, z - 1.0, X(37) - .02, y + .02, z, .01)
-    # ---- stairs: brushed rails and thin rods on the open side of the stone fins
+    # ---- stairs: on the open side of the stone fins one raked sheet of laminated glass to each flight, held by a button into every tread, the handrail on top
     for k, xa, xb, yf, s, n, z0, z1 in I["flights"]:
-        x = X(xa) + .22 if xa > 40 else X(xb) - .22; r = Z(z1 - z0) / (n + 1); P = [(x, Y(yf + s * I["T"] * (i + .5)), Z(z0) + r * (i + 1)) for i in range(n)]; tube([(p[0], p[1], p[2] + 3.0) for p in P], .05, "brushed_steel"); [tube([(p[0], p[1], p[2] - .1), (p[0], p[1], p[2] + 3.0)], .022, "brushed_steel") for p in P]
+        u, v = (X(45) - .06, X(45) - .015) if xa > 40 else (X(41) + .015, X(41) + .06); r = Z(z1 - z0) / (n + 1); T = Y(I["T"])
+        ya, yb = Y(yf), Y(yf) + s * (T * n + Y(.06)); line = lambda y: Z(z0) + r + (y - Y(yf)) * s * r / T        # through the treads' front edges
+        V = [(x, y, line(y) + dz) for x in (u, v) for y, dz in ((ya, -.35), (yb, -.35), (yb, 2.95), (ya, 2.95))]
+        F4 = [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]]; F4 = F4 if s > 0 else [f[::-1] for f in F4]
+        mesh("guard", V, [f[::-1] for f in F4], "glass", "furniture"); tube([((u + v) / 2, y, line(y) + 3.0) for y in (ya, yb)], .05, "brushed_steel")
+        for i in range(n):
+            y = Y(yf) + s * (T * i + .14); cyl("guard_button", "brushed_steel", y, Z(z0) + r * (i + 1) - .12, *((u - .025, X(45) + .05) if xa > 40 else (X(41) - .05, v + .025)), .05, axis="x", n=20)
     for k, (xa, ya, xb, yb), zz in I["land"]: bx("rail", "brushed_steel", X(41), Y(ya) + .1, Z(zz) + 3.2, X(45), Y(ya) + .2, Z(zz) + 3.3, .01); bx("guard", "glass", X(41), Y(ya) + .13, Z(zz) + .1, X(45), Y(ya) + .17, Z(zz) + 3.2, 0)
     bx("guard", "glass", X(41), Y(18.07) - .2, z + .05, X(45), Y(18.07) - .16, z + 3.4, 0); bx("guard_rail", "brushed_steel", X(41), Y(18.07) - .23, z + 3.4, X(45), Y(18.07) - .13, z + 3.5, .01)
     if FRONT == "mirror":                                               # the foyer's oak wardrobe opposite the bench; a wash stand and mirror in the main bath, seen when its glass is clear

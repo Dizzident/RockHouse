@@ -46,6 +46,7 @@ def stones(h):
         outer = p["kind"] in ("slab", "ridge") or part in ("S", "N", "W0", "W5") or b[1] < .01 or b[4] > h.D - .01 or (part in ("W2", "W3") and h.front in B.DEEP and b[4] > B.SETBACK * B.M_ + .5)
         out.append(dict(m=m.translate((dx, 0, 0)), part=part, kind=p["kind"], mat=p["mat"], outer=outer))
     out += [dict(m=m.translate((dx, 0, 0)), part="C", kind="chimney", mat="granite", outer=True) for m in chimney(h)]
+    out += [dict(m=E.cube(x0 + .01, y0, z0, x1 - .01, y1, z1).translate((dx, 0, 0)), part=side, kind="eave", mat="granite", outer=True) for side, x0, y0, z0, x1, y1, z1 in E.eave_strips(h)]
     return out
 
 
@@ -57,13 +58,16 @@ def indoors(x, y):
 def faces(m, cut):
     """[(sawn, v, n, f)] of one stone: flat-shaded triangles; with cut, the stone is split on the planes where outdoors ends and each face put on its side."""
     parts = [m]
+    CUTS = (((1, 0, 0), 1.15), ((1, 0, 0), 26.43), ((1, 0, 0), 44.43), ((1, 0, 0), 69.72), ((0, 1, 0), 1.30), ((0, 1, 0), 29.78), ((0, 1, 0), 31.77)); b = m.bounding_box()
+    through = [(no.index(1), at) for no, at in CUTS if b[no.index(1)] + 1e-4 < at < b[no.index(1) + 3] - 1e-4]       # the planes that pass through this stone
     if cut:
-        for no, at in (((1, 0, 0), 1.15), ((1, 0, 0), 26.43), ((1, 0, 0), 44.43), ((1, 0, 0), 69.72), ((0, 1, 0), 1.30), ((0, 1, 0), 29.78), ((0, 1, 0), 31.77)):
+        for no, at in CUTS:
             parts = [q for p in parts for q in p.split_by_plane(no, at) if not q.is_empty()]
     G = {}
     for p in parts:
         v, n, f = PC.flat(p)
         if not cut: return [(False, v, n, f)]
+        for k, at in through: f = f[~np.all(np.abs(v[f][:, :, k] - at) < 1e-4, axis=1)]        # no faces where the two sides were parted: they are inside the stone
         c = v[f].mean(1); inside = np.array([indoors(x, y) for x, y in c[:, :2]])
         for side in (False, True):
             F = f[inside == side]
@@ -76,12 +80,12 @@ def faces(m, cut):
 
 def rock(h):
     """The cleaned rock under the whole apron (world.py's rectangle for v3, which the terrain is cut out of): flat just under the footings, rising over the
-    last 8 ft to meet the ground at its edges. It is seen while the house is in pieces; the finished apron covers it."""
+    last 8 ft to just under the ground at its edges. It is seen while the house is in pieces; the finished apron covers it."""
     x0, y0, x1, y1 = -16., -27., 87., 57.; xs = np.linspace(x0, x1, 53); ys = np.linspace(y0, y1, 43); X, Y = np.meshgrid(xs, ys); x, y = X.ravel(), Y.ravel()
     d = np.minimum.reduce([x - x0, x1 - x, y - y0, y1 - y]); side = np.argmin([x - x0, x1 - x, y - y0, y1 - y], axis=0)
     edge = world.height(np.where(side == 0, x0, np.where(side == 1, x1, x)) + world.V3_DX, np.where(side == 2, y0, np.where(side == 3, y1, y)))[0]
     t = np.clip(1 - d / 8., 0, 1); t = t * t * (3 - 2 * t); rough = .06 * np.random.default_rng(3).random(len(x)) * (d > 0)
-    z = (h.rock - .01 - rough) * (1 - t) + (edge - .01 * (d > 0)) * t; v = np.c_[x, y, z]; nx = len(xs)
+    z = (h.rock - .01 - rough) * (1 - t) + (edge - .15) * t; v = np.c_[x, y, z]; nx = len(xs)          # the outer edge stays under the ground, or its corners show as pale chips
     f = np.array([tri for j in range(len(ys) - 1) for i in range(nx - 1) for a in [j * nx + i] for tri in ((a, a + 1, a + nx + 1), (a, a + nx + 1, a + nx))])
     n = np.zeros_like(v); fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
     for k in range(3): np.add.at(n, f[:, k], fn)
@@ -132,6 +136,7 @@ def order(h, S):
     z = [s["m"].bounding_box()[2] for s in S]; c = [np.add(s["m"].bounding_box()[:3], s["m"].bounding_box()[3:]) / 2 for s in S]
     phase = ["foot" if s["kind"] == "foot" else s["kind"] if s["kind"] in ("slab", "ridge", "chimney") else "wall" for s in S]; P = list(PHASE)
     course = [round((v - h.rock) / h.c * 2) / 2 for v in z]
+    course = [1000 if s["kind"] == "eave" else q for s, q in zip(S, course)]           # the eave strips: after the last wall course, before the first slab
     for r in R:
         for k, i in enumerate(r): course[i] = course[r[0]] + .5 * min(k, len(r) - 1 - k) / 2
     key = lambda i: (P.index(phase[i]), course[i], math.atan2((c[i][1] - h.D / 2) / (h.D / 2), (c[i][0] - h.LM * B.M_ / 2) / (h.LM * B.M_ / 2)), i)
@@ -165,7 +170,7 @@ class Piece:
     """As rockhouse.pieces.Piece, as far as lay() reads it."""
     def __init__(s, q, h):
         b = q["m"].bounding_box(); part = q["part"]; s.m = q["m"]; s.mat = q["mat"]; s.outer = q["outer"]; s.slide = (0, 0, 2.8); s.yard = "W" if (b[0] + b[3]) / 2 < h.LM * B.M_ / 2 else "E"
-        s.kind = {"foot": "footing", "slab": "granite_roof", "ridge": "granite_ridge", "chimney": "granite_stack", "arch": "granite_head"}.get(q["kind"], f"{q['mat']}_wall")
+        s.kind = {"foot": "footing", "slab": "granite_roof", "ridge": "granite_ridge", "chimney": "granite_stack", "arch": "granite_head", "eave": "granite_strip"}.get(q["kind"], f"{q['mat']}_wall")
         if q["kind"] == "slab":                                               # flat in the pile, its long side along the row
             t = h.b; side = -1 if part[0] == "N" else 1; s.axes = ((1, 0, 0), (0, side * math.cos(t), math.sin(t)), (0, -side * math.sin(t), math.cos(t))); s.lie = "n"
         else: s.axes = (((1, 0, 0), (0, 0, 1), (0, 1, 0)) if part in ("S", "N", "C") or q["kind"] == "ridge" else ((0, 1, 0), (0, 0, 1), (1, 0, 0))); s.lie = "s"
@@ -184,7 +189,7 @@ def main():
         slot = p.mat if p.mat != "granite" else "granite_smooth" if not p.outer else ("granite_roof_" if p.kind in ("granite_roof", "granite_ridge", "granite_stack") else "granite_") + "abcd"[shade[i]]      # granite seen only indoors keeps the finished house's own, baked (granite_in): the game does not show these pieces over it
         cut = p.outer and p.mat == "granite" and p.kind in ("footing", "granite_wall", "granite_head")      # as game.py cuts granite_out, _recess and _frame
         for sawn, v, n, f in faces(p.m, cut):
-            s = "granite_sawn" if sawn else slot          # not "smooth" in the name: build_world.py shows these with the rest of their stone in ray-traced mode
+            s = "granite_smooth" if sawn else slot        # "smooth": build_world.py leaves these out of the finished house, whose own sawn faces (H_granite_in_*) have baked light
             M.setdefault(f"P_{s}", glb.Mesh()).add(f"V_{s}", v, n, np.tile((i % COLS, i // COLS + 2), (len(v), 1)), (1, 1, 1, 1), f)
         R = M2 @ Rs[i] @ M2; far = np.linalg.norm(pos[i] - c[i]); g = lambda q: np.array(q, float) * (1, -1, 1) * .3048; r, k = i // COLS, i % COLS * 4
         D[r, k] = (*g(c[i]), t0[i]); D[r, k + 1] = (*g(pos[i]), dur[i]); D[r, k + 2] = PC.quat(R); D[r, k + 3] = (*g(p.slide), (6 + .10 * far) * .3048)
@@ -194,7 +199,7 @@ def main():
     PC.sawn_sandstone(); PC.write_exr(OUT / "data.exr", D)
     C = Counter(p.kind for p in P); vol = Counter()
     for p in P: vol[p.mat] += p.m.volume()
-    src, names = fingerprint()
+    src, names = fingerprint(); C["eave strips"] = C.pop("granite_strip", 0)
     json.dump(dict(source=src, source_files=names, count=N, cols=COLS, rows=D.shape[0], kinds=C, volume_cf={k: round(v) for k, v in vol.items()}, yards={k: [list(v)] for k, v in world.V3_YARDS.items()}, phases=PHASE), open(OUT / "pieces.json", "w"), indent=1)
     np.savez(OUT / "check.npz", pos=pos, c=c, R=Rs, t0=t0, dur=dur)
     top = max(pos[i][2] + np.ptp(V[i] @ Rs[i].T, 0)[2] for i in range(N))

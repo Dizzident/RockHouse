@@ -51,6 +51,22 @@ def block(b, sides, seed):
     return v, np.asarray(m.tri_verts)
 
 
+def slab_under(h, y):
+    """The lowest roof slab's underside, y ft in from a long wall's outer face."""
+    return h.head + h.nose + y * math.tan(h.b)
+
+
+def eave_strips(h):
+    """Granite strips on the head of the long walls, closing the slot under the lowest slab: (side, x0, y0, z0, x1, y1, z1). Three to a bay of 10 modules, the
+    middle one bearing half a module each side of the window under it; from .05 ft behind the wall's outer face to .05 ft short of its inner one, up to .03 ft under
+    the slab. They carry nothing, but the wind pulls at them: only .4 ft deep they slid at 180 km/h, and at 95 once 87 mm had worn off the wall (parts.py eaves)."""
+    out = []; top = slab_under(h, .05) - .03
+    for side, y0, y1 in (("S", .05, M_ - .05), ("N", h.D - M_ + .05, h.D - .05)):
+        for i in (0, 1, 3, 4):
+            out += [(side, X(h.g[i] + 1 + a), y0, h.head, X(h.g[i] + 1 + b), y1, top) for a, b in ((0, 2.5), (2.5, 7.5), (7.5, 10))]
+    return out
+
+
 def stones(h):
     G = {}; core = {}; lid = h.head + h.nose - .03                        # the roof slabs' lowest underside: no lime above it
     for n, p in enumerate(h.S):
@@ -68,7 +84,13 @@ def stones(h):
             core.setdefault(part, []).append(q); e = [s for s, hit in ((-1, b[1] < .01), (1, b[4] > h.D - .01)) if hit and k != "rake"]
             if e: G.setdefault("out", []).append(split(box(b[0], b[2], b[3], b[5]), "y", b[1], b[4], e, n)); continue
             if FRONT in DEEP and part in ("W2", "W3") and b[4] > Y(SETBACK) + .5: p["mat"] = "recess"      # the sawn faces beside the set-back door stand in the weather
-            m = solid(max(geoms(q.buffer(-.012, join_style=2)), key=lambda r: r.area), "x", b[0], b[3]).to_mesh(); G.setdefault("in_" + p["mat"], []).append((np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts)))
+            m = solid(max(geoms(q.buffer(-.012, join_style=2)), key=lambda r: r.area), "x", b[0], b[3])
+            if k == "rake" and p["mat"] == "granite":                # its end under the eave shows outdoors: the walls' granite there, not the calm grain of the rooms
+                face = cube(-99, -9, -99, 99, 1.30, 99) + cube(-99, h.D - 1.30, -99, 99, h.D + 9, 99); o = m ^ face; m = m - face
+                if not o.is_empty(): o = o.to_mesh(); G.setdefault("out", []).append((np.asarray(o.vert_properties)[:, :3], np.asarray(o.tri_verts)))
+            m = m.to_mesh(); G.setdefault("in_" + p["mat"], []).append((np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts)))
+    for n, (side, x0, y0, z0, x1, y1, z1) in enumerate(eave_strips(h)):    # outdoor granite like the walls'; the plain stone's joint is taken up so that it sits on the stones below
+        G.setdefault("out", []).append(split(box(x0, z0 - 2 * JOINT, x1, z1 + JOINT), "y", y0, y1, [-1 if side == "S" else 1], 5000 + n))
     lo, hi = h.X[0] - M_ / 2, h.X[-1] + M_ / 2                            # the lime also stands behind the joints round the ends of other walls' stones that show in a face
     for p in h.S:
         if p["kind"] in ("slab", "ridge") or p.get("frame"): continue
@@ -98,9 +120,20 @@ def window(u0, u1, z0, z1, nx, zs, leaf=None, fr=.26, mu=.15):
     return F_, I.difference(F_).difference(unary_union(D) if D else Polygon()), unary_union(D) if D else Polygon()
 
 
+def lake_door(u0, u1, T, out):
+    """The two middle lights of the great hall's window, floor to the first bar, as a pair of glazed doors (closed here; game.py opens them outward): stiles
+    and top rail .28 ft, bottom rail .7 ft, oak inside and dark outside like the frames; no rail across the doorway, only a .06 ft threshold."""
+    global LAKE
+    fr, mu = .3, .2; e = np.linspace(u0 + fr, u1 - fr, 7); a, b, top = e[2] + mu / 2, e[4] - mu / 2, Z(6) - mu / 2; LAKE = (float(a), float(b), .62); hole = box(a, .06, b, top); c = (a + b) / 2
+    for x0, x1 in ((a + .008, c - .004), (c + .004, b - .008)):
+        pane = box(x0 + .28, .075 + .7, x1 - .28, top - .008 - .28); ring = box(x0, .075, x1, top - .008).difference(pane)
+        out["lake_door_out"].append(solid(ring, "y", .62, .69)); out["lake_door"].append(solid(ring, "y", .69, .88)); out["lake_glass"].append(solid(pane, "y", .72, .78))
+    return T[0].difference(hole), T[1].difference(hole), T[2]
+
+
 def windows(h):
     """Every opening of the outer walls with its frame, set back in the wall: dark metal outside, oak inside."""
-    out = {"frames": [], "frames_out": [], "glass": [], "glass_bath": [], "glass_door": [], "glass_frost": [], "boards": [], "leaves": [], "sills": []}; ALL = box(-99, -9, 99, 99); O = h.open; back, th = .62, .26; g = h.g
+    out = {"frames": [], "frames_out": [], "glass": [], "glass_bath": [], "glass_door": [], "glass_frost": [], "boards": [], "leaves": [], "sills": [], "lake_door": [], "lake_door_out": [], "lake_glass": []}; ALL = box(-99, -9, 99, 99); O = h.open; back, th = .62, .26; g = h.g
     def put(axis, at, sg, T, kind="glass", low=None):
         """at: outer face; sg: +1 the wall goes up the axis from it. kind: which glass; low: the part of it (u, z) that is glass_door instead."""
         a, b = sorted((at + sg * back, at + sg * (back + th))); m = (a + b) / 2; F_, G_, L_ = T; c = at + sg * (back + .07); out["frames"].append(solid(F_, axis, *sorted((c, at + sg * (back + th))))); out["frames_out"].append(solid(F_, axis, *sorted((at + sg * back, c)))); [out[k_].append(solid(q_, axis, m - .03, m + .03)) for k_, q_ in ((kind, G_.difference(low) if low else G_), ("glass_door", G_.intersection(low) if low else Polygon())) if not q_.is_empty]; L_.is_empty or out["leaves"].append(solid(unary_union([q.intersection(box(x + .006, -9, x + .494, 60)) for q in geoms(L_) for x in np.arange(math.floor(q.bounds[0] * 2) / 2, q.bounds[2], .5)]), axis, a + .02, b - .02)); L_.is_empty or out["leaves"].append(solid(L_, axis, m - .06, m + .06))
@@ -121,12 +154,13 @@ def windows(h):
         for i, B in enumerate(O[s]):
             for o in B:
                 u0, u1, z0, z1 = X(g[i] + 1 + o[0]), X(g[i] + 1 + o[1]), o[2], min(o[3], h.head)
-                if s == "S" and o[3] > 90: T = window(u0, u1, 0, z1 + .15, 6, [Z(6), Z(11), Z(15)], fr=.3, mu=.2)
+                if s == "S" and o[3] > 90:
+                    T = lake_door(u0, u1, window(u0, u1, 0, z1 + .15, 6, [Z(6), Z(11), Z(15)], fr=.3, mu=.2), out); out["frames_out"].append(cube(u0, .62, z1 + .15, u1, .86, slab_under(h, .62) - .04))      # a board from the top rail up to the slab
                 elif s == "N" and i == 2 and o[3] > 90: T = recess(); put("y", Y(SETBACK) + .92, sg, T, low=box(-9, 0, 9, Z(6) + .5) if FRONT == "mirror" else None); continue
                 elif s == "N" and FRONT == "mirror" and i in (1, 3): put("y", at, sg, strip(u0, u1, z1, i == 1)); continue
                 elif s == "N" and FRONT == "mirror":
                     put("y", at, sg, window(u0, u1, z0, z1, 2, [Z(6)] if z0 < 5 else []), "glass_frost" if i == 0 and z0 < 5 else "glass_bath"); out["sills"].append(cube(u0, at - .62, z0 - .02, u1, at + .1, z0 + .1))
-                    if i == 0 and z0 < 5: out["boards"].append(cube(u0, at - 1.16, z0, u1, at - 1.0, z1))
+                    if i == 0 and z0 < 5: out["boards"].append(cube(u0 + .06, at - 1.16, z0 + .06, u1 - .06, at - 1.0, z1 - .06))       # inside the plaster reveal
                     continue
                 elif s == "N" and i == 2 and z0 < .1: T = window(u0, u1, z0, z1, 1, [Z(6) + .4], [(-1.85, .06, 1.85, Z(6) + .32)])
                 elif s == "N" and i == 1 and z0 < .1 and FRONT != "now": T = window(u0, u1, z0, z1, [(u0 + u1) / 2], [], [(u0 + .26, .06, u0 + 3.3, Z(6) - .2), (u0 + .26, Z(6) - .06, u1 - .26, Z(12))])
@@ -135,9 +169,10 @@ def windows(h):
                 else: T = grid(u0, u1, z0, z1)
                 put("y", at, sg, T)
                 if z0 > 1: out["sills"].append(cube(u0, min(at - sg * .1, at + sg * .62), z0 - .02, u1, max(at - sg * .1, at + sg * .62), z0 + .1))
+    if FRONT in DEEP: out["frames_out"].append(cube(X(23), h.D - .12, h.head - .55, X(37), h.D - .05, slab_under(h, .05) - .04))      # and over the set-back front, from the soffit's edge
     for i, at, sg in ((0, X(0), 1), (5, X(60), -1)):
         for o in O["walls"][i]: u0, u1 = o[0] * M_, o[1] * M_; put("x", at, sg, grid(u0, u1, o[2], o[3])); out["sills"].append(cube(min(at - sg * .1, at + sg * .62), u0, o[2] - .02, max(at - sg * .1, at + sg * .62), u1, o[2] + .1))
-    return {k: ({"frames": "oak_z", "frames_out": "frame_out", "glass": "glass", "glass_bath": "glass", "glass_door": "glass", "glass_frost": "frosted", "boards": "board_lit", "leaves": "oak_door", "sills": "granite_v3"}[k], add(v)) for k, v in out.items() if v}
+    return {k: ({"frames": "oak_z", "frames_out": "frame_out", "glass": "glass", "glass_bath": "glass", "glass_door": "glass", "glass_frost": "frosted", "boards": "board_lit", "leaves": "oak_door", "sills": "granite_v3", "lake_door": "oak_door", "lake_door_out": "frame_out", "lake_glass": "glass"}[k], add(v)) for k, v in out.items() if v}
 
 
 def under(h, d):
@@ -159,7 +194,7 @@ def inside(h):
     if rec: lin += [cube(X(22) - li, y1, 0, X(22) - cl, h.D - M_ - cl, h.head), cube(X(38) + cl, y1, 0, X(38) + li, h.D - M_ - cl, h.head)]        # the two walls beside the set-back front, lined on their warm side
     f1, f2 = h.second, h.head; t, fr_ = .06, .87; runs = {0: [], 1: [], 2: []}; strips = []        # reveals: plaster carried from the lining's face to the frame's (which stands .88 in from the outer face) round every window and door
     for s, i, axis, out_, sg, u0, u1, z0, z1 in [(s, i, "y", 0. if s == "S" else h.D, 1 if s == "S" else -1, X(g[i] + 1 + o[0]), X(g[i] + 1 + o[1]), o[2], min(o[3], h.head)) for s in "SN" for i in range(5) if (s, i) != ("S", 2) and not (rec and (s, i) == ("N", 2)) for o in O[s][i]] + [
-            ("W", i, "x", X(0) if i == 0 else X(60), 1 if i == 0 else -1, o[0] * M_, o[1] * M_, o[2], min(o[3], h.head)) for i in (0, 5) for o in O["walls"][i]]:
+            ("W", i, "x", X(0) if i == 0 else X(60), 1 if i == 0 else -1, o[0] * M_, o[1] * M_, o[2], o[3]) for i in (0, 5) for o in O["walls"][i]]:
         d0, d1 = sorted((out_ + sg * fr_, out_ + sg * (M_ + li))); floors = [(l, z) for l, z in enumerate((0., f1, f2)) if z0 - .2 <= z < z1 - .5]
         side = [box(u0, z0, u0 + t, z1), box(u1 - t, z0, u1, z1), box(u0, z1 - t, u1, z1)] + ([] if any(abs(z0 - z) < .2 for z in (0., f1, f2)) else [box(u0, z0, u1, z0 + t)])
         lin.append(solid(unary_union(side), axis, d0, d1))
@@ -167,20 +202,22 @@ def inside(h):
         for l, z in floors:
             if (s, i) == ("N", 3) and l: continue                          # the stair well
             a0_, a1_ = sorted((out_ + sg * fr_, out_ + sg * (M_ + li + .05))); strips.append((l, box(u0, a0_, u1, a1_) if axis == "y" else box(a0_, u0, a1_, u1)))
-            runs[l].append(cube(u0, e0, z - (.4 if l == 0 else .95), u1, e1, z) if axis == "y" else cube(e0, u0, z - (.4 if l == 0 else .95), e1, u1, z))
+            runs[l].append(cube(u0 - .005, e0, z - (.4 if l == 0 else .95), u1 + .005, e1, z + .01) if axis == "y" else cube(e0, u0 - .005, z - (.4 if l == 0 else .95), e1, u1 + .005, z + .01))
     for y0_, y1_ in ((h.D - M_ - li, h.D - M_),):                          # over the stair well the wall's lining goes up to meet the slope
         lin.append(solid(under(h, 1.0).intersection(box(y0_, h.head - .01, y1_, h.head + 6)), "x", X(38), X(48)))
     if rec: lin.append(solid(under(h, 1.0).intersection(box(Y(SETBACK), h.head - .01, h.D - M_, h.head + 6)), "x", X(38), X(38) + li))   # and the side lining of the set-back front with it, or its top is a ledge
     out["lining"] = ("plaster", add(lin)); bay = lambda z0, z1, d=.3: [cube(X(23) - .02, y1 + d, z0, X(37) + .02, h.D + 9, z1)] if rec else []
     if rec: out["paving"] = ("flags_out", cube(X(23) + .01, y1 + .3, -.4, X(37) - .01, h.D + .05, -.06)); out["soffit"] = ("oak_y", cube(X(23) + .01, y1 - .1, h.head - .55, X(37) - .01, h.D - .12, h.head - .4))
-    deck = lambda z, holes, t=.95: add([cube(X(g[i] + 1), M_, z - t, X(g[i + 1]), h.D - M_, z) for i in range(5)]) - add(holes)
-    ST = PL.FLIGHTS; well1 = cube(X(38), Y(18.07), f1 - 2, X(48), h.D, f1 + 1); well2 = cube(X(38), Y(18.8), f2 - 2, X(48), h.D, f2 + 1); out["floor"] = ("floor", cube(X(1), M_, -.4, X(59), h.D - M_, 0) - add(bay(-1, 1))); out["deck1"] = ("oak_y", deck(f1, [cube(X(23) - .1, 0, f1 - 2, X(37) + .1, Y(15), f1 + 1), well1] + bay(f1 - 2, f1 + 1, .06))); out["deck2"] = ("oak_y", deck(f2, [well2]) + cube(X(23) + .01, .87, f2 - .95, X(37) - .01, M_ + .002, f2))       # and out to the great hall's tall window, or one sees up past the floor's edge
+    U = .01                                                            # floor finishes stand this much over z = 0 and the storeys, so that no floor shares a plane with a stone
+    K = .005                                                           # and they reach this far into the walls, so that their ends share no plane with a lining or a jamb
+    deck = lambda z, holes, t=.95: add([cube(X(g[i] + 1) - K, M_ - K, z - t, X(g[i + 1]) + K, h.D - M_ + K, z + U) for i in range(5)]) - add(holes)
+    ST = PL.FLIGHTS; well1 = cube(X(38) - .006, Y(18.07), f1 - 2, X(48) + .006, h.D, f1 + 1); well2 = cube(X(38) - .006, Y(18.8), f2 - 2, X(48) + .006, h.D, f2 + 1); out["floor"] = ("floor", cube(X(1) - K, M_ - K, -.4, X(59) + K, h.D - M_ + K, U) - add(bay(-1, 1)) + cube(X(23) + .01, .87, -.4, X(37) - .01, M_ + .002, U)); out["deck1"] = ("oak_y", deck(f1, [cube(X(23) - .1, 0, f1 - 2, X(37) + .1, Y(15), f1 + 1), well1] + bay(f1 - 2, f1 + 1, .06))); out["deck2"] = ("oak_y", deck(f2, [well2]) + cube(X(23) + .01, .87, f2 - .95, X(37) - .01, M_ + .002, f2 + U))       # and out to the great hall's tall window, or one sees up past the floor's edge
     wet, sills = [], []; t = PL.P / 2 * M_                                # the upper baths: honed flags from wall to wall as a thin finish on the boards, a stone threshold in the doorway
     for n in ("Bath 2", "Bath 3", "Bath 4", "Bath 5"):
         l, boxes, _ = PL.ROOMS[n]; z = (0, f1, f2)[l]
         for x0, y0, x1, y1 in boxes: wet.append(cube(X(x0) - .03, Y(1 if l == 2 else y0) - .03, z - .01, X(x1) + .03, Y(y1) + .03, z + BATH_FLOOR))
         for k, x, y, w, q, *rooms in PL.DOORS:
-            if n in rooms: u, v = (w * M_ / 2 - .13, t + .03) if q == "x" else (t + .03, w * M_ / 2 - .13); sills.append(cube(X(x) - u, Y(y) - v, z - .012, X(x) + u, Y(y) + v, z + .045))
+            if n in rooms: u, v = (w * M_ / 2 - .13, t + .03) if q == "x" else (t + .03, w * M_ / 2 - .13); sills.append(cube(X(x) - u, Y(y) - v, z - .03, X(x) + u, Y(y) + v, z + .045))
     out["bath_floors"] = ("floor", add(wet)); out["bath_thresholds"] = ("floor", add(sills))
     out["stair_fascia"] = ("oak_x", add([cube(X(38), Y(y) - .002, z - .962, X(48), Y(y) + .05, z) for y, z in ((18.07, f1), (18.8, f2))]))   # the floors' edges on the south side of the stair well, grain along the edge
     for l in range(3):                                                    # partitions, as plan.py leaves them between its rooms
@@ -188,14 +225,16 @@ def inside(h):
         void = [box(X(23), 0, X(37), Y(15))] if l == 1 else []; void += [box(X(38), Y(18.07), X(48), Y(26.3))] if l == 1 else [box(X(38), Y(18.8), X(48), Y(23))] if l == 2 else []; W = clear.difference(unary_union([r.buffer(.002, join_style=2) for r in R + void])).buffer(-.02, join_style=2).buffer(.02, join_style=2)
         D = [box(X(x - w / 2), Y(y - .6), X(x + w / 2), Y(y + .6)) if q == "x" else box(X(x - .6), Y(y - w / 2), X(x + .6), Y(y + w / 2)) for k, x, y, w, q, *_ in PL.DOORS if k == l]; m = solid(W, "z", z0, z1) - add([solid(d, "z", z0 - .1, z0 + 7.0) for d in D] or [Manifold()])
         if l == 2: m = m ^ solid(under(h, 1.05), "x", -60, 60)
-        out[f"partitions{l}"] = ("plaster", m)
+        out[f"partitions{l}"] = ("plaster", m - out["lining"][1])
     for l, n in enumerate(("floor", "deck1", "deck2")):
         if runs[l]: out[n] = (out[n][0], out[n][1] + add(runs[l]))
     fins = []                                                            # stairs: stone fins let into the bare inner walls, landings between them
     for k, x0, x1, y, s, n, z0, z1 in ST:
         r = (z1 - z0) / (n + 1)
-        for i in range(n): a = y + s * PL.T * i; b = a + s * (PL.T + .06); fins.append(cube(X(x0) + .01, Y(min(a, b)), Z(z0 + r * (i + 1)) - .22, X(x1) - .01, Y(max(a, b)), Z(z0 + r * (i + 1))))
-    for k, b, z in PL.LAND: fins.append(cube(X(b[0]) + .01, Y(b[1]), Z(z) - .4, X(b[2]) - .01, Y(b[3]), Z(z)))
+        for i in range(n):                                              # a tread tapers, .38 ft thick in the wall to .24 at its open end (the rods' end); the top is flat
+            a = y + s * PL.T * i; b = a + s * (PL.T + .06); u, v, top = X(x0) + .01, X(x1) - .01, Z(z0 + r * (i + 1)); tu, tv = (.24, .38) if x0 > 40 else (.38, .24)
+            fins.append(solid(Polygon([(u, top), (u, top - tu), (v, top - tv), (v, top)]), "y", Y(min(a, b)), Y(max(a, b))))
+    for k, b, z in PL.LAND: fins.append(cube(X(b[0]) + .01, Y(b[1]), Z(z) - .45, X(b[2]) - .01, Y(b[3]), Z(z)))
     out["fins"] = ("soapstone", add(fins))
     if os.environ.get("RH_FINISH", "") == "plain": plain_finish(h, out, strips)
     return out

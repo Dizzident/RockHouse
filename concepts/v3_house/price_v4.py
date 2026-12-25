@@ -8,8 +8,8 @@ from blocks import House, ROOT, F, M_
 from quant import Quant, X3, XH
 from rockhouse import cost as K
 import plan as PL
-V = yaml.safe_load((ROOT / "kit/costs_v4.yaml").read_text()); SC = ("low", "mid", "high"); F2 = F * F; PUBLISHED = 9977675      # v3's middle estimate as published
-STONE = ("Great hall", "Foyer", "Kitchen", "Dining", "West hall"); TILE = ("Pantry", "Mudroom and laundry", "Powder", "Main bath", "Bath 2", "Bath 3", "Bath 4", "Bath 5")      # floors: honed stone as in v3, porcelain; the rest engineered oak
+V = yaml.safe_load((ROOT / "kit/costs_v4.yaml").read_text()); SC = ("low", "mid", "high"); F2 = F * F; PUBLISHED = 10031674      # v3's middle estimate at the flat rate, as in README.md
+STONE = ("Great hall", "Foyer", "Stair hall", "Kitchen", "Dining", "West hall"); TILE = ("Pantry", "Mudroom and laundry", "Powder", "Main bath", "Bath 2", "Bath 3", "Bath 4", "Bath 5")      # floors: honed stone as in v3, porcelain; the rest engineered oak
 ONCE = ("programs and jigs", "trial mixes", "slabs loaded")      # lines a second house does not pay again
 
 
@@ -25,15 +25,15 @@ def marked(x, s, **over):
 
 
 def areas(q):
-    """ft2 of glass without the oak panels: the great hall's wall, the other windows, and the two attic windows in the gables, which quant.py cuts off at the eaves and so counts as nothing."""
-    h = q.h; O = h.open; hall = sum((o[1] - o[0]) * M_ * (min(o[3], h.head) - o[2]) for o in O["S"][len(h.bays) // 2]); attic = sum((o[1] - o[0]) * M_ * (o[3] - o[2]) for i in (0, h.N - 1) for o in O["walls"][i] if o[2] > h.head - .01)
-    return hall, q.glass - q.panel - hall, attic
+    """ft2 of glass without the oak panels: the great hall's wall and the other windows."""
+    h = q.h; O = h.open; hall = sum((o[1] - o[0]) * M_ * (min(o[3], h.head) - o[2]) for o in O["S"][len(h.bays) // 2])
+    return hall, q.glass - q.panel - hall
 
 
 def rows(q, s, old):
     """[(heading, v3's group, [(v3's lines it replaces, v4's line, dollars, what changes, entries of costs_v4.yaml behind it)])]"""
     I, A, W, P, O, B = (V[k] for k in ("inside", "air", "water", "power", "openings", "grounds")); v = lambda e: e.get("n", 1) * at(e, s); n = q.fixtures
-    stone, tile = (sum(PL.area(r) for r in R) for R in (STONE, TILE)); oak = q.fin - stone - tile; lining = q.wall + q.roof * .8; studs = (q.wall + q.roof) * F2 + q.reveal; wardrobe = old["interior"]["wardrobes"] / at(X3["fitout"]["closet_ft"], s); hall, rest, attic = areas(q)
+    stone, tile = (sum(PL.area(r) for r in R) for R in (STONE, TILE)); oak = q.fin - stone - tile; lining = q.wall + q.roof * .8; studs = (q.wall + q.roof) * F2 + q.reveal; wardrobe = old["interior"]["wardrobes"] / at(X3["fitout"]["closet_ft"], s); hall, rest = areas(q)
     one = lambda line, name, k, D, what, m=1: ([line], name, m * v(D[k]), what, [D[k]])
     return [("inside", "interior", [
         one("partitions", "inner walls", "partition_ft2", I, f"{q.partition:,.0f} ft2: painted drywall, not lime plaster; sound insulation stays", q.partition),
@@ -53,7 +53,7 @@ def rows(q, s, old):
       ("power", "services: electrical", [one("service 200", "200 A service and panels", "elec_service", P, "the same, built up from its parts"), one("branch wiring", "wiring", "wiring_ft2", P, "the same; published $8-12/ft2 with the panel", q.fin), one("lighting", "lights", "lighting_ft2", P, "good stock lamps and dimmers", q.fin), one("network", "network and alarm", "network_ft2", P, "cables, access points, alarm; no built-in sound and picture", q.fin)]),
       ("windows and doors", "openings", [
         (["glazing", "laminated outer", ("stairs", "oak panels")], "windows", hall * at(K.COST["glazing_ft2"], s) + rest * v(O["glazing_ft2"]) + (hall + rest) * at(K.COST["glazing_hail_ft2"], s) + q.panel * at(XH["panel_ft2"], s), f"{rest:.0f} ft2 by a window maker, still triple glazed with the hail pane; the great hall's wall ({hall:.0f} ft2) and the oak panels as in v3", [O["glazing_ft2"]]),
-        ([], "two attic windows", attic * (v(O["glazing_ft2"]) + at(K.COST["glazing_hail_ft2"], s) - v(I["drywall_ft2"]) - F2 * (at(XH["lining_m2"], s) + at(XH["fitout"]["studs_m2"], s))), f"{attic:.0f} ft2 that v3's count misses, less the lined wall it takes them for", [O["glazing_ft2"]]), one("exterior doors", "front door", "front_door", O, "a good maker's, oak-faced"), one("interior doors", "inner doors", "int_door", O, f"{q.int_doors} solid-core with oak faces, not made to measure", q.int_doors),
+        one("exterior doors", "front door", "front_door", O, "a good maker's, oak-faced"), one("interior doors", "inner doors", "int_door", O, f"{q.int_doors} solid-core with oak faces, not made to measure", q.int_doors),
         one("side door", "side door", "side_door", O, "a bought one"), (["glazed doors"], "doors to the terrace", (q.glass_doors - O["terrace_door"]["n"]) * at(XH["glass_door"], s) + v(O["terrace_door"]), "two by the window maker; the great hall's as in v3", [O["terrace_door"]])]),
       ("grounds", "site", [(["site works"], "drive, yard, grading, planting, power line", sum(v(e) for e in B.values()), "counted item by item; gravel, meadow and native plants, no garden walls, watering or lamps", list(B.values()))])]
 
@@ -101,11 +101,10 @@ def report(full=False):
     line = lambda s, w: sum(x for g in G[s].values() for l, x in g.items() if w in l); rest = m(lambda s: direct(G[s]) - sum(line(s, w) for w in ONCE)); print("\nSpent once: " + ", ".join(f"{w} {line('mid', w) / 1e3:.1f}k" for w in ONCE) + ", before the markups. A second house from the same drawings")
     show("without those", m(lambda s: marked(rest[s], s))); show("and design and permits at 3-5%, not 6-12%", m(lambda s: marked(rest[s], s, design_permits=N["design_permits"]))); show("and contingency at 7-13%, not 10-20%", m(lambda s: marked(rest[s], s, **N)))
 
-    print("\nNot in the totals: what it would add to the middle, with markups"); stone, oak = at(XH["fitout"]["floor_ft2"], "mid"), at(V["inside"]["floor_oak_ft2"], "mid"); glass = at(K.COST["glazing_ft2"], "mid") + at(K.COST["glazing_hail_ft2"], "mid"); w = lambda key: at(B[key], "mid")
+    print("\nNot in the totals: what it would add to the middle, with markups"); w = lambda key: at(B[key], "mid")
     side("well: drilling is dearer than v3 has it", k["well_m"] * (w("well_m") - at(C["well_m"], "mid")) * mk); side("septic: tanks, unit and bed are cheaper", (w("septic") - at(C["septic_unit"], "mid") - k["bed_fill_m2"] * at(C["bed_fill_m2"], "mid")) * mk); side("generator: cheaper", (w("generator") - at(X3["services"]["generator"], "mid")) * mk)
     side("air-to-water heat pumps, not ground-source and its bores", (w("air_source") - sum(x for g in G["mid"].values() for l, x in g.items() if l.startswith(("ground-source heat pumps", "bore field", "loop field", "hydronic plant")))) * mk)
     side("a line for the builder's own fee, 8-15%", v4["mid"] * w("builder_fee")); side("HST, 13%, before any rebate", v4["mid"] * .13); [side(n, w(e) * mk) for n, e in (("a dryer for damp weeks without cooling", "dehumidifier"), ("lightning protection", "lightning"), ("blinds", "blinds"))]
-    side("stone, not oak, on the stair hall's floor", PL.area("Stair hall") * (stone - oak) * mk); side("in v3: the two attic windows its count misses", areas(q)[2] * (glass - F2 * at(XH["lining_m2"], "mid")) * mk)
 
     r = m(lambda s: roof(q, s)); print(f"\nOption, not in the totals: the roof's {r['mid'][2]:.0f} slabs and ridge stones ({r['mid'][1]:.0f} m3) from sound blocks refused for their colour, {-marked(r['mid'][0], 'mid') / 1e3:+.0f}k"); show("v4 with it", m(lambda s: marked(direct(G[s]) - r[s][0], s)))
     if full:

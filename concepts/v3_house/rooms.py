@@ -221,9 +221,9 @@ def rooms(b, I, main):
 
     # ------------------------------------------------------------ attic
     z = F2
-    box("rug", "wool_dark", 24.4, 5.8, 35.6, 17.0, z, z + .05, 0)
-    sofa(X(25), Y(6.0), X(35), Y(8.2), z, "S", "sofa_v3", 4)
-    box("ctable", "oak_x", 28.2, 10.2, 31.8, 12.4, z + .9, z + 1.1); legs(X(28.2), Y(10.2), X(31.8), Y(12.4), z, z + .9)
+    box("rug", "wool_dark", 23.6, 5.8, 33.0, 17.0, z, z + .05, 0)       # clear of the flue's column, which stands at (34.5, 7.5)
+    sofa(X(24.2), Y(6.0), X(33), Y(8.2), z, "S", "sofa_v3", 4)
+    box("ctable", "oak_x", 26.8, 10.2, 30.4, 12.4, z + .9, z + 1.1); legs(X(26.8), Y(10.2), X(30.4), Y(12.4), z, z + .9)
     box("media", "oak_x", 26.0, 20.0, 34.0, 21.2, z + .5, z + 1.7); legs(X(26.0), Y(20.0), X(34.0), Y(21.2), z, z + .5)
     box("screen_off", "black", 26.6, 20.5, 33.4, 20.62, z + 2.1, z + 6.0, .01); [box("screen_foot", "brushed_steel", xm, 20.45, xm + .12, 20.7, z + 1.7, z + 2.15, 0) for xm in (28.0, 31.9)]
     [box("speaker", "wool_dark", xm, 20.2, xm + .7, 21.0, z + 1.7, z + 2.9, .06) for xm in (26.1, 33.2)]

@@ -43,7 +43,7 @@ REL = {"H_joists_basement": 2, "H_steel_beams_basement": 2, "H_sandstone_walls":
 
 
 # v3 (--house): its object names (concepts/v3_house/game.py)
-V3_ROOF = ("H_granite_roof", "H_granite_chimney"); V3_EXTERIOR = ("H_granite_out", "H_granite_frame", "H_granite_recess", "H_granite_sills", "H_frames_out", "H_paving", "H_joint_core_S", "H_joint_core_N", "H_joint_core_W0", "H_joint_core_W5")
+V3_ROOF = ("H_granite_roof", "H_granite_chimney"); V3_EXTERIOR = ("H_granite_out", "H_granite_frame", "H_granite_recess", "H_granite_sills", "H_frames_out", "H_lake_door_out", "H_paving", "H_joint_core_S", "H_joint_core_N", "H_joint_core_W0", "H_joint_core_W5")
 V3_STONE = ("H_sandstone_", "H_granite_in", "H_joint_core_W", "H_stair_fins", "H_heater_column")
 if HOUSE: ROOF, EXTERIOR, STONE, ENVELOPE, REL = V3_ROOF, V3_EXTERIOR, V3_STONE, (), {}
 
