@@ -9,9 +9,11 @@ A two-storey house with a 45 degree gable roof that looks like a house, in v2's 
 | finished floor | 16,768 sq ft | 4,324 sq ft (1,679 / 1,388 / 1,256) |
 | outside | | 70 ft 10 in x 33 ft 1 in, ridge 39 ft 1 in over the main floor |
 | pieces, shapes | 24,732, 247 | 1,166, 23 (897 blocks, 892 t) |
-| middle estimate, markups in | $66.1M ($3,943 a sq ft) | **$9.95M** ($2,301 a sq ft); low 4.71, high 16.62 |
+| middle estimate, markups in | $66.1M ($3,943 a sq ft) | **$9.98M** ($2,309 a sq ft); low 4.73, high 16.68 |
 
-The price is v2's price book (`kit/costs.yaml`), so the saving is the design's. With the fit-out counted room by room in place of v2's flat rate it is $9.03M. In it: ground-source heat, the twisting-flute heater, sprinklers, a battery for three days of the essentials, the tests an exemption needs. The whole-house battery of v2 adds $0.28M ($10.22M). Not in it, as in v2: land, HST, loose furniture.
+The price is v2's price book (`kit/costs.yaml`), so the saving is the design's. With the fit-out counted room by room in place of v2's flat rate it is $9.06M. In it: ground-source heat, the twisting-flute heater, sprinklers, a battery for three days of the essentials, the tests an exemption needs. The whole-house battery of v2 adds $0.28M ($10.26M). Not in it, as in v2: land, HST, loose furniture. There is no slack under $10M: finishing the 836 sq ft loft later would save about $0.44M.
+
+An independent review of the price (2026-12-24) found it too low; all it found is in: battery, terrace doors, bores, trenches, septic bed, the full drain loop, sills, alarms. All 783 stones at the reject price fit v2's reject block (1.5 x 1.0 x 0.8 m).
 
 ## Checks (v2's block simulator; nothing fell in any run)
 - At rest 4.5 mm, joints to 1.7 MPa, the worst wall stone at 0.14 of its strength; 0.17 under 10,000-year snow (5.5 kPa), 0.16 with 2.5 kPa on the floors.

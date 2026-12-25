@@ -58,7 +58,7 @@ class Quant:
         q.vol = (q.ground * 10.8 + q.ground * 8.6 + q.loft * 9) * F3; q.pl = Z = plant.size(sum(q.UA.values()), q.UAf, q.vol, h.head + 2 * h.nr * h.c / 2 + 1, L, h.D, q.fin * F2, q.beds, q.fixtures * 1.2, days=q.days or 3, fire=q.fire); q.kwh = Z["battery"] if q.days else Z["battery_ess"]; q.kw = Z["kw"]
         q.services = dict(air_barrier_m2=0, humidifier_kg_h=5, makeup_ls=400, co_alarms=8, radon_m2=round(f2), liner_m=13, septic_eca=int(Z["lpd"] > 10000), gshp_kw=Z["gshp"], bore_m=Z["bores"] * 150, bores=Z["bores"], radiant_m2=round(q.fin * F2 * .7), doas_ls=130, fancoils=3, duct_m=100, trunk_m=140, slot_m=14,
                           fixtures=q.fixtures, dhw_tanks=1, well_m=120, septic_lpd=round(Z["lpd"]), bed_fill_m2=round(Z["bed"]), service_a=200, gen_kw=Z["gen"], propane_usg=Z["tank"], vaporizer_kg_h=Z["vaporizer"], ess_kwh=round(q.kwh), ess_kwh_essentials=round(Z["battery_ess"]), pcs_kw=Z["pcs"] if q.days else 12, sleeves=6, chases=3)      # no air barrier here: it is in the lining
-        foot = (h.N * h.D * h.tw + 2 * L * h.tf); q.drains = (L + 2 * h.D) * F + 15; q.bill = dict(version="v3 house", pieces=q.P, lime_bed_m2=q.bed, footing_pad_m3=foot * F2 * .075, steel_ft3=0, steel_floor_ft3=0, stone_roof=dict(frame=0, gable_ties=0), floor_ft2={"all:finished": q.fin, "all:unfinished": q.unfinished + q.loft * (1 - q.attic)}, services=q.services, glazing_ft2=q.glass, ext_doors=1, kitchen=dict(upper_ft=8, slab_ft2=12), int_doors=q.int_doors, outlet_drain_m=q.drains, soil_ft3=L * h.D * 1.25 * 1.5, rock_ft3=L * h.D * .15 + foot * .5)
+        foot = (h.N * h.D * h.tw + 2 * L * h.tf); q.drains = (2 * (L + h.D) + 2 * math.hypot(36, 34)) * F; q.bill = dict(version="v3 house", pieces=q.P, lime_bed_m2=q.bed, footing_pad_m3=foot * F2 * .075, steel_ft3=0, steel_floor_ft3=0, stone_roof=dict(frame=0, gable_ties=0), floor_ft2={"all:finished": q.fin, "all:unfinished": q.unfinished + q.loft * (1 - q.attic)}, services=q.services, glazing_ft2=q.glass, ext_doors=1, kitchen=dict(upper_ft=8, slab_ft2=12), int_doors=q.int_doors, outlet_drain_m=q.drains, soil_ft3=L * h.D * 1.25 * 1.5, rock_ft3=L * h.D * .15 + foot * .5)
 
     def extras(q, v, C):
         X = XH; h = q.h; raw = K.STONES["stones"]["grey_granite"]; y, pr = (np.mean(raw["yield"]), np.mean(raw["price"])) if q.sc == "mid" else (raw["yield"][q.i], raw["price"][q.i])
@@ -68,7 +68,7 @@ class Quant:
 
     def heater(q, v, C):
         """v2's soapstone column with the twisting flutes, 20 ft high and 0.86 as wide (0.68 of its stone), its fire on four sides, at v2's rates; no pit, piers or built-in sofas. A base on the rock, a flue of sandstone up through the loft, a granite stack on the wall behind it."""
-        c, m = C["heater"], F3; return {"soapstone column": 191.9 * .68 * m * v(c["soapstone_m3"]), "firebox, glass, channels": v(c["core"]), "base, flue in the loft": (50 + 113) * m * v(c["sandstone_m3"]), "hearth": 7 * m * v(c["black_granite_m3"]), "chimney over the roof": v(XH["chimney"])}
+        c, m = C["heater"], F3; return {"soapstone column": 191.9 * .68 * m * v(c["soapstone_m3"]), "firebox, glass, channels": v(c["core"]), "base, flue in the loft": (50 + 113) * m * v(c["sandstone_m3"]), "hearth": 7 * m * v(c["black_granite_m3"]), "chimney over the roof": v(XH["chimney"]), "roof stones trimmed round the stack": 4 * v(c["roof_trim"])}
 
     def fitout(q, v):
         """What stands in the rooms of plan.py, item by item, in place of v2's flat rate for a finished square foot."""
