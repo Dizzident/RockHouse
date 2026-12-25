@@ -81,6 +81,7 @@ def basin(b, cx, cy, top, w, d, depth=.38):
     m = min(a, c); s = min(1., (m - .1) / .27); r = min(.1, .9 * (m - .03 - .27 * s))         # a narrow one (the wash room's) draws its sides in less, or the rings cross over
     lip = ring(a - .03, c - .03, top)
     edge = [(cx + (x - cx) / max(abs(x - cx) / a, abs(y - cy) / c), cy + (y - cy) / max(abs(x - cx) / a, abs(y - cy) / c), top) for x, y, _ in lip]      # the same directions, carried out to the square cut
+    for u, v in ((a, c), (-a, c), (-a, -c), (a, -c)): edge[min(range(n), key=lambda i: (edge[i][0] - cx - u) ** 2 + (edge[i][1] - cy - v) ** 2)] = (cx + u, cy + v, top)      # and out into its corners: they were cut off, a dark tick beside every basin
     R = [edge, lip] + [ring(a - .03 - i * (s if a < c else 1), c - .03 - j * (s if c <= a else 1), top - k) for i, j, k in ((.012, .012, .012), (.035, .033, .06), (.065, .058, .15), (.11, .095, depth * .68), (.17, .14, depth * .9), (.27, .21, depth))]
     R.append([(cx + r * math.cos(2 * math.pi * i / n), cy + r * math.sin(2 * math.pi * i / n), top - depth - .012) for i in range(n)])
     V = [p for r in R for p in r]; F = [[k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i] for k in range(len(R) - 1) for i in range(n)]          # wound so that they look up and into the bowl: the sheet is open, seen from above only
