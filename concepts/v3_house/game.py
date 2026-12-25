@@ -63,7 +63,7 @@ def solids():
     rooms = [dict(id=f"{l}{i:02d}", name=n, level=("main", "second", "attic")[l], rects=[[round(q * M_, 4) for q in b] for b in B],
                   ceiling=(round(10 * M_ - .95, 3), round(8 * M_ - .95, 3), 13.0)[l], finish="finished", lit=None, clear=None, area=round(PL.area(n), 1)) for i, (n, (l, B, u)) in enumerate(PL.ROOMS.items())]
     top = max(p["m"].bounding_box()[5] for p in h.S)
-    json.dump(dict(openings=[[i, round(o[0] * M_, 4), round(o[1] * M_, 4), round(float(o[2]), 4), round(h.X[i] + DX, 4)] for i in (1, 2, 3, 4) for o in h.open["walls"][i]], joints=joint_points(h), D=h.D, L=h.X[-1] - h.X[0] + M_, flights=PL.FLIGHTS, land=PL.LAND, T=PL.T, top=top, second=h.second, head=h.head, X=list(h.X), M=M_, front="mirror", windows=W, rooms=rooms, hinges=hinges), open(D / "scene.json", "w"))
+    json.dump(dict(openings=[[i, round(o[0] * M_, 4), round(o[1] * M_, 4), round(float(o[2]), 4), round(h.X[i] + DX, 4)] for i in (1, 2, 3, 4) for o in h.open["walls"][i]], joints=joint_points(h), D=h.D, L=h.X[-1] - h.X[0] + M_, flights=PL.FLIGHTS, land=PL.LAND, T=PL.T, top=top, second=h.second, head=h.head, X=list(h.X), M=M_, front="mirror", windows=W, rooms=rooms, wc=PL.WC, hinges=hinges), open(D / "scene.json", "w"))
     bad = PL.rules(); print("plan rules broken:", bad or "none")
 
 

@@ -119,8 +119,9 @@ def rooms(b, I, main):
                 xx = a1 - .45 if back == "E" else a0 + .45; bx0("monitor", "black", xx - .04, cy - 1.0, z + 2.95, xx + .04, cy + 1.0, z + 4.15, .01); cyl("mstem", "brushed_steel", xx, cy, z + 2.45, z + 3.0, .05); bx0("mfoot", "brushed_steel", xx - .25, cy - .3, z + 2.45, xx + .25, cy + .3, z + 2.49, .01)
                 k = -.9 if back == "E" else .9; bx0("keys", "brushed_steel", xx + k - .22, cy - .65, z + 2.45, xx + k + .22, cy + .65, z + 2.52, .01); lamp(cx, b1 - .5, z + 2.45, 1.5); bx0("paper", "paper", cx - .3, b0 + .3, z + 2.45, cx + .3, b0 + 1.1, z + 2.47, 0)
 
-    def wc(xm, ym, z, out, roll=1):
-        """Toilet with its back on the wall at (xm, ym), looking `out`."""
+    def wc(name, z, roll=1):
+        """The toilet of a room, where plan.WC has it: its back on the wall at (xm, ym), looking `out`."""
+        _, xm, ym, out = I["wc"][name]
         fx.toilet(X(xm), Y(ym), z, out); u = fx.DIR[out][0]; fx.roll_holder(X(xm) + u[0] * 1.2 * roll, Y(ym) + u[1] * 1.2 * roll, z, out)
 
     def tub(xm, ym, z, wm, dm, tap_side=1):
@@ -180,7 +181,7 @@ def rooms(b, I, main):
         x = X(15.95 + .65 * k); bx0("coat", m, x - .32, Y(19.46) + .03, 2.6, x + .32, Y(19.46) + .34, 5.36, .14, seg=4)
     box("mat", "wool_dark", 15.2, 23.9, 18.2, 25.9, 0, .04, 0)
     # powder room
-    wc(20.6, 23.7, F0, "S"); washstand(22.0, 20.9, F0)
+    wc("Powder", F0); washstand(22.0, 20.77, F0)
     # main bedroom
     bed(52.6, 4.3, 58.28, 9.7, F0, "E"); night(57.05, 3.0, 58.25, 4.2, F0, "W"); night(57.05, 9.8, 58.25, 11.0, F0, "W")      # centred on the gable window
     box("rug", "wool", 50.8, 3.0, 56.4, 11.0, F0, .05, 0)
@@ -197,18 +198,18 @@ def rooms(b, I, main):
     # main bath
     vanity(52.05, 19.0, F0, "N", 5.6, 2.0, 2)
     shower(49.0, 22.6, 51.5, 26.28, F0, "N", "W")
-    tub(54.0, 25.0, F0, 4.6, 2.1); wc(58.28, 22.25, F0, "W", -1); fx.towel_rail(X(49.0), Y(20.46), F0, "E", 1.6)      # the wc wholly under the gable window
+    tub(54.0, 25.0, F0, 4.6, 2.1); wc("Main bath", F0, -1); fx.towel_rail(X(49.0), Y(20.46), F0, "E", 1.6)      # the wc wholly under the gable window
     bathmat(52.6, 22.6, 55.4, 23.7, F0)
 
     # ------------------------------------------------------------ second floor
     z = F1
     bed(2.9, 8.5, 7.1, 14.25, z, "N"); night(1.8, 13.0, 2.8, 14.2, z, "S"); night(7.2, 13.0, 8.0, 14.2, z, "S"); box("rug", "wool", 2.2, 6.6, 7.8, 11.6, z, z + .05, 0)
     shelves(1.75, 14.7, 3.5, 18.55, z, 7.6, "y", "clothes", bay=1.9)                          # closet 2, over its whole west end
-    zb = z + BATH_FLOOR; shower(1.72, 23.2, 3.9, 26.28, zb, "N", "W"); vanity(8.0, 23.4, zb, "W", 3.0, 1.7); wc(5.0, 18.94, zb, "N"); bathmat(2.0, 21.9, 3.7, 23.0, zb)
-    zb = z + BATH_FLOOR; fx.towel_rail(X(3.6), Y(18.94), zb, "N", 1.5)
+    zb = z + BATH_FLOOR; shower(1.72, 23.2, 3.9, 26.28, zb, "N", "W"); vanity(8.0, 23.4, zb, "W", 3.0, 1.7); wc("Bath 2", zb); bathmat(2.0, 21.9, 3.7, 23.0, zb)
+    zb = z + BATH_FLOOR; fx.towel_rail(X(3.35), Y(18.94), zb, "N", 1.1)
     bed(12.0, 4.4, 17.8, 8.8, z, "W"); night(12.05, 3.1, 13.2, 4.3, z, "E"); night(12.05, 8.9, 13.2, 10.1, z, "E"); box("rug", "wool", 14.2, 3.0, 20.4, 10.2, z, z + .05, 0)
     cupboard(20.3, 7.6, 21.95, 11.2, z, 3.0, "W"); cyl("vase", "white_ceramic", X(21.1), Y(8.6), z + 3.0, z + 3.7, .18, .1, n=28); lamp(X(21.1), Y(10.4), z + 3.0, 1.6)
-    zb = z + BATH_FLOOR; shower(12.0, 14.14, 14.6, 17.0, zb, "S", "W"); vanity(12.0, 19.4, zb, "E", 4.0, 1.7); wc(15.8, 14.14, zb, "N"); bathmat(13.6, 17.3, 15.4, 18.4, zb); fx.towel_rail(X(14.6), Y(21.5), zb, "S", 2.0)
+    zb = z + BATH_FLOOR; shower(12.0, 14.14, 14.6, 17.0, zb, "S", "W"); vanity(12.0, 19.4, zb, "E", 4.0, 1.7); wc("Bath 3", zb); bathmat(13.6, 17.3, 15.4, 18.4, zb); fx.towel_rail(X(14.6), Y(21.5), zb, "S", 2.0)
     shelves(20.75, 14.2, 21.98, 21.45, z, 7.8, "y", "linen")                                   # closet 3, off its lobby
     # office
     desk(45.9, 3.6, 48.0, 10.2, z, "E")
@@ -217,7 +218,7 @@ def rooms(b, I, main):
     # bedroom 4 and its dressing and bath
     bed(52.9, 8.0, 57.1, 13.75, z, "N", "linen_green"); night(51.95, 12.5, 52.8, 13.7, z, "S"); night(57.2, 12.5, 58.2, 13.7, z, "S"); box("rug", "wool", 52.0, 6.0, 58.0, 11.0, z, z + .05, 0)
     cupboard(52.0, 14.14, 58.2, 15.9, z, 7.9, "N")
-    zb = z + BATH_FLOOR; vanity(51.9, 18.64, zb, "N", 5.4, 1.9, 2); shower(49.0, 22.2, 51.6, 26.28, zb, "N", "W"); tub(54.0, 25.0, zb, 4.4, 2.0); wc(57.45, 26.28, zb, "S"); bathmat(52.6, 22.6, 55.4, 23.7, zb); fx.towel_rail(X(49.0), Y(21.0), zb, "E", 1.8)
+    zb = z + BATH_FLOOR; vanity(51.9, 18.64, zb, "N", 5.4, 1.9, 2); shower(49.0, 22.2, 51.6, 26.28, zb, "N", "W"); tub(54.0, 25.05, zb, 4.2, 1.9); wc("Bath 4", zb); bathmat(52.6, 22.6, 55.4, 23.7, zb); fx.towel_rail(X(49.0), Y(21.0), zb, "E", 1.8)
 
     # ------------------------------------------------------------ attic
     z = F2
@@ -242,7 +243,7 @@ def rooms(b, I, main):
     bed(52.2, 5.3, 56.4, 11.0, z, "S"); night(50.9, 5.3, 52.05, 6.5, z, "N"); night(56.55, 5.3, 57.7, 6.5, z, "N"); box("rug", "wool", 51.0, 8.4, 57.6, 13.6, z, z + .05, 0)
     cupboard(49.2, 21.0, 57.4, 22.8, z, 3.4, "S"); [box("book", m, 50.0, 21.3, 51.0, 22.3, z + 3.4 + .1 * k, z + 3.5 + .1 * k, .01) for k, m in enumerate(("book2", "paper"))]; lamp(X(56.4), Y(21.9), z + 3.4, 1.4)
     # bath 5
-    zb = z + BATH_FLOOR; tub(40.65, 6.35, zb, 4.7, 2.1); wc(45.0, 5.0, zb, "N"); vanity(48.0, 9.5, zb, "W", 3.8, 1.9); bathmat(39.2, 7.7, 42.0, 8.8, zb); fx.towel_rail(X(38.0), Y(9.9), zb, "E", 1.8)
+    zb = z + BATH_FLOOR; tub(40.65, 6.35, zb, 4.7, 2.1); wc("Bath 5", zb); vanity(48.0, 9.5, zb, "W", 3.8, 1.9); bathmat(39.2, 7.7, 42.0, 8.8, zb); fx.towel_rail(X(38.0), Y(9.9), zb, "E", 1.8)
     # the attic's open edge at the stair well
     y = Y(18.8); bx0("guard", "glass", X(41), y - .12, z + .05, X(48) - .02, y - .08, z + 3.4, 0); bx0("guard_shoe", "brushed_steel", X(41), y - .16, z - .02, X(48) - .02, y - .04, z + .18, .005); bx0("guard_rail", "brushed_steel", X(41), y - .15, z + 3.4, X(48) - .02, y - .05, z + 3.5, .01)
 

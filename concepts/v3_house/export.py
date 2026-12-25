@@ -317,4 +317,4 @@ if __name__ == "__main__":
     for n, (mat, m) in M.items():
         if not isinstance(m, tuple): q = m.to_mesh(); m = (np.asarray(q.vert_properties)[:, :3], np.asarray(q.tri_verts))
         Q[f"{n}|{mat}|v"], Q[f"{n}|{mat}|f"] = m[0].astype("f4"), m[1].astype("i4"); print(f"{n:16s} {mat:14s} {len(m[0]):7d} points  {m[0].min(0).round(1)} .. {m[0].max(0).round(1)}" if len(m[0]) else n)
-    D = OUT; np.savez_compressed(D / "scene.npz", **Q); (D / "scene.json").write_text(json.dumps(dict(front=FRONT, D=h.D, L=h.X[-1] - h.X[0] + M_, X=list(h.X), M=M_, second=h.second, head=h.head, flights=PL.FLIGHTS, land=PL.LAND, T=PL.T, top=max(p["m"].bounding_box()[5] for p in h.S))))
+    D = OUT; np.savez_compressed(D / "scene.npz", **Q); (D / "scene.json").write_text(json.dumps(dict(wc=PL.WC, front=FRONT, D=h.D, L=h.X[-1] - h.X[0] + M_, X=list(h.X), M=M_, second=h.second, head=h.head, flights=PL.FLIGHTS, land=PL.LAND, T=PL.T, top=max(p["m"].bounding_box()[5] for p in h.S))))

@@ -3,7 +3,8 @@ python concepts/v3_house/plan.py   prints rooms, doors and rule checks and write
 import math, sys
 from collections import defaultdict
 import numpy as np
-from shapely.geometry import LineString, Polygon, box
+from shapely.affinity import scale
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 from blocks import BEST, DEEP, FRONT, M_, House, OUT as DIR, ROOT, SETBACK, openings
 L = .72                                                          # lining inside an outer wall, modules (0.85 ft)
@@ -70,24 +71,73 @@ def rules():
         if not ok: bad.append(f"{n} has no window to escape by")
     for l, x0, x1, y, s, n, z0, z1 in FLIGHTS:
         r = (z1 - z0) * 360 / (n + 1); bad += [f"flight at {x0}: riser {r:.0f} mm"] if not 125 <= r <= 200.1 else []; bad += ["flight too narrow"] if (x1 - x0) * .36 < .86 else []
-    return bad
+    return bad + (toilets() if FRONT == "mirror" else [])
 
 
 FURN = {0: [("r", W0, 1.9, 3.5, 10.2), ("r", W0, 10.3, 3.9, 12.9), ("r", W0, 12.9, 3.9, 14.8), ("r", 3.9, 13, 8.1, 14.8), ("r", 4.3, 13, 7.7, 14.7), ("r", 6, 3.2, 8.9, 9.9), ("r", 6.5, 5.4, 7.6, 7.5), *[("c", 9.6, 4.1 + 1.6 * i, .42) for i in range(4)], ("r", 15.6, 4.2, 18.4, 11.4), *[("r", x, 4.7 + 1.65 * i, x + 1.2, 5.9 + 1.65 * i) for x in (14.2, 18.6) for i in range(4)], ("r", 13.6, 13.4, 20.4, 14.7),
                 ("c", 35.2, 7.5, 1.45), ("c", 35.2, 7.5, 1.1), ("r", 25.4, 12, 33, 14.4), ("r", 25.4, 14.4, 33, 14.95), ("r", 34.4, 2.2, 36.8, 4.4), ("r", 34.4, 10.8, 36.8, 13), ("r", 27.2, 6.3, 31.2, 8.9), ("r", 35.6, 20.4, 36.9, 25.2), ("r", 23.2, 24.9, 24.9, 26.1), ("c", 25.7, 25.4, .5),
                 ("r", 20.3, 19.6, 22, 26.1), ("r", 15.9, 19.4, 18, 21.2), ("r", 18, 19.4, 20.1, 21.2), ("r", 1.75, 17.4, 8.5, 18.66), ("c", 3, 25, .95), ("c", 5.4, 25, .95), ("r", 6.8, 24.2, 10.4, 26), ("r", 2, 19.11, 6.5, 20.26),
-                ("r", 52.6, 4.3, 58.2, 9.7), ("r", 57, 3, 58.2, 4.2), ("r", 57, 9.8, 58.2, 11), ("r", 38.2, 3.4, 40.6, 5.8), ("r", 38.2, 8.4, 40.6, 10.8), ("r", 38.3, 13.4, 43.6, 14.7), ("r", 49.2, 17.06, 55.2, 18.66), ("r", 49.2, 19, 54.9, 20.76), ("r", 49.05, 22.6, 51.5, 26.2), ("e", 54.1, 25, 4.6, 2.1), ("e", 57.3, 23.4, 1.5, 1.2)],
-        1: [("r", 2.9, 8.5, 7.1, 14.2), ("r", 1.8, 13, 2.8, 14.2), ("r", 7.2, 13, 8.2, 14.2), ("r", 1.8, 14.7, 3.5, 18.55), ("e", 3.2, 25.1, 2.6, 1.8), ("r", 5.4, 23.6, 7.35, 26.2), ("r", 1.8, 19.1, 3.2, 21.8), ("e", 2.5, 22.9, 1.5, 1.2), ("r", 12.1, 4.4, 17.8, 8.8), ("r", 12.1, 3.2, 13.2, 4.3), ("r", 12.1, 8.9, 13.2, 10), ("r", 12.1, 14.3, 14.6, 17), ("r", 12.1, 17.4, 13.6, 21.4), ("e", 15.8, 15.2, 1.2, 1.5),
-            ("r", 23.1, 15.4, 24.2, 21.4), ("r", 35.8, 18.7, 36.9, 25.9), ("r", 25.4, 22.8, 27.4, 24.9), ("r", 32.6, 22.8, 34.6, 24.9), ("c", 30, 23.8, .8), ("r", 45.9, 3.6, 47.9, 10.2), ("r", 38.1, 2.4, 39.2, 12.8), ("r", 40.6, 11.8, 41.8, 13.7), ("r", 52.9, 8, 57.1, 13.7), ("r", 51.8, 12.5, 52.8, 13.7), ("r", 57.2, 12.5, 58.2, 13.7), ("r", 52, 14.2, 58.2, 15.9), ("r", 49.2, 18.7, 54.6, 20.3), ("r", 49.05, 22.2, 51.6, 26.2), ("e", 57.3, 23.2, 1.5, 1.2), ("e", 54.6, 25, 4.4, 2)],
-        2: [("r", 24.2, 6, 33, 8.2), ("c", 34.55, 7.5, .64), ("r", 26, 20.4, 34, 20.7), ("r", 14.2, 10.2, 19.8, 13.4), ("r", 1.9, 6.4, 3.7, 11.4), ("r", 6.4, 5.2, 10.8, 6.8), ("r", 52.2, 5.3, 56.4, 11), ("r", 49.2, 21, 57.4, 22.8), ("r", 38.3, 5.3, 43, 7.4), ("e", 45, 6, 1.2, 1.5), ("r", 46.2, 7.6, 47.9, 11.4)]}
+                ("r", 52.6, 4.3, 58.2, 9.7), ("r", 57, 3, 58.2, 4.2), ("r", 57, 9.8, 58.2, 11), ("r", 38.2, 3.4, 40.6, 5.8), ("r", 38.2, 8.4, 40.6, 10.8), ("r", 38.3, 13.4, 43.6, 14.7), ("r", 49.2, 17.06, 55.2, 18.66), ("r", 49.2, 19, 54.9, 20.76), ("r", 49.05, 22.6, 51.5, 26.2), ("e", 54.1, 25, 4.6, 2.1)],
+        1: [("r", 2.9, 8.5, 7.1, 14.2), ("r", 1.8, 13, 2.8, 14.2), ("r", 7.2, 13, 8.2, 14.2), ("r", 1.8, 14.7, 3.5, 18.55), ("e", 3.2, 25.1, 2.6, 1.8), ("r", 5.4, 23.6, 7.35, 26.2), ("r", 1.8, 19.1, 3.2, 21.8), ("e", 2.5, 22.9, 1.5, 1.2), ("r", 12.1, 4.4, 17.8, 8.8), ("r", 12.1, 3.2, 13.2, 4.3), ("r", 12.1, 8.9, 13.2, 10), ("r", 12.1, 14.3, 14.6, 17), ("r", 12.1, 17.4, 13.6, 21.4),
+            ("r", 23.1, 15.4, 24.2, 21.4), ("r", 35.8, 18.7, 36.9, 25.9), ("r", 25.4, 22.8, 27.4, 24.9), ("r", 32.6, 22.8, 34.6, 24.9), ("c", 30, 23.8, .8), ("r", 45.9, 3.6, 47.9, 10.2), ("r", 38.1, 2.4, 39.2, 12.8), ("r", 40.6, 11.8, 41.8, 13.7), ("r", 52.9, 8, 57.1, 13.7), ("r", 51.8, 12.5, 52.8, 13.7), ("r", 57.2, 12.5, 58.2, 13.7), ("r", 52, 14.2, 58.2, 15.9), ("r", 49.2, 18.7, 54.6, 20.3), ("r", 49.05, 22.2, 51.6, 26.2), ("e", 54.6, 25, 4.4, 2)],
+        2: [("r", 24.2, 6, 33, 8.2), ("c", 34.55, 7.5, .64), ("r", 26, 20.4, 34, 20.7), ("r", 14.2, 10.2, 19.8, 13.4), ("r", 1.9, 6.4, 3.7, 11.4), ("r", 6.4, 5.2, 10.8, 6.8), ("r", 52.2, 5.3, 56.4, 11), ("r", 49.2, 21, 57.4, 22.8), ("r", 38.3, 5.3, 43, 7.4), ("r", 46.2, 7.6, 47.9, 11.4)]}
 
 def swap(l, gone, new): FURN[l] = [q for q in FURN[l] if q not in gone] + new
 POCKET = {"Powder"} if FRONT == "mirror" else set()                # doors that slide into the wall
 if FRONT in DEEP:                                                # clear of the set-back glass: bench and chairs along the bare walls
     swap(0, [("r", 35.6, 20.4, 36.9, 25.2)], [("r", 35.6, 20.4, 36.9, 24)]); swap(1, [("r", 35.8, 18.7, 36.9, 25.9), ("r", 25.4, 22.8, 27.4, 24.9), ("r", 32.6, 22.8, 34.6, 24.9), ("c", 30, 23.8, .8)], [("r", 34.4, 18.7, 36.7, 21.), ("r", 34.4, 22.3, 36.7, 24.6), ("c", 35.9, 21.65, .47)])
 if FRONT == "mirror":
-    swap(0, [("r", 23.2, 24.9, 24.9, 26.1), ("c", 25.7, 25.4, .5), ("r", 20.3, 19.6, 22, 26.1), ("r", 15.9, 19.4, 18, 21.2), ("r", 18, 19.4, 20.1, 21.2), ("e", 54.1, 25, 4.6, 2.1)], [("r", 23.05, 19.25, 24.8, 24.6), ("e", 20.7, 22.8, 1.2, 1.5), ("r", 21.15, 20.05, 22, 21.75), ("r", 19.1, 24.15, 21.2, 26.2), ("r", 15.6, 19.4, 18.9, 20.7), ("e", 54, 25, 4.6, 2.1)])
-    swap(1, [("e", 3.2, 25.1, 2.6, 1.8), ("r", 5.4, 23.6, 7.35, 26.2), ("r", 1.8, 19.1, 3.2, 21.8), ("e", 2.5, 22.9, 1.5, 1.2), ("e", 54.6, 25, 4.4, 2)], [("r", 1.75, 23.2, 3.9, 26.25), ("r", 6.5, 21.9, 7.95, 25.2), ("e", 4.6, 19.8, 1.2, 1.5), ("e", 54, 25, 4.4, 2)])
+    swap(0, [("r", 23.2, 24.9, 24.9, 26.1), ("c", 25.7, 25.4, .5), ("r", 20.3, 19.6, 22, 26.1), ("r", 15.9, 19.4, 18, 21.2), ("r", 18, 19.4, 20.1, 21.2), ("e", 54.1, 25, 4.6, 2.1)], [("r", 23.05, 19.25, 24.8, 24.6), ("r", 21.15, 19.92, 22, 21.62), ("r", 19.1, 24.15, 21.2, 26.2), ("r", 15.6, 19.4, 18.9, 20.7), ("e", 54, 25, 4.6, 2.1)])
+    swap(1, [("e", 3.2, 25.1, 2.6, 1.8), ("r", 5.4, 23.6, 7.35, 26.2), ("r", 1.8, 19.1, 3.2, 21.8), ("e", 2.5, 22.9, 1.5, 1.2), ("e", 54.6, 25, 4.4, 2)], [("r", 1.75, 23.2, 3.9, 26.25), ("r", 6.5, 21.9, 7.95, 25.2), ("e", 54, 25.05, 4.2, 1.9)])
+
+# the toilets of the "mirror" front, the one that is built: level, the middle of its back on the wall (modules), the way it looks. rooms.py places them
+# from here and the drawing shows them from here
+WC = {"Powder": (0, 20.6, 23.7, "S"), "Main bath": (0, 58.28, 22.25, "W"), "Bath 2": (1, 4.88, 18.94, "N"), "Bath 3": (1, 15.8, 14.14, "N"), "Bath 4": (1, 58.28, 23.56, "W"), "Bath 5": (2, 45.0, 5.0, "N")}
+AHEAD = {"N": (0, 1), "S": (0, -1), "E": (1, 0), "W": (-1, 0)}
+
+
+def wc_box(n, half, v0, v1):
+    """A box at a toilet: `half` to each side of its centre line, from v0 to v1 out from the wall (feet in, modules out)."""
+    _, x, y, out = WC[n]; dx, dy = AHEAD[out]; h, a, b = half / M_, v0 / M_, v1 / M_
+    X_, Y_ = (x + dx * a - dy * h, x + dx * b + dy * h), (y + dy * a - dx * h, y + dy * b + dx * h); return box(min(X_), min(Y_), max(X_), max(Y_))
+
+
+if FRONT == "mirror":
+    for n, (l, x, y, out) in WC.items(): b = wc_box(n, .65, 0, 2.4).bounds; FURN[l] = FURN[l] + [("e", (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, b[2] - b[0], b[3] - b[1])]
+
+
+HIGH = {(0, 11.5, 17), (1, 17.57, 18.6), (1, 48.5, 16)}          # leaves that hang on the north (or east) jamb, as rooms.DOORS has them; the others on the south (or west)
+
+
+def leaf(l, x, y, w, q, b):
+    """An open door's leaf as drawn: from its hinge, at a right angle to its wall, into the room b: the hinge, the leaf's end, the way from the hinge to the other jamb."""
+    h = -1 if (l, x, y) in HIGH else 1
+    if q == "x": sy = -1 if ROOMS[b][1][0][1] < y - .5 else 1; return (x - h * w / 2, y), (x - h * w / 2, y + sy * w), h
+    sx = -1 if ROOMS[b][1][0][0] < x - .5 else 1; return (x, y - h * w / 2), (x + sx * w, y - h * w / 2), h
+
+
+def toilet_room(n):
+    """What stands near a toilet: its floor, the FURN shapes of its level but the toilets, and the open leaves."""
+    l, x, y, out = WC[n]; own = [wc_box(m, .65, 0, 2.4).bounds for m in WC if WC[m][0] == l]; S = []
+    floor = unary_union([box(*b) for b in ROOMS[n][1]])
+    for q in FURN[l]:
+        if q[0] == "r": S.append(("furniture", box(*q[1:])))
+        elif q[0] == "c": S.append(("furniture", Point(q[1], q[2]).buffer(q[3], 64)))
+        elif not any(abs(q[1] - (b[0] + b[2]) / 2) < 1e-6 and abs(q[2] - (b[1] + b[3]) / 2) < 1e-6 for b in own): S.append(("furniture", scale(Point(q[1], q[2]).buffer(1, 64), q[3] / 2, q[4] / 2)))
+    S += [(f"the leaf of the door to {b}", LineString(leaf(l, x, y, w, q, b)[:2])) for k, x, y, w, q, a, b in DOORS if k == l and b not in POCKET]
+    return floor, S
+
+
+def toilets():
+    """v2's rule (tests/test_design.py, test_toilets_have_room): 15 in from the centre line to anything beside a toilet, 21 in clear in front."""
+    bad = []; tol = .02 / M_
+    for n in WC:
+        floor, S = toilet_room(n)
+        for what, z in (("beside", wc_box(n, 1.25, 0, 2.4)), ("in front", wc_box(n, .65, 2.4, 4.15))):
+            z = z.buffer(-tol, join_style=2)
+            if not floor.contains(z): bad.append(f"{n}: the toilet has a wall {what}")
+            bad += [f"{n}: {k} at {[round(v, 2) for v in s.bounds]} is too near the toilet, {what}" for k, s in S if z.intersects(s)]
+    return bad
 
 
 def draw(path):
@@ -119,10 +169,10 @@ def draw(path):
         shape(A, W.difference(unary_union(D + glazed)), fc="#eceae5", ec=soft, lw=.7)
         for k, x, y, w, q, a, b in DOORS:
             if k != l: continue
-            t = np.linspace(0, math.pi / 2, 20); sg = 1 if b not in ("Powder", "Pantry") else 1
+            t = np.linspace(0, math.pi / 2, 20)
             if b in POCKET: A.add_patch(Rectangle((x - w / 2, y - .17), w, .34, fc="white", ec="none", zorder=3)); A.plot([x - w / 2 - .7, x + w / 2 - .7], [y, y], color=ink, lw=1.6, zorder=4); continue
-            if q == "x": sy = -1 if ROOMS[b][1][0][1] < y - .5 else 1; A.plot([x - w / 2, x - w / 2], [y, y + sy * w], color=ink, lw=1.2); A.plot(x - w / 2 + w * np.cos(t), y + sy * w * np.sin(t), color=soft, lw=.7)
-            else: sx = -1 if ROOMS[b][1][0][0] < x - .5 else 1; A.plot([x, x + sx * w], [y - w / 2, y - w / 2], color=ink, lw=1.2); A.plot(x + sx * w * np.sin(t), y - w / 2 + w * np.cos(t), color=soft, lw=.7)
+            (qx, qy), (ex, ey), sg = leaf(l, x, y, w, q, b); A.plot([qx, ex], [qy, ey], color=ink, lw=1.2)                  # the leaf and the arc it sweeps
+            A.plot(*((qx + sg * w * np.sin(t), qy + (ey - qy) * np.cos(t)) if q == "x" else (qx + (ex - qx) * np.cos(t), qy + sg * w * np.sin(t))), color=soft, lw=.7)
         for q in FURN[l]: A.add_patch(Rectangle(q[1:3], q[3] - q[1], q[4] - q[2], fc="none", ec=line, lw=1) if q[0] == "r" else Circle(q[1:3], q[3], fc="none", ec=line, lw=1) if q[0] == "c" else Ellipse(q[1:3], q[3], q[4], fc="none", ec=line, lw=1))
         for k, x0, x1, y, s, n, z0, z1 in FLIGHTS:
             if k == l or k == l - 1: [A.plot([x0, x1], [y + s * T * i] * 2, color=ink if k == l else soft, lw=.8) for i in range(n + 1)]; A.add_patch(Rectangle((x0, min(y, y + s * n * T)), x1 - x0, n * T, fc="none", ec=ink, lw=.9)); (A.annotate("", ((x0 + x1) / 2, y + s * (n * T - .3)), ((x0 + x1) / 2, y + s * .3), arrowprops=dict(arrowstyle="->", color=ink, lw=1)) if k == l else None)
