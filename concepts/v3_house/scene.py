@@ -7,10 +7,10 @@ from pathlib import Path
 import bpy
 import numpy as np
 from mathutils import Vector
-ROOT = Path(__file__).resolve().parents[2]; MAIN = Path(os.environ.get("RH_MAIN", ROOT.parent / "RockHouse")); D = ROOT / "out/v3_house"; F = .3048; X0 = 56.                      # x of the middle of the house on v2's lot
+ROOT = Path(__file__).resolve().parents[2]; MAIN = Path(os.environ.get("RH_MAIN", ROOT.parent / "RockHouse")); FRONT = os.environ.get("RH_FRONT", "now"); D = ROOT / ("out/v3_house" + ("" if FRONT == "now" else "_" + FRONT)); F = .3048; X0 = 56.                      # x of the middle of the house on v2's lot
 A = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []; M_ = .36 / .3048; X = lambda m: (m - 30) * M_; Y = Z = lambda m: m * M_
 # name: eye, target, lens mm, exposure, sun (height, bearing it comes from: 180 = south) or None for the scene's own
-SHOTS = dict(lake=((-50, -74, 5.2), (3, 6, 14.5), 27, .35, (40, 222)), front=((0, -96, 6), (0, 0, 17), 28, .35, (44, 205)), entrance=((40, 96, 5.2), (-1, 33, 14.5), 27, .7, (34, 292)), aerial=((-74, -104, 52), (2, 12, 10), 30, .25, (40, 238)),
+SHOTS = dict(lake=((-50, -74, 5.2), (3, 6, 14.5), 27, .35, (40, 222)), front=((0, -96, 6), (0, 0, 17), 28, .35, (44, 205)), entrance=((40, 96, 5.2), (-1, 33, 14.5), 27, .7, (34, 292)), street=((3, 128, 5.6), (0, 33, 15.5), 30, .7, (34, 300)), door=((13, 62, 5.4), (-1.5, 30, 8.6), 26, .7, (34, 300)), aerial=((-74, -104, 52), (2, 12, 10), 30, .25, (40, 238)),
              great=((-6.4, 3.0, 5.7), (5.2, 24.0, 8.6), 15.5, .9, None), fire=((-30.6, 9.0, 5.5), (6, 8.9, 5.3), 19, 1.0, None), kitchen=((-10.4, 3.2, 5.5), (-33, 11.4, 4.9), 17, .8, None), landing=((6.6, 28.6, 17.2), (-3.5, 2, 9.6), 16, .9, None), stairs=((13.0, 19.4, 5.6), (19.0, 30.0, 8.0), 16, 1.2, None))
 
 
@@ -45,7 +45,7 @@ def materials(b):
     photo(b, "sandstone_v3", "P_ashlar", 2.6, [(0, (.78, .77, .75)), (.2, (.95, .94, .92)), (.4, (.86, .84, .80)), (.6, (1.02, 1.01, .99)), (.8, (.90, .86, .80)), (1, (.98, .98, .98))], 1.05, 0, warm=(1.0, .99, .975), gain=1.22, sat=.5, tool=.35); photo(b, "granite_v3", "P_granite_a", 1.9, GR, 1.1, .2, warm=(1.05, 1.0, .96), gain=1.15)
     photo(b, "granite_in", "P_granite_a", .75, None, 1.0, .05, warm=(1.02, 1.0, .97), gain=1.0, sat=.3, calm=(.47, .455, .435, .72))
     g = photo(b, "granite_rough", "P_granite_a", 1.9, GR, 1.3, 0, warm=(1.05, 1.0, .95), gain=1.02, noise=7., dist=.02); c = g.b.inputs["Base Color"].links[0].from_socket; tc = g.n("ShaderNodeTexCoord"); sx = g.n("ShaderNodeSeparateXYZ"); g.l(tc.outputs["Object"], sx.inputs[0])      # the part of a stone that stands in a room is sawn, and its grain calmer
-    m1 = g.n("ShaderNodeMath", operation="GREATER_THAN", i_1=1.3 * F); g.l(sx.outputs[1], m1.inputs[0]); m2 = g.n("ShaderNodeMath", operation="LESS_THAN", i_1=(28 * M_ - 1.3) * F); g.l(sx.outputs[1], m2.inputs[0]); m3 = g.n("ShaderNodeMath", operation="MULTIPLY"); g.l(m1.outputs[0], m3.inputs[0]); g.l(m2.outputs[0], m3.inputs[1]); m4 = g.n("ShaderNodeMath", operation="MULTIPLY", i_1=.78); g.l(m3.outputs[0], m4.inputs[0]); g.l(g.mix(c, (.45, .435, .415), m4.outputs[0], "MIX"), g.b.inputs["Base Color"])
+    m1 = g.n("ShaderNodeMath", operation="GREATER_THAN", i_1=1.3 * F); g.l(sx.outputs[1], m1.inputs[0]); m2 = g.n("ShaderNodeMath", operation="LESS_THAN", i_1=(28 * M_ - 1.3) * F); g.l(sx.outputs[1], m2.inputs[0]); FRONT == "open" and recess_outside(g, sx, m2); m3 = g.n("ShaderNodeMath", operation="MULTIPLY"); g.l(m1.outputs[0], m3.inputs[0]); g.l(m2.outputs[0], m3.inputs[1]); m4 = g.n("ShaderNodeMath", operation="MULTIPLY", i_1=.78); g.l(m3.outputs[0], m4.inputs[0]); g.l(g.mix(c, (.45, .435, .415), m4.outputs[0], "MIX"), g.b.inputs["Base Color"])
     for ax, sc in (("x", (1, 13, 13)), ("y", (13, 1, 13)), ("z", (13, 13, 1))):                          # light oak: straight grain, fine pores, every board its own shade
         g = b["N"]("oak_light_" + ax); geo = g.n("ShaderNodeNewGeometry"); tc = g.n("ShaderNodeTexCoord"); mp = g.n("ShaderNodeMapping"); mp.inputs["Scale"].default_value = sc; vm = g.n("ShaderNodeVectorMath", operation="MULTIPLY"); vm.inputs[1].default_value = (9.7, 5.3, 7.9); g.l(geo.outputs["Random Per Island"], vm.inputs[0]); va = g.n("ShaderNodeVectorMath", operation="ADD"); g.l(tc.outputs["Object"], va.inputs[0]); g.l(vm.outputs[0], va.inputs[1]); g.l(va.outputs[0], mp.inputs["Vector"])
         n1 = g.n("ShaderNodeTexNoise", i_Scale=1.5, i_Detail=5., i_Distortion=.35); g.l(mp.outputs[0], n1.inputs["Vector"]); n2 = g.n("ShaderNodeTexNoise", i_Scale=9., i_Detail=3.); g.l(mp.outputs[0], n2.inputs["Vector"]); c = g.ramp(n1.outputs["Fac"], [(.28, (.50, .375, .245)), (.5, (.60, .465, .325)), (.72, (.67, .535, .39))]); c = g.mix(c, g.ramp(n2.outputs["Fac"], [(.32, (.80, .77, .73)), (.55, (1, 1, 1))]), .7, "MULTIPLY")
@@ -59,11 +59,16 @@ def materials(b):
     N("wool").set((.62, .59, .54), .95); N("wool_dark").set((.20, .235, .25), .95); N("sofa_v3").set((.58, .54, .48), .95); N("chair_v3").set((.40, .36, .305), .95); N("bed_linen").set((.82, .80, .76), .9); N("throw").set((.27, .33, .34), .95); N("steel_dark").set((.18, .185, .19), .4, .9); N("paper").set((.75, .73, .69), .8); N("lime_joint").set((.50, .485, .46), .95); N("frame_out").set((.085, .088, .092), .42, .75)
 
 
+def recess_outside(g, sx, less):
+    """The two walls beside the set-back front door stand in the weather as far as its glass (25 modules from the lake face)."""
+    ab = g.n("ShaderNodeMath", operation="ABSOLUTE"); g.l(sx.outputs[0], ab.inputs[0]); lt = g.n("ShaderNodeMath", operation="LESS_THAN", i_1=9. * F); g.l(ab.outputs[0], lt.inputs[0]); mu = g.n("ShaderNodeMath", operation="MULTIPLY", i_1=(3 * M_ - 1.3 - .25) * F); g.l(lt.outputs[0], mu.inputs[0]); ad = g.n("ShaderNodeMath", operation="ADD"); g.l(sx.outputs[1], ad.inputs[0]); g.l(mu.outputs[0], ad.inputs[1]); g.l(ad.outputs[0], less.inputs[0])
+
+
 # ------------------------------------------------------------ the house
 def house(b):
     K = {}; Z_ = np.load(D / "scene.npz")
     for k in Z_.files: n, m, q = k.split("|"); K.setdefault(n, {"mat": m})[q] = Z_[k]
-    bev = dict(stones_in_sandstone=.02, stones_in_granite=.02, stones_roof=.035, porch_chimneys=.04, frames=.012, frames_out=.012, fins=.025)
+    bev = dict(stones_in_sandstone=.02, stones_in_granite=.02, stones_roof=.035, stones_frame=.03, stones_in_recess=.02, porch_chimneys=.04, frames=.012, frames_out=.012, fins=.025)
     for n, q in K.items():
         o = b["mesh"](n, q["v"], q["f"], q["mat"])
         if n in bev: e = o.modifiers.new("b", "BEVEL"); e.width = bev[n] * F; e.segments = 2; e.limit_method = "ANGLE"; e.angle_limit = math.radians(28); e.use_clamp_overlap = True
@@ -90,7 +95,7 @@ def furnish(b, I):
     hx, hy = X(37) - 2.9, Y(7.5); heater(b, hx, hy); bx("rug", "wool", X(24.2), Y(4.2), 0, X(33.2), Y(11.8), .05, 0); sofa(X(25.4), Y(11.9), X(33), Y(14.2), 0, "N", "sofa_v3", 3); bx("lowcase", "oak_x", X(25.2), Y(14.25), 0, X(33.2), Y(14.95), 2.5, .02); bx("ctable", "oak_x", X(27.0), Y(7.0), .95, X(31.0), Y(9.0), 1.2, .03); many("cleg", "steel_dark", [(x, y, 0, x + .12, y + .12, .95) for x in (X(27.2), X(30.7)) for y in (Y(7.2), Y(8.7))])
     [bx("book", m, X(28) + .03 * k, Y(7.6), 1.2 + .11 * k, X(28.9), Y(8.4), 1.3 + .11 * k, .01) for k, m in enumerate(("book2", "paper", "book3"))]; cyl("bowl", "white_ceramic", X(30), Y(8.1), 1.2, 1.45, .3, .5, n=32); sofa(X(34.2), Y(1.9), X(36.7), Y(4.3), 0, "E", "chair_v3", 1); sofa(X(34.2), Y(10.9), X(36.7), Y(13.3), 0, "E", "chair_v3", 1); lamp(X(26), Y(14.6), 2.5); lamp(X(32.4), Y(14.6), 2.5); [bx("book", m, X(28) + .5 * k, Y(14.35), 2.5, X(28) + .5 * k + .42, Y(14.8), 2.62 + .1 * (k % 3), .01) for k, m in enumerate(("book2", "paper", "book3", "throw"))]
     # ---- foyer: bench by the bare wall, rug
-    bx("rug", "wool_dark", X(28.4), Y(19.8), 0, X(33), Y(25.6), .05, 0); bx("bench", "oak_y", X(35.5), Y(20.4), 1.3, X(36.85), Y(25), 1.5, .03); many("bench_leg", "oak_z", [(x, y, 0, x + .2, y + .2, 1.3) for x in (X(35.6), X(36.6)) for y in (Y(20.6), Y(24.6))])
+    bx("rug", "wool_dark", X(28.4), Y(19.8), 0, X(33), Y(25.6), .05, 0); ye = 25 - 1. * (FRONT == "open"); bx("bench", "oak_y", X(35.5), Y(20.4), 1.3, X(36.85), Y(ye), 1.5, .03); many("bench_leg", "oak_z", [(x, y, 0, x + .2, y + .2, 1.3) for x in (X(35.6), X(36.6)) for y in (Y(20.6), Y(ye - .4))])
     # ---- dining
     bx("dtable", "oak_y", X(15.6), Y(3.9), 2.28, X(18.4), Y(11.1), 2.48, .03); many("dleg", "oak_z", [(x, y, 0, x + .3, y + .3, 2.28) for x in (X(15.8), X(17.9)) for y in (Y(4.4), Y(10.4))]); [chair(x, Y(4.9 + 1.7 * i), f, "chair_v3") for i in range(4) for x, f in ((X(15.6) - .5, "E"), (X(18.4) + .5, "W"))]; cyl("vase", "white_ceramic", X(17), Y(7.5), 2.48, 3.3, .17, .26, n=28); bx("sideboard", "oak_x", X(13.6), Y(13.35), .4, X(20.4), Y(14.75), 2.7, .02)
     def pend(x, y, low, top, r=.62): cyl("cord", "black", x, y, low + .5, top, .012, n=6, c="lights"); cyl("shade", "linen", x, y, low, low + .5, r, r * .72, n=36, c="lights"); cyl("bulb", "lamp", x, y, low + .06, low + .2, r * .45, n=20, c="lights"); light(x, y, low - .02, r * 1.5, r * 1.5, 12, warm)
@@ -121,7 +126,12 @@ def furnish(b, I):
                 if rnd.random() < .16: y += rnd.uniform(.3, .9); continue
                 t = rnd.uniform(.07, .17); S.setdefault(rnd.choice(("book1", "book2", "book3", "paper", "linen", "fabric", "throw", "paper")), []).append((x0 + .06, y, h + .08, x0 + .06 + rnd.uniform(.55, .72), y + t, h + .08 + rnd.uniform(.62, .86) * 1.1)); y += t + .006
     for m, q in S.items(): many("books", m, q)
-    sofa(X(25.4), Y(22.6), X(27.7), Y(24.9), z, "N", "chair_v3", 1); sofa(X(32.3), Y(22.6), X(34.6), Y(24.9), z, "N", "chair_v3", 1); bx("stable", "oak_x", X(29.4), Y(23.2), z + 1.5, X(30.6), Y(24.4), z + 1.62, .02); cyl("stem", "steel_dark", X(30), Y(23.8), z, z + 1.5, .06); lamp(X(30), Y(23.8), z + 1.62); bx("rug", "wool", X(25), Y(17), z, X(35), Y(24.6), z + .04, 0)
+    if FRONT == "open": sofa(X(34.4), Y(18.7), X(36.7), Y(21.0), z, "E", "chair_v3", 1); sofa(X(34.4), Y(22.3), X(36.7), Y(24.6), z, "E", "chair_v3", 1); tx, ty = X(35.9), Y(21.65)                       # against the bare wall, clear of the glass
+    else: sofa(X(25.4), Y(22.6), X(27.7), Y(24.9), z, "N", "chair_v3", 1); sofa(X(32.3), Y(22.6), X(34.6), Y(24.9), z, "N", "chair_v3", 1); tx, ty = X(30), Y(23.8)
+    tr = .55 if FRONT == "open" else .71; bx("stable", "oak_x", tx - tr, ty - tr, z + 1.5, tx + tr, ty + tr, z + 1.62, .02); cyl("stem", "steel_dark", tx, ty, z, z + 1.5, .06); lamp(tx, ty, z + 1.62)
+    for xh, yh in () if FRONT == "now" else ((1.5, Y(25) + .28 if FRONT == "open" else Y(28) - .64), (-14.8, Y(28) - .64)):       # long pulls on the two outer doors
+        bx("pull_out", "brushed_steel", xh - .05, yh + .14, 2.2, xh + .05, yh + .22, 5.6, .02); [bx("pull_out", "brushed_steel", xh - .03, yh, q, xh + .03, yh + .16, q + .06, .005) for q in (2.5, 5.2)]
+    bx("rug", "wool", X(25), Y(17), z, X(35), Y(24.6), z + .04, 0)
     y = Y(15); bx("guard", "glass", X(23) + .05, y + .06, z + .05, X(37) - .05, y + .1, z + 3.4, 0); bx("guard_shoe", "brushed_steel", X(23) + .02, y + .02, z - .02, X(37) - .02, y + .14, z + .2, .005); bx("guard_rail", "brushed_steel", X(23) + .02, y + .03, z + 3.4, X(37) - .02, y + .13, z + 3.5, .01); bx("fascia", "oak_x", X(23) + .02, y - .05, z - 1.0, X(37) - .02, y + .02, z, .01)
     # ---- stairs: brushed rails and thin rods on the open side of the stone fins
     for k, xa, xb, yf, s, n, z0, z1 in I["flights"]:
@@ -133,7 +143,7 @@ def furnish(b, I):
     bx("mattress", "bed_linen", X(52.6), Y(4.7), .85, X(58.1), Y(10.1), 1.7, .14); bx("headboard", "oak_z", X(58.05), Y(4.5), 0, X(58.25), Y(10.3), 3.6, .03); bx("mattress", "bed_linen", X(12.2), Y(4.4), f1 + .85, X(17.8), Y(8.8), f1 + 1.7, .14)
     [lamp(x, y, zz) for x, y, zz in ((X(57.6), Y(4.0), 1.7), (X(57.6), Y(10.8), 1.7), (X(2.3), Y(13.6), f1 + 1.7), (X(12.7), Y(3.7), f1 + 1.7), (X(57.7), Y(13.1), f1 + 1.7), (X(46.6), Y(9.6), f1 + 2.5))]
     for x, y, zz, sx, sy, p in ((30, 17, f1 - 1., 12, 2, 26), (31.5, 22, f1 - 1., 5, 5, 26), (17, 17, f1 - 1., 8, 1, 12), (43, 21, f2 - 1., 4, 4, 40), (43, 16.5, f1 - 1., 6, 1.5, 14), (43, 8, f1 - 1., 5, 5, 26), (54, 8, f1 - 1., 5, 5, 20), (30, 21, f2 - 1., 8, 4, 40), (30, 8, f2 - 1., 9, 9, 60), (17, 8, f2 - 1., 5, 5, 26), (6, 8, f2 - 1., 5, 5, 26), (43, 8, f2 - 1., 5, 5, 26), (54, 8, f2 - 1., 5, 5, 26), (17, 24, f2 - 1., 6, 1, 14), (6, 8, f1 - 1., 4, 5, 16), (17, 23, f1 - 1., 5, 4, 20), (54, 23, f1 - 1., 5, 4, 20), (54, 23, f2 - 1., 5, 4, 20), (6, 14, f2 + 8., 4, 4, 30), (54, 14, f2 + 8., 4, 4, 30)): light(X(x), Y(y), zz, sx, sy, p, warm)
-    light(0, Y(28) + 3.5, 9.4, 3, 2, 14, warm)
+    light(0, Y(28) + 3.5, 9.4, 3, 2, 14, warm) if FRONT == "now" else light(0, Y(29.1), Z(8) - .06, 4, .5, 10, warm) if FRONT == "lined" else light(1.5, Y(26.6), Z(18) - .6, 9, .4, 40, warm)
 
 
 # ------------------------------------------------------------ the lot
@@ -148,7 +158,7 @@ def lot(b, season, I):
         """A piece of ground in the house's feet, with the terrain's texture scale."""
         o = b["mesh"](name, V, T, "meadow", "site"); me = o.data; uv = me.uv_layers.new(name="UVMap"); co = (np.asarray(V)[:, :2] + (X0, 0)) * F / 4 + (0, 1); ix = np.array([l.vertex_index for l in me.loops]); uv.data.foreach_set("uv", co[ix].astype("f4").ravel()); [setattr(p, "use_smooth", True) for p in me.polygons]; return o
     # what lay under v2's house: lawn between the terraces and the old ground, falling away from the walls
-    DN = I["D"]; ter = [(-35.4, -11., 35.4, 0., -.12), (-6.5, DN, 6.5, DN + 7.2, -.12), (-19.5, DN, -12.0, DN + 5., -.12)]; wall = (-36.2, -.8, 36.2, DN + .8, 0)
+    DN = I["D"]; ter = [(-35.4, -11., 35.4, 0., -.12), (-6.5, DN, 6.5, DN + 7.2, -.12), (-19.5, DN, -12.0, DN + 5., -.12)] if FRONT == "now" else [(-35.4, -11., 35.4, 0., -.12), *([(-6.5, DN, 6.5, DN + 7.2, -.12)] if FRONT == "lined" else [(-8.2, DN, 8.2, DN + 4., -.12)]), (-19.0, DN, -6.5 if FRONT == "lined" else -8.2, DN + 4., -.12)]; wall = (-36.2, -.8, 36.2, DN + .8, 0)
     X_, Y_ = np.linspace(-73.5, 73.5, 100), np.linspace(-28.5, 75.5, 80); dist = lambda x, y: min(math.hypot(max(q[0] - x, 0, x - q[2]), max(q[1] - y, 0, y - q[3])) for q in ter + [wall]); edge = lambda x, y: min(x + 73.5, 73.5 - x, y + 28.5, 75.5 - y); rise = lambda x, y: 1.17 * (lambda t: t * t * (3 - 2 * t))(max(0, min(1, edge(x, y) / 9.))) * max(0, 1 - dist(x, y) / 26.)
     V = [(x, y, -1.60 + rise(x, y) if edge(x, y) > .01 else -2.4) for y in Y_ for x in X_]; n = len(X_); ground("lawn", V, [[j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i] for j in range(len(Y_) - 1) for i in range(n - 1)])
     for q in ter: b["bx"]("terrace", "flags_out", q[0], q[1], -.75, q[2], q[3], -.06, .02, c="site")
@@ -158,7 +168,7 @@ def lot(b, season, I):
         V = []; n = len(P)
         for k, (u, v, y) in enumerate(P): t = min(1, k * 1.0 / 4); z = max(gz(u, y), gz(v, y)) * t + (1 - t) * z0 + (.09 - low) * t; V += [(u, y, z), (v, y, z), (u, y, z - 1.2), (v, y, z - 1.2)]
         T = [q for k in range(n - 1) for a in (4 * k,) for q in ([a, a + 1, a + 5, a + 4], [a + 2, a, a + 4, a + 6], [a + 1, a + 3, a + 7, a + 5])]; b["mesh"]("walk", V, T, "flags_out", "site")
-    L_ = lambda a, b_, t: a + (b_ - a) * t; yy = [DN + 7.1 + 3. * k for k in range(44)]; walk([(L_(-3.4, -4.6, min(1, k / 12)), L_(3.4, 4.6, min(1, k / 12)), y) for k, y in enumerate(yy)], -.13, 170); yy = [DN + 4.9 + 2.6 * k for k in range(12)]; walk([(L_(-17.6, -4.2, (k / 11) ** 1.5), L_(-13.8, -.6, (k / 11) ** 1.5), y) for k, y in enumerate(yy)], -.13, 70, .04)
+    L_ = lambda a, b_, t: a + (b_ - a) * t; yy = [DN + (3.9 if FRONT == "open" else 7.1) + 3. * k for k in range(45)]; walk([(L_(-3.4, -4.6, min(1, k / 12)), L_(3.4, 4.6, min(1, k / 12)), y) for k, y in enumerate(yy)], -.13, 170); yy = [DN + 4.9 + 2.6 * k for k in range(12)]; FRONT == "now" and walk([(L_(-17.6, -4.2, (k / 11) ** 1.5), L_(-13.8, -.6, (k / 11) ** 1.5), y) for k, y in enumerate(yy)], -.13, 70, .04)
     b["many"]("steps", "granite_v3", [(-14, -12.2 - 1.1 * k, -1.9, 14, -11.0 - 1.1 * k, -.62 - .5 * k) for k in range(2)], c="site")
     # plants: v2's, less those where the hill is; the near ones detailed
     rng = np.random.default_rng(5); hx, cnt = 60., 0; eye = np.array([-30., -60.]); small = lambda k: "impostor" not in MJ["meshes"][k]["slots"]
@@ -181,13 +191,13 @@ def lot(b, season, I):
                 ev = SE[sp]["evergreen"]; rows = 2 if ev else 4; row = dict(summer=0, autumn=0, snow=1)[season] if ev else dict(summer=0, autumn=1, snow=3)[season]; q = f"{k}_imp_{row}"; put(bpy.data.meshes.get(q) or lmesh(OUT / f"{k}_LOD3.glb", lambda _: g["imp_mat"](sp, row, rows), q), (x * F, y * F, z * F), math.radians(yaw), s); cnt += 1; continue
             plant(k, x, y, z, yaw, s, d)
     for x in np.arange(-34.5, 35, 2.6):                                  # low juniper, fern and blueberry along the walls, clear of the doors and the terrace
-        if abs(x) < 8 or -20.5 < x < -11: continue
+        if abs(x) < 8 + (FRONT == "open") or -20.5 < x < (-11 if FRONT == "now" else 0): continue
         plant(str(rng.choice(["juniper_A", "juniper_B", "blueberry_A", "sweetfern_A", "bracken_A"])), x + X0 + rng.uniform(-.4, .4), DN + 2.4 + rng.uniform(-.4, .8), -.62, rng.uniform(0, 360), rng.uniform(.55, .85), 40)
     for y in np.arange(3, DN - 1, 2.8):
         for s in (-1, 1): plant(str(rng.choice(["juniper_A", "juniper_B", "blueberry_A", "blueberry_B"])), s * (37.9 + rng.uniform(0, .8)) + X0, y + rng.uniform(-.5, .5), -.62, rng.uniform(0, 360), rng.uniform(.5, .8), 40)
     for x, y in rng.uniform((-105, -60), (105, 108), (7600, 2)):                           # rougher grass, thinning out into the lawn
         inn = abs(x) < 73 and -28 < y < 75; o_ = 0 if not inn else 46 - min(46, dist(x, y) * 1.6)
-        if dist(x, y) < .8 or (abs(x) < 8 and y > DN) or (-20 < x < -5 and DN < y < 74) or (abs(x) < 15.5 and -14.6 < y < 0) or rng.random() < o_ / 48.: continue
+        if dist(x, y) < .8 or (abs(x) < 8 and y > DN) or (FRONT == "now" and -20 < x < -5 and DN < y < 74) or (abs(x) < 15.5 and -14.6 < y < 0) or rng.random() < o_ / 48.: continue
         z = -1.60 + rise(x, y) if inn else -1.73; plant(str(rng.choice(["lawn_A", "lawn_B", "grass_A", "grass_B", "daisy_A"], p=[.36, .36, .12, .12, .04])), x + X0, y, z - .04, rng.uniform(0, 360), rng.uniform(.55, .95), 40)
     print("plants and stones on the lot", cnt)
 

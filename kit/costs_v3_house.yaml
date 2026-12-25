@@ -10,6 +10,8 @@ long_slab:        {v: [0.25, 1.0], unit: "extra on the raw price of prime blocks
 props:            {v: [25000, 60000], unit: "$: timber centres for the arches, props for lintels, bracing of the walls until the roof is on", src: ASSUMED}
 chimney:          {v: [18000, 50000], unit: "$ each: granite stack over a wall's peak, flue tiles or liner space, three courses lapped over the slabs", src: ASSUMED}
 porch:            {v: [15000, 45000], unit: "$: two granite posts and a slab over the front door", src: ASSUMED}
+recess_ft2:       {v: [35, 80], unit: "$/ft2 of the set-back front: stone flags, insulated oak ceiling over it", src: ASSUMED}
+panel_ft2:        {v: [70, 190], unit: "$/ft2: insulated oak-boarded panel in a glazed wall", src: ASSUMED}
 # after the price review of 2026-12-24
 glass_door:       {v: [5000, 14000], unit: "$ each: hinged leaf with its lock and threshold in a glazed wall, over the price of the same glass fixed", src: ASSUMED}
 side_door:        {v: [6000, 16000], unit: "$: plain insulated oak-faced door of the mudroom, frame, lock; the front door is at v2's price", src: ASSUMED}

@@ -5,7 +5,7 @@ from collections import defaultdict
 import numpy as np
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
-from blocks import BEST, M_, House, ROOT, openings
+from blocks import BEST, FRONT, M_, House, ROOT, SETBACK, openings
 L = .72                                                          # lining inside an outer wall, modules (0.85 ft)
 P = .34                                                          # partition, modules (4 3/4 in)
 S0, N0, W0, E0 = 1 + L, 27 - L, 1 + L, 59 - L
@@ -25,6 +25,8 @@ DOORS = [(0, 9.4, 14.97, 2.3, "x", "Pantry", "Kitchen"), (0, 11.5, 17, 2.4, "y",
          (1, 11.5, 24, 2.5, "y", "Gallery", "Lobby 2"), (1, 9.4, 14.47, 2.4, "x", "Lobby 2", "Bedroom 2"), (1, 7.57, 16.4, 2.2, "y", "Lobby 2", "Closet 2"), (1, 7.57, 20.6, 2.2, "y", "Lobby 2", "Bath 2"), (1, 18.95, 21.67, 2.3, "x", "Gallery", "Lobby 3"), (1, 18.95, 13.97, 2.3, "x", "Lobby 3", "Bedroom 3"), (1, 17.57, 18.6, 2.2, "y", "Lobby 3", "Bath 3"),
          (1, 43, 13.97, 2.4, "x", "Upper stair hall", "Office"), (1, 48.5, 16, 2.5, "y", "Upper stair hall", "Dressing 4"), (1, 50.7, 13.97, 2.3, "x", "Dressing 4", "Bedroom 4"), (1, 56.7, 18.47, 2.3, "x", "Dressing 4", "Bath 4"),
          (2, 48.5, 14, 2.5, "y", "Attic hall", "Bedroom 5"), (2, 43, 11.87, 2.3, "x", "Attic hall", "Bath 5")]
+if FRONT == "open":                                              # the front door set back between the two middle walls: the foyer, its cupboard and wash room, and the landing above end at the glass
+    ROOMS |= {"Foyer": (0, [(23, 15, 37, 19), (27, 19, 37, SETBACK)], "hall"), "Coats": (0, [(23, 19 + P, 27 - P, 20.9)], "closet"), "Powder": (0, [(23, 20.9 + P, 27 - P, SETBACK - .4)], "bath"), "Library landing": (1, [(23, 15, 37, SETBACK)], "hall")}
 OPENINGS = [("Kitchen", "Dining"), ("Dining", "Great hall"), ("West hall", "Foyer"), ("Foyer", "Great hall"), ("Foyer", "Stair hall"), ("Gallery", "Library landing"), ("Library landing", "Upper stair hall"), ("Loft: games, screen, studio", "Attic hall"), ("Lobby 3", "Closet 3"), ("Stair hall", "Upper stair hall"), ("Upper stair hall", "Attic hall")]
 OUT = [(0, 30, "N", "Foyer"), (0, 17, "N", "Mudroom and laundry"), (0, 30, "S", "Great hall")]
 T = .255 / .36                                                   # a tread, modules
