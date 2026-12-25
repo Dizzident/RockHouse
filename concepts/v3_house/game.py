@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]; MAIN = Path(os.environ.get("RH_MAIN", ROOT)); D = MAIN / "out/house_v3"; V = D / "viewer"; HERE = Path(__file__).resolve().parent
 M_ = .36 / .3048; DX = 30 * M_; F = .3048                              # DX: the model's x (from the middle) -> the game's (from the west face)
+FAILED = []                                                          # checks that end the run with an error
 APRON = -1.52; STEP = .65                                              # the apron's top; the tallest riser allowed, ft (7.8 in)
 
 
@@ -36,10 +37,14 @@ def solids():
     for q in leaves.decompose():
         x0, y0, z0, x1, y1, z1 = q.bounding_box()
         name = "front" if z0 < .2 and x0 < 0 < x1 and x1 - x0 < 4 else "side" if z0 < .2 and x1 < -10 and 2.8 < x1 - x0 < 3.3 and y0 > h.D - 2 and x0 < -17 else None
-        if name: assert name not in hinges, name; hinges[name] = (x0, y0); keep.append(turned(q, x0, y0, -88))
+        if name: assert name not in hinges, name; hinges[name] = (x0, y0, -88); keep.append(turned(q, x0, y0, -88))
         else: keep.append(q)
     assert set(hinges) == {"front", "side"}, hinges
     M["leaves"] = (mat, E.add(keep))
+    a, b, y = E.LAKE                                                      # the lake door: both leaves outward, each about its outer edge
+    hinges.update(lake_w=(a, y, -90), lake_e=(b, y, 90))
+    for k in ("lake_door", "lake_door_out", "lake_glass"):
+        mat, m = M[k]; P_ = [turned(q, *hinges["lake_w" if q.bounding_box()[0] + q.bounding_box()[3] < a + b else "lake_e"]) for q in m.decompose()]; assert len(P_) == 2, (k, len(P_)); M[k] = (mat, E.add(P_))
 
     Q = {}
     for n, (mat, m) in M.items():
@@ -140,13 +145,13 @@ def doorways(I):
     import bpy
     sys.path.insert(0, str(HERE)); from rooms import DOORS, POCKET, STONE, FLOOR
     dg = bpy.context.evaluated_depsgraph_get(); P = []
-    for o in [*bpy.data.collections["furniture"].objects, bpy.data.objects["leaves"]]:
+    for o in [*bpy.data.collections["furniture"].objects, *(bpy.data.objects[n] for n in ("leaves", "lake_door", "lake_door_out"))]:
         if o.type in ("MESH", "CURVE"): P += [(o.name.split(".")[0], lo, hi) for lo, hi in parts(o, dg)]
     W = []                                                             # name, level, the wall runs along, its middle plane, half its thickness, the clear width from, to
     for l, x, y, w, q, *_ in [*DOORS, (*POCKET, "x")]:
         t = M_ / 2 if (l, x, y) in STONE else .34 / 2 * M_; c, u = (y * M_, x * M_) if q == "x" else (x * M_, y * M_); a, b = u - w * M_ / 2 + .13, u + w * M_ / 2 - .13
         W.append((f"{'pocket ' if (l, x, y) == POCKET[:3] else ''}door {l} ({x}, {y})", l, q, c, t, a, b))
-    W += [("front door", 0, "x", 29.7, .15, 30 * M_ - 1.85, 30 * M_ + 1.85), ("side door", 0, "x", 32.3, .15, 17.7, 21.3)]
+    W += [("front door", 0, "x", 29.7, .15, 30 * M_ - 1.85, 30 * M_ + 1.85), ("side door", 0, "x", 32.3, .15, 17.7, 21.3), ("lake door", 0, "x", .75, .15, 30 * M_ - 2.3, 30 * M_ + 2.3)]
     for i, y0, y1, sill, x in I["openings"]:
         l = min(range(3), key=lambda k: abs(FLOOR[k] - sill))
         if abs(FLOOR[l] - sill) > .3: continue
@@ -181,9 +186,9 @@ def joints(I):
     print("joints looked at", len(I["joints"]), "open to the dark:", len(bad), bad[:12]); json_dump = __import__("os").environ.get("JOINTS_OUT"); json_dump and open(json_dump, "w").write(str(bad))
 
 
-def sawn(o):
+def sawn(o, name):
     """The part of a stone that stands in a room is sawn, with a calm grain: the stone is cut where it passes from outdoors to indoors and the faces inside take the
-    calm granite. Indoors, in the game's feet: 1.30 < y < 31.77, in the middle bay (26.43 < x < 44.43) only as far as the set-back glass at y = 29.78; and in from
+    calm granite, in an object of their own (name: granite_in_...), so that they are baked with the rooms and always shown. Indoors, in the game's feet: 1.30 < y < 31.77, in the middle bay (26.43 < x < 44.43) only as far as the set-back glass at y = 29.78; and in from
     the inner face of the gable walls (their outer faces are outdoors)."""
     import bpy, bmesh
     from mathutils import Vector
@@ -191,11 +196,18 @@ def sawn(o):
     for axis, v in ((0, 1.15), (0, 26.43), (0, 44.43), (0, 69.72), (1, 1.30), (1, 29.78), (1, 31.77)):
         co = Vector(); no = Vector(); co[axis] = (v - DX if axis == 0 else v) * F; no[axis] = 1
         bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=co, plane_no=no, dist=1e-6)
-    me.materials.append(bpy.data.materials["granite_in"]); k = len(me.materials) - 1
-    for f in bm.faces:
-        c = f.calc_center_median() / F; x, y = c.x + DX, c.y
-        if 1.15 < x < 69.72 and 1.30 < y < (29.78 if 26.43 < x < 44.43 else 31.77): f.material_index = k
+    def inside(f):
+        c = f.calc_center_median() / F; x, y = c.x + DX, c.y; return 1.15 < x < 69.72 and 1.30 < y < (29.78 if 26.43 < x < 44.43 else 31.77)
+    keep = {f.index for f in bm.faces if inside(f)}
+    if keep:
+        q = bm.copy(); q.faces.ensure_lookup_table(); q.faces.index_update(); bm.faces.index_update(); keep = {f.index for f in bm.faces if inside(f)}
+        bmesh.ops.delete(q, geom=[f for f in q.faces if f.index not in keep], context="FACES"); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index in keep], context="FACES")
+        new = bpy.data.meshes.new(name); q.to_mesh(new); q.free(); new.materials.append(bpy.data.materials["granite_in"]); [setattr(p, "material_index", 0) for p in new.polygons]
+        n = bpy.data.objects.new(name, new); n.matrix_world = o.matrix_world.copy(); o.users_collection[0].objects.link(n)
     bm.to_mesh(me); bm.free()
+
+
+SAWN = dict(granite_out="granite_in_ends", granite_recess="granite_in_recess", granite_frame="granite_in_frame")   # the indoor faces of the outdoor stones
 
 
 def site(S):
@@ -238,9 +250,26 @@ def standing(objs):
     print("spawns free:", ok)
 
 
+def roofed():
+    """Seen from above, the house and its eaves are roof stone or chimney: rays straight down on a .25 ft grid over the roof's own rectangle.
+    A ray that goes down the open joint between two slabs (.044 ft in the model) is not a fault: one .06 ft to each side must then meet the roof."""
+    import bpy
+    from mathutils import Vector
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); sc = bpy.context.scene; o = bpy.data.objects["granite_roof"]; co = [o.matrix_world @ v.co / F for v in o.data.vertices]
+    x0, x1 = min(v.x for v in co), max(v.x for v in co); y0, y1 = min(v.y for v in co), max(v.y for v in co); n = bad = joint = 0; who = {}
+    def down(x, y): hit, p, _, _, q, _ = sc.ray_cast(dg, Vector((x, y, 80)) * F, Vector((0, 0, -1))); return hit, p, q, hit and q.name in ("granite_roof", "granite_chimney")
+    for i in range(int((x1 - x0 - .1) / .25) + 1):
+        for j in range(int((y1 - y0 - .1) / .25) + 1):
+            x, y = x0 + .05 + .25 * i, y0 + .05 + .25 * j; hit, p, q, good = down(x, y); n += 1
+            if not good and down(x - .06, y)[3] and down(x + .06, y)[3]: joint += 1
+            elif not good: bad += 1; k = q.name if hit else "nothing"; who.setdefault(k, []).append((round(x, 2), round(y, 2), round(p.z / F, 2) if hit else None))
+    print("rays down over the roof:", n, "| down an open joint between slabs:", joint, "| first hit not roof stone or chimney:", bad, {k: (len(v), v[:6]) for k, v in who.items()})
+    if bad: FAILED.append(f"{bad} rays from above do not meet roof or chimney first")
+
+
 def build():
     import bpy, numpy as np
-    from mathutils import Matrix
+    from mathutils import Matrix, Vector
     bpy.context.preferences.filepaths.save_version = 0
     I = json.loads((D / "scene.json").read_text()); (D / "textures").mkdir(exist_ok=True); V.mkdir(exist_ok=True)
     for p in (MAIN / "out/textures").iterdir():
@@ -251,18 +280,24 @@ def build():
     for o in list(H.objects):                                                           # the lime cores are no stone: they stay when the loose stones take the granite's place
         if o.name in NAMES: o.name = NAMES[o.name]
         elif o.name.startswith("core_"): o.name = "joint_" + o.name
-    for o in H.objects:
-        if o.name in ("granite_out", "granite_recess", "granite_frame"): sawn(o)
+    for o in list(H.objects):
+        if o.name in SAWN: sawn(o, SAWN[o.name])
     HT = __import__("rockhouse.heater", fromlist=["x"]); col_ = bpy.data.objects["heater_column"]; col_["grid_nt"] = int(HT.Column().sk.rho.shape[1])
     Vh = HT.Column().mesh()[0]; zf = float(-(Vh[:, 2].min()) + HT.FB["zf"] + .25); hx, hy = (37 - 30) * M_ - 2.9 + DX, 7.5 * M_
     bpy.data.objects.remove(bpy.data.objects["fire"])                                   # the fire's light is live in the game
     site(S)
+    for o in Fur.objects:                                                # the outer doors' pulls go with their open leaves
+        n = o.name.split(".")[0]
+        if not (n == "pull_out" or n.startswith("pull_lake")): continue
+        co = [o.matrix_world @ v.co for v in o.data.vertices]; x = sum(v.x for v in co) / len(co) / F
+        key = "lake_" + n[-1] if n.startswith("pull_lake") else "side" if x < -10 else "front"; hx_, hy_, deg = I["hinges"][key]; h_ = Vector((hx_ * F, hy_ * F, 0))
+        o.matrix_world = Matrix.Translation(h_) @ Matrix.Rotation(math.radians(deg), 4, "Z") @ Matrix.Translation(-h_) @ o.matrix_world
     # everything into the game's feet
     bpy.context.view_layer.update()
     for c in (H, Fur, L):
         for o in c.objects: o.location.x += DX * F
     bpy.context.view_layer.update()
-    clashes(I); doorways(I); standing(SPAWNS); joints(I)
+    clashes(I); doorways(I); standing(SPAWNS); joints(I); roofed()
     w = bpy.data.worlds.new("sky"); sc.world = w
     d = bpy.data.lights.new("sun", "SUN"); d.energy = 4.2; d.angle = math.radians(.6); d.color = (1, .92, .81); sun = bpy.data.objects.new("sun", d); L.objects.link(sun); sun.rotation_euler = (math.radians(58), 0, math.radians(-35))
     bpy.ops.wm.save_as_mainfile(filepath=str(D / "v3_look.blend"), compress=True)
@@ -313,7 +348,6 @@ def build():
     S_ = [ev["join"](n, [ev["process"](o) for o in os_]) for n, os_ in groups.items()]; ev["export"](V / "site.glb", S_)
     for o in S_: bpy.data.objects.remove(o)
     lights = [dict(p=[round(x / F, 2) for x in o.location], w=round(o.data.energy, 1), size=round(o.data.size, 2)) for o in L.objects if o.type == "LIGHT" and o.data.type == "AREA"]
-    from mathutils import Vector
     bpy.context.view_layer.update(); sd = sun.matrix_world.to_3x3() @ Vector((0, 0, -1))
     json.dump(dict(units="feet, x east, y north, z up", trees=[], lights=lights, sun_dir=list(sd), spawns={k: [round(q, 2) for q in v] for k, v in SPAWNS.items()}), open(V / "layout.json", "w"))
     print("lights", len(lights))
@@ -326,10 +360,15 @@ def build():
     fur = [ev["join"](k, ms) for k, ms in sorted(rooms_.items())]; ev["export"](V / "house.glb", house + fur)
     print("VIEWER house objects", len(house), "furniture", len(fur), "tris", sum(len(p.vertices) - 2 for o in house + fur for p in o.data.polygons))
     print([o.name for o in house + fur])
+    if FAILED: print("CHECK FAILED:", FAILED); raise AssertionError(FAILED)
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["flicker"]: sys.path.insert(0, str(HERE)); import flicker; raise SystemExit(flicker.main(D))
     try: import bpy  # noqa: F401
     except ImportError:
-        solids(); raise SystemExit(subprocess.run(["blender", "-b", "--python-exit-code", "1", "-P", __file__]).returncode)
+        solids(); r = subprocess.run(["blender", "-b", "--python-exit-code", "1", "-P", __file__]).returncode
+        if r: raise SystemExit(r)
+        subprocess.run([sys.executable, str(HERE / "pieces.py")], check=True, env={**os.environ, "RH_MAIN": str(MAIN)})       # the check below reads the loose stones too
+        sys.path.insert(0, str(HERE)); import flicker; raise SystemExit(flicker.main(D))
     build()

@@ -2,13 +2,14 @@
 chimney  the granite stack of export.outside() as a pile of blocks, shaken by what the ridge beside it does in the made-up earthquakes (the roof's motion below 20 Hz), and pushed by the wind. The roof slabs round it are not counted, though they would stop it
 stairs   one stone tread, let into the wall at one end, under the code's 1.3 kN at its other end
 landing  the stone landing, from wall to wall; walls: how far the two walls that carry it move apart in the earthquakes
-python concepts/v3_house/parts.py [stairs landing walls chimney]     the ridge's motion is kept in out/v3_house/ridge_*.npz: about 15 s a run the first time, then all in half a minute"""
+eaves    the loose strips on the long walls' heads, in the wind
+python concepts/v3_house/parts.py [stairs landing walls eaves chimney]     the ridge's motion is kept in out/v3_house/ridge_*.npz: about 15 s a run the first time, then all in half a minute"""
 import math, os, sys
 from multiprocessing import get_context                                # spawn: the graphics card does not survive a fork
 import numpy as np
 from blocks import House, model, F, M_, OUT
 SQ, CAP, FLUE = 2.7, 3.5, 1.1                                          # ft: the stack's side, its cap's, the hole for the flue
-STONES = [(SQ, SQ, 1.18)] * 6 + [(2.44, 2.44, .8), (CAP, CAP, .39)]     # six rings, four posts (one block of their weight and spread), a cap
+STONES = [(SQ, SQ, 1.18)] * 6 + [(2.44, 2.44, .8), (CAP, CAP, .39)]     # six rings, four posts (one block of their weight and spread), a cap. With five, so that none shows under the lined ridge, it moves twice as far (92 mm at 3.15x): the sixth is boxed in (scene.py, flue_foot)
 KG = np.array([(SQ ** 2 - FLUE ** 2) * 1.18] * 6 + [4 * .44 ** 2 * .8, CAP ** 2 * .39]) * F ** 3 * 2700; H = sum(c for *_, c in STONES) * F; W = KG.sum() * 9.81e-3
 SEATS = {(SQ, None): "as wide as the stack", (M_, None): "as wide as the wall", (M_, .003): "as wide as the wall, ridge stones packed tight against it"}
 RIDGE = lambda r, s: OUT / f"ridge_{r}_{s:g}.npz"
@@ -68,4 +69,10 @@ def walls(recs=(0, 1, 2), scales=(3.15, 7.), seat=.15):
     for s in scales: G = [np.load(RIDGE(r, s))["gap"] for r in recs]; print(f"{s:g}x: the stair's two walls move apart by at most {max(g.max() for g in G) * 1e3:.0f} mm at the landings, together by {-min(g.min() for g in G) * 1e3:.0f}; the landings lie {seat * 1e3:.0f} mm deep in each wall")
 
 
-if __name__ == "__main__": [dict(chimney=chimney, stairs=stairs, landing=landing, walls=walls)[k]() for k in sys.argv[1:] or ("stairs", "landing", "walls", "chimney")]
+def eaves(d=(M_ - .1) * F, t=.5 * F, cp=1.3, mu=.6):
+    """The wind (km/h) that pulls a loose strip d deep and t high (m) off its wall: it slides or tips over its outer edge. cp: suction at a corner of the wall and the pressure behind the strip together (ASSUMED). The lime under it does not count. Worn: 87 mm off the wall and the strip."""
+    kmh = lambda q: math.sqrt(q * 1e3 / .613) * 3.6; r = {n: dict(slides=kmh(mu * 26.5 * a / cp), tips=kmh(26.5 * a * a / (cp * t))) for n, a in (("new", d), ("worn", d - .087))}
+    print(f"eave strip {d * 1e3:.0f} mm deep: " + "; ".join(f"{n}: slides at {v['slides']:.0f} km/h, tips at {v['tips']:.0f}" for n, v in r.items())); return r
+
+
+if __name__ == "__main__": [dict(chimney=chimney, stairs=stairs, landing=landing, walls=walls, eaves=eaves)[k]() for k in sys.argv[1:] or ("stairs", "landing", "walls", "eaves", "chimney")]
