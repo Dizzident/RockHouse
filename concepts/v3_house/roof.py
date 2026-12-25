@@ -1,16 +1,13 @@
-"""The roof from off-colour rejects: sound granite that quarries set aside for its colour only. RH_ROOF empty: v3's chosen granite; mixed: the slabs as they come,
-every one from another block; sorted: the same pile with the pink and rusty blocks left out, each course from one tone. Only the roof slabs and ridge stones
-change (stones_roof). scene.house() applies it, so the game's materials can follow the same choice.
+"""The roof from off-colour rejects: sound granite that quarries set aside for its colour only. mixed: the slabs as they come, every one from another block;
+sorted (v4's): the same pile with the pink and rusty blocks left out, each course from one tone. Only the roof slabs and ridge stones change (stones_roof).
+Which block goes where is in rejects.py, shared with the game's stones; here the Blender material. scene.house() applies it when rejects.MODE says so.
 Pictures: blender -b out/v3_house/v3_summer.blend -P concepts/v3_house/roof.py -- OUTDIR [samples] [mode:shot ...]"""
-import math, os, random, sys
+import os, sys
 from pathlib import Path
 import bpy
 import numpy as np
-from mathutils import Vector
+sys.path.insert(0, str(Path(__file__).resolve().parent)); import rejects as R
 
-FT = .3048
-MODE = os.environ.get("RH_ROOF", "")
-HUES = dict(cool=(.965, .995, 1.035), neutral=(1.0, 1.0, 1.0), buff=(1.045, 1.0, .945), pink=(1.075, .965, .955))
 ATTRS = ("rj_tone", "rj_vn", "rj_vein", "rj_k1", "rj_k2", "rj_kr", "rj_rust")
 
 
@@ -28,79 +25,16 @@ def islands(me):
     return list(out.values())
 
 
-def block_of_stone(rnd, i):
-    """One reject: its colour (lightness as the eye sees it, hue). One in four has a vein, one in three knots, one in six a rusty bloom."""
-    return dict(light=rnd.uniform(.83, 1.17), hue=rnd.choices(("cool", "neutral", "buff", "pink"), (.34, .22, .26, .18))[0])
-
-
-def shares(rnd, n, f):
-    k = set(rnd.sample(range(n), round(n * f))); return [i in k for i in range(n)]
-
-
-def pile(rnd, n):
-    P = [block_of_stone(rnd, i) for i in range(n)]
-    for key, f in (("vein", .25), ("knot", 1 / 3), ("rust", 1 / 6)):
-        for p, has in zip(P, shares(rnd, n, f)): p[key] = has
-    for p in P: p["seed"] = rnd.random() * 1e6
-    return P
-
-
-def surface_point(rnd, me, F, weights):
-    """A point on the stone's weather face (the faces that look up)."""
-    Z = [me.vertices[v].co.z for i, w in zip(F, weights) if w for v in me.polygons[i].vertices]; reach = min(Z) + .55 * (max(Z) - min(Z))          # the lower part, which the slab above does not cover
-    for _ in range(60):
-        p = me.polygons[rnd.choices(F, weights)[0]]; V = [me.vertices[v].co for v in p.vertices]; t = rnd.randrange(1, len(V) - 1); a, b = rnd.random(), rnd.random()
-        if a + b > 1: a, b = 1 - a, 1 - b
-        q = V[0] + (V[t] - V[0]) * a + (V[t + 1] - V[0]) * b
-        if q.z <= reach: break
-    return q, p.normal.copy()
-
-
-def features(rnd, me, F, block):
-    """The block's marks, as numbers for the shader (metres)."""
-    w = [me.polygons[i].area if me.polygons[i].normal.z > .45 else 0. for i in F]
-    if not sum(w): w = [me.polygons[i].area for i in F]
-    r = random.Random(block["seed"]); A = {k: (0., 0., 0.) for k in ATTRS}
-    lin = block["light"] ** 2.2; h = HUES[block["hue"]]; A["rj_tone"] = tuple(lin * c for c in h)
-    if block["vein"]:                                                    # a plane through the block: it shows as a line at one angle on the face and goes on over the edge
-        p, n = surface_point(r, me, F, w); along = Vector((1, 0, 0)); slope = n.cross(along).normalized(); a = r.choice((-1, 1)) * r.uniform(.35, 1.2)
-        line = along * math.cos(a) + slope * math.sin(a); vn = (n.cross(line).normalized() + n * r.uniform(-.35, .35)).normalized()
-        half = r.uniform(1.0, 4.0) * .0254 / 2; kind = r.choice((1, 1, -1))
-        A["rj_vn"] = tuple(vn); A["rj_vein"] = (vn.dot(p), half, float(kind))
-    if block["knot"]:
-        R = []
-        for key in ("rj_k1", "rj_k2")[:r.choice((1, 1, 2))]:
-            p, _ = surface_point(r, me, F, w); A[key] = tuple(p); R.append(r.uniform(2.0, 8.0) * .0254 / 2)
-        A["rj_kr"] = (R[0], R[1] if len(R) > 1 else 0., 0.)
-    if block["rust"]:
-        p, _ = surface_point(r, me, F, w); A["rj_rust"] = tuple(p); A["rj_kr"] = (A["rj_kr"][0], A["rj_kr"][1], r.uniform(.3, .65))
-    return A
-
-
-def lay(me, mode, seed=17):
-    """Which block of the pile goes where, written on the stones' points."""
-    rnd = random.Random(seed); S = islands(me); n = len(S)
-    box = []
-    for F in S:
-        z = [me.vertices[v].co.z for i in F for v in me.polygons[i].vertices]; y = [me.vertices[v].co.y for i in F for v in me.polygons[i].vertices]; x = [me.vertices[v].co.x for i in F for v in me.polygons[i].vertices]
-        box.append((min(z), sum(y) / len(y), sum(x) / len(x), max(x) - min(x)))
-    levels = []                                                          # courses, from the eaves to the ridge stones
-    for z in sorted(b[0] for b in box):
-        if not levels or z - levels[-1] > .35 * FT: levels.append(z)
-    course = [max(k for k, z in enumerate(levels) if b[0] >= z - 1e-6) for b in box]
-    P = pile(rnd, n)
-    if mode == "sorted":
-        more = P + pile(rnd, int(n * .7))                                # the yard holds more than one roof: the pink and the rusty stay behind
-        keep = [p for p in more if p["hue"] != "pink" and not p["rust"]]
-        rnd.shuffle(keep); keep = keep[:n]
-        keep.sort(key=lambda p: p["light"] + .012 * ("cool", "neutral", "buff").index(p["hue"]))      # darkest at the eaves, palest at the ridge
-        order = sorted(range(n), key=lambda i: (course[i], rnd.random())); P = [None] * n
-        for i, p in zip(order, keep): P[i] = p
-    print("roof", mode, ":", n, "stones,", len(levels), "courses;", sum(p["vein"] for p in P), "veined,", sum(p["knot"] for p in P), "knotted,", sum(p["rust"] for p in P), "rusty")
+def lay(me, mode):
+    """rejects.py's choice, written on the stones' points."""
+    co = np.empty(len(me.vertices) * 3, "f4"); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3).astype("f8"); S = []; used = []
+    for F in islands(me):
+        tri = [(q[0], q[k], q[k + 1]) for q in (me.polygons[i].vertices for i in F) for k in range(1, len(q) - 1)]
+        use, T = np.unique(np.array(tri), return_inverse=True); used.append(use); S.append((co[use], T.reshape(-1, 3)))
     data = {k: np.zeros((len(me.vertices), 3), "f4") for k in ATTRS}
-    for i, F in enumerate(S):
-        A = features(rnd, me, F, P[i]); V = sorted({v for f in F for v in me.polygons[f].vertices})
-        for k in ATTRS: data[k][V] = A[k]
+    for V, A in zip(used, R.lay(S, mode)[2]):
+        vn, off, half, kind = A["vein"]; (k1, r1), (k2, r2) = A["knots"]; rust, rr = A["rust"]
+        for k, v in zip(ATTRS, (A["tone"], vn, (off, half, float(kind)), k1, k2, (r1, r2, rr), rust)): data[k][V] = v
     for k in ATTRS:
         a = me.attributes.get(k) or me.attributes.new(k, "FLOAT_VECTOR", "POINT"); a.data.foreach_set("vector", data[k].ravel())
 
@@ -154,7 +88,7 @@ def material(b):
 
 def apply(b, o, mode):
     """o: the roof's object. b: scene.py's names (photo, N, MAT)."""
-    if mode not in ("mixed", "sorted"): raise SystemExit("RH_ROOF: empty, mixed or sorted, not " + mode)
+    if mode not in ("mixed", "sorted"): raise SystemExit("roof.py: mixed or sorted, not " + repr(mode))
     lay(o.data, mode)
     if "granite_rejects" not in b["MAT"]: material(b)
     o.data.materials[0] = b["MAT"]["granite_rejects"]

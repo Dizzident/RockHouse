@@ -14,7 +14,7 @@ def keep(*names):
     import hashlib, inspect
     def wrap(fn):
         def run(*a):
-            h = hashlib.md5((inspect.getsource(fn) + COMMON + NOISE + SEASON + WIND + SNOWTOP + PIECE + ROOMS + UNDER + repr(sorted(SCALARS) + sorted(VECTORS)) + repr([x.get_name() if hasattr(x, "get_name") else str(x) for x in a])).encode()).hexdigest(); paths = [f"{W}/{n}" for n in names]
+            h = hashlib.md5((inspect.getsource(fn) + COMMON + NOISE + SEASON + WIND + SNOWTOP + PIECE + ROOFMARKS + ROOMS + UNDER + repr(sorted(SCALARS) + sorted(VECTORS)) + repr([x.get_name() if hasattr(x, "get_name") else str(x) for x in a])).encode()).hexdigest(); paths = [f"{W}/{n}" for n in names]
             if all(EAL.does_asset_exist(q) and EAL.get_metadata_tag(EAL.load_asset(q), "rh") == h for q in paths): m = [EAL.load_asset(q) for q in paths]; return m[0] if len(m) == 1 else dict(zip(names, m))
             r = fn(*a)
             for q in paths: x = EAL.load_asset(q); EAL.set_metadata_tag(x, "rh", h); EAL.save_loaded_asset(x)
@@ -34,8 +34,9 @@ def house(noise):
     g = Mat("M_House"); wn, wp, cv = g.node("VertexNormalWS"), g.node("WorldPosition"), g.node("CameraVectorWS")
     lm = g.node("TextureSampleParameter2D", parameter_name="LampBake", texture=black_hdr(), sampler_type=U.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR); sk = g.node("TextureSampleParameter2D", parameter_name="SkyBake", texture=black_hdr(), sampler_type=U.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
     for t in (lm, sk): MEL.connect_material_expressions(g.uv(1), "", t, "UVs")
+    vc = g.node("VertexColor")
     c = g.custom(COMMON + """
-float2 u = UV * UVScale.xy; float3 A = Texture2DSample(Tex, TexSampler, u).rgb * Tint; float3 N; N.xy = (Texture2DSample(Nrm, NrmSampler, u).rg * 2 - 1) * Bump; N.z = sqrt(saturate(1 - dot(N.xy, N.xy)));
+float2 u = UV * UVScale.xy; float3 A = Texture2DSample(Tex, TexSampler, u).rgb * Tint; A *= lerp(1, lerp(VC * ToneTint * 1.5, 1, VA), Tone); float3 N; N.xy = (Texture2DSample(Nrm, NrmSampler, u).rg * 2 - 1) * Bump; N.z = sqrt(saturate(1 - dot(N.xy, N.xy)));
 float open = smoothstep(.36, .62, LUM(Sk)); float nz = Texture2DSample(Noise, NoiseSampler, WP.xy / 700).r, nf = Texture2DSample(Noise, NoiseSampler, WP.xy / 90 + WP.z / 130).r;
 float R = max(saturate(Rough * Texture2DSample(Rgh, RghSampler, u).r), MinRough), M = Metal; R = max(R, .5 * open * Stone * (1 - M));
 float wet = Wet * open * Stone; A *= lerp(1, .55, wet * .9); R = lerp(R, .16 + .25 * nf, wet * .85); N = lerp(N, float3(0, 0, 1), wet * .5 * saturate(WN.z));
@@ -46,7 +47,8 @@ float4 r = R * float4(-1, -.0275, -.572, .022) + float4(1, .0425, 1.04, -.04); f
 Em = Baked * (A * (1 - M) * L + (F0 * AB.x + AB.y) * L * lerp(1.0, .8, R) * lerp(1, smoothstep(.30, .45, R), Rays)) + Glow * lerp(1, Lamps, GlowLamps) * lerp(1, A, GlowTex);
 Ro = R; Me = M; No = N; AO = 1 - Baked * (1 - live); Sp = lerp(.5, .12, saturate((MinRough - .6) * 8) * (1 - .8 * wet)); return A;     // rough-sawn granite: its pits shade the grazing sun (2026-12-22: the roof shone white)
 """, F3, dict(Em=F3, Ro=F1, Me=F1, No=F3, AO=F1, Sp=F1), Tex=g.texobj("Tex", white()), UV=g.uv(0), Tint=g.vector("Tint", (1, 1, 1)), Nrm=g.texobj("Nrm", flat(), "NORMAL"), Rgh=g.texobj("Rgh", white_mask(), "MASKS"), UVScale=g.vector("UVScale", (1, 1, 0)), Bump=g.scalar("Bump", 1), Rough=g.scalar("Rough", .5), MinRough=g.scalar("MinRough", 0), Metal=g.scalar("Metal", 0), Stone=g.scalar("Outdoor", 1), Live=g.scalar("Live", 0), Noise=g.texobj("Noise", noise, "MASKS"),
-        WN=wn, WP=wp, CV=cv, Lm=(lm, "RGB"), Sk=(sk, "RGB"), LampScale=g.scalar("LampScale", 1), LampC=(g.p("LampColor"), ""), SkyC=(g.p("SkyColor"), ""), Wet=g.p("Wet"), Snow=g.p("Snow"), Lamps=g.p("Lamps"), Baked=g.p("Baked"), Rays=g.p("RayTraced"), Glow=g.vector("Glow", (0, 0, 0)), GlowLamps=g.scalar("GlowLamps", 1), GlowTex=g.scalar("GlowTex", 0))
+        WN=wn, WP=wp, CV=cv, Lm=(lm, "RGB"), Sk=(sk, "RGB"), LampScale=g.scalar("LampScale", 1), LampC=(g.p("LampColor"), ""), SkyC=(g.p("SkyColor"), ""), Wet=g.p("Wet"), Snow=g.p("Snow"), Lamps=g.p("Lamps"), Baked=g.p("Baked"), Rays=g.p("RayTraced"), Glow=g.vector("Glow", (0, 0, 0)), GlowLamps=g.scalar("GlowLamps", 1), GlowTex=g.scalar("GlowTex", 0),
+        VC=(vc, ""), VA=(vc, "A"), Tone=g.scalar("Tone", 0), ToneTint=g.vector("ToneTint", (1, 1, 1)))
     g.out(BASE_COLOR=(c, "return"), EMISSIVE_COLOR=(c, "Em"), ROUGHNESS=(c, "Ro"), METALLIC=(c, "Me"), NORMAL=(c, "No"), AMBIENT_OCCLUSION=(c, "AO"), SPECULAR=(c, "Sp")); return g.done()
 
 
@@ -92,6 +94,44 @@ float k = saturate((Build - a.w) / b.w), f = smoothstep(0, .74, k), g = smoothst
 """
 
 
+# The marks of v4's sorted roof rejects (pieces/marks.exr, 8 texels a stone): tone, one vein, two knots, a rusty bloom, as concepts/v3_house/roof.py draws them
+# in Blender. p: metres, x east, y north, z up, the point where the stone sits, so the marks ride with it. Octaves finer than a pixel fade to their mean (w: a
+# pixel's size). The mark colours are Blender's times .72, as the game's roof photo is that much darker than the one Blender uses.
+ROOFMARKS = """
+if (Marked > .5) { float4 t0 = Marks.Load(int3(i * 2, r, 0)); if (t0.a > .5) {
+    struct RJ {
+        float grad(int3 c, float3 f) { uint3 u = uint3(c + 32768); uint h = (u.x * 1597334673u) ^ (u.y * 3812015801u) ^ (u.z * 2798796415u); h = (h * (h ^ (h >> 15))) >> 28;
+            float a = h < 8 ? f.x : f.y, b = h < 4 ? f.y : (h == 12 || h == 14 ? f.x : f.z); return ((h & 1) ? -a : a) + ((h & 2) ? -b : b); }
+        float perlin(float3 q) { int3 c = (int3)floor(q); float3 f = q - floor(q), t = f * f * f * (f * (f * 6 - 15) + 10);
+            float4 lo = float4(grad(c, f), grad(c + int3(1, 0, 0), f - float3(1, 0, 0)), grad(c + int3(0, 1, 0), f - float3(0, 1, 0)), grad(c + int3(1, 1, 0), f - float3(1, 1, 0)));
+            float4 hi = float4(grad(c + int3(0, 0, 1), f - float3(0, 0, 1)), grad(c + int3(1, 0, 1), f - float3(1, 0, 1)), grad(c + int3(0, 1, 1), f - float3(0, 1, 1)), grad(c + int3(1, 1, 1), f - float3(1, 1, 1)));
+            float4 z = lerp(lo, hi, t.z); float2 y = lerp(z.xy, z.zw, t.y); return .982 * lerp(y.x, y.y, t.x); }
+        float noise(float3 p, float s, int detail, float rough, float w) { float sum = 0, amp = 1, all = 0, fr = s;
+            for (int o = 0; o <= detail; ++o) { float seen = saturate(2 - 2 * fr * w); if (seen > 0) sum += amp * seen * perlin(p * fr + o * 17.31); all += amp; amp *= rough; fr *= 2; }
+            return .5 + .5 * sum / all; }
+    } N3;
+    float3 p = float3(WP.x - Off.x, Off.y - WP.y, WP.z - Off.z) / 100; float w = max(length(ddx(p)), length(ddy(p)));
+    float4 pl = Marks.Load(int3(i * 2 + 1, r, 0)), v = Marks.Load(int3(i * 2 + 2, r, 0));
+    float2 ur = (m.x > m.y && m.x > m.z ? X.yz : m.y > m.z ? X.xz : X.xy) * RoofUV.xy + frac(id * .377), dx = ddx(X.xy + X.z) * RoofUV.x, dy = ddy(X.xy + X.z) * RoofUV.x;
+    A = Texture2DSampleGrad(RoofTex, RoofTexSampler, ur, dx, dy).rgb * RoofTint * t0.rgb; n = (Texture2DSampleGrad(RoofNrm, RoofNrmSampler, ur, dx, dy).rg * 2 - 1) * Bump;
+    R = saturate(Rough * Texture2DSampleGrad(RoofRgh, RoofRghSampler, ur, dx, dy).r);
+    float grain = smoothstep(.35, .68, N3.noise(p, 38, 3, .6, w));
+    if (abs(v.g) > .5) {
+        float d = dot(p, pl.xyz) - pl.w + (N3.noise(p, 1.6, 4, .6, w) - .5) * .16 + (N3.noise(p, 14, 3, .6, w) - .5) * .025, wide = v.r * (N3.noise(p, 2.7, 2, .6, w) * 1.9 + .1);
+        float k1 = saturate(1 - abs(d) / (wide + .0001)); k1 = saturate(pow(k1, .55) * (grain * .55 + .5)) * (smoothstep(.3, .6, N3.noise(p, 3.3, 3, .6, w)) * .5 + .5);
+        A = lerp(A, (v.g > 0 ? float3(.86, .84, .80) : float3(.075, .077, .083)) * .72, k1 * (v.g > 0 ? .92 : .90));
+    }
+    for (int j = 3; j < 5; ++j) { float4 kn = Marks.Load(int3(i * 2 + j, r, 0)); if (kn.a > .001) {
+        float qq = distance(p, kn.xyz) / (kn.a + .0001) + (N3.noise(p, 17, 5, .65, w) - .5) * 1.1;
+        A = lerp(A, float3(.045, .046, .05) * .72, (1 - smoothstep(.65, 1.15, qq)) * (grain * .4 + .58)); } }
+    float4 ru = Marks.Load(int3(i * 2 + 5, r, 0)); if (ru.a > .001) {
+        float qq = distance(p, ru.xyz) / (ru.a + .0001) + (N3.noise(p, 5, 7, .7, w) - .5) * 1.7;
+        A = lerp(A, A * float3(.80, .52, .38), (1 - smoothstep(.15, 1.15, qq)) * (smoothstep(.3, .7, N3.noise(p, 11, 5, .6, w)) * .6 + .4) * .95);
+    }
+} }
+"""
+
+
 @keep("M_Piece")
 def piece(data, noise):
     """One stone or steel member among thousands. Each vertex knows its piece; the data texture holds where that piece belongs, where it waits, and when it moves.
@@ -105,8 +145,9 @@ def piece(data, noise):
     c = g.custom(COMMON + PIECE + """
 float3 X = float3(WP.x, -WP.y, WP.z) / 100, m = abs(WN); float2 u; float3 T, B2; if (m.x > m.y && m.x > m.z) { u = X.yz; T = float3(0, -1, 0); B2 = float3(0, 0, 1); } else if (m.y > m.z) { u = X.xz; T = float3(1, 0, 0); B2 = float3(0, 0, 1); } else { u = X.xy; T = float3(1, 0, 0); B2 = float3(0, -1, 0); }
 float id = UV.x + r * 128; u = u * UVScale.xy + frac(id * .377); float3 A = Texture2DSample(Tex, TexSampler, u).rgb * Tint * lerp(.93, 1.07, frac(id * .618)); float2 n = (Texture2DSample(Nrm, NrmSampler, u).rg * 2 - 1) * Bump;
-float3 N = normalize(TURN(WN + T * n.x - B2 * n.y)); float R = saturate(Rough * Texture2DSample(Rgh, RghSampler, u).r); A *= lerp(1, .6, Wet * .9 * (1 - Metal)); R = lerp(R, .28, Wet * .7); float nz = Texture2DSample(Noise, NoiseSampler, WP.xy / 700).r; float sn = saturate((N.z - .38 + (nz - .5) * .35) * 4) * smoothstep(0, .6, Snow * 1.5 - nz * .5); No = N; Ro = max(lerp(R, .8, sn), lerp(MinRough, .24, Wet)); Me = Metal * (1 - sn); return lerp(A, float3(.80, .84, .90), sn);
-""", F3, dict(Ro=F1, Me=F1, No=F3), Data=d, UV=g.uv(0), Build=build, WP=still, WN=g.node("VertexNormalWS"), Tex=g.texobj("Tex", white()), Nrm=g.texobj("Nrm", flat(), "NORMAL"), Rgh=g.texobj("Rgh", white_mask(), "MASKS"), UVScale=g.vector("UVScale", (1, 1, 0)), Tint=g.vector("Tint", (1, 1, 1)), Bump=g.scalar("Bump", 1), Rough=g.scalar("Rough", 1), Metal=g.scalar("Metal", 0), MinRough=g.scalar("MinRough", .3), Noise=g.texobj("Noise", noise, "MASKS"), Wet=g.p("Wet"), Snow=g.p("Snow"))
+float R = saturate(Rough * Texture2DSample(Rgh, RghSampler, u).r);""" + ROOFMARKS + """float3 N = normalize(TURN(WN + T * n.x - B2 * n.y)); A *= lerp(1, .6, Wet * .9 * (1 - Metal)); R = lerp(R, .28, Wet * .7); float nz = Texture2DSample(Noise, NoiseSampler, WP.xy / 700).r; float sn = saturate((N.z - .38 + (nz - .5) * .35) * 4) * smoothstep(0, .6, Snow * 1.5 - nz * .5); No = N; Ro = max(lerp(R, .8, sn), lerp(MinRough, .24, Wet)); Me = Metal * (1 - sn); return lerp(A, float3(.80, .84, .90), sn);
+""", F3, dict(Ro=F1, Me=F1, No=F3), Data=d, UV=g.uv(0), Build=build, WP=still, WN=g.node("VertexNormalWS"), Tex=g.texobj("Tex", white()), Nrm=g.texobj("Nrm", flat(), "NORMAL"), Rgh=g.texobj("Rgh", white_mask(), "MASKS"), UVScale=g.vector("UVScale", (1, 1, 0)), Tint=g.vector("Tint", (1, 1, 1)), Bump=g.scalar("Bump", 1), Rough=g.scalar("Rough", 1), Metal=g.scalar("Metal", 0), MinRough=g.scalar("MinRough", .3), Noise=g.texobj("Noise", noise, "MASKS"), Wet=g.p("Wet"), Snow=g.p("Snow"),
+        Off=off, Marked=g.scalar("Marked", 0), Marks=g.texobj("Marks", data, "LINEAR_COLOR"), RoofTex=g.texobj("RoofTex", white()), RoofNrm=g.texobj("RoofNrm", flat(), "NORMAL"), RoofRgh=g.texobj("RoofRgh", white_mask(), "MASKS"), RoofUV=g.vector("RoofUV", (1, 1, 0)), RoofTint=g.vector("RoofTint", (1, 1, 1)))
     g.out(BASE_COLOR=(c, "return"), ROUGHNESS=(c, "Ro"), METALLIC=(c, "Me"), NORMAL=(c, "No"), WORLD_POSITION_OFFSET=move); return g.done()
 
 

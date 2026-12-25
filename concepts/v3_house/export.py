@@ -74,12 +74,17 @@ def eave_strips(h):
 J_IN = .006                                                              # the inner walls' stones are drawn this much in from their true outline: the design's 3 mm joint as one fine shadow line
 
 
+def roof_drawn(m):
+    """A roof stone as it is drawn: .012 ft short at each end, so that the joint shows."""
+    b = m.bounding_box(); c = [(b[a] + b[a + 3]) / 2 for a in range(3)]; return m.translate([-v for v in c]).scale([1 - 2 * .012 / (b[3] - b[0]), 1, 1]).translate(c)
+
+
 def stones(h):
     G = {}; core = {}; lid = h.head + h.nose - .03                        # the roof slabs' lowest underside: no lime above it
     for n, p in enumerate(h.S):
         b = p["m"].bounding_box(); part, k = p["part"], p["kind"]
         if k in ("slab", "ridge"):
-            c = [(b[a] + b[a + 3]) / 2 for a in range(3)]; f = [1 - 2 * .012 / (b[3] - b[0]), 1, 1]; m = p["m"].translate([-v for v in c]).scale(f).translate(c).to_mesh(); G.setdefault("roof", []).append((np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts))); continue
+            m = roof_drawn(p["m"]).to_mesh(); G.setdefault("roof", []).append((np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts))); continue
         q = p["poly"]
         if p.get("frame"): m = p["m"].to_mesh(); G.setdefault("frame", []).append((np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts))); continue
         lo, hi = h.X[0] - M_ / 2, h.X[-1] + M_ / 2; e = [(a, sg) for a, sg, hit in ((0, -1, b[0] < lo + .01), (0, 1, b[3] > hi - .01), (1, -1, b[1] < .01), (1, 1, b[4] > h.D - .01)) if hit]
@@ -245,7 +250,7 @@ def inside(h):
         lin.append(solid(under(h, 1.0).intersection(box(y0_, h.head - .01, y1_, h.head + 6)), "x", X(38), X(48)))
     if rec: lin.append(solid(under(h, 1.0).intersection(box(Y(SETBACK), h.head - .01, h.D - M_, h.head + 6)), "x", X(38), X(38) + li))   # and the side lining of the set-back front with it, or its top is a ledge
     out["lining"] = ("plaster", add(lin)); bay = lambda z0, z1, d=.3: [cube(X(23) - .02, y1 + d, z0, X(37) + .02, h.D + 9, z1)] if rec else []
-    if rec: out["paving"] = ("flags_out", cube(X(23) + .01, y1 + .3, -.4, X(37) - .01, h.D + .05, -.06)); out["soffit"] = ("oak_y", cube(X(23) + .01, y1 - .1, h.head - .55, X(37) - .01, h.D - .12, h.head - .4))
+    if rec: out["paving"] = ("flags_out", cube(X(23) + .01, y1 + .3, -.4, X(37) - .01, h.D + .05, -.06)); out["soffit"] = ("oak_y", cube(X(23) + .01, h.D - M_ + .015, h.head - .55, X(37) - .01, h.D - .12, h.head - .4))          # from inside the step board: behind the step the loft's floor is the ceiling
     U = .01                                                            # floor finishes stand this much over z = 0 and the storeys, so that no floor shares a plane with a stone
     K = .005                                                           # and they reach this far into the walls, so that their ends share no plane with a lining or a jamb
     deck = lambda z, holes, t=.95: add([cube(X(g[i] + 1) - K, M_ - K, z - t, X(g[i + 1]) + K, h.D - M_ + K, z + U) for i in range(5)]) - add(holes)

@@ -89,9 +89,9 @@ def build_objects():
 
 
 def arrays(o):
-    """Vertices, loop vertex index, loop start and total per face, normals, smooth flags."""
-    me = o.data; nv, nl, nf = len(me.vertices), len(me.loops), len(me.polygons); v = np.empty(nv * 3, "f4"); me.vertices.foreach_get("co", v); lv = np.empty(nl, "i4"); me.loops.foreach_get("vertex_index", lv); s = np.empty(nf, "i4"); me.polygons.foreach_get("loop_start", s); t = np.empty(nf, "i4"); me.polygons.foreach_get("loop_total", t); n = np.empty(nf * 3, "f4"); me.polygons.foreach_get("normal", n); sm = np.empty(nf, bool); me.polygons.foreach_get("use_smooth", sm)
-    return dict(v=v.reshape(-1, 3).astype("f8"), lv=lv, s=s, t=t, n=n.reshape(-1, 3).astype("f8"), smooth=sm)
+    """Vertices, loop vertex index, loop start and total per face, normals, smooth flags, sharp edges (vertex pairs, lower number first)."""
+    me = o.data; nv, nl, nf = len(me.vertices), len(me.loops), len(me.polygons); v = np.empty(nv * 3, "f4"); me.vertices.foreach_get("co", v); lv = np.empty(nl, "i4"); me.loops.foreach_get("vertex_index", lv); s = np.empty(nf, "i4"); me.polygons.foreach_get("loop_start", s); t = np.empty(nf, "i4"); me.polygons.foreach_get("loop_total", t); n = np.empty(nf * 3, "f4"); me.polygons.foreach_get("normal", n); sm = np.empty(nf, bool); me.polygons.foreach_get("use_smooth", sm); e = np.empty(len(me.edges) * 2, "i4"); me.edges.foreach_get("vertices", e); sh = np.empty(len(me.edges), bool); me.edges.foreach_get("use_edge_sharp", sh)
+    return dict(v=v.reshape(-1, 3).astype("f8"), lv=lv, s=s, t=t, n=n.reshape(-1, 3).astype("f8"), smooth=sm, sharp=np.sort(e.reshape(-1, 2)[sh], 1).astype("i8"))
 
 
 def merged(name, parts, uvs, mats=None, slots=None):
@@ -101,6 +101,7 @@ def merged(name, parts, uvs, mats=None, slots=None):
     for m in slots or []: me.materials.append(m)
     if mats is not None: me.polygons.foreach_set("material_index", np.concatenate(mats).astype("i4"))
     me.polygons.foreach_set("use_smooth", np.concatenate([p["smooth"] for p in parts])); me.update(calc_edges=True); assert not me.validate(), "mesh needed repair"
+    e = np.empty(len(me.edges) * 2, "i4"); me.edges.foreach_get("vertices", e); e = np.sort(e.reshape(-1, 2), 1).astype("i8"); h = np.concatenate([p["sharp"] + nv[i] for i, p in enumerate(parts)]); me.edges.foreach_set("use_edge_sharp", np.isin(e[:, 0] * len(V) + e[:, 1], h[:, 0] * len(V) + h[:, 1])); me.update()       # without them the light is that of a rounded edge: a tub's rim, the joints of a round column (its long faces are then lit with tilted normals over their whole height)
     u = me.uv_layers.new(name="UVLM"); u.data.foreach_set("uv", np.concatenate(uvs).astype("f4").ravel()); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
 
 
@@ -428,14 +429,20 @@ def do_bake():
 
 # ------------------------------------------------------------------ post
 def coverage(size, uv, starts, totals):
-    """How many islands cover each texel centre, by scanline over triangles (fan)."""
+    """How many islands cover each texel centre. A face with a corner that turns inwards (a boolean makes them) is counted by its edges to the right, with the same rule on edges: taken as convex, half of v3's
+    one-piece ceiling was "not covered", filled from the coarse pyramid, and black in the game (2026-12-25)."""
     cnt = np.zeros((size, size), "u1"); P = uv * size - .5
     for s, t in zip(starts.tolist(), totals.tolist()):
         q = P[s:s + t]; lo = np.ceil(q.min(0)).astype(int); hi = np.floor(q.max(0)).astype(int)
         if (hi < lo).any(): continue
         xs = np.arange(lo[0], hi[0] + 1)[None, :]; ys = np.arange(lo[1], hi[1] + 1)[:, None]; r = np.roll(q, -1, 0); ar = ((q[:, 0] * r[:, 1] - r[:, 0] * q[:, 1]).sum())
         if abs(ar) < 1e-9: continue
-        sg = 1 if ar > 0 else -1; ins = np.ones((ys.size, xs.size), bool)
+        sg = 1 if ar > 0 else -1; ins = np.ones((ys.size, xs.size), bool); d = r - q; n = np.roll(d, -1, 0)
+        if t > 3 and (sg * (d[:, 0] * n[:, 1] - d[:, 1] * n[:, 0]) < -1e-6 * np.linalg.norm(d, axis=1) * np.linalg.norm(n, axis=1)).any():
+            ins[:] = False
+            for (x0, y0), (x1, y1) in zip(q, r):
+                if y0 != y1: ins ^= (ys > min(y0, y1)) & (ys <= max(y0, y1)) & (xs <= x0 + (ys - y0) * (x1 - x0) / (y1 - y0))
+            cnt[lo[1]:hi[1] + 1, lo[0]:hi[0] + 1] += ins; continue
         for (x0, y0), (x1, y1) in zip(q, r): e = sg * ((x1 - x0) * (ys - y0) - (y1 - y0) * (xs - x0)); ins &= (e > 0) | ((e == 0) & ((sg * (y1 - y0) > 0) | ((y1 == y0) & (sg * (x1 - x0) < 0))))        # top-left rule
         cnt[lo[1]:hi[1] + 1, lo[0]:hi[0] + 1] += ins
     return cnt
@@ -489,9 +496,9 @@ class OIDN:
 
 
 def smooth_seams(o, a, size):
-    """Sample points along edges that are shaded smoothly but cut in UV1: matching texel positions on both sides."""
+    """Sample points along edges that are shaded smoothly (not the sharp ones) but cut in UV1: matching texel positions on both sides."""
     uv = uv_of(o) * size; nf = len(a["s"]); face = np.repeat(np.arange(nf), a["t"]); i = np.arange(len(a["lv"])); last = a["s"] + a["t"] - 1; nx = i + 1; nx[last] = a["s"]; v0, v1 = a["lv"][i], a["lv"][nx]; sw = v0 > v1; key = np.where(sw, v1, v0).astype("i8") * len(a["v"]) + np.where(sw, v0, v1); A_ = np.where(sw[:, None], uv[nx], uv[i]); B_ = np.where(sw[:, None], uv[i], uv[nx])
-    k = np.argsort(key, kind="stable"); e = np.flatnonzero(key[k[1:]] == key[k[:-1]]); p, q = k[e], k[e + 1]; L = lambda z: np.linalg.norm(B_[z] - A_[z], axis=1); gap = np.maximum(np.abs(A_[p] - A_[q]).max(1), np.abs(B_[p] - B_[q]).max(1)); m = a["smooth"][face[p]] & a["smooth"][face[q]] & (gap > .01) & (L(p) > 1e-3) & (L(q) > 1e-3); p, q = p[m], q[m]
+    k = np.argsort(key, kind="stable"); e = np.flatnonzero(key[k[1:]] == key[k[:-1]]); p, q = k[e], k[e + 1]; L = lambda z: np.linalg.norm(B_[z] - A_[z], axis=1); gap = np.maximum(np.abs(A_[p] - A_[q]).max(1), np.abs(B_[p] - B_[q]).max(1)); m = a["smooth"][face[p]] & a["smooth"][face[q]] & ~np.isin(key[p], a["sharp"][:, 0] * len(a["v"]) + a["sharp"][:, 1]) & (gap > .01) & (L(p) > 1e-3) & (L(q) > 1e-3); p, q = p[m], q[m]
     n = np.ceil(np.maximum(L(p), L(q)) * 2).astype(int) + 1; r = np.repeat(np.arange(len(p)), n); t = ((np.arange(len(r)) - np.repeat(np.cumsum(n) - n, n)) / np.repeat(np.maximum(n - 1, 1), n))[:, None]; f = lambda z: A_[z][r] * (1 - t) + B_[z][r] * t - .5; return f(p), f(q)
 
 
@@ -614,9 +621,10 @@ def post():
         I["buried_texels"] = int((f[inside] > .75).sum()); I["files"] = {}
         x, y, p = I["hidden_patch"]; seams = smooth_seams(o, a, res); sp = surface_points(o, a, res, CURVED, cov); I["curved_texels"] = 0 if sp is None else len(sp["idx"])
         for kind in ("lamps", "sky"):
-            raw = np.nan_to_num(np.load(WORK / f"{A.quality}_{kind}_{at}.npy"), nan=0, posinf=0, neginf=0); top = raw[inside & (f < .05)].max(); nb, nw = open_mean(raw, inside & (f < .02)); cor = raw / np.maximum(1 - f, .2)[..., None]
+            raw = np.nan_to_num(np.load(WORK / f"{A.quality}_{kind}_{at}.npy"), nan=0, posinf=0, neginf=0); top = raw[inside & (f < .05)].max(); nb, nw = open_mean(raw, inside & (f < .02)); cor = raw / np.maximum(1 - f, .2)[..., None]; n2, w2 = open_mean(raw, inside & (f < .15)); dim = raw.mean(2) < .35 * (1 - f) * n2.mean(2)
             raw = np.minimum(np.where(((f > .02) & (nw > 0))[..., None], np.minimum(cor, np.maximum(raw, nb)), cor), top)          # part-buried texels scaled up, but never brighter than their open neighbours (a texel on a concave corner is not buried) or the brightest open texel
-            r, k = dilate(raw, ok, 3, inside); r, k = dilate(np.where(k[..., None], r, raw), k | loose, 12, inside)         # covered texels next to open ones take the open value; deep crevices keep their own; never from another island
+            black = inside & (f > .25) & (w2 > 0) & dim if not at.startswith("exterior") else np.zeros_like(inside)         # a strip one texel wide that runs into a wall (a baseboard's top): the inner texel stays black at 70 % buried and is filled at 76 %, dark dashes. Far darker than its open share explains: buried too. A contact shadow is not that dark
+            r, k = dilate(raw, ok & ~black, 3, inside); r, k = dilate(np.where(k[..., None], r, raw), k | (loose & ~black), 12, inside)         # covered texels next to open ones take the open value; deep crevices keep their own; never from another island
             d = stitch(dilate(np.maximum(dn(reflect(r, k)), 0), k, 12), seams)
             if sp is not None: d = smooth_3d(d, raw, f, sp); log("smoothed", kind, at, len(sp["idx"]), "texels")
             d[y:y + p, x:x + p] = .06 * np.median(d[k], 0); q = d[k].max(1); nm = f"lm_{kind}_{at}.exr"; save_exr(OUT / nm, d); files.append(nm)

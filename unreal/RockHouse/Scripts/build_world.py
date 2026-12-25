@@ -32,6 +32,7 @@ def glb_json(p):
 def srgb_factor(m): return m.get("pbrMetallicRoughness", {}).get("baseColorFactor", [1, 1, 1, 1])[:3]
 
 
+ROOF_WARM = (1.029, .980, .941)      # v4's sorted roof: a touch warmer than v3's (roof.py: warm (1.05, 1, .96) at gain 1.13 against 1.15)
 # taps, range knobs and island lights (2026-12-25, the owner: softer silver): darker and more satin than the model's steel, or they read white
 SILVER = dict(tint=(.40, .43, .47), rough=.33)      # brushed silver: at .42 and above it reads white; the tint is cool against the warm rooms
 if os.environ.get("RH_SILVER"): q = [float(v) for v in os.environ["RH_SILVER"].split(",")]; SILVER = dict(tint=tuple(q[:3]), rough=q[3])   # to compare settings: "r,g,b,rough"
@@ -48,6 +49,7 @@ def house(h):
     noise = noise_tex(); M = materials.house(noise); glass = materials.glass(); private = materials.privacy_glass(); materials.fire(); flame = EAL.load_asset(f"{W}/M_Fire"); src = LM + "/house_lm.glb"; J = glb_json(src); A = json.load(open(LM + "/atlases.json")); ob = A["objects"]; ms = meshes(src, "House" + sx, prune=True); mats = {}
     bake = {a: (texture(f"{LM}/lm_lamps_{a}.exr", "Bake" + sx, "hdr", False), texture(f"{LM}/lm_sky_{a}.exr", "Bake" + sx, "hdr", False)) for a in A["atlases"]}
     img = {i: im.get("name", "") for i, im in enumerate(J.get("images", []))}; G = {m["name"]: m for m in J["materials"]}
+    toned = {J["materials"][p["material"]]["name"] for me in J["meshes"] for p in me["primitives"] if "COLOR_0" in p["attributes"]}      # v4's sorted roof: each stone's tone is in its corners
     def mat(slot, atlas):
         if slot in ("V_glass_bath", "V_glass_door"): return private["switch"][0]           # v3's switchable glass
         if slot == "V_glass_frost": return private["frost"][0]
@@ -71,7 +73,9 @@ def house(h):
         if slot == "V_screen": tx["Tex"] = texture(OUT + "/stills/exterior_south.png"); sc["GlowTex"] = 1; glow = [1.2, 1.2, 1.2]; tint = [1, 1, 1]; s = 1
         if own and atlas == "furniture" and slot in ("V_brushed_steel", "V_chrome"): tint = SILVER["tint"]; sc["Rough"] = SILVER["rough"]
         if own and slot == "V_stainless": tint = STEEL["tint"]; sc.update(Rough=STEEL["rough"], Metal=STEEL["metal"])
-        mats[key] = instance(key, M, tx, sc, dict(UVScale=(*scale, 0, 0), Tint=(*tint, 1), Glow=(*[g * s for g in glow], 0))); return mats[key]
+        warm = {}
+        if slot in toned: sc["Tone"] = 1; warm = dict(ToneTint=(*ROOF_WARM, 1))
+        mats[key] = instance(key, M, tx, sc, dict(**warm, UVScale=(*scale, 0, 0), Tint=(*tint, 1), Glow=(*[g * s for g in glow], 0))); return mats[key]
     for n, me in ms.items():
         a = ob.get(n) or ob.get(n.replace("H_", "H_", 1)); a = a.get("atlas") if isinstance(a, dict) else a
         names = [str(s.get_editor_property("imported_material_slot_name")) for s in me.get_editor_property("static_materials")]; first = next(s for s in names if s in G)
@@ -123,10 +127,15 @@ def pieces(h):
     if pieces_fresh(h["out"]) is False: raise RuntimeError(f"RH {h['out']}/pieces was made from an older house: run  uv run python -m rockhouse.pieces  (v3: ./build_v3.sh)")
     n = h["n"]; D = h["out"] + "/pieces"; data = texture(D + "/data.exr", "Tex" + n, kind="data"); M = materials.piece(texture(OUT + "/pieces/data.exr", kind="data"), noise_tex()); ph = json.load(open(PH + "/slots.json")); tint = dict(stainless=(.60, .61, .63, 1))
     own = dict(Slot={"": 0, "1": 1, "3": 2, "4": 3}[n]); at = dict(Offset=(h["dx"] * FT, 0, 0, 0))
+    f = json.load(open(D + "/pieces.json")).get("marks"); marks = texture(f"{D}/{f}", "Tex" + n, kind="data") if f else None
     for nm, me in meshes(D + "/pieces.glb", "Pieces" + n, prune=True).items():
+        roof, sorted_ = {}, {}
+        if marks and nm[2:].startswith("granite_roof"):      # the marked stones wear one photo whatever their slot's shade, so only their tone tells them apart
+            roof = dict(Marks=marks, RoofTex=texture(f"{PH}/P_granite_roof_a.jpg", kind="color_hq"), RoofNrm=texture(f"{PH}/P_granite_roof_a_n.png", kind="normal_dx"), RoofRgh=texture(f"{PH}/P_granite_roof_a_r.jpg", kind="mask"))
+            sorted_ = dict(RoofUV=(1 / ph["granite_roof_a"][0], 1 / ph["granite_roof_a"][1], 0, 0), RoofTint=(*ROOF_WARM, 1))
         k = nm[2:]; t = {"granite_smooth": "granite_d", "granite_sawn": "granite_d"}.get(k, k); name = f"piece{n}_{k}"
         if t == "sandstone": i = instance(name, M, dict(Data=data, Tex=texture(D + "/P_sawn.jpg", "Tex" + n), Nrm=texture(D + "/P_sawn_n.png", "Tex" + n, kind="normal"), Rgh=texture(D + "/P_sawn_r.jpg", "Tex" + n, kind="mask")), dict(Rough=1, **own), dict(UVScale=(1 / 1.6, 1 / 1.6, 0, 0), **at))
-        elif t in ph: i = instance(name, M, dict(Data=data, Tex=texture(f"{PH}/P_{t}.jpg", kind="color_hq"), Nrm=texture(f"{PH}/P_{t}_n.png", kind="normal_dx"), Rgh=texture(f"{PH}/P_{t}_r.jpg", kind="mask")), dict(Rough=SHINE.get(k[:-2], 1), MinRough=.80 if "roof" in k else .74, **own), dict(UVScale=(1 / ph[t][0], 1 / ph[t][1], 0, 0), **at))
+        elif t in ph: i = instance(name, M, dict(Data=data, Tex=texture(f"{PH}/P_{t}.jpg", kind="color_hq"), Nrm=texture(f"{PH}/P_{t}_n.png", kind="normal_dx"), Rgh=texture(f"{PH}/P_{t}_r.jpg", kind="mask"), **roof), dict(Rough=SHINE.get(k[:-2], 1), MinRough=.80 if "roof" in k else .74, Marked=int(bool(roof)), **own), dict(UVScale=(1 / ph[t][0], 1 / ph[t][1], 0, 0), **at, **sorted_))
         else: i = instance(name, M, dict(Data=data), dict(Rough=.32, Metal=1, **own), dict(Tint=tint[k], **at))
         [me.set_material(j, i) for j in range(len(me.get_editor_property("static_materials")))]; me.set_editor_property("positive_bounds_extension", U.Vector(9000, 9000, 3000)); me.set_editor_property("negative_bounds_extension", U.Vector(9000, 9000, 3000)); EAL.save_loaded_asset(me)
     G = info()["ground"]["bedrock"]; R = instance("rock_cut", materials.ground(noise_tex()), tset(G), dict(Puddles=0, Tile=G["metre_uv_scale"]))

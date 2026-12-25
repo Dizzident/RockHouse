@@ -70,6 +70,7 @@ void ARHVisitor::BeginPlay()
 	}
 	else { Camera->bLockToHmd = false; float D = FOV0; if (!bShots) GConfig->GetFloat(TEXT("RockHouse"), TEXT("FieldOfView"), D, GGameUserSettingsIni); SetFOV(D); }	// photographs always use the standard view and true size
 	float Times = bShots ? 1 : Roomy0; if (!bShots) GConfig->GetFloat(TEXT("RockHouse"), TEXT("HouseScale"), Times, GGameUserSettingsIni); SetRoomy(Times); if (GEngine) GEngine->Exec(GetWorld(), TEXT("r.SetNearClipPlane 5"));	// a smaller body gets closer to the walls
+	float Cap = 0; GConfig->GetFloat(TEXT("RockHouse"), TEXT("FrameRateCap"), Cap, GGameUserSettingsIni); if (GEngine && GEngine->GetMaxFPS() <= 0) GEngine->SetMaxFPS(Cap);	// Config/DefaultGameUserSettings.ini; a limit the player has set stays
 	SAssignNew(Menu, SRHMenu, this); GoTo(0);
 }
 
@@ -257,16 +258,16 @@ void ARHGameMode::Tick(float Dt)
 		if (!S.Walk.IsEmpty())
 		{
 			UCharacterMovementComponent* CM = V->GetCharacterMovement(); const FVector P = V->GetActorLocation(); auto Feet = [](const FVector& C) { return FVector(C.X, -C.Y, C.Z) / FT; };
-			if (WalkI < 0) { V->SetActorEnableCollision(true); CM->SetMovementMode(MOVE_Walking); const FVector D = Ft(S.Walk[FMath::Min(1, S.Walk.Num() - 1)]) - Ft(S.Walk[0]); V->PutAt(Ft(S.Walk[0]), D.Rotation().Yaw); WalkI = 1; WalkLast = P; WalkStill = WalkLog = 0; Wait = 1e6; return; }
+			if (WalkI < 0) { V->SetActorEnableCollision(true); CM->SetMovementMode(MOVE_Walking); const FVector D = Ft(S.Walk[FMath::Min(1, S.Walk.Num() - 1)]) - Ft(S.Walk[0]); V->PutAt(Ft(S.Walk[0]), D.Rotation().Yaw); WalkI = 1; WalkLast = P; WalkStill = WalkLog = 0; Frames = 0; FrameSum = 0; Wait = 1e6; return; }
 			if (WalkI < S.Walk.Num())
 			{
-				FVector D = Ft(S.Walk[WalkI]) - P; D.Z = 0;
+				FVector D = Ft(S.Walk[WalkI]) - P; D.Z = 0; ++Frames; FrameSum += Dt;
 				if (D.Size() < 30) ++WalkI; else { V->AddMovementInput(D.GetSafeNormal(), 1); if (V->GetController()) V->GetController()->SetControlRotation(FRotator(-15, D.Rotation().Yaw, 0)); }
 				WalkStill = FVector::Dist(P, WalkLast) < 20 / V->GetRoomy() * Dt ? WalkStill + Dt : 0; WalkLast = P; WalkLog += Dt;
 				if (WalkLog > 1) { WalkLog = 0; const FVector F = Feet(P); UE_LOG(LogTemp, Display, TEXT("RHWALK %s at %.1f %.1f %.1f (feet, floor %.1f) heading for point %d"), *S.Name, F.X, F.Y, F.Z, F.Z - (V->HalfHeight() + 3) / FT, WalkI); }
 				if (WalkStill > 2.5f) { const FVector F = Feet(P); { FHitResult H; FCollisionQueryParams Q; Q.AddIgnoredActor(V); const FVector Dir = (Ft(S.Walk[WalkI]) - P).GetSafeNormal2D();
 					if (GetWorld()->SweepSingleByChannel(H, P, P + Dir * 60, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(24 / V->GetRoomy(), V->HalfHeight()), Q)) { const FVector I = Feet(H.ImpactPoint); UE_LOG(LogTemp, Display, TEXT("RHWALK %s blocked by %s / %s at %.2f %.2f %.2f"), *S.Name, *GetNameSafe(H.GetActor()), *GetNameSafe(H.GetComponent()), I.X, I.Y, I.Z); } } UE_LOG(LogTemp, Display, TEXT("RHWALK %s STUCK at %.1f %.1f, floor %.2f ft, heading for point %d (%.1f %.1f %.1f)"), *S.Name, F.X, F.Y, F.Z - (V->HalfHeight() + 3) / FT, WalkI, S.Walk[WalkI].X, S.Walk[WalkI].Y, S.Walk[WalkI].Z); WalkI = S.Walk.Num() + 1; Wait = .3f; }
-				else if (WalkI >= S.Walk.Num()) { const FVector F = Feet(P); UE_LOG(LogTemp, Display, TEXT("RHWALK %s OK, ended at %.1f %.1f, floor %.2f ft"), *S.Name, F.X, F.Y, F.Z - (V->HalfHeight() + 3) / FT); Wait = .3f; }
+				else if (WalkI >= S.Walk.Num()) { const FVector F = Feet(P); UE_LOG(LogTemp, Display, TEXT("RHWALK %s OK, ended at %.1f %.1f, floor %.2f ft, mean %.0f fps"), *S.Name, F.X, F.Y, F.Z - (V->HalfHeight() + 3) / FT, Frames / FMath::Max(FrameSum, .001)); Wait = .3f; }
 			}
 		}
 		else if (!S.Keys.IsEmpty())
@@ -287,6 +288,6 @@ void ARHGameMode::Tick(float Dt)
 	Wait -= Dt; if (Wait > 0) return;
 	if (Shots.IsValidIndex(Shot) && Frames >= 0) { UE_LOG(LogTemp, Display, TEXT("RHSHOT %s frame %.2f ms gpu %.2f ms"), *Shots[Shot].Name, FrameSum / FMath::Max(Frames, 1), GpuSum / FMath::Max(Frames, 1)); GEngine->Exec(GetWorld(), TEXT("DumpTextureStreamingStats")); FScreenshotRequest::RequestScreenshot(OutDir / Shots[Shot].Name + TEXT(".png"), Shots[Shot].Menu > 0 || V->bMenu, false); Frames = -1; Wait = .4f; return; }
 	if (++Shot >= Shots.Num()) { UE_LOG(LogTemp, Display, TEXT("RHSHOT done")); FPlatformMisc::RequestExit(false); Shots.Empty(); return; }
-	if (E) { const FShot& S = Shots[Shot]; E->SetSeason((ERHSeason)S.Season); E->SetWeather((ERHWeather)S.Weather); E->SetHour(S.Hour); E->SetLamps(S.Lamps != 0); E->bPrivate = S.Privacy != 0; E->Settle(); ARHBuilder::Show(this, S.House); ARHBuilder* B = nullptr; float Near = MAX_flt; for (ARHBuilder* C : ARHBuilder::All(this)) { const float D = FVector::Dist2D(Ft(S.Eye), Ft(C->Origin + C->Size / 2)); if (C->IsShown() && D < Near) { Near = D; B = C; } } if (B) { B->Jump(S.Build); B->Seconds = S.Seconds > 0 ? S.Seconds : 90; if (S.Toggle) { B->Seconds = S.Toggle; B->Toggle(); } } if (ARHVisitor* Who = Cast<ARHVisitor>(UGameplayStatics::GetPlayerPawn(this, 0))) { Who->SetFOV(S.Fov); Who->SetRoomy(S.Scale); if (Who->bMenu != (S.Menu > 0)) Who->ShowMenu(S.Menu > 0); } }
+	if (E) { const FShot& S = Shots[Shot]; E->SetSeason((ERHSeason)S.Season); E->SetWeather((ERHWeather)S.Weather); E->SetHour(S.Hour); E->SetLamps(S.Lamps != 0); E->bPrivate = S.Privacy != 0; E->Settle(); if (S.House != -2) ARHBuilder::Show(this, S.House); ARHBuilder* B = nullptr; float Near = MAX_flt; for (ARHBuilder* C : ARHBuilder::All(this)) { const float D = FVector::Dist2D(Ft(S.Eye), Ft(C->Origin + C->Size / 2)); if (C->IsShown() && D < Near) { Near = D; B = C; } } if (B && S.House != -2) { B->Jump(S.Build); B->Seconds = S.Seconds > 0 ? S.Seconds : 90; if (S.Toggle) { B->Seconds = S.Toggle; B->Toggle(); } } if (ARHVisitor* Who = Cast<ARHVisitor>(UGameplayStatics::GetPlayerPawn(this, 0))) { Who->SetFOV(S.Fov); Who->SetRoomy(S.Scale); if (Who->bMenu != (S.Menu > 0)) Who->ShowMenu(S.Menu > 0); } }
 	Frames = 0; FrameSum = GpuSum = 0; bTaken = false; Wait = 2.5f; WalkI = -1;
 }

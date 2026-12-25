@@ -68,7 +68,7 @@ private:
 	int32 WalkI = -1; float WalkStill = 0, WalkLog = 0; FVector WalkLast = FVector::ZeroVector;
 	/** A shot with "keys" stands the visitor there, on the ground and free, and presses them one after another through the player's input: a key name
 	 *  (G, B, Tab, One, ...), "slate:<key>" (through Slate and the focused widget, as from the keyboard), "click:<button label>[#n]" (the n-th
-	 *  menu button so labelled) or "wait:<seconds>". It logs RHKEY with the state after each, then photographs. "seconds" sets how long build mode takes. */
+	 *  menu button so labelled) or "wait:<seconds>". It logs RHKEY with the state after each, then photographs ("house": -2 leaves the houses as they are, to look at what a press did). "seconds" sets how long build mode takes. */
 	int32 KeyI = -1; float KeyT = 0; bool bKeyDown = false; bool PressKeys(class ARHVisitor* V, float Dt);
 	TArray<FShot> Shots; int32 Shot = -1; float Wait = 0; FString OutDir; double FrameSum = 0, GpuSum = 0; int32 Frames = 0; bool bTaken = false;
 };
