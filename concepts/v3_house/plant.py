@@ -20,18 +20,21 @@ def leak(V, zr, L, D, to):
 
 
 @lru_cache(None)
-def pulse(n):
+def pulse(n, depth):
     """v2's bore field (three pulses, finite line source, 30 years) with n bores: resistances and the drift one bore gives the others, per W/m."""
-    g = P["ground"]; k, al, rb = g["k"], g["k"] / g["rho_c"], g["r_bore"]; Gf = lambda t: E1(rb * rb / (4 * al * t)) / (4 * math.pi * k); t1, t2, t3 = g["years"] * 365 * 86400, 30 * 86400, 6 * 3600; own = lambda t, r: fls(k, al, g["depth"], g["top"], t, r)
+    g = P["ground"]; k, al, rb = g["k"], g["k"] / g["rho_c"], g["r_bore"]; Gf = lambda t: E1(rb * rb / (4 * al * t)) / (4 * math.pi * k); t1, t2, t3 = g["years"] * 365 * 86400, 30 * 86400, 6 * 3600; own = lambda t, r: fls(k, al, depth, g["top"], t, r)
     xy = [(i % g["cols"] * g["spacing"], i // g["cols"] * g["spacing"]) for i in range(n)]; far = lru_cache(None)(lambda r: own(t1, r)); tp = np.mean([sum(far(round(math.dist(a, b), 6)) for b in xy if a != b) for a in xy]) if n > 1 else 0.
     return own(t1 + t2 + t3, rb) - own(t2 + t3, rb), Gf(t2 + t3) - Gf(t3), Gf(t3), tp
 
 
-def bores(qa, qm, qh):
-    g = P["ground"]
+def bores(qa, qm, qh, deepest=180):
+    """(number, depth in m): v2's rule for its 150 m holes; or, where that takes fewer metres, one hole less and each a little deeper, up to `deepest`."""
+    g = P["ground"]; best = None
     for n in range(1, 40):
-        a, m, d, tp = pulse(n); head = g["t_g"] - g["t_f_min"] - qa / (n * g["depth"]) * tp
-        if head > 0 and (qa * a + qm * m + qh * (g["R_b"] + d)) / head <= n * g["depth"]: return n
+        for L in range(int(g["depth"]), deepest + 1, 5):
+            a, m, d, tp = pulse(n, L); head = g["t_g"] - g["t_f_min"] - qa / (n * L) * tp
+            if head > 0 and (qa * a + qm * m + qh * (g["R_b"] + d)) / head <= n * L: best = min(best or (9e9,), (n * L, n, L)); break
+        if best and n * g["depth"] >= best[0]: return best[1], best[2]
 
 
 def size(UA, UAf, V, zr, L, D, m2, beds, fu, days=3, persons=8, hood=400, range_kw=0., fire=False):
@@ -47,7 +50,7 @@ def size(UA, UAf, V, zr, L, D, m2, beds, fu, days=3, persons=8, hood=400, range_
     peak = Hd / 1000 / gp["cop_design"] + pumps + erv + dh["hp_kw"] / dh["cop"] + el["base_peak_kw"] + 1.1 + HD["fan_w"] / 1000; need = max(peak, day / 24 + gn["charge_kw"] * .5) * gn["margin"]; gen = next(s for s in gn["sizes_kw"] if s >= need)
     kg = (gen / gn["eff"] + range_kw) / 12.87; tank = next(t for t in gn["tanks_usg"] if t * 3.785 >= day / gn["eff"] / 7.03 * gn["days"] / gn["fill"]); D_, L_ = gn["tank_in"][tank]; nat = lambda t: D_ * L_ * gn["k_20pct"] * float(np.interp(t * 1.8 + 32, [-15.001, -15, -10, -5, 0, 5, 10], [0, .25, .5, .75, 1, 1.25, 1.5])) / 3412 / 12.87
     qb = next(q for n, q in reversed(sp["beds"]) if min(beds, 5) >= n) + max(0, beds - 5) * sp["per_bed_over5"]; ar = m2 * sp["partitions"]; lpd = qb + max(sum(math.ceil(max(0., min(ar, b) - a) / 10) * l for a, b, l in sp["area_steps"]), max(0, math.ceil(fu - sp["fu_over"])) * sp["per_fu"]); side = math.sqrt(max(lpd / sp["stone_loading"], lpd * sp["sand_T"] / 850))
-    return dict(kw=Hd / 1000, gshp=gshp, vent=Q, heat_kwh=Qh, bores=bores(qa, qm, qh), day=day, ess_day=ess, battery=full(day * days), battery_ess=full(ess * days), pcs=math.ceil(peak * bt["pcs_margin"] / 5) * 5, gen=gen, tank=tank, vaporizer=0 if nat(TO) >= kg else 15 if kg <= 15 else 25, fuel=(kg, nat(TO)), lpd=lpd, bed=(side + 2) * (side + 2 + sp["mantle_m"]), humid=moist(TO) * 3600)
+    return dict(kw=Hd / 1000, gshp=gshp, vent=Q, heat_kwh=Qh, **dict(zip(("bores", "bore_m"), bores(qa, qm, qh))), day=day, ess_day=ess, battery=full(day * days), battery_ess=full(ess * days), pcs=math.ceil(peak * bt["pcs_margin"] / 5) * 5, gen=gen, tank=tank, vaporizer=0 if nat(TO) >= kg else 15 if kg <= 15 else 25, fuel=(kg, nat(TO)), lpd=lpd, bed=(side + 2) * (side + 2 + sp["mantle_m"]), humid=moist(TO) * 3600)
 
 
 if __name__ == "__main__": print(size(300, 27, 1150, 40, 71, 33, 402, 5, 34)); print(size(300, 27, 1150, 40, 71, 33, 402, 5, 34, fire=True)["battery"], WOOD)

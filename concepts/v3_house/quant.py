@@ -4,7 +4,7 @@ import copy, math, sys
 import numpy as np, yaml
 from shapely.geometry import box
 from shapely.ops import unary_union
-from blocks import BEST, FRONT, House, ROOT, SETBACK, F, M_
+from blocks import BEST, DEEP, FRONT, House, ROOT, SETBACK, F, M_
 from rockhouse import cost as K
 from rockhouse.bill import cuts, shape
 import geometry as g, plan as PL, plant
@@ -24,7 +24,7 @@ def book(kwh):
 class Quant:
     """h: House. beds, baths, fixtures, doors: the programme. void: depth of the two-storey part of the great hall, ft. attic: share of the attic's 5 ft-high part that is finished. days: how long the battery carries the whole house; 0: three days of the essentials alone.
     fire: the masonry heater, lit twice a day, counted in an outage. sprinklers. sawn: the outer walls sawn and not split. proof: the tests an exemption from the code needs, once for all such houses."""
-    def __init__(q, h, beds=5, baths=5.5, fixtures=28, int_doors=len(PL.DOORS), ext_doors=2, glass_doors=3, void=16.2, attic=.9, walls=.045, unfinished=110., terrace=dict(now=910., lined=925., open=880.)[FRONT], flights=2, bridge=.85, sawn=False, days=0, fire=False, sprinklers=True, brackets=60, proof=True):
+    def __init__(q, h, beds=5, baths=5.5, fixtures=28, int_doors=len(PL.DOORS), ext_doors=2, glass_doors=3, void=16.2, attic=.9, walls=.045, unfinished=110., terrace=dict(now=910., lined=925., open=888., mirror=928.)[FRONT], switch=(56. + 38.) * (FRONT == "mirror"), flights=2, bridge=.85, sawn=False, days=0, fire=False, sprinklers=True, brackets=60, proof=True):
         q.__dict__.update({k: v for k, v in locals().items() if k != "q"}); q.stones(); q.rooms()
 
     def stones(q):
@@ -52,19 +52,19 @@ class Quant:
     def rooms(q):
         h = q.h; W = [b - a - (h.tw / 2 if 0 < i else h.tg / 2 + LINE) - (h.tw / 2 if i < len(h.bays) - 1 else h.tg / 2 + LINE) for i, (a, b) in enumerate(zip(h.X, h.X[1:]))]; q.W = W; dep = h.D - 2 * (h.tf + LINE); mid = W[len(W) // 2]; q.ground = sum(W) * dep; q.upper = sum(W) * dep - mid * q.void; q.low = (5 + 1.0 / math.cos(math.atan2(h.c, h.r)) - h.nose) * h.r / h.c; q.loft = sum(W) * (h.D - 2 * q.low)    # where 5 ft of headroom begins under the lined slope
         q.fin = (q.ground + q.upper + q.loft * q.attic) * (1 - q.walls) - q.unfinished; lo, hi = h.X[0] - h.tg / 2, h.X[-1] + h.tg / 2; L = hi - lo; q.L = L; O = h.open; area = lambda o: (o[1] - o[0]) * M_ * (min(o[3], h.head) - o[2])
-        q.panel = {"now": 0., "lined": 24., "open": 24. + 14 / 3 * 18 + 28 / 3 * 1.1}[h.front] * M_ * M_; q.recess = 2 * (28 - SETBACK) * M_ * h.head * (h.front == "open");      # insulated oak boards in the glazed openings; the two walls of the set-back front, lined on their other side
+        q.panel = {"now": 0., "lined": 24., "open": 24. + 14 / 3 * 18 + 28 / 3 * 1.1, "mirror": 14 / 3 * 18 + 28 / 3 * 1.1 + 2 * 4 * 7.1 - 18 / M_ ** 2 + 24}[h.front] * M_ * M_; q.recess = 2 * (28 - SETBACK) * M_ * h.head * (h.front in DEEP); q.switched = q.switch * M_ * M_;      # insulated oak boards in the glazed openings; the two walls of the set-back front, lined on their other side
         q.glass = sum(area(o) for s in "SN" for B in O[s] for o in B) + sum(area(o) for i in (0, h.N - 1) for o in O["walls"][i]) - q.ext_doors * 18; q.wall = 2 * L * h.head + 2 * (h.D * h.head + h.D * h.nr * h.c / 2) - q.glass + q.recess; q.roof = 2 * h.nr * math.hypot(h.r, h.c) * L; f2 = q.ground * F2
         if tuple(h.bays) == BEST["bays"] and h.DM == BEST["D"]: q.fin, q.unfinished = PL.finished(), PL.area("Plant")                 # the rooms as drawn, wall to wall (the attic where it is over 5 ft high)
         b = (h.N - 2) * F * q.bridge * (2 * h.head + 2 * h.nr * math.hypot(h.r, h.c)); q.reveal = (h.N - 2) * 2 * .35 * F * (2 * h.head + 2 * h.nr * math.hypot(h.r, h.c)); q.UA = dict(walls=q.wall * F2 * .2, roof=q.roof * F2 * .15, glass=((q.glass - q.panel) * .8 + q.panel * .25) * F2, doors=q.ext_doors * 18 * F2 * 1.6, stone_bridges=b); q.UAf = f2 * .16      # bridges: each inner wall runs into the cold outer stone at both ends and along the roof; W/mK from heat.py, sandstone between 2.3 and 3.5 W/mK, the lining carried 0.35 m along the wall
         q.vol = (q.ground * 10.8 + q.ground * 8.6 + q.loft * 9) * F3; q.pl = Z = plant.size(sum(q.UA.values()), q.UAf, q.vol, h.head + 2 * h.nr * h.c / 2 + 1, L, h.D, q.fin * F2, q.beds, q.fixtures * 1.2, days=q.days or 3, fire=q.fire); q.kwh = Z["battery"] if q.days else Z["battery_ess"]; q.kw = Z["kw"]
-        q.services = dict(air_barrier_m2=0, humidifier_kg_h=5, makeup_ls=400, co_alarms=8, radon_m2=round(f2), liner_m=13, septic_eca=int(Z["lpd"] > 10000), gshp_kw=Z["gshp"], bore_m=Z["bores"] * 150, bores=Z["bores"], radiant_m2=round(q.fin * F2 * .7), doas_ls=130, fancoils=3, duct_m=100, trunk_m=140, slot_m=14,
+        q.services = dict(air_barrier_m2=0, humidifier_kg_h=5, makeup_ls=400, co_alarms=8, radon_m2=round(f2), liner_m=13, septic_eca=int(Z["lpd"] > 10000), gshp_kw=Z["gshp"], bore_m=Z["bores"] * Z["bore_m"], bores=Z["bores"], radiant_m2=round(q.fin * F2 * .7), doas_ls=130, fancoils=3, duct_m=100, trunk_m=140, slot_m=14,
                           fixtures=q.fixtures, dhw_tanks=1, well_m=120, septic_lpd=round(Z["lpd"]), bed_fill_m2=round(Z["bed"]), service_a=200, gen_kw=Z["gen"], propane_usg=Z["tank"], vaporizer_kg_h=Z["vaporizer"], ess_kwh=round(q.kwh), ess_kwh_essentials=round(Z["battery_ess"]), pcs_kw=Z["pcs"] if q.days else 12, sleeves=6, chases=3)      # no air barrier here: it is in the lining
         foot = (h.N * h.D * h.tw + 2 * L * h.tf); q.drains = (2 * (L + h.D) + 2 * math.hypot(36, 34)) * F; q.bill = dict(version="v3 house", pieces=q.P, lime_bed_m2=q.bed, footing_pad_m3=foot * F2 * .075, steel_ft3=0, steel_floor_ft3=0, stone_roof=dict(frame=0, gable_ties=0), floor_ft2={"all:finished": q.fin, "all:unfinished": q.unfinished + q.loft * (1 - q.attic)}, services=q.services, glazing_ft2=q.glass, ext_doors=1, kitchen=dict(upper_ft=8, slab_ft2=12), int_doors=q.int_doors, outlet_drain_m=q.drains, soil_ft3=L * h.D * 1.25 * 1.5, rock_ft3=L * h.D * .15 + foot * .5)
 
     def extras(q, v, C):
         X = XH; h = q.h; raw = K.STONES["stones"]["grey_granite"]; y, pr = (np.mean(raw["yield"]), np.mean(raw["price"])) if q.sc == "mid" else (raw["yield"][q.i], raw["price"][q.i])
         return {"stone: skin (grey_granite)": {"extra for slabs over 13 ft": q.long * F3 / y * pr * v(X["long_slab"])}, "stone: temporary works": {"arch centres, props, bracing": v(X["props"])}, "floors": {"timber floors, upper": (q.upper + sum(q.W) * h.D * .8) * v(X["timber_floor_ft2"]), "ground floor on the rock": q.ground * v(X["ground_floor_ft2"]), "stone terrace": q.terrace * F2 * v(X["terrace_m2"])},
-                "insulation": {"insulated lining of outer walls and roof": ((q.wall + q.roof) * F2 + q.reveal) * v(X["lining_m2"]), "underlay below the roof slabs": q.roof * F2 * v(X["underlay_m2"])}, "stairs, chimney, porch": {"stairs": q.flights * v(X["stair"]), "guards": 34 * v(X["guards_ft"]), **({"porch": v(X["porch"])} if h.front == "now" else {"oak panels, under the price of glass": q.panel * (v(X["panel_ft2"]) - v(C["glazing_ft2"]) - v(C["glazing_hail_ft2"]))}), **({"set-back front: paving, insulated soffit": 14 * M_ * (28 - SETBACK) * M_ * v(X["recess_ft2"])} if h.front == "open" else {})}, "heater": q.heater(v, C), "openings": {"glazed doors to the terrace, over the price of their glass": q.glass_doors * v(X["glass_door"]), "side door": (q.ext_doors - 1) * v(X["side_door"])}, "proof for the building official": {"slabs loaded, a bay tilted and shaken, report": q.proof * v(X["proof"])},
+                "insulation": {"insulated lining of outer walls and roof": ((q.wall + q.roof) * F2 + q.reveal) * v(X["lining_m2"]), "underlay below the roof slabs": q.roof * F2 * v(X["underlay_m2"])}, "stairs, chimney, porch": {"stairs": q.flights * v(X["stair"]), "guards": 34 * v(X["guards_ft"]), **({"porch": v(X["porch"])} if h.front == "now" else {"oak panels, under the price of glass": q.panel * (v(X["panel_ft2"]) - v(C["glazing_ft2"]) - v(C["glazing_hail_ft2"]))}), **({"set-back front: paving, insulated soffit": 14 * M_ * (28 - SETBACK) * M_ * v(X["recess_ft2"])} if h.front in DEEP else {}), **({"switchable layer inside the windows": q.switched * v(X["switch_ft2"])} if h.front == "mirror" else {})}, "heater": q.heater(v, C), "openings": {"glazed doors to the terrace, over the price of their glass": q.glass_doors * v(X["glass_door"]), "side door": (q.ext_doors - 1) * v(X["side_door"])}, "proof for the building official": {"slabs loaded, a bay tilted and shaken, report": q.proof * v(X["proof"])},
                 "sprinklers": {"three storeys, tank and pump": q.sprinklers * (q.fin * v(X["sprinkler_ft2"]) + v(X["sprinkler_tank"]))}}
 
     def heater(q, v, C):
@@ -78,7 +78,7 @@ class Quant:
             gx = h.g; clear = unary_union([box(a + 1, 1 + PL.L, b, 27 - PL.L) if l < 2 else box(a + 1, 5, b, 23) for a, b in zip(gx, gx[1:])]); R = [box(*b).buffer(.002, join_style=2) for r in PL.ROOMS.values() if r[0] == l for b in r[1]] + ([box(23, 1, 37, 15), box(38, 18, 48, 27)] if l == 1 else [box(38, 18, 48, 23)] if l == 2 else [box(23, 1, 37, 27)]); part += clear.difference(unary_union(R)).area / PL.P * M_ * high
         q.partition = part - 22 * 20; gab = lambda i: h.D * h.head + h.D * h.nr * h.c / 2; bare = (4 * 2 * gab(0) - 2 * sum((o[1] - o[0]) * M_ * (o[3] - o[2]) for i in range(1, h.N - 1) for o in h.open["walls"][i])) * F2
         return {"partitions": q.partition * v(A["partition_ft2"]), "studs and plaster on the lining": (q.wall + q.roof * .8) * v(B["plaster_ft2"]) + ((q.wall + q.roof) * F2 + q.reveal) * v(B["studs_m2"]), "ceilings": q.upper * 2 * v(B["ceiling_ft2"]), "floor finishes": q.fin * v(B["floor_ft2"]), "oak trim": q.fin * v(B["trim_ft2"]), "bare stone walls cleaned": bare * v(A["stone_inside_m2"]), "kitchen": v(A["kitchen"]), "pantry": v(A["pantry"]), "main bath": v(A["bath_primary"]), "four baths": 4 * v(A["bath"]), "powder": v(A["powder"]),
-                "wardrobes": (1.6 * ft("Dressing") + ft("Closet 2") + ft("Closet 3") + 1.4 * ft("Dressing 4") + ft("Coats")) * v(A["closet_ft"]), "laundry and mudroom": v(A["laundry_mud"]), "office and library": v(A["office_loft"]), "loft": v(B["loft"]), "against echo": v(A["quiet"]), "cleaning": q.fin * v(A["clean_ft2"]), "plant room": q.unfinished * 60}
+                "wardrobes": (1.6 * ft("Dressing") + ft("Closet 2") + ft("Closet 3") + 1.4 * ft("Dressing 4") + (ft("Coats") if "Coats" in PL.ROOMS else 6.)) * v(A["closet_ft"]), "laundry and mudroom": v(A["laundry_mud"]), "office and library": v(A["office_loft"]), "loft": v(B["loft"]), "against echo": v(A["quiet"]), "cleaning": q.fin * v(A["clean_ft2"]), "plant room": q.unfinished * 60}
 
     def price(q, scenario="mid", over=None, counted=False, site=1., extra=None):
         """over: {group: dollars} to put in place of a group's own; extra: {line: dollars} on top: to price a rule kept."""
@@ -98,7 +98,7 @@ def line(q, name="", **k):
 
 
 if __name__ == "__main__":
-    A = [a for a in sys.argv[1:] if a not in ("full", "counted")] or ["dict()"]; own = ("beds", "baths", "fixtures", "ext_doors", "glass_doors", "terrace", "sawn", "days", "fire", "sprinklers", "brackets", "void", "proof")
+    A = [a for a in sys.argv[1:] if a not in ("full", "counted")] or ["dict()"]; own = ("beds", "baths", "fixtures", "ext_doors", "glass_doors", "terrace", "sawn", "days", "fire", "sprinklers", "brackets", "void", "proof", "switch")
     def make(a): d = eval(a); return Quant(House(**{k: v for k, v in d.items() if k not in own}), **{k: v for k, v in d.items() if k in own})
     for a in A:
         q = make(a); print(line(q, a), flush=True)

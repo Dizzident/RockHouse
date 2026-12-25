@@ -13,7 +13,9 @@ ROOT = Path(__file__).resolve().parents[2]; os.environ.setdefault("WH_OUT", str(
 for q in (ROOT, ROOT / "concepts/whole_house", Path(__file__).parent): sys.path.insert(0, str(q))
 F = .3048; G = 9.81; GAM = dict(sandstone=23.0, granite=26.5)
 M_ = .36 / .3048                                              # the module, 360 mm (14 1/8 in): every wall is one module thick; blocks are 4, 3 or 2 modules long and 2 high (1440 x 720 x 360 mm whole), every opening, wall and floor stands on it
-FRONT = os.environ.get("RH_FRONT", "now")                    # the entrance side: now; lined: windows in pairs, two tall strips, a stone frame round the door; open: the same with the middle bay open from wall to wall, its glass and door set back
+FRONT = os.environ.get("RH_FRONT", "mirror")                 # the entrance side. mirror, the owner's choice (2026-12-25): the middle bay open from wall to wall, its glass and door set back, every opening in the middle of its bay, so that the two halves are each other's mirror image, stone by stone. Earlier sketches, kept to compare: now (the first), lined (windows in pairs, two tall strips, a stone frame round the door), open (lined with the set-back middle)
+OUT = ROOT / ("out/v3_house" + ("" if FRONT == "mirror" else "_" + FRONT)); OUT.mkdir(parents=True, exist_ok=True)
+DEEP = ("open", "mirror")                                    # the fronts whose middle bay is set back
 SETBACK = 25.0                                                # modules from the lake face to the inside of that glass
 BEST = dict(front=FRONT, bays=(11, 11, 15, 11, 11), D=28, c=2 * M_, rock=-2 * M_, head=18 * M_, t=.75, lap=.75, gap=.04, verge=.8, second=10 * M_)
 
@@ -26,7 +28,8 @@ def openings(bays, D, front=FRONT):
     S = [[(*mid(b - 1, 6), 0., z(4)), (*mid(b - 1, 6), z(6), z(8))] for b in bays]; S[2] = [(0, bays[2] - 1, 0., 99.)]; n = [b - 1 for b in bays]
     N = [[(*mid(n[0], 2), z(2), z(4)), (2, 6, z(6), z(8))], [(*mid(n[1], 4), 0., z(3)), (*mid(n[1], 4), z(6), z(8))], [(*mid(n[2], 6), 0., z(4)), (*mid(n[2], 6), z(6), z(8))], [(*mid(n[3], 4), z(3), z(7))], [(*mid(n[4], 2), z(2), z(4)), (n[4] - 6, n[4] - 2, z(6), z(8))]]
     if front != "now": N = [[(2, 6, z(2), z(4)), (2, 6, z(6), z(8))], [(*mid(n[1], 4), 0., z(8))], [(*mid(n[2], 6), 0., z(4)), (*mid(n[2], 6), z(6), z(8))], [(*mid(n[3], 4), z(3), z(8))], [(n[4] - 6, n[4] - 2, z(2), z(4)), (n[4] - 6, n[4] - 2, z(6), z(8))]]
-    if front == "open": N[2] = [(0, n[2], 0., 99.)]; W[2] = [(21 + e, 25 + e, *o[2:]) if o == NORTH else o for o in W[2]]
+    if front == "mirror": m4 = lambda i: mid(n[i], 4); N = [[(*m4(0), z(1), z(4)), (*m4(0), z(6), z(8))], [(*m4(1), 0., z(8))], None, [(*m4(3), 0., z(8))], [(*m4(4), z(1), z(4)), (*m4(4), z(6), z(8))]]
+    if front in DEEP: N[2] = [(0, n[2], 0., 99.)]; W[2] = [(21 + e, 25 + e, *o[2:]) if o == NORTH else o for o in W[2]]
     return dict(walls=W, S=S, N=N)
 
 
@@ -76,7 +79,7 @@ class House:
         h.nose = .5; h.step = np.array([r, c]); h.P0 = np.array([-h.sa * h.u[0], h.head + h.nose - h.sa * h.u[1]]); h.nr = round(h.D / 2 / r)
         for i in range(h.N): h.wall(i)
         for s in "SN": h.side(s)
-        if h.front == "open":                                             # the course under the set-back glass
+        if h.front in DEEP:                                               # the course under the set-back glass
             a, b = h.g[2] + 1, h.g[3]; J = [a, a + 4, a + 7, a + 10, b]
             for u, v in zip(J, J[1:]): q = box(h.x0 + u * M_, h.rock, h.x0 + v * M_, h.rock + h.c); h.add(along_y(q, SETBACK * M_, (SETBACK + 1) * M_), "foot", "N", "granite", poly=q)
         if h.front == "lined":                                            # the frame round the front door: the wall's own blocks set across it, every other one through the wall under the lintel's ends, and a slab over them
@@ -132,7 +135,7 @@ class House:
         for V, room in arches:
             A = [q for q in pc if q[0].intersects(room.buffer(.02))]; pc = [q for q in pc if not q[0].intersects(room.buffer(.02))]; pc += [(g_, "cut", g_.bounds[1]) for g_ in joined([e for q in A for e in geoms(q[0].difference(room), .01)])]
             for v in V: h.add(along_x(v, x0, x1), "arch", f"W{i}", mat, poly=v)
-        for q, kind, za in pc: h.add(along_x(q, x0, x1), kind, f"W{i}", "granite" if kind in ("foot", "rake", "lintel") or q.bounds[0] < M_ - .01 or q.bounds[2] > (SETBACK * M_ if h.front == "open" and i in (2, 3) else h.D - M_) + .01 else mat, poly=q)      # granite wherever a stone comes out into the weather
+        for q, kind, za in pc: h.add(along_x(q, x0, x1), kind, f"W{i}", "granite" if kind in ("foot", "rake", "lintel") or q.bounds[0] < M_ - .01 or q.bounds[2] > (SETBACK * M_ if h.front in DEEP and i in (2, 3) else h.D - M_) + .01 else mat, poly=q)      # granite wherever a stone comes out into the weather
         if h.key:                                                        # a loose granite key across each seat, half in the wall and half in a groove of the slab; here one with the wall stone
             for k in range(h.nr):
                 for m in (0, 1):
@@ -146,6 +149,8 @@ class House:
         y0, y1 = (0, M_) if s == "S" else (h.D - M_, h.D); O = [(h.g[i] + 1 + o[0], h.g[i] + 1 + o[1], *o[2:]) for i, L in enumerate(h.open[s]) for o in L]; O += [(u, u + 1, h.rock + k * h.c + .02, h.rock + (k + 1) * h.c - .02, 0.) for k in h.THROUGH for u in (h.frame[0], h.frame[1] - 1)] if s == "N" and h.front == "lined" else []; J = set(); shun = {q + e for q in h.g[1:-1] for e in (0, 1)}
         for k in range(round((h.head - h.rock) / h.c)):
             za, zb = h.rock + k * h.c, h.rock + (k + 1) * h.c; L, J = h.lay(k, [(a + 1, b) for a, b in zip(h.g, h.g[1:])] if k % 2 == 0 else [(0, h.LM)], O, J, shun if k % 2 else ())
+            if s == "N" and h.front == "mirror": e, L0 = h.g[2] + 1, L; w = [q for q in L0 if q[1] <= e]; c = h.LM
+            if s == "N" and h.front == "mirror": mid = [e, e + 4, c // 2, c - e - 4, c - e] if k == 0 else []; L = w + [(c - b, c - a, l) for a, b, l in w] + [(a, b, False) for a, b in zip(mid, mid[1:])]; J = {q for a, b, _ in L for q in (a, b)}
             for a, b, l in L: q = box(h.x0 + a * M_, za, h.x0 + b * M_, zb); h.add(along_y(q, y0, y1), "lintel" if l else "foot" if k == 0 else "side", s, "granite", poly=q)
 
     def slab(h, k, x0, x1, north, worn=0.):

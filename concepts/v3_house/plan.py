@@ -5,7 +5,7 @@ from collections import defaultdict
 import numpy as np
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
-from blocks import BEST, FRONT, M_, House, ROOT, SETBACK, openings
+from blocks import BEST, DEEP, FRONT, M_, House, OUT as DIR, ROOT, SETBACK, openings
 L = .72                                                          # lining inside an outer wall, modules (0.85 ft)
 P = .34                                                          # partition, modules (4 3/4 in)
 S0, N0, W0, E0 = 1 + L, 27 - L, 1 + L, 59 - L
@@ -27,6 +27,10 @@ DOORS = [(0, 9.4, 14.97, 2.3, "x", "Pantry", "Kitchen"), (0, 11.5, 17, 2.4, "y",
          (2, 48.5, 14, 2.5, "y", "Attic hall", "Bedroom 5"), (2, 43, 11.87, 2.3, "x", "Attic hall", "Bath 5")]
 if FRONT == "open":                                              # the front door set back between the two middle walls: the foyer, its cupboard and wash room, and the landing above end at the glass
     ROOMS |= {"Foyer": (0, [(23, 15, 37, 19), (27, 19, 37, SETBACK)], "hall"), "Coats": (0, [(23, 19 + P, 27 - P, 20.9)], "closet"), "Powder": (0, [(23, 20.9 + P, 27 - P, SETBACK - .4)], "bath"), "Library landing": (1, [(23, 15, 37, SETBACK)], "hall")}
+if FRONT == "mirror":                                            # the foyer runs from wall to wall, oak wardrobe west and bench east; the wash room opens from the west hall beside the mudroom, where washer and dryer stand on each other; the walls beside the set-back glass are lined
+    ROOMS |= {"Foyer": (0, [(23, 15, 37, SETBACK)], "hall"), "Library landing": (1, [(23, 15, 37, SETBACK)], "hall"), "Powder": (0, [(19 + P, 19 + P, 22, 23.7)], "bath"), "Mudroom and laundry": (0, [(12, 19 + P, 19, N0), (19, 23.7 + P, 22 - L, N0)], ""), "Gallery": (1, [(12, 21.5 + P, 22, SETBACK), (12, SETBACK, 22 - L, N0)], "hall"), "Stair hall": (0, [(38, 14.8 + P, 48, SETBACK), (38 + L, SETBACK, 48, N0)], "hall"),
+              "Bath 2": (1, [(W0, 18.6 + P, 8., N0)], "bath"), "Closet 2": (1, [(W0, 14.3 + P, 8., 18.6)], "closet"), "Lobby 2": (1, [(8. + P, 14.3 + P, 11, N0)], "hall")}; del ROOMS["Coats"]
+    DOORS = [q for q in DOORS if "Coats" not in q and "Powder" not in q]; DOORS = [(l, 8. + P / 2, *q) if x == 7.57 else (l, x, *q) for l, x, *q in DOORS] + [(0, 20.7, 19.17, 2.3, "x", "West hall", "Powder")]
 OPENINGS = [("Kitchen", "Dining"), ("Dining", "Great hall"), ("West hall", "Foyer"), ("Foyer", "Great hall"), ("Foyer", "Stair hall"), ("Gallery", "Library landing"), ("Library landing", "Upper stair hall"), ("Loft: games, screen, studio", "Attic hall"), ("Lobby 3", "Closet 3"), ("Stair hall", "Upper stair hall"), ("Upper stair hall", "Attic hall")]
 OUT = [(0, 30, "N", "Foyer"), (0, 17, "N", "Mudroom and laundry"), (0, 30, "S", "Great hall")]
 T = .255 / .36                                                   # a tread, modules
@@ -77,6 +81,14 @@ FURN = {0: [("r", W0, 1.9, 3.5, 10.2), ("r", W0, 10.3, 3.9, 12.9), ("r", W0, 12.
             ("r", 23.1, 15.4, 24.2, 21.4), ("r", 35.8, 18.7, 36.9, 25.9), ("r", 25.4, 22.8, 27.4, 24.9), ("r", 32.6, 22.8, 34.6, 24.9), ("c", 30, 23.8, .8), ("r", 45.9, 3.6, 47.9, 10.2), ("r", 38.1, 2.4, 39.2, 12.8), ("r", 40.6, 11.8, 41.8, 13.7), ("r", 52.9, 8, 57.1, 13.7), ("r", 51.8, 12.5, 52.8, 13.7), ("r", 57.2, 12.5, 58.2, 13.7), ("r", 52, 14.2, 58.2, 15.9), ("r", 49.2, 18.7, 54.6, 20.3), ("r", 49.05, 22.2, 51.6, 26.2), ("e", 57.3, 23.2, 1.5, 1.2), ("e", 54.6, 25, 4.4, 2)],
         2: [("r", 25, 6, 35, 8.2), ("r", 26, 20.4, 34, 20.7), ("r", 14.2, 10.2, 19.8, 13.4), ("r", 1.9, 6.4, 3.7, 11.4), ("r", 6.4, 5.2, 10.8, 6.8), ("r", 52.2, 5.3, 56.4, 11), ("r", 49.2, 21, 57.4, 22.8), ("r", 38.3, 5.3, 43, 7.4), ("e", 45, 6, 1.2, 1.5), ("r", 46.2, 7.6, 47.9, 11.4)]}
 
+def swap(l, gone, new): FURN[l] = [q for q in FURN[l] if q not in gone] + new
+POCKET = {"Powder"} if FRONT == "mirror" else set()                # doors that slide into the wall
+if FRONT in DEEP:                                                # clear of the set-back glass: bench and chairs along the bare walls
+    swap(0, [("r", 35.6, 20.4, 36.9, 25.2)], [("r", 35.6, 20.4, 36.9, 24)]); swap(1, [("r", 35.8, 18.7, 36.9, 25.9), ("r", 25.4, 22.8, 27.4, 24.9), ("r", 32.6, 22.8, 34.6, 24.9), ("c", 30, 23.8, .8)], [("r", 34.4, 18.7, 36.7, 21.), ("r", 34.4, 22.3, 36.7, 24.6), ("c", 35.9, 21.65, .47)])
+if FRONT == "mirror":
+    swap(0, [("r", 23.2, 24.9, 24.9, 26.1), ("c", 25.7, 25.4, .5), ("r", 20.3, 19.6, 22, 26.1), ("r", 15.9, 19.4, 18, 21.2), ("r", 18, 19.4, 20.1, 21.2), ("e", 54.1, 25, 4.6, 2.1)], [("r", 23.05, 19.25, 24.8, 24.6), ("e", 20.7, 22.8, 1.2, 1.5), ("r", 21.1, 20.2, 21.95, 21.6), ("r", 19.1, 24.15, 21.2, 26.2), ("r", 15.6, 19.4, 18.9, 20.7), ("e", 54, 25, 4.6, 2.1)])
+    swap(1, [("e", 3.2, 25.1, 2.6, 1.8), ("r", 5.4, 23.6, 7.35, 26.2), ("r", 1.8, 19.1, 3.2, 21.8), ("e", 2.5, 22.9, 1.5, 1.2), ("e", 54.6, 25, 4.4, 2)], [("r", 1.75, 23.2, 3.9, 26.25), ("r", 6.5, 21.9, 7.95, 25.2), ("e", 4.6, 19.8, 1.2, 1.5), ("e", 54, 25, 4.4, 2)])
+
 
 def draw(path):
     import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
@@ -97,17 +109,18 @@ def draw(path):
                 x = g[i] + 1
                 for o in sorted(o for o in B if o[2] < cut + .01 and o[3] > cut - .01) + [(h.g[i + 1] - g[i] - 1,) * 2]:
                     a, b = o[0], o[1]; A.add_patch(Rectangle((x, y0), g[i] + 1 + a - x, 1, fc=gran, ec=ink, lw=1.1)) if g[i] + 1 + a - x > .01 else None; x = g[i] + 1 + b
-                    if b > a: [A.plot([g[i] + 1 + a, g[i] + 1 + b], [y, y], color=ink, lw=.8) for y in (y0 + .12, y0 + .5, y0 + .88)]
+                    if b > a: [A.plot([g[i] + 1 + a, g[i] + 1 + b], [y, y], color=ink, lw=.8) for y in ((SETBACK + .05, SETBACK + .3, SETBACK + .55) if s == "N" and i == 2 and FRONT in DEEP else (y0 + .12, y0 + .5, y0 + .88))]
         if l == 2: [A.plot([x + d] * 2, [12, 16], color=ink, lw=.8) for x in (0, 59) for d in (.12, .5, .88)]; A.text(-.6, 14, "window", rotation=90, ha="center", va="center", fontsize=9, color=soft); A.text(60.6, 14, "window", rotation=90, ha="center", va="center", fontsize=9, color=soft)
         if l == 2:                                                            # the attic: walls seen where they rise through its floor; the slope begins at 5 ft of headroom
             for y in (5, 23): A.plot([1, 59], [y, y], color=soft, lw=1, ls=(0, (6, 4)))
             for y in (0, 28): A.plot([-.7, 60.7], [y + (-.9 if y == 0 else .9)] * 2, color=soft, lw=1)
-        R = [box(*b) for r in ROOMS.values() if r[0] == l for b in r[1]]; clear = unary_union([box(a + 1, 1, b, 27) for a, b in zip(g, g[1:])]) if l < 2 else unary_union([box(a + 1, 5, b, 23) for a, b in zip(g, g[1:])]); void = [box(23, 1.2, 37, 15)] if l == 1 else []; well = [box(38, 18.07, 48, N0)] if l == 1 else [box(38, 18.8, 48, 23)] if l == 2 else []
+        R = [box(*b) for r in ROOMS.values() if r[0] == l for b in r[1]]; clear = unary_union([box(a + 1, 1, b, SETBACK if a == g[2] and FRONT in DEEP else 27) for a, b in zip(g, g[1:])]) if l < 2 else unary_union([box(a + 1, 5, b, 23) for a, b in zip(g, g[1:])]); void = [box(23, 1.2, 37, 15)] if l == 1 else []; well = [box(38, 18.07, 48, N0)] if l == 1 else [box(38, 18.8, 48, 23)] if l == 2 else []
         D = [box(x - w / 2, y - .6, x + w / 2, y + .6) if q == "x" else box(x - .6, y - w / 2, x + .6, y + w / 2) for k, x, y, w, q, *_ in DOORS if k == l]; W = clear.difference(unary_union([r.buffer(.001, join_style=2) for r in R + void + well] + [box(20.19, 14, 20.21, 21.6)])); glazed = [box(g[i] + 1 + o[0], y, g[i] + 1 + o[1], y + 2) for s, y in (("S", 0), ("N", 26)) for i, B in enumerate(O[s]) for o in B if o[2] < cut + .01 and o[3] > cut - .01] + [box(x, o[0], x + 2, o[1]) for i, x in ((0, 0), (5, 58)) for o in O["walls"][i] if o[2] < cut + .01 and o[3] > cut - .01] if l < 2 else [box(0, 12, 2, 16), box(58, 12, 60, 16)]
         shape(A, W.difference(unary_union(D + glazed)), fc="#eceae5", ec=soft, lw=.7)
         for k, x, y, w, q, a, b in DOORS:
             if k != l: continue
             t = np.linspace(0, math.pi / 2, 20); sg = 1 if b not in ("Powder", "Pantry") else 1
+            if b in POCKET: A.add_patch(Rectangle((x - w / 2, y - .17), w, .34, fc="white", ec="none", zorder=3)); A.plot([x - w / 2 - .7, x + w / 2 - .7], [y, y], color=ink, lw=1.6, zorder=4); continue
             if q == "x": sy = -1 if ROOMS[b][1][0][1] < y - .5 else 1; A.plot([x - w / 2, x - w / 2], [y, y + sy * w], color=ink, lw=1.2); A.plot(x - w / 2 + w * np.cos(t), y + sy * w * np.sin(t), color=soft, lw=.7)
             else: sx = -1 if ROOMS[b][1][0][0] < x - .5 else 1; A.plot([x, x + sx * w], [y - w / 2, y - w / 2], color=ink, lw=1.2); A.plot(x + sx * w * np.sin(t), y - w / 2 + w * np.cos(t), color=soft, lw=.7)
         for q in FURN[l]: A.add_patch(Rectangle(q[1:3], q[3] - q[1], q[4] - q[2], fc="none", ec=line, lw=1) if q[0] == "r" else Circle(q[1:3], q[3], fc="none", ec=line, lw=1) if q[0] == "c" else Ellipse(q[1:3], q[3], q[4], fc="none", ec=line, lw=1))
@@ -117,20 +130,20 @@ def draw(path):
         if l == 1: A.plot([23, 37], [15, 15], color=ink, lw=2); A.text(30, 8, "open to the great hall below", ha="center", va="center", color=soft, fontsize=11, style="italic"); A.plot([41, 45], [18.07, 18.07], color=ink, lw=2)
         for n, (k, B, u) in ROOMS.items():
             if k != l: continue
-            b = B[1] if n == "Foyer" else max(B, key=lambda q: (q[2] - q[0]) * (q[3] - q[1])); x, y = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2; w, d = b[2] - b[0], b[3] - b[1]; x, y = {"Kitchen": (7.5, 11.4), "Dining": (17, 2.9), "Great hall": (29.2, 10.6), "Main bedroom": (44.3, 7.5), "Stair hall": (43, 16.6), "Bedroom 2": (6, 5.4), "Bedroom 3": (19.2, 7.2), "Bath 3": (15.6, 17.4), "Lobby 2": (9.3, 22.6), "Lobby 3": (19, 17.6), "Bedroom 4": (54, 5.2), "Office": (42.8, 7), "Library landing": (30, 19.6), "Main bath": (54.4, 22.3), "Mudroom and laundry": (16.6, 23.4), "Plant": (6.2, 22.2), "Foyer": (31.6, 21.6), "Pantry": (5.4, 16.2), "Dressing": (54, 16.2), "Bath 2": (4.6, 22), "Bedroom 5": (54.6, 16.4), "Bath 5": (43.4, 9.5), "Dressing 4": (54.6, 17.1), "Loft: games, screen, studio": (30, 14.4), "Bath 4": (54.2, 22)}.get(n, (x, y)); small = area(n) < 88 or n in ("Pantry", "West hall", "Dressing", "Dressing 4", "Closet 2")
-            size = "" if u == "closet" or area(n) < 88 or n.startswith("Loft") else f"\n{short(sum(q[2] - q[0] for q in B)) if n == 'Main bedroom' else short(w)} x {short(d)}"; A.text(x, y, n.replace(" and ", "\nand " if n.startswith("Mud") else " ") + ("" if small else size), ha="center", va="center", fontsize=8.5 if small else 10.5, color=ink, linespacing=1.25, rotation=90 if n in ("Closet 3", "Lobby 3", "Lobby 2") else 0)
+            b = B[-1] if n == "Foyer" else max(B, key=lambda q: (q[2] - q[0]) * (q[3] - q[1])); x, y = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2; w, d = b[2] - b[0], b[3] - b[1]; x, y = {"Kitchen": (7.5, 11.4), "Dining": (17, 2.9), "Great hall": (29.2, 10.6), "Main bedroom": (44.3, 7.5), "Stair hall": (43, 16.6), "Bedroom 2": (6, 5.4), "Bedroom 3": (17.2, 2.8), "Bath 3": (15.5, 20.7), "Lobby 2": (9.3, 22.6), "Lobby 3": (19, 17.6), "Bedroom 4": (54, 5.2), "Office": (42.8, 7), "Library landing": (30, 19.6), "Main bath": (54.4, 22.3), "Mudroom and laundry": (16.6, 23.4), "Plant": (6.2, 22.2), "Foyer": (31.6, 21.6), "Pantry": (5.4, 16.2), "Dressing": (54, 16.2), "Bath 2": (4.6, 22), "Bedroom 5": (54.6, 16.4), "Bath 5": (43.4, 8.5), "Dressing 4": (54.6, 17.1), "Loft: games, screen, studio": (30, 14.4), "Bath 4": (54.2, 22), **({"Foyer": (30, 20.4), "Library landing": (29.4, 18.6), "Mudroom and laundry": (15.7, 22.9), "Powder": (20.1, 20.75), "Bath 2": (4.7, 22.4), "Lobby 2": (9.7, 18.2)} if FRONT == "mirror" else {})}.get(n, (x, y)); small = area(n) < 88 or n in ("Pantry", "West hall", "Dressing", "Dressing 4", "Closet 2")
+            size = "" if u == "closet" or area(n) < 88 or n.startswith("Loft") else f"\n{short(sum(q[2] - q[0] for q in B)) if n == 'Main bedroom' else short(w)} x {short(d)}"; A.text(x, y, n.replace(" and ", "\nand " if n.startswith("Mud") else " ") + ("" if small else size), ha="center", va="center", fontsize=8.5 if small else 10.5, color=ink, linespacing=1.25, rotation=90 if n in ("Closet 3", "Lobby 3", "Lobby 2") + (("Powder",) if FRONT == "mirror" else ()) else 0)
         A.set_title(f"{ttl}   {level(l):,.0f} sq ft", fontsize=17, color=ink, loc="left"); A.set_xlim(-2.8, 62); A.set_ylim(-3.6, 30); A.set_aspect("equal"); A.axis("off")
         if l == 0:
             A.text(35.2, 5.3, "heater", ha="center", va="center", fontsize=8.5, color=ink)
             for a, b, t in ((0, 60, ft(60)),): A.annotate("", (a, -1.9), (b, -1.9), arrowprops=dict(arrowstyle="<->", color=soft)); A.text(30, -2.9, t + "   (lake side)", ha="center", color=ink, fontsize=11)
-            A.annotate("", (-1.3, 0), (-1.3, 28), arrowprops=dict(arrowstyle="<->", color=soft)); A.text(-2.1, 14, ft(28), rotation=90, va="center", ha="center", color=ink, fontsize=11); [A.text(x, 28.6, t, ha="center", fontsize=10, color=ink) for x, t in ((30, "front door"), (17, "side door"))]; A.add_patch(Rectangle((27, 28), 6, 3.2, fc="none", ec=soft, lw=1)); [A.add_patch(Rectangle((x, 30.3), .8, .8, fc=gran, ec=ink, lw=.8)) for x in (27, 32.2)]
+            A.annotate("", (-1.3, 0), (-1.3, 28), arrowprops=dict(arrowstyle="<->", color=soft)); A.text(-2.1, 14, ft(28), rotation=90, va="center", ha="center", color=ink, fontsize=11); [A.text(x, 28.6, t, ha="center", fontsize=10, color=ink) for x, t in ((30, "front door"), (17, "side door"))]; FRONT == "now" and [A.add_patch(Rectangle((27, 28), 6, 3.2, fc="none", ec=soft, lw=1)), *[A.add_patch(Rectangle((x, 30.3), .8, .8, fc=gran, ec=ink, lw=.8)) for x in (27, 32.2)]]; FRONT in DEEP and [A.plot([28.43, 28.43], [SETBACK, SETBACK - 3.14], color=ink, lw=1.2), A.plot(28.43 + 3.14 * np.sin(np.linspace(0, math.pi / 2, 30)), SETBACK - 3.14 * np.cos(np.linspace(0, math.pi / 2, 30)), color=soft, lw=.7), A.plot([23, 37], [28, 28], color=soft, lw=.8)]
     A = ax[1, 1]; cutx = 0.                                                 # section through the great hall, looking west: every stone of the wall behind, the outer walls and slabs cut
     for p in h.S:
         if p["part"] == "W2": shape(A, p["poly"], fc=sand if p["mat"] == "sandstone" else gran, ec="white", lw=1)
         elif p["kind"] in ("slab", "ridge") or p["part"] in "SN":
             m = p["m"].split_by_plane((1, 0, 0), cutx)[0]; b = p["m"].bounding_box()
             if b[0] < cutx < b[3]: C = p["m"].rotate((0, 90, 0)).slice(-cutx - .001) if False else None; q = p["m"].transform(np.array([[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, 0]], float)).slice(cutx).to_polygons(); [A.add_patch(MP(r, closed=True, fc="#6f7477", ec="white", lw=.8)) for r in q]
-    k = M_; [A.add_patch(Rectangle(((a) * k, z * k - .95), (b - a) * k, .95, fc="#c9b79c", ec=ink, lw=.7)) for a, b, z in ((1, 27, 0), (15, 27, 10), (1.7, 26.3, 18))]; [A.plot([a * k, b * k], [y0, y1], color="#5d8296", lw=2.4) for a, b, y0, y1 in ((.5, .5, 0, 18 * k),)]
+    k = M_; [A.add_patch(Rectangle(((a) * k, z * k - .95), (b - a) * k, .95, fc="#c9b79c", ec=ink, lw=.7)) for a, b, z in ((1, SETBACK if FRONT in DEEP else 27, 0), (15, SETBACK if FRONT in DEEP else 27, 10), (1.7, 26.3, 18))]; [A.plot([a * k, b * k], [y0, y1], color="#5d8296", lw=2.4) for a, b, y0, y1 in ((.5, .5, 0, 18 * k), *(((SETBACK + .3, SETBACK + .3, 0, 17.2 * k),) if FRONT in DEEP else ()))]
     A.plot([15 * k] * 2, [10 * k, 10 * k + 3.5], color=ink, lw=1.6); [A.text(x * k, z * k, t, ha="center", fontsize=11, color=ink) for x, z, t in ((7.6, 13.6, "great hall, 21 ft high"), (20.8, 12.4, "library landing"), (22.6, 6.8, "foyer"), (14, 20.2, "loft"))]
     for z, t in ((-2, "sound rock, cleaned"), (0, "main floor"), (10, ft(10)), (18, ft(18)), ((h.P0 + 0)[1] / k * 0 + max(p["m"].bounding_box()[5] for p in h.S) / k, "ridge " + ft(max(p["m"].bounding_box()[5] for p in h.S) / k))): A.plot([-3.4 * k, -1.6 * k], [z * k] * 2, color=soft, lw=1); A.text(-3.6 * k, z * k, t, ha="right", va="bottom" if z == -2 else "center", fontsize=10, color=ink)
     A.plot([-6, 28 * k + 6], [-2 * k] * 2, color=ink, lw=2); A.set_title("Section through the great hall, looking west: each stone as modelled", fontsize=17, color=ink, loc="left"); A.set_xlim(-12, 28 * k + 8); A.set_ylim(-4, 41); A.set_aspect("equal"); A.axis("off")
@@ -140,4 +153,4 @@ def draw(path):
 if __name__ == "__main__":
     for n, (l, B, u) in ROOMS.items(): print(f"{l} {n:28s} {area(n):5.0f} ft2  " + " + ".join(f"{(c - a) * M_:.1f} x {(d - b) * M_:.1f}" for a, b, c, d in B))
     print("finished", round(finished()), "ft2:", [round(level(l)) for l in range(3)], "| rules broken:", rules() or "none")
-    if "nodraw" not in sys.argv: draw(ROOT / "out/v3_house/plan.png")
+    if "nodraw" not in sys.argv: draw(DIR / "plan.png")

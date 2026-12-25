@@ -7,10 +7,10 @@ from pathlib import Path
 import bpy
 import numpy as np
 from mathutils import Vector
-ROOT = Path(__file__).resolve().parents[2]; MAIN = Path(os.environ.get("RH_MAIN", ROOT.parent / "RockHouse")); FRONT = os.environ.get("RH_FRONT", "now"); D = ROOT / ("out/v3_house" + ("" if FRONT == "now" else "_" + FRONT)); F = .3048; X0 = 56.                      # x of the middle of the house on v2's lot
+ROOT = Path(__file__).resolve().parents[2]; MAIN = Path(os.environ.get("RH_MAIN", ROOT.parent / "RockHouse")); FRONT = os.environ.get("RH_FRONT", "mirror"); DEEP = FRONT in ("open", "mirror"); D = ROOT / ("out/v3_house" + ("" if FRONT == "mirror" else "_" + FRONT)); F = .3048; X0 = 56.                      # x of the middle of the house on v2's lot
 A = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []; M_ = .36 / .3048; X = lambda m: (m - 30) * M_; Y = Z = lambda m: m * M_
 # name: eye, target, lens mm, exposure, sun (height, bearing it comes from: 180 = south) or None for the scene's own
-SHOTS = dict(lake=((-50, -74, 5.2), (3, 6, 14.5), 27, .35, (40, 222)), front=((0, -96, 6), (0, 0, 17), 28, .35, (44, 205)), entrance=((40, 96, 5.2), (-1, 33, 14.5), 27, .7, (34, 292)), street=((3, 128, 5.6), (0, 33, 15.5), 30, .7, (34, 300)), door=((13, 62, 5.4), (-1.5, 30, 8.6), 26, .7, (34, 300)), aerial=((-74, -104, 52), (2, 12, 10), 30, .25, (40, 238)),
+SHOTS = dict(lake=((-50, -74, 5.2), (3, 6, 14.5), 27, .35, (40, 222)), front=((0, -96, 6), (0, 0, 17), 28, .35, (44, 205)), entrance=((40, 96, 5.2), (-1, 33, 14.5), 27, .7, (34, 292)), street=((3, 128, 5.6), (0, 33, 15.5), 30, .7, (34, 300)), door=((13, 62, 5.4), (-1.5, 30, 8.6), 26, .7, (34, 300)), dusk=((3, 128, 5.6), (0, 33, 15.5), 30, 2.4, (-2.0, 292)), porch=((-9, 60, 5.4), (1.0, 30, 9.0), 24, .7, (34, 300)), aerial=((-74, -104, 52), (2, 12, 10), 30, .25, (40, 238)),
              great=((-6.4, 3.0, 5.7), (5.2, 24.0, 8.6), 15.5, .9, None), fire=((-30.6, 9.0, 5.5), (6, 8.9, 5.3), 19, 1.0, None), kitchen=((-10.4, 3.2, 5.5), (-33, 11.4, 4.9), 17, .8, None), landing=((6.6, 28.6, 17.2), (-3.5, 2, 9.6), 16, .9, None), stairs=((13.0, 19.4, 5.6), (19.0, 30.0, 8.0), 16, 1.2, None))
 
 
@@ -40,12 +40,19 @@ def photo(b, name, file, tile, tint=None, rough=1., bump=.3, gain=1., dist=.004,
     g.l(c, g.b.inputs["Base Color"]); return g
 
 
+def frosted(b):
+    """Switchable glass without power: white, lets most of the light through, shows no shapes. And the board behind the plant room's blind window, with a small lamp."""
+    m = bpy.data.materials.new("frosted"); m.use_nodes = True; m.use_fake_user = True; t = m.node_tree; t.nodes.clear(); n = lambda k: t.nodes.new(k); o = n("ShaderNodeOutputMaterial"); tr = n("ShaderNodeBsdfTranslucent"); tr.inputs[0].default_value = (.94, .96, .96, 1); di = n("ShaderNodeBsdfDiffuse"); di.inputs[0].default_value = (.80, .83, .84, 1); gl = n("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = .08; lw = n("ShaderNodeFresnel"); lw.inputs[0].default_value = 1.45
+    a, c = n("ShaderNodeMixShader"), n("ShaderNodeMixShader"); a.inputs[0].default_value = .22; t.links.new(tr.outputs[0], a.inputs[1]); t.links.new(di.outputs[0], a.inputs[2]); t.links.new(lw.outputs[0], c.inputs[0]); t.links.new(a.outputs[0], c.inputs[1]); t.links.new(gl.outputs[0], c.inputs[2]); t.links.new(c.outputs[0], o.inputs[0]); b["MAT"]["frosted"] = m
+    g = b["N"]("board_lit"); g.b.inputs["Base Color"].default_value = (.8, .78, .74, 1); g.b.inputs["Emission Color"].default_value = (1, .90, .78, 1); g.b.inputs["Emission Strength"].default_value = .12
+
+
 def materials(b):
-    b["mats"](); GR = [(0, (.92, .88, .86)), (.18, (1.12, 1.05, 1.0)), (.36, (.78, .78, .80)), (.55, (1.18, 1.02, .94)), (.75, (.98, .95, .94)), (1, (.86, .84, .85))]; T = lambda a, z, w=0: [(0, (a, a, a - w)), (.3, ((a + z) / 2 + .02,) * 3), (.55, (z, z, z - w)), (.8, ((a + z) / 2 - .03,) * 3), (1, (z - .04, z - .03, z - .05))]
+    b["mats"](); frosted(b); GR = [(0, (.92, .88, .86)), (.18, (1.12, 1.05, 1.0)), (.36, (.78, .78, .80)), (.55, (1.18, 1.02, .94)), (.75, (.98, .95, .94)), (1, (.86, .84, .85))]; T = lambda a, z, w=0: [(0, (a, a, a - w)), (.3, ((a + z) / 2 + .02,) * 3), (.55, (z, z, z - w)), (.8, ((a + z) / 2 - .03,) * 3), (1, (z - .04, z - .03, z - .05))]
     photo(b, "sandstone_v3", "P_ashlar", 2.6, [(0, (.78, .77, .75)), (.2, (.95, .94, .92)), (.4, (.86, .84, .80)), (.6, (1.02, 1.01, .99)), (.8, (.90, .86, .80)), (1, (.98, .98, .98))], 1.05, 0, warm=(1.0, .99, .975), gain=1.22, sat=.5, tool=.35); photo(b, "granite_v3", "P_granite_a", 1.9, GR, 1.1, .2, warm=(1.05, 1.0, .96), gain=1.15)
     photo(b, "granite_in", "P_granite_a", .75, None, 1.0, .05, warm=(1.02, 1.0, .97), gain=1.0, sat=.3, calm=(.47, .455, .435, .72))
     g = photo(b, "granite_rough", "P_granite_a", 1.9, GR, 1.3, 0, warm=(1.05, 1.0, .95), gain=1.02, noise=7., dist=.02); c = g.b.inputs["Base Color"].links[0].from_socket; tc = g.n("ShaderNodeTexCoord"); sx = g.n("ShaderNodeSeparateXYZ"); g.l(tc.outputs["Object"], sx.inputs[0])      # the part of a stone that stands in a room is sawn, and its grain calmer
-    m1 = g.n("ShaderNodeMath", operation="GREATER_THAN", i_1=1.3 * F); g.l(sx.outputs[1], m1.inputs[0]); m2 = g.n("ShaderNodeMath", operation="LESS_THAN", i_1=(28 * M_ - 1.3) * F); g.l(sx.outputs[1], m2.inputs[0]); FRONT == "open" and recess_outside(g, sx, m2); m3 = g.n("ShaderNodeMath", operation="MULTIPLY"); g.l(m1.outputs[0], m3.inputs[0]); g.l(m2.outputs[0], m3.inputs[1]); m4 = g.n("ShaderNodeMath", operation="MULTIPLY", i_1=.78); g.l(m3.outputs[0], m4.inputs[0]); g.l(g.mix(c, (.45, .435, .415), m4.outputs[0], "MIX"), g.b.inputs["Base Color"])
+    m1 = g.n("ShaderNodeMath", operation="GREATER_THAN", i_1=1.3 * F); g.l(sx.outputs[1], m1.inputs[0]); m2 = g.n("ShaderNodeMath", operation="LESS_THAN", i_1=(28 * M_ - 1.3) * F); g.l(sx.outputs[1], m2.inputs[0]); DEEP and recess_outside(g, sx, m2); m3 = g.n("ShaderNodeMath", operation="MULTIPLY"); g.l(m1.outputs[0], m3.inputs[0]); g.l(m2.outputs[0], m3.inputs[1]); m4 = g.n("ShaderNodeMath", operation="MULTIPLY", i_1=.78); g.l(m3.outputs[0], m4.inputs[0]); g.l(g.mix(c, (.45, .435, .415), m4.outputs[0], "MIX"), g.b.inputs["Base Color"])
     for ax, sc in (("x", (1, 13, 13)), ("y", (13, 1, 13)), ("z", (13, 13, 1))):                          # light oak: straight grain, fine pores, every board its own shade
         g = b["N"]("oak_light_" + ax); geo = g.n("ShaderNodeNewGeometry"); tc = g.n("ShaderNodeTexCoord"); mp = g.n("ShaderNodeMapping"); mp.inputs["Scale"].default_value = sc; vm = g.n("ShaderNodeVectorMath", operation="MULTIPLY"); vm.inputs[1].default_value = (9.7, 5.3, 7.9); g.l(geo.outputs["Random Per Island"], vm.inputs[0]); va = g.n("ShaderNodeVectorMath", operation="ADD"); g.l(tc.outputs["Object"], va.inputs[0]); g.l(vm.outputs[0], va.inputs[1]); g.l(va.outputs[0], mp.inputs["Vector"])
         n1 = g.n("ShaderNodeTexNoise", i_Scale=1.5, i_Detail=5., i_Distortion=.35); g.l(mp.outputs[0], n1.inputs["Vector"]); n2 = g.n("ShaderNodeTexNoise", i_Scale=9., i_Detail=3.); g.l(mp.outputs[0], n2.inputs["Vector"]); c = g.ramp(n1.outputs["Fac"], [(.28, (.50, .375, .245)), (.5, (.60, .465, .325)), (.72, (.67, .535, .39))]); c = g.mix(c, g.ramp(n2.outputs["Fac"], [(.32, (.80, .77, .73)), (.55, (1, 1, 1))]), .7, "MULTIPLY")
@@ -95,7 +102,7 @@ def furnish(b, I):
     hx, hy = X(37) - 2.9, Y(7.5); heater(b, hx, hy); bx("rug", "wool", X(24.2), Y(4.2), 0, X(33.2), Y(11.8), .05, 0); sofa(X(25.4), Y(11.9), X(33), Y(14.2), 0, "N", "sofa_v3", 3); bx("lowcase", "oak_x", X(25.2), Y(14.25), 0, X(33.2), Y(14.95), 2.5, .02); bx("ctable", "oak_x", X(27.0), Y(7.0), .95, X(31.0), Y(9.0), 1.2, .03); many("cleg", "steel_dark", [(x, y, 0, x + .12, y + .12, .95) for x in (X(27.2), X(30.7)) for y in (Y(7.2), Y(8.7))])
     [bx("book", m, X(28) + .03 * k, Y(7.6), 1.2 + .11 * k, X(28.9), Y(8.4), 1.3 + .11 * k, .01) for k, m in enumerate(("book2", "paper", "book3"))]; cyl("bowl", "white_ceramic", X(30), Y(8.1), 1.2, 1.45, .3, .5, n=32); sofa(X(34.2), Y(1.9), X(36.7), Y(4.3), 0, "E", "chair_v3", 1); sofa(X(34.2), Y(10.9), X(36.7), Y(13.3), 0, "E", "chair_v3", 1); lamp(X(26), Y(14.6), 2.5); lamp(X(32.4), Y(14.6), 2.5); [bx("book", m, X(28) + .5 * k, Y(14.35), 2.5, X(28) + .5 * k + .42, Y(14.8), 2.62 + .1 * (k % 3), .01) for k, m in enumerate(("book2", "paper", "book3", "throw"))]
     # ---- foyer: bench by the bare wall, rug
-    bx("rug", "wool_dark", X(28.4), Y(19.8), 0, X(33), Y(25.6), .05, 0); ye = 25 - 1. * (FRONT == "open"); bx("bench", "oak_y", X(35.5), Y(20.4), 1.3, X(36.85), Y(ye), 1.5, .03); many("bench_leg", "oak_z", [(x, y, 0, x + .2, y + .2, 1.3) for x in (X(35.6), X(36.6)) for y in (Y(20.6), Y(ye - .4))])
+    bx("rug", "wool_dark", X(27.2 if DEEP else 28.4), Y(19.8), 0, X(32.8 if DEEP else 33), Y(24.2 if DEEP else 25.6), .05, 0); ye = 25 - 1. * DEEP; bx("bench", "oak_y", X(35.5), Y(20.4), 1.3, X(36.85), Y(ye), 1.5, .03); many("bench_leg", "oak_z", [(x, y, 0, x + .2, y + .2, 1.3) for x in (X(35.6), X(36.6)) for y in (Y(20.6), Y(ye - .4))])
     # ---- dining
     bx("dtable", "oak_y", X(15.6), Y(3.9), 2.28, X(18.4), Y(11.1), 2.48, .03); many("dleg", "oak_z", [(x, y, 0, x + .3, y + .3, 2.28) for x in (X(15.8), X(17.9)) for y in (Y(4.4), Y(10.4))]); [chair(x, Y(4.9 + 1.7 * i), f, "chair_v3") for i in range(4) for x, f in ((X(15.6) - .5, "E"), (X(18.4) + .5, "W"))]; cyl("vase", "white_ceramic", X(17), Y(7.5), 2.48, 3.3, .17, .26, n=28); bx("sideboard", "oak_x", X(13.6), Y(13.35), .4, X(20.4), Y(14.75), 2.7, .02)
     def pend(x, y, low, top, r=.62): cyl("cord", "black", x, y, low + .5, top, .012, n=6, c="lights"); cyl("shade", "linen", x, y, low, low + .5, r, r * .72, n=36, c="lights"); cyl("bulb", "lamp", x, y, low + .06, low + .2, r * .45, n=20, c="lights"); light(x, y, low - .02, r * 1.5, r * 1.5, 12, warm)
@@ -126,10 +133,10 @@ def furnish(b, I):
                 if rnd.random() < .16: y += rnd.uniform(.3, .9); continue
                 t = rnd.uniform(.07, .17); S.setdefault(rnd.choice(("book1", "book2", "book3", "paper", "linen", "fabric", "throw", "paper")), []).append((x0 + .06, y, h + .08, x0 + .06 + rnd.uniform(.55, .72), y + t, h + .08 + rnd.uniform(.62, .86) * 1.1)); y += t + .006
     for m, q in S.items(): many("books", m, q)
-    if FRONT == "open": sofa(X(34.4), Y(18.7), X(36.7), Y(21.0), z, "E", "chair_v3", 1); sofa(X(34.4), Y(22.3), X(36.7), Y(24.6), z, "E", "chair_v3", 1); tx, ty = X(35.9), Y(21.65)                       # against the bare wall, clear of the glass
+    if DEEP: sofa(X(34.4), Y(18.7), X(36.7), Y(21.0), z, "E", "chair_v3", 1); sofa(X(34.4), Y(22.3), X(36.7), Y(24.6), z, "E", "chair_v3", 1); tx, ty = X(35.9), Y(21.65)                       # against the bare wall, clear of the glass
     else: sofa(X(25.4), Y(22.6), X(27.7), Y(24.9), z, "N", "chair_v3", 1); sofa(X(32.3), Y(22.6), X(34.6), Y(24.9), z, "N", "chair_v3", 1); tx, ty = X(30), Y(23.8)
-    tr = .55 if FRONT == "open" else .71; bx("stable", "oak_x", tx - tr, ty - tr, z + 1.5, tx + tr, ty + tr, z + 1.62, .02); cyl("stem", "steel_dark", tx, ty, z, z + 1.5, .06); lamp(tx, ty, z + 1.62)
-    for xh, yh in () if FRONT == "now" else ((1.5, Y(25) + .28 if FRONT == "open" else Y(28) - .64), (-14.8, Y(28) - .64)):       # long pulls on the two outer doors
+    tr = .55 if DEEP else .71; bx("stable", "oak_x", tx - tr, ty - tr, z + 1.5, tx + tr, ty + tr, z + 1.62, .02); cyl("stem", "steel_dark", tx, ty, z, z + 1.5, .06); lamp(tx, ty, z + 1.62)
+    for xh, yh in () if FRONT == "now" else ((1.5, Y(25) + .28 if DEEP else Y(28) - .64), (-14.8, Y(28) - .64)):       # long pulls on the two outer doors
         bx("pull_out", "brushed_steel", xh - .05, yh + .14, 2.2, xh + .05, yh + .22, 5.6, .02); [bx("pull_out", "brushed_steel", xh - .03, yh, q, xh + .03, yh + .16, q + .06, .005) for q in (2.5, 5.2)]
     bx("rug", "wool", X(25), Y(17), z, X(35), Y(24.6), z + .04, 0)
     y = Y(15); bx("guard", "glass", X(23) + .05, y + .06, z + .05, X(37) - .05, y + .1, z + 3.4, 0); bx("guard_shoe", "brushed_steel", X(23) + .02, y + .02, z - .02, X(37) - .02, y + .14, z + .2, .005); bx("guard_rail", "brushed_steel", X(23) + .02, y + .03, z + 3.4, X(37) - .02, y + .13, z + 3.5, .01); bx("fascia", "oak_x", X(23) + .02, y - .05, z - 1.0, X(37) - .02, y + .02, z, .01)
@@ -138,6 +145,10 @@ def furnish(b, I):
         x = X(xa) + .22 if xa > 40 else X(xb) - .22; r = Z(z1 - z0) / (n + 1); P = [(x, Y(yf + s * I["T"] * (i + .5)), Z(z0) + r * (i + 1)) for i in range(n)]; tube([(p[0], p[1], p[2] + 3.0) for p in P], .05, "brushed_steel"); [tube([(p[0], p[1], p[2] - .1), (p[0], p[1], p[2] + 3.0)], .022, "brushed_steel") for p in P]
     for k, (xa, ya, xb, yb), zz in I["land"]: bx("rail", "brushed_steel", X(41), Y(ya) + .1, Z(zz) + 3.2, X(45), Y(ya) + .2, Z(zz) + 3.3, .01); bx("guard", "glass", X(41), Y(ya) + .13, Z(zz) + .1, X(45), Y(ya) + .17, Z(zz) + 3.2, 0)
     bx("guard", "glass", X(41), Y(18.07) - .2, z + .05, X(45), Y(18.07) - .16, z + 3.4, 0); bx("guard_rail", "brushed_steel", X(41), Y(18.07) - .23, z + 3.4, X(45), Y(18.07) - .13, z + 3.5, .01)
+    if FRONT == "mirror":                                               # the foyer's oak wardrobe opposite the bench; a wash stand and mirror in the main bath, seen when its glass is clear
+        yy = [19.25 + 1.78 * k for k in range(4)]; bx("wardrobe", "oak_z", X(23) + .02, Y(19.25), .3, X(24.72), Y(yy[3]), 8.0, .01); bx("wardrobe_toe", "black", X(23) + .02, Y(19.3), 0, X(24.5), Y(yy[3]) - .05, .3, 0)
+        for p, q in zip(yy, yy[1:]): bx("wardrobe_door", "oak_z", X(24.72), Y(p) + .012, .32, X(24.72) + .07, Y(q) - .012, 7.98, .008); bx("pull", "brushed_steel", X(24.72) + .07, Y(q) - .2, 3.2, X(24.72) + .13, Y(q) - .16, 4.6, .01)
+        bx("wash_stand", "oak_x", X(50), Y(19.45), 1.0, X(54.6), Y(21.0), 2.75, .02); bx("wash_top", "counter", X(49.95), Y(19.42), 2.75, X(54.65), Y(21.1), 2.88, .01); bx("wash_mirror", "mirror" if "mirror" in MAT else "glass", X(50.3), Y(19.40), 3.9, X(54.3), Y(19.46), 7.0, 0); light(X(5), Y(23.4), f2 - 1., 4, 4, 20, warm)
     # ---- bedrooms as seen from outside: beds and lamps; light in the rooms
     for x, y, zz, w in ((X(5), Y(14.2), f1, 5.), (X(55), Y(13.7), f1, 5.)): bx("mattress", "bed_linen", x - w / 2, y - 6.8, zz + .85, x + w / 2, y - .1, zz + 1.7, .14); bx("headboard", "oak_z", x - w / 2 - .2, y - .2, zz, x + w / 2 + .2, y, zz + 3.6, .03)
     bx("mattress", "bed_linen", X(52.6), Y(4.7), .85, X(58.1), Y(10.1), 1.7, .14); bx("headboard", "oak_z", X(58.05), Y(4.5), 0, X(58.25), Y(10.3), 3.6, .03); bx("mattress", "bed_linen", X(12.2), Y(4.4), f1 + .85, X(17.8), Y(8.8), f1 + 1.7, .14)
@@ -158,7 +169,7 @@ def lot(b, season, I):
         """A piece of ground in the house's feet, with the terrain's texture scale."""
         o = b["mesh"](name, V, T, "meadow", "site"); me = o.data; uv = me.uv_layers.new(name="UVMap"); co = (np.asarray(V)[:, :2] + (X0, 0)) * F / 4 + (0, 1); ix = np.array([l.vertex_index for l in me.loops]); uv.data.foreach_set("uv", co[ix].astype("f4").ravel()); [setattr(p, "use_smooth", True) for p in me.polygons]; return o
     # what lay under v2's house: lawn between the terraces and the old ground, falling away from the walls
-    DN = I["D"]; ter = [(-35.4, -11., 35.4, 0., -.12), (-6.5, DN, 6.5, DN + 7.2, -.12), (-19.5, DN, -12.0, DN + 5., -.12)] if FRONT == "now" else [(-35.4, -11., 35.4, 0., -.12), *([(-6.5, DN, 6.5, DN + 7.2, -.12)] if FRONT == "lined" else [(-8.2, DN, 8.2, DN + 4., -.12)]), (-19.0, DN, -6.5 if FRONT == "lined" else -8.2, DN + 4., -.12)]; wall = (-36.2, -.8, 36.2, DN + .8, 0)
+    DN = I["D"]; ter = [(-35.4, -11., 35.4, 0., -.12), (-6.5, DN, 6.5, DN + 7.2, -.12), (-19.5, DN, -12.0, DN + 5., -.12)] if FRONT == "now" else [(-35.4, -11., 35.4, 0., -.12), *([(-19., DN, 19., DN + 4., -.12)] if FRONT == "mirror" else [(-6.5, DN, 6.5, DN + 7.2, -.12)] if FRONT == "lined" else [(-8.2, DN, 8.2, DN + 4., -.12)]), *([(-19.0, DN, -6.5 if FRONT == "lined" else -8.2, DN + 4., -.12)] if FRONT != "mirror" else [])]; wall = (-36.2, -.8, 36.2, DN + .8, 0)
     X_, Y_ = np.linspace(-73.5, 73.5, 100), np.linspace(-28.5, 75.5, 80); dist = lambda x, y: min(math.hypot(max(q[0] - x, 0, x - q[2]), max(q[1] - y, 0, y - q[3])) for q in ter + [wall]); edge = lambda x, y: min(x + 73.5, 73.5 - x, y + 28.5, 75.5 - y); rise = lambda x, y: 1.17 * (lambda t: t * t * (3 - 2 * t))(max(0, min(1, edge(x, y) / 9.))) * max(0, 1 - dist(x, y) / 26.)
     V = [(x, y, -1.60 + rise(x, y) if edge(x, y) > .01 else -2.4) for y in Y_ for x in X_]; n = len(X_); ground("lawn", V, [[j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i] for j in range(len(Y_) - 1) for i in range(n - 1)])
     for q in ter: b["bx"]("terrace", "flags_out", q[0], q[1], -.75, q[2], q[3], -.06, .02, c="site")
@@ -168,7 +179,7 @@ def lot(b, season, I):
         V = []; n = len(P)
         for k, (u, v, y) in enumerate(P): t = min(1, k * 1.0 / 4); z = max(gz(u, y), gz(v, y)) * t + (1 - t) * z0 + (.09 - low) * t; V += [(u, y, z), (v, y, z), (u, y, z - 1.2), (v, y, z - 1.2)]
         T = [q for k in range(n - 1) for a in (4 * k,) for q in ([a, a + 1, a + 5, a + 4], [a + 2, a, a + 4, a + 6], [a + 1, a + 3, a + 7, a + 5])]; b["mesh"]("walk", V, T, "flags_out", "site")
-    L_ = lambda a, b_, t: a + (b_ - a) * t; yy = [DN + (3.9 if FRONT == "open" else 7.1) + 3. * k for k in range(45)]; walk([(L_(-3.4, -4.6, min(1, k / 12)), L_(3.4, 4.6, min(1, k / 12)), y) for k, y in enumerate(yy)], -.13, 170); yy = [DN + 4.9 + 2.6 * k for k in range(12)]; FRONT == "now" and walk([(L_(-17.6, -4.2, (k / 11) ** 1.5), L_(-13.8, -.6, (k / 11) ** 1.5), y) for k, y in enumerate(yy)], -.13, 70, .04)
+    L_ = lambda a, b_, t: a + (b_ - a) * t; yy = [DN + (3.9 if DEEP else 7.1) + 3. * k for k in range(45)]; walk([(L_(-3.4, -4.6, min(1, k / 12)), L_(3.4, 4.6, min(1, k / 12)), y) for k, y in enumerate(yy)], -.13, 170); yy = [DN + 4.9 + 2.6 * k for k in range(12)]; FRONT == "now" and walk([(L_(-17.6, -4.2, (k / 11) ** 1.5), L_(-13.8, -.6, (k / 11) ** 1.5), y) for k, y in enumerate(yy)], -.13, 70, .04)
     b["many"]("steps", "granite_v3", [(-14, -12.2 - 1.1 * k, -1.9, 14, -11.0 - 1.1 * k, -.62 - .5 * k) for k in range(2)], c="site")
     # plants: v2's, less those where the hill is; the near ones detailed
     rng = np.random.default_rng(5); hx, cnt = 60., 0; eye = np.array([-30., -60.]); small = lambda k: "impostor" not in MJ["meshes"][k]["slots"]
@@ -191,7 +202,7 @@ def lot(b, season, I):
                 ev = SE[sp]["evergreen"]; rows = 2 if ev else 4; row = dict(summer=0, autumn=0, snow=1)[season] if ev else dict(summer=0, autumn=1, snow=3)[season]; q = f"{k}_imp_{row}"; put(bpy.data.meshes.get(q) or lmesh(OUT / f"{k}_LOD3.glb", lambda _: g["imp_mat"](sp, row, rows), q), (x * F, y * F, z * F), math.radians(yaw), s); cnt += 1; continue
             plant(k, x, y, z, yaw, s, d)
     for x in np.arange(-34.5, 35, 2.6):                                  # low juniper, fern and blueberry along the walls, clear of the doors and the terrace
-        if abs(x) < 8 + (FRONT == "open") or -20.5 < x < (-11 if FRONT == "now" else 0): continue
+        if abs(x) < (20 if FRONT == "mirror" else 8 + DEEP) or -20.5 < x < (-11 if FRONT == "now" else 0): continue
         plant(str(rng.choice(["juniper_A", "juniper_B", "blueberry_A", "sweetfern_A", "bracken_A"])), x + X0 + rng.uniform(-.4, .4), DN + 2.4 + rng.uniform(-.4, .8), -.62, rng.uniform(0, 360), rng.uniform(.55, .85), 40)
     for y in np.arange(3, DN - 1, 2.8):
         for s in (-1, 1): plant(str(rng.choice(["juniper_A", "juniper_B", "blueberry_A", "blueberry_B"])), s * (37.9 + rng.uniform(0, .8)) + X0, y + rng.uniform(-.5, .5), -.62, rng.uniform(0, 360), rng.uniform(.5, .8), 40)
@@ -203,7 +214,7 @@ def lot(b, season, I):
 
 
 def sun(sc, h, az):
-    o = bpy.data.objects.get("sun"); o.rotation_euler = (math.radians(90 - h), 0, math.radians(180 - az)); sk = next(n for n in sc.world.node_tree.nodes if n.type == "TEX_SKY")
+    o = bpy.data.objects.get("sun"); o.data.energy = 4.2 if h > 1 else 0.; o.rotation_euler = (math.radians(90 - h), 0, math.radians(180 - az)); sk = next(n for n in sc.world.node_tree.nodes if n.type == "TEX_SKY")
     if hasattr(sk, "sun_elevation"): sk.sun_elevation = math.radians(h); sk.sun_rotation = math.radians(az)
 
 
@@ -221,7 +232,9 @@ def build(season):
 def shoot(size, spp, names):
     S = v2("blender/stills.py", '\nif __name__ == "__main__"'); sc = bpy.context.scene; S["gpu"](); S["look"](sc); sc.render.resolution_percentage = size; sc.cycles.samples = spp; P = D / "pics"; P.mkdir(exist_ok=True); se = sc.get("season", "summer")
     for n in names or SHOTS:
-        e, t, l, x, s = SHOTS[n]; S["aim"](sc.camera, e, t, l)
+        for o in ("glass_bath", "glass_door"):                                 # NAME_private: the switchable glass without its current
+            if o in bpy.data.objects: bpy.data.objects[o].data.materials[0] = bpy.data.materials["frosted"] if n.endswith("_private") else next(m for m in bpy.data.objects["glass"].data.materials)
+        e, t, l, x, s = SHOTS[n.removesuffix("_private")]; S["aim"](sc.camera, e, t, l)
         for o in sc.objects:                                                    # the flames are cards: only those that face the camera
             if o.name.startswith("flame"): q = o.matrix_world @ o.data.polygons[0].center; d = sc.camera.location - q; d.z = 0; o.hide_render = abs(o.data.polygons[0].normal.dot(d.normalized())) < .8
         sun(sc, *(s or (38, 215))); sc.view_settings.exposure = x - (.5 if se == "snow" and s else 0); sc.render.filepath = str(P / f"{n}_{se}{'' if size == 100 else '_small'}.png"); bpy.ops.render.render(write_still=True); print("shot", n)

@@ -1,4 +1,4 @@
-"""v3 house: what may happen to it. python concepts/v3_house/checks.py "dict()" beds snow worn slip crack      (words in the names of the cases)
+"""v3 house: what may happen to it. python concepts/v3_house/checks.py "dict()" beds walk snow worn slip crack      (words in the names of the cases)
 Bending is the largest tension on upright cuts through each stone from the forces that reach it (whole_house/imperfect.py); long-term limit 0.2 of the bending strength (params.yaml)."""
 import sys, time
 import numpy as np
@@ -15,7 +15,7 @@ def cracked(h, L):
 
 
 C = {"as built": {}, "snow 3.2 kPa, code": dict(snow=lambda x, y: 3.2), "snow 5.5 kPa, 1 in 10,000 years": dict(snow=lambda x, y: 5.5), "snow 5.5 kPa on the north slope alone": dict(snow=lambda x, y: 5.5 * (y > 18)),
-     "beds: stones 3.2 mm out, no lime, seed 1": dict(spoil=(3.2, 1)), "beds: 3.2 mm out, no lime, seed 2": dict(spoil=(3.2, 2)), "beds: 3.2 mm out, lime leaves 0.4, seed 1": dict(spoil=(3.2, 1, .4)), "beds: 3.2 mm out, lime leaves 0.4, seed 2": dict(spoil=(3.2, 2, .4)), "beds: 3.2 mm out, no lime, shaken": dict(spoil=(3.2, 1), quake=(1, 2.1)),
+     "beds: stones 3.2 mm out, no lime, seed 1": dict(spoil=(3.2, 1)), "beds: 3.2 mm out, no lime, seed 2": dict(spoil=(3.2, 2)), "beds: 3.2 mm out, lime leaves 0.4, seed 1": dict(spoil=(3.2, 1, .4)), "beds: 3.2 mm out, lime leaves 0.4, seed 2": dict(spoil=(3.2, 2, .4)), **{f"walk: beds 3.2 mm out, no lime, draw {n}, record {r}": dict(spoil=(3.2, n), quake=(r, 2.1)) for n in range(1, 11) for r in (1, 4)},
      "slip: friction 0.4": dict(mu=.4), "slip: friction 0.4, shaken": dict(mu=.4, quake=(0, 3.15)), "slip: friction 0.5, shaken": dict(mu=.5, quake=(1, 5.25)),
      "worn 25 mm everywhere outside, shaken": dict(worn=.082, quake=(1, 3.15)), "worn 87 mm, shaken": dict(worn=.285, quake=(1, 3.15)), "worn 87 mm, snow 5.5 kPa": dict(worn=.285, snow=lambda x, y: 5.5), "worn 150 mm, shaken": dict(worn=.49, quake=(1, 2.1)),
      "floors: 2.5 kPa on them": dict(floors=2.5), "floors: 2.5 kPa, shaken": dict(floors=2.5, quake=(0, 3.15)), "floors: 2.5 kPa, shaken harder": dict(floors=2.5, quake=(1, 5.25)), "stage: no roof yet": dict(roof=False, quake=(1, .5)), "stage: no roof yet, full design earthquake": dict(roof=False, quake=(0, 1.)),

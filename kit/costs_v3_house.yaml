@@ -11,6 +11,7 @@ props:            {v: [25000, 60000], unit: "$: timber centres for the arches, p
 chimney:          {v: [18000, 50000], unit: "$ each: granite stack over a wall's peak, flue tiles or liner space, three courses lapped over the slabs", src: ASSUMED}
 porch:            {v: [15000, 45000], unit: "$: two granite posts and a slab over the front door", src: ASSUMED}
 recess_ft2:       {v: [35, 80], unit: "$/ft2 of the set-back front: stone flags, insulated oak ceiling over it", src: ASSUMED}
+switch_ft2:       {v: [80, 200], unit: "$/ft2 of window: the inner pane as a laminated switchable one (PDLC), frosted without power and clear with it; on the warm side, in its own bead so that it is changed without the sealed unit; wiring and switch in", src: "laminated glass $80-150 (Alberta Infrastructure, series 21, 2025), US$85-150 (HomeGuide, HomeAdvisor); less the pane it replaces. Film ($25-70) is not for wet rooms"}
 panel_ft2:        {v: [70, 190], unit: "$/ft2: insulated oak-boarded panel in a glazed wall", src: ASSUMED}
 # after the price review of 2026-12-24
 glass_door:       {v: [5000, 14000], unit: "$ each: hinged leaf with its lock and threshold in a glazed wall, over the price of the same glass fixed", src: ASSUMED}
