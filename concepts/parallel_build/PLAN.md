@@ -1,6 +1,6 @@
 # Building it in parallel, with room for newcomers (proposal, 2026-12-23)
 
-Not approved by an engineer or a safety professional. Newcomer rates and team sizes are ASSUMED until the trial wall.
+Not approved by an engineer or a safety professional. Newcomer rates and team sizes are ASSUMED until the trial wall. Brought up to date 2026-12-25 for the roof of bay-long bars.
 
 **Idea:** three small professional crane crews set the heavy stone. Everything else is broken into jobs that can be taught in under an hour, done on the ground or on a finished floor, and checked with a gauge.
 
@@ -8,12 +8,12 @@ Not approved by an engineer or a safety professional. Newcomer rates and team si
 Every stone waits for the ones it rests on; crews stay 20 ft apart; one support frame up to three crews, two beyond (four gave the same with one).
 | Crane crews | Working days |
 |---|---|
-| 1 | 846 |
-| 2 | 425 |
-| **3** | **285** |
-| 4 | 215 |
-| 6 | 146 |
-| 8 | 111 |
+| 1 | 817 |
+| 2 | 411 |
+| **3** | **275** |
+| 4 | 207 |
+| 6 | 140 |
+| 8 | 109 |
 
 Optimistic: it leaves out crane swing overlaps, bracing, inspections, late trucks and floors closed under a lift. The crew hours per stone are ASSUMED. The gain is real to about four; beyond that the site, trucks and floors are likely to limit it.
 Three crews from June with no setting in January and February: about 16 months, against about two years for two crews.
@@ -36,10 +36,27 @@ The walls join across fronts by stepping courses back. The hall goes first at ea
 | Level | Training (ASSUMED) | Jobs |
 |---|---|---|
 | Green | safety induction + 30 min | wash and brush stones, sort by number, gauge checks, crates, carry insulation, sieve sand, tidy, photograph each course, meals |
-| Blue | green + half a day with a lead | fit insulation (about 14,700 boards of 6.6 kg), place stones under 25 kg (11,900: ties, struts, keys, strips), spread lime beds, mix lime (goggles and gloves: quicklime burns), fill |
+| Blue | green + half a day with a lead | fit insulation (about 14,700 boards of 6.6 kg), place stones under 25 kg (8,100: ties, roof plates, keys, baffles, strips), spread lime beds, mix lime (goggles and gloves: quicklime burns), fill |
 | Black | licensed or proven | cranes, rigging and signals, stones over 25 kg, ribs, frame, braces, scaffold, work at height, blasting, electrical, gas, plumbing |
 
-The small stones are half the count but 0.5% of the weight. Newcomers do not make the cranes faster by lifting; they do it by having every stone clean, checked, in order and its bed ready.
+The small stones are two fifths of the count but 0.5% of the weight. Newcomers do not make the cranes faster by lifting; they do it by having every stone clean, checked, in order and its bed ready.
+
+## The roof
+| Pieces | Number | Tonnes | Crew hours |
+|---|---|---|---|
+| Roof bars, 3 to 10 ft long, up to 5.4 t (359 field, 28 eave, 54 verge) | 441 | 1,693 | 439 |
+| Ridge saddles | 41 | 41 | 19 |
+| Plates under the bars (1,824) and loose ridge strips (36) | 1,860 | 25 | 49 |
+| Strips in the side joints | 410 | 1 | 8 |
+
+516 crew hours in all, 42 of them the site crane taking the 248 bars of 4.9 and 5.4 t off the truck: about 38 working days for two crews.
+
+One bar, after its planks are keyed and the glass boards are down:
+1. The plates go through their slots in the boards, which hold them at their lean. Every foot goes into a fresh 4 mm lime bed in the plank's rebate (a Blue job to mix; setting on the roof is Black).
+2. The bar comes straight down from the crane past its plates (one wall of each slot is plumb), while the beds are soft. Nobody's hands go under it: it is steered from its ends.
+3. The loose strip goes in its side joint. Each course is laid from its right-hand end.
+
+A bar that will not sit is lifted clear and its beds are spread again; it is not rocked into place.
 
 ## A newcomer's day
 Induction (1 h) -> colour vest -> paired with a lead (at most five each) -> one job card -> one gauge -> lead signs the course. No newcomer job is on the critical path: if nobody turns up, the cranes still run.

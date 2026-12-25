@@ -7,7 +7,7 @@ if not os.path.exists(C):
     import takeoff,yaml
     cfg=yaml.safe_load(open(R+"/concepts/transport/inputs.yaml")); bill=json.load(open(R+"/out/v2/bill.json")); rows,B,P,h=takeoff.stone_and_steel(cfg,bill); H=cfg["schedule"]["setting_h"]
     hr=[(r["hours"] if r["hours"] is not None else (H["hand_piece"][1] if r["t"]*1000<=H["hand_kg"] else H["piece"][1]+H["tonne"][1]*r["t"])) for r in rows]
-    pickle.dump(dict(id=[r["piece"] for r in rows],kind=[r["kind"] for r in rows],stage=[r["part"] for r in rows],sname=[r["stage"] for r in rows],extra=[r["extra_h"] for r in rows],h=hr,t=[r["t"] for r in rows],B=np.array(B)[[r["piece"] for r in rows]],key=[P[r["piece"]].key for r in rows]),open(C,"wb"))
+    pickle.dump(dict(id=[r["piece"] for r in rows],kind=[r["kind"] for r in rows],stage=[r["part"] for r in rows],sname=[r["stage"] for r in rows],extra=[r["extra_h"]+(cfg["site"]["crane_lift_h"] if r["t"]*1.1>cfg["site"]["forklift_t"] else 0) for r in rows],h=hr,t=[r["t"] for r in rows],B=np.array(B)[[r["piece"] for r in rows]],key=[P[r["piece"]].key for r in rows]),open(C,"wb"))
 D=pickle.load(open(C,"rb")); B=D["B"]; n=len(B); hr=np.array(D["h"]); ex=np.array(D["extra"]); st=np.array(D["stage"]); kd=np.array(D["kind"]); cx=(B[:,:3]+B[:,3:])/2
 # rests on: boxes touch and the other one's middle is lower
 tol=.12; pre=[set() for _ in range(n)]; o=np.argsort(B[:,0])

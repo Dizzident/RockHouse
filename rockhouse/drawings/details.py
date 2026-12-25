@@ -491,7 +491,7 @@ def envelope_sheet(h, proj):
     s5 = .75; v = View(sh, "Roof section through the struts", (.9, 1.5), (8.4, 9.9), (yr - 5.0, zr - 6.0), s5, '3/4" = 1\'-0"'); u1 = yr - 5.0 + 8.4 / s5; z1 = zr - 6.0 + 9.9 / s5
     c0, c1 = R_["plank_in"] / 12 / cs, (R_["plank_in"] + R_["cg_in"]) / 12 / cs; zp_ = h.z_plank
     ins(v, sg.Polygon([(yr - 6, zp_(yr - 6) + c0), (u1 + 1, zp_(u1 + 1) + c0), (u1 + 1, zp_(u1 + 1) + c1), (yr - 6, zp_(yr - 6) + c1)])); cutv(v, "x", xr, (yr - 5.1, zr - 6.1, u1, z1))
-    for tip, at, txt in (((yr, zr), (yr - 4.8, zr + 6.0), f"Granite plates {'RTA and RTB' if bay else 'RTu and RTd'}, {inch(rp['strut_in'])} x {inch(rp['strut_w'])}, {'two of each a bay-long bar' if bay else 'one of each a bar'}:\none leans up the slope, one down, from the plank's rebate"), ((yr + 1.2, zp_(yr + 1.2) + (c0 + c1) / 2), (yr + 1.8, zr - 4.0), f"Cellular glass {R_['cg_in']:g} in on the planks"),
+    for tip, at, txt in (((yr, zr), (yr - 4.8, zr + 6.0), f"Granite plates {'RTA and RTB' if bay else 'RTu and RTd'}, {inch(rp['strut_in'], 16)} x {inch(rp['strut_w'])}, {'two of each a bay-long bar' if bay else 'one of each a bar'}:\none leans up the slope, one down, from the plank's rebate"), ((yr + 1.2, zp_(yr + 1.2) + (c0 + c1) / 2), (yr + 1.8, zr - 4.0), f"Cellular glass {R_['cg_in']:g} in on the planks"),
                          ((yr - 1.0, zp_(yr - 1.0) + c0 / 2), (yr - 4.8, zr - 4.6), f"Sandstone plank {R_['plank_in']:g} in, bare below"), ((yr + .5, zp_(yr + .5) + c1 + .9), (yr - 4.8, zr + 4.6), f"Granite roof bar {R_['granite_in']:g} in over a {R_['cavity_in']:g} in drained cavity")):
         v.note(tip, at, txt, .085)
     # 6. grade line: the glass runs down to the footing (west gable, looking north)
@@ -715,7 +715,7 @@ def framing(h, proj):
     sh.side_notes([f"1. At every frame: one solid sandstone rib, {2 * h.p['rib']['leaf_in']:.0f} in wide, a pointed arch from wall to wall. It carries the roof on its own: no rafters, ties or columns (owner, 2026-12-22). How the roof locks together, and the order of work: S-106.",
         f"2. Sandstone roof planks (drawn as set by the model), {h.p['roof']['plank_in']:.0f} in thick ({ST.Joint(h, 'roof').plank_hall:g} in over the hall), one roof course ({ST.Joint(h, 'roof').course:.2f} in) wide up the slope, span rib to rib (wing bays {ftin(h.bays[0])}, hall bays {ftin(h.bays[1])}). The first plank of each bay is granite (eave). Ends meet on the middle of the rib.",
         f"3. Each plank end sits on a level seat sawn in a rib wedge ({ST.Joint(h, 'roof').seat[0]:g} in deep), so nothing relies on friction to stay on the slope. See ST-105.",
-        "4. Gables and cross walls carry planks directly.", f"5. Granite roof bars over the planks: {Rj_w(h)} in long, {ST.Joint(h, 'roof').course:.2f} in courses on the slope, sawn side lap. See ST-101 to ST-103."]); out.append(sh)
+        "4. Gables and cross walls carry planks directly.", f"5. Granite roof bars over the planks: {KD.bar_words(h)}; courses of {ST.Joint(h, 'roof').course:.2f} in on the slope, sawn side lap. They are {KD.TONE}. See ST-101 to ST-103."]); out.append(sh)
     out.append(stone_roof(h, proj)); return out
 
 
@@ -726,7 +726,7 @@ def stone_roof(h, proj):
     T = [("P108", "Plank with its grooves", 1, f"Two grooves in each bed for the keys, just clear of the ribs where a plank bends least; one in each end for a tongue. All sawn straight through."),
          ("DK", "Deck key", 3, f"Granite dovetail wedge, {D_['key']['end']:g} in at the ends, {D_['key']['waist']:g} at the waist, {D_['key']['z'][1] - D_['key']['z'][0]:g} high. Dropped in from above and driven tight. {c_('DK', 'DK4', 'DK1'):,} set."),
          ("DT", "Deck tongue", 3, f"Level granite wedge in the ends of two planks on one rib, {D_['tongue']['h']:g} in high. Slid in from the uphill side before the next course. {c_('DT'):,} set."),
-         ("RTA" if bay else "RTu", f"Leaning plate {'RTA' if bay else 'RTu'}", 2, f"Granite, {inch(R.strut)} x {inch(R.plate_w)}, leaning up the slope. Its partner {'RTB' if bay else 'RTd'} leans down. {'A pair of each under every bay-long bar, one pair at each end' if bay else 'Every bar stands on one of each'}, so no shaking tips both. {c_('RTu', 'RTd', 'RTr', 'RTA', 'RTB'):,} set."),
+         ("RTA" if bay else "RTu", f"Leaning plate {'RTA' if bay else 'RTu'}", 2, f"Granite, {inch(R.strut, 16)} x {inch(R.plate_w)}, leaning up the slope. Its partner {'RTB' if bay else 'RTd'} leans down. {'A pair of each under every bay-long bar, one pair at each end' if bay else 'Every bar stands on one of each'}, so no shaking tips both. {c_('RTu', 'RTd', 'RTr', 'RTA', 'RTB'):,} set."),
          ("RB", "Side-joint strip", 2, f"Loose granite, {inch(q['t'])} thick, in a kerf of each bar behind the lap: a second line against rain, and the stop that keeps the bars on their plates. {c_('RB', 'RBr', 'RBD'):,} set."),
          ("RDv54L", "Verge bar, two courses", .6, "Two courses in one stone with its leg over the plank ends, standing on plates like its neighbours.") if bay else ("RJLv", "Verge bar, 54 in", .6, "One and a half bars in one piece with its leg over the plank ends. It replaces the half bar at the gables, which had one plate to stand on.")]
     for i, (code, name, sc, txt) in enumerate(T):
@@ -760,9 +760,6 @@ def stone_roof(h, proj):
 
 
 def t_(h): return h.tw
-
-
-def Rj_w(h): return f"{h.p['stone_unit']['roof']['width']:.0f}"
 
 
 def steel_rows(h):

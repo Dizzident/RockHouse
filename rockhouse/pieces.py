@@ -20,11 +20,11 @@ from manifold3d import Manifold
 from .model import House, ROOT
 from .scene import box, union
 from .stone import Kit, two_course, attic_seat, rib_pockets, roof_axes, short_springers, strut_rows, strut_x, pocketed, ZX, fixes, bond_cut
-from . import heater as HT
+from . import heater as HT, rejects
 
 OUT = ROOT / "out" / "pieces"; COLS = 128
 
-SOURCES = ("out/model.json", "params.yaml", "kit/stones.yaml", "rockhouse/pieces.py", "rockhouse/stone.py", "rockhouse/kit.py")      # what the pieces are made from
+SOURCES = ("out/model.json", "params.yaml", "kit/stones.yaml", "rockhouse/pieces.py", "rockhouse/stone.py", "rockhouse/kit.py", "rockhouse/rejects.py")      # what the pieces are made from
 
 
 def fingerprint(root=ROOT):
@@ -781,6 +781,14 @@ def sawn_sandstone(n=1024):
     Image.fromarray((np.clip(rgb, 0, 1) * 255).astype("u1")).save(OUT / "P_sawn.jpg", quality=93); Image.fromarray(((N * .5 + .5) * 255).astype("u1")).save(OUT / "P_sawn_n.png"); Image.fromarray((np.clip(.86 + .05 * grain, 0, 1) * 255).astype("u1")).save(OUT / "P_sawn_r.jpg", quality=93)
 
 
+def marks(P):
+    """marks.exr: rejects.MARKS texels a piece, COLS pieces to a row, as data.exr is laid out: tone and marks (rejects.texels) of the roof's stones, metres,
+    x east, y north, z up. The rest have tone 1 1 1, w 0: they keep their slot's photo."""
+    D = np.zeros((math.ceil(len(P) / COLS), COLS * rejects.MARKS, 4), "f4"); D[:, 0::rejects.MARKS, :3] = 1
+    for i, A in rejects.roof_v2(P).items(): rejects.texels(D, i // COLS, i % COLS * rejects.MARKS, A)
+    return D
+
+
 def main():
     sys.path.insert(0, str(ROOT / "landscape")); import glb
     h = House(); s = Shell(h); P = s.P; t0, dur, c = schedule(P); pos, Rs, full, V = lay(P, t0, c, ground_height()); sh = shades(P, c); OUT.mkdir(parents=True, exist_ok=True); N = len(P); M = {}; M2 = np.diag([1., -1., 1.])
@@ -792,7 +800,8 @@ def main():
     tri = glb.write(OUT / "pieces.glb", M, .3048); v, n, f = flat(rock(h)); a = abs(n); uv = np.where((a[:, 2] > .5)[:, None], v[:, :2], np.where((a[:, 0] > .5)[:, None], v[:, 1:], v[:, ::2])); glb.write(OUT / "rock.glb", {"P_rock": glb.Mesh().add("V_rock", v, n, uv * .3048, (1, 1, 1, 1), f)}, .3048); sawn_sandstone(); write_exr(OUT / "data.exr", D)
     C = Counter(p.kind for p in P); vol = Counter()
     for p in P: vol[p.mat] += p.m.volume()
-    json.dump(dict(source=fingerprint(), source_files=list(SOURCES), count=N, cols=COLS, rows=D.shape[0], kinds=C, types=len({p.code for p in P if p.code}), stacked_perpends=s.stacked, volume_cf={k: round(v) for k, v in vol.items()}, yards=YARDS, phases=PHASE), open(OUT / "pieces.json", "w"), indent=1); np.savez(OUT / "check.npz", pos=pos, c=c, R=Rs, t0=t0, dur=dur); print(N, "pieces", tri, "triangles", dict(C), "no room for", full); return P, pos, Rs, c, t0
+    write_exr(OUT / "marks.exr", marks(P))
+    json.dump(dict(marks="marks.exr", source=fingerprint(), source_files=list(SOURCES), count=N, cols=COLS, rows=D.shape[0], kinds=C, types=len({p.code for p in P if p.code}), stacked_perpends=s.stacked, volume_cf={k: round(v) for k, v in vol.items()}, yards=YARDS, phases=PHASE), open(OUT / "pieces.json", "w"), indent=1); np.savez(OUT / "check.npz", pos=pos, c=c, R=Rs, t0=t0, dur=dur); print(N, "pieces", tri, "triangles", dict(C), "no room for", full); return P, pos, Rs, c, t0
 
 
 if __name__ == "__main__":

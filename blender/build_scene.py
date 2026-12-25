@@ -77,6 +77,21 @@ def granite(name, stops, rough=.5, island=True, joints=None, spk=220):
     return g.set(c, rough)
 
 
+def sorted_granite(name, grey, rough, spk=220):
+    """v2's roof: the granite's grain as granite() draws it, under each stone's tone (the point attribute rj_tone) and marks (roof_rejects.py)."""
+    g = granite(name, [(0, grey), (1, grey)], rough, island=False, spk=spk); T = g.node_tree; sock = next(n for n in T.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"]; base = sock.links[0].from_socket
+    a = T.nodes.new("ShaderNodeAttribute"); a.attribute_name = "rj_tone"; mul = T.nodes.new("ShaderNodeVectorMath"); mul.operation = "MULTIPLY"; T.links.new(base, mul.inputs[0]); T.links.new(a.outputs["Vector"], mul.inputs[1])
+    import roof_rejects; T.links.new(roof_rejects.draw(T, mul.outputs[0]), sock)
+
+
+def sorted_roof(o, rj):
+    """A roof part whose stones carry their own tone (rockhouse.scene roof_stones). The material is made here, not in mats(): v3 and v4 run this script's text
+    for its materials and never come this way."""
+    sys.path.append(str(ROOT / "blender")); import roof_rejects
+    if "granite_sorted" not in MAT: sorted_granite("granite_sorted", (.312, .293, .285), .48)      # as dark on average as granite_roof (the stones' mean tone is .91), as warm as the game's (ROOF_WARM)
+    roof_rejects.write(o.data, rj); o.data.materials[0] = MAT["granite_sorted"]
+
+
 def mats():
     granite("granite", [(0, (.52, .50, .49)), (.3, (.66, .62, .59)), (.55, (.44, .44, .46)), (.8, (.74, .60, .54)), (1, (.58, .56, .56))], .42)
     granite("granite_roof", [(0, (.20, .21, .23)), (.5, (.28, .28, .30)), (.8, (.36, .31, .30)), (1, (.24, .25, .27))], .48)
@@ -368,7 +383,8 @@ def house():
     for p in sorted((OUT / "scene").glob("*.npz")):
         if p.stem == "heater_column": heater_column(); continue
         if p.stem == "heater_fire": heater_flames(); continue
-        d = np.load(p, allow_pickle=False); c = "detail" if p.stem.startswith("detail") else ("site" if str(d["mat"]) == "flags_out" else "house"); mt = str(d["mat"]); mt = ("oak_z" if "trim" in p.stem else "oak_y" if "stringer" in p.stem else "oak_x") if mt == "oak" else mt; mesh(p.stem, *(grid_cut(d["v"], d["f"]) if p.stem.startswith(("drywall", "partitions", "theater_walls", "ceilings")) else (d["v"], d["f"])), mt, c)
+        d = np.load(p, allow_pickle=False); c = "detail" if p.stem.startswith("detail") else ("site" if str(d["mat"]) == "flags_out" else "house"); mt = str(d["mat"]); mt = ("oak_z" if "trim" in p.stem else "oak_y" if "stringer" in p.stem else "oak_x") if mt == "oak" else mt; o = mesh(p.stem, *(grid_cut(d["v"], d["f"]) if p.stem.startswith(("drywall", "partitions", "theater_walls", "ceilings")) else (d["v"], d["f"])), mt, c)
+        if "rj" in d.files: sorted_roof(o, d["rj"])
     for s in "LR":                                                       # front door pulls move with the leaves
         o = bpy.data.objects.get("door_front_" + s)
         if o is None: continue

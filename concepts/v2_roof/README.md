@@ -1,6 +1,6 @@
 # Roof of bay-long bars
 
-A second roof for v2, behind a switch: `roof.bars: bay` in params.yaml, or `RH_ROOF_BARS=bay` to try it without editing. The default, `short`, is the house as it was.
+**Adopted on 2026-12-25: this is v2's roof now** (`roof.bars: bay` in params.yaml, the default), cut from sound granite that quarries refuse for its colour, sorted by tone, darkest at the eaves. The old 36 in bars stay behind the switch only (`roof.bars: short`, or `RH_ROOF_BARS=short`). Below, "before" and "today's" mean that old roof.
 
 ## Why
 The roof of 36 in bars is about 8,100 stones: each bar with two plates and two strips. Most bars here run from rib to rib, two courses high, so there are about 2,800.
@@ -18,10 +18,10 @@ Beside the hall's low roof the one-course bars' plates stand 9 in further in.
 Every bar under the ridge row has a weep 18 in from both ends, so a length has one code. The planks' heel rebate is 1/2 in wider (to 8 3/4 in) and the deck tongue sits as much higher.
 
 ## Numbers
-| | now | new |
+| | before | now |
 |---|---|---|
 | roof bars | 1,991 | 441 |
-| plates | 4,166 | 1,860 |
+| plates and ridge strips | 4,166 | 1,860 (1,824 plates) |
 | side-joint strips | 1,934 | 410 |
 | all stones of the house | 24,732 | 19,352 |
 | stone types | 247 | 260 |
@@ -34,10 +34,12 @@ Every bar under the ridge row has a weep 18 in from both ends, so a length has o
 | roof bars of refused granite sorted by tone: roof | 6.84 / 17.89 / 32.32 | 2.60 / 6.72 / 12.27 |
 | the same: house | 27.86 / 64.23 / 111.62 | 23.59 / 52.99 / 91.42 |
 
+**The final prices**, with the price book as it now is, low / mid / high, C$M: the house 23.31 / 52.32 / 90.49, of which the roof 2.86 / 7.66 / 14.30. The price rows above and below this line were made with the price book as it was before two corrections (the tapered sides of the keys count as passes of the saw; a pass is priced by the length of its run).
+
 With stones up to 13 ft the roof would cost 3.18 / 7.97 / 14.68 and the house 24.17 / 54.25 / 93.85: that is what the shorter stones cost.
 All prices are estimates from kit/costs.yaml. Long prime bars are priced per m3 like short ones, which a quarry has not confirmed.
 
-**The saving holds if a cut is priced by its length.** With every stone of both houses priced by the run each pass is made along (the price book's rate standing for 3 ft), today's house is 28.19 / 64.67 / 112.49 and this one 24.02 / 53.75 / 92.91, so the middle saving goes from C$11.1M to 10.9M only. cost.py still charges per piece, so this correction is not in the table above.
+**The saving holds with a cut priced by its length** (now in cost.py). With every stone of both houses priced by the run each pass is made along, the old house came to 28.19 / 64.67 / 112.49 and this one to 24.02 / 53.75 / 92.91, both with prime roof bars: the middle saving went from C$11.1M to 10.9M only.
 
 ## Saw and crane
 No roof stone is longer than 10 ft or heavier than 5.5 t. Ordinary quarry blocks (up to about 3.3 m, assumed) and bridge saws (about 3.5 x 2 m, assumed) will do.
@@ -45,8 +47,8 @@ The transport plan has a crane on each long side, about 9 m off the wall, liftin
 The furthest roof stones, at the ridge, are about 17.7 m from it in plan and about 20 m up, so it reaches them with the heaviest stone. The plan fixes no exact crane positions.
 
 ## Tests
-- Switch off: the pieces, the bill, the 316 checks, and the report's and drawings' text are as before.
-- Switch on: no stone overlaps another, joints keep today's gaps. All 338 checks pass.
+- Switch off, before the default changed: the pieces, the bill, the 316 checks, and the report's and drawings' text were as before.
+- Switch on: no stone overlaps another, joints keep the old gaps. All 338 checks pass.
 - U value of the roof: 0.176 against 0.199. **It rests on a changed allowance for air gaps in the glass**: ISO 6946 Annex F level 1 (0.01) for this roof, where today's is checked at level 2 (0.04). Level 2 is for air that can get round from the warm side to the cold; here two layers of boards, joints staggered, lie on the planks (BRE BR 443, 4.8.1). At level 2 this roof would read 0.203, over the limit.
 - With the same allowance on both, the new roof's plates lose 3.7 W/K more heat than today's, about 430 kWh a year (of a house at 975 W/K).
 - The bar as a beam (120 in, the row above on it, 1-in-10,000-year snow and hail): 0.88 of 5.15 MPa; 2.28 after 10,000 years of the upper weathering rate. Lifted by its ends: 1.26 of 5.15.
@@ -69,3 +71,4 @@ The furthest roof stones, at the ridge, are about 17.7 m from it in plan and abo
 ## Open
 - A price from one shop for one RD120.
 - A real joint of this length, built and spray-tested.
+- Prime or refused blocks of about 10.7 ft confirmed by a quarry.

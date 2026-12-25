@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.586689815
+2461400.7883796296
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.588217593
+2461400.789652778
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{B1B238FB-86E4-4AF4-BE51-1BB3521B6AD2}
+{21E92D87-CC2F-4020-8FBF-5FF59F35E95F}
   9
 $VERSIONGUID
   2
-{9C75E14E-9641-4706-9CC1-67AD43836882}
+{EE6DB448-E5FF-47D3-A02E-81777DF93FFB}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -6217,7 +6217,7 @@ AcDbMText
  71
 1
   1
-Date: 2026-12-18\PVersion: v2    Revision: C\PDrawn: RockHouse parametric model
+Date: 2026-12-25\PVersion: v2    Revision: D\PDrawn: RockHouse parametric model
   7
 Arial
   0
@@ -27311,7 +27311,7 @@ AcDbMText
  71
 4
   1
-10
+9
   7
 Arial
   0
@@ -27449,7 +27449,7 @@ AcDbMText
  71
 4
   1
-555
+551
   7
 Arial
   0
@@ -27477,7 +27477,7 @@ AcDbMText
  71
 4
   1
-1,096
+1,089
   7
 Arial
   0
@@ -27559,7 +27559,7 @@ AcDbMText
  71
 4
   1
-2,032
+482
   7
 Arial
   0
@@ -27587,7 +27587,7 @@ AcDbMText
  71
 4
   1
-821
+838
   7
 Arial
   0
@@ -27615,7 +27615,7 @@ AcDbMText
  71
 4
   1
-1,870
+1,908
   7
 Arial
   0
@@ -27697,7 +27697,7 @@ AcDbMText
  71
 4
   1
-4,166
+1,860
   7
 Arial
   0
@@ -27725,7 +27725,7 @@ AcDbMText
  71
 4
   1
-10
+12
   7
 Arial
   0
@@ -27753,7 +27753,7 @@ AcDbMText
  71
 4
   1
-23
+27
   7
 Arial
   0
@@ -27835,7 +27835,7 @@ AcDbMText
  71
 4
   1
-1,934
+410
   7
 Arial
   0
@@ -27863,7 +27863,7 @@ AcDbMText
  71
 4
   1
-1
+0
   7
 Arial
   0
@@ -27891,7 +27891,7 @@ AcDbMText
  71
 4
   1
-3
+1
   7
 Arial
   0
@@ -28101,7 +28101,7 @@ AcDbMText
  71
 1
   1
-Counts and volumes of the stones the model sets (24,715 in all); the catalogue is on ST-106.\PAdd spares and paving. Wall finish behind cabinets and in wet rooms: cement board.
+Counts and volumes of the stones the model sets (19,335 in all); the catalogue is on ST-106.\PAdd spares and paving. Wall finish behind cabinets and in wet rooms: cement board.
   7
 Arial
   0
@@ -29211,7 +29211,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T19:04:50.818219+00:00
+1.4.5 @ 2026-12-25T23:55:16.459672+00:00
   0
 VISUALSTYLE
   5
@@ -35773,7 +35773,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T19:07:02.793729+00:00
+1.4.5 @ 2026-12-25T23:57:06.753106+00:00
   0
 ENDSEC
   0

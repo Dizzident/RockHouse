@@ -28,6 +28,7 @@ site:
   crane_t: 6.0                  # what a 60 t class crane with full counterweight lifts at about 19 m (Liebherr LTM 1060-3.1 chart, 85 % of tipping: 8.3 t at 15 m, 7.2 at 17, 6.5 at 18, 5.1 at 21, 4.1 at 24; slings and hook count). 19 m is ASSUMED to be the longest reach: a crane on each long side, about 9 m off the wall
   forklift_t: 4.5               # ASSUMED: what the telehandler lifts close in
   lift_h: [140, 157, 180]       # $/h to lift goods on and off: 10 m telehandler 97.40 (OPSS.PROV 127) + operator, ASSUMED 45 to 80
+  crane_lift_h: 0.17            # ASSUMED crew hours to take a piece the telehandler cannot lift off the truck with the site crane (10 minutes, the crane off setting)
   rehandle_after_days: 60       # ASSUMED: calendar days after which a piece has been moved once more
   rehandle_t: 8                 # ASSUMED $/t for that
   finance: 0.06                 # ASSUMED yearly cost of the money tied up in goods lying on site
@@ -74,6 +75,7 @@ packing:
   stackable: 2                  # ASSUMED layers for a CSV piece marked stackable: yes
   layers: {footing: 2, sandstone_wall: 2, granite_pier: 2, granite_wall: 2, granite_head: 2, sandstone_rib: 1, sandstone_plank: 3, granite_plank: 3, granite_roof: 3,
            granite_eave: 2, granite_verge: 1, granite_ridge: 1, granite_sill: 2, granite_stack: 1, steel: 2, crate: 2, glass: 1}      # ASSUMED, this house: layers on bearers, first needed on top
+  long_bar: {over_m: 1.5, layers: 2}    # ASSUMED, this house: roof and eave bars longer than this (up to 3.25 m, 5.4 t) ride two high, each on two bearers; in place of the 36 in bars' layers above
   split_wide_steel: true        # this house only: steel rings wider than a truck come in two bolted halves (a change to the design)
 
 glass:                          # this house only: cellular glass

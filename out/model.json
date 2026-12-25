@@ -4,8 +4,8 @@
    "name": "RockHouse",
    "version": "v2",
    "address": "Muskoka / Canadian Shield, Ontario (site to be confirmed)",
-   "rev": "C",
-   "date": "2026-12-18",
+   "rev": "D",
+   "date": "2026-12-25",
    "status": "ISSUED FOR ENGINEERING REVIEW - NOT FOR CONSTRUCTION"
   },
   "plan": {
@@ -113,13 +113,52 @@
    "eave_break_in": 4.0,
    "eave_break_hall_in": 1.0,
    "granite_in": 18.0,
+   "bars": "bay",
    "overhang": 1.5,
    "wing_overhang": 1.5,
    "verge": 1.25,
    "hall_past": 0.25,
    "course": 2.3048861,
    "seat_in": 6.0,
-   "seat_rise_in": 7.0
+   "seat_rise_in": 7.0,
+   "bay": {
+    "strut_in": 1.18,
+    "strut_w": 7.5,
+    "dU_gaps": 0.01,
+    "heel": 2.5,
+    "lanes": [
+     1.0,
+     9.0
+    ],
+    "verge": 7.0,
+    "step_in": 9.0,
+    "max_in": 120,
+    "short_in": 36,
+    "strut_lean": {
+     "foot": [
+      36.725,
+      36.98
+     ],
+     "head": [
+      42.3,
+      34.0
+     ]
+    },
+    "double": {
+     "foot": [
+      36.69,
+      55.25
+     ],
+     "head": [
+      46.5,
+      49.75
+     ]
+    },
+    "hall_sides": [
+     54,
+     66
+    ]
+   }
   },
   "deck": {
    "key": {

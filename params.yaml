@@ -1,6 +1,6 @@
 # RockHouse parameters. Lengths in FEET unless the key says otherwise. x = east, y = north, z = up.
 # Origin: inner sandstone face of the west gable / south wall, z = 0 at finished main floor.
-project: {name: RockHouse, version: v2, address: "Muskoka / Canadian Shield, Ontario (site to be confirmed)", rev: C, date: "2026-12-18",
+project: {name: RockHouse, version: v2, address: "Muskoka / Canadian Shield, Ontario (site to be confirmed)", rev: D, date: "2026-12-25",
   status: "ISSUED FOR ENGINEERING REVIEW - NOT FOR CONSTRUCTION"}
 
 plan: {length: 112.0, depth: 50.0, wing: 36.0, hall: 36.0, cross_wall: 2.0}

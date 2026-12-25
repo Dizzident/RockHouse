@@ -6,7 +6,7 @@ import shutil
 import numpy as np
 from manifold3d import Manifold, CrossSection, Mesh
 from .model import House, ROOT
-from . import heater as HT
+from . import heater as HT, rejects
 from .stone import Joint, _ccw, block, backing, _xf
 
 OUT = ROOT / "out" / "scene"
@@ -36,12 +36,15 @@ class Scene:
     def __init__(self, h):
         self.h = h; self.parts = {}; self.under = self._under_roof(); self.cuts = self._openings(); self._shell = None
 
-    def pieces(self, *parts, faces=None):
-        """Union of the loose pieces that belong to the named parts (and, if given, to walls with these face letters)."""
+    def shell(self):
         if self._shell is None:
             from .pieces import Shell
             self._shell = Shell(self.h)
-        return union([p.m for p in self._shell.P if p.part in parts and (faces is None or p.key[2] in faces)])
+        return self._shell
+
+    def pieces(self, *parts, faces=None):
+        """Union of the loose pieces that belong to the named parts (and, if given, to walls with these face letters)."""
+        return union([p.m for p in self.shell().P if p.part in parts and (faces is None or p.key[2] in faces)])
 
     def add(self, name, mat, m):
         if not m.is_empty(): self.parts[name] = (mat, m)
@@ -650,10 +653,25 @@ class Scene:
             J = Joint(self.h, kind)
             for nm, m in (("block", block(J)), ("backing", backing(J))): self.add(f"detail_{kind}_{nm}", "detail", m.scale((1 / 12,) * 3))
 
+    def roof_stones(self):
+        """The roof's stones side by side, not joined as in parts: every one an island of the mesh, its own corners, so that it has its own tone and marks
+        (rj, rockhouse/rejects.py) and export_viewer can open the joints round it. part -> v (feet), f, rj."""
+        if not any(n in self.parts for n in rejects.PARTS): return {}
+        P = self.shell().P; F = rejects.roof_v2(P); out = {}
+        for n in rejects.PARTS:
+            V, T, R, at = [], [], [], 0
+            for i, p in enumerate(P):
+                if p.part != n: continue
+                q = p.m.to_mesh(); v = np.asarray(q.vert_properties)[:, :3].astype("f4"); V.append(v); T.append(np.asarray(q.tri_verts).astype("i4") + at); at += len(v)
+                R.append(np.broadcast_to(rejects.values(F[i]), (len(v), len(rejects.ATTRS), 3)))
+            if V: out[n] = dict(v=np.vstack(V), f=np.vstack(T), rj=np.vstack(R))
+        return out
+
     def save(self):
-        shutil.rmtree(OUT, ignore_errors=True); OUT.mkdir(parents=True)
+        shutil.rmtree(OUT, ignore_errors=True); OUT.mkdir(parents=True); stones = self.roof_stones()
         for n, (mat, m) in self.parts.items():
             if mat in ("insulation", "granite_hidden"): continue                     # inside the walls and the roof: in the audit and the drawings, not rendered
+            if n in stones: np.savez_compressed(OUT / f"{n}.npz", mat=mat, **stones[n]); continue
             q = m.to_mesh(); np.savez_compressed(OUT / f"{n}.npz", v=np.asarray(q.vert_properties)[:, :3].astype("f4"), f=np.asarray(q.tri_verts).astype("i4"), mat=mat)
         d = self.h.export(ROOT / "out" / "model.json"); d["bare"] = [dict(room=r, air=[[round(float(v), 3) for v in m.bounding_box()] for m in M]) for r, M in self.bare_air().items()]
         (ROOT / "out" / "model.json").write_text(__import__("json").dumps(d, indent=1))

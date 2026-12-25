@@ -6,17 +6,17 @@ A granite and sandstone house, with steel only in its floors, for bedrock in Mus
 
 > **Not for construction.** These are unsealed design documents. An Ontario professional engineer must check, correct and seal the structure, and an architect or qualified designer must confirm code compliance, before a permit application or any building work.
 
-This is **v2** (revision C), and beside it [**v3**](#v3-a-smaller-house-for-under-c10m), a smaller house for under C$10M, and [**v4**](#v4-the-same-house-with-plainer-rooms-about-c67m), the same with plainer rooms. v1, a 36 ft deep house with two floors, is kept at the git tag `v1`. v2 aims for the most finished floor per dollar. It is 50 ft deep, has a finished attic, and is built from a kit of 247 sawn stone shapes, down from 577 shapes in v2 rev B and 613 in v1.
+This is **v2** (revision D), and beside it [**v3**](#v3-a-smaller-house-for-under-c10m), a smaller house for under C$10M, and [**v4**](#v4-the-same-house-with-plainer-rooms-about-c67m), the same with plainer rooms. v1, a 36 ft deep house with two floors, is kept at the git tag `v1`. v2 aims for the most finished floor per dollar. It is 50 ft deep, has a finished attic, and is built from about 19,400 pieces in 260 sawn stone shapes; v2 rev B had 577 shapes and v1 613. Middle estimate, before land and HST: C$52.3M (23.3 to 90.5).
 
 ## Renderings
 
-Made from the model on 2026-12-24.
+Made from the model on 2026-12-24, the outdoor ones on 2026-12-25 with the new roof.
 
 ### Outside
 
 | | |
 |---|---|
-| ![From the south-west: granite skin, all-stone roof, stone chimney](docs/images/aerial.jpg)<br>From the south-west: granite skin, all-stone roof, stone chimney | ![North side, with the entrance](docs/images/exterior_north.jpg)<br>North side, with the entrance |
+| ![From the south-west: granite skin, stone chimney, and the roof of long granite bars sorted by tone](docs/images/aerial.jpg)<br>From the south-west: granite skin, stone chimney, and the roof of long granite bars sorted by tone | ![North side, with the entrance](docs/images/exterior_north.jpg)<br>North side, with the entrance |
 | ![Front door between the granite piers](docs/images/entry.jpg)<br>Front door between the granite piers | |
 
 ### Great hall
@@ -49,8 +49,8 @@ A freestanding two-storey house in the same stones, for the same 10,000 years: 4
 | ![v3's entrance side, the mirror image of itself](docs/images/v3_front.jpg)<br>Entrance side, the mirror image of itself | ![v3 from the lake side](docs/images/v3_lake.jpg)<br>Lake side |
 | ![Great hall with the soapstone heater](docs/images/v3_hall.jpg)<br>Great hall with the soapstone heater | ![Half built, in the game's build mode](docs/images/v3_half.jpg)<br>Half built, in the game's build mode |
 
-- **Price:** middle estimate C$9.2M (4.2 to 15.5), the inside counted room by room, at the price book that puts v2 at C$66.1M. At v2's flat rate per square foot it is C$10.0M. Not in either: land, HST, and a general contractor's own fee beyond the 10 to 18% for general conditions.
-- **How it saves:** six stone walls stand across the house, and plain granite slabs lie from wall to wall, lapped like clapboards. The slabs are the roof. They only press down, so the roof needs no arch, no buttress and no steel. 1,155 pieces in 23 shapes; v2 has 24,732 pieces.
+- **Price:** middle estimate C$9.2M (4.2 to 15.6), the inside counted room by room, at the price book that puts v2 at C$52.3M. At v2's flat rate per square foot it is C$10.1M. Not in either: land, HST, and a general contractor's own fee beyond the 10 to 18% for general conditions.
+- **How it saves:** six stone walls stand across the house, and plain granite slabs lie from wall to wall, lapped like clapboards. The slabs are the roof. They only press down, so the roof needs no arch, no buttress and no steel. 1,155 pieces in 23 shapes; v2 has 19,352 stones.
 - **What it keeps:** the twisting soapstone heater, bare sandstone, floating stone stairs, light oak, ground-source heat.
 - **What it gives up:** the basement and theater, the whole-house battery (three days of the essentials only), and stone joints that keep the rain out by themselves. A drained gap and a lining that can be renewed do that.
 - **Private at a switch:** the bathroom windows of the entrance side and the glass beside the front door turn from clear to frosted. They are frosted without power.
@@ -62,7 +62,7 @@ Plan, price, checks and the rules it relaxes: [`concepts/v3_house/README.md`](co
 
 ## v4: the same house with plainer rooms, about C$6.7M
 
-v3 stone for stone, with the same checks and the same 10,000 years. Only what is renewed anyway is plainer, and the roof is cut from sound granite that quarries refuse for its colour, sorted by tone. In the game v4 stands in v3's place: pick v3 or v4 in the menu while standing in a room and see it both ways.
+v3 stone for stone, with the same checks and the same 10,000 years. Only what is renewed anyway is plainer, and the roof is cut, like v2's, from sound granite that quarries refuse for its colour, sorted by tone. In the game v4 stands in v3's place: pick v3 or v4 in the menu while standing in a room and see it both ways.
 
 | | |
 |---|---|
@@ -201,7 +201,7 @@ A design-stage sizing for the engineers, not a stamped design.
 
 **Corrected 2026-12-23, adopted 2026-12-24** after the review's services findings.
 
-- **Loads:** design heat load **80 kW** at -30 C: 47 kW through the envelope, 21 air leakage, 5 ventilation, 6 to humidify to 30% and 2 for the
+- **Loads:** design heat load **80 kW** at -30 C: 46 kW through the envelope, 21 air leakage, 5 ventilation, 6 to humidify to 30% and 2 for the
   kitchen hood's make-up air. As first drawn it was 122 kW by the same model (105 without humidifying; the reviewer's figure is 106): a warm house 20 m tall
   draws in far more air at -30 C than the yearly average used before, and no air barrier was named. **The fix is a required 0.6 ACH50**: the joints of the
   sandstone leaf and of the planks are pointed in the bedding lime from outside before the glass goes on, and the bare house is blower-door tested.
@@ -220,7 +220,7 @@ A design-stage sizing for the engineers, not a stamped design.
   it needs an Environmental Compliance Approval (ECA) from Ontario's environment ministry. The owner will apply for it (2026-12-24) and all bedrooms stay; the study, design and application are priced. Not yet applied for or granted.
   A Level IV treatment unit and a raised Type A bed on imported fill on the bare rock.
 - **Power:** a 320 A service (CEC 8-200: 221 A, x 1.25 for growth), a 48 kW propane generator with a 1000 USWG tank (7 days) and an electric vaporizer (the tank gives no useful vapour at -30 C),
-  and a battery of **2,605 kWh** (162 x 16 kWh LFP modules, PCS 45 kW) for three days of the whole house at a -25 C cold snap.
+  and a battery of **2,589 kWh** (161 x 16 kWh LFP modules, PCS 45 kW) for three days of the whole house at a -25 C cold snap.
   An essentials-only battery (well, septic, fridges and the walk-ins, lights, network, fans, circulators) would be **306 kWh**.
 - **Battery cost:** at CATL's recent cell prices (LFP cells US$59-65/kWh, CATL Mall; a TENER-class container US$80-105/kWh), 1.38 CAD/USD and
   0-10% duty, inside a listed system (UL 9540 / CSA C22.2 No. 340) with its PCS, pad, fire separation and install: about $0.49-0.99M whole-house,
@@ -248,17 +248,19 @@ A design-stage sizing for the engineers, not a stamped design.
   - Windows and outer doors sit in the plane of the cellular glass, with deep sandstone reveals inside, and every opening has a stone flat arch over it.
   - The second-floor windows on the long walls are 5 ft wide, set 6 in in from the piers on granite jamb stubs, full height, so the drywall casings round the rib haunches inside stand beside the glass like pilasters, never in front of it (owner, 2026-12-20).
   - The sandstone is warm (19 C on its room face at -35 C outside) and bare in the hall, entry and rec room. Other rooms get a 2 1/2 in service layer and drywall.
-- **Roof:**
-  - 18 in of lapped granite bars, one course per 21 in of rise.
-  - Under them is a 1 in drained cavity, 13 in of cellular glass (roof U 0.199, just under the code's prescriptive 0.1992, water channels counted), then 14 in sandstone planks (17 1/2 in over the hall).
+- **Roof** (new on 2026-12-25: [why, numbers, tests](concepts/v2_roof/README.md)):
+  - 18 in of lapped granite in long bars that run from rib to rib, most of them two courses high (42 in of rise): 441 bars where there were 1,991 short ones. None is longer than 10 ft between its joints; the heaviest weighs 5.4 t.
+  - The bars and ridge saddles are cut from sound granite that quarries refuse for its colour. The blocks are sorted by tone, darkest at the eaves and palest at the ridge; pink and rusty ones are left out.
+  - Under them is a 1 in drained cavity, 13 in of cellular glass, then 14 in sandstone planks (17 1/2 in over the hall). The roof's U is 0.176 where the code's prescriptive limit is 0.1992, water channels counted. That rests on a smaller allowance for air gaps
+    in the glass (ISO 6946 level 1: two layers of boards, joints staggered, tight on the planks). At the level used for the old roof it would read 0.203, just over the limit.
   - At each long wall the warm plank row is cut back 4 in (1 in over the hall) at the line of the wall glass and the joint filled with glass: the eave bridge is broken, stone only.
-  - Each roof bar stands on two granite plates, 3/4 x 4 1/2 in, through the glass, one leaning up the slope and one down, so the glass carries no roof load. Only the loose ridge strips stand on it.
+  - Each two-course bar stands over the ribs on two granite plates at each end, 1.18 x 7 1/2 in, through the glass, one leaning up the slope and one down, their feet in a thin fresh lime bed. So the glass carries no roof load; only the loose ridge strips stand on it.
   - The planks sit on level seats cut in the ribs.
 - **Structure:**
   - **No steel in the roof or the walls** (owner, 2026-12-22). Solid 36 in sandstone ribs, one ring of wedges each, carry the roof as arches braced by granite piers. Galvanized steel carries the floors only.
   - Loose granite keys across the plank joints and tongues across the plank ends turn each roof slope into one plate. In an earthquake it hands the ribs' push to the cross walls and gables (sheet S-106).
   - The piers stand outside the cellular glass; the rib's thrust crosses the glass on granite struts at the frame piers.
-- **Water:** every joint falls outward 10 degrees. In the wall and roof bed joints the upstand is taller than the full design gust can push water (143 mm). The whole roof joint model leaks sooner:
+- **Water:** the new roof keeps the old one's joints, with about a fifth as many upright ones. Every joint falls outward 10 degrees. In the wall and roof bed joints the upstand is taller than the full design gust can push water (143 mm). The whole roof joint model leaks sooner:
   it takes 78 mm of wind head in the field (38 with its gutters blocked), 48 at a corner, 33 at the gables and 12.5 at the hall step, whose path starts outside the wall and drains out. Anything that gets past drains out through the cavity.
   - Studied in `concepts/roof_water` (2026-12-22): each roof side joint has a 2 1/2 x 1 in gutter, a 1/2 in drip kerf under the lip above it and two kerfs in the wash beside the inner joint;
     a loose granite strip stands in a kerf behind each side lap (it also stops the bars sliding off their plates); loose granite strips under the ridge saddle stop wind blowing from slope to slope through the cavity.
@@ -273,8 +275,9 @@ A design-stage sizing for the engineers, not a stamped design.
 The owner's brief of 2026-12-22: the lowest cost that keeps the 10,000-year shell, sold as a way for quarries to turn rejected blocks into a building.
 
 - **Rule:** stone that is only squeezed may come from rejected blocks: walls, skin bars, piers, footings and flat arches
-  that fit a 1.5 x 1.0 x 0.8 m block. Stone that bends or sheds the roof's water stays prime (planks, lintels, sills, ties, roof bars), and so do the ribs, which
-  hold the whole roof. That leaves about 63% of the stone.
+  that fit a 1.5 x 1.0 x 0.8 m block. Stone that bends stays prime (planks, lintels, sills, ties), and so do the ribs, which
+  hold the whole roof. The roof bars must be sound too, but since 2026-12-25 they come from blocks refused only for their colour (482 stones, 642 m3).
+  In all about 73% of the stone is quarry waste: 56% odd blocks, 17% refused for colour.
   Every reject piece is sounded for cracks. Sheet ST-106 marks each type `reject` or `prime`; the rule is `reject` in `kit/stones.yaml`.
 - **Split faces:** faces nobody sees and no load crosses are split, not sawn, with a sawn margin at visible joints: about 29% of the faces of the footings,
   piers and sandstone walls. Beds are always sawn.
@@ -283,11 +286,11 @@ The owner's brief of 2026-12-22: the lowest cost that keeps the 10,000-year shel
 - **Cost, mid:** $64.0M to $56.7M (low $28.6M to $25.1M, high $110.9M to $98.1M). About $1.0M of that corrects an error: the curbs round the stair wells
   and the heater's oculus were modelled as solid steel rings.
 - **Fewer stones (2026-12-22):** a 54 in sandstone block and a 54 in footing take the house from 21,912 stones to 20,871, and leave no vertical joint within
-  9 in of the one below (31 were). One pier block with a kerf on both sides serves both hands: 208 types to 200. The largest group left is
-  4,242 roof struts, two a bar: one shared by two bars would stand under an open joint and take its drips. A new roof joint (`concepts/roof_joint/`, not
+  9 in of the one below (31 were). One pier block with a kerf on both sides serves both hands: 208 types to 200.
+  **The long roof bars (2026-12-25)** take it from 24,732 stones to 19,352: 1,550 bars, 2,306 plates and 1,524 joint strips fewer. A new roof joint (`concepts/roof_joint/`, not
   adopted) would remove most of the 14 verge types.
-- **Raw stone is only about a tenth of the direct cost.** Cutting and setting are most of the rest, so simpler cuts matter more than free stone.
-- **Not proven:** the reject prices, yields and splitting rates are ASSUMED, and no accept / reject threshold for sounding a block was found.
+- **Raw stone is less than a tenth of the direct cost.** Cutting and setting are most of the rest, so simpler cuts matter more than free stone.
+- **Not proven:** the reject prices, yields and splitting rates are ASSUMED, a quarry must confirm refused granite in blocks about 11 ft long, and no accept / reject threshold for sounding a block was found.
 
 ## Where this design applies
 
@@ -316,11 +319,11 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
   - **Earthquake (0.123 g, 1.5 times that at the roof, no ductility credit):** ribs alone start to rock at about 0.10 g, so the keyed roof plate must carry the rest. The weakest wall is the east cross wall pushed south: only 1.06 times the demand at friction 0.6 and 1.05 at 0.5, its pier helping (0.86 and about 0.77 without it: it would fail).
   - **Rock under the footings (found and fixed 2026-12-22, after the merge):** the first run took the rock as rigid. Held to 1,000 kPa, the piers rock sooner and hand the deck about twice the push, and with the old footings the east cross wall failed (0.87 times the demand). Those footings also had a joint right under each cross wall and pier.
     Now single 96 in granite blocks lie across under both, 1'-6" past each pier's nose. Every pressure stays under 1,000 kPa at friction 0.6; at 0.5 the rock must be **proved** to carry 1,380 kPa. The blocks bend to 99% of what is allowed in that case. The cost: 144 blocks of prime stone, so quarry waste supplies about 57% of the stone instead of about 60%, and one more block type (201).
-  - **Roof bars:** shaken in 3-D with 16 records at code level and at 2.1 times it, friction 0.5: no plate fell in 32 runs; the bars moved 23 and 53 mm at most. One-way shaking, none vertical.
+  - **Roof bars:** the old short ones: no plate fell in 32 runs, one-way shaking. The long ones of 2026-12-25, shaken in all three directions at once at 1, 2.1 and 3.15 times code level: no stone or plate fell in 90 runs. In the design earthquake they move 10 mm at most (the old ones 29), at 2.1 times it 48 mm (74).
   - **Snow and weak stone:** the hall planks went from 15 to 17 1/2 in. All checks pass under 10,000-year snow and with sandstone 20% weaker (the steel roof failed that by 15%). With it 45% weaker the planks bend up to 1.43 times their limit (1.68 before; the wing planks got worse, 1.06 to 1.43).
   - **It depends on:** a geotechnical engineer proving the rock (1,000 kPa, 1,380 if friction is as low as 0.5); friction measured at 0.6 or more on the real stone; every key and tongue driven tight; the upright joints beside the rib jambs packed; the level pier struts behind the east cross wall packed; every ring stone sounded for seams; gables strapped to the floors (72 straps; without them they rock but do not fall); attic sprinklers; and a structural engineer accepting dry stone with no ductility and the factor of 1.5.
   - **Building it:** one 8 t rolling support frame builds all eight ribs. Springers from RS14 up lean inward and need props until the ring closes. Never brace the first rib to a gable; shore the gables; never strip a whole roof slope at once.
-  - **Costs:** about the same as with the steel roof: $27.4M low, $63.3M mid, $110.3M high (with the 96 in footings), against $27.0M, $62.0M and $107.7M. The steel saved is spent on small granite parts. The four stone fixes of 2026-12-23 add $0.33M / $0.91M / $1.68M: $27.8M, $64.3M and $112.2M. With the second round and the corrected services of 2026-12-24: **$28.7M, $66.1M and $115.2M.** (An earlier study of the same roof guessed about equal.) The wider plates cost about 12% more heat through the roof.
+  - **Costs:** about the same as with the steel roof: $27.4M low, $63.3M mid, $110.3M high (with the 96 in footings), against $27.0M, $62.0M and $107.7M. The steel saved is spent on small granite parts. The four stone fixes of 2026-12-23 add $0.33M / $0.91M / $1.68M: $27.8M, $64.3M and $112.2M. With the second round and the corrected services of 2026-12-24: $28.7M, $66.1M and $115.2M. With the new roof of 2026-12-25: **$23.3M, $52.3M and $90.5M.** Of the C$13.8M less in the middle, about C$12.4M is the roof; about C$1.4M is two corrections to how cuts are counted, which lower the old roof's price as well. (An earlier study of the same roof guessed about equal.) The wider plates cost about 12% more heat through the roof.
 - **Skin plinth over the basement cut:** a real conflict. The plinth needs rock from y -2.54 ft; the cut is at -4.0 ft on the drawing and -5.0 in the model. A rock joint dipping about 46 to 63 degrees under a pier, if one exists there, would slide (factor about 0.6).
 - **Life safety:** the spiral stairs' crown ring spokes, the flue shell over the rec room and the oculus girder were redesigned and are now checked (2026-12-23: deeper spokes and seated fins, a slower rake, a boxed ring curb with four ties). The spirals are still missing from the price. The heater now takes its air from outdoors.
 - **Code:** the attic has no legal way out but spiral stairs; bedroom window openings start 1.33 m over the floor (limit 1.0); the building area, 630 m2, is probably past Part 9's limit.
@@ -338,7 +341,7 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
 
 1. **Snow, wind and earthquake values are placeholders.** Replace them in `params.yaml` with the official values for the site.
 2. Sandstone strength, rock bearing, friction and joint pressure equalization are assumed. They need tests.
-3. **The loose strips in the wall joints and the roof's sawn side laps are not proven.** Build and spray-test a full-size panel before ordering stone, and check every strip as it is set. The fallback is in `docs/kit_research.md`, section 4.1.
+3. **The loose strips in the wall joints and the roof's sawn side laps are not proven.** Build and spray-test a full-size panel, with a real joint between two long roof bars, before ordering stone, and check every strip as it is set. The fallback is in `docs/kit_research.md`, section 4.1.
 4. **The house stands on dry stone with no steel in the roof or walls.** Ribs alone do not pass the earthquake check; the keyed roof plate and the cross walls do it together, if the conditions listed under *All-stone roof* are met. The pier and the sandstone are two leaves with the glass between;
    granite climbing struts on 14 courses (all but those under a lintel), hooked at both ends, bond them (about 13 kN of tension each, set by the foot).
 5. The ribs' geometric safety factors are 1.83 to 2.05 without earthquake (thrust line, worn cases included); the usual target is 2.
@@ -350,7 +353,7 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
 9. The big window stays dry in rain at 45 degrees. Stronger wind can wet the bottom of the glass.
 10. **The basement drains by gravity, so the lot needs a point lower than about 16.5 ft below the main floor,** with room for two separate outlets. Without one, raise or omit the basement.
 11. **The ridge is about 71 ft above grade.** A zoning variance is likely.
-12. **Hall roof planks are 13 ft long,** more than a usual quarry block. They and the planks over 12 ft come from large prime blocks.
+12. **Hall roof planks are 13 ft long,** more than a usual quarry block. They and the planks over 12 ft come from large prime blocks. The longest roof bars are 10 ft 8 in with their lap, from refused granite: a quarry must confirm both.
 13. **Stair values to confirm** against the current Ontario Building Code text: the spiral stair limits (ASSUMED: rise <= 240 mm,
     run >= 190 mm at 300 mm from the narrow edge, width >= 860 mm, headroom >= 1980 mm). The spirals are not the only way out of the
     basement; the second is the plant room and the stone-lined areaway stair at the east gable (door D22), which is also the plant's
@@ -361,11 +364,11 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
     **A fire nobody fights** ([study](concepts/fire/README.md)): the ribs and walls should still stand; floors and stairs are lost, and many roof planks may crack and fall. Sprinklers are the best protection the roof has.
 15. **The wall lip passes the upper weathering rate with almost nothing to spare** (125.4 mm of stone in front of the baffle against 125 mm, ratio 0.997).
     The bar was thickened to 11 1/8 in and the glass thinned to 6 1/2 in for it; the wall U is 0.320, just under the code's 0.325.
-16. **Heat loss (package of 2026-12-19).** Roof glass 13 in (U 0.175), 8 in of glass under the basement floor on drained gravel (12 until 2026-12-22; more stone holds it down in a flood), the basement wall's glass
+16. **Heat loss (package of 2026-12-19).** Roof glass 13 in (U 0.176), 8 in of glass under the basement floor on drained gravel (12 until 2026-12-22; more stone holds it down in a flood), the basement wall's glass
     taken down to the footings and thickened to 13 in below -8 ft, the eave bridge broken. Every footing stays stone on rock (the glass's creep under load over
     10,000 years is unknown) and is counted as a bridge. The heater's piers stand on the rock through the floor's glass (10 W/K) and its stack crosses the roof (2 W/K).
-    Whole-house UA about 993 W/K, 36 of it at the verges, where the planks run out through the gable walls' glass (counted since 2026-12-23), against 1,190 before (17% less; the 30% aim is missed: walls, U 0.8 windows and pier struts are untouched) and 1,205 W/K for a prescriptive reference house with a bare floor. Heating about 114 MWh a year through the
-    envelope plus 32 for air; **design heat load about 70 kW at -30 C (ASSUMED)**, 21 of it air leakage at a required 0.6 ACH50 (80 kW with the services' own air and humidifying). A **design-stage estimate, not a
+    Whole-house UA about 975 W/K, 36 of it at the verges, where the planks run out through the gable walls' glass (counted since 2026-12-23), against 1,190 before (18% less; the 30% aim is missed: walls, U 0.8 windows and pier struts are untouched) and 1,205 W/K for a prescriptive reference house with a bare floor. Heating about 112 MWh a year through the
+    envelope plus 32 for air; **design heat load about 69 kW at -30 C (ASSUMED)**, 21 of it air leakage at a required 0.6 ACH50 (80 kW with the services' own air and humidifying). A **design-stage estimate, not a
     certified SB-12 energy model**: an energy advisor's model and a blower-door target are needed. 14 in of roof glass would let 45-degree rain past the hall
     eave onto the big window.
 17. **The verges and the ridge** are still cold bridges: the planks run out under the granite at the gable heads. The eave break and the footings are 2-D results; the corners need a 3-D model.
@@ -440,8 +443,8 @@ The menu's **House** row shows v2, v1, v3, v4 or all side by side, with v3 in th
 | F | Top face button | Torch |
 | 1 to 9, 0 | | Jump to a place in the house in use |
 
-**Build mode** moves 24,814 separate pieces in the order they would be set: every footing, steel member, sandstone bar, rib wedge, granite bar, joint strip, wall tie and strut (v1: 7,171).
-Every stone comes from the 247 types on sheet ST-106. The steel has no bolts or plates.
+**Build mode** moves 19,434 separate pieces in the order they would be set: every footing, steel member, sandstone bar, rib wedge, granite bar, joint strip, wall tie and strut (v1: 7,171).
+Every stone comes from the 260 types on sheet ST-106. The steel has no bolts or plates.
 
 Photo textures are CC0 scans from Poly Haven and ambientCG, listed in `landscape/SOURCES.md` and `rockhouse/photo_textures.py`. The weather sounds are synthesised.
 

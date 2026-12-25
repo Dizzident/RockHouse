@@ -3,8 +3,13 @@ import itertools
 from collections import defaultdict
 import numpy as np
 import pytest
-from rockhouse.model import House
-from rockhouse.pieces import PHASE, Shell, hits, lay, schedule
+import yaml
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from rockhouse import rejects
+from rockhouse.model import House, ROOT
+from rockhouse.pieces import PHASE, Shell, hits, lay, marks, schedule
+from rockhouse.scene import Scene
 from rockhouse.stone import roof_bars, Kit, bay_layout, bay_rows
 from rockhouse import heater as HT
 
@@ -81,3 +86,25 @@ def test_bay_bars_break_joint_and_end_near_a_support():
     gable = lambda v: -12 * h.tw <= v <= 0 or 0 <= v - 12 * h.L <= 12 * h.tw
     assert [v for v in ends - free if not (gable(v) or any(abs(v - q) <= 27 for q in ribs) or any(abs(v - q) <= 39 for q in cross))] == [555]
     assert max(q["n"] for q in bars) <= h.p["roof"]["bay"]["max_in"]
+
+
+def test_refused_granite_on_the_roof(shell):
+    """Every roof stone is its own island of the scene file with one tone; those of the colour kinds are sorted, darkest at the eaves, palest at the ridge; the
+    planks among them share one grey and carry no mark; no other piece is marked at all."""
+    S = Scene(House()); S._shell = shell; kinds = set(yaml.safe_load((ROOT / "kit/stones.yaml").read_text())["reject"]["colour"]["kinds"])
+    S.parts = {n: None for n in rejects.PARTS}; files = S.roof_stones(); top, tone, grey = [], [], []
+    for n, d in files.items():
+        P = [p for p in shell.P if p.part == n]; v, f, rj = d["v"], d["f"], d["rj"]; e = np.c_[f[:, [0, 1]].T, f[:, [1, 2]].T]
+        k, lab = connected_components(coo_matrix((np.ones(e.shape[1]), (e[0], e[1])), shape=(len(v), len(v))), directed=False); assert k == len(P), n
+        for i, p in enumerate(P):
+            q = rj[lab == i]; assert np.ptp(q, 0).max() == 0, (n, p.kind)
+            if p.kind in kinds: top.append(p.m.bounding_box()[5]); tone.append(q[0, 0].mean())
+            else: assert p.kind == "granite_plank" and not q[0, 1:].any(); grey.append(q[0, 0])
+    assert len(tone) == sum(p.kind in kinds for p in shell.P) and np.ptp(grey, 0).max() == 0
+    T = np.array(tone)[np.argsort(top, kind="stable")]; h = np.sort(top); means = [T[(h >= a) & (h < b)].mean() for a, b in itertools.pairwise(np.linspace(h[0], h[-1] + .01, 7))]
+    assert np.all(np.diff(means) > 0), np.round(means, 3)
+    D = marks(shell.P); w = D[:, 0::rejects.MARKS, 3].ravel()[:len(shell.P)]
+    assert [i for i, p in enumerate(shell.P) if w[i] != (p.part in rejects.PARTS)] == []
+    kind = D[:, 2::rejects.MARKS, 1].ravel()[:len(shell.P)]; assert set(np.round(kind.astype(float), 3).tolist()) == {-1., 0., round(rejects.VEIN, 3)}
+    stones = [(q[:, :3] * .3048, t) for q, t in ((np.asarray(m.vert_properties, float), np.asarray(m.tri_verts, int)) for m in (p.m.to_mesh() for p in shell.P if p.kind in kinds))]
+    assert {A["vein"][3] for A in rejects.lay(stones, "sorted")[2]} == {-1, 0, 1}          # v4's marks come from lay(): full strength, whatever VEIN is

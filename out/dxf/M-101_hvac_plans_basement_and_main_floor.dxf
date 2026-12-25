@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.5881018518
+2461400.7895486113
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.588252315
+2461400.789699074
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{B98309F4-1A42-45C6-B9D9-076ADE7CF620}
+{C00AE033-7170-4767-B245-D1CCAE357507}
   9
 $VERSIONGUID
   2
-{972BDBE1-3219-4B24-A42F-8BA0EF090AD2}
+{5D47FF73-1F85-486F-9475-EB6E6B8ADE2C}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -47443,7 +47443,7 @@ AcDbMText
  71
 1
   1
-Date: 2026-12-18\PVersion: v2    Revision: C\PDrawn: RockHouse parametric model
+Date: 2026-12-25\PVersion: v2    Revision: D\PDrawn: RockHouse parametric model
   7
 Arial
   0
@@ -48343,7 +48343,7 @@ AcDbMText
  71
 4
   1
-11.15
+11.17
   7
 Arial
   0
@@ -48621,7 +48621,7 @@ AcDbMText
  71
 4
   1
-3.00
+3.01
   7
 Arial
   0
@@ -52235,7 +52235,7 @@ AcDbMText
  71
 4
   1
-1.05
+1.06
   7
 Arial
   0
@@ -54695,7 +54695,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T19:06:52.593857+00:00
+1.4.5 @ 2026-12-25T23:56:57.230485+00:00
   0
 VISUALSTYLE
   5
@@ -61257,7 +61257,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T19:07:05.583614+00:00
+1.4.5 @ 2026-12-25T23:57:10.101568+00:00
   0
 ENDSEC
   0

@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.5881018518
+2461400.7895486113
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.588252315
+2461400.789699074
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{3CB7CF14-A33F-4C2D-A35A-95DDD82177F7}
+{F06B6F4F-D048-4AB7-8F0B-A1F8FC0AE9DB}
   9
 $VERSIONGUID
   2
-{F6803EF8-3D6F-40EF-9784-7C404057878F}
+{AA1D7A56-6DC3-45B1-A15D-9439C54DCC99}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -18739,7 +18739,7 @@ AcDbMText
  71
 1
   1
-Date: 2026-12-18\PVersion: v2    Revision: C\PDrawn: RockHouse parametric model
+Date: 2026-12-25\PVersion: v2    Revision: D\PDrawn: RockHouse parametric model
   7
 Arial
   0
@@ -20917,7 +20917,7 @@ AcDbMText
  71
 4
   1
-2 x 45 kW modules (B0/W35), 85.5 kW at the design fluid; design load 80.4 kW at -30 C
+2 x 45 kW modules (B0/W35), 85.5 kW at the design fluid; design load 79.5 kW at -30 C
   7
 Arial
   0
@@ -20999,7 +20999,7 @@ AcDbMText
  71
 4
   1
-25 x 150 m in granite, 8 m apart (needs 3721 m; k 3.0 W/mK ASSUMED, test it)
+25 x 150 m in granite, 8 m apart (needs 3639 m; k 3.0 W/mK ASSUMED, test it)
   7
 Arial
   0
@@ -21081,7 +21081,7 @@ AcDbMText
  71
 4
   1
-plant 36.4 kW (rooms 25.5 sensible, 3.7 latent; DOAS coil 13.4)
+plant 36.3 kW (rooms 25.4 sensible, 3.7 latent; DOAS coil 13.4)
   7
 Arial
   0
@@ -21409,7 +21409,7 @@ AcDbMText
  71
 4
   1
-heat 172 MWh, cool 15 MWh, heat pump electricity about 46 MWh
+heat 170 MWh, cool 15 MWh, heat pump electricity about 45 MWh
   7
 Arial
   0
@@ -22717,7 +22717,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T19:06:52.966975+00:00
+1.4.5 @ 2026-12-25T23:56:57.660900+00:00
   0
 VISUALSTYLE
   5
@@ -29279,7 +29279,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T19:07:05.882184+00:00
+1.4.5 @ 2026-12-25T23:57:10.475999+00:00
   0
 ENDSEC
   0

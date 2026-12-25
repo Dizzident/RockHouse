@@ -869,7 +869,11 @@ TYPES = [("R1", "Roof bar", "roof", None), ("R2", "Roof eave bar", "roof", "eave
          ("W3", "Window sill", "wall", "sill")]
 
 
+BAY_MAIN = dict(R1="RD120", R2="RE108", R3="RDv54L")                     # under the roof of bay-long bars the main roof types are these stones of the kit
+
+
 def make(h, code):
+    if code in BAY_MAIN and roof_bars(h) == "bay": return Kit(h).solid(BAY_MAIN[code]).transform(SWAP)
     _, _, fam, sp = next(t for t in TYPES if t[0] == code); J = Joint(h, fam)
     return special(h, J, sp) if sp else block(J)
 
@@ -961,6 +965,7 @@ def verify_corner(h):
 
 def export_stl(h, out=ROOT / "out" / "stl"):
     out.mkdir(parents=True, exist_ok=True); rows = []
+    for f in out.glob("*.stl"): f.unlink()                                       # no file of a shape that no longer exists
     for code, name, fam, sp in TYPES:
         m = to_trimesh(make(h, code)); m.export(out / f"{code}_{name.replace(' ', '_').lower()}.stl"); rows.append((code, name, m))
     for k in ("roof", "wall"):

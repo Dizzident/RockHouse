@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.5862037037
+2461400.7880555554
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.5881597223
+2461400.7896064813
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{0F083E9B-8D0B-4FEF-8617-90EF6B25ED09}
+{7C306357-36E2-4135-AB8E-AC4D3B600084}
   9
 $VERSIONGUID
   2
-{8120786F-7B07-4D52-ADB8-ED5DBB318A52}
+{A6FC1D63-E753-456F-B978-4FB7E3B8D0E4}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -7931,7 +7931,7 @@ AcDbMText
  71
 1
   1
-Date: 2026-12-18\PVersion: v2    Revision: C\PDrawn: RockHouse parametric model
+Date: 2026-12-25\PVersion: v2    Revision: D\PDrawn: RockHouse parametric model
   7
 Arial
   0
@@ -8619,7 +8619,7 @@ AcDbMText
  71
 4
   1
-31.6 kPa
+32.0 kPa
   7
 Arial
   0
@@ -8647,7 +8647,7 @@ AcDbMText
  71
 4
   1
-Granite 18.7 + glass 0.84 + sandstone 12.1
+Granite 19.2 + glass 0.84 + sandstone 12.0
   7
 Arial
   0
@@ -8729,7 +8729,7 @@ AcDbMText
  71
 4
   1
-44.3 kPa
+44.8 kPa
   7
 Arial
   0
@@ -10759,9 +10759,9 @@ AcDbMText
   3
 1. Structure is outside Part 9 prescriptive limits, so Part 4 design by a P.Eng. applies.\P2. Confirm building area and classification with the municipality. Ring-wall footprint is 6,783 sf\P   (630 m2); roof projection is much larger. Four storeys i
   3
-ncluding the finished attic.\P3. Height and zoning variance. Septic, well, gas (propane) and fire access approvals.\P4. Energy compliance (SB-12). Walls U 0.320 W/m2K meet the prescriptive 0.325 and the roof's 0.199\P   the 0.20; the basement floor a
+ncluding the finished attic.\P3. Height and zoning variance. Septic, well, gas (propane) and fire access approvals.\P4. Energy compliance (SB-12). Walls U 0.320 W/m2K meet the prescriptive 0.325 and the roof's 0.176\P   the 0.20; the basement floor a
   3
-nd walls are insulated, the footings stone on rock. Design-stage\P   trade-off (A-502, calc report 8): 993 W/K against a reference 1205 W/K, bridges counted; design\P   heat load about 70 kW at -30 C. Not a certified model: an energy advisor's SB-12 
+nd walls are insulated, the footings stone on rock. Design-stage\P   trade-off (A-502, calc report 8): 975 W/K against a reference 1205 W/K, bridges counted; design\P   heat load about 69 kW at -30 C. Not a certified model: an energy advisor's SB-12 
   3
 model is needed.\P5. Bedroom egress windows, smoke and CO alarms, radon membrane and fan (A-101 note 7). Exits from\P   the basement theater and from the finished attic.\P6. CSA S16 does not cover stainless design directly. Engineer to select the gov
   1
@@ -11875,7 +11875,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T19:04:08.780551+00:00
+1.4.5 @ 2026-12-25T23:54:48.216725+00:00
   0
 VISUALSTYLE
   5
@@ -18437,7 +18437,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T19:06:57.682877+00:00
+1.4.5 @ 2026-12-25T23:57:02.011839+00:00
   0
 ENDSEC
   0

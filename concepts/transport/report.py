@@ -57,7 +57,7 @@ def cut_where(X):
     for o in STONE:
         f = w = 0.; slot = S["slots"]["skin" if o == "granite" else "backing"]["default"]
         for t in X["bill"]["pieces"]:
-            if t["kind"] != "steel" and (t["mat"] == "sandstone") == (o == "sandstone"): m = t["count"] * t["ft3"] * TK.M3 * TK.RHO[o]; f += m; w += m / np.mean(S["stones"][slot + (S["reject"]["suffix"] if t.get("reject") else "")]["yield"])
+            if t["kind"] != "steel" and (t["mat"] == "sandstone") == (o == "sandstone"): m = t["count"] * t["ft3"] * TK.M3 * TK.RHO[o]; f += m; w += m / np.mean(S["stones"][slot + ((S["reject"]["colour"]["suffix"] if t.get("reject") == "colour" else S["reject"]["suffix"]) if t.get("reject") else "")]["yield"])
         b = np.prod(S["reject"]["block_m"]) * TK.RHO[o]; R[o] = (f, w, f / 35.5, w / (int(P.payload(cfg, "quad") / b) * b))
     F, W = sum(r[0] for r in R.values()), sum(r[1] for r in R.values()); q = sum(r[2] * tr(km[o]) for o, r in R.items()); site = sum(r[3] * tr(km[o]) for o, r in R.items()) + (W - F) / P.payload(cfg, "dump") * tr(cfg["sources"]["spoil"]["km"], "dump"); town = sum(r[3] * tr(cfg["study"]["town_detour_km"]) + r[2] * tr(km[o]) for o, r in R.items())
     return dict(raw_per_finished=round(W / F, 2), **{k: dict(t=round(t), cost=round(c), per_finished_t=round(c / F)) for k, t, c in (("at_quarry", F, q), ("on_site", 2 * W - F, site), ("in_town", F + W, town))})

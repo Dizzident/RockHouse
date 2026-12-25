@@ -40,6 +40,7 @@ site:
   - 140
   - 157
   - 180
+  crane_lift_h: 0.17
   rehandle_after_days: 60
   rehandle_t: 8
   finance: 0.06
@@ -316,6 +317,9 @@ packing:
     steel: 2
     crate: 2
     glass: 1
+  long_bar:
+    over_m: 1.5
+    layers: 2
   split_wide_steel: true
 glass:
   t_m3: 0.115

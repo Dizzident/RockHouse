@@ -94,7 +94,7 @@ float k = saturate((Build - a.w) / b.w), f = smoothstep(0, .74, k), g = smoothst
 """
 
 
-# The marks of v4's sorted roof rejects (pieces/marks.exr, 8 texels a stone): tone, one vein, two knots, a rusty bloom, as concepts/v3_house/roof.py draws them
+# The marks of the sorted roofs' refused granite, v2's and v4's (pieces/marks.exr, 8 texels a stone): tone, one vein, two knots, a rusty bloom, as blender/roof_rejects.py draws them
 # in Blender. p: metres, x east, y north, z up, the point where the stone sits, so the marks ride with it. Octaves finer than a pixel fade to their mean (w: a
 # pixel's size). The mark colours are Blender's times .72, as the game's roof photo is that much darker than the one Blender uses.
 ROOFMARKS = """
@@ -116,10 +116,10 @@ if (Marked > .5) { float4 t0 = Marks.Load(int3(i * 2, r, 0)); if (t0.a > .5) {
     A = Texture2DSampleGrad(RoofTex, RoofTexSampler, ur, dx, dy).rgb * RoofTint * t0.rgb; n = (Texture2DSampleGrad(RoofNrm, RoofNrmSampler, ur, dx, dy).rg * 2 - 1) * Bump;
     R = saturate(Rough * Texture2DSampleGrad(RoofRgh, RoofRghSampler, ur, dx, dy).r);
     float grain = smoothstep(.35, .68, N3.noise(p, 38, 3, .6, w));
-    if (abs(v.g) > .5) {
+    if (abs(v.g) > .05) {
         float d = dot(p, pl.xyz) - pl.w + (N3.noise(p, 1.6, 4, .6, w) - .5) * .16 + (N3.noise(p, 14, 3, .6, w) - .5) * .025, wide = v.r * (N3.noise(p, 2.7, 2, .6, w) * 1.9 + .1);
         float k1 = saturate(1 - abs(d) / (wide + .0001)); k1 = saturate(pow(k1, .55) * (grain * .55 + .5)) * (smoothstep(.3, .6, N3.noise(p, 3.3, 3, .6, w)) * .5 + .5);
-        A = lerp(A, (v.g > 0 ? float3(.86, .84, .80) : float3(.075, .077, .083)) * .72, k1 * (v.g > 0 ? .92 : .90));
+        A = lerp(A, (v.g > 0 ? float3(.86, .84, .80) : float3(.075, .077, .083)) * .72, k1 * abs(v.g) * (v.g > 0 ? .92 : .90));
     }
     for (int j = 3; j < 5; ++j) { float4 kn = Marks.Load(int3(i * 2 + j, r, 0)); if (kn.a > .001) {
         float qq = distance(p, kn.xyz) / (kn.a + .0001) + (N3.noise(p, 17, 5, .65, w) - .5) * 1.1;

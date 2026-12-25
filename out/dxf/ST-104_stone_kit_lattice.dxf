@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.587800926
+2461400.789201389
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.588240741
+2461400.789675926
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{D1AC1D21-7248-42C8-9875-F42C3C9445F5}
+{55C808D0-8B47-4B30-8854-C6C788AB082F}
   9
 $VERSIONGUID
   2
-{837D131A-C7D4-47A7-B713-6F39E38A2771}
+{19215D89-8C05-4C83-B0A0-9BFC5DDF08D4}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -52493,7 +52493,7 @@ AcDbMText
  71
 5
   1
-RF
+ROOF
   7
 Arial
   0
@@ -52617,7 +52617,7 @@ AcDbMText
  71
 4
   1
-ROOF BAR, ON THE SLOPE
+ONE ROOF COURSE
   7
 Arial
   0
@@ -54183,7 +54183,7 @@ AcDbMText
  71
 1
   1
-Date: 2026-12-18\PVersion: v2    Revision: C\PDrawn: RockHouse parametric model
+Date: 2026-12-25\PVersion: v2    Revision: D\PDrawn: RockHouse parametric model
   7
 Arial
   0
@@ -56041,13 +56041,13 @@ AcDbMText
   3
 The roof is on the same lattice: one roof course of 27.66 in on the slope is 18 in on plan and 21 in of rise, so a gable rake steps one half bar per course\P   and every rake stone is the same (WRL, WRR).\P3. Stock lengths only. Granite skin: 36 and 
   3
-18 in. Sandstone: 54 and 36 in, closers 24 and 18 in; the cross walls also need a 30 in closer where a door jamb is\P   off the half-bar lattice. Pier blocks: 36, 24 or 18 in each way.\P4. Every pier, jamb and opening falls on the lattice; each windo
+18 in. Sandstone: 54 and 36 in, closers 24 and 18 in; the cross walls also need a 30 in closer where a door jamb is\P   off the half-bar lattice. Pier blocks: 36, 24 or 18 in each way. Roof bars are cut to the bay, not to stock lengths (ST-106).\P4. 
   3
-w fills the skin panel between two piers. Sills and heads sit on course joints. Cross-wall door\P   jambs are on the 6 in module with heads 8'-9" above the floor, so each lintel is one of two lengths. All sandstone lintels are two courses deep.\P5. C
+Every pier, jamb and opening falls on the lattice; each window fills the skin panel between two piers. Sills and heads sit on course joints. Cross-wall door\P   jambs are on the 6 in module with heads 8'-9" above the floor, so each lintel is one of t
   3
-ross-line piers are 5'-0" wide so the skin panels beside them are whole bars; the hall roof runs 3" past them. plank_z0 35'-1" puts the roof line through\P   the lattice.\P6. Running bond: perpends of one course stand at least 9 in from those below; 
+wo lengths. All sandstone lintels are two courses deep.\P5. Cross-line piers are 5'-0" wide so the skin panels beside them are whole bars; the hall roof runs 3" past them. plank_z0 35'-1" puts the roof line through\P   the lattice.\P6. Running bond: 
   1
-the model fills every run from stock with no cut piece.
+perpends of one course stand at least 9 in from those below; the model fills every run from stock with no cut piece.
   7
 Arial
   0
@@ -57157,7 +57157,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T19:06:26.158556+00:00
+1.4.5 @ 2026-12-25T23:56:27.020963+00:00
   0
 VISUALSTYLE
   5
@@ -63719,7 +63719,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T19:07:04.665146+00:00
+1.4.5 @ 2026-12-25T23:57:08.956679+00:00
   0
 ENDSEC
   0
