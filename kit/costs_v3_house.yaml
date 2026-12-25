@@ -29,5 +29,5 @@ fitout:                         # beside those of kit/costs_v3.yaml, for the cou
   plaster_ft2:    {v: [10, 26], unit: "$/ft2: boards and lime plaster on the lining of outer walls and roof", src: "ASSUMED; Ontario drywall hung and finished about $4-7/ft2, lime plaster two to three times that"}
   floor_ft2:      {v: [18, 48], unit: "$/ft2: wide oak boards or honed stone tile, laid and finished", src: "ASSUMED; Ontario engineered or solid oak about $14-28/ft2 installed"}
   studs_m2:       {v: [25, 60], unit: "$/m2: studs of the lining, which the flat rate has and a count must add", src: ASSUMED}
-  trim_ft2:       {v: [6, 18], unit: "$/ft2 of floor: oak base, window boards, reveals, heads", src: ASSUMED}
+  trim_ft2:       {v: [6, 18], unit: "$/ft2 of floor: oak base, window boards, reveals, heads, the oak saddles of the eight upper openings in the stone walls", src: ASSUMED}
   loft:           {v: [12000, 40000], unit: "$: shelves, desk and benches under the slopes", src: ASSUMED}

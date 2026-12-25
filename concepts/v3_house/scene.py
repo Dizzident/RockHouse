@@ -15,8 +15,8 @@ SHOTS = dict(lake=((-50, -74, 5.2), (3, 6, 14.5), 27, .35, (40, 222)), front=((0
 
 
 def v2(path, stop, extra=()):
-    """The names of one of v2's Blender scripts, without running its last part."""
-    s = (MAIN / path).read_text(); k = s.rindex(stop); g = {"__file__": str(MAIN / path), "__name__": "v2"}; exec(compile(s[:k], path, "exec"), g); return g
+    """The names of one of v2's Blender scripts, without running its last part. build_scene.py is this checkout's own text (its solids are v3's too)."""
+    s = ((Path(__file__).resolve().parents[2] if path == "blender/build_scene.py" else MAIN) / path).read_text(); k = s.rindex(stop); g = {"__file__": str(MAIN / path), "__name__": "v2"}; exec(compile(s[:k], path, "exec"), g); return g
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent)); import plain as PF
@@ -78,7 +78,7 @@ def recess_outside(g, sx, less):
 def house(b):
     K = {}; Z_ = np.load(D / "scene.npz")
     for k in Z_.files: n, m, q = k.split("|"); K.setdefault(n, {"mat": m})[q] = Z_[k]
-    bev = dict(stones_in_sandstone=.02, stones_in_granite=.02, stones_roof=.035, stones_frame=.03, stones_in_recess=.02, porch_chimneys=.04, lake_door=.012, lake_door_out=.012, frames=.012, frames_out=.012, fins=.025)
+    bev = dict(stones_in_sandstone=.012, stones_in_granite=.012, saddles=.02, stones_roof=.035, stones_frame=.03, stones_in_recess=.02, porch_chimneys=.04, lake_door=.012, lake_door_out=.012, frames=.012, frames_out=.012, fins=.025)
     for n, q in K.items():
         o = b["mesh"](n, q["v"], q["f"], q["mat"])
         if n == "stones_roof" and os.environ.get("RH_ROOF"):             # the roof from off-colour rejects (roof.py)
@@ -93,13 +93,11 @@ def heater(b, x, y):
     me = bpy.data.meshes.new("heater_column"); me.from_pydata(((V + (x, y, 0)) * F).tolist(), [], np.asarray(T).tolist()); [setattr(p, "use_smooth", True) for p in me.polygons]
     for n, a in (("jt", jt), ("cav", cav)): me.attributes.new(n, "FLOAT", "POINT").data.foreach_set("value", np.asarray(a, "f4"))
     me.materials.append(b["MAT"]["soapstone"]); o = bpy.data.objects.new("heater_column", me); b["col"]("house").objects.link(o); b["cyl"]("hearth", "honed_black", x, y, 0, .08, 3.5, n=64)
-    f0 = -lo + HT.FB["zf"] + .25; b["bx"]("embers", "embers", x - .7, y - .7, f0 - .12, x + .7, y + .7, f0, 0); [b["cyl"]("log", "logs", (y if ax == "x" else x) + d, f0 + .15 + dz, -.75 + (x if ax == "x" else y), .75 + (x if ax == "x" else y), .13, axis=ax, n=14) for ax, d, dz in (("x", -.35, 0), ("x", .35, 0), ("y", 0, .24))]
-    p = MAIN / "out/textures/fire.png"
-    if p.exists():
-        for i, (dx, dy, c, r) in enumerate(((1, 0, 1, 2), (0, 1, 2, 1), (.7, .7, 3, 3), (.7, -.7, 2, 3))):
-            P = [(x - dx * .85, y - dy * .85, f0), (x + dx * .85, y + dy * .85, f0), (x + dx * .85, y + dy * .85, f0 + 1.7), (x - dx * .85, y - dy * .85, f0 + 1.7)]; q = b["mesh"]("flame", P, [[0, 1, 2, 3]], "fire"); uv = q.data.uv_layers.new(name="UVMap"); [setattr(uv.data[j], "uv", ((c + a) / 4, (r + e) / 4)) for j, (a, e) in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]
+    f0 = -lo + HT.FB["zf"]                                               # the firebox's floor; the firebox, embers and logs are export.firebox()'s
+    if (MAIN / "out/textures/fire.png").exists():                         # v2's flame cards, each on its own cell of the flipbook
+        Q = HT.flame_cards(); P = [((p[0] - HT.C[0]) * s + x, (p[1] - HT.C[1]) * s + y, p[2] - lo) for C_, _ in Q for p in C_]; q = b["mesh"]("flame", P, [list(range(4 * k, 4 * k + 4)) for k in range(len(Q))], "fire"); uv = q.data.uv_layers.new(name="UVMap"); uv.data.foreach_set("uv", [c for _, U in Q for t in U for c in t])
     loft_flue(b, x, y)
-    d = bpy.data.lights.new("fire", "POINT"); d.energy = 34; d.color = (1, .52, .22); d.shadow_soft_size = .2; o = bpy.data.objects.new("fire", d); o.location = (x * F, y * F, (f0 + .9) * F); b["col"]("lights").objects.link(o)
+    d = bpy.data.lights.new("fire", "POINT"); d.energy = 34; d.color = (1, .52, .22); d.shadow_soft_size = .2; o = bpy.data.objects.new("fire", d); o.location = (x * F, y * F, (f0 + 1.) * F); b["col"]("lights").objects.link(o)
 
 
 def loft_flue(b, x, y):
@@ -138,6 +136,10 @@ def loft_flue(b, x, y):
     solid("flue_foot_1", [[(q, ridge - (up - lo), lo), (q, ridge + (up - lo), lo), (q, ridge, up)] for q in (X(38) - .02, X(38) + .86)], "plaster", False)     # the attic hall's face; "flue_head" below boxes the loft's
     ch = bpy.data.objects["porch_chimneys"]; low = min(v.co.z / F for v in ch.data.vertices if v.co.z / F > 30 and abs(v.co.y / F - Y(14)) < 2 and abs(v.co.x / F - X(37)) < 2)           # the chimney's foot comes down through the ridge's ceiling
     b["bx"]("flue_head", "plaster", min(p.x for p in P if p.y > ridge - 1.5) - .01, Y(14) - 1.45, low - .1, X(37) + .06, Y(14) + 1.45, low + 1.5, 0, "house")
+    for n in ("flue_box", "flue_foot_1", "flue_head"):                    # one solid with the lining: separate, their faces crossed it in ragged hairlines
+        m = lining.modifiers.new(n, "BOOLEAN"); m.operation = "UNION"; m.solver = "EXACT"; m.object = bpy.data.objects[n]
+    bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(lining.evaluated_get(bpy.context.evaluated_depsgraph_get())); lining.modifiers.clear(); lining.data = me
+    for n in ("flue_box", "flue_foot_1", "flue_head"): bpy.data.objects.remove(bpy.data.objects[n])
 
 
 I_D = []                                                                 # the house's depth, for loft_flue()
@@ -226,15 +228,32 @@ def furnish(b, I):
     bx("rug", "wool", X(25), Y(17), z, X(35), Y(24.6), z + .04, 0)
     y = Y(15); bx("guard", "glass", X(23) + .05, y + .06, z + .05, X(37) - .05, y + .1, z + 3.4, 0); bx("guard_shoe", "brushed_steel", X(23) + .02, y + .02, z - .02, X(37) - .02, y + .14, z + .2, .005); bx("guard_rail", "brushed_steel", X(23) + .02, y + .03, z + 3.4, X(37) - .02, y + .13, z + 3.5, .01); bx("fascia", "oak_x", X(23) + .02, y - .05, z - 1.0, X(37) - .02, y + .02, z, .01)
     # ---- stairs: on the open side of the stone fins one raked sheet of laminated glass to each flight, held by a button into every tread, the handrail on top
+    RAILS = []                                                          # each flight's rail: (x, y at its foot or head beside the floor, y at its far end, height of the rail at y)
     for k, xa, xb, yf, s, n, z0, z1 in I["flights"]:
         u, v = (X(45) - .06, X(45) - .015) if xa > 40 else (X(41) + .015, X(41) + .06); r = Z(z1 - z0) / (n + 1); T = Y(I["T"])
-        ya, yb = Y(yf), Y(yf) + s * (T * n + Y(.06)); line = lambda y: Z(z0) + r + (y - Y(yf)) * s * r / T        # through the treads' front edges
-        V = [(x, y, line(y) + dz) for x in (u, v) for y, dz in ((ya, -.35), (yb, -.35), (yb, 2.95), (ya, 2.95))]
+        ya, yb = Y(yf), Y(yf) + s * (T * n + Y(.06)); line = lambda y, z0=z0, r=r, yf=yf, s=s, T=T: Z(z0) + r + (y - Y(yf)) * s * r / T        # through the treads' front edges
+        V = [(x, y, line(y) + dz) for x in (u, v) for y, dz in ((ya, -.35), (yb, -.35), (yb, 2.86), (ya, 2.86))]
         F4 = [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]]; F4 = F4 if s > 0 else [f[::-1] for f in F4]
-        mesh("guard", V, [f[::-1] for f in F4], "glass", "furniture"); tube([((u + v) / 2, y, line(y) + 3.0) for y in (ya, yb)], .05, "brushed_steel")
+        mesh("guard", V, [f[::-1] for f in F4], "glass", "furniture"); RAILS.append(((u + v) / 2, ya, yb, s, lambda y, line=line: line(y) + 2.91))        # its top 2.96 ft (902 mm) over the nosings
         for i in range(n):
             y = Y(yf) + s * (T * i + .14); cyl("guard_button", "brushed_steel", y, Z(z0) + r * (i + 1) - .12, *((u - .025, X(45) + .05) if xa > 40 else (X(41) - .05, v + .025)), .05, axis="x", n=20)
-    for k, (xa, ya, xb, yb), zz in I["land"]: bx("rail", "brushed_steel", X(41), Y(ya) + .1, Z(zz) + 3.2, X(45), Y(ya) + .2, Z(zz) + 3.3, .01); bx("guard", "glass", X(41), Y(ya) + .13, Z(zz) + .1, X(45), Y(ya) + .17, Z(zz) + 3.2, 0)
+
+    def bent(P, R):
+        """The corners of the line P rounded, each to its own radius in R."""
+        P = [Vector(p) for p in P]; out = [P[0]]
+        for a, c, d, R in zip(P, P[1:], P[2:], R):
+            p, q = c + (a - c).normalized() * min(R, (a - c).length / 2), c + (d - c).normalized() * min(R, (d - c).length / 2)
+            out += [p * (1 - t) ** 2 + c * 2 * t * (1 - t) + q * t * t for t in np.linspace(0, 1, 13)]
+        return out + [P[-1]]
+
+    for k, (xa0, ya, xb0, yb), zz in I["land"]:                          # one round rail up a flight, along the landing's edge and up the next; where it ends it turns down into the glass
+        (x0, a0, _, s0, z0_), (x1, _, b1, s1, z1_) = RAILS[2 * k], RAILS[2 * k + 1]; yl = Y(ya) + .15
+        foot, head = a0 + s0 * .02, b1 - s1 * .07; c0, c1 = (x0, yl, z0_(yl)), (x1, yl, z1_(yl))
+        P = bent([(x0, foot, z0_(foot) - .22), (x0, foot, z0_(foot)), c0, c1, (x1, head, z1_(head)), (x1, head, z1_(head) - .22)], (.09, .3, .3, .09))     # the ends turn tight: full height to the first and the top nosing
+        o = tube(P, .05, "brushed_steel"); o.data.bevel_resolution = 6; o.data.use_fill_caps = True; o["rail"] = k
+        u, v = X(41) + .06, X(45) - .06; top = lambda x: c1[2] + (c0[2] - c1[2]) * (x - x1) / (x0 - x1) - .05
+        V = [(x, y, z) for y in (Y(ya) + .13, Y(ya) + .17) for x, z in ((u, Z(zz) + .1), (v, Z(zz) + .1), (v, top(v)), (u, top(u)))]
+        mesh("guard", V, [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]], "glass", "furniture")
     bx("guard", "glass", X(41), Y(18.07) - .2, z + .05, X(45), Y(18.07) - .16, z + 3.4, 0); bx("guard_rail", "brushed_steel", X(41), Y(18.07) - .23, z + 3.4, X(45), Y(18.07) - .13, z + 3.5, .01)
     if FRONT == "mirror":                                               # the foyer's oak wardrobe opposite the bench; a wash stand and mirror in the main bath, seen when its glass is clear
         yy = [19.25 + 1.78 * k for k in range(4)]; bx("wardrobe", "oak_z", X(23) + .02, Y(19.25), .3, X(24.72), Y(yy[3]), 8.0, .01); bx("wardrobe_toe", "black", X(23) + .02, Y(19.3), 0, X(24.5), Y(yy[3]) - .05, .3, 0)

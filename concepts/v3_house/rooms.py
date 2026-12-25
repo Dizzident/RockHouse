@@ -168,7 +168,7 @@ def rooms(b, I, main):
     for k in range(3):
         x0 = 2.0 + 1.5 * k; box("battery", "paper", x0 + .02, 19.11, x0 + 1.48, 20.26, .3, 4.4, .05); box("battery_foot", "black", x0 + .1, 19.16, x0 + 1.4, 20.16, 0, .3, 0); box("battery_led", "display", x0 + .55, 20.26, x0 + .95, 20.29, 3.7, 3.85, 0)
     box("panel", "steel_dark", 7.4, 19.0, 9.4, 19.41, 3.0, 6.4, .02); box("panel_door", "brushed_steel", 9.0, 19.41, 9.1, 19.46, 4.5, 5.0, 0); tube0([(X(8.4), Y(19.16), 6.4), (X(8.4), Y(19.16), C0)], .06, "steel_dark")
-    # mudroom: washer and dryer on each other in the niche, a bench with shoes under it, hooks with coats
+    # mudroom: washer and dryer on each other in the niche, a bench with shoes under it, a rail of hooks
     xb, yc = X(21.28), Y(25.16); fx.washer(xb, yc, F0, "W"); box("stack_plate", "black", 19.3, 24.3, 21.2, 26.0, 3.16, 3.24, 0); fx.washer(xb, yc, 3.25, "W", True)
     box("niche_shelf", "oak_y", 19.6, 24.1, 21.28, 26.25, 7.0, 7.1); box("basket", "fabric_dk", 19.9, 24.3, 21.0, 25.1, 7.1, 7.75, .06); box("basket", "linen", 19.9, 25.25, 21.0, 26.05, 7.1, 7.6, .06)
     box("bench", "oak_x", 15.6, 19.4, 18.9, 20.7, 1.35, 1.55, .02); legs(X(15.6), Y(19.4), X(18.9), Y(20.7), 0, 1.35, .14)
@@ -177,8 +177,6 @@ def rooms(b, I, main):
     box("hook_rail", "oak_x", 15.6, 19.34, 18.9, 19.46, 5.25, 5.55, .01)
     for k in range(5):
         x = X(15.95 + .65 * k); tube0([(x, Y(19.46), 5.4), (x, Y(19.46) + .2, 5.4), (x, Y(19.46) + .24, 5.55)], .025, "brushed_steel")
-    for k, m in ((0, "wool_dark"), (2, "fabric_dk"), (4, "linen_green")):
-        x = X(15.95 + .65 * k); bx0("coat", m, x - .32, Y(19.46) + .03, 2.6, x + .32, Y(19.46) + .34, 5.36, .14, seg=4)
     box("mat", "wool_dark", 15.2, 23.9, 18.2, 25.9, 0, .04, 0)
     # powder room
     wc("Powder", F0); washstand(22.0, 20.77, F0)
@@ -294,7 +292,8 @@ def doors(b, I):
         z = FLOOR[l]; W = w * M_; stone = STONE.get((l, x, y))
         if stone:                                                        # an oak screen in the stone opening, flush with the face the door opens to
             face = X(x) + s * M_ / 2; a, c = sorted((face, face - s * .2)); y0, y1, head = Y(stone[0]) - .012, Y(stone[1]) + .012, stone[2] + .012; d0, d1 = Y(y) - W / 2, Y(y) + W / 2
-            bx("screen_side", "oak_z", a, y0, z, c, d0 + .13, z + head, .006); bx("screen_side", "oak_z", a, d1 - .13, z, c, y1, z + head, .006); bx("screen_head", "oak_y", a, d0 + .13, z + H - .06, c, d1 - .13, z + head, .006)
+            foot = z + (.045 if l else 0.)                              # upstairs they stand on the oak saddle (export.py)
+            bx("screen_side", "oak_z", a, y0, foot, c, d0 + .13, z + head, .006); bx("screen_side", "oak_z", a, d1 - .13, foot, c, y1, z + head, .006); bx("screen_head", "oak_y", a, d0 + .13, z + H - .06, c, d1 - .13, z + head, .006)
         else:
             t = .34 / 2 * M_; face = (Y(y) if q == "x" else X(x)) + s * t
             a0 = (X(x) if q == "x" else Y(y)) - W / 2; a1 = a0 + W; c = Y(y) if q == "x" else X(x)
@@ -307,11 +306,11 @@ def doors(b, I):
                     for u0, u1, z0, z1 in ((a0 - .14, a0 + .07, z - .016, z + 6.93), (a1 - .07, a1 + .14, z - .016, z + 6.93), (a0 - .14, a1 + .14, z + 6.93, z + 7.14)):
                         if q == "x": bx("casing", "oak_z" if z1 - z0 > 1 else "oak_x", u0, v0, z0, u1, v1, z1, .003)
                         else: bx("casing", "oak_z" if z1 - z0 > 1 else "oak_y", v0, u0, z0, v1, u1, z1, .003)
-        lw = W - .28; f0, f1 = sorted((face + s * .035, face + s * (.035 + lw)))
+        lw = W - .28; under = .06 if stone and l else .03; f0, f1 = sorted((face + s * .035, face + s * (.035 + lw)))
         if q == "x":
-            hx = X(x + w / 2) - .27 if high else X(x - w / 2) + .13; bx("door", "oak_z", hx, f0, z + .03, hx + .14, f1, z + H - .1, .008); lever_y(tube, hx + .07, face + s * (lw - .16), z + 3.25, s)
+            hx = X(x + w / 2) - .27 if high else X(x - w / 2) + .13; bx("door", "oak_z", hx, f0, z + under, hx + .14, f1, z + H - .1, .008); lever_y(tube, hx + .07, face + s * (lw - .16), z + 3.25, s)
         else:
-            hy = Y(y + w / 2) - .27 if high else Y(y - w / 2) + .13; bx("door", "oak_z", f0, hy, z + .03, f1, hy + .14, z + H - .1, .008); lever_x(tube, face + s * (lw - .16), hy + .07, z + 3.25, s)
+            hy = Y(y + w / 2) - .27 if high else Y(y - w / 2) + .13; bx("door", "oak_z", f0, hy, z + under, f1, hy + .14, z + H - .1, .008); lever_x(tube, face + s * (lw - .16), hy + .07, z + 3.25, s)
     # the wash room's door slides into the wall: its edge and pull show beside the jamb
     l, x, y, w = POCKET; W = w * M_; a0 = X(x) - W / 2; a1 = a0 + W; c = Y(y); t = .34 / 2 * M_
     for u0, u1, z0, z1 in ((a0, a0 + .1, 0, 7.0), (a1 - .1, a1, 0, 7.0), (a0 + .1, a1 - .1, H - .06, 7.0)):

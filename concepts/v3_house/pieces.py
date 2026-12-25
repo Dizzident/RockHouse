@@ -176,13 +176,57 @@ class Piece:
         else: s.axes = (((1, 0, 0), (0, 0, 1), (0, 1, 0)) if part in ("S", "N", "C") or q["kind"] == "ridge" else ((0, 1, 0), (0, 0, 1), (1, 0, 0))); s.lie = "s"
 
 
+def flat_on_face(q):
+    """The axes in the pile of a stone with a slanted bed or top (arch stones, the stones under the eaves' slope): down on the face it shows in the wall, its
+    longest edge along the row, or nothing could be stacked on it."""
+    from shapely.geometry import MultiPoint
+    k = 1 if q["part"] in ("S", "N") else 0; uv = [a for a in range(3) if a != k]; v = np.asarray(q["m"].to_mesh().vert_properties)[:, :3].astype(float)
+    R = np.array(MultiPoint(v[:, uv]).convex_hull.simplify(.03).exterior.coords); d = max(np.diff(R, axis=0), key=np.linalg.norm); d = d / np.linalg.norm(d)
+    u = np.zeros(3); u[uv] = d; n = np.zeros(3); n[k] = 1
+    return tuple(u), tuple(np.cross(n, u)), tuple(n)
+
+
+def slanted(q, k):
+    """Its outline in the wall (across axis k) fills less than 96 % of the box round it: a bed or the top is cut on a slope."""
+    from shapely.geometry import MultiPoint
+    uv = [a for a in range(3) if a != k]; v = np.asarray(q["m"].to_mesh().vert_properties)[:, :3].astype(float)
+    H = MultiPoint(v[:, uv]).convex_hull; x0, y0, x1, y1 = H.bounds; return H.area < .96 * (x1 - x0) * (y1 - y0)
+
+
+def settle(P, pos, Rs, V, c, ground):
+    """Let every stone in the yards down until it lies on the ground or on the stones under it (lay() spaces a stack by the boxes round its stones)."""
+    W = []
+    for i, p in enumerate(P): W.append(p.m.translate(tuple(-c[i])).transform(np.c_[Rs[i], np.zeros(3)]).translate(tuple(pos[i])))
+    box = np.array([m.bounding_box() for m in W]); done = []; gap = []; air = []; out = pos.copy()
+    for i in sorted(range(len(P)), key=lambda i: box[i, 2]):
+        b = box[i]; g = max(ground(x, y) for x in np.linspace(b[0], b[3], 4) for y in np.linspace(b[1], b[4], 4)) - .02; lo = g - b[2]
+        near = [W[j] for j in done if box[j, 0] < b[3] and box[j, 3] > b[0] and box[j, 1] < b[4] and box[j, 4] > b[1]]
+        hits = lambda dz: any((W[i].translate((0, 0, dz)) ^ q).volume() > 1e-5 for q in near)
+        dz = 0.
+        while dz > lo and not hits(max(dz - .15, lo)): dz = max(dz - .15, lo)
+        if dz > lo:
+            a, e = dz, max(dz - .15, lo)
+            for _ in range(10): m = (a + e) / 2; a, e = (a, m) if hits(m) else (m, e)
+            dz = a
+        if dz <= lo + 1e-6: air.append(g - min(ground(x, y) for x in np.linspace(b[0], b[3], 4) for y in np.linspace(b[1], b[4], 4)))
+        gap.append(-dz); W[i] = W[i].translate((0, 0, dz)); box[i] = W[i].bounding_box(); out[i, 2] += dz; done.append(i)
+    print("yard stones let down:", sum(q > .08 for q in gap), "of", len(P), "by up to", round(max(gap), 2), "ft | on the ground:", len(air), "with at most", round(max(air), 2), "ft of air under a corner; the rest rest on stone")
+    return out
+
+
 def main():
-    h = B.House(); S = stones(h); ids, phase, c = order(h, S); P = [Piece(q, h) for q in S]; N = len(P); c = np.array(c)
+    h = B.House(); S = stones(h); ids, phase, c = order(h, S); P = [Piece(q, h) for q in S]
+    for p, q in zip(P, S):
+        k = 1 if q["part"] in ("S", "N") else 0
+        if q["kind"] == "arch" or (q["kind"] not in ("slab", "ridge", "chimney", "eave", "foot") and slanted(q, k)): p.axes, p.lie = flat_on_face(q), "n"; N = len(P); c = np.array(c)
     t0, dur = np.zeros(N), np.zeros(N)
     for g, (a, b, d) in PHASE.items():
         I = [i for i in ids if phase[i] == g]; dur[I] = d; t0[I] = np.linspace(a, b - d, len(I))
     PC.YARDS = dict(N=[], **{k: [list(v)] for k, v in world.V3_YARDS.items()}); ground = PC.ground_height()
+    PC.YARDS["E"][0][2] = 118.                                             # past there the east yard climbs towards v2 (the site is levelled only so far): no pile on the slope
+    at = lambda x, y: float(np.asarray(ground(x + world.V3_DX, y)).ravel()[0])
     pos, Rs, full, V = PC.lay(P, t0, c, lambda x, y: ground(x + world.V3_DX, y))
+    pos = settle(P, pos, Rs, V, c, at)
     rng = np.random.default_rng(5); shade = rng.choice(4, N, p=[.38, .24, .14, .24])
     M = {}; M2 = np.diag([1., -1., 1.]); COLS = PC.COLS; D = np.zeros((math.ceil(N / COLS), COLS * 4, 4), "f4")
     for i, p in enumerate(P):
