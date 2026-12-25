@@ -1,6 +1,7 @@
 """Lightmaps for the real-time house: two Cycles bakes (lamps, uniform sky) per atlas plus house.glb with a second UV channel.
 
   blender -b <copy of rockhouse.blend> -P blender/bake_light.py -- --quality draft|final [--stage prep,bake,post,check] [--work DIR]
+  blender -b out/house_v3/rockhouse_v3.blend -P blender/bake_light.py -- --house DIR/out/house_v3 --quality draft|final        v3 (concepts/v3_house/game.py makes the blend)
 
 prep   same meshes as export_viewer.py (its functions are reused), finds faces nobody can see, unwraps and packs UV1, exports the .glb to --work
 bake   Cycles: validity (texels buried in other solids), lamps, sky; raw float images go to --work as .npy
@@ -22,9 +23,9 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parent.parent; F = .3048
-ap = argparse.ArgumentParser(); ap.add_argument("--quality", default="draft"); ap.add_argument("--stage", default="prep,bake,post,check"); ap.add_argument("--work", default="/tmp/bake_light"); ap.add_argument("--out", default=str(ROOT / "out" / "lightmaps")); ap.add_argument("--only", default="")
+ap = argparse.ArgumentParser(); ap.add_argument("--quality", default="draft"); ap.add_argument("--stage", default="prep,bake,post,check"); ap.add_argument("--work", default=None); ap.add_argument("--out", default=None); ap.add_argument("--only", default=""); ap.add_argument("--house", default="", help="v3: the folder with model.json and textures/; its lightmaps/ is the default --out")
 ap.add_argument("--spp", type=float, default=1, help="multiplies all sample counts"); ap.add_argument("--shots", default=""); ap.add_argument("--size", type=int, default=960)
-A = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []); WORK = Path(A.work); OUT = Path(A.out); WORK.mkdir(parents=True, exist_ok=True); OUT.mkdir(parents=True, exist_ok=True)
+A = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []); HOUSE = Path(A.house).resolve() if A.house else None; A.out = A.out or str((HOUSE or ROOT / "out") / "lightmaps"); A.work = A.work or (str(HOUSE / "lightmaps" / "work") if HOUSE else "/tmp/bake_light"); MODEL = (HOUSE or ROOT / "out") / "model.json"; WORK = Path(A.work); OUT = Path(A.out); WORK.mkdir(parents=True, exist_ok=True); OUT.mkdir(parents=True, exist_ok=True)
 DRAFT = A.quality == "draft"; SRC = bpy.data.filepath
 PAD = 4                                                                     # texels kept free on every side of an island (8 between islands)
 # atlas: (resolution, finest texel in metres the packer may use)
@@ -33,12 +34,18 @@ SPP = {k: max(1, int(v * A.spp)) for k, v in (dict(valid=64, lamps=64, sky=64) i
 EXTERIOR = ("H_granite_", "H_site_", "H_areaway_", "H_entry_steps", "H_sandstone_planks", "H_sandstone_ribs"); ROOF = ("H_granite_roof_", "H_granite_ridge", "H_granite_gable_", "H_sandstone_planks"); GLASS = ("H_glass", "H_glass_big"); STONE = ("H_sandstone_ashlar", "H_sandstone_joints", "H_sandstone_walls", "H_well_linings", "H_heater_column", "H_heater_cleanout", "H_heater_core", "H_heater_rec_shell", "H_heater_yoke",
          "H_heater_pit", "H_heater_hearth", "H_heater_toe", "H_heater_oculus", "H_heater_basin", "H_heater_ring", "H_heater_round_", "H_heater_table_")     # with the bare sandstone: the heater's soapstone and its stone (2026-12-19), the round room under the pit (2026-12-20)
 ENVELOPE = ("H_cavity_insulation", "H_roof_insulation", "H_granite_ties", "H_granite_struts", "H_roof_keys")   # concept A (2026-12-18): all outside the warm sandstone, so exterior; the scene does not export them (inside the walls and roof), this only places them if it ever does. The deep window reveals are sandstone_ashlar: interior stone
-def glassy(n): return n in GLASS or n.startswith("H_") and n.endswith("_glass")      # windows, and the glass guards (bannister_glass, <stair>_glass): see-through, no atlas
+def glassy(n): return n in GLASS or HOUSE is not None and n.startswith("H_glass") or n.startswith("H_") and n.endswith("_glass")      # windows, and the glass guards (bannister_glass, <stair>_glass): see-through, no atlas
 # relative texel size inside an atlas (1 = the atlas texel)
 SOFT = ("H_spiral_stair_", "H_service_stair_", "H_bannister_metal", "H_heater_")    # stairs and guard hardware: round rods, rings and bevelled fins unwrap like furniture (one island per side), not one per face; the heater's rings and arcs too
 GRIDDED = ("H_heater_column",)                                              # one island from its UV0 (export_viewer.grid_uv), not 120,000 faces of a fluted, twisted surface each an island
 CURVED = ("white_ceramic",)                                                 # smooth curved parts whose light is refitted in 3D across island borders (post)
 REL = {"H_joists_basement": 2, "H_steel_beams_basement": 2, "H_sandstone_walls": 1.5, "H_granite_sills": .6, "H_entry_steps": .6, "H_floor_basement_unfinished": 1.5}
+
+
+# v3 (--house): its object names (concepts/v3_house/game.py)
+V3_ROOF = ("H_granite_roof", "H_granite_chimney"); V3_EXTERIOR = ("H_granite_out", "H_granite_frame", "H_granite_recess", "H_granite_sills", "H_frames_out", "H_lake_door_out", "H_paving", "H_joint_core_S", "H_joint_core_N", "H_joint_core_W0", "H_joint_core_W5")
+V3_STONE = ("H_sandstone_", "H_granite_in", "H_joint_core_W", "H_stair_fins", "H_heater_column")
+if HOUSE: ROOF, EXTERIOR, STONE, ENVELOPE, REL = V3_ROOF, V3_EXTERIOR, V3_STONE, (), {}
 
 
 def atlas_of(n): return None if glassy(n) else "furniture" if n.startswith("F_") else "exterior_roof" if n.startswith(ROOF) else "exterior" if n.startswith(EXTERIOR + ENVELOPE) else "interior_stone" if n.startswith(STONE) else "interior"     # outside stone in two atlases of about equal area: walls, piers and ribs; roof, gables and planks. Inside, the bare sandstone (blocks, joints, well linings) has its own
@@ -50,10 +57,13 @@ def log(*a): print(f"[{time.strftime('%H:%M:%S')}]", *a, flush=True)
 # ------------------------------------------------------------------ geometry
 def viewer_module():
     """export_viewer.py without its final main() call."""
-    p = ROOT / "blender" / "export_viewer.py"; src = p.read_text().rstrip(); assert src.endswith("main()"); ns = {"__file__": str(p), "__name__": "export_viewer"}; exec(compile(src[:-len("main()")], str(p), "exec"), ns); return ns
+    p = ROOT / "blender" / "export_viewer.py"; src = p.read_text().rstrip(); assert src.endswith("main()"); ns = {"__file__": str(p), "__name__": "export_viewer"}; exec(compile(src[:-len("main()")], str(p), "exec"), ns)
+    if HOUSE: ns["TEX"] = HOUSE / "textures"
+    return ns
 
 
 def open_doors():
+    if HOUSE: return                                                                        # v3's two outer doors are modelled open
     for nm, s in (("door_front_L", -1), ("door_front_R", 1)):                               # same hinges as export_viewer.py: the outer edge of each leaf
         o = bpy.data.objects[nm]; co = np.array([v.co for v in o.data.vertices]); c = Vector((co[:, 0].min() if s < 0 else co[:, 0].max(), (co[:, 1].min() + co[:, 1].max()) / 2, 0))
         o.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(s * math.radians(88), 4, "Z") @ Matrix.Translation(-c)
@@ -155,7 +165,8 @@ def bake(o, size, spp, seed=0):
 def eyes(objs):
     """Viewer positions in every room (3 heights per storey) and around the house, minus those inside a solid."""
     from mathutils.bvhtree import BVHTree
-    M = json.load(open(ROOT / "out" / "model.json")); L, D = M["p"]["plan"]["length"], M["p"]["plan"]["depth"]; lv = M["p"]["levels"]
+    M = json.load(open(MODEL)); L, D = M["p"]["plan"]["length"], M["p"]["plan"]["depth"]; lv = M["p"]["levels"]
+    if HOUSE: return eyes_v3(objs, L, D, lv)
     rng = np.random.default_rng(3); P = []
     for z0, hs in ((lv["basement"], (1.2, 4, 6.5, 10.5)), (lv["main"], (1.2, 4, 6.5, 11)), (lv["second"], (1.2, 4, 6.5, 11)), (lv["attic"], (1.2, 4, 6.5, 10, 14, 20, 28))):
         for x in np.arange(1.5, L - .5, 2.5):
@@ -168,7 +179,29 @@ def eyes(objs):
             for y in np.linspace(ys - d, yn + d, 16): P += [(-6 - d, y, z), (L + 6 + d, y, z)]
     for x in np.arange(40, 73, 3): P += [(x, y, z) for y in (-15, -11, -7) for z in (2, 5, 12)]                       # porch
     hx0, hx1 = M["hall_x"][0] - 1, M["hall_x"][1] + 1
-    P = [Vector(p) * F for p in P if not (hx0 < p[0] < hx1 and 0 < p[1] < D and lv["hall_ceiling"] - .5 < p[2] < lv["attic"])]; V, Q = [], []      # the void between the hall ceiling and the attic floor
+    P = [Vector(p) * F for p in P if not (hx0 < p[0] < hx1 and 0 < p[1] < D and lv["hall_ceiling"] - .5 < p[2] < lv["attic"])]      # the void between the hall ceiling and the attic floor
+    return outside_solids(objs, P)
+
+
+def eyes_v3(objs, L, D, lv):
+    """v3: every room on three floors, all round the house, and before its two doors."""
+    rng = np.random.default_rng(3); P = []
+    for z0, hs in ((lv["main"], (1.2, 4, 6.5, 10)), (lv["second"], (1.2, 4, 6.5, 8)), (lv["attic"], (1.2, 4, 6.5, 10, 14))):
+        for x in np.arange(1.5, L - .5, 2.2):
+            for y in np.arange(1.5, D - 1, 2.2):
+                for h in hs: P.append((x + rng.uniform(-.7, .7), y + rng.uniform(-.6, .6), z0 + h + rng.uniform(-.3, .3)))
+    for z in (0, 5, 14, 30, 60):
+        for d in (4, 14, 40, 100):
+            for x in np.linspace(-d, L + d, 18): P += [(x, -d - 2, z), (x, D + d + 2, z)]
+            for y in np.linspace(-d, D + d, 12): P += [(-d - 2, y, z), (L + d + 2, y, z)]
+    for x in np.arange(16, 46, 2.5): P += [(x, D + q, z) for q in (1.5, 4, 8) for z in (0, 3, 6)]
+    return outside_solids(objs, [Vector(p) * F for p in P])
+
+
+def outside_solids(objs, P):
+    """The viewer positions that are not inside a solid."""
+    from mathutils.bvhtree import BVHTree
+    V, Q = [], []
     for o in objs:
         if not glassy(o.name): a = arrays(o); k = len(V); V += a["v"].tolist(); Q += [(a["lv"][s:s + t] + k).tolist() for s, t in zip(a["s"], a["t"])]
     T = BVHTree.FromPolygons(V, Q); dirs = [Vector(d).normalized() for d in ((1, .13, .07), (-1, .11, .05), (.09, 1, .06), (.07, -1, -.08), (.05, .07, 1), (.06, .04, -1))]; keep = []
@@ -275,8 +308,9 @@ def grid_chart(o, a, vis):
     """The heater column as one island: angle x radius round the axis by its height along the stone, from UV0 (export_viewer.grid_uv). Per-loop
     coordinates in metres stand in for the u, v axes (u None). The seam is stitched like any smooth seam (post)."""
     sys.path.insert(0, str(ROOT)); from rockhouse import heater as HT
+    C = json.load(open(MODEL))["heater"]["c"] if HOUSE else HT.C
     G = viewer_module()["GRID"]; q = np.empty(len(o.data.loops) * 2, "f4"); o.data.uv_layers["UVMap"].data.foreach_get("uv", q); q = q.reshape(-1, 2).astype("f8")
-    P = a["v"][a["lv"]]; r = np.hypot(P[:, 0] - HT.C[0] * F, P[:, 1] - HT.C[1] * F); row, k = np.unique(q[:, 1], return_inverse=True); rm = np.bincount(k, r) / np.bincount(k)
+    P = a["v"][a["lv"]]; r = np.hypot(P[:, 0] - C[0] * F, P[:, 1] - C[1] * F); row, k = np.unique(q[:, 1], return_inverse=True); rm = np.bincount(k, r) / np.bincount(k)
     Q = np.stack([(q[:, 0] / G["k"] - .5) * 2 * math.pi * rm[k], q[:, 1] * G["tv"]], 1)       # each row at its mean radius: u always grows along a row (a vertex's own radius folds the flutes and corners), centred
     fs = [int(f) for f in np.flatnonzero(vis)]; li = np.concatenate([np.arange(a["s"][f], a["s"][f] + a["t"][f]) for f in fs]); b = np.r_[Q[li].min(0), Q[li].max(0)]
     s0 = a["s"][fs]; e1, e2 = Q[s0 + 1] - Q[s0], Q[s0 + 2] - Q[s0]; cr = e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]
@@ -354,7 +388,7 @@ def prep():
         used = np.unique(np.concatenate([[ix[m] for m in orig[o.name]] for o in g]))
         mi = np.empty(len(b.data.polygons), "i4"); b.data.polygons.foreach_get("material_index", mi); b.data.materials.clear(); [b.data.materials.append(bpy.data.materials[slots[i]]) for i in used]; b.data.polygons.foreach_set("material_index", np.searchsorted(used, mi).astype("i4"))
     porch = bpy.data.objects["porch"]; p = porch.copy(); p.data = porch.data.copy(); p.name = "BAKE_porch"; bpy.context.scene.collection.objects.link(p)
-    R = 1500; hx, hy = (-2.5, 114.5), (-2.5, 38.5); X, Y = (-R, *hx, R), (-R, *hy, R); V = [(x * F, y * F, -1.5 * F) for y in Y for x in X]; me = bpy.data.meshes.new("ground20"); me.from_pydata(V, [], [(j * 4 + i, j * 4 + i + 1, j * 4 + i + 5, j * 4 + i + 4) for j in range(3) for i in range(3) if (i, j) != (1, 1)]); gm = simple("ground20", lambda t: t.nodes.new("ShaderNodeBsdfDiffuse").outputs[0]); next(n for n in gm.node_tree.nodes if n.type == "BSDF_DIFFUSE").inputs[0].default_value = (.2, .2, .2, 1); me.materials.append(gm); bpy.context.scene.collection.objects.link(bpy.data.objects.new("BAKE_ground", me))
+    R = 1500; hx, hy = ((-16, 87), (-27, 57)) if HOUSE else ((-2.5, 114.5), (-2.5, 38.5)); X, Y = (-R, *hx, R), (-R, *hy, R); V = [(x * F, y * F, (-1.53 if HOUSE else -1.5) * F) for y in Y for x in X]; me = bpy.data.meshes.new("ground20"); me.from_pydata(V, [], [(j * 4 + i, j * 4 + i + 1, j * 4 + i + 5, j * 4 + i + 4) for j in range(3) for i in range(3) if (i, j) != (1, 1)]); gm = simple("ground20", lambda t: t.nodes.new("ShaderNodeBsdfDiffuse").outputs[0]); next(n for n in gm.node_tree.nodes if n.type == "BSDF_DIFFUSE").inputs[0].default_value = (.2, .2, .2, 1); me.materials.append(gm); bpy.context.scene.collection.objects.link(bpy.data.objects.new("BAKE_ground", me))
     for o in objs: bpy.data.objects.remove(o)
     for n in lamps: bpy.data.objects[n].hide_render = False
     json.dump(dict(source=dict(blend=SRC, sha1=hashlib.sha1(Path(SRC).read_bytes()).hexdigest(), modified=time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(os.path.getmtime(SRC)))), atlases=info, objects={k: atlas_of(k) for k in uv1}, lamps=len(lamps)), open(WORK / f"prep_{A.quality}.json", "w")); bpy.ops.wm.save_as_mainfile(filepath=str(WORK / f"bake_{A.quality}.blend")); log(f"prep done in {time.time() - t0:.0f} s")

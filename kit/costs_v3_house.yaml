@@ -1,0 +1,33 @@
+# What the freestanding v3 house needs that kit/costs.yaml never priced, in 2025 Canadian dollars, [low, high]. Everything else is priced by kit/costs.yaml, unchanged;
+# the plant of a house this size (services, battery) and the item-by-item fit-out come from kit/costs_v3.yaml. ASSUMED: a planning estimate that needs a quote.
+timber_floor_ft2: {v: [22, 48], unit: "$/ft2 of upper floor: joists or 4 in cross-laminated timber from stone wall to stone wall (12 to 16 ft), on a ledge, set by the same crane; no steel", src: "ASSUMED; mass-timber panels run about $20-35/ft2 supplied"}
+ground_floor_ft2: {v: [18, 40], unit: "$/ft2: drained gravel, 10 in of insulation, gas membrane bed and sleepers or screed on the rock (the membrane itself is in services)", src: ASSUMED}
+lining_m2:        {v: [75, 165], unit: "$/m2 of outer wall and roof seen from inside: drained gap and weather membrane 20-40, 8 to 12 in of stone wool 35-80, air barrier and service battens 20-45. Its studs and plaster are in the flat fit-out rate of kit/costs.yaml (framing, insulation, drywall). Replaceable from inside, like any house's; nothing in it burns", src: "ASSUMED; Ontario R30-40 wall assemblies without cladding about $10-20/ft2 with studs and drywall"}
+underlay_m2:      {v: [25, 60], unit: "$/m2 of roof slope: boards and membrane under the slabs, the second line against rain, renewable from the attic", src: ASSUMED}
+battens_ft:       {v: [3, 8], unit: "$/ft: larch battens with a strip of felt that close the drained gap over the ridge and, in the two bays by the gables, behind every slab's head and up the slope: with them storms do not blow water through the laps (concepts/v3_house/rain.py); renewed with the underlay", src: ASSUMED}
+water_cut:        {v: [30, 80], unit: "$ each: a gutter 2 x 5/8 in along the seat of a slab on an inner wall, between the two halves of its key, for what gets through a slab joint; or a drip kerf under a slab's end at a gable", src: ASSUMED}
+eave_strip:       {v: [280, 830], unit: "$ each: granite strip 13 x 6 in, 3 or 6 ft long, sawn from a rejected block, one split face, two kerfs across its bed to let water out, laid loose on the head of the long walls under the lowest slab: against birds, snow and rain", src: "the rates of kit/costs.yaml for block, freight, sawing, splitting and setting (249 to 766), and 30 to 60 for the kerfs, ASSUMED"}
+stair:            {v: [22000, 60000], unit: "$ a flight: stone treads let into the stone wall, brushed steel guard", src: "ASSUMED; kit/costs_v3.yaml loft_stair"}
+guards_ft:        {v: [300, 700], unit: "$/ft of gallery guard, glass and brushed steel", src: "ASSUMED; under v2's curved 500-1,100"}
+long_slab:        {v: [0.25, 1.0], unit: "extra on the raw price of prime blocks for slabs over 15.2 ft, the longest v2 uses", src: ASSUMED}
+props:            {v: [25000, 60000], unit: "$: timber centres for the arches, props for lintels, bracing of the walls until the roof is on", src: ASSUMED}
+chimney:          {v: [18000, 50000], unit: "$ each: granite stack over a wall's peak, flue tiles or liner space, three courses lapped over the slabs", src: ASSUMED}
+porch:            {v: [15000, 45000], unit: "$: two granite posts and a slab over the front door", src: ASSUMED}
+recess_ft2:       {v: [35, 80], unit: "$/ft2 of the set-back front: stone flags, insulated oak ceiling over it", src: ASSUMED}
+switch_ft2:       {v: [80, 200], unit: "$/ft2 of window: the inner pane as a laminated switchable one (PDLC), frosted without power and clear with it; on the warm side, in its own bead so that it is changed without the sealed unit; wiring and switch in", src: "laminated glass $80-150 (Alberta Infrastructure, series 21, 2025), US$85-150 (HomeGuide, HomeAdvisor); less the pane it replaces. Film ($25-70) is not for wet rooms"}
+panel_ft2:        {v: [70, 190], unit: "$/ft2: insulated oak-boarded panel in a glazed wall", src: ASSUMED}
+# after the price review of 2026-12-24
+glass_door:       {v: [5000, 14000], unit: "$ each: hinged leaf with its lock and threshold in a glazed wall, over the price of the same glass fixed", src: ASSUMED}
+side_door:        {v: [6000, 16000], unit: "$: plain insulated oak-faced door of the mudroom, frame, lock; the front door is at v2's price", src: ASSUMED}
+proof:            {v: [35000, 110000], unit: "$: every roof slab loaded on the quarry floor before it leaves (a second slab laid on it); one bay at about a fifth of its size tilted and shaken until it falls; the engineer's report for the building official. Once: later houses share it. v2 would need the same and never had it priced", src: ASSUMED}
+terrace_m2:       {v: [200, 500], unit: "$/m2: 5 in sandstone flags on gravel, one face sawn, laid", src: "ASSUMED; v2's 12 in basement floor comes to 170-580 $/m2"}
+sprinkler_ft2:    {v: [3.5, 7], unit: "$/ft2 finished: residential sprinklers, concealed heads, all three storeys (v2 has them planned but never priced)", src: "ASSUMED; Canadian houses run about $3-6/ft2 on a town main"}
+sprinkler_tank:   {v: [8000, 20000], unit: "$: tank and pump for ten minutes, on a well", src: ASSUMED}
+battery_small:    {pad_fire: [8000, 25000], install: [15000, 45000], kwh: 160, unit: "$: outdoor cabinet on a small pad; between this and v2's 2,605 kWh the two lines are taken in proportion", src: ASSUMED}
+fitout:                         # beside those of kit/costs_v3.yaml, for the count room by room
+  ceiling_ft2:    {v: [12, 32], unit: "$/ft2: lime plaster on boards between oak beams, under the two upper floors", src: ASSUMED}
+  plaster_ft2:    {v: [10, 26], unit: "$/ft2: boards and lime plaster on the lining of outer walls and roof", src: "ASSUMED; Ontario drywall hung and finished about $4-7/ft2, lime plaster two to three times that"}
+  floor_ft2:      {v: [18, 48], unit: "$/ft2: wide oak boards or honed stone tile, laid and finished", src: "ASSUMED; Ontario engineered or solid oak about $14-28/ft2 installed"}
+  studs_m2:       {v: [25, 60], unit: "$/m2: studs of the lining, which the flat rate has and a count must add", src: ASSUMED}
+  trim_ft2:       {v: [6, 18], unit: "$/ft2 of floor: oak base, window boards, reveals, heads", src: ASSUMED}
+  loft:           {v: [12000, 40000], unit: "$: shelves, desk and benches under the slopes", src: ASSUMED}

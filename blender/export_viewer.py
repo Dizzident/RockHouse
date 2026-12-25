@@ -50,6 +50,7 @@ def convert(old, honed=False):
     if n == "honed_black": return [material(n, "counter", (.22, .22, .24), rough=.3)], TILE["counter"], None               # honed black granite: the counter granite, darkened
     if n == "granite_tread": return [material(n, "granite_d", (.6, .6, .62), rough=.62)], TILE["granite"], None          # dark flamed fins: the light granite, tinted
     if n in TILE: return [material(n, n, rough=ROUGH[n])], TILE[n], ax or ("z" if n == "oak_door" else None)
+    if n.startswith("glass_"): return [material(n, None, (.92, .94, .94) if n == "glass_frost" else (.75, .86, .84), .35 if n == "glass_frost" else .03, 0, .55 if n == "glass_frost" else .16)], (1, 1), None      # v3: the switchable panes (bathroom, beside the door) and the one that is always frosted
     if n == "glass": return [material(n, None, (.75, .86, .84), .03, 0, .16)], (1, 1), None
     if n == "screen": return [material(n, None, (0, 0, 0), 1, emit=(.5, .6, .7), es=1.0)], None, None
     if n == "needles": return [material(n, None, (.022, .055, .02), .85)], (1, 1), None
@@ -110,7 +111,7 @@ def process(o):
         while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
     olds = list(me.materials) or [bpy.data.materials["black"]]; conv = [convert(m, o.name.startswith(HONED)) for m in olds]; slots = []; base = []
     for ms, *_ in conv: base.append(len(slots)); slots += ms
-    each = [m.name == "ashlar" for m in olds]                            # exposed sandstone: every stone its own piece of the photo (Unreal P_ashlar, 3 m tile)
+    each = [m.name == "ashlar" or o.name == "floor_boards" for m in olds]  # exposed sandstone: every stone its own piece of the photo (Unreal P_ashlar, 3 m tile); v4's floor boards too, or the grain runs on through the next board
     uv = me.uv_layers.active if keep_uv else me.uv_layers.new(name="UVMap"); isl = islands(me) if any(len(c[0]) > 1 for c in conv) or any(each) else None; rng = np.random.default_rng(5); shade = {}
     me.materials.clear(); [me.materials.append(m) for m in slots]
     for p in me.polygons:
