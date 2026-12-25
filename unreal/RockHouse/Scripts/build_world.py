@@ -1,4 +1,4 @@
-"""Builds every asset and the level from out/lightmaps, out/landscape and out/sounds (and out/house_v1, out/house_v3).
+"""Builds every asset and the level from out/lightmaps, out/landscape and out/sounds (and out/house_v1, out/house_v3, out/house_v4).
 setup.sh runs it in an editor with no window. It needs an open level, so the pythonscript commandlet will not do.
 RH_STAGES=comma list limits the work: house,sounds,land,plants,level"""
 import importlib, json, os, sys, random, struct
@@ -35,10 +35,14 @@ def srgb_factor(m): return m.get("pbrMetallicRoughness", {}).get("baseColorFacto
 # taps, range knobs and island lights (2026-12-25, the owner: softer silver): darker and more satin than the model's steel, or they read white
 SILVER = dict(tint=(.40, .43, .47), rough=.33)      # brushed silver: at .42 and above it reads white; the tint is cool against the warm rooms
 if os.environ.get("RH_SILVER"): q = [float(v) for v in os.environ["RH_SILVER"].split(",")]; SILVER = dict(tint=tuple(q[:3]), rough=q[3])   # to compare settings: "r,g,b,rough"
+# the sheets of stainless (range, hood, fridge, dishwasher): as modelled (light tint, rough .27) they mirror the oak and read as copper; a cool tint and a
+# little more roughness make them neutral brushed steel (2026-12-25). Less metal read as white paint, less rough as copper again
+STEEL = dict(metal=1., tint=(.34, .40, .50), rough=.36)
+if os.environ.get("RH_STEEL"): q = [float(v) for v in os.environ["RH_STEEL"].split(",")]; STEEL = dict(metal=q[0], tint=tuple(q[1:4]), rough=q[4])   # "metal,r,g,b,rough"
 
 
 def house(h):
-    """One house with its baked light. h from rh.houses(): v2's assets go to House, Bake and MI/<slot>; v1's to House1, Bake1 and MI/v1_<slot>, v3's likewise."""
+    """One house with its baked light. h from rh.houses(): v2's assets go to House, Bake and MI/<slot>; v1's to House1, Bake1 and MI/v1_<slot>, v3's and v4's likewise."""
     if not has(h["out"] + "/lightmaps/ready.json"): U.log_warning(f"RH {h['label']}: no light bake yet, house not imported"); return
     sx, LM, OUTH = h["n"], h["out"] + "/lightmaps", h["out"]; pre = h["label"] + "_" if sx else ""; own = sx != "1"           # v2 and v3 share the pale sandstone and the flame cards
     noise = noise_tex(); M = materials.house(noise); glass = materials.glass(); private = materials.privacy_glass(); materials.fire(); flame = EAL.load_asset(f"{W}/M_Fire"); src = LM + "/house_lm.glb"; J = glb_json(src); A = json.load(open(LM + "/atlases.json")); ob = A["objects"]; ms = meshes(src, "House" + sx, prune=True); mats = {}
@@ -66,6 +70,7 @@ def house(h):
         if slot in ("V_embers", "V_logs") and own: sc.update(GlowTex=1, GlowLamps=0); glow = [FIRE[slot[2:]]] * 3; s = 1          # their colour is their glow, lamps on or off
         if slot == "V_screen": tx["Tex"] = texture(OUT + "/stills/exterior_south.png"); sc["GlowTex"] = 1; glow = [1.2, 1.2, 1.2]; tint = [1, 1, 1]; s = 1
         if own and atlas == "furniture" and slot in ("V_brushed_steel", "V_chrome"): tint = SILVER["tint"]; sc["Rough"] = SILVER["rough"]
+        if own and slot == "V_stainless": tint = STEEL["tint"]; sc.update(Rough=STEEL["rough"], Metal=STEEL["metal"])
         mats[key] = instance(key, M, tx, sc, dict(UVScale=(*scale, 0, 0), Tint=(*tint, 1), Glow=(*[g * s for g in glow], 0))); return mats[key]
     for n, me in ms.items():
         a = ob.get(n) or ob.get(n.replace("H_", "H_", 1)); a = a.get("atlas") if isinstance(a, dict) else a
@@ -117,7 +122,7 @@ def pieces(h):
     """The shell as loose stones and steel, from rockhouse/pieces.py. One M_Piece serves both houses: each instance names its data texture, build parameter (Slot) and place (Offset)."""
     if pieces_fresh(h["out"]) is False: raise RuntimeError(f"RH {h['out']}/pieces was made from an older house: run  uv run python -m rockhouse.pieces  (v3: ./build_v3.sh)")
     n = h["n"]; D = h["out"] + "/pieces"; data = texture(D + "/data.exr", "Tex" + n, kind="data"); M = materials.piece(texture(OUT + "/pieces/data.exr", kind="data"), noise_tex()); ph = json.load(open(PH + "/slots.json")); tint = dict(stainless=(.60, .61, .63, 1))
-    own = dict(Slot={"": 0, "1": 1, "3": 2}[n]); at = dict(Offset=(h["dx"] * FT, 0, 0, 0))
+    own = dict(Slot={"": 0, "1": 1, "3": 2, "4": 3}[n]); at = dict(Offset=(h["dx"] * FT, 0, 0, 0))
     for nm, me in meshes(D + "/pieces.glb", "Pieces" + n, prune=True).items():
         k = nm[2:]; t = {"granite_smooth": "granite_d", "granite_sawn": "granite_d"}.get(k, k); name = f"piece{n}_{k}"
         if t == "sandstone": i = instance(name, M, dict(Data=data, Tex=texture(D + "/P_sawn.jpg", "Tex" + n), Nrm=texture(D + "/P_sawn_n.png", "Tex" + n, kind="normal"), Rgh=texture(D + "/P_sawn_r.jpg", "Tex" + n, kind="mask")), dict(Rough=1, **own), dict(UVScale=(1 / 1.6, 1 / 1.6, 0, 0), **at))
@@ -131,6 +136,7 @@ def pieces(h):
 
 def apron(h):
     """Stone apron, walk and porch floor from the house model, which are not part of the light bake."""
+    if h.get("instead"): return                            # v4 stands on v3's apron (level() gives it both tags)
     f = lambda k, kind: texture(f"{PH}/P_flags{k}", kind=kind); M = instance("apron", materials.ground(noise_tex()), dict(Tex=f(".jpg", "color_hq"), NormalTex=f("_n.png", "normal_dx"), RoughTex=f("_r.jpg", "mask")), dict(Puddles=.35), dict(Tint=(.62, .62, .62, 1)))
     for n, me in meshes(h["out"] + "/viewer/site.glb", "Site" + h["n"], prune=True).items():
         if n in ("S_apron", "S_walk", "S_porch"): [me.set_material(i, M) for i in range(len(me.get_editor_property("static_materials")))]; finish(me, complex_=True)
@@ -195,7 +201,7 @@ def level():
             a = put(me, f"House {lb}", at); a.tags = ["House" + x] + (["Twin"] if "granite" in me.get_name() and "sill" not in me.get_name() and "granite_in" not in me.get_name() else []); c = a.static_mesh_component; n = me.get_name(); c.set_editor_property("cast_shadow", "glass" not in n)
             if "glass" in n: c.set_collision_profile_name("BlockAll")
             if n.startswith("F_"): c.set_editor_property("cast_shadow", True)
-        for me in allm("Site" + x): put(me, "Land", at).tags = ["House" + x, "Site"]           # apron, walk and porch floor: stay when the house is hidden, so the ground has no hole
+        for me in allm("Site" + x): put(me, "Land", at).tags = ["House" + x, "Site"] + [f"House{o['n']}" for o in HOUSES if x == "3" and o.get("instead")]           # apron, walk and porch floor: stay when the house is hidden, so the ground has no hole
         for me in allm("Cover" + x): put(me, "Land", at).tags = ["House" + x, "Cover"]
         for me in allm("Rock" + x): put(me, f"Pieces {lb}", at).tags = ["Pieces" + x]
         for me in allm("Pieces" + x):
@@ -212,11 +218,13 @@ def level():
     E = EAS.spawn_actor_from_class(U.RHEnvironment, U.Vector(0, 0, 0)); load = EAL.load_asset; snd = lambda n: load(f"{W}/Sound/{n}")
     for h in HOUSES:
         B = EAS.spawn_actor_from_class(U.RHBuilder, loc(h["dx"], 0, 0)); B.set_actor_label(f"Builder {h['label']}"); R = h["yards"] + [(h["dx"] - 4, -20, h["dx"] + h["L"] + 4, h["D"] + 14)]; bx = [min(r[0] for r in R), min(r[1] for r in R), max(r[2] for r in R), max(r[3] for r in R)]      # house and yards, world feet
-        for k, v in dict(params=collection(), stone_sounds=[snd(f"stone{i}") for i in range(4)], suffix=h["n"], label=h["label"], origin=U.Vector(h["dx"], 0, 0), size=U.Vector(h["L"], h["D"], h["ridge"]), theater=U.Vector4(*h["theater"]),
+        for k, v in dict(params=collection(), stone_sounds=[snd(f"stone{i}") for i in range(4)], suffix=h["n"], label=h["label"], instead=h.get("instead", False), origin=U.Vector(h["dx"], 0, 0), size=U.Vector(h["L"], h["D"], h["ridge"]), theater=U.Vector4(*h["theater"]),
                          yard_box=U.Vector4(bx[0] - 6, bx[1] - 6, bx[2] + 6, bx[3] + 6), place_names=list(h["spawns"]), place_spots=[U.Vector4(*v) for v in h["spawns"].values()]).items(): B.set_editor_property(k, v)
     noise = noise_tex(); sky = materials.sky(noise); pr = materials.precipitation(); private = materials.privacy_glass()
     for k, v in dict(params=collection(), glass_fast=materials.glass(), glass_lit=materials.glass_lit(), more_fast=[private[k][0] for k in ("switch", "frost")], more_lit=[private[k][1] for k in ("switch", "frost")], look_lut=texture(OUT + "/look/agx_lut.exr", kind="lut", wrap=False) if has(OUT + "/look/agx_lut.exr") else None, rain_material=pr["M_Rain"], snow_material=pr["M_SnowFall"], bolt_material=pr["M_Bolt"], rain_sound=snd("rain"), wind_sound=snd("wind"), bird_sound=snd("birds"), night_sound=snd("night"), thunder_near=[snd(f"thunder_near{i}") for i in range(3)], thunder_far=[snd(f"thunder_far{i}") for i in range(3)]).items(): E.set_editor_property(k, v)
-    lights = [(h["dx"], l) for h in HOUSES for l in json.load(open(h["out"] + "/viewer/layout.json"))["lights"]]
+    lamps = {h["label"]: json.load(open(h["out"] + "/viewer/layout.json"))["lights"] for h in HOUSES}
+    if "v4" in lamps and lamps["v4"] != lamps["v3"]: raise RuntimeError("RH v4's lamps are not v3's: they share one set, so build both from the same code (delete out/house_v3 and out/house_v4's viewer files)")
+    lights = [(h["dx"], l) for h in HOUSES if not h.get("instead") for l in lamps[h["label"]]]                     # v4's are v3's: once is enough
     E.set_editor_property("lamp_spots", [U.Vector4(l["p"][0] + dx, l["p"][1], l["p"][2], l["size"]) for dx, l in lights]); E.set_editor_property("lamp_watts", [l["w"] for dx, l in lights])
     d = E.get_editor_property("dome"); d.set_static_mesh(load("/Engine/BasicShapes/Sphere")); d.set_material(0, sky); d.set_editor_property("relative_scale3d", U.Vector(6000, 6000, 6000))
     if has(L + "/placement.json"):

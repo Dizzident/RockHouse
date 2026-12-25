@@ -30,7 +30,7 @@ ARHBuilder* ARHBuilder::Get(const UObject* World)
 	return Best ? Best : (L.IsEmpty() ? nullptr : L[0]);
 }
 
-void ARHBuilder::Show(const UObject* World, int32 Which) { const TArray<ARHBuilder*> L = All(World); for (int32 I = 0; I < L.Num(); ++I) L[I]->SetShown(Which < 0 || I == Which); }
+void ARHBuilder::Show(const UObject* World, int32 Which) { const TArray<ARHBuilder*> L = All(World); for (int32 I = 0; I < L.Num(); ++I) L[I]->SetShown(Which < 0 ? !L[I]->bInstead : I == Which); }
 
 int32 ARHBuilder::Showing(const UObject* World)
 {
@@ -57,7 +57,7 @@ void ARHBuilder::Find()
 	for (TActorIterator<AActor> It(GetWorld()); It; ++It) { if (It->ActorHasTag(H)) House.Add(*It); if (It->ActorHasTag(P)) Pieces.Add(*It); }
 }
 
-void ARHBuilder::BeginPlay() { Super::BeginPlay(); bRealSkin = ARHEnvironment::RayTracedMode(); Find(); Apply(); }
+void ARHBuilder::BeginPlay() { Super::BeginPlay(); bRealSkin = ARHEnvironment::RayTracedMode(); bShown = !bInstead; Find(); Apply(); }
 
 void ARHBuilder::Toggle() { bPause = false; Target = Target > .5f ? 0 : 1; if (Target < .5f) StepBack(); }
 void ARHBuilder::Jump(float To) { Build = Target = FMath::Clamp(To, 0.f, 1.f); Yard = Build < 1 ? 1 : 0; Apply(); }
@@ -68,9 +68,9 @@ void ARHBuilder::StepBack()
 	ARHVisitor* V = Cast<ARHVisitor>(UGameplayStatics::GetPlayerPawn(this, 0)); if (!V) return;
 	const FVector P = V->GetActorLocation(); const float X = P.X / FT, Y = -P.Y / FT;
 	if (X < YardBox.X || X > YardBox.Z || Y < YardBox.Y || Y > YardBox.W) return;
-	FVector At = Cm(Origin + FVector(Size.X / 2, -148, -1.6f)); FHitResult Hit; FCollisionQueryParams Q; Q.AddIgnoredActor(V);
+	FVector At = Cm(Origin + FVector(Size.X / 2, -FMath::Min(148.f, 1.32f * Size.X), -1.6f));       /* nearer for a short house: at 148 ft a hemlock stood in front of v3 */ FHitResult Hit; FCollisionQueryParams Q; Q.AddIgnoredActor(V);
 	if (GetWorld()->LineTraceSingleByChannel(Hit, At + FVector(0, 0, 300 * FT), At - FVector(0, 0, 100 * FT), ECC_Visibility, Q)) At = Hit.ImpactPoint;
-	V->PutAt(At, 90, 6);
+	V->PutAt(At, -90, 6);      // north, to the house (Unreal yaw: -Y is north)
 }
 
 void ARHBuilder::Tick(float Dt)

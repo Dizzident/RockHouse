@@ -23,7 +23,7 @@ public:
 	static TArray<ARHBuilder*> All(const UObject* World);
 	/** The house in use: the one shown, or with several shown, the one nearest the player. */
 	static ARHBuilder* Get(const UObject* World);
-	/** Show one house (its index in All) or, with -1, all of them. Hidden houses are put back together. */
+	/** Show one house (its index in All) or, with -1, all that can stand side by side. Hidden houses are put back together. */
 	static void Show(const UObject* World, int32 Which);
 	/** Which house is shown alone, or -1 when all are. */
 	static int32 Showing(const UObject* World);
@@ -46,6 +46,8 @@ public:
 	/** "" for v2, "1" for v1: the tags of its actors and the names of its material parameters end with it. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RockHouse") FString Suffix;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RockHouse") FString Label = TEXT("v2");
+	/** Stands in another house's place (v4 in v3's), so it is never shown side by side, and starts hidden. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RockHouse") bool bInstead = false;
 	/** World feet of the house's plan origin (its south-west corner at the main floor). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RockHouse") FVector Origin = FVector::ZeroVector;
 	/** Length, depth and ridge height, feet. */

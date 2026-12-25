@@ -31,6 +31,8 @@
 #include "UnrealClient.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SOverlay.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Widgets/Text/STextBlock.h"
 
 static constexpr float FT = 30.48f, HALF = 86, WALK = 140;	// cm/s: a real person's strolling pace (owner, 2026-12-22; it was 260, which made the house feel small)
 static FVector Ft(const FVector& P) { return FVector(P.X, -P.Y, P.Z) * FT; }
@@ -185,6 +187,52 @@ void ARHVisitor::AimTeleport(bool bAiming)
 	Arc->SetWorldLocation(FVector::ZeroVector); Arc->CreateMeshSection(0, V, T, N, U, C, G, false); Arc->SetMaterial(0, GlowMaterial); Arc->SetVisibility(true);
 }
 
+static void FindLabels(const TSharedRef<SWidget>& W, const FString& Label, TArray<TSharedRef<SWidget>>& Out)
+{
+	if (!W->GetVisibility().IsVisible()) return;
+	if (W->GetType() == TEXT("STextBlock") && StaticCastSharedRef<STextBlock>(W)->GetText().ToString() == Label) Out.Add(W);
+	FChildren* C = W->GetChildren(); for (int32 I = 0; I < C->Num(); ++I) FindLabels(C->GetChildAt(I), Label, Out);
+}
+
+/** One step of a shot's "keys" at a time: down, held a few frames, up, a pause, then the state in the log. True once all are done. */
+bool ARHGameMode::PressKeys(ARHVisitor* V, float Dt)
+{
+	const FShot& S = Shots[Shot]; APlayerController* PC = Cast<APlayerController>(V->GetController()); if (!PC) return false;
+	KeyT -= Dt; if (KeyT > 0) return false;
+	if (KeyI >= S.Keys.Num()) return true;
+	if (KeyI < 0) { KeyI = 0; return false; }
+	FString Name = S.Keys[KeyI]; const bool bSlate = Name.RemoveFromStart(TEXT("slate:"));
+	const bool bClick = Name.RemoveFromStart(TEXT("click:")), bPause = Name.RemoveFromStart(TEXT("wait:"));
+	if (!bKeyDown)
+	{
+		bKeyDown = true; KeyT = .2f;
+		if (bPause) KeyT = FCString::Atof(*Name);
+		else if (bClick)
+		{
+			FString Label = Name, Nth; int32 N = 1; if (Name.Split(TEXT("#"), &Label, &Nth)) N = FCString::Atoi(*Nth);
+			TArray<TSharedRef<SWidget>> Found; if (V->Menu && V->bMenu) FindLabels(V->Menu.ToSharedRef(), Label, Found);
+			if (!Found.IsValidIndex(N - 1)) { UE_LOG(LogTemp, Display, TEXT("RHKEY %s: no button %s"), *S.Name, *Name); return false; }
+			const FGeometry& G = Found[N - 1]->GetTickSpaceGeometry(); const FVector2D At = FVector2D(G.GetAbsolutePosition()) + FVector2D(G.GetAbsoluteSize()) / 2;
+			FSlateApplication& A = FSlateApplication::Get(); A.SetCursorPos(At);
+			const FPointerEvent Move(0, At, At, TSet<FKey>(), EKeys::Invalid, 0, FModifierKeysState()); A.ProcessMouseMoveEvent(Move);
+			const bool bDown = A.ProcessMouseButtonDownEvent(nullptr, FPointerEvent(0, At, At, TSet<FKey>({ EKeys::LeftMouseButton }), EKeys::LeftMouseButton, 0, FModifierKeysState()));
+			const bool bUp = A.ProcessMouseButtonUpEvent(FPointerEvent(0, At, At, TSet<FKey>(), EKeys::LeftMouseButton, 0, FModifierKeysState()));
+			UE_LOG(LogTemp, Display, TEXT("RHKEY %s: clicked %s at %.0f %.0f, handled %d %d"), *S.Name, *Name, At.X, At.Y, bDown, bUp);
+		}
+		else if (bSlate) FSlateApplication::Get().ProcessKeyDownEvent(FKeyEvent(FKey(*Name), FModifierKeysState(), 0, false, 0, 0));
+		else PC->InputKey(FInputKeyEventArgs::CreateSimulated(FKey(*Name), IE_Pressed, 1.f));
+		return false;
+	}
+	if (bSlate) FSlateApplication::Get().ProcessKeyUpEvent(FKeyEvent(FKey(*Name), FModifierKeysState(), 0, false, 0, 0));
+	else if (!bClick && !bPause) PC->InputKey(FInputKeyEventArgs::CreateSimulated(FKey(*Name), IE_Released, 0.f));
+	bKeyDown = false; KeyT = .6f; ++KeyI;
+	// the state is logged as the next step starts, when this one has had time to act
+	const ARHEnvironment* E = ARHEnvironment::Get(this); const ARHBuilder* B = ARHBuilder::Get(V); const FVector P = V->GetActorLocation();
+	UE_LOG(LogTemp, Display, TEXT("RHKEY %s: after %s: shown %d, build %.2f, private %d, menu %d, torch %d, feet %.1f %.1f %.2f, yaw %.0f, on ground %d"), *S.Name, *S.Keys[KeyI - 1], ARHBuilder::Showing(V),
+		B ? B->Build : -1.f, E ? E->bPrivate : -1, V->bMenu, V->TorchOn(), P.X / FT, -P.Y / FT, (P.Z - V->HalfHeight() - 3) / FT, -PC->GetControlRotation().Yaw, V->GetCharacterMovement()->IsMovingOnGround());
+	return false;
+}
+
 ARHGameMode::ARHGameMode() { DefaultPawnClass = ARHVisitor::StaticClass(); PrimaryActorTick.bCanEverTick = true; }
 
 void ARHGameMode::BeginPlay()
@@ -195,7 +243,7 @@ void ARHGameMode::BeginPlay()
 	if (!FParse::Value(FCommandLine::Get(), TEXT("RHOut="), OutDir)) OutDir = FPaths::ProjectSavedDir() / TEXT("Shots");
 	TArray<TSharedPtr<FJsonValue>> L; if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), L)) { Fail(TEXT("the shots file is not a JSON list")); return; }
 	auto Vec = [](const TSharedPtr<FJsonObject>& O, const TCHAR* K) { const TArray<TSharedPtr<FJsonValue>>& A = O->GetArrayField(K); return FVector(A[0]->AsNumber(), A[1]->AsNumber(), A[2]->AsNumber()); };
-	for (const TSharedPtr<FJsonValue>& J : L) { const TSharedPtr<FJsonObject> O = J->AsObject(); FShot S; S.Name = O->GetStringField(TEXT("name")); S.Eye = Vec(O, TEXT("eye")); S.Target = Vec(O, TEXT("target")); O->TryGetNumberField(TEXT("season"), S.Season); O->TryGetNumberField(TEXT("weather"), S.Weather); O->TryGetNumberField(TEXT("hour"), S.Hour); O->TryGetNumberField(TEXT("lamps"), S.Lamps); O->TryGetNumberField(TEXT("flash"), S.Flash); O->TryGetNumberField(TEXT("build"), S.Build); O->TryGetNumberField(TEXT("toggle"), S.Toggle); O->TryGetNumberField(TEXT("menu"), S.Menu); O->TryGetNumberField(TEXT("fov"), S.Fov); O->TryGetNumberField(TEXT("scale"), S.Scale); O->TryGetNumberField(TEXT("house"), S.House); O->TryGetNumberField(TEXT("privacy"), S.Privacy); const TArray<TSharedPtr<FJsonValue>>* WK; if (O->TryGetArrayField(TEXT("walk"), WK)) for (const TSharedPtr<FJsonValue>& P : *WK) { const TArray<TSharedPtr<FJsonValue>>& A = P->AsArray(); S.Walk.Add(FVector(A[0]->AsNumber(), A[1]->AsNumber(), A[2]->AsNumber())); } Shots.Add(S); }
+	for (const TSharedPtr<FJsonValue>& J : L) { const TSharedPtr<FJsonObject> O = J->AsObject(); FShot S; S.Name = O->GetStringField(TEXT("name")); S.Eye = Vec(O, TEXT("eye")); S.Target = Vec(O, TEXT("target")); O->TryGetStringArrayField(TEXT("keys"), S.Keys); O->TryGetNumberField(TEXT("seconds"), S.Seconds); O->TryGetNumberField(TEXT("season"), S.Season); O->TryGetNumberField(TEXT("weather"), S.Weather); O->TryGetNumberField(TEXT("hour"), S.Hour); O->TryGetNumberField(TEXT("lamps"), S.Lamps); O->TryGetNumberField(TEXT("flash"), S.Flash); O->TryGetNumberField(TEXT("build"), S.Build); O->TryGetNumberField(TEXT("toggle"), S.Toggle); O->TryGetNumberField(TEXT("menu"), S.Menu); O->TryGetNumberField(TEXT("fov"), S.Fov); O->TryGetNumberField(TEXT("scale"), S.Scale); O->TryGetNumberField(TEXT("house"), S.House); O->TryGetNumberField(TEXT("privacy"), S.Privacy); const TArray<TSharedPtr<FJsonValue>>* WK; if (O->TryGetArrayField(TEXT("walk"), WK)) for (const TSharedPtr<FJsonValue>& P : *WK) { const TArray<TSharedPtr<FJsonValue>>& A = P->AsArray(); S.Walk.Add(FVector(A[0]->AsNumber(), A[1]->AsNumber(), A[2]->AsNumber())); } Shots.Add(S); }
 	Wait = 6;
 }
 
@@ -221,6 +269,15 @@ void ARHGameMode::Tick(float Dt)
 				else if (WalkI >= S.Walk.Num()) { const FVector F = Feet(P); UE_LOG(LogTemp, Display, TEXT("RHWALK %s OK, ended at %.1f %.1f, floor %.2f ft"), *S.Name, F.X, F.Y, F.Z - (V->HalfHeight() + 3) / FT); Wait = .3f; }
 			}
 		}
+		else if (!S.Keys.IsEmpty())
+		{
+			if (WalkI < 0)
+			{
+				const FVector A = Ft(S.Eye), B = Ft(S.Target); const FRotator R = (B - A).Rotation(); V->SetActorEnableCollision(true); V->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+				V->PutAt(A - FVector(0, 0, V->EyeHeight()), R.Yaw, R.Pitch); WalkI = 0; KeyI = -1; KeyT = 1.5f; bKeyDown = false; Wait = 1e6; return;
+			}
+			if (Wait > 1e5 && PressKeys(V, Dt)) Wait = .3f;
+		}
 		else {
 		const FVector A = Ft(S.Eye), B = Ft(S.Target); V->SetActorEnableCollision(false); V->GetCharacterMovement()->DisableMovement(); V->SetActorLocation(A - FVector(0, 0, V->EyeHeight() - V->HalfHeight())); if (V->GetController()) V->GetController()->SetControlRotation((B - A).Rotation());
 		if (Wait < 1 && Frames >= 0) { ++Frames; FrameSum += Dt * 1000; GpuSum += FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()); }
@@ -228,8 +285,8 @@ void ARHGameMode::Tick(float Dt)
 		}
 	}
 	Wait -= Dt; if (Wait > 0) return;
-	if (Shots.IsValidIndex(Shot) && Frames >= 0) { UE_LOG(LogTemp, Display, TEXT("RHSHOT %s frame %.2f ms gpu %.2f ms"), *Shots[Shot].Name, FrameSum / FMath::Max(Frames, 1), GpuSum / FMath::Max(Frames, 1)); GEngine->Exec(GetWorld(), TEXT("DumpTextureStreamingStats")); FScreenshotRequest::RequestScreenshot(OutDir / Shots[Shot].Name + TEXT(".png"), Shots[Shot].Menu > 0, false); Frames = -1; Wait = .4f; return; }
+	if (Shots.IsValidIndex(Shot) && Frames >= 0) { UE_LOG(LogTemp, Display, TEXT("RHSHOT %s frame %.2f ms gpu %.2f ms"), *Shots[Shot].Name, FrameSum / FMath::Max(Frames, 1), GpuSum / FMath::Max(Frames, 1)); GEngine->Exec(GetWorld(), TEXT("DumpTextureStreamingStats")); FScreenshotRequest::RequestScreenshot(OutDir / Shots[Shot].Name + TEXT(".png"), Shots[Shot].Menu > 0 || V->bMenu, false); Frames = -1; Wait = .4f; return; }
 	if (++Shot >= Shots.Num()) { UE_LOG(LogTemp, Display, TEXT("RHSHOT done")); FPlatformMisc::RequestExit(false); Shots.Empty(); return; }
-	if (E) { const FShot& S = Shots[Shot]; E->SetSeason((ERHSeason)S.Season); E->SetWeather((ERHWeather)S.Weather); E->SetHour(S.Hour); E->SetLamps(S.Lamps != 0); E->bPrivate = S.Privacy != 0; E->Settle(); ARHBuilder::Show(this, S.House); ARHBuilder* B = nullptr; float Near = MAX_flt; for (ARHBuilder* C : ARHBuilder::All(this)) { const float D = FVector::Dist2D(Ft(S.Eye), Ft(C->Origin + C->Size / 2)); if (C->IsShown() && D < Near) { Near = D; B = C; } } if (B) { B->Jump(S.Build); if (S.Toggle) { B->Seconds = S.Toggle; B->Toggle(); } } if (ARHVisitor* Who = Cast<ARHVisitor>(UGameplayStatics::GetPlayerPawn(this, 0))) { Who->SetFOV(S.Fov); Who->SetRoomy(S.Scale); if (Who->bMenu != (S.Menu > 0)) Who->ShowMenu(S.Menu > 0); } }
+	if (E) { const FShot& S = Shots[Shot]; E->SetSeason((ERHSeason)S.Season); E->SetWeather((ERHWeather)S.Weather); E->SetHour(S.Hour); E->SetLamps(S.Lamps != 0); E->bPrivate = S.Privacy != 0; E->Settle(); ARHBuilder::Show(this, S.House); ARHBuilder* B = nullptr; float Near = MAX_flt; for (ARHBuilder* C : ARHBuilder::All(this)) { const float D = FVector::Dist2D(Ft(S.Eye), Ft(C->Origin + C->Size / 2)); if (C->IsShown() && D < Near) { Near = D; B = C; } } if (B) { B->Jump(S.Build); B->Seconds = S.Seconds > 0 ? S.Seconds : 90; if (S.Toggle) { B->Seconds = S.Toggle; B->Toggle(); } } if (ARHVisitor* Who = Cast<ARHVisitor>(UGameplayStatics::GetPlayerPawn(this, 0))) { Who->SetFOV(S.Fov); Who->SetRoomy(S.Scale); if (Who->bMenu != (S.Menu > 0)) Who->ShowMenu(S.Menu > 0); } }
 	Frames = 0; FrameSum = GpuSum = 0; bTaken = false; Wait = 2.5f; WalkI = -1;
 }

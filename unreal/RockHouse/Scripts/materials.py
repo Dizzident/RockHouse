@@ -59,9 +59,9 @@ float gust = .55 + .45 * sin(t * .31 + k * .6); o.xy = float2(.83, .55) * (sin(t
 o += float3(sin(t * 5.1 + WP.y * .05 + VC.r * 40), cos(t * 4.3 + WP.x * .05 + VC.r * 60), sin(t * 4.7 + WP.x * .06)) * g * 2.2 * Flutter * Wind;
 CLEARED
 """
-# While a house is in pieces, anything growing where its stone is stacked shrinks into the ground. Each house has its own Yard parameter (Yard, Yard1, Yard3).
+# While a house is in pieces, anything growing where its stone is stacked shrinks into the ground. Each house has its own Yard parameter (Yard, Yard1, Yard3, Yard4); v3 and v4 share their yards, so the largest counts.
 HOUSES = houses()
-CLEARED = "float yd = 0; " + "".join(f"if (At.x > {(x0 - 4) * 30.48:.0f} && At.x < {(x1 + 4) * 30.48:.0f} && -At.y > {(y0 - 4) * 30.48:.0f} && -At.y < {(y1 + 4) * 30.48:.0f}) yd = Yard{h['n']}; " for h in HOUSES for x0, y0, x1, y1 in h["yards"]) + "return yd > 0 ? lerp(o, At - float3(0, 0, 60) - WP, yd) : o;"
+CLEARED = "float yd = 0; " + "".join(f"if (At.x > {(x0 - 4) * 30.48:.0f} && At.x < {(x1 + 4) * 30.48:.0f} && -At.y > {(y0 - 4) * 30.48:.0f} && -At.y < {(y1 + 4) * 30.48:.0f}) yd = max(yd, Yard{h['n']}); " for h in HOUSES for x0, y0, x1, y1 in h["yards"]) + "return yd > 0 ? lerp(o, At - float3(0, 0, 60) - WP, yd) : o;"
 # Rooms and roofs of every house, in feet: glass mirrors the room when seen from inside, and rain and snow stop under the roofs
 ROOMS = " || ".join(f"(e.x > {h['dx'] - 1:g} && e.x < {h['dx'] + h['L'] + 1:g} && e.y < .5 && e.y > {-h['D'] - .5:g} && e.z < {h['ridge']:.0f}) || (q.x > {h['dx'] + 1:g} && q.x < {h['dx'] + h['L'] - 1:g} && q.y < -1 && q.y > {1 - h['D']:g} && q.z < {h['ridge']:.0f})" for h in HOUSES)
 UNDER = " || ".join(f"(ft.x > {x0 - .5:g} && ft.x < {x1 + .5:g} && ft.y > {y0 - .5:g} && ft.y < {y1 + .5:g} && z < {h['ridge'] + 1:.0f})" for h in HOUSES for x0, y0, x1, y1 in h["roofs"])
@@ -73,7 +73,7 @@ def root(g):
     return g.once("root", lambda: (lambda t: (MEL.connect_material_expressions(g.node("Constant3Vector", constant=U.LinearColor(0, 0, 0, 0)), "", t, ""), t)[1])(g.node("TransformPosition", transform_source_type=U.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_LOCAL, transform_type=U.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD)))
 
 
-def yards(g): return dict(Yard=g.p("Yard"), Yard1=g.p("Yard1"), Yard3=g.p("Yard3"))      # one for each house (rh.houses)
+def yards(g): return dict(Yard=g.p("Yard"), Yard1=g.p("Yard1"), Yard3=g.p("Yard3"), Yard4=g.p("Yard4"))      # one for each house (rh.houses)
 
 
 def wind(g, flutter): return g.custom(WIND, F3, At=root(g), **yards(g), VC=(g.node("VertexColor"), ""), WP=g.node("WorldPosition"), PR=g.node("PerInstanceRandom"), Phase=g.p("WindPhase"), Wind=g.p("Wind"), Sway=g.scalar("Sway", 1), Flutter=g.scalar("Flutter", flutter))
@@ -99,8 +99,8 @@ def piece(data, noise):
     a baffle into the kerfs of its joint, a roof bar its heel into the plank rebate. Every kind in out/pieces/pieces.json (granite_baffle, granite_head and granite_plank included)
     is drawn by material slot (granite_*, granite_roof_*, granite_smooth, sandstone, stainless) in build_world.pieces(), so new kinds need no change here."""
     g = Mat("M_Piece", tangent_space_normal=False); d = g.texobj("Data", data, "LINEAR_COLOR"); here = g.node("WorldPosition"); still = g.node("WorldPosition", world_position_shader_offset=U.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS)
-    # Each house has its own Build parameter (Slot 0: Build, 1: Build1, 2: Build3) and sits Offset (cm) from the origin its data texture was written for
-    build = g.custom("return Slot > 1.5 ? B2 : lerp(B0, B1, Slot);", F1, B0=g.p("Build"), B1=g.p("Build1"), B2=g.p("Build3"), Slot=g.scalar("Slot", 0)); off = g.vector("Offset", (0, 0, 0))
+    # Each house has its own Build parameter (Slot 0: Build, 1: Build1, 2: Build3, 3: Build4) and sits Offset (cm) from the origin its data texture was written for
+    build = g.custom("return Slot > 2.5 ? B3 : Slot > 1.5 ? B2 : lerp(B0, B1, Slot);", F1, B0=g.p("Build"), B1=g.p("Build1"), B2=g.p("Build3"), B3=g.p("Build4"), Slot=g.scalar("Slot", 0)); off = g.vector("Offset", (0, 0, 0))
     move = g.custom(PIECE + """float3 C = a.xyz * 100 + Off, over = C + s.xyz * 100, P = k <= .74 ? lerp(b.xyz * 100 + Off, over, f) + float3(0, 0, s.w * 400 * f * (1 - f)) : lerp(over, C, g); return k >= 1 ? 0 : TURN(WP - C) + P - WP;""", F3, Data=d, UV=g.uv(0), Build=build, Off=off, WP=still)
     c = g.custom(COMMON + PIECE + """
 float3 X = float3(WP.x, -WP.y, WP.z) / 100, m = abs(WN); float2 u; float3 T, B2; if (m.x > m.y && m.x > m.z) { u = X.yz; T = float3(0, -1, 0); B2 = float3(0, 0, 1); } else if (m.y > m.z) { u = X.xz; T = float3(1, 0, 0); B2 = float3(0, 0, 1); } else { u = X.xy; T = float3(1, 0, 0); B2 = float3(0, -1, 0); }

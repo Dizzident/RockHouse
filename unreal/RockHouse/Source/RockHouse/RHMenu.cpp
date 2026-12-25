@@ -63,7 +63,7 @@ void SRHMenu::Construct(const FArguments& Args, ARHVisitor* Visitor)
 		B->SetVisibility(TAttribute<EVisibility>::CreateLambda([Place, I]() { return Place(I).IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible; })); Places.Add(B);
 	}
 	TArray<TSharedRef<SWidget>> Houses; const TArray<ARHBuilder*> All = ARHBuilder::All(Visitor);
-	for (int32 I = 0; I < All.Num(); ++I) Houses.Add(Button(All[I]->Label == TEXT("v1") ? TEXT("v1 (original)") : All[I]->Label == TEXT("v2") ? TEXT("v2 (kit)") : All[I]->Label == TEXT("v3") ? TEXT("v3 (under $10M)") : All[I]->Label, [W, I]() { if (W.IsValid()) { W->ShowHouse(I); W->ShowMenu(false); } }, [W, I]() { return W.IsValid() && ARHBuilder::Showing(W.Get()) == I; }));
+	for (int32 I = 0; I < All.Num(); ++I) Houses.Add(Button(All[I]->Label == TEXT("v1") ? TEXT("v1 (original)") : All[I]->Label == TEXT("v2") ? TEXT("v2 (kit)") : All[I]->Label == TEXT("v3") ? TEXT("v3 (under $10M)") : All[I]->Label == TEXT("v4") ? TEXT("v4 (under $7M)") : All[I]->Label, [W, I]() { if (W.IsValid()) { W->ShowHouse(I); W->ShowMenu(false); } }, [W, I]() { return W.IsValid() && ARHBuilder::Showing(W.Get()) == I; }));
 	if (All.Num() > 1) Houses.Add(Button(TEXT("Side by side"), [W]() { if (W.IsValid()) W->ShowHouse(-1); }, [W]() { return W.IsValid() && ARHBuilder::Showing(W.Get()) < 0; }));
 	Comfort.Add(Button(TEXT("Smooth walking"), [W]() { if (W.IsValid()) W->bTeleport = !W->bTeleport; }, [W]() { return W.IsValid() && !W->bTeleport; }));
 	Comfort.Add(Button(TEXT("Snap turning"), [W]() { if (W.IsValid()) W->bSnapTurn = !W->bSnapTurn; }, [W]() { return W.IsValid() && W->bSnapTurn; }));
@@ -78,7 +78,7 @@ void SRHMenu::Construct(const FArguments& Args, ARHVisitor* Visitor)
 	TArray<TSharedRef<SWidget>> Glass;
 	for (const TPair<const TCHAR*, bool>& T : { TPair<const TCHAR*, bool>(TEXT("Clear"), false), TPair<const TCHAR*, bool>(TEXT("Frosted (G)"), true) })
 		Glass.Add(Button(T.Key, [Env, P = T.Value]() { if (auto* E = Env()) E->bPrivate = P; }, [Env, P = T.Value]() { auto* E = Env(); return E && E->bPrivate == P; }));
-	const bool bSwitchable = All.ContainsByPredicate([](const ARHBuilder* B) { return B->Label == TEXT("v3"); });
+	const bool bSwitchable = All.ContainsByPredicate([](const ARHBuilder* B) { return B->Label == TEXT("v3") || B->Label == TEXT("v4"); });
 	TArray<TSharedRef<SWidget>> Screen;
 	for (int32 N : { 840, 1000, 1500, 2000 }) Screen.Add(Button(FString::Printf(TEXT("%d nits"), N), [N]() { RHSetHDRPeak(N); }, [N]() { return RHGetHDRPeak() == N; }));
 	static const FSliderStyle Slide = [] { const FSlateRoundedBoxBrush Bar(FLinearColor::White, 3.f, FVector2D(6, 6)), Knob(FLinearColor::White, 13.f, FVector2D(26, 26)); FSliderStyle Z; Z.SetNormalBarImage(Bar).SetHoveredBarImage(Bar).SetDisabledBarImage(Bar).SetNormalThumbImage(Knob).SetHoveredThumbImage(Knob).SetDisabledThumbImage(Knob).SetBarThickness(6.f); return Z; }();

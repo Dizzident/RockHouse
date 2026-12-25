@@ -45,6 +45,7 @@ public:
 	UPROPERTY() TObjectPtr<UMaterialInterface> GlowMaterial;
 
 private:
+	friend class ARHGameMode;	// the shot runner clicks the menu's buttons
 	float Roomy = 1;
 	void TickVR(float Dt); void TickDesktop(float Dt); void AimTeleport(bool bAiming);
 	bool bVR = false, bTurned = false, bAim = false, bAimOK = false; FVector AimAt = FVector::ZeroVector; TMap<FName, bool> Held;
@@ -62,8 +63,12 @@ public:
 	virtual void Tick(float Dt) override;
 private:
 	/** -RHShots=file.json -RHOut=folder: photograph a list of views, report frame times and quit. */
-	struct FShot { FString Name; FVector Eye, Target; TArray<FVector> Walk; int32 Season = 1, Weather = 0, House = -1; float Hour = 10.5f; int32 Lamps = 1; float Flash = 0, Privacy = 1, Build = 1, Toggle = 0, Menu = 0, Fov = 85, Scale = 1; };
+	struct FShot { FString Name; FVector Eye, Target; TArray<FVector> Walk; TArray<FString> Keys; float Seconds = 0; int32 Season = 1, Weather = 0, House = -1; float Hour = 10.5f; int32 Lamps = 1; float Flash = 0, Privacy = 1, Build = 1, Toggle = 0, Menu = 0, Fov = 85, Scale = 1; };
 	/** A shot with "walk" (points in feet) walks the visitor through them with collision, logs RHWALK ok or stuck, then photographs where it ended. */
 	int32 WalkI = -1; float WalkStill = 0, WalkLog = 0; FVector WalkLast = FVector::ZeroVector;
+	/** A shot with "keys" stands the visitor there, on the ground and free, and presses them one after another through the player's input: a key name
+	 *  (G, B, Tab, One, ...), "slate:<key>" (through Slate and the focused widget, as from the keyboard), "click:<button label>[#n]" (the n-th
+	 *  menu button so labelled) or "wait:<seconds>". It logs RHKEY with the state after each, then photographs. "seconds" sets how long build mode takes. */
+	int32 KeyI = -1; float KeyT = 0; bool bKeyDown = false; bool PressKeys(class ARHVisitor* V, float Dt);
 	TArray<FShot> Shots; int32 Shot = -1; float Wait = 0; FString OutDir; double FrameSum = 0, GpuSum = 0; int32 Frames = 0; bool bTaken = false;
 };
