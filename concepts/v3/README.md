@@ -2,7 +2,7 @@
 
 **Goal** (owner, 2026-12-24): bring the house under C$10 million, "a usable space that's in line with a house of that expense", without giving up anything in the 10,000-year life. Nothing is off the table.
 
-**Status:** a study, not adopted. Not for construction: no engineer has checked it. Prices are planning ranges, not quotes.
+**Status:** turned down by the owner on 2026-12-24: v3 must stand free and look like a two-storey house (see `concepts/v3_house/`). Kept as a record. Not for construction: no engineer has checked it. Prices are planning ranges, not quotes.
 
 ## The house
 

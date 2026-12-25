@@ -1,0 +1,147 @@
+"""v3 house: solids for the pictures, out of the same stones that are checked and priced and the same rooms as plan.py. Feet; x east from the middle of the house, y north from the lake face, z up from the main floor.
+python concepts/v3_house/export.py   writes out/v3_house/scene.npz (solids by name and material) and scene.json"""
+import json, math
+import numpy as np, shapely
+from manifold3d import CrossSection, Manifold, OpType
+from shapely.geometry import Polygon, box
+from shapely.geometry.polygon import orient
+from shapely.ops import unary_union
+from blocks import House, M_, ROOT, along_x, along_y
+import plan as PL
+X = lambda m: (m - 30) * M_                                       # modules from the west corner -> feet from the middle
+Y = Z = lambda m: m * M_
+JOINT = .02
+
+
+def geoms(g): return [q for q in getattr(g, "geoms", [g]) if q.geom_type == "Polygon" and q.area > 1e-4]
+def cube(x0, y0, z0, x1, y1, z1): return Manifold.cube((x1 - x0, y1 - y0, z1 - z0)).translate((x0, y0, z0))
+def add(L): L = [q for q in L if not q.is_empty()]; return Manifold.batch_boolean(L, OpType.Add) if L else Manifold()
+
+
+def solid(g, axis, a, b):
+    """A flat region drawn out along x (region in y, z), y (in x, z) or z (in x, y)."""
+    out = []
+    for q in geoms(g):
+        q = orient(q, 1.); C = CrossSection([np.array(r.coords)[:-1] for r in (q.exterior, *q.interiors)]); m = Manifold.extrude(C, b - a); out.append(m.transform(np.array({"x": [[0, 0, 1, a], [1, 0, 0, 0], [0, 1, 0, 0]], "y": [[1, 0, 0, 0], [0, 0, -1, b], [0, 1, 0, 0]], "z": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, a]]}[axis], float)))
+    return add(out)
+
+
+def fbm(x, z, seed):
+    r = np.random.default_rng(seed); out = 0.
+    for k, (w, a) in enumerate(((1.5, .55), (.62, .3), (.27, .15))):
+        g = r.random((64, 64)) - .5; u, v = x / w + 7 * k, z / w + 3 * k; i, j = np.floor(u).astype(int), np.floor(v).astype(int); f, e = u - i, v - j; f, e = f * f * (3 - 2 * f), e * e * (3 - 2 * e); q = lambda p, s: g[p % 64, s % 64]; out = out + a * ((q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - e) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * e)
+    return 2 * out
+
+
+def split(g, axis, a, b, sides, seed):
+    """A stone as it comes from the wedge: `sides` (-1 low end, +1 high end of the axis) stand out rough between open joints."""
+    g = max(geoms(g.buffer(-JOINT, join_style=2)), key=lambda q: q.area); m = solid(g, axis, a, b).refine_to_length(.36).to_mesh(); v = np.asarray(m.vert_properties)[:, :3].astype(float); k = "xyz".index(axis); uv = [(1, 2), (0, 2), (0, 1)][k]
+    for s in sides:
+        f = np.abs(v[:, k] - (a if s < 0 else b)) < 1e-4; d = shapely.distance(shapely.points(v[f][:, uv]), g.exterior); t = np.clip(d / .4, 0, 1); t = t * (2 - t); v[f, k] += s * (-.05 + t * (.10 + .15 * fbm(v[f][:, uv[0]], v[f][:, uv[1]], 2 * seed + (s > 0))))
+    return v, np.asarray(m.tri_verts)
+
+
+def block(b, sides, seed):
+    """A square block with more than one weathered face (corners): b its box, sides [(axis, -1 or +1)]."""
+    b = [v + JOINT * (1 if a < 3 else -1) * ((a % 3, 1 if a > 2 else -1) not in sides) for a, v in enumerate(b)]; m = cube(*b).refine_to_length(.36).to_mesh(); v = np.asarray(m.vert_properties)[:, :3].astype(float); o = v.copy()
+    for k, s in sides:
+        uv = [a for a in range(3) if a != k]; f = np.abs(v[:, k] - b[k + (3 if s > 0 else 0)]) < 1e-4; d = np.min([o[f, a] - b[a] if e < 0 else b[a + 3] - o[f, a] for a in uv for e in (-1, 1)], axis=0); t = np.clip(d / .4, 0, 1); t = t * (2 - t); v[f, k] += s * (-.05 + t * (.10 + .15 * fbm(o[f][:, uv[0]], o[f][:, uv[1]], 2 * seed + (s > 0) + 5 * k)))
+    return v, np.asarray(m.tri_verts)
+
+
+def stones(h):
+    G = {}; core = {}
+    for n, p in enumerate(h.S):
+        b = p["m"].bounding_box(); part, k = p["part"], p["kind"]
+        if k in ("slab", "ridge"):
+            c = [(b[a] + b[a + 3]) / 2 for a in range(3)]; f = [1 - 2 * .012 / (b[3] - b[0]), 1, 1]; m = p["m"].translate([-v for v in c]).scale(f).translate(c).to_mesh(); G.setdefault("roof", []).append((np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts))); continue
+        q = p["poly"]
+        lo, hi = h.X[0] - M_ / 2, h.X[-1] + M_ / 2; e = [(a, sg) for a, sg, hit in ((0, -1, b[0] < lo + .01), (0, 1, b[3] > hi - .01), (1, -1, b[1] < .01), (1, 1, b[4] > h.D - .01)) if hit]
+        if part in ("S", "N", "W0", "W5"):
+            core.setdefault(part, []).append(q); ax = "y" if part in "SN" else "x"
+            if len(e) > 1 and k != "rake": G.setdefault("out", []).append(block(b, e, n))
+            else: G.setdefault("out", []).append(split(q, ax, *((b[1], b[4]) if ax == "y" else (b[0], b[3])), [-1 if part in ("S", "W0") else 1], n))
+        else:
+            core.setdefault(part, []).append(q); e = [s for s, hit in ((-1, b[1] < .01), (1, b[4] > h.D - .01)) if hit and k != "rake"]
+            if e: G.setdefault("out", []).append(split(box(b[0], b[2], b[3], b[5]), "y", b[1], b[4], e, n)); continue
+            m = solid(max(geoms(q.buffer(-.012, join_style=2)), key=lambda r: r.area), "x", b[0], b[3]).to_mesh(); G.setdefault("in_" + p["mat"], []).append((np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts)))
+    out = {}
+    for k, L in G.items(): o = np.cumsum([0] + [len(v) for v, _ in L]); out["stones_" + k] = ({"out": "granite_rough", "roof": "granite_v3", "in_granite": "granite_in", "in_sandstone": "sandstone_v3"}[k], (np.concatenate([v for v, _ in L]), np.concatenate([t + a for (_, t), a in zip(L, o)])))
+    for k, L in core.items():                                             # the lime behind the open joints
+        g = unary_union([q.buffer(.03, join_style=2) for q in L]).buffer(-.05, join_style=2); i = "SN".find(k); w = M_; out["core_" + k] = ("lime_joint", solid(g, "y", *((.12, w - .1) if i == 0 else (h.D - w + .1, h.D - .12))) if i >= 0 else solid(g, "x", *(lambda x: (x - w / 2 + (.12 if k == "W0" else .05), x + w / 2 - (.12 if k == "W5" else .05)))(h.X[int(k[1])])))
+    return out
+
+
+def window(u0, u1, z0, z1, nx, zs, leaf=None, fr=.26, mu=.15):
+    """(frame, glass, doors) in u, z. nx: lights side by side (a number, or their edges); zs: heights of the cross bars; leaf: (from, to, head) of plank doors."""
+    A = box(u0, z0, u1, z1); I = box(u0 + fr, z0 + (fr if z0 > .5 or leaf is None else .08), u1 - fr, z1 - fr); e = np.linspace(u0 + fr, u1 - fr, nx + 1)[1:-1] if isinstance(nx, int) else nx; bars = [box(x - mu / 2, z0, x + mu / 2, z1) for x in e] + [box(u0, z - mu / 2, u1, z + mu / 2) for z in zs]; D = [box(*q) for q in leaf or []]; F_ = unary_union([A.difference(I)] + bars + [q.buffer(.14, join_style=2) for q in D]).intersection(A).difference(unary_union(D) if D else Polygon())
+    return F_, I.difference(F_).difference(unary_union(D) if D else Polygon()), unary_union(D) if D else Polygon()
+
+
+def windows(h):
+    """Every opening of the outer walls with its frame, set back in the wall: dark metal outside, oak inside."""
+    out = {"frames": [], "frames_out": [], "glass": [], "leaves": [], "sills": []}; O = h.open; back, th = .62, .26; g = h.g
+    def put(axis, at, sg, T):
+        """at: outer face; sg: +1 the wall goes up the axis from it."""
+        a, b = sorted((at + sg * back, at + sg * (back + th))); m = (a + b) / 2; F_, G_, L_ = T; c = at + sg * (back + .07); out["frames"].append(solid(F_, axis, *sorted((c, at + sg * (back + th))))); out["frames_out"].append(solid(F_, axis, *sorted((at + sg * back, c)))); out["glass"].append(solid(G_, axis, m - .03, m + .03)); L_.is_empty or out["leaves"].append(solid(unary_union([q.intersection(box(x + .006, -9, x + .494, 60)) for q in geoms(L_) for x in np.arange(math.floor(q.bounds[0] * 2) / 2, q.bounds[2], .5)]), axis, a + .02, b - .02)); L_.is_empty or out["leaves"].append(solid(L_, axis, m - .06, m + .06))
+    def grid(u0, u1, z0, z1): w, t = u1 - u0, z1 - z0; return window(u0, u1, z0, z1, max(1, round(w / 2.4)), [Z(6)] if z0 < .1 and t > 8 else [z0 + t * .72] if z0 > 21 else [])
+    for s, at, sg in (("S", 0., 1), ("N", h.D, -1)):
+        for i, B in enumerate(O[s]):
+            for o in B:
+                u0, u1, z0, z1 = X(g[i] + 1 + o[0]), X(g[i] + 1 + o[1]), o[2], min(o[3], h.head)
+                if s == "S" and o[3] > 90: T = window(u0, u1, 0, z1 + .15, 6, [Z(6), Z(11), Z(15)], fr=.3, mu=.2)
+                elif s == "N" and i == 2 and z0 < .1: T = window(u0, u1, z0, z1, 1, [Z(6) + .4], [(-1.85, .06, 1.85, Z(6) + .32)])
+                elif s == "N" and i == 1 and z0 < .1: T = window(u0, u1, z0, z1, 1, [], [(u0 + .28, .06, u0 + 3.3, z1 - .28)])
+                elif s == "N" and i == 3: T = window(u0, u1, z0, z1, 2, [Z(9), Z(11.5)])
+                else: T = grid(u0, u1, z0, z1)
+                put("y", at, sg, T)
+                if z0 > 1: out["sills"].append(cube(u0, min(at - sg * .1, at + sg * .62), z0 - .02, u1, max(at - sg * .1, at + sg * .62), z0 + .1))
+    for i, at, sg in ((0, X(0), 1), (5, X(60), -1)):
+        for o in O["walls"][i]: u0, u1 = o[0] * M_, o[1] * M_; put("x", at, sg, grid(u0, u1, o[2], o[3])); out["sills"].append(cube(min(at - sg * .1, at + sg * .62), u0, o[2] - .02, max(at - sg * .1, at + sg * .62), u1, o[2] + .1))
+    return {k: ({"frames": "oak_z", "frames_out": "frame_out", "glass": "glass", "leaves": "oak_door", "sills": "granite_v3"}[k], add(v)) for k, v in out.items()}
+
+
+def under(h, d):
+    """The space under the roof slabs, d ft inside their undersides: y, z."""
+    L = [tuple(h.P0 + k * h.step + h.sa * h.u) for k in range(h.nr)]; s = h.c / h.r; y0, z0 = L[0]; f = lambda y: z0 + (y - y0) * s - d / math.cos(math.atan(s)) - .2; return Polygon([(M_, 0), (M_, f(M_)), (h.D / 2, f(h.D / 2)), (h.D - M_, f(M_)), (h.D - M_, 0)]).intersection(box(0, h.head, 99, 99))
+
+
+def inside(h):
+    out = {}; g = h.g; O = h.open; li = .85; lin, oak = [], []; cl = .10
+    for i in range(5):                                                    # linings of the long sides, both floors; the great hall is all glass to the lake
+        x0, x1 = X(g[i] + 1), X(g[i + 1]); holes = {s: unary_union([box(X(g[i] + 1 + o[0]), o[2], X(g[i] + 1 + o[1]), min(o[3], 90)) for o in O[s][i]]) for s in "SN"}
+        for s, a, b in (("S", M_ + cl, M_ + li), ("N", h.D - M_ - li, h.D - M_ - cl)): lin.append(solid(box(x0, 0, x1, h.head).difference(holes[s]), "y", a, b))
+        r = under(h, .15).difference(under(h, 1.05)).intersection(box(0, h.head, 99, 99)); lin.append(solid(r, "x", x0, x1))
+    for i, a, b in ((0, X(1) + cl, X(1) + li), (5, X(59) - li, X(59) - cl)): lin.append(solid(unary_union([box(M_, 0, h.D - M_, h.head), under(h, .6)]).difference(unary_union([box(o[0] * M_, o[2], o[1] * M_, o[3]) for o in O["walls"][i]])), "x", a, b))
+    out["lining"] = ("plaster", add(lin)); f1, f2 = h.second, h.head; deck = lambda z, holes, t=.95: add([cube(X(g[i] + 1), M_, z - t, X(g[i + 1]), h.D - M_, z) for i in range(5)]) - add(holes)
+    ST = PL.FLIGHTS; well1 = cube(X(38), Y(18.07), f1 - 2, X(48), Y(26.28), f1 + 1); well2 = cube(X(38), Y(18.8), f2 - 2, X(48), Y(25.7), f2 + 1); out["floor"] = ("floor", cube(X(1), M_, -.4, X(59), h.D - M_, 0)); out["deck1"] = ("oak_y", deck(f1, [cube(X(23) - .1, 0, f1 - 2, X(37) + .1, Y(15), f1 + 1), well1])); out["deck2"] = ("oak_y", deck(f2, [well2]))
+    for l in range(3):                                                    # partitions, as plan.py leaves them between its rooms
+        z0, z1 = [(0, f1 - .95), (f1, f2 - .95), (f2, 60)][l]; R = [box(X(b[0]), Y(b[1]), X(b[2]), Y(b[3])) for r in PL.ROOMS.values() if r[0] == l for b in r[1]]; y0, y1 = (M_ + li, h.D - M_ - li) if l < 2 else (5 * M_, 23 * M_); clear = unary_union([box(X(a + 1) + (li if a == 0 else 0), y0, X(b) - (li if b == 59 else 0), y1) for a, b in zip(g, g[1:])])
+        void = [box(X(23), 0, X(37), Y(15))] if l == 1 else []; void += [box(X(38), Y(18.07), X(48), Y(26.3))] if l == 1 else [box(X(38), Y(18.8), X(48), Y(23))] if l == 2 else []; W = clear.difference(unary_union([r.buffer(.002, join_style=2) for r in R + void])).buffer(-.02, join_style=2).buffer(.02, join_style=2)
+        D = [box(X(x - w / 2), Y(y - .6), X(x + w / 2), Y(y + .6)) if q == "x" else box(X(x - .6), Y(y - w / 2), X(x + .6), Y(y + w / 2)) for k, x, y, w, q, *_ in PL.DOORS if k == l]; m = solid(W, "z", z0, z1) - add([solid(d, "z", z0 - .1, z0 + 7.0) for d in D] or [Manifold()])
+        if l == 2: m = m ^ solid(under(h, 1.05), "x", -60, 60)
+        out[f"partitions{l}"] = ("plaster", m)
+    fins = []                                                            # stairs: stone fins let into the bare inner walls, landings between them
+    for k, x0, x1, y, s, n, z0, z1 in ST:
+        r = (z1 - z0) / (n + 1)
+        for i in range(n): a = y + s * PL.T * i; b = a + s * (PL.T + .06); fins.append(cube(X(x0) + .01, Y(min(a, b)), Z(z0 + r * (i + 1)) - .22, X(x1) - .01, Y(max(a, b)), Z(z0 + r * (i + 1))))
+    for k, b, z in PL.LAND: fins.append(cube(X(b[0]) + .01, Y(b[1]), Z(z) - .4, X(b[2]) - .01, Y(b[3]), Z(z)))
+    out["fins"] = ("soapstone", add(fins)); return out
+
+
+def outside(h):
+    """Porch and chimney: granite, a few stones each. The chimney stands on the wall behind the heater."""
+    D = h.D; S = [cube(s * 4.55 - .59, D + 4.6, -.6, s * 4.55 + .59, D + 5.78, 4.6) for s in (-1, 1)] + [cube(s * 4.55 - .59, D + 4.6, 4.62, s * 4.55 + .59, D + 5.78, 9.7) for s in (-1, 1)] + [cube(-5.6, D + 4.6, 9.72, 5.6, D + 5.78, 10.9)]; q = Polygon([(D - .2, 11.45), (D + 6.7, 10.92), (D + 6.7, 11.5), (D - .2, 12.05)]); S.append(solid(q, "x", -6.1, 6.1)); top = max(p["m"].bounding_box()[5] for p in h.S)
+    for i in (3,):
+        x = h.X[i]; y = D / 2; w = 1.35; z = top - 3.6
+        while z < top + 2.6: S.append(cube(x - w, y - w, z, x + w, y + w, z + 1.18 - .025)); z += 1.18
+        S += [cube(x + a * 1.0 - .22, y + b * 1.0 - .22, z, x + a * 1.0 + .22, y + b * 1.0 + .22, z + .8) for a in (-1, 1) for b in (-1, 1)] + [cube(x - 1.75, y - 1.75, z + .81, x + 1.75, y + 1.75, z + 1.2)]
+    m = [s.to_mesh() for s in S]; o = np.cumsum([0] + [len(np.asarray(q.vert_properties)) for q in m]); return {"porch_chimneys": ("granite_v3", (np.concatenate([np.asarray(q.vert_properties)[:, :3] for q in m]), np.concatenate([np.asarray(q.tri_verts) + a for q, a in zip(m, o)])))}
+
+
+if __name__ == "__main__":
+    h = House(); M = {**stones(h), **windows(h), **inside(h), **outside(h)}; Q = {}
+    for n, (mat, m) in M.items():
+        if not isinstance(m, tuple): q = m.to_mesh(); m = (np.asarray(q.vert_properties)[:, :3], np.asarray(q.tri_verts))
+        Q[f"{n}|{mat}|v"], Q[f"{n}|{mat}|f"] = m[0].astype("f4"), m[1].astype("i4"); print(f"{n:16s} {mat:14s} {len(m[0]):7d} points  {m[0].min(0).round(1)} .. {m[0].max(0).round(1)}" if len(m[0]) else n)
+    D = ROOT / "out/v3_house"; np.savez_compressed(D / "scene.npz", **Q); (D / "scene.json").write_text(json.dumps(dict(D=h.D, L=h.X[-1] - h.X[0] + M_, X=list(h.X), M=M_, second=h.second, head=h.head, flights=PL.FLIGHTS, land=PL.LAND, T=PL.T, top=max(p["m"].bounding_box()[5] for p in h.S))))
