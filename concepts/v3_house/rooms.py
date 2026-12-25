@@ -303,8 +303,8 @@ def doors(b, I):
                 else: bx("jamb", "oak_z", c - t - .03, u0, z0, c + t + .03, u1, z1, .006)
             if PF.PLAIN:                                                 # a plain square casing round the opening, both faces
                 for k in (-1, 1):
-                    v0, v1 = sorted((c + k * (t + .001), c + k * (t + .058)))
-                    for u0, u1, z0, z1 in ((a0 - .14, a0 + .07, z, z + 6.93), (a1 - .07, a1 + .14, z, z + 6.93), (a0 - .14, a1 + .14, z + 6.93, z + 7.14)):
+                    v0, v1 = sorted((c + k * (t + .001), c + k * (t + .072)))      # proud of the base board's face
+                    for u0, u1, z0, z1 in ((a0 - .14, a0 + .07, z - .016, z + 6.93), (a1 - .07, a1 + .14, z - .016, z + 6.93), (a0 - .14, a1 + .14, z + 6.93, z + 7.14)):
                         if q == "x": bx("casing", "oak_z" if z1 - z0 > 1 else "oak_x", u0, v0, z0, u1, v1, z1, .003)
                         else: bx("casing", "oak_z" if z1 - z0 > 1 else "oak_y", v0, u0, z0, v1, u1, z1, .003)
         lw = W - .28; f0, f1 = sorted((face + s * .035, face + s * (.035 + lw)))

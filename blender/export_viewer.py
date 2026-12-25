@@ -111,7 +111,7 @@ def process(o):
         while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
     olds = list(me.materials) or [bpy.data.materials["black"]]; conv = [convert(m, o.name.startswith(HONED)) for m in olds]; slots = []; base = []
     for ms, *_ in conv: base.append(len(slots)); slots += ms
-    each = [m.name == "ashlar" for m in olds]                            # exposed sandstone: every stone its own piece of the photo (Unreal P_ashlar, 3 m tile)
+    each = [m.name == "ashlar" or o.name == "floor_boards" for m in olds]  # exposed sandstone: every stone its own piece of the photo (Unreal P_ashlar, 3 m tile); v4's floor boards too, or the grain runs on through the next board
     uv = me.uv_layers.active if keep_uv else me.uv_layers.new(name="UVMap"); isl = islands(me) if any(len(c[0]) > 1 for c in conv) or any(each) else None; rng = np.random.default_rng(5); shade = {}
     me.materials.clear(); [me.materials.append(m) for m in slots]
     for p in me.polygons:

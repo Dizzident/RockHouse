@@ -262,26 +262,26 @@ def plain_finish(h, out, strips):
     tile, board, grout, gap, ceil, base, thr_oak, thr = [], [], [], [], [], [], [], []
     for n, (l, *_) in PL.ROOMS.items():
         z = Zs[l]
-        if n in PORCELAIN or n in BOARDS:
+        if n in PORCELAIN or n in BOARDS:                                # pieces end .007 and their bed .014 inside the walls: no two edges in one plane with each other or with what stands against the wall
             B = sorted(PL.ROOMS[n][1]); through = [box(X(p[2]) - .02, Y(max(p[1], q[1])), X(q[0]) + .02, Y(min(p[3], q[3]))) for p, q in zip(B, B[1:]) if 0 < q[0] - p[2] <= 1.01]      # the floor runs through the arch in a stone wall
             g = unary_union([room(n).difference(W[l]), *through]); ox, oy, *_ = g.bounds
             g = unary_union([g, *[q.difference(W[l]) for k, q in strips if k == l and q.distance(room(n)) < .2]]); x0, y0, x1, y1 = g.bounds                  # and out to the window frames
             if n in PORCELAIN: x0, y0 = ox - 2 * math.ceil((ox - x0) / 2), oy - 2 * math.ceil((oy - y0) / 2)
             if n in PORCELAIN:
-                grout.append(flat(g, z - .01, z + .019)); i = 0
+                grout.append(flat(g.buffer(.014, join_style=2), z - .01, z + .019)); i = 0
                 while x0 + 2 * i < x1:
                     j = 0
                     while y0 + 2 * j < y1:
-                        q = g.intersection(box(x0 + 2 * i, y0 + 2 * j, x0 + 2 * i + 2 - J, y0 + 2 * j + 2 - J))
+                        q = g.buffer(.007, join_style=2).intersection(box(x0 + 2 * i, y0 + 2 * j, x0 + 2 * i + 2 - J, y0 + 2 * j + 2 - J))
                         if q.area > .02: tile.append(flat(q, z + .012, z + BATH_FLOOR))
                         j += 1
                     i += 1
             else:
-                gap.append(flat(g, z - .01, z + .019)); j = 0
+                gap.append(flat(g.buffer(.014, join_style=2), z - .01, z + .019)); j = 0
                 while y0 + .5 * j < y1:
                     x = x0 - rnd.uniform(0, 4)
                     while x < x1:
-                        L = rnd.uniform(2.5, 6.5); q = g.intersection(box(x, y0 + .5 * j, x + L - .004, y0 + .5 * j + .5 - .006))
+                        L = rnd.uniform(2.5, 6.5); q = g.buffer(.007, join_style=2).intersection(box(x, y0 + .5 * j, x + L - .004, y0 + .5 * j + .5 - .006))
                         if q.area > .02: board.append(flat(q, z + .012, z + BATH_FLOOR))
                         x += L
                     j += 1
@@ -291,13 +291,13 @@ def plain_finish(h, out, strips):
         t = (M_ / 2 if x in (11.5, 48.5) else PL.P / 2 * M_) + .03; u, v = (w * M_ / 2 - .13, t) if q == "x" else (t, w * M_ / 2 - .13)
         cut = (w * M_ / 2 + .14, t + .2) if q == "x" else (t + .2, w * M_ / 2 + .14); opening.append((l, box(X(x) - cut[0], Y(y) - cut[1], X(x) + cut[0], Y(y) + cut[1])))
         d = box(X(x) - u, Y(y) - v, X(x) + u, Y(y) + v)
-        if any(n in PORCELAIN for n in rooms): thr.append(flat(d, Zs[l] - .012, Zs[l] + .045))
-        elif any(n in BOARDS for n in rooms): thr_oak.append(flat(d, Zs[l] - .012, Zs[l] + BATH_FLOOR))
+        if any(n in PORCELAIN for n in rooms): thr.append(flat(d, Zs[l] - .02, Zs[l] + .045))
+        elif any(n in BOARDS for n in rooms): thr_oak.append(flat(d, Zs[l] - .02, Zs[l] + BATH_FLOOR + .006))
     for l in range(3):
         R = unary_union([room(n) for n, r in PL.ROOMS.items() if r[0] == l and (n in PORCELAIN or n in BOARDS or n in WHITE_CEILING)]).buffer(.08, join_style=2)
         if R.is_empty: continue
-        g = W[l].buffer(.05, join_style=2).difference(W[l]).intersection(R).difference(unary_union([b for k, b in opening if k == l]))
-        base.append(flat(g, Zs[l], Zs[l] + .333))
+        g = W[l].buffer(.05, join_style=2).difference(W[l].buffer(-.021, join_style=2)).intersection(R).difference(unary_union([b for k, b in opening if k == l]))
+        base.append(flat(g, Zs[l] + .004, Zs[l] + .333))
     for n, mat, L in (("floor_tile", "porc_floor", tile), ("floor_grout", "porc_grout", grout), ("floor_boards", "oak_x", board), ("floor_gap", "oak_gap", gap), ("ceil_white", "plaster", ceil), ("base_board", "trim", base), ("thresholds_oak", "oak_y", thr_oak), ("bath_thresholds", "floor", thr)):
         if L: out[n] = (mat, add(L))
 

@@ -1,7 +1,7 @@
 """Check: no two faces that the finished game shows lie in one plane, one over the other (they flicker, or the wrong one shows). Reads what the game reads:
 viewer/house.glb without its outdoor granite (the game shows the exact loose stones there) and without glass, and pieces/pieces.glb without the sawn faces
 that only the pile shows. A spot counts only if it can be seen: a ray starting .01 ft off the plane runs .3 ft before it meets anything; nothing under the apron's top counts.
-  <main>/.venv/bin/python concepts/v3_house/flicker.py [out/house_v3]          (game.py runs it after pieces.py)"""
+  <main>/.venv/bin/python concepts/v3_house/flicker.py [out/house_v3]          (default RH_OUT, else that; game.py runs it after pieces.py)"""
 import json, struct, sys
 from collections import defaultdict
 from pathlib import Path
@@ -75,4 +75,4 @@ def main(D):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else Path(__import__("os").environ.get("RH_MAIN", Path(__file__).resolve().parents[2])) / "out/house_v3"))
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else __import__("os").environ.get("RH_OUT") or Path(__import__("os").environ.get("RH_MAIN", Path(__file__).resolve().parents[2])) / "out/house_v3"))

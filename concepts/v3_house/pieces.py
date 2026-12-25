@@ -1,4 +1,4 @@
-"""v3's stones as loose pieces for the game's build mode: the files rockhouse/pieces.py writes for v2 (pieces.glb, data.exr, pieces.json, rock.glb, P_sawn*), in out/house_v3/pieces.
+"""v3's stones as loose pieces for the game's build mode: the files rockhouse/pieces.py writes for v2 (pieces.glb, data.exr, pieces.json, rock.glb, P_sawn*), in out/house_v3/pieces (or RH_OUT/pieces).
 
   <main>/.venv/bin/python concepts/v3_house/pieces.py      RH_MAIN: the checkout with landscape/ and out/ (default: this one)
 
@@ -20,7 +20,7 @@ sys.path.insert(0, str(HERE))
 import blocks as B
 import export as E
 
-OUT = MAIN / "out/house_v3/pieces"
+OUT = Path(os.environ.get("RH_OUT") or MAIN / "out/house_v3").resolve() / "pieces"      # as game.py
 SOURCES = (HERE / "blocks.py", HERE / "export.py", HERE / "pieces.py")
 PHASE = dict(foot=(.0, .06, .030), wall=(.06, .70, .034), slab=(.70, .93, .036), ridge=(.93, .965, .036), chimney=(.965, 1.0, .030))      # start, end, flight time of one stone
 
