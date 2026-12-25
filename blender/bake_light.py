@@ -620,9 +620,10 @@ def post():
         I["buried_texels"] = int((f[inside] > .75).sum()); I["files"] = {}
         x, y, p = I["hidden_patch"]; seams = smooth_seams(o, a, res); sp = surface_points(o, a, res, CURVED, cov); I["curved_texels"] = 0 if sp is None else len(sp["idx"])
         for kind in ("lamps", "sky"):
-            raw = np.nan_to_num(np.load(WORK / f"{A.quality}_{kind}_{at}.npy"), nan=0, posinf=0, neginf=0); top = raw[inside & (f < .05)].max(); nb, nw = open_mean(raw, inside & (f < .02)); cor = raw / np.maximum(1 - f, .2)[..., None]
+            raw = np.nan_to_num(np.load(WORK / f"{A.quality}_{kind}_{at}.npy"), nan=0, posinf=0, neginf=0); top = raw[inside & (f < .05)].max(); nb, nw = open_mean(raw, inside & (f < .02)); cor = raw / np.maximum(1 - f, .2)[..., None]; n2, w2 = open_mean(raw, inside & (f < .15)); dim = raw.mean(2) < .35 * (1 - f) * n2.mean(2)
             raw = np.minimum(np.where(((f > .02) & (nw > 0))[..., None], np.minimum(cor, np.maximum(raw, nb)), cor), top)          # part-buried texels scaled up, but never brighter than their open neighbours (a texel on a concave corner is not buried) or the brightest open texel
-            r, k = dilate(raw, ok, 3, inside); r, k = dilate(np.where(k[..., None], r, raw), k | loose, 12, inside)         # covered texels next to open ones take the open value; deep crevices keep their own; never from another island
+            black = inside & (f > .25) & (w2 > 0) & dim if not at.startswith("exterior") else np.zeros_like(inside)         # a strip one texel wide that runs into a wall (a baseboard's top): the inner texel stays black at 70 % buried and is filled at 76 %, dark dashes. Far darker than its open share explains: buried too. A contact shadow is not that dark
+            r, k = dilate(raw, ok & ~black, 3, inside); r, k = dilate(np.where(k[..., None], r, raw), k | (loose & ~black), 12, inside)         # covered texels next to open ones take the open value; deep crevices keep their own; never from another island
             d = stitch(dilate(np.maximum(dn(reflect(r, k)), 0), k, 12), seams)
             if sp is not None: d = smooth_3d(d, raw, f, sp); log("smoothed", kind, at, len(sp["idx"]), "texels")
             d[y:y + p, x:x + p] = .06 * np.median(d[k], 0); q = d[k].max(1); nm = f"lm_{kind}_{at}.exr"; save_exr(OUT / nm, d); files.append(nm)
