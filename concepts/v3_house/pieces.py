@@ -19,9 +19,10 @@ from manifold3d import Manifold, Mesh
 sys.path.insert(0, str(HERE))
 import blocks as B
 import export as E
+import rejects as RJ
 
 OUT = Path(os.environ.get("RH_OUT") or MAIN / "out/house_v3").resolve() / "pieces"      # as game.py
-SOURCES = (HERE / "blocks.py", HERE / "export.py", HERE / "pieces.py")
+SOURCES = (HERE / "blocks.py", HERE / "export.py", HERE / "pieces.py") + ((HERE / "rejects.py",) if RJ.MODE else ())
 PHASE = dict(foot=(.0, .06, .030), wall=(.06, .70, .034), slab=(.70, .93, .036), ridge=(.93, .965, .036), chimney=(.965, 1.0, .030))      # start, end, flight time of one stone
 
 
@@ -214,6 +215,25 @@ def settle(P, pos, Rs, V, c, ground):
     return out
 
 
+MARKS = 8      # texels a stone in marks.exr
+
+
+def marks(S):
+    """marks.exr: MARKS texels a stone, cols stones to a row, stone i at (i % cols * MARKS, i // cols) as data.exr is laid out. Metres, x east, y north, z up, the
+    origin data.exr uses (data.exr holds -y). 0 tone rgb, w 1 marked | 1 vein normal, offset | 2 half width, kind | 3, 4 knot centre, radius | 5 rust centre,
+    radius. The roof's stones are marked (rejects.py chooses, as for the picture); the rest have tone 1 1 1, w 0."""
+    cols = PC.COLS; D = np.zeros((math.ceil(len(S) / cols), cols * MARKS, 4), "f4"); D[:, 0::MARKS, :3] = 1
+    I = [i for i, q in enumerate(S) if q["kind"] in ("slab", "ridge")]; G = []
+    for i in I:
+        m = E.roof_drawn(S[i]["m"]).to_mesh(); G.append((np.asarray(m.vert_properties)[:, :3].astype(float) * .3048, np.asarray(m.tri_verts).astype(int)))
+    _, course, F = RJ.lay(G)
+    for i, A in zip(I, F):
+        r, k = i // cols, i % cols * MARKS; vn, off, half, kind = A["vein"]
+        D[r, k] = (*A["tone"], 1); D[r, k + 1] = (*vn, off); D[r, k + 2] = (half, kind, 0, 0)
+        for t, (p, rad) in enumerate((*A["knots"], A["rust"])): D[r, k + 3 + t] = (*p, rad)
+    return D, {i: c for i, c in zip(I, course)}
+
+
 def main():
     h = B.House(); S = stones(h); ids, phase, c = order(h, S); P = [Piece(q, h) for q in S]
     for p, q in zip(P, S):
@@ -243,8 +263,11 @@ def main():
     PC.sawn_sandstone(); PC.write_exr(OUT / "data.exr", D)
     C = Counter(p.kind for p in P); vol = Counter()
     for p in P: vol[p.mat] += p.m.volume()
+    extra = {}
+    (OUT / "marks.exr").unlink(missing_ok=True)
+    if RJ.MODE: PC.write_exr(OUT / "marks.exr", marks(S)[0]); extra = dict(marks="marks.exr")
     src, names = fingerprint(); C["eave strips"] = C.pop("granite_strip", 0)
-    json.dump(dict(source=src, source_files=names, count=N, cols=COLS, rows=D.shape[0], kinds=C, volume_cf={k: round(v) for k, v in vol.items()}, yards={k: [list(v)] for k, v in world.V3_YARDS.items()}, phases=PHASE), open(OUT / "pieces.json", "w"), indent=1)
+    json.dump(dict(source=src, source_files=names, count=N, cols=COLS, rows=D.shape[0], kinds=C, volume_cf={k: round(v) for k, v in vol.items()}, yards={k: [list(v)] for k, v in world.V3_YARDS.items()}, phases=PHASE, **extra), open(OUT / "pieces.json", "w"), indent=1)
     np.savez(OUT / "check.npz", pos=pos, c=c, R=Rs, t0=t0, dur=dur)
     top = max(pos[i][2] + np.ptp(V[i] @ Rs[i].T, 0)[2] for i in range(N))
     print(N, "stones", tri, "triangles", dict(C), "| no room for", full, "| piles reach z", round(float(top), 1))

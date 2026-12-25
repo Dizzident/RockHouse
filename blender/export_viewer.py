@@ -122,9 +122,17 @@ def process(o):
         if ax: g = "xyz".index(ax); a, b = (g, a if b == g else b) if g in (a, b) else (a, b)
         off = ((isl[p.index] * .377) % 1,) * 2 if len(ms) > 1 else ((isl[p.index] * .377) % 1 * 3, (isl[p.index] * .619) % 1 * 3) if each[k] else (0, 0)
         for li in p.loop_indices: c = me.vertices[me.loops[li].vertex_index].co; uv.data[li].uv = (c[a] / tile[0] + off[0], c[b] / tile[1] + off[1])
+    if "rj_tone" in me.attributes: tone_colour(me)
     if o.name.startswith(DRY): open_joints(me, isl)
     if "grid_nt" in o and not keep_uv: grid_uv(me, uv, int(o["grid_nt"]))
     return me
+
+
+def tone_colour(me):
+    """v4's sorted roof: rj_tone (roof.py) as a vertex colour that reaches the .glb, rgb = tone / 1.5 and alpha 0 to tell it from the white of everything else."""
+    t = np.empty(len(me.vertices) * 3, "f4"); me.attributes["rj_tone"].data.foreach_get("vector", t); c = np.c_[t.reshape(-1, 3) / 1.5, np.zeros(len(me.vertices))].astype("f4")
+    me.color_attributes.new("tone", "FLOAT_COLOR", "POINT").data.foreach_set("color", c.ravel())
+    for p in me.polygons: p.material_index = 0                               # one granite (V_granite_roof_a) for every stone: the tone is what tells them apart
 
 
 def join(name, meshes):
@@ -138,7 +146,9 @@ def join(name, meshes):
 
 def export(path, objs):
     bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in objs]; bpy.context.view_layer.objects.active = objs[0]
-    bpy.ops.export_scene.gltf(filepath=str(path), use_selection=True, export_apply=False, export_yup=True, export_image_format="JPEG", export_cameras=False, export_lights=False)
+    tone = [o.data for o in objs if o.type == "MESH" and "tone" in o.data.color_attributes]
+    for me in tone: me.color_attributes.active_color = me.color_attributes["tone"]; me.color_attributes.render_color_index = me.color_attributes.active_color_index          # join() leaves neither set, and COLOR_0 would be white
+    bpy.ops.export_scene.gltf(filepath=str(path), use_selection=True, export_apply=False, export_yup=True, export_image_format="JPEG", export_cameras=False, export_lights=False, **(dict(export_vertex_color="ACTIVE") if tone else {}))
 
 
 def main():

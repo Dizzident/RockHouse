@@ -19,7 +19,7 @@ def v2(path, stop, extra=()):
     s = ((Path(__file__).resolve().parents[2] if path == "blender/build_scene.py" else MAIN) / path).read_text(); k = s.rindex(stop); g = {"__file__": str(MAIN / path), "__name__": "v2"}; exec(compile(s[:k], path, "exec"), g); return g
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parent)); import plain as PF
+sys.path.insert(0, str(Path(__file__).resolve().parent)); import plain as PF, rejects as RJ
 
 # ------------------------------------------------------------ materials
 def photo(b, name, file, tile, tint=None, rough=1., bump=.3, gain=1., dist=.004, warm=(1, 1, 1), noise=None, sat=1., tool=0., calm=None):
@@ -81,8 +81,8 @@ def house(b):
     bev = dict(stones_in_sandstone=.012, stones_in_granite=.012, saddles=.02, stones_roof=.035, stones_frame=.03, stones_in_recess=.02, porch_chimneys=.04, lake_door=.012, lake_door_out=.012, frames=.012, frames_out=.012, fins=.025)
     for n, q in K.items():
         o = b["mesh"](n, q["v"], q["f"], q["mat"])
-        if n == "stones_roof" and os.environ.get("RH_ROOF"):             # the roof from off-colour rejects (roof.py)
-            sys.path.insert(0, str(Path(__file__).resolve().parent)); import roof; roof.apply({**b, "photo": photo}, o, os.environ["RH_ROOF"])
+        if n == "stones_roof" and RJ.MODE:                               # the roof from off-colour rejects (rejects.py, roof.py)
+            import roof; roof.apply({**b, "photo": photo}, o, RJ.MODE)
         if n in bev: e = o.modifiers.new("b", "BEVEL"); e.width = bev[n] * F; e.segments = 2; e.limit_method = "ANGLE"; e.angle_limit = math.radians(28); e.use_clamp_overlap = True
 
 
