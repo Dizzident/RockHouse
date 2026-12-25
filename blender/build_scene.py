@@ -176,7 +176,9 @@ def bx(name, mat, x0, y0, z0, x1, y1, z1, bev=.02, c="furniture", seg=2):
 def cyl(name, mat, x, y, z0, z1, r, r1=None, n=20, c="furniture", axis="z"):
     r1 = r if r1 is None else r1; A = [2 * math.pi * i / n for i in range(n)]; P = [(r * math.cos(a), r * math.sin(a), z0) for a in A] + [(r1 * math.cos(a), r1 * math.sin(a), z1) for a in A]
     P = [(x + p[0], y + p[1], p[2]) for p in P] if axis == "z" else ([(p[2], x + p[0], y + p[1]) for p in P] if axis == "x" else [(x + p[0], p[2], y + p[1]) for p in P])
-    o = mesh(name, P, [list(range(n))[::-1], list(range(n, 2 * n))] + [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)], mat, c)
+    Fc = [list(range(n))[::-1], list(range(n, 2 * n))] + [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]
+    if axis == "y": Fc = [q[::-1] for q in Fc]                            # (x, z, y) is a mirror image: the loops turned back, or the solid is inside out
+    o = mesh(name, P, Fc, mat, c)
     for p in o.data.polygons[2:]: p.use_smooth = True
     return o
 

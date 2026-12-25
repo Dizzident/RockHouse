@@ -1,14 +1,18 @@
 """v3 house: solids for the pictures, out of the same stones that are checked and priced and the same rooms as plan.py. Feet; x east from the middle of the house, y north from the lake face, z up from the main floor.
 python concepts/v3_house/export.py   writes out/v3_house/scene.npz (solids by name and material) and scene.json"""
-import os
+import os, sys
 import json, math
+from pathlib import Path
 import numpy as np, shapely
-from manifold3d import CrossSection, Manifold, OpType
+from manifold3d import CrossSection, Manifold, Mesh, OpType
+from shapely import affinity
 from shapely.geometry import Polygon, box
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 from blocks import DEEP, FRONT, House, M_, OUT, SETBACK, along_x, along_y
 import plan as PL
+MAIN = Path(os.environ.get("RH_MAIN") or Path(__file__).resolve().parents[2]).resolve()
+HEATER_S = .86                                                            # v2's heater, this much smaller in plan (scene.py's column too)
 X = lambda m: (m - 30) * M_                                       # modules from the west corner -> feet from the middle
 Y = Z = lambda m: m * M_
 JOINT = .02
@@ -35,9 +39,9 @@ def fbm(x, z, seed):
     return 2 * out
 
 
-def split(g, axis, a, b, sides, seed):
+def split(g, axis, a, b, sides, seed, joint=JOINT):
     """A stone as it comes from the wedge: `sides` (-1 low end, +1 high end of the axis) stand out rough between open joints."""
-    g = max(geoms(g.buffer(-JOINT, join_style=2)), key=lambda q: q.area); m = solid(g, axis, a, b).refine_to_length(.36).to_mesh(); v = np.asarray(m.vert_properties)[:, :3].astype(float); k = "xyz".index(axis); uv = [(1, 2), (0, 2), (0, 1)][k]
+    g = max(geoms(g.buffer(-joint, join_style=2)), key=lambda q: q.area); m = solid(g, axis, a, b).refine_to_length(.36).to_mesh(); v = np.asarray(m.vert_properties)[:, :3].astype(float); k = "xyz".index(axis); uv = [(1, 2), (0, 2), (0, 1)][k]
     for s in sides:
         f = np.abs(v[:, k] - (a if s < 0 else b)) < 1e-4; d = shapely.distance(shapely.points(v[f][:, uv]), g.exterior); t = np.clip(d / RELIEF[3], 0, 1); t = t * (2 - t); v[f, k] += s * (RELIEF[0] + t * (RELIEF[1] + RELIEF[2] * fbm(v[f][:, uv[0]], v[f][:, uv[1]], 2 * seed + (s > 0))))
     return v, np.asarray(m.tri_verts)
@@ -67,6 +71,9 @@ def eave_strips(h):
     return out
 
 
+J_IN = .006                                                              # the inner walls' stones are drawn this much in from their true outline: the design's 3 mm joint as one fine shadow line
+
+
 def stones(h):
     G = {}; core = {}; lid = h.head + h.nose - .03                        # the roof slabs' lowest underside: no lime above it
     for n, p in enumerate(h.S):
@@ -82,11 +89,17 @@ def stones(h):
             else: G.setdefault("out", []).append(split(q, ax, *((b[1], b[4]) if ax == "y" else (b[0], b[3])), [-1 if part in ("S", "W0") else 1], n))
         else:
             core.setdefault(part, []).append(q); e = [s for s, hit in ((-1, b[1] < .01), (1, b[4] > h.D - .01)) if hit and k != "rake"]
-            if e: G.setdefault("out", []).append(split(box(b[0], b[2], b[3], b[5]), "y", b[1], b[4], e, n)); continue
+            if e:                                                        # its end is in a long wall's face: that end as the wall round it, the rest in the rooms
+                c0 = M_ + .05 if -1 in e else b[1] - 1; c1 = (Y(SETBACK) + .1 if FRONT in DEEP and part in ("W2", "W3") else h.D - M_ - .05) if 1 in e else b[4] + 1
+                inner = cube(-99, c0, -99, 99, c1, 99)
+                for J, keep in ((JOINT, lambda o: o - inner), (J_IN, lambda o: o ^ inner)):
+                    v, f = split(box(b[0], b[2], b[3], b[5]), "y", b[1], b[4], e, n, J); o = keep(Manifold(Mesh(vert_properties=np.asarray(v, "f4"), tri_verts=np.asarray(f, "u4")))).to_mesh(); G.setdefault("out", []).append((np.asarray(o.vert_properties)[:, :3], np.asarray(o.tri_verts)))
+                continue
             if FRONT in DEEP and part in ("W2", "W3") and b[4] > Y(SETBACK) + .5: p["mat"] = "recess"      # the sawn faces beside the set-back door stand in the weather
-            m = solid(max(geoms(q.buffer(-.012, join_style=2)), key=lambda r: r.area), "x", b[0], b[3])
+            J = .012 if p["mat"] == "recess" else J_IN
+            m = solid(max(geoms(q.buffer(-J, join_style=2)), key=lambda r: r.area), "x", b[0], b[3])
             if k == "rake" and p["mat"] == "granite":                # its end under the eave shows outdoors: the walls' granite there, not the calm grain of the rooms
-                face = cube(-99, -9, -99, 99, 1.30, 99) + cube(-99, h.D - 1.30, -99, 99, h.D + 9, 99); o = m ^ face; m = m - face
+                face = cube(-99, -9, -99, 99, 1.30, 99) + cube(-99, h.D - 1.30, -99, 99, h.D + 9, 99); o = solid(max(geoms(q.buffer(-.012, join_style=2)), key=lambda r: r.area), "x", b[0], b[3]) ^ face; m = m - face
                 if not o.is_empty(): o = o.to_mesh(); G.setdefault("out", []).append((np.asarray(o.vert_properties)[:, :3], np.asarray(o.tri_verts)))
             m = m.to_mesh(); G.setdefault("in_" + p["mat"], []).append((np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts)))
     for n, (side, x0, y0, z0, x1, y1, z1) in enumerate(eave_strips(h)):    # outdoor granite like the walls'; the plain stone's joint is taken up so that it sits on the stones below
@@ -99,12 +112,14 @@ def stones(h):
             if hit and p["part"] != k and k in core: core[k].append(box(r[0], r[1], r[2], min(r[3], lid)) if k in "SN" else box(*r))
     out = {}
     for k, L in G.items(): o = np.cumsum([0] + [len(v) for v, _ in L]); out["stones_" + k] = ({"out": "granite_rough", "roof": "granite_v3", "frame": "granite_v3", "in_recess": "granite_v3", "in_granite": "granite_in", "in_sandstone": "sandstone_v3"}[k], (np.concatenate([v for v, _ in L]), np.concatenate([t + a for (_, t), a in zip(L, o)])))
-    for k, L in core.items():                                             # the lime behind the open joints
-        g = unary_union([q.buffer(.03, join_style=2) for q in L]).buffer(-.05, join_style=2); i = "SN".find(k); w = M_; g = g if i >= 0 else g.intersection(box(.16, -99, h.D - .16, 99)); out["core_" + k] = ("lime_joint", solid(g, "y", *((.12, w - .1) if i == 0 else (h.D - w + .1, h.D - .12))) if i >= 0 else solid(g, "x", *(lambda x: (x - w / 2 + (.12 if k == "W0" else .05), x + w / 2 - (.12 if k == "W5" else .05)))(h.X[int(k[1])])))
+    for k, L in core.items():                                             # the lime behind the open joints; in the inner walls .03 ft behind the faces and .022 behind reveals and sills (a ray into a joint .03 in from a jamb still meets it)
+        i = "SN".find(k); w = M_; deep = i < 0 and k not in ("W0", "W5"); g = unary_union([q.buffer(.03, join_style=2) for q in L]).buffer(-(.03 + .028) if deep else -.05, join_style=2)
+        if deep: g = unary_union([g, *(affinity.translate(g.intersection(box(a, -99, b, 99)), d, 0) for a, b, d in ((-9, M_ + .2, -.1), (h.D - M_ - .2, h.D + 9, .1)))])      # but not drawn back from the long walls
+        g = g if i >= 0 else g.intersection(box(.16, -99, h.D - .16, 99)); out["core_" + k] = ("lime_joint", solid(g, "y", *((.12, w - .1) if i == 0 else (h.D - w + .1, h.D - .12))) if i >= 0 else solid(g, "x", *(lambda x: (x - w / 2 + (.12 if k == "W0" else .05 if k == "W5" else .03), x + w / 2 - (.12 if k == "W5" else .05 if k == "W0" else .03)))(h.X[int(k[1])])))
     for k, L in {q: [p["poly"] for p in h.S if p["part"] == q and p["kind"] not in ("slab", "ridge") and not p.get("frame")] for q in ("W1", "W2", "W3", "W4")}.items():
         U = unary_union([q.buffer(.02, join_style=2) for q in L])          # a gap between stones that no joint covers (beside the shoulders of the arches): packed with bedding lime, 1/4 in back from the faces
         gap = [Polygon(r) for q in geoms(U) for r in q.interiors if Polygon(r).area < 1.]
-        if gap: x = h.X[int(k[1])]; out["core_" + k + "p"] = ("lime_joint", solid(unary_union(gap).buffer(.1, join_style=2).difference(unary_union([q.buffer(-.012, join_style=2) for q in L])), "x", x - M_ / 2 + .021, x + M_ / 2 - .021))
+        if gap: x = h.X[int(k[1])]; out["core_" + k + "p"] = ("lime_joint", solid(unary_union(gap).buffer(.1, join_style=2).difference(unary_union([q.buffer(-J_IN, join_style=2) for q in L])), "x", x - M_ / 2 + .021, x + M_ / 2 - .021))
     for k, y, sy in (("Sc", 0., 1), ("Nc", h.D, -1)):                    # and in the four corners, where the two walls' cores do not meet
         M = None
         for x, sx in ((lo, 1), (hi, -1)):
@@ -183,6 +198,29 @@ def under(h, d):
 BATH_FLOOR = .025                                                # ft the stone finish of an upper bath stands over the boards
 
 
+def saddles(h):
+    """One oak board on the floor of every opening through the inner stone walls upstairs, a little proud of the floors on both sides."""
+    out = []
+    for i in (1, 2, 3, 4):
+        U = unary_union([p["poly"].buffer(.02, join_style=2) for p in h.S if p["part"] == f"W{i}" and p["kind"] not in ("slab", "ridge") and not p.get("frame")])
+        for z in (h.second, h.head):
+            for g in geoms(box(0, z + 1, h.D, z + 1.02).difference(U)):
+                a, _, b, _ = g.bounds
+                if b - a > 1 and a > .5 and b < h.D - .5: out.append(cube(h.X[i] - M_ / 2 - .06, a - .02 - .008, z - .03, h.X[i] + M_ / 2 + .06, b + .02 + .008, z + .045))
+    assert len(out) == 8, len(out)
+    return out
+
+
+def firebox():
+    """v2's firebox whole (rockhouse.heater.solids): brick box, steel frames, glass, embers and logs, moved with scene.py's column so that they fit its openings."""
+    sys.path.insert(0, str(MAIN)); from rockhouse import heater as HT
+    lo = float(HT.Column().mesh()[0][:, 2].min()); S = HT.solids(); out = {}; at = (X(37) - 2.9, Y(7.5))
+    for n in ("heater_firebox", "heater_door_frame", "heater_door_glass", "heater_embers", "heater_logs"):
+        mat, m = S[n]; q = m.to_mesh(); v = np.asarray(q.vert_properties)[:, :3].astype(float); assert v[:, 2].max() - lo < 9, n
+        v[:, :2] = (v[:, :2] - HT.C) * HEATER_S + at; v[:, 2] -= lo; out[n] = (mat, (v, np.asarray(q.tri_verts)))
+    return out
+
+
 def inside(h):
     out = {}; g = h.g; O = h.open; li = .85; lin, oak = [], []; cl = 0.                             # in the model solid from the stone to the lining's face: a hollow would be open at every free end and reveal. The design keeps its drained gap of 1 1/4 in (.10 ft) behind the lining
     for i in range(5):                                                    # linings of the long sides, both floors; the great hall is all glass to the lake
@@ -217,8 +255,10 @@ def inside(h):
         l, boxes, _ = PL.ROOMS[n]; z = (0, f1, f2)[l]
         for x0, y0, x1, y1 in boxes: wet.append(cube(X(x0) - .03, Y(1 if l == 2 else y0) - .03, z - .01, X(x1) + .03, Y(y1) + .03, z + BATH_FLOOR))
         for k, x, y, w, q, *rooms in PL.DOORS:
-            if n in rooms: u, v = (w * M_ / 2 - .13, t + .03) if q == "x" else (t + .03, w * M_ / 2 - .13); sills.append(cube(X(x) - u, Y(y) - v, z - .03, X(x) + u, Y(y) + v, z + .045))
+            if n in rooms and not (k and x in (11.5, 48.5)): u, v = (w * M_ / 2 - .13, t + .03) if q == "x" else (t + .03, w * M_ / 2 - .13); sills.append(cube(X(x) - u, Y(y) - v, z - .03, X(x) + u, Y(y) + v, z + .045))
     out["bath_floors"] = ("floor", add(wet)); out["bath_thresholds"] = ("floor", add(sills))
+    out["saddles"] = ("oak_y", add(saddles(h)))
+    if rec: out["soffit_step"] = ("oak_x", cube(X(23) + .01, h.D - M_ + K - .01, f2 - .96, X(37) - .01, h.D - M_ + K + .03, h.head - .54))      # on the upright face where the loft's floor meets the soffit: the face is lit above it and dark below, and the two bled into one another
     out["stair_fascia"] = ("oak_x", add([cube(X(38), Y(y) - .002, z - .962, X(48), Y(y) + .05, z) for y, z in ((18.07, f1), (18.8, f2))]))   # the floors' edges on the south side of the stair well, grain along the edge
     for l in range(3):                                                    # partitions, as plan.py leaves them between its rooms
         z0, z1 = [(0, f1 - .95), (f1, f2 - .95), (f2, 60)][l]; R = [box(X(b[0]), Y(b[1]), X(b[2]), Y(b[3])) for r in PL.ROOMS.values() if r[0] == l for b in r[1]]; yS, yN = (M_ + li, h.D - M_ - li) if l < 2 else (5 * M_, 23 * M_); clear = unary_union([box(X(a + 1) + (li if a == 0 else 0), yS, X(b) - (li if b == 59 else 0), yN if not rec or a != g[2] or l == 2 else y1 - .1) for a, b in zip(g, g[1:])])
@@ -291,6 +331,7 @@ def plain_finish(h, out, strips):
         t = (M_ / 2 if x in (11.5, 48.5) else PL.P / 2 * M_) + .03; u, v = (w * M_ / 2 - .13, t) if q == "x" else (t, w * M_ / 2 - .13)
         cut = (w * M_ / 2 + .14, t + .2) if q == "x" else (t + .2, w * M_ / 2 + .14); opening.append((l, box(X(x) - cut[0], Y(y) - cut[1], X(x) + cut[0], Y(y) + cut[1])))
         d = box(X(x) - u, Y(y) - v, X(x) + u, Y(y) + v)
+        if l and x in (11.5, 48.5): continue                             # upstairs in a stone wall the oak saddle is the threshold
         if any(n in PORCELAIN for n in rooms): thr.append(flat(d, Zs[l] - .02, Zs[l] + .045))
         elif any(n in BOARDS for n in rooms): thr_oak.append(flat(d, Zs[l] - .02, Zs[l] + BATH_FLOOR + .006))
     for l in range(3):
@@ -313,7 +354,7 @@ def outside(h):
 
 
 if __name__ == "__main__":
-    h = House(); M = {**stones(h), **windows(h), **inside(h), **outside(h)}; Q = {}
+    h = House(); M = {**stones(h), **windows(h), **inside(h), **outside(h), **firebox()}; Q = {}
     for n, (mat, m) in M.items():
         if not isinstance(m, tuple): q = m.to_mesh(); m = (np.asarray(q.vert_properties)[:, :3], np.asarray(q.tri_verts))
         Q[f"{n}|{mat}|v"], Q[f"{n}|{mat}|f"] = m[0].astype("f4"), m[1].astype("i4"); print(f"{n:16s} {mat:14s} {len(m[0]):7d} points  {m[0].min(0).round(1)} .. {m[0].max(0).round(1)}" if len(m[0]) else n)

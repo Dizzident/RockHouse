@@ -20,15 +20,15 @@ def solids():
     import export as E, plan as PL
     from blocks import House
 
-    def plain_split(g, axis, a, b, sides, seed):
+    def plain_split(g, axis, a, b, sides, seed, joint=E.JOINT):
         """The stone as a plain block: no split face (313,000 faces of relief would ruin the light-map unwrap)."""
-        q = max(E.geoms(g.buffer(-E.JOINT, join_style=2)), key=lambda r: r.area); m = E.solid(q, axis, a, b).to_mesh(); return np.asarray(m.vert_properties)[:, :3].astype(float), np.asarray(m.tri_verts)
+        q = max(E.geoms(g.buffer(-joint, join_style=2)), key=lambda r: r.area); m = E.solid(q, axis, a, b).to_mesh(); return np.asarray(m.vert_properties)[:, :3].astype(float), np.asarray(m.tri_verts)
 
     def plain_block(b, sides, seed):
         b = [v + E.JOINT * (1 if a < 3 else -1) * ((a % 3, 1 if a > 2 else -1) not in sides) for a, v in enumerate(b)]; m = E.cube(*b).to_mesh(); return np.asarray(m.vert_properties)[:, :3].astype(float), np.asarray(m.tri_verts)
 
     E.split, E.block = plain_split, plain_block
-    h = House(); M = {**E.stones(h), **E.windows(h), **E.inside(h), **E.outside(h)}
+    h = House(); M = {**E.stones(h), **E.windows(h), **E.inside(h), **E.outside(h), **E.firebox()}
 
     # the two outer doors stand open, so that one can walk in: each leaf turned about its west edge
     def turned(m, hx, hy, deg):
@@ -267,6 +267,53 @@ def roofed():
     if bad: FAILED.append(f"{bad} rays from above do not meet roof or chimney first")
 
 
+def outward():
+    """Every closed piece of every mesh in the house and its furniture is solid outwards (a positive signed volume); inside out it shows as a black hole.
+    Open sheets (flames, panes without thickness) do not count."""
+    import bpy, bmesh
+    n = 0; bad = {}
+    for o in [*bpy.data.collections["house"].objects, *bpy.data.collections["furniture"].objects]:
+        if o.type != "MESH": continue
+        g = bmesh.new(); g.from_mesh(o.data); g.faces.ensure_lookup_table(); seen = set(); m = o.matrix_world.to_3x3().determinant()
+        for f0 in g.faces:
+            if f0 in seen: continue
+            seen.add(f0); todo = [f0]; isle = []
+            while todo:
+                f = todo.pop(); isle.append(f)
+                for e in f.edges:
+                    for q in e.link_faces:
+                        if q not in seen: seen.add(q); todo.append(q)
+            if any(len(e.link_faces) != 2 for f in isle for e in f.edges): continue
+            o0 = isle[0].verts[0].co; vol = sum((f.verts[0].co - o0).dot((a.co - o0).cross(b.co - o0)) for f in isle for a, b in zip(f.verts[1:], f.verts[2:])) / 6 * m; n += 1
+            if vol <= 0: bad[o.name] = bad.get(o.name, 0) + 1
+        g.free()
+    print("closed pieces:", n, "| inside out:", sum(bad.values()), bad)
+    if bad: FAILED.append(f"inside out: {bad}")
+
+
+def rails(I):
+    """The stair's handrail, from its own line: over each flight's nosings and along each landing's edge its top stands 900 to 1,070 mm. A landing's edge is
+    the run between the two corner bends. In the bend up to the next flight no rail can meet both figures (the first nosing stands one 200 mm riser above the
+    landing, the two limits are 170 mm apart): its height over the landing is printed, not held to a limit."""
+    import bpy
+    Z = Y = lambda m: m * M_; T = Y(I["T"]); found = 0
+    for o in bpy.data.objects:
+        if "rail" not in o: continue
+        k = o["rail"]; _, (xa, ya, xb, yb), zz = I["land"][k]; found += 1; R = o.data.bevel_depth / F
+        Q = [o.matrix_world @ q.co.to_3d() / F for q in o.data.splines[0].points]
+        P = [a.lerp(b, t / 40) for a, b in zip(Q, Q[1:]) for t in range(41)]
+        x0_, x1_ = sorted((Q[0].x, Q[-1].x))
+        L = [("landing", [p.z + R - Z(zz) for p in P if p.y >= Y(ya) and x0_ + .3 < p.x < x1_ - .3])]
+        print(f"rail, bends at landing {k + 1}: up to {max(p.z + R - Z(zz) for p in P if p.y >= Y(ya)) * 304.8:.1f} mm over the landing, at the next flight's first nosing")
+        for j in (2 * k, 2 * k + 1):
+            _, x0, x1, yf, s, n, z0, z1 = I["flights"][j]; r = Z(z1 - z0) / (n + 1); lo, hi = sorted((Y(yf) + s * .1, Y(yf) + s * (T * n - (.1 if Y(yf) + s * T * n < Y(ya) - .01 else 0))))
+            L.append((f"flight {j + 1}", [p.z + R - (Z(z0) + r + (p.y - Y(yf)) * s * r / T) for p in P if lo <= p.y <= hi and (p.x - DX > (38 + 48) / 2 * M_ - 30 * M_) == (x0 > 40)]))
+        for n, h in L:
+            a, b = min(h) * 304.8, max(h) * 304.8; print(f"rail over {n} {k + 1 if n == 'landing' else ''}: {a:.1f} to {b:.1f} mm")
+            if a < 900 or b > 1070: FAILED.append(f"rail over {n}: {a:.1f} to {b:.1f} mm, wanted 900 to 1070")
+    if found != len(I["land"]): FAILED.append(f"{found} stair rails found")
+
+
 def build():
     import bpy, numpy as np
     from mathutils import Matrix, Vector
@@ -283,7 +330,7 @@ def build():
     for o in list(H.objects):
         if o.name in SAWN: sawn(o, SAWN[o.name])
     HT = __import__("rockhouse.heater", fromlist=["x"]); col_ = bpy.data.objects["heater_column"]; col_["grid_nt"] = int(HT.Column().sk.rho.shape[1])
-    Vh = HT.Column().mesh()[0]; zf = float(-(Vh[:, 2].min()) + HT.FB["zf"] + .25); hx, hy = (37 - 30) * M_ - 2.9 + DX, 7.5 * M_
+    Vh = HT.Column().mesh()[0]; zf = float(-(Vh[:, 2].min()) + HT.FB["zf"]); hx, hy = (37 - 30) * M_ - 2.9 + DX, 7.5 * M_
     bpy.data.objects.remove(bpy.data.objects["fire"])                                   # the fire's light is live in the game
     site(S)
     for o in Fur.objects:                                                # the outer doors' pulls go with their open leaves
@@ -297,7 +344,7 @@ def build():
     for c in (H, Fur, L):
         for o in c.objects: o.location.x += DX * F
     bpy.context.view_layer.update()
-    clashes(I); doorways(I); standing(SPAWNS); joints(I); roofed()
+    clashes(I); doorways(I); standing(SPAWNS); joints(I); roofed(); outward(); rails(I)
     w = bpy.data.worlds.new("sky"); sc.world = w
     d = bpy.data.lights.new("sun", "SUN"); d.energy = 4.2; d.angle = math.radians(.6); d.color = (1, .92, .81); sun = bpy.data.objects.new("sun", d); L.objects.link(sun); sun.rotation_euler = (math.radians(58), 0, math.radians(-35))
     bpy.ops.wm.save_as_mainfile(filepath=str(D / "v3_look.blend"), compress=True)
