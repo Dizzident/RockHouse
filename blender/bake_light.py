@@ -428,11 +428,11 @@ def do_bake():
 
 
 # ------------------------------------------------------------------ post
-def coverage(size, uv, starts, totals):
-    """How many islands cover each texel centre. A face with a corner that turns inwards (a boolean makes them) is counted by its edges to the right, with the same rule on edges: taken as convex, half of v3's
+def coverage(size, uv, starts, totals, who=None):
+    """How many islands cover each texel centre (who: takes the number of a face that does). A face with a corner that turns inwards (a boolean makes them) is counted by its edges to the right, with the same rule on edges: taken as convex, half of v3's
     one-piece ceiling was "not covered", filled from the coarse pyramid, and black in the game (2026-12-25)."""
     cnt = np.zeros((size, size), "u1"); P = uv * size - .5
-    for s, t in zip(starts.tolist(), totals.tolist()):
+    for k, (s, t) in enumerate(zip(starts.tolist(), totals.tolist())):
         q = P[s:s + t]; lo = np.ceil(q.min(0)).astype(int); hi = np.floor(q.max(0)).astype(int)
         if (hi < lo).any(): continue
         xs = np.arange(lo[0], hi[0] + 1)[None, :]; ys = np.arange(lo[1], hi[1] + 1)[:, None]; r = np.roll(q, -1, 0); ar = ((q[:, 0] * r[:, 1] - r[:, 0] * q[:, 1]).sum())
@@ -442,9 +442,12 @@ def coverage(size, uv, starts, totals):
             ins[:] = False
             for (x0, y0), (x1, y1) in zip(q, r):
                 if y0 != y1: ins ^= (ys > min(y0, y1)) & (ys <= max(y0, y1)) & (xs <= x0 + (ys - y0) * (x1 - x0) / (y1 - y0))
-            cnt[lo[1]:hi[1] + 1, lo[0]:hi[0] + 1] += ins; continue
+            cnt[lo[1]:hi[1] + 1, lo[0]:hi[0] + 1] += ins
+            if who is not None: who[lo[1]:hi[1] + 1, lo[0]:hi[0] + 1][ins] = k
+            continue
         for (x0, y0), (x1, y1) in zip(q, r): e = sg * ((x1 - x0) * (ys - y0) - (y1 - y0) * (xs - x0)); ins &= (e > 0) | ((e == 0) & ((sg * (y1 - y0) > 0) | ((y1 == y0) & (sg * (x1 - x0) < 0))))        # top-left rule
         cnt[lo[1]:hi[1] + 1, lo[0]:hi[0] + 1] += ins
+        if who is not None: who[lo[1]:hi[1] + 1, lo[0]:hi[0] + 1][ins] = k
     return cnt
 
 
@@ -592,6 +595,20 @@ def smooth_3d(img, raw, f, sp, hold=.05, rounds=40, h=.022, **kw):
     new = img.copy(); new.reshape(-1, 3)[ix] = np.maximum(out, x0 * .5); return new.astype("f4")
 
 
+def beside(o, a, res, who, lone, open_, r=.06, h=.025):
+    """For texels with no open one beside them on their own face: the open texels within 6 cm on whatever face. Gives their flat indices and, in chunks, (position in them, open texel, weight)."""
+    uv = uv_of(o) * res - .5; i0 = a["s"]; j = np.zeros(len(i0), "i4") + 1; k = j + 1; many = np.flatnonzero(a["t"] > 3)
+    for n in many.tolist(): q = uv[i0[n]:i0[n] + a["t"][n]] - uv[i0[n]]; j[n] = (q ** 2).sum(1).argmax(); k[n] = np.abs(q[j[n], 0] * q[:, 1] - q[j[n], 1] * q[:, 0]).argmax()      # the two corners that span the most
+    U = np.stack([uv[i0 + j] - uv[i0], uv[i0 + k] - uv[i0]], 1); V = a["v"][a["lv"]]; W = np.stack([V[i0 + j] - V[i0], V[i0 + k] - V[i0]], 1); d = U[:, 0, 0] * U[:, 1, 1] - U[:, 0, 1] * U[:, 1, 0]; flat = np.abs(d) < 1e-9; d = np.where(flat, 1, d)[:, None, None]
+    M = np.stack([np.stack([U[:, 1, 1], -U[:, 0, 1]], 1), np.stack([-U[:, 1, 0], U[:, 0, 0]], 1)], 1) / d @ W                                                                          # texels -> metres, face by face
+    def place(ix): n = who.ravel()[ix]; p = np.stack([ix % res, ix // res], 1) - uv[i0[n]]; return (V[i0[n]] + np.einsum("nc,nce->ne", p, M[n])).astype("f4")
+    lone, near = (np.flatnonzero(m & (who >= 0)) for m in (lone, open_)); p, q = place(lone), place(near); lo = p.min(0) - 2 * r; dim = np.ceil((p.max(0) - lo) / r).astype("i8") + 3
+    c = np.floor((p - lo) / r).astype("i8"); full = np.zeros(int(dim.prod()), bool); key = lambda c: (c[:, 0] * dim[1] + c[:, 1]) * dim[2] + c[:, 2]
+    for e in np.ndindex(3, 3, 3): full[key(c + np.array(e) - 1)] = True
+    c = np.floor((q - lo) / r).astype("i8"); m = ((c >= 0) & (c < dim)).all(1); near, q, c = near[m], q[m], c[m]; m = full[key(c)]; near, q = near[m], q[m]
+    return lone, [(I[t], near[j], np.exp(-((p[I[t]] - q[j]) ** 2).sum(1) / (2 * h * h)).astype("f4")) for I, t, j in pairs(p, q, r)] if len(near) and len(lone) else []
+
+
 def open_mean(raw, open_):
     """Mean of the open texels among the 8 neighbours (0 where none)."""
     s = np.zeros_like(raw); w = np.zeros(raw.shape[:2], "f4"); v = raw * open_[..., None]
@@ -613,18 +630,26 @@ def uv_of(o, layer="UVLM"): a = np.empty(len(o.data.loops) * 2, "f4"); o.data.uv
 def post():
     bpy.ops.wm.open_mainfile(filepath=str(WORK / f"bake_{A.quality}.blend")); info = json.load(open(WORK / f"prep_{A.quality}.json")); dn = OIDN(); files = ["house_lm.glb"]; (OUT / "ready.json").unlink(missing_ok=True); glb = WORK / f"house_lm_{A.quality}.glb"; shutil.copy(glb, OUT / "house_lm.tmp.glb"); os.replace(OUT / "house_lm.tmp.glb", OUT / "house_lm.glb")
     for at, I in info["atlases"].items():
-        o = bpy.data.objects["BAKE_" + at]; a = arrays(o); res = I["resolution"]; cov = coverage(res, uv_of(o), a["s"], a["t"]); I["overlapping_texels"] = int((cov > 1).sum()); I["covered_texels"] = int((cov > 0).sum()); f, near = np.moveaxis(np.load(WORK / f"{A.quality}_valid_{at}.npy")[..., :2], 2, 0); inside = cov > 0; buried = inside & ((f > .75) | (near > .9)); ok = inside & ~buried; loose = inside & (f <= .75)
+        o = bpy.data.objects["BAKE_" + at]; a = arrays(o); res = I["resolution"]; who = np.full((res, res), -1, "i4"); cov = coverage(res, uv_of(o), a["s"], a["t"], who); I["overlapping_texels"] = int((cov > 1).sum()); I["covered_texels"] = int((cov > 0).sum()); f, near = np.moveaxis(np.load(WORK / f"{A.quality}_valid_{at}.npy")[..., :2], 2, 0); inside = cov > 0; buried = inside & ((f > .75) | (near > .9)); ok = inside & ~buried; loose = inside & (f <= .75)
         if not at.startswith("exterior"):                                       # texels half behind a cabinet or panel: take the open side's value
             g = buried.copy()
             for d in ((0, 1), (0, -1), (1, 0), (-1, 0)): g |= np.roll(buried, d, (0, 1))
             ok &= ~(g & (near > .35))
         I["buried_texels"] = int((f[inside] > .75).sum()); I["files"] = {}
+        lone, close = None, []
+        if not at.startswith("exterior"):                                       # strips that run along a wall with their middle inside it (4 in base boards, casings): no open texel anywhere on them, black in the game over their whole length (2026-12-25)
+            alone = inside & (f > .3) & (f < .985) & (near < .75) & (open_mean(f[..., None], inside & (f < .15))[1] == 0); lone, close = beside(o, a, res, who, alone, inside & (f < .05)); log("strips in", at, len(lone), "texels")
         x, y, p = I["hidden_patch"]; seams = smooth_seams(o, a, res); sp = surface_points(o, a, res, CURVED, cov); I["curved_texels"] = 0 if sp is None else len(sp["idx"])
         for kind in ("lamps", "sky"):
             raw = np.nan_to_num(np.load(WORK / f"{A.quality}_{kind}_{at}.npy"), nan=0, posinf=0, neginf=0); top = raw[inside & (f < .05)].max(); nb, nw = open_mean(raw, inside & (f < .02)); cor = raw / np.maximum(1 - f, .2)[..., None]; n2, w2 = open_mean(raw, inside & (f < .15)); dim = raw.mean(2) < .35 * (1 - f) * n2.mean(2)
+            side = np.zeros((0 if lone is None else len(lone), 4), "f8")
+            for t, j, w in close: v = raw.reshape(-1, 3)[j]; side += np.stack([np.bincount(t, w * z, len(side)) for z in (*v.T, np.ones(len(j)))], 1)
             raw = np.minimum(np.where(((f > .02) & (nw > 0))[..., None], np.minimum(cor, np.maximum(raw, nb)), cor), top)          # part-buried texels scaled up, but never brighter than their open neighbours (a texel on a concave corner is not buried) or the brightest open texel
             black = inside & (f > .25) & (w2 > 0) & dim if not at.startswith("exterior") else np.zeros_like(inside)         # a strip one texel wide that runs into a wall (a baseboard's top): the inner texel stays black at 70 % buried and is filled at 76 %, dark dashes. Far darker than its open share explains: buried too. A contact shadow is not that dark
+            lost = np.zeros_like(inside)
+            if len(side): n_ = side[:, 3] > .5; side = side[n_, :3] / side[n_, 3:]; ix = lone[n_]; n_ = raw.reshape(-1, 3)[ix].mean(1) < .35 * side.mean(1); ix, side = ix[n_], side[n_]; lost.ravel()[ix] = True; black |= lost
             r, k = dilate(raw, ok & ~black, 3, inside); r, k = dilate(np.where(k[..., None], r, raw), k | (loose & ~black), 12, inside)         # covered texels next to open ones take the open value; deep crevices keep their own; never from another island
+            if lost.any(): n_ = ~k.ravel()[ix]; r.reshape(-1, 3)[ix[n_]] = side[n_]; k.ravel()[ix[n_]] = True; r, k = dilate(r, k, 12, inside); log(kind, at, int(n_.sum()), "strip texels take the light beside them")      # and what the strip's own light does not reach
             d = stitch(dilate(np.maximum(dn(reflect(r, k)), 0), k, 12), seams)
             if sp is not None: d = smooth_3d(d, raw, f, sp); log("smoothed", kind, at, len(sp["idx"]), "texels")
             d[y:y + p, x:x + p] = .06 * np.median(d[k], 0); q = d[k].max(1); nm = f"lm_{kind}_{at}.exr"; save_exr(OUT / nm, d); files.append(nm)
