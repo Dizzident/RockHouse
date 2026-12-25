@@ -129,7 +129,7 @@ def clashes(I):
     sys.path.insert(0, str(HERE)); from rooms import swings, FLOOR
     dg = bpy.context.evaluated_depsgraph_get(); Z = [("door " + str(k), (x0 + DX, y0, FLOOR[l] + .12, x1 + DX, y1, FLOOR[l] + 6.8)) for k, (l, x0, y0, x1, y1) in enumerate(swings())]
     Z += [("window " + n, (x0, y0, z0 + .05, x1, y1, z1)) for n, x0, y0, z0, x1, y1, z1 in I["windows"]]; bad = {}
-    fixed = ("door", "jamb", "casing", "screen_side", "screen_head", "pull", "tube", "window_board", "guard", "area", "dl", "cord", "canopy", "shade", "glow", "globe", "bulb")
+    fixed = ("door", "jamb", "casing", "screen_side", "screen_head", "pull", "tube", "guard", "area", "dl", "cord", "canopy", "shade", "glow", "globe", "bulb")
     for o in list(bpy.data.collections["furniture"].objects):
         base = o.name.split(".")[0]
         if base in fixed or o.type not in ("MESH", "CURVE"): continue

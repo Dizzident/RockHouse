@@ -153,8 +153,8 @@ def rooms(b, I, main):
         m, h = .825, 3.35; w.box("mirror_frame", "black_steel", -m + .10, 0, h, m - .10, .07, h + 3.3, .01); w.box("mirror", "mirror", -m + .14, .05, h + .04, m - .14, .078, h + 3.26, 0)
 
     # ------------------------------------------------------------ main floor
-    # pantry: jars on open shelves along its north wall, clear of the gable window at the west end and of the door's swing at the east
-    shelves(3.0, 17.4, 8.5, 19.0, F0, 7.4, "x", "jars")
+    # pantry: jars on open shelves along its north wall, from the west wall to clear of the door's swing at the east
+    shelves(1.75, 17.4, 8.5, 18.66, F0, 7.4, "x", "jars")
     box("crate", "oak_x", 3.2, 15.25, 4.8, 16.2, F0, 1.0)
     # plant room: ground-source heat pump, hot water and buffer tanks, battery cabinet, electrical panel
     for xm, ht in ((3.0, 5.8), (5.4, 5.0)):
@@ -165,8 +165,8 @@ def rooms(b, I, main):
     box("heat_pump", "paper", 6.8, 24.2, 10.4, 26.0, .25, 4.0, .05); box("hp_foot", "black", 6.9, 24.3, 10.3, 25.9, 0, .25, 0); box("hp_panel", "black", 8.9, 24.16, 10.0, 24.22, 2.9, 3.5, 0); box("hp_seam", "brushed_steel", 6.85, 24.17, 10.35, 24.22, 2.55, 2.59, 0)
     tube0([(X(9.4), Y(25.1), 4.0), (X(9.4), Y(25.1), 9.4), (X(9.4), Y(26.2), 9.4)], .08, "stainless")
     for k in range(3):
-        x0 = 2.0 + 1.5 * k; box("battery", "paper", x0 + .02, 19.45, x0 + 1.48, 20.6, .3, 4.4, .05); box("battery_foot", "black", x0 + .1, 19.5, x0 + 1.4, 20.5, 0, .3, 0); box("battery_led", "display", x0 + .55, 20.6, x0 + .95, 20.63, 3.7, 3.85, 0)
-    box("panel", "steel_dark", 7.4, 19.34, 9.4, 19.75, 3.0, 6.4, .02); box("panel_door", "brushed_steel", 9.0, 19.75, 9.1, 19.8, 4.5, 5.0, 0); tube0([(X(8.4), Y(19.5), 6.4), (X(8.4), Y(19.5), C0)], .06, "steel_dark")
+        x0 = 2.0 + 1.5 * k; box("battery", "paper", x0 + .02, 19.11, x0 + 1.48, 20.26, .3, 4.4, .05); box("battery_foot", "black", x0 + .1, 19.16, x0 + 1.4, 20.16, 0, .3, 0); box("battery_led", "display", x0 + .55, 20.26, x0 + .95, 20.29, 3.7, 3.85, 0)
+    box("panel", "steel_dark", 7.4, 19.0, 9.4, 19.41, 3.0, 6.4, .02); box("panel_door", "brushed_steel", 9.0, 19.41, 9.1, 19.46, 4.5, 5.0, 0); tube0([(X(8.4), Y(19.16), 6.4), (X(8.4), Y(19.16), C0)], .06, "steel_dark")
     # mudroom: washer and dryer on each other in the niche, a bench with shoes under it, hooks with coats
     xb, yc = X(21.28), Y(25.16); fx.washer(xb, yc, F0, "W"); box("stack_plate", "black", 19.3, 24.3, 21.2, 26.0, 3.16, 3.24, 0); fx.washer(xb, yc, 3.25, "W", True)
     box("niche_shelf", "oak_y", 19.6, 24.1, 21.28, 26.25, 7.0, 7.1); box("basket", "fabric_dk", 19.9, 24.3, 21.0, 25.1, 7.1, 7.75, .06); box("basket", "linen", 19.9, 25.25, 21.0, 26.05, 7.1, 7.6, .06)
@@ -182,8 +182,8 @@ def rooms(b, I, main):
     # powder room
     wc(20.6, 23.7, F0, "S"); washstand(22.0, 20.9, F0)
     # main bedroom
-    bed(52.6, 4.7, 58.28, 10.1, F0, "E"); night(57.05, 3.4, 58.25, 4.6, F0, "W"); night(57.05, 10.2, 58.25, 11.4, F0, "W")
-    box("rug", "wool", 50.8, 3.4, 56.4, 11.4, F0, .05, 0)
+    bed(52.6, 4.3, 58.28, 9.7, F0, "E"); night(57.05, 3.0, 58.25, 4.2, F0, "W"); night(57.05, 9.8, 58.25, 11.0, F0, "W")      # centred on the gable window
+    box("rug", "wool", 50.8, 3.0, 56.4, 11.0, F0, .05, 0)
     for y0 in (3.4, 8.4): sofa(X(38.05), Y(y0), X(40.6), Y(y0 + 2.4), F0, "W", "chair_v3", 1)
     cyl("side_top", "oak_x", X(39.0), Y(7.1), 1.55, 1.65, .55, n=28); cyl("side_stem", "brushed_steel", X(39.0), Y(7.1), 0, 1.55, .05); cyl("side_foot", "brushed_steel", X(39.0), Y(7.1), 0, .05, .4); lamp(X(39.0), Y(7.1), 1.65, 1.5)
     box("dresser", "oak_x", 38.3, 13.45, 43.6, 14.78, .45, 2.8); legs(X(38.3), Y(13.45), X(43.6), Y(14.78), 0, .45, .14)
@@ -192,20 +192,20 @@ def rooms(b, I, main):
     for k, m in enumerate(("book2", "paper", "book3")): box("book", m, 39.0, 13.8, 39.9, 14.5, 2.8 + .1 * k, 2.9 + .1 * k, .01)
     cyl("vase", "white_ceramic", X(42.6), Y(14.1), 2.8, 3.65, .2, .12, n=28)
     # dressing: wardrobe along the wall to the bathroom, and a stool
-    cupboard(49.2, 17.4, 55.2, 19.0, F0, 7.9, "S")
-    box("stool", "chair_v3", 52.4, 15.8, 53.8, 16.6, 1.15, 1.5, .1); legs(X(52.4), Y(15.8), X(53.8), Y(16.6), 0, 1.15, .1)
+    cupboard(49.2, 17.06, 55.2, 18.66, F0, 7.9, "S")
+    box("stool", "chair_v3", 52.4, 15.46, 53.8, 16.26, 1.15, 1.5, .1); legs(X(52.4), Y(15.46), X(53.8), Y(16.26), 0, 1.15, .1)
     # main bath
-    vanity(52.05, 19.34, F0, "N", 5.6, 2.0, 2)
+    vanity(52.05, 19.0, F0, "N", 5.6, 2.0, 2)
     shower(49.0, 22.6, 51.5, 26.28, F0, "N", "W")
-    tub(54.0, 25.0, F0, 4.6, 2.1); wc(58.28, 23.4, F0, "W", -1); fx.towel_rail(X(49.0), Y(20.8), F0, "E", 1.6)
+    tub(54.0, 25.0, F0, 4.6, 2.1); wc(58.28, 22.25, F0, "W", -1); fx.towel_rail(X(49.0), Y(20.46), F0, "E", 1.6)      # the wc wholly under the gable window
     bathmat(52.6, 22.6, 55.4, 23.7, F0)
 
     # ------------------------------------------------------------ second floor
     z = F1
     bed(2.9, 8.5, 7.1, 14.25, z, "N"); night(1.8, 13.0, 2.8, 14.2, z, "S"); night(7.2, 13.0, 8.0, 14.2, z, "S"); box("rug", "wool", 2.2, 6.6, 7.8, 11.6, z, z + .05, 0)
-    shelves(1.75, 14.7, 3.5, 17.9, z, 7.6, "y", "clothes", bay=1.9)                           # closet 2, short of the gable window
-    zb = z + BATH_FLOOR; shower(1.72, 23.2, 3.9, 26.28, zb, "N", "W"); vanity(8.0, 23.4, zb, "W", 3.0, 1.7); wc(4.6, 18.94, zb, "N"); bathmat(2.0, 21.9, 3.7, 23.0, zb)
-    zb = z + BATH_FLOOR; fx.towel_rail(X(1.72), Y(22.6), zb, "E", .9)
+    shelves(1.75, 14.7, 3.5, 18.55, z, 7.6, "y", "clothes", bay=1.9)                          # closet 2, over its whole west end
+    zb = z + BATH_FLOOR; shower(1.72, 23.2, 3.9, 26.28, zb, "N", "W"); vanity(8.0, 23.4, zb, "W", 3.0, 1.7); wc(5.0, 18.94, zb, "N"); bathmat(2.0, 21.9, 3.7, 23.0, zb)
+    zb = z + BATH_FLOOR; fx.towel_rail(X(3.6), Y(18.94), zb, "N", 1.5)
     bed(12.0, 4.4, 17.8, 8.8, z, "W"); night(12.05, 3.1, 13.2, 4.3, z, "E"); night(12.05, 8.9, 13.2, 10.1, z, "E"); box("rug", "wool", 14.2, 3.0, 20.4, 10.2, z, z + .05, 0)
     cupboard(20.3, 7.6, 21.95, 11.2, z, 3.0, "W"); cyl("vase", "white_ceramic", X(21.1), Y(8.6), z + 3.0, z + 3.7, .18, .1, n=28); lamp(X(21.1), Y(10.4), z + 3.0, 1.6)
     zb = z + BATH_FLOOR; shower(12.0, 14.14, 14.6, 17.0, zb, "S", "W"); vanity(12.0, 19.4, zb, "E", 4.0, 1.7); wc(15.8, 14.14, zb, "N"); bathmat(13.6, 17.3, 15.4, 18.4, zb); fx.towel_rail(X(14.6), Y(21.5), zb, "S", 2.0)
@@ -217,7 +217,7 @@ def rooms(b, I, main):
     # bedroom 4 and its dressing and bath
     bed(52.9, 8.0, 57.1, 13.75, z, "N", "linen_green"); night(51.95, 12.5, 52.8, 13.7, z, "S"); night(57.2, 12.5, 58.2, 13.7, z, "S"); box("rug", "wool", 52.0, 6.0, 58.0, 11.0, z, z + .05, 0)
     cupboard(52.0, 14.14, 58.2, 15.9, z, 7.9, "N")
-    zb = z + BATH_FLOOR; vanity(51.9, 18.64, zb, "N", 5.4, 1.9, 2); shower(49.0, 22.2, 51.6, 26.28, zb, "N", "W"); tub(54.0, 25.0, zb, 4.4, 2.0); wc(58.28, 23.2, zb, "W", -1); bathmat(52.6, 22.6, 55.4, 23.7, zb); fx.towel_rail(X(49.0), Y(21.0), zb, "E", 1.8)
+    zb = z + BATH_FLOOR; vanity(51.9, 18.64, zb, "N", 5.4, 1.9, 2); shower(49.0, 22.2, 51.6, 26.28, zb, "N", "W"); tub(54.0, 25.0, zb, 4.4, 2.0); wc(57.45, 26.28, zb, "S"); bathmat(52.6, 22.6, 55.4, 23.7, zb); fx.towel_rail(X(49.0), Y(21.0), zb, "E", 1.8)
 
     # ------------------------------------------------------------ attic
     z = F2
@@ -247,7 +247,6 @@ def rooms(b, I, main):
     y = Y(18.8); bx0("guard", "glass", X(41), y - .12, z + .05, X(48) - .02, y - .08, z + 3.4, 0); bx0("guard_shoe", "brushed_steel", X(41), y - .16, z - .02, X(48) - .02, y - .04, z + .18, .005); bx0("guard_rail", "brushed_steel", X(41), y - .15, z + 3.4, X(48) - .02, y - .05, z + 3.5, .01)
 
     doors(b, I)
-    jambs(b)
     lights(b)
 
 
@@ -268,7 +267,7 @@ def books(b, rnd, x0, y0, y1, z, h):
 
 # ------------------------------------------------------------ doors: (level, x, y, width in modules, wall runs along, the side the leaf opens to: -1 or +1, and 1 where it hangs on the high (north or east) jamb)
 DOORS = [(0, 9.4, 14.97, 2.3, "x", -1), (0, 11.5, 17, 2.4, "y", -1, 1), (0, 14.2, 19.17, 2.4, "x", 1), (0, 11.5, 23, 2.4, "y", -1),
-         (0, 45.6, 14.97, 2.5, "x", -1), (0, 50.7, 14.97, 2.3, "x", 1), (0, 56.7, 19.17, 2.3, "x", 1),
+         (0, 45.6, 14.97, 2.5, "x", -1), (0, 50.7, 14.63, 2.3, "x", 1), (0, 56.7, 18.83, 2.3, "x", 1),
          (1, 11.5, 24, 2.5, "y", -1), (1, 9.4, 14.47, 2.4, "x", -1), (1, 8.17, 16.4, 2.2, "y", -1), (1, 8.17, 20.6, 2.2, "y", -1), (1, 18.95, 21.67, 2.3, "x", -1), (1, 18.95, 13.97, 2.3, "x", -1), (1, 17.57, 18.6, 2.2, "y", -1, 1),
          (1, 43, 13.97, 2.4, "x", -1), (1, 48.5, 16, 2.5, "y", 1, 1), (1, 50.7, 13.97, 2.3, "x", -1), (1, 56.7, 18.47, 2.3, "x", 1),
          (2, 48.5, 14, 2.5, "y", 1), (2, 43, 11.87, 2.3, "x", -1)]
@@ -329,15 +328,6 @@ def lever_x(tube, x, y, z, s):
     for k in (-1, 1): tube([(x, y + k * .07, z), (x, y + k * .22, z), (x - s * .38, y + k * .22, z)], .025, "brushed_steel")
 
 
-def jambs(b):
-    """A partition meets each gable in the middle of a window (plan.py's rooms): an oak board closes the slot from the partition's end to the window frame."""
-    bx = b["bx"]
-    for side, l, y0, y1 in ((0, 0, 19.0, 19.34), (0, 1, 18.6, 18.94), (5, 0, 19.0, 19.34), (5, 1, 18.3, 18.64)):
-        z0, z1 = (4 * M_, 8 * M_) if l == 0 else (12 * M_, 16 * M_)
-        a, c = (X(0) + .86, X(1) + .87) if side == 0 else (X(60) - M_ - .87, X(60) - .86)
-        bx("window_board", "trim" if PF.PLAIN else "oak_z", a, Y(y0) + .03, z0, c, Y(y1) - .03, z1, .006)
-
-
 # ------------------------------------------------------------ light
 def fittings(b):
     """The two kinds of ceiling fitting: dot(xm, ym, top, power) and globe(xm, ym, low, top, power, r)."""
@@ -360,7 +350,7 @@ def lights(b):
     # main floor
     for xm, ym, p in ((3.6, 5.5, 14), (3.6, 11, 14), (10, 12.5, 12), (13.5, 3.5, 8), (20.5, 3.5, 8), (25.5, 17, 16), (34.5, 17, 16), (27, 22.5, 16), (33, 22.5, 16), (14.5, 17, 10), (19.5, 17, 10),
                       (4.5, 16.4, 9), (8.5, 16.4, 9), (4.5, 22.4, 14), (8.8, 22.4, 14), (14, 22.4, 12), (17, 23, 14), (20.6, 21.3, 9), (40.5, 17, 12), (45.5, 17, 12),
-                      (40.5, 5, 9), (40.5, 11, 9), (46, 8, 14), (52, 5, 10), (52, 11, 10), (56, 8, 8), (51.5, 16.3, 10), (56.3, 16.8, 9), (51.3, 22, 12), (55.5, 22, 12)): dot(xm, ym, C0, p)
+                      (40.5, 5, 9), (40.5, 11, 9), (46, 8, 14), (52, 5, 10), (52, 11, 10), (56, 8, 8), (51.5, 15.96, 10), (56.3, 16.46, 9), (51.3, 21.7, 12), (55.5, 21.7, 12)): dot(xm, ym, C0, p)
     for xm, ym, low in ((27.6, 6.6, 12.6), (30.4, 8.6, 14.2), (28.6, 10.2, 16.0)): globe(xm, ym, low, C1, 34, .75)         # the great hall, 21 ft high
     # second floor
     for xm, ym, p in ((4, 5, 12), (8.5, 5, 12), (5, 11.5, 12), (5.6, 16.4, 10), (5, 21.8, 14), (9.6, 17, 7), (9.6, 23.5, 7), (15, 5, 11), (19, 11, 11), (19, 5, 11), (14.8, 18, 12), (15, 20.6, 7), (19, 17.6, 9), (21.0, 17.6, 3),

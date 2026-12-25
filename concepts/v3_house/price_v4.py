@@ -8,7 +8,7 @@ from blocks import House, ROOT, F, M_
 from quant import Quant, X3, XH
 from rockhouse import cost as K
 import plan as PL
-V = yaml.safe_load((ROOT / "kit/costs_v4.yaml").read_text()); SC = ("low", "mid", "high"); F2 = F * F; PUBLISHED = 10031674      # v3's middle estimate at the flat rate, as in README.md
+V = yaml.safe_load((ROOT / "kit/costs_v4.yaml").read_text()); SC = ("low", "mid", "high"); F2 = F * F; PUBLISHED = 10028043      # v3's middle estimate at the flat rate, as in README.md
 STONE = ("Great hall", "Foyer", "Stair hall", "Kitchen", "Dining", "West hall"); TILE = ("Pantry", "Mudroom and laundry", "Powder", "Main bath", "Bath 2", "Bath 3", "Bath 4", "Bath 5")      # floors: honed stone as in v3, porcelain; the rest engineered oak
 ONCE = ("programs and jigs", "trial mixes", "slabs loaded")      # lines a second house does not pay again
 

@@ -4,29 +4,29 @@ A two-storey house with a 45 degree gable roof that looks like a house, in v2's 
 
 **Six stone walls stand across the house, one module (360 mm) thick. Plain granite slabs lie from wall to wall, lapped like clapboards, and are the roof.** They only press down, so there is no arch or buttress for the roof and no steel in walls or roof. One leaf of granite closes the long sides. Floors are oak and timber on stone brackets, the insulation is a lining inside a drained gap: both can be renewed without touching a stone. No basement; the walls stand on cleaned rock.
 
-**The entrance side is its own mirror image, stone by stone** (the owner's choice, 2026-12-25; `RH_FRONT=now`, `lined` or `open` gives the earlier sketches). The middle bay is open from wall to wall and set back 3 1/2 ft: oak, glass, oak door, glass, oak. On either side stand a strip of glass from the ground to the eaves and, in the outer bays, two windows one over the other. Only the chimney is off the middle: it stands over the fire.
+**The entrance side is its own mirror image, stone by stone** (the owner's choice, 2026-12-25; `RH_FRONT=now`, `lined` or `open` gives the earlier sketches). The middle bay is open from wall to wall and set back 3 1/2 ft: oak, glass, oak door, glass, oak. On either side stand a strip of glass from the ground to the eaves and, in the outer bays, two windows one over the other. Only the chimney is off the middle: it stands over the fire. The windows of the two ends stand five modules from the corners, so that no inner wall ends on a pane.
 
 **Glass that turns private at a switch** is in the three bathroom windows of that side and beside the front door: 131 sq ft, $26k of the price. It is frosted without current and clear with it, so it stays private in an outage. It is a laminated pane on the warm side, renewed without touching the window: the layer lasts some 10 to 20 years and hard frost or damp can spoil it ([Alberta Infrastructure](https://www.alberta.ca/system/files/tec-dtseries21pdlcglass.pdf), [AGNORA](https://agnora.com/how-long-does-switchable-glass-last-lifespan-performance-and-maintenance-explained/)). At night, with the lights on, someone close to the frosted glass may still show as a blurred shape (our judgement, no source). The plant room's window is always frosted. The library landing's glass too: +$17k; every pane of that side: +$41k.
 
 | | v2 | v3 |
 |---|---|---|
-| finished floor | 16,768 sq ft | 4,272 sq ft (1,654 / 1,361 / 1,256) |
+| finished floor | 16,768 sq ft | 4,268 sq ft (1,650 / 1,361 / 1,257) |
 | outside | | 70 ft 10 in x 33 ft 1 in, ridge 39 ft 1 in over the main floor |
-| pieces, shapes | 24,732, 247 | 1,157, 23 (863 blocks, 863 t) |
-| middle estimate, markups in, fit-out counted room by room | | **$9.17M** ($2,148 a sq ft); low 4.23, high 15.50 |
-| the same with v2's flat fit-out rate per square foot | $66.1M ($3,943 a sq ft) | $10.03M ($2,348 a sq ft); low 4.76, high 16.74 |
+| pieces, shapes | 24,732, 247 | 1,155, 23 (861 blocks, 863 t) |
+| middle estimate, markups in, fit-out counted room by room | | **$9.17M** ($2,150 a sq ft); low 4.23, high 15.50 |
+| the same with v2's flat fit-out rate per square foot | $66.1M ($3,943 a sq ft) | $10.03M ($2,350 a sq ft); low 4.76, high 16.74 |
 
 The price is v2's price book (`kit/costs.yaml`), so the saving is the design's. The count room by room is the better one, since the rooms are drawn; at v2's flat rate v3 is just over $10M. (Until 2026-12-25 this page gave $9.99M at the flat rate: the count had missed the two attic windows, and the strips under the eaves were too cheap.) In it: ground-source heat (five bores of 155 m; the drilling contractor must hold the ministry's approval for vertical closed loops, [O. Reg. 98/12](https://www.ontario.ca/laws/regulation/120098)), the twisting-flute heater, sprinklers, a battery for three days of the essentials, the tests an exemption needs. The whole-house battery of v2 adds $0.28M. Not in it, as in v2: land, HST (13%), loose furniture, and a general contractor's own fee where it goes beyond the 10 to 18% for general conditions. Finishing the 836 sq ft loft later would save about $0.44M.
 
-An independent review of the price (2026-12-24) found it too low; all it found is in: battery, terrace doors, bores, trenches, septic bed, the full drain loop, sills, alarms. All 752 stones at the reject price fit v2's reject block (1.5 x 1.0 x 0.8 m).
+An independent review of the price (2026-12-24) found it too low; all it found is in: battery, terrace doors, bores, trenches, septic bed, the full drain loop, sills, alarms. All 750 wall blocks fit v2's reject block (1.5 x 1.0 x 0.8 m).
 
 ## Checks (v2's block simulator; nothing fell in any run)
 - At rest 4.5 mm, joints to 1.8 MPa, the worst wall stone at 0.15 of its strength; 0.20 under 10,000-year snow (5.5 kPa), 0.17 with 2.5 kPa on the floors.
-- Seven made-up earthquakes: at 3.15 times the design level (1.5 times our estimate of the 1-in-10,000-year one) 29 to 35 mm; at 7 times 94 to 143 mm. Friction 0.4 at 3.15: 34 mm; 0.5 at 5.25: 67 mm. Floors loaded, 5.25: 65 mm.
-- Beds 3.2 mm out and all lime gone: 21 mm, 0.35. Then shaken at 2.1, ten draws of the unevenness by two earthquakes: a loose stone, mostly one of two modules beside a window, walks up to 116 mm out of a wall 360 mm thick, in most runs 25 to 55 mm; none falls (`checks.py "dict()" walk`; the 35 mm given here before was one draw). The first front did the same (up to 110 mm). Longer stones there would add $25k. So: keep the joints filled.
+- Seven made-up earthquakes: at 3.15 times the design level (1.5 times our estimate of the 1-in-10,000-year one) 29 to 35 mm; at 7 times 95 to 145 mm. Friction 0.4 at 3.15: 34 mm; 0.5 at 5.25: 68 mm. Floors loaded, 5.25: 66 mm.
+- Beds 3.2 mm out and all lime gone, ten draws of the unevenness: the stone that moves most settles by 19 to 22 mm, in one draw by 51, and the worst one bends to 0.29 to 0.52 of its strength (0.16 to 0.20 where the lime still takes up all but 0.4 mm). Then shaken at 2.1 by two earthquakes: most 28 to 65 mm out of a wall 360 mm thick; none falls (`checks.py "dict()" beds walk`). Chance decides: in ten other draws (before the side windows moved) one loose stone beside a window walked 116 mm. So: keep the joints filled.
 - Walls and slabs worn 87 mm, 3.15: 31 mm; worn 150 mm, 2.1: 20 mm.
-- One, one and three roof slabs cracked through: 11, 14 and 42 mm, they stay up. Without its roof, while building: 12 mm at the full design earthquake.
-- Any one stone taken out: of the entrance wall and the cross walls behind it (214 stones), at most two come down (0.9 t); **of an arch, its legs or lintels (108 stones), up to 14 stones (3.3 t), the wall above holds.** Run on the first front and not again: of the roof, at most two slabs (6.9 t); of the other walls, at most one stone.
+- One, one and three roof slabs cracked through: 11, 14 and 42 mm, they stay up. Without its roof, while building: 13 mm at the full design earthquake.
+- Any one stone taken out: of the entrance wall and the cross walls behind it (214 stones), at most two come down (0.9 t); **of an arch, its legs or lintels (108 stones), up to 14 stones (3.3 t), the wall above holds.** Of an end wall (93 stones): at most one block, or, under the lowest slabs, the two slabs its corner stone carries (6.5 t). Run on the first front and not again: of the roof, at most two slabs (6.9 t); of the lake wall, at most one stone.
 - By hand (`rules.py`): the hall's slabs carry 21% of their bending strength for ever, 24% when 30 mm has weathered off and 33% at 87 mm (v2's rule: 20%); the other bays 11%. At most 486 kPa on the rock with 10,000-year snow and full floors. A slab would lift by itself at about 270 km/h of wind. The lap holds back 119 mm of standing water.
 
 ## Rain, wind and ice in the laps (`rain.py`, 2026-12-25)
