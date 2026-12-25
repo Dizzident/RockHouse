@@ -78,16 +78,17 @@ def basin(b, cx, cy, top, w, d, depth=.38):
             t = 2 * math.pi * i / n; co, si = math.cos(t), math.sin(t)
             q.append((cx + math.copysign(abs(co) ** .4, co) * a_, cy + math.copysign(abs(si) ** .4, si) * c_, z))      # one superellipse for every ring, so no quad twists
         return q
+    m = min(a, c); s = min(1., (m - .1) / .27); r = min(.1, .9 * (m - .03 - .27 * s))         # a narrow one (the wash room's) draws its sides in less, or the rings cross over
     lip = ring(a - .03, c - .03, top)
     edge = [(cx + (x - cx) / max(abs(x - cx) / a, abs(y - cy) / c), cy + (y - cy) / max(abs(x - cx) / a, abs(y - cy) / c), top) for x, y, _ in lip]      # the same directions, carried out to the square cut
-    R = [edge, lip] + [ring(a - .03 - i, c - .03 - j, top - k) for i, j, k in ((.012, .012, .012), (.035, .033, .06), (.065, .058, .15), (.11, .095, depth * .68), (.17, .14, depth * .9), (.27, .21, depth))]
-    R.append([(cx + .1 * math.cos(2 * math.pi * i / n), cy + .1 * math.sin(2 * math.pi * i / n), top - depth - .012) for i in range(n)])
-    V = [p for r in R for p in r]; F = [[k * n + i, (k + 1) * n + i, (k + 1) * n + (i + 1) % n, k * n + (i + 1) % n] for k in range(len(R) - 1) for i in range(n)]
+    R = [edge, lip] + [ring(a - .03 - i * (s if a < c else 1), c - .03 - j * (s if c <= a else 1), top - k) for i, j, k in ((.012, .012, .012), (.035, .033, .06), (.065, .058, .15), (.11, .095, depth * .68), (.17, .14, depth * .9), (.27, .21, depth))]
+    R.append([(cx + r * math.cos(2 * math.pi * i / n), cy + r * math.sin(2 * math.pi * i / n), top - depth - .012) for i in range(n)])
+    V = [p for r in R for p in r]; F = [[k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i] for k in range(len(R) - 1) for i in range(n)]          # wound so that they look up and into the bowl: the sheet is open, seen from above only
     F.append([(len(R) - 1) * n + i for i in range(n)])
     o = mesh("basin", V, F, "white_ceramic", "furniture")
     for f in o.data.polygons: f.use_smooth = n <= f.index < len(o.data.polygons) - 1
     for e in o.data.edges: e.use_edge_sharp = all(n <= v < 2 * n for v in e.vertices)                                    # the rim stays flat
-    b["cyl"]("basin_waste", "brushed_steel", cx, cy, top - depth - .013, top - depth + .006, .095, n=20)
+    b["cyl"]("basin_waste", "brushed_steel", cx, cy, top - depth - .013, top - depth + .006, .95 * r, n=20)
 
 
 def vanity(b, fx, x, y, z, out, width, depth, basins=1, mirror=True):

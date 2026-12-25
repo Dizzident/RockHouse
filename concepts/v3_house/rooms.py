@@ -360,8 +360,8 @@ def lights(b):
     for xm, ym, p in ((6, 9.5, 26), (6, 18.5, 26), (17, 8.5, 26), (17, 17, 30), (30, 10.5, 36), (30, 17.5, 30), (43, 15.5, 26), (43, 9, 22), (54, 9, 22), (54, 17.5, 26)):
         top = slope(ym); globe(xm, ym, min(top - 1.2, F2 + 7.2), top, p)
     globe(43, 22.0, F2 + 3.2, slope(22.0), 22)                            # over the stair
-    # the set-back front: three lights in its soffit
-    for xm in (25.5, 30, 34.5): dot(xm, 26.6, F2 - .56, 12, .8)
+    # the set-back front: three lights over the doorstep, in the underside of the loft's floor (which reaches out to the step, y 31.9 ft), half way between glass and step
+    for xm in (25.5, 30, 34.5): dot(xm, 26.1, C1, 12, .8)
 
 
 # W per sq ft as v2 lights the same kind of room (lighting() in v2's build_scene.py); 15% more where the ceiling is the oak deck (every room of the two lower floors)

@@ -269,12 +269,26 @@ def roofed():
 
 def outward():
     """Every closed piece of every mesh in the house and its furniture is solid outwards (a positive signed volume); inside out it shows as a black hole.
-    Open sheets (flames, panes without thickness) do not count."""
+    The two halves sawn() makes of a stone are joined first, so that they are judged as the whole stone. An open sheet is drawn from one side only in the game:
+    a basin's, tub's or sink's faces must look up or in to the middle of the bowl; any other's outwards, as a solid with its openings capped (tubes' ends, the
+    heater column's fire openings); a flat sheet's to the side where a ray from it gets further; flame cards are drawn from both. Open meshes are listed."""
     import bpy, bmesh
-    n = 0; bad = {}
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get(); n = 0; bad = {}; P = []; V, T = [], []; G = {}
+    halves = {v: k for k, v in SAWN.items()}
     for o in [*bpy.data.collections["house"].objects, *bpy.data.collections["furniture"].objects]:
-        if o.type != "MESH": continue
-        g = bmesh.new(); g.from_mesh(o.data); g.faces.ensure_lookup_table(); seen = set(); m = o.matrix_world.to_3x3().determinant()
+        if o.type in ("MESH", "CURVE"): G.setdefault(halves.get(o.name, o.name), []).append(o)
+    for key, objs in G.items():
+        g = bmesh.new(); name = key.split(".")[0]
+        for o in objs:
+            e = o.evaluated_get(dg); me = bpy.data.meshes.new_from_object(e) if o.type == "CURVE" else o.data.copy(); me.transform(o.matrix_world)
+            if o.matrix_world.to_3x3().determinant() < 0: me.flip_normals()
+            g.from_mesh(me); bpy.data.meshes.remove(me)
+        if len(objs) > 1: bmesh.ops.remove_doubles(g, verts=g.verts[:], dist=2e-5)
+        g.verts.index_update(); g.faces.ensure_lookup_table()
+        if not name.startswith("flame"): k = len(V); V += [v.co.copy() for v in g.verts]; T += [[k + v.index for v in f.verts] for f in g.faces]
+        seen = set()
         for f0 in g.faces:
             if f0 in seen: continue
             seen.add(f0); todo = [f0]; isle = []
@@ -283,12 +297,40 @@ def outward():
                 for e in f.edges:
                     for q in e.link_faces:
                         if q not in seen: seen.add(q); todo.append(q)
-            if any(len(e.link_faces) != 2 for f in isle for e in f.edges): continue
-            o0 = isle[0].verts[0].co; vol = sum((f.verts[0].co - o0).dot((a.co - o0).cross(b.co - o0)) for f in isle for a, b in zip(f.verts[1:], f.verts[2:])) / 6 * m; n += 1
-            if vol <= 0: bad[o.name] = bad.get(o.name, 0) + 1
+            o0 = isle[0].verts[0].co; vol = sum((f.verts[0].co - o0).dot((a.co - o0).cross(b.co - o0)) for f in isle for a, b in zip(f.verts[1:], f.verts[2:])) / 6
+            rim = [l for f in isle for l in f.loops if len(l.edge.link_faces) == 1]
+            if not rim and all(len(e.link_faces) == 2 for f in isle for e in f.edges):
+                n += 1
+                if vol <= 0: bad[key] = bad.get(key, 0) + 1
+                continue
+            if rim:                                                     # the volume with a cone over each open edge: a closed surface again
+                c = sum((l.vert.co for l in rim), Vector()) / len(rim)
+                vol += sum((c - o0).dot((l.link_loop_next.vert.co - o0).cross(l.vert.co - o0)) for l in rim) / 6
+            F_ = []
+            for f in isle:
+                p = [v.co.copy() for v in f.verts]; a = sum(((p[i] - p[0]).cross(p[i + 1] - p[0]) for i in range(1, len(p) - 1)), Vector()) * .5
+                if a.length > 1e-10: F_.append((sum(p, Vector()) / len(p), a.normalized(), a.length))
+            if F_: P.append((name, F_, vol))
         g.free()
     print("closed pieces:", n, "| inside out:", sum(bad.values()), bad)
     if bad: FAILED.append(f"inside out: {bad}")
+    B = BVHTree.FromPolygons(V, T); R = {}
+    def free(p, d): hit = B.ray_cast(p + d * 2e-4, d)[3]; return 1e9 if hit is None else hit
+    for name, F_, vol in P:
+        total = sum(a for *_, a in F_)
+        if name.startswith("flame"): rule, q = "two-sided cards", 1.
+        elif name in ("basin", "bath", "tub", "sink_bowl"):
+            lo, hi = ([f(c[k] for c, *_ in F_) for k in range(3)] for f in (min, max)); mid = Vector(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, hi[2] + .1))
+            rule, q = "a bowl: up or to its middle", sum(a for c, d, a in F_ if d.dot(mid - c) > 0) / total
+        elif abs(vol) > 1e-3 * total ** 1.5: rule, q = "outwards, openings capped", 1. if vol > 0 else 0.
+        else: rule, q = "flat: to the open side", sum(a for c, d, a in F_ if free(c, d) >= free(c, -d)) / total
+        R.setdefault((name, rule), []).append(q)
+    wrong = []
+    for (name, rule), L in sorted(R.items()):
+        no = sum(q < (.99 if rule.startswith("a bowl") else .5) for q in L)
+        print(f"open sheets {name:18s} {len(L):4d} | {rule:28s} | right way, by area: {min(L):.2f} to {max(L):.2f} | wrong: {no}")
+        if no: wrong.append(f"{no} open {name}")
+    if wrong: FAILED.append(f"inside out: {wrong}")
 
 
 def rails(I):
@@ -312,6 +354,37 @@ def rails(I):
             a, b = min(h) * 304.8, max(h) * 304.8; print(f"rail over {n} {k + 1 if n == 'landing' else ''}: {a:.1f} to {b:.1f} mm")
             if a < 900 or b > 1070: FAILED.append(f"rail over {n}: {a:.1f} to {b:.1f} mm, wanted 900 to 1070")
     if found != len(I["land"]): FAILED.append(f"{found} stair rails found")
+
+
+def buried():
+    """No lamp stands inside a solid, and no downlight, shade's glow or canopy is wholly inside one (what a buried lamp lights bleeds out through the light map).
+    A point is inside when two or more of six skew rays from it hit the back of a face first."""
+    import bpy
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get(); V, T = [], []
+    for o in [*bpy.data.collections["house"].objects, *bpy.data.collections["furniture"].objects]:
+        if o.type != "MESH" or o.name.startswith("flame"): continue
+        e = o.evaluated_get(dg); me = e.to_mesh(); n = len(V); flip = o.matrix_world.to_3x3().determinant() < 0
+        V += [o.matrix_world @ v.co for v in me.vertices]; T += [[n + i for i in (reversed(p.vertices) if flip else p.vertices)] for p in me.polygons]; e.to_mesh_clear()
+    B = BVHTree.FromPolygons(V, T); D_ = [Vector(d).normalized() for d in ((.91, .33, .25), (-.87, .41, .28), (.23, -.93, .29), (-.31, -.26, .91), (.37, .22, -.90), (-.57, -.64, -.51))]
+    def inside(p):
+        back = 0
+        for d in D_:
+            _, n, *_ = B.ray_cast(p, d)
+            back += n is not None and n.dot(d) > 0
+        return back >= 2
+    lamps = bad = 0; fit = whole = 0
+    for o in bpy.data.collections["lights"].objects:
+        p = o.matrix_world.translation
+        if o.type == "LIGHT" and o.data.type != "SUN":
+            lamps += 1
+            if inside(p): bad += 1; print("LAMP INSIDE A SOLID", o.name, [round(v / F, 2) for v in p])
+        elif o.type == "MESH" and o.name.split(".")[0] in ("dl", "glow", "canopy"):
+            fit += 1
+            if all(inside(o.matrix_world @ v.co) for v in o.data.vertices): whole += 1; print("FITTING INSIDE A SOLID", o.name, [round(v / F, 2) for v in o.matrix_world @ o.data.vertices[0].co])
+    print("lamps:", lamps, "inside a solid:", bad, "| fittings:", fit, "wholly inside one:", whole)
+    if bad or whole: FAILED.append(f"{bad} lamps and {whole} fittings inside a solid")
 
 
 def build():
@@ -344,7 +417,7 @@ def build():
     for c in (H, Fur, L):
         for o in c.objects: o.location.x += DX * F
     bpy.context.view_layer.update()
-    clashes(I); doorways(I); standing(SPAWNS); joints(I); roofed(); outward(); rails(I)
+    clashes(I); doorways(I); standing(SPAWNS); joints(I); roofed(); outward(); rails(I); buried()
     w = bpy.data.worlds.new("sky"); sc.world = w
     d = bpy.data.lights.new("sun", "SUN"); d.energy = 4.2; d.angle = math.radians(.6); d.color = (1, .92, .81); sun = bpy.data.objects.new("sun", d); L.objects.link(sun); sun.rotation_euler = (math.radians(58), 0, math.radians(-35))
     bpy.ops.wm.save_as_mainfile(filepath=str(D / "v3_look.blend"), compress=True)
