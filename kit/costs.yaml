@@ -13,8 +13,8 @@ stone_handling:
   split_m2:  {v: {granite: [25, 70], sandstone: [12, 35], limestone: [10, 32], basalt: [30, 85], quartzite: [30, 85]},
               unit: "$/m2 of hidden face split on a hydraulic guillotine, with its 1 in sawn margin", src: ASSUMED}
   pass:      {v: {granite: [6, 30], sandstone: [2, 12], limestone: [2, 11], basalt: [7, 34], quartzite: [7, 34]},
-              unit: "$ per piece per through pass beyond the six of a plain block (the profile of a bar: set the blade once for a run of pieces)",
-              src: "ASSUMED: 2 to 5 minutes of set-up per pass at shop rates of $120-250/h, shared by about three pieces of a bar in granite; the sawn area is in sawn_m2"}
+              unit: "$ per 3 ft of run, per through pass beyond the six of a plain block (the profile of a bar: set the blade once for a run of pieces). A bill without run_ft: per piece",
+              src: "ASSUMED: 2 to 5 minutes of set-up per pass at shop rates of $120-250/h, shared by about three pieces of 3 ft of a bar in granite, so a stone of 10 ft pays it alone; the sawn area is in sawn_m2"}
   feature:   {v: {granite: [40, 150], sandstone: [15, 60], limestone: [15, 55], basalt: [45, 170], quartzite: [45, 170]},
               unit: "$ per positioned face: one that stops inside the piece (kerfs, seats, laps, stopped legs). Bills without the split: every face beyond six",
               src: ASSUMED}

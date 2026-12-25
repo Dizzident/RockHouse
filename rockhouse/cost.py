@@ -6,7 +6,7 @@ Prices: kit/costs.yaml. Stones and what each slot needs: kit/stones.yaml. A swap
 durability checks with the new stone; a stone that fails any check is reported and not priced as usable.
 
 Cutting is priced in three lines. `sawing` is the area of every face. `through passes` charges each pass of the saw
-through the whole piece beyond the six of a plain block: the profile of a bar, made once along a run of pieces.
+through the whole piece beyond the six of a plain block, by the length of the run (`run_ft`): the profile of a bar, made once along a run of pieces.
 `positioned faces` charges each face that stops inside the piece, where the tool is set on that piece alone. A bill
 written before the kit does not say which faces are which: all its faces beyond six are priced as positioned."""
 import copy
@@ -44,7 +44,7 @@ def price(bill, scenario="low", choice=None, C=COST):
     sh = C["stone_handling"]; out = defaultdict(lambda: defaultdict(float)); stone_ft3 = defaultdict(float)
     for t in bill["pieces"]:
         if t["kind"] == "steel": continue
-        s = slot_of(t["kind"]); key = choice.get(t["kind"], choice[s]); rk = key + S["reject"]["suffix"]; key = rk if t.get("reject") and rk in S["stones"] else key; st = S["stones"][key]; cls = st["class"]; n = t["count"]   # a kind may override its slot
+        s = slot_of(t["kind"]); key = choice.get(t["kind"], choice[s]); rk = key + (S["reject"]["colour"] if t.get("reject") == "colour" else S["reject"])["suffix"]; key = rk if t.get("reject") and rk in S["stones"] else key; st = S["stones"][key]; cls = st["class"]; n = t["count"]   # a kind may override its slot
         vol = t["ft3"] * M3 * n; area = t["ft2"] * FT ** 2 * n; tonnes_each = t["ft3"] * M3 * st["gamma"] / 9.81
         g = out[f"stone: {s} ({key})"]; stone_ft3[s] += t["ft3"] * n
         if "inspect" in st: g["inspection"] += n * st["inspect"][i]                      # reclaimed stone: every piece is sounded for cracks
@@ -52,7 +52,7 @@ def price(bill, scenario="low", choice=None, C=COST):
         g["freight"] += tonnes_each * n * v(sh["freight_t"])
         split = t.get("split_ft2", 0) * FT ** 2 * n; g["sawing"] += (area - split) * sh["sawn_m2"]["v"][cls][i]
         if split: g["splitting"] += split * sh["split_m2"]["v"][cls][i]
-        g["through passes"] += max(t.get("passes", 6) - 6, 0) * n * sh["pass"]["v"][cls][i]
+        g["through passes"] += max(t.get("passes", 6) - 6, 0) * n * t.get("run_ft", 3) / 3 * sh["pass"]["v"][cls][i]
         g["positioned faces"] += t.get("positioned", max(t["faces"] - 6, 0)) * n * sh["feature"]["v"][cls][i]
         if s == "skin": g["honed face"] += area * v(sh["exposed"]) * sh["finish_m2"]["v"][cls][i]
         hand = tonnes_each * 1000 <= sh["setting"].get("hand_kg", 0)                          # a strip one mason places by hand

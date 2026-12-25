@@ -12,11 +12,11 @@ A two-storey house with a 45 degree gable roof that looks like a house, in v2's 
 |---|---|---|
 | finished floor | 16,768 sq ft | 4,268 sq ft (1,650 / 1,361 / 1,257) |
 | outside | | 70 ft 10 in x 33 ft 1 in, ridge 39 ft 1 in over the main floor |
-| pieces, shapes | 24,732, 247 | 1,155, 23 (861 blocks, 863 t) |
-| middle estimate, markups in, fit-out counted room by room | | **$9.17M** ($2,150 a sq ft); low 4.23, high 15.50 |
-| the same with v2's flat fit-out rate per square foot | $66.1M ($3,943 a sq ft) | $10.03M ($2,350 a sq ft); low 4.76, high 16.74 |
+| pieces, shapes | 19,352, 260 | 1,155, 23 (861 blocks, 863 t) |
+| middle estimate, markups in, fit-out counted room by room | | **$9.21M** ($2,160 a sq ft); low 4.24, high 15.58 |
+| the same with v2's flat fit-out rate per square foot | $52.3M ($3,120 a sq ft) | $10.07M ($2,360 a sq ft); low 4.77, high 16.81 |
 
-The price is v2's price book (`kit/costs.yaml`), so the saving is the design's. The count room by room is the better one, since the rooms are drawn; at v2's flat rate v3 is just over $10M. (Until 2026-12-25 this page gave $9.99M at the flat rate: the count had missed the two attic windows, and the strips under the eaves were too cheap.) In it: ground-source heat (five bores of 155 m; the drilling contractor must hold the ministry's approval for vertical closed loops, [O. Reg. 98/12](https://www.ontario.ca/laws/regulation/120098)), the twisting-flute heater, sprinklers, a battery for three days of the essentials, the tests an exemption needs. The whole-house battery of v2 adds $0.28M. Not in it, as in v2: land, HST (13%), loose furniture, and a general contractor's own fee where it goes beyond the 10 to 18% for general conditions. Finishing the 836 sq ft loft later would save about $0.44M.
+The price is v2's price book (`kit/costs.yaml`), so the saving is the design's. The count room by room is the better one, since the rooms are drawn; at v2's flat rate v3 is just over $10M. (Until 2026-12-25 this page gave $9.99M at the flat rate: the count had missed the two attic windows, and the strips under the eaves were too cheap. Then $10.03M, until a pass of the saw was priced by its length.) In it: ground-source heat (five bores of 155 m; the drilling contractor must hold the ministry's approval for vertical closed loops, [O. Reg. 98/12](https://www.ontario.ca/laws/regulation/120098)), the twisting-flute heater, sprinklers, a battery for three days of the essentials, the tests an exemption needs. The whole-house battery of v2 adds $0.28M. Not in it, as in v2: land, HST (13%), loose furniture, and a general contractor's own fee where it goes beyond the 10 to 18% for general conditions. Finishing the 836 sq ft loft later would save about $0.44M.
 
 An independent review of the price (2026-12-24) found it too low; all it found is in: battery, terrace doors, bores, trenches, septic bed, the full drain loop, sills, alarms. All 750 wall blocks fit v2's reject block (1.5 x 1.0 x 0.8 m).
 

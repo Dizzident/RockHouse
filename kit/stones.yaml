@@ -24,6 +24,10 @@ stones:
   grey_granite_reclaimed: {class: granite, gamma: 26.5, fc: 131, mor: 10.3, E: 50000, alpha: 8.0e-6, weather: 8.7, freeze: A,
                    price: [80, 350], yield: [0.45, 0.30], inspect: [15, 60],
                    src: "rejected blocks; about 50% of extracted dimension stone is waste for shape (MDPI Sustainability 2024); price ASSUMED from aggregate value"}
+  # Refused for its colour only: sound, as long as the roof needs (10 ft 8 in), so rarer than an odd block.
+  grey_granite_offcolour: {class: granite, gamma: 26.5, fc: 131, mor: 10.3, E: 50000, alpha: 8.0e-6, weather: 8.7, freeze: A,
+                   price: [160, 700], yield: [0.45, 0.30], inspect: [15, 60],
+                   src: "ASSUMED: twice the price of a rejected block, at its yield, as in kit/costs_v4.yaml (roof_rejects); no quarry asked yet"}
   dolostone_reclaimed: {class: limestone, gamma: 26.0, fc: 90, mor: 8.0, E: 40000, alpha: 8.0e-6, weather: 25.0, freeze: B,
                    price: [50, 200], yield: [0.50, 0.35], inspect: [10, 40], src: "as above; ASSUMED the same as rejected sandstone, no quarry asked yet"}
   quartz_sandstone_reclaimed: {class: sandstone, gamma: 23.0, fc: 70, mor: 6.0, E: 15000, alpha: 11.0e-6, weather: 20.0, freeze: B,
@@ -35,11 +39,14 @@ slots:
   skin:    {default: grey_granite, kinds: [granite_wall, granite_pier, granite_roof, granite_eave, granite_verge, granite_ridge, granite_sill, granite_head, granite_baffle, granite_plank, granite_tie, granite_key, granite_strip, granite_strut, granite_stack]}
   backing: {default: quartz_sandstone, kinds: [sandstone_wall, sandstone_rib, sandstone_plank, footing]}
 # Quarry waste (owner, 2026-12-22). A bill made by rockhouse.bill marks the types that follow these rules; v1's frozen bill has no marks.
-reject:                       # stone in compression comes from rejected blocks; stone that bends, hangs or sheds the roof's water stays prime
+reject:                       # stone in compression comes from rejected blocks; stone that bends or hangs stays prime, but for the roof's bars (colour, below)
   block_m: [1.5, 1.0, 0.8]    # a sound rejected block, m (docs/kit_research.md 5.3)
   kinds: [footing, sandstone_wall, granite_pier, granite_wall, granite_head]      # not the ribs: they are the whole roof once the steel is gone, at 86% of their stress limit and a safety factor of 1.75 to 2
   not: [lintel]               # words in a type's name that keep it prime
   suffix: _reclaimed          # the stone above to price it with: each piece is sounded for cracks (inspect)
+  # The roof (owner, 2026-12-25): sound blocks that a quarry sets aside for their colour alone. As strong as prime stone, so they may bend and shed water, at any
+  # length. Every one is sounded, and the yard sorts them by tone: darkest at the eaves, palest at the ridge, no pink or rusty ones (rockhouse/rejects.py)
+  colour: {suffix: _offcolour, kinds: [granite_roof, granite_eave, granite_verge, granite_ridge]}
   # blocks beside an arch, a flat arch or a rib springer are sawn on every face: thrust crosses their ends
   split:                      # faces nobody sees and no load crosses, split and not sawn, with a sawn margin where they meet a visible joint. Beds are always sawn.
     footing:        {course: least, share: 1.0}               # four sides, all buried; course: the height, in

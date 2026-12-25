@@ -29,7 +29,7 @@ def v3():
     r = subprocess.run([sys.executable, "-c", RUN], cwd=ROOT, env={**os.environ, "OMP_NUM_THREADS": "2"}, capture_output=True, text=True); assert r.returncode == 0, r.stderr[-2000:]; return json.loads(r.stdout.splitlines()[-1])
 
 
-def test_middle_estimate_is_under_ten_million(v3): p = v3["price"]; assert v3["counted"] < 9.5e6 and p["low"] < v3["counted"] < p["mid"] < 10.1e6 < p["high"]      # counted room by room; at v2's flat fit-out rate a square foot it is $10.03M, since the two attic windows are counted
+def test_middle_estimate_is_under_ten_million(v3): p = v3["price"]; assert v3["counted"] < 9.5e6 and p["low"] < v3["counted"] < p["mid"] < 10.1e6 < p["high"]      # counted room by room; at v2's flat fit-out rate a square foot it is $10.07M, since the two attic windows are counted
 
 
 def test_no_house_rule_is_broken(v3): assert v3["rules"] == [] and v3["beds"] == 5 and v3["finished"] > 4200

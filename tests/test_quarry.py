@@ -14,13 +14,30 @@ from rockhouse.model import House
 def bill(): return build()
 
 
-def test_only_stone_in_compression_comes_from_rejects(bill):
-    env = sorted(v / FT for v in cost.STONES["reject"]["block_m"]); R = [t for t in bill["pieces"] if t.get("reject")]; assert R
+def test_only_stone_in_compression_comes_from_odd_rejects(bill):
+    """An odd block (any reason to refuse it, sounded) gives stone that is only squeezed. The roof's bars bend: they come from blocks refused for their colour alone (below)."""
+    env = sorted(v / FT for v in cost.STONES["reject"]["block_m"]); R = [t for t in bill["pieces"] if t.get("reject") is True]; assert R
     for t in R:
         assert t["kind"] in ("footing", "sandstone_wall", "granite_pier", "granite_wall", "granite_head") and "lintel" not in t["name"].lower()
         assert all(a <= e for a, e in zip(sorted(t["dims"]), env)), t["id"]
-    least = .55 if roof_bars(House()) == "bay" else .56      # bay-long roof bars are prime stone and weigh a little more
+    least = .55 if roof_bars(House()) == "bay" else .56      # bay-long roof bars are not from odd blocks and weigh a little more
     v = lambda L: sum(t["ft3"] * t["count"] for t in L); assert least < v(R) / v([t for t in bill["pieces"] if t["kind"] != "steel"]) < .75       # .60 until the 96 in footing blocks (earthquake pressure on the rock, 2026-12-22): they bend, and no reject block is that long
+
+
+def test_the_roof_is_cut_from_blocks_refused_for_their_colour(bill):
+    """The owner's roof (2026-12-25): every bar, ridge stone and saddle, none laid longer than 10 ft (10 ft 8 in with its lap), priced as sound rejects; nothing else is, and the plates under them stay prime."""
+    C = [t for t in bill["pieces"] if t.get("reject") == "colour"]; kinds = set(cost.STONES["reject"]["colour"]["kinds"]); assert {t["kind"] for t in C} == kinds == {t["kind"] for t in bill["pieces"] if t["kind"] in kinds}
+    assert sum(t["count"] for t in C) == sum(t["count"] for t in bill["pieces"] if t["kind"] in kinds); assert max(max(t["dims"]) for t in C) < 10.7
+    g = cost.price(bill, "mid")["groups"]; assert "stone: skin (grey_granite_offcolour)" in g and g["stone: skin (grey_granite_offcolour)"]["inspection"] > 0
+    a, b = (cost.STONES["stones"]["grey_granite" + k] for k in ("", "_offcolour")); assert all(a[k] == b[k] for k in ("gamma", "fc", "mor", "E", "alpha", "weather", "freeze"))      # as strong, as lasting
+    v = lambda L: sum(t["ft3"] * t["count"] for t in L); assert .70 < v([t for t in bill["pieces"] if t.get("reject")]) / v([t for t in bill["pieces"] if t["kind"] != "steel"]) < .80
+
+
+def test_a_pass_of_the_saw_is_priced_by_its_length(bill):
+    """The set-up of a pass is shared along the run it cuts: a 10 ft bar pays what three stones of 3 1/3 ft pay together. A key's tapered sides are passes, not faces set one by one."""
+    t = next(t for t in bill["pieces"] if t.get("passes", 0) > 8); one = dict(bill, pieces=[dict(t, run_ft=3)]); two = dict(bill, pieces=[dict(t, run_ft=6)])
+    f = lambda b: next(g["through passes"] for g in cost.price(b, "mid")["groups"].values() if "through passes" in g); assert f(two) == pytest.approx(2 * f(one))
+    K = [t for t in bill["pieces"] if t.get("code") in ("DK", "DK1", "DK4")]; assert K and all(t["positioned"] == 0 for t in K)
 
 
 def test_split_faces_leave_the_beds_sawn(bill):

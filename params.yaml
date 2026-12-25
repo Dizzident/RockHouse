@@ -22,9 +22,9 @@ levels: {grade: -1.5, rock: -3.5, basement: -14.0, main: 0.0, second: 14.0, atti
 # rebate, one leaning up the slope and one down (plan y of the middle of foot and head from the bar's lower nose): they hold the bar in an earthquake
 # with no glass and no steel (concepts/allstone/shake.py). Under the ridge the plates stand plumb in the ridge plank's channel.
 roof: {pitch_deg: 49.398705355, plank_z0: 35.0833333, plank_in: 14.0, plank_hall_in: 17.5, cavity_in: 1.0, cg_in: 13.0, strut_in: 0.75, strut_w: 4.5, strut_lean: {foot: [36.8125, 37.25], head: [42.3, 34.0]}, strut_at: 8.0, ridge_strip: 2.25, boards: {top: 6.5, lap: 4.0, side: 3.0, slot: 0.5, chan: 1.5, chan_d: 0.75}, eave_break_in: 4.0, eave_break_hall_in: 1.0, granite_in: 18.0,
-  bars: short, overhang: 1.5, wing_overhang: 1.5,
+  bars: bay, overhang: 1.5, wing_overhang: 1.5,
   verge: 1.25, hall_past: 0.25, course: 2.3048861, seat_in: 6.0, seat_rise_in: 7.0,
-  # bars (2026-12-25): short = 36 in bars one course high; bay = most bars two courses high and as long as a rib bay (RH_ROOF_BARS tries one without editing).
+  # bars (owner, 2026-12-25): bay = most bars two courses high and as long as a rib bay; short = the 36 in bars of before, one course high (RH_ROOF_BARS tries one without editing).
   # bay: the same section, joints, gables, eaves, ridge and stack; only the bars are bigger. strut_*: heavier plates (1.18 in: a stock 30 mm slab; 7.5 in wide: narrower ones let the stones slide along the roof in the design earthquake, 2 cm at 6.5).
   # dU_gaps: ISO 6946 Annex F level 1 for this roof's U (BR 443 4.8.1: level 2 is for air that can circulate between the warm and cold sides; here two layers of boards, joints staggered, lie on the planks). lanes: where a plate
   # starts from its bar's end (verge: from an outer end, clear of the 6 in leg). strut_lean: one-course bars, two lanes an end with A in the outer one (their two feet share one

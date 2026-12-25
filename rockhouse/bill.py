@@ -27,8 +27,9 @@ REJECT = yaml.safe_load((ROOT / "kit/stones.yaml").read_text())["reject"]
 
 def waste_rules(t):
     """What the quarry-waste rules (kit/stones.yaml: reject) let this type do: `reject` if it can be cut from a rejected block (it works in
-    compression only and fits the block), `split_ft2` the area of its faces nobody sees and nothing bears on, left as split."""
+    compression only and fits the block; "colour": from a sound block refused for its colour alone, which may bend and be long), `split_ft2` the area of its faces nobody sees and nothing bears on, left as split."""
     out = {}; d = sorted(t["dims"]); env = sorted(v / FT for v in REJECT["block_m"]); k = t["kind"]
+    if k in REJECT["colour"]["kinds"]: return dict(reject="colour")
     if any(w in t["name"].lower() for w in REJECT["not"]): return out                      # a lintel bends
     if k in REJECT["kinds"] and all(a <= e for a, e in zip(d, env)): out["reject"] = True
     r = REJECT["split"].get(k)
@@ -53,19 +54,19 @@ def shape(m):
     return float(m.volume()), float(t.area), faces, I, s, dims
 
 
-def cuts(m, tol=.02):
-    """(through passes, positioned faces) of a solid. Its planar faces are sorted about the axis that leaves the fewest
-    positioned: a face along the axis that runs at least 80% of the length is one pass of the saw, a face square to the
-    axis at an end is a cross-cut, anything else stops inside the piece."""
+def cuts(m, tol=.02, taper=.053):
+    """(through passes, positioned faces, run) of a solid. Its planar faces are sorted about the axis that leaves the fewest
+    positioned: a face along the axis (or within 3 degrees of it: the taper of a key) that runs at least 80% of the length is one pass of the saw,
+    a face square to the axis at an end is a cross-cut, anything else stops inside the piece. run: the length along that axis."""
     g = m.to_mesh(); t = trimesh.Trimesh(np.asarray(g.vert_properties)[:, :3], np.asarray(g.tri_verts), process=True)
     F = [list(f) for f in t.facets]; used = {i for f in F for i in f}; F += [[i] for i in range(len(t.faces)) if i not in used]; best = None
     for ax in range(3):
         lo, hi = t.vertices[:, ax].min(), t.vertices[:, ax].max(); L = hi - lo; thru = 0
         for f in F:
             n = t.face_normals[f[0]]; v = t.vertices[np.unique(t.faces[f])][:, ax]
-            thru += (abs(n[ax]) < tol and v.max() - v.min() > .8 * L) or (abs(n[ax]) > 1 - tol and (v.max() < lo + tol * L or v.min() > hi - tol * L))
+            thru += (abs(n[ax]) < taper and v.max() - v.min() > .8 * L) or (abs(n[ax]) > 1 - tol and (v.max() < lo + tol * L or v.min() > hi - tol * L))
         if best is None or (len(F) - thru, -L) < best[:2]: best = (len(F) - thru, -L, thru)
-    return best[2], best[0]
+    return best[2], best[0], -best[1]
 
 
 TURNS = [R for R in (np.array([[s * (j == q) for j in range(3)] for q, s in zip(perm, sg)], float) for perm in itertools.permutations(range(3)) for sg in itertools.product((1, -1), repeat=3)) if np.linalg.det(R) > 0]
@@ -103,8 +104,8 @@ def pieces(h):
         t = types[k]; t.update(kind=p.kind, mat=p.mat, ft3=v, ft2=a, faces=f, dims=dims, grade="floor" if floor else "frame"); t["n"] += 1
         if s: t["hands"].add(s)
     for code in sorted(n, key=lambda c: (K.types[c]["kind"], -n[c], c)):
-        t = K.types[code]; m = K.solid(code).scale((1 / 12,) * 3); v, a, f, I, s, dims = shape(m); thru, pos = cuts(m)
-        out.append(dict(id=code, code=code, name=t["name"], kind=t["kind"], mat=t["mat"], count=n[code], ft3=round(v, 3), ft2=round(a, 2), faces=f, passes=int(thru), positioned=int(pos),
+        t = K.types[code]; m = K.solid(code).scale((1 / 12,) * 3); v, a, f, I, s, dims = shape(m); thru, pos, run = cuts(m)
+        out.append(dict(id=code, code=code, name=t["name"], kind=t["kind"], mat=t["mat"], count=n[code], ft3=round(v, 3), ft2=round(a, 2), faces=f, passes=int(thru), positioned=int(pos), run_ft=round(float(run), 2),
                         dims=[round(d, 2) for d in dims], chiral=False)); out[-1].update(waste_rules(out[-1]))
     for i, q in enumerate(out):                                           # the other hand in the same stone; the same shape in the other stone
         for r in out[:i]:
