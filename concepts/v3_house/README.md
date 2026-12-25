@@ -15,7 +15,7 @@ A two-storey house with a 45 degree gable roof that looks like a house, in v2's 
 | pieces, shapes | 24,732, 247 | 1,133, 23 (863 blocks, 863 t) |
 | middle estimate, markups in | $66.1M ($3,943 a sq ft) | **$9.98M** ($2,336 a sq ft); low 4.73, high 16.66 |
 
-The price is v2's price book (`kit/costs.yaml`), so the saving is the design's. With the fit-out counted room by room in place of v2's flat rate it is $9.12M. In it: ground-source heat, the twisting-flute heater, sprinklers, a battery for three days of the essentials, the tests an exemption needs. The whole-house battery of v2 adds $0.28M ($10.26M). Not in it, as in v2: land, HST, loose furniture. There is no slack under $10M: finishing the 836 sq ft loft later would save about $0.44M.
+The price is v2's price book (`kit/costs.yaml`), so the saving is the design's. With the fit-out counted room by room in place of v2's flat rate it is $9.12M. In it: ground-source heat (five bores of 155 m; the drilling contractor must hold the ministry's approval for vertical closed loops, [O. Reg. 98/12](https://www.ontario.ca/laws/regulation/120098)), the twisting-flute heater, sprinklers, a battery for three days of the essentials, the tests an exemption needs. The whole-house battery of v2 adds $0.28M ($10.26M). Not in it, as in v2: land, HST, loose furniture. There is no slack under $10M: finishing the 836 sq ft loft later would save about $0.44M.
 
 An independent review of the price (2026-12-24) found it too low; all it found is in: battery, terrace doors, bores, trenches, septic bed, the full drain loop, sills, alarms. All 752 stones at the reject price fit v2's reject block (1.5 x 1.0 x 0.8 m).
 
