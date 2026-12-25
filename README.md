@@ -359,6 +359,14 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
 The walls and roof calcs, the tie and strut checks and the risk are in the calculation report, section 8, and on sheet A-502. The research and the
 other options are in `docs/research/insulated_interlock.md`.
 
+## Offshoots
+
+Side projects from what optimizing v3 taught us. They are kept for what they show and are not being pursued.
+
+![A stone room, a hut and a guest cabin, outside and inside](docs/images/offshoot_small_buildings.jpg)
+
+**Three small buildings** ([`concepts/small_building/`](concepts/small_building/README.md)): one bay of v3 standing alone, as an open stone room (C$527,000, a repeat C$242,000), a hut (C$732,000 and C$426,000) or a guest cabin (C$1.2M and C$893,000). They pass the same earthquake and wind checks. But the walls, the roof and the one-time costs do not shrink with the room: the two warm ones cost 2.5 to 4.5 times as much per square foot as v3's plainer version, too much for the space they give.
+
 ## Rebuild
 
 Needs [uv](https://docs.astral.sh/uv/), Blender 5.x and ffmpeg. Every dimension comes from `params.yaml` and `rockhouse/model.py`.

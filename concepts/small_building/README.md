@@ -1,6 +1,20 @@
-# A small building from the house's stones (proposal, 2026-12-25)
+# Offshoot: a small building from the house's stones (2026-12-25)
 
-Three choices, each one room of the v3 house: two stone gable walls, a stone wall at the back, and lapped granite slabs from gable to gable for the roof. No steel in walls or roof. This is a proposal to choose from, not a design: no engineer, quarry or builder has seen it.
+**Kept as an offshoot, not pursued.** The owner turned all three down as too expensive for the livable space they give. They stay here for what optimizing v3 taught us.
+
+**What it shows.** Price does not shrink with the building. One room still needs half of v3's shapes and all of its trials and engineering, and it has more wall and roof for each square foot than a house:
+
+| | A. Stone Room | B. Hut | C. Guest cabin | v3 | v4 |
+|---|---|---|---|---|---|
+| room, sq ft | 154, open and unheated | 102 | 220, loft not counted | 4,268 | 4,268 |
+| C$ a sq ft, the first | 3,430 | 7,200 | 5,450 | 2,150 | 1,560 |
+| C$ a sq ft, a repeat | 1,570 | 4,190 | 4,060 | not worked out | 1,480 |
+
+It also shows that one bay of v3 stands on its own, in 10 to 13 shapes, through the same earthquakes and wind. It would pay only where people buy stone for what it is, such as a memorial, or beside a house that has already paid for the trials and the saw programs.
+
+## The three
+
+Each is one room of the v3 house: two stone gable walls, a stone wall at the back, and lapped granite slabs from gable to gable for the roof. No steel in walls or roof. These are studies, not designs: no engineer, quarry or builder has seen them.
 
 | | **A. Stone Room** | **B. Hut** | **C. Guest cabin** |
 |---|---|---|---|
@@ -88,14 +102,14 @@ Web prices seen 2026-12-25, mostly sellers' own pages, many undated; rough.
 | small finished cabin | about $80,000 to $220,000; timber frame turnkey $400 to $700 a sq ft ([Green Building Canada](https://greenbuildingcanada.ca/?p=32044), [Builders Ontario](https://buildersontario.com/prefab-homes-ontario/)) |
 | walk-in granite family mausoleum | from US$85,000 to US$95,000 plus foundation, freight and setting; from US$350,000 at another maker; some far higher ([Rome Monument](https://romemonuments.com/node/756), [mausoleums.com](https://www.mausoleums.com/?p=5322)). No Canadian price found |
 
-## Recommendation
+## What I had recommended
 
-**A, the Stone Room.** It is the cheapest; it is the only one with nothing that wears out, so it shows the 10,000-year claim honestly; it passed every check; and a repeat at about $242k is within the range of walk-in granite mausoleums, the one market found where the price is not many times what people now pay. B and C cost several times as much as what is sold for the same use. Before spending on a first one: ask a quarry to price the 16 ft slab and ridge, and ask two buyers of memorials or two estate owners whether they would pay it.
+**A, the Stone Room**, before the owner turned all three down for their price per square foot. It is the cheapest; it is the only one with nothing that wears out, so it shows the 10,000-year claim honestly; it passed every check; and a repeat at about $242k is within the range of walk-in granite mausoleums, the one market found where the price is not many times what people now pay. B and C cost several times as much as what is sold for the same use. Before spending on a first one: ask a quarry to price the 16 ft slab and ridge, and ask two buyers of memorials or two estate owners whether they would pay it.
 
 ## Pictures and sheets (`out/small_building/`)
 
 `choice.png` (the three side by side); `sheet_A.png`, `sheet_B.png`, `sheet_C.png` (and `sheet_A_piers.png`); `A_outside.png`, `A_inside.png`, and the same for B and C; every price line in `price.log`; the checks in `checks.log`.
 
-## Run (from the worktree)
+## Run
 
 `concepts/small_building/`: `shell.py` (the stones: v3's `blocks.py` with one five-bay line left out, and courses that mirror themselves), `price.py`, `check.py A|B|C|A_piers`, `draw.py`, `export.py`, `choice.py` (after the pictures), then `blender -b -P concepts/small_building/scene.py -- build A` and `blender -b out/small_building/A.blend -P concepts/small_building/scene.py -- shoot A 100 128`. Nothing in `concepts/v3_house` was changed.

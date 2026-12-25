@@ -1,6 +1,7 @@
-"""v4's price: v3's house, stone for stone, with a plainer inside and simpler equipment; v3's kitchen, honed stone in the main rooms and heated floors stay (owner, 2026-12-25).
+"""v4's price: v3's house, stone for stone, with a plainer inside and simpler equipment; v3's kitchen, honed stone in the main rooms and heated floors stay, and the roof is cut from
+sound blocks refused for their colour, sorted by tone (owner, 2026-12-25).
 Takes quant.py's quantities and v3's bill, puts the prices of kit/costs_v4.yaml in place of the lines it names, and prints the totals, every changed line with what changes, what a second house
-would not pay again, what is not in the totals, and the roof of off-colour stone as an option.
+would not pay again, what is not in the totals, and v4 with v3's chosen granite on the roof.
 python concepts/v3_house/price_v4.py [all]        all: also every line that stays as in v3"""
 import sys
 import yaml
@@ -68,25 +69,29 @@ def house(q, s):
             for a in lines:
                 k, a = (group(a[0]), a[1]) if isinstance(a, tuple) else (group(g), a); hit = [l for l in G[k] if l.startswith(a)]; assert len(hit) == 1, (k, a, hit); was += G[k].pop(hit[0])
             G[group(g)]["v4: " + name] = x; T.append((head, name, was, x, what, all(e.get("same") for e in E), any(str(e["src"]).startswith("ASSUMED") for e in E)))
-    return G, T
+    was, x, vol, n = roof(q, s); k = next(k for k in G if "raw block" in G[k] and "grey_granite)" in k); G[k]["raw block"] -= was; G[k]["v4: " + ROOF] = x
+    T.append(("roof", ROOF, was, x, f"{n:.0f} slabs and ridge stones ({vol:.0f} m3) from sound blocks refused for their colour, sorted by tone, each inspected", False, False)); return G, T
+
+
+ROOF = "raw blocks for the roof"
 
 
 def roof(q, s):
-    """Dollars saved on the raw blocks of slabs and ridge stones if they come from sound rejects."""
+    """The raw blocks of slabs and ridge stones: dollars for chosen granite, dollars for sound rejects with their inspection; m3 and number of stones."""
     S = K.STONES["stones"]; a, b = S["grey_granite"], S["grey_granite" + K.STONES["reject"]["suffix"]]; f = lambda x: at(dict(v=x), s); P = [p for p in q.P if p["name"] in ("slab", "ridge")]; vol = sum(p["count"] * p["ft3"] for p in P) * F ** 3; n = sum(p["count"] for p in P)
-    return vol / f(a["yield"]) * f(a["price"]) - vol / f(b["yield"]) * f(b["price"]) * V["roof_rejects"]["price_factor"]["v"] - n * f(b["inspect"]), vol, n
+    return vol / f(a["yield"]) * f(a["price"]), vol / f(b["yield"]) * f(b["price"]) * V["roof_rejects"]["price_factor"]["v"] + n * f(b["inspect"]), vol, n
 
 
 def report(full=False):
     q = Quant(House()); m = lambda f: {s: f(s) for s in SC}; direct = lambda G: sum(sum(g.values()) for g in G.values()); mk = marked(1, "mid"); N, B, C, k = V["next_house"], V["beside"], K.COST["services"], q.services
     show = lambda n, t: print(f"  {n:58s}" + "".join(f"{t[s] / 1e6:8.2f}" for s in SC) + f"   ${t['mid']:,.0f} = ${t['mid'] / q.fin:,.0f}/ft2"); side = lambda n, x: print(f"  {n:58s}{x / 1e3:+7.0f}k")
     pub = m(lambda s: q.price(s)["total"]); cnt = m(lambda s: q.price(s, counted=True)["total"]); H = m(lambda s: house(q, s)); G = m(lambda s: H[s][0]); T = m(lambda s: H[s][1]); v4 = m(lambda s: marked(direct(G[s]), s))
-    less = lambda which: m(lambda s: marked(sum(t[2] - t[3] for t in T[s] if which(t)), s)); same, site = less(lambda t: t[5]), less(lambda t: t[0] == "grounds"); fair = m(lambda s: cnt[s] - same[s] - site[s])
+    less = lambda which: m(lambda s: marked(sum(t[2] - t[3] for t in T[s] if which(t)), s)); same, site, tone = less(lambda t: t[5]), less(lambda t: t[0] == "grounds"), less(lambda t: t[0] == "roof"); fair = m(lambda s: cnt[s] - same[s] - site[s])
 
     print(f"{q.fin:,.0f} ft2 finished. Millions of dollars before HST, with general conditions, design and permits, contingency\n  {'':58s}" + "".join(f"{s:>8s}" for s in SC) + "   middle")
     show("v3 as published (inside at a flat rate)", pub); show("v3, its inside counted room by room", cnt); show("v4", v4)
     if round(pub["mid"]) != PUBLISHED: print(f"  NOTE: v3's published middle was ${PUBLISHED:,}")
-    print(f"  From v3 counted to v4 ${(cnt['mid'] - v4['mid']) / 1e6:.2f}M: ${same['mid'] / 1e6:.2f}M is the same work at a better founded price and ${site['mid'] / 1e6:.2f}M the grounds counted, not allowed for; both would lower v3 too, to ${fair['mid'] / 1e6:.2f}M. Plainer: ${(fair['mid'] - v4['mid']) / 1e6:.2f}M")
+    print(f"  From v3 counted to v4 ${(cnt['mid'] - v4['mid']) / 1e6:.2f}M: ${same['mid'] / 1e6:.2f}M is the same work at a better founded price and ${site['mid'] / 1e6:.2f}M the grounds counted, not allowed for; both would lower v3 too, to ${fair['mid'] / 1e6:.2f}M. Plainer: ${(fair['mid'] - v4['mid'] - tone['mid']) / 1e6:.2f}M; the roof from refused granite: ${tone['mid'] / 1e6:.2f}M")
 
     print(f"\nLine by line, thousands of dollars before the markups; 'change' is the middle's, with them (x{mk:.3f}). = the same work at a better founded price; A no published price for this very item\n    {'':44s}{'v3':>7s}{'v4':>7s}{'low':>7s}{'high':>7s}{'change':>8s}   what changes"); head = None
     for lo, x, hi in zip(*(T[s] for s in SC)):
@@ -106,7 +111,7 @@ def report(full=False):
     side("air-to-water heat pumps, not ground-source and its bores", (w("air_source") - sum(x for g in G["mid"].values() for l, x in g.items() if l.startswith(("ground-source heat pumps", "bore field", "loop field", "hydronic plant")))) * mk)
     side("a line for the builder's own fee, 8-15%", v4["mid"] * w("builder_fee")); side("HST, 13%, before any rebate", v4["mid"] * .13); [side(n, w(e) * mk) for n, e in (("a dryer for damp weeks without cooling", "dehumidifier"), ("lightning protection", "lightning"), ("blinds", "blinds"))]
 
-    r = m(lambda s: roof(q, s)); print(f"\nOption, not in the totals: the roof's {r['mid'][2]:.0f} slabs and ridge stones ({r['mid'][1]:.0f} m3) from sound blocks refused for their colour, {-marked(r['mid'][0], 'mid') / 1e3:+.0f}k"); show("v4 with it", m(lambda s: marked(direct(G[s]) - r[s][0], s)))
+    print("\nIf no quarry has refused granite that long (up to 17 ft 8 in)"); show("v4 with v3's chosen granite on the roof", m(lambda s: v4[s] + tone[s]))
     if full:
         print("\nEvery line of v4, middle, thousands of dollars before the markups")
         for g, L in G["mid"].items(): [print(f"  {g[:46]:46s}  {l:70s}{x / 1e3:8.1f}") for l, x in L.items() if x]
