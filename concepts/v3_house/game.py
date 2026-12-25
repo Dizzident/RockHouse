@@ -6,7 +6,7 @@ v3_look.blend (v3's own materials, for check_rooms.py). Coordinates: feet, x eas
 import json, math, os, shutil, subprocess, sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]; MAIN = Path(os.environ.get("RH_MAIN", ROOT)); D = MAIN / "out/house_v3"; V = D / "viewer"; HERE = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]; MAIN = Path(os.environ.get("RH_MAIN", ROOT)); D = Path(os.environ.get("RH_OUT") or MAIN / "out/house_v3").resolve(); V = D / "viewer"; HERE = Path(__file__).resolve().parent
 M_ = .36 / .3048; DX = 30 * M_; F = .3048                              # DX: the model's x (from the middle) -> the game's (from the west face)
 APRON = -1.52; STEP = .65                                              # the apron's top; the tallest riser allowed, ft (7.8 in)
 

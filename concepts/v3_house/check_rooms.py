@@ -5,7 +5,7 @@
 import math, os, sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]; MAIN = Path(os.environ.get("RH_MAIN", ROOT)); D = MAIN / "out/house_v3/check"
+ROOT = Path(__file__).resolve().parents[2]; MAIN = Path(os.environ.get("RH_MAIN", ROOT)); D = Path(os.environ.get("RH_OUT") or MAIN / "out/house_v3") / "check"
 M_ = .36 / .3048; F = .3048
 # name: level, eye (x, y in modules), target (x, y in modules, z over the floor in ft), lens mm
 SHOTS = {
@@ -15,7 +15,7 @@ SHOTS = {
     "Dining": (0, (12.6, 2.4), (19, 11, 3.0), 16), "Foyer 1": (0, (36.4, 16.0), (26, 24, 3.5), 15), "Foyer 2": (0, (23.6, 15.6), (35, 23, 3.5), 15), "West hall": (0, (12.6, 17.0), (22, 17.3, 3.8), 17),
     "Pantry": (0, (7.6, 15.6), (4.6, 18.8, 3.0), 14), "Plant room 1": (0, (10.6, 23.4), (3, 24.6, 3.0), 14), "Plant room 2": (0, (8.0, 22.6), (4, 19.6, 2.4), 14), "Mudroom 1": (0, (13.2, 24.6), (19, 19.8, 3.0), 14), "Mudroom 2": (0, (14.4, 21.4), (21, 25.2, 3.6), 15),
     "Powder room": (0, (19.6, 19.6), (21.6, 23.0, 2.6), 14), "Stair hall": (0, (38.6, 15.8), (45, 24, 4.5), 15), "Main bedroom 1": (0, (39.0, 2.6), (55, 10, 3.0), 15), "Main bedroom 2": (0, (56.0, 13.8), (41, 5, 3.0), 15),
-    "Dressing": (0, (57.6, 16.0), (50, 17.2, 3.0), 14), "Main bath 1": (0, (54.8, 21.2), (49.6, 25, 2.6), 14), "Main bath 2": (0, (49.6, 25.0), (56, 19.6, 2.6), 14),
+    "Dressing": (0, (57.6, 16.0), (50, 17.2, 3.0), 14), "Main bath 3": (0, (55.0, 24.2), (51.2, 20.6, 2.4), 14), "Main bath 1": (0, (54.8, 21.2), (49.6, 25, 2.6), 14), "Main bath 2": (0, (49.6, 25.0), (56, 19.6, 2.6), 14),
     "Bedroom 2": (1, (10.4, 2.6), (3.5, 12, 2.6), 15), "Closet 2": (1, (6.8, 17.8), (2.0, 16.0, 3.0), 14), "Bath 2 b": (1, (3.6, 20.4), (7.6, 24, 3.0), 14), "Bath 2": (1, (6.0, 21.2), (2.2, 25.6, 2.6), 14), "Lobby 2": (1, (9.6, 17.0), (9.6, 26, 3.6), 16),
     "Bedroom 3": (1, (21.4, 12.8), (13, 4, 2.6), 15), "Bath 3": (1, (16.6, 18.8), (12.6, 15.4, 2.4), 14), "Closet 3": (1, (18.3, 15.0), (22, 19, 3.4), 14), "Gallery": (1, (12.6, 24.6), (23, 23, 3.6), 16),
     "Library landing 1": (1, (36.4, 16.0), (25, 22, 3.6), 15), "Library landing 2": (1, (24.6, 24.4), (33, 10, 1.0), 15), "Upper stair hall": (1, (38.6, 14.8), (46, 20, 3.6), 14),
@@ -33,7 +33,7 @@ def render(names):
     for d in p.devices: d.use = d.type == "OPTIX"
     sc.render.engine = "CYCLES"; c = sc.cycles; c.device = "GPU"; c.samples = 64; c.use_denoising = True; c.denoiser = "OPTIX"; c.max_bounces = 9; c.diffuse_bounces = 5; c.transparent_max_bounces = 64; c.sample_clamp_indirect = 5; c.caustics_reflective = c.caustics_refractive = False; sc.render.use_persistent_data = True
     w = sc.world; w.use_nodes = True; t = w.node_tree; bg = next(n for n in t.nodes if n.type == "BACKGROUND"); bg.inputs[0].default_value = (.55, .68, .9, 1); bg.inputs[1].default_value = .8
-    sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 960, 540, 100; sc.view_settings.view_transform = "AgX"; sc.view_settings.exposure = 0
+    sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = *map(int, os.environ.get("RH_RES", "960x540").split("x")), 100; sc.view_settings.view_transform = "AgX"; sc.view_settings.exposure = 0
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); cam.data.clip_start = .05; sc.collection.objects.link(cam); sc.camera = cam
     for n in names or SHOTS:
         l, (ex, ey), (tx, ty, tz), lens = SHOTS[n]; z = (0, 10 * M_, 18 * M_)[l]

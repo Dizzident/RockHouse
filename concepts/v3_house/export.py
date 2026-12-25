@@ -1,5 +1,6 @@
 """v3 house: solids for the pictures, out of the same stones that are checked and priced and the same rooms as plan.py. Feet; x east from the middle of the house, y north from the lake face, z up from the main floor.
 python concepts/v3_house/export.py   writes out/v3_house/scene.npz (solids by name and material) and scene.json"""
+import os
 import json, math
 import numpy as np, shapely
 from manifold3d import CrossSection, Manifold, OpType
@@ -51,7 +52,7 @@ def block(b, sides, seed):
 
 
 def stones(h):
-    G = {}; core = {}
+    G = {}; core = {}; lid = h.head + h.nose - .03                        # the roof slabs' lowest underside: no lime above it
     for n, p in enumerate(h.S):
         b = p["m"].bounding_box(); part, k = p["part"], p["kind"]
         if k in ("slab", "ridge"):
@@ -73,7 +74,7 @@ def stones(h):
         if p["kind"] in ("slab", "ridge") or p.get("frame"): continue
         b = p["m"].bounding_box()
         for k, hit, r in (("S", b[1] < .01, (b[0], b[2], b[3], b[5])), ("N", b[4] > h.D - .01, (b[0], b[2], b[3], b[5])), ("W0", b[0] < lo + .01, (b[1], b[2], b[4], b[5])), ("W5", b[3] > hi - .01, (b[1], b[2], b[4], b[5]))):
-            if hit and p["part"] != k and k in core: core[k].append(box(*r))
+            if hit and p["part"] != k and k in core: core[k].append(box(r[0], r[1], r[2], min(r[3], lid)) if k in "SN" else box(*r))
     out = {}
     for k, L in G.items(): o = np.cumsum([0] + [len(v) for v, _ in L]); out["stones_" + k] = ({"out": "granite_rough", "roof": "granite_v3", "frame": "granite_v3", "in_recess": "granite_v3", "in_granite": "granite_in", "in_sandstone": "sandstone_v3"}[k], (np.concatenate([v for v, _ in L]), np.concatenate([t + a for (_, t), a in zip(L, o)])))
     for k, L in core.items():                                             # the lime behind the open joints
@@ -85,7 +86,7 @@ def stones(h):
     for k, y, sy in (("Sc", 0., 1), ("Nc", h.D, -1)):                    # and in the four corners, where the two walls' cores do not meet
         M = None
         for x, sx in ((lo, 1), (hi, -1)):
-            top = max(b[5] for p, b in ((p, p["m"].bounding_box()) for p in h.S if p["kind"] not in ("slab", "ridge")) if abs((b[0] if sx > 0 else b[3]) - x) < .01 and abs((b[1] if sy > 0 else b[4]) - y) < .01)
+            top = max(b[5] for p, b in ((p, p["m"].bounding_box()) for p in h.S if p["kind"] not in ("slab", "ridge")) if abs((b[0] if sx > 0 else b[3]) - x) < .01 and abs((b[1] if sy > 0 else b[4]) - y) < .01); top = min(top, lid + .03)
             q = solid(box(min(x + .021 * sx, x + .45 * sx), -1.4, max(x + .021 * sx, x + .45 * sx), top - .03), "y", min(y + .021 * sy, y + .45 * sy), max(y + .021 * sy, y + .45 * sy)); M = q if M is None else M + q
         out["core_" + k] = ("lime_joint", M)
     return out
@@ -156,7 +157,7 @@ def inside(h):
     for i, a, b in ((0, X(1) + cl, X(1) + li), (5, X(59) - li, X(59) - cl)): lin.append(solid(unary_union([box(M_, 0, h.D - M_, h.head), under(h, .6)]).difference(unary_union([box(o[0] * M_, o[2], o[1] * M_, o[3]) for o in O["walls"][i]])), "x", a, b))
     y1, rec = Y(SETBACK), FRONT in DEEP
     if rec: lin += [cube(X(22) - li, y1, 0, X(22) - cl, h.D - M_ - cl, h.head), cube(X(38) + cl, y1, 0, X(38) + li, h.D - M_ - cl, h.head)]        # the two walls beside the set-back front, lined on their warm side
-    f1, f2 = h.second, h.head; t, fr_ = .06, .87; runs = {0: [], 1: [], 2: []}        # reveals: plaster carried from the lining's face to the frame's (which stands .88 in from the outer face) round every window and door
+    f1, f2 = h.second, h.head; t, fr_ = .06, .87; runs = {0: [], 1: [], 2: []}; strips = []        # reveals: plaster carried from the lining's face to the frame's (which stands .88 in from the outer face) round every window and door
     for s, i, axis, out_, sg, u0, u1, z0, z1 in [(s, i, "y", 0. if s == "S" else h.D, 1 if s == "S" else -1, X(g[i] + 1 + o[0]), X(g[i] + 1 + o[1]), o[2], min(o[3], h.head)) for s in "SN" for i in range(5) if (s, i) != ("S", 2) and not (rec and (s, i) == ("N", 2)) for o in O[s][i]] + [
             ("W", i, "x", X(0) if i == 0 else X(60), 1 if i == 0 else -1, o[0] * M_, o[1] * M_, o[2], min(o[3], h.head)) for i in (0, 5) for o in O["walls"][i]]:
         d0, d1 = sorted((out_ + sg * fr_, out_ + sg * (M_ + li))); floors = [(l, z) for l, z in enumerate((0., f1, f2)) if z0 - .2 <= z < z1 - .5]
@@ -165,6 +166,7 @@ def inside(h):
         e0, e1 = sorted((out_ + sg * fr_, out_ + sg * (M_ + .002)))        # and the floors run out to the frame there
         for l, z in floors:
             if (s, i) == ("N", 3) and l: continue                          # the stair well
+            a0_, a1_ = sorted((out_ + sg * fr_, out_ + sg * (M_ + li + .05))); strips.append((l, box(u0, a0_, u1, a1_) if axis == "y" else box(a0_, u0, a1_, u1)))
             runs[l].append(cube(u0, e0, z - (.4 if l == 0 else .95), u1, e1, z) if axis == "y" else cube(e0, u0, z - (.4 if l == 0 else .95), e1, u1, z))
     for y0_, y1_ in ((h.D - M_ - li, h.D - M_),):                          # over the stair well the wall's lining goes up to meet the slope
         lin.append(solid(under(h, 1.0).intersection(box(y0_, h.head - .01, y1_, h.head + 6)), "x", X(38), X(48)))
@@ -194,7 +196,71 @@ def inside(h):
         r = (z1 - z0) / (n + 1)
         for i in range(n): a = y + s * PL.T * i; b = a + s * (PL.T + .06); fins.append(cube(X(x0) + .01, Y(min(a, b)), Z(z0 + r * (i + 1)) - .22, X(x1) - .01, Y(max(a, b)), Z(z0 + r * (i + 1))))
     for k, b, z in PL.LAND: fins.append(cube(X(b[0]) + .01, Y(b[1]), Z(z) - .4, X(b[2]) - .01, Y(b[3]), Z(z)))
-    out["fins"] = ("soapstone", add(fins)); return out
+    out["fins"] = ("soapstone", add(fins))
+    if os.environ.get("RH_FINISH", "") == "plain": plain_finish(h, out, strips)
+    return out
+
+
+# v4's plainer rooms (RH_FINISH=plain): everything but the great hall, foyer, stair hall, dining and kitchen
+PORCELAIN = ("Pantry", "Mudroom and laundry", "Powder", "Main bath", "Bath 2", "Bath 3", "Bath 4", "Bath 5")
+BOARDS = ("Main bedroom", "Dressing", "Bedroom 2", "Closet 2", "Lobby 2", "Bedroom 3", "Lobby 3", "Closet 3", "Gallery", "Library landing", "Upper stair hall", "Office", "Bedroom 4", "Dressing 4", "Loft: games, screen, studio", "Attic hall", "Bedroom 5")
+WHITE_CEILING = ("West hall", "Pantry", "Mudroom and laundry", "Powder", "Main bedroom", "Dressing", "Main bath", "Bedroom 2", "Closet 2", "Bath 2", "Lobby 2", "Bedroom 3", "Bath 3", "Lobby 3", "Closet 3", "Gallery", "Office", "Bedroom 4", "Dressing 4", "Bath 4")
+
+
+def plain_finish(h, out, strips):
+    """Porcelain tile and oak board floors laid piece by piece, painted ceilings under the oak decks, a square 4 in base."""
+    import random
+    rnd = random.Random(5); J = .0104; Zs = (0., h.second, h.head)
+    out.pop("bath_floors", None); sills = []
+    def walls(l):
+        m = out["lining"][1] + out[f"partitions{l}"][1]; r = Polygon()
+        P = [(Polygon(c), sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(c, np.roll(c, -1, 0)))) for c in m.slice(Zs[l] + .2).to_polygons() if len(c) > 2]
+        for q, s in sorted(P, key=lambda v: -abs(v[1])): r = r.union(q.buffer(0)) if s > 0 else r.difference(q.buffer(0))
+        return r
+    W = [walls(l) for l in range(3)]
+    room = lambda n: unary_union([box(X(a), Y(b), X(c), Y(d)) for a, b, c, d in PL.ROOMS[n][1]])
+    flat = lambda g, z0, z1: add([solid(q, "z", z0, z1) for q in geoms(g) if q.area > .02])
+    tile, board, grout, gap, ceil, base, thr_oak, thr = [], [], [], [], [], [], [], []
+    for n, (l, *_) in PL.ROOMS.items():
+        z = Zs[l]
+        if n in PORCELAIN or n in BOARDS:
+            B = sorted(PL.ROOMS[n][1]); through = [box(X(p[2]) - .02, Y(max(p[1], q[1])), X(q[0]) + .02, Y(min(p[3], q[3]))) for p, q in zip(B, B[1:]) if 0 < q[0] - p[2] <= 1.01]      # the floor runs through the arch in a stone wall
+            g = unary_union([room(n).difference(W[l]), *through]); ox, oy, *_ = g.bounds
+            g = unary_union([g, *[q.difference(W[l]) for k, q in strips if k == l and q.distance(room(n)) < .2]]); x0, y0, x1, y1 = g.bounds                  # and out to the window frames
+            if n in PORCELAIN: x0, y0 = ox - 2 * math.ceil((ox - x0) / 2), oy - 2 * math.ceil((oy - y0) / 2)
+            if n in PORCELAIN:
+                grout.append(flat(g, z - .01, z + .019)); i = 0
+                while x0 + 2 * i < x1:
+                    j = 0
+                    while y0 + 2 * j < y1:
+                        q = g.intersection(box(x0 + 2 * i, y0 + 2 * j, x0 + 2 * i + 2 - J, y0 + 2 * j + 2 - J))
+                        if q.area > .02: tile.append(flat(q, z + .012, z + BATH_FLOOR))
+                        j += 1
+                    i += 1
+            else:
+                gap.append(flat(g, z - .01, z + .019)); j = 0
+                while y0 + .5 * j < y1:
+                    x = x0 - rnd.uniform(0, 4)
+                    while x < x1:
+                        L = rnd.uniform(2.5, 6.5); q = g.intersection(box(x, y0 + .5 * j, x + L - .004, y0 + .5 * j + .5 - .006))
+                        if q.area > .02: board.append(flat(q, z + .012, z + BATH_FLOOR))
+                        x += L
+                    j += 1
+        if n in WHITE_CEILING: ceil.append(flat(room(n).buffer(.03, join_style=2), Zs[l + 1] - .95 - .012, Zs[l + 1] - .95 + .004))
+    opening = []
+    for l, x, y, w, q, *rooms in PL.DOORS:
+        t = (M_ / 2 if x in (11.5, 48.5) else PL.P / 2 * M_) + .03; u, v = (w * M_ / 2 - .13, t) if q == "x" else (t, w * M_ / 2 - .13)
+        cut = (w * M_ / 2 + .14, t + .2) if q == "x" else (t + .2, w * M_ / 2 + .14); opening.append((l, box(X(x) - cut[0], Y(y) - cut[1], X(x) + cut[0], Y(y) + cut[1])))
+        d = box(X(x) - u, Y(y) - v, X(x) + u, Y(y) + v)
+        if any(n in PORCELAIN for n in rooms): thr.append(flat(d, Zs[l] - .012, Zs[l] + .045))
+        elif any(n in BOARDS for n in rooms): thr_oak.append(flat(d, Zs[l] - .012, Zs[l] + BATH_FLOOR))
+    for l in range(3):
+        R = unary_union([room(n) for n, r in PL.ROOMS.items() if r[0] == l and (n in PORCELAIN or n in BOARDS or n in WHITE_CEILING)]).buffer(.08, join_style=2)
+        if R.is_empty: continue
+        g = W[l].buffer(.05, join_style=2).difference(W[l]).intersection(R).difference(unary_union([b for k, b in opening if k == l]))
+        base.append(flat(g, Zs[l], Zs[l] + .333))
+    for n, mat, L in (("floor_tile", "porc_floor", tile), ("floor_grout", "porc_grout", grout), ("floor_boards", "oak_x", board), ("floor_gap", "oak_gap", gap), ("ceil_white", "plaster", ceil), ("base_board", "trim", base), ("thresholds_oak", "oak_y", thr_oak), ("bath_thresholds", "floor", thr)):
+        if L: out[n] = (mat, add(L))
 
 
 def outside(h):

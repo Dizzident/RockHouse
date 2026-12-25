@@ -1,8 +1,9 @@
 """v3 house: the furniture, interior doors and light fittings of every room that scene.furnish() does not hold itself. Run inside Blender.
 Positions are plan.FURN's, in modules of 360 mm from the outer south-west corner; heights in feet over the room's floor. Where a piece stands a little inside its
 plan box, a door leaf or a window asked for it."""
-import importlib.util, math, random
+import importlib.util, math, random, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent)); import plain as PF
 
 M_ = .36 / .3048
 X = lambda m: (m - 30) * M_                                          # modules from the west corner -> feet from the middle of the house
@@ -17,7 +18,7 @@ slope = lambda ym: F2 + (min(ym, 28 - ym) - 1) * M_                   # the atti
 def rooms(b, I, main):
     bx0, cyl, tube0, light, many, sofa, chair, lamp, mesh0, MAT = (b[k] for k in ("bx", "cyl", "tube", "light", "many", "sofa", "chair", "lamp", "mesh", "MAT"))
     rnd = random.Random(11)
-    swap = lambda m: {"cabinet": "oak", "chrome": "brushed_steel", "black_steel": "brushed_steel"}.get(m, m)
+    swap = lambda m: {"cabinet": "oak", "chrome": "brushed_steel", "black_steel": "brushed_steel", **({"flags": "porc_wall"} if PF.PLAIN else {})}.get(m, m)
     spec = importlib.util.spec_from_file_location("fixtures", Path(main) / "blender/fixtures.py"); fx = importlib.util.module_from_spec(spec); spec.loader.exec_module(fx)
     fx.G.update(bx=lambda n, m, *a, **k: bx0(n, swap(m), *a, **k), tube=lambda P, r, m: tube0(P, r, swap(m)), mesh=lambda n, v, f, m, *a: mesh0(n, v, f, swap(m), *a), MAT=MAT)
 
@@ -60,6 +61,7 @@ def rooms(b, I, main):
 
     def cupboard(x0, y0, x1, y1, z, h, face, leaf=1.8):
         """A built-in of oak with doors and brushed pulls on its face side."""
+        if PF.PLAIN and h > 5: PF.fitted(b, rnd, X(x0), Y(y0), X(x1), Y(y1), z, h, face); return
         a0, b0, a1, b1 = X(x0), Y(y0), X(x1), Y(y1); t = .07; along = face in "NS"
         c = {"N": (a0, b0, a1, b1 - t), "S": (a0, b0 + t, a1, b1), "E": (a0, b0, a1 - t, b1), "W": (a0 + t, b0, a1, b1)}[face]
         k = {"N": (a0, b0, a1, b1 - .3), "S": (a0, b0 + .3, a1, b1), "E": (a0, b0, a1 - .3, b1), "W": (a0 + .3, b0, a1, b1)}[face]
@@ -124,17 +126,23 @@ def rooms(b, I, main):
     def tub(xm, ym, z, wm, dm, tap_side=1):
         """Freestanding tub, its middle at (xm, ym), wm long by dm wide; a filler standing on the floor at one end."""
         w = fx.Wall(X(xm), Y(ym), z, "N"); a, c = wm * M_ / 2 - .05, dm * M_ / 2 - .03; q = dict(p=2.6, n=72)
-        w.loft("bath", "white_ceramic", [fx.oval(a - .45, c - .3, .02, **q), fx.oval(a - .3, c - .18, .2, **q), fx.oval(a - .04, c - .03, 1.65, **q), fx.oval(a, c, 1.78, **q), fx.oval(a - .04, c - .04, 1.82, **q), fx.oval(a - .14, c - .14, 1.8, **q), fx.oval(a - .28, c - .24, 1.2, **q), fx.oval(a - .5, c - .36, .5, **q), fx.oval(a - .9, c - .6, .36, **q)])
+        if PF.PLAIN: q = dict(p=6, n=72); w.loft("bath", "white_ceramic", [fx.oval(a - .1, c - .1, .02, **q), fx.oval(a - .04, c - .04, .12, **q), fx.oval(a, c, 1.78, **q), fx.oval(a - .02, c - .02, 1.82, **q), fx.oval(a - .16, c - .16, 1.82, **q), fx.oval(a - .2, c - .2, 1.76, **q), fx.oval(a - .32, c - .28, .55, **q), fx.oval(a - .6, c - .45, .36, **q)])
+        else: w.loft("bath", "white_ceramic", [fx.oval(a - .45, c - .3, .02, **q), fx.oval(a - .3, c - .18, .2, **q), fx.oval(a - .04, c - .03, 1.65, **q), fx.oval(a, c, 1.78, **q), fx.oval(a - .04, c - .04, 1.82, **q), fx.oval(a - .14, c - .14, 1.8, **q), fx.oval(a - .28, c - .24, 1.2, **q), fx.oval(a - .5, c - .36, .5, **q), fx.oval(a - .9, c - .6, .36, **q)])
         px = X(xm) + tap_side * (a + .2); py = Y(ym); cyl("filler_foot", "brushed_steel", px, py, z, z + .05, .16); tube0([(px, py, z), (px, py, z + 2.45), (px - tap_side * .12, py, z + 2.62), (px - tap_side * .5, py, z + 2.62), (px - tap_side * .58, py, z + 2.45)], .045, "brushed_steel")
 
     def bathmat(x0, y0, x1, y1, z): box("bath_mat", "wool", x0, y0, x1, y1, z, z + .05, .02)
 
-    def shower(x0, y0, x1, y1, z, back, side, top=8.0): fx.shower(X(x0), Y(y0), X(x1), Y(y1), z, back, side, top)
+    def shower(x0, y0, x1, y1, z, back, side, top=8.0):
+        if PF.PLAIN: PF.shower(b, fx, X(x0), Y(y0), X(x1), Y(y1), z, back, side, top)
+        else: fx.shower(X(x0), Y(y0), X(x1), Y(y1), z, back, side, top)
 
-    def vanity(xm, ym, z, out, width, depth, basins=1): fx.vanity(X(xm), Y(ym), z, out, width * M_, depth, basins)
+    def vanity(xm, ym, z, out, width, depth, basins=1):
+        if PF.PLAIN: PF.vanity(b, fx, X(xm), Y(ym), z, out, width * M_, depth, basins)
+        else: fx.vanity(X(xm), Y(ym), z, out, width * M_, depth, basins)
 
     def washstand(xm, ym, z):
         """The wash room's slim one: an oak cabinet and stone top 2 ft long and 1 ft deep on the wall east of it, a small basin, the mirror."""
+        if PF.PLAIN: PF.vanity(b, fx, X(xm), Y(ym), z, "W", 2.0, .9, 1); return
         w = fx.Wall(X(xm), Y(ym), z, "W"); a = 1.0
         w.box("vanity", "cabinet", -a + .02, 0, .62, a - .02, .88, 2.62, .01); w.box("vanity_top", "counter", -a, 0, 2.62, a, 1.0, 2.76, .015); w.box("vanity_back", "counter", -a, 0, 2.76, a, .05, 3.06, .01)
         for u0, u1 in ((-a + .035, -.008), (.008, a - .035)):
@@ -246,7 +254,9 @@ def rooms(b, I, main):
 def books(b, rnd, x0, y0, y1, z, h):
     """A wall of books from y0 to y1 on the face x0, looking east (feet)."""
     many = b["many"]; n = 4; w = (y1 - y0) / n; H = [z + .12 + k * 1.2 for k in range(int((h - .3) // 1.2) + 1)]
-    many("shelf_side", "oak_z", [(x0, y0 + k * w - .04, z, x0 + 1.05, y0 + k * w + .04, z + h) for k in range(n + 1)]); many("shelf", "oak_y", [(x0, y0, q, x0 + 1.05, y1, q + .08) for q in H]); S = {}
+    if PF.PLAIN: PF.standards(b, x0, y0, y1, z, H, z + h)
+    else: many("shelf_side", "oak_z", [(x0, y0 + k * w - .04, z, x0 + 1.05, y0 + k * w + .04, z + h) for k in range(n + 1)]); many("shelf", "oak_y", [(x0, y0, q, x0 + 1.05, y1, q + .08) for q in H])
+    S = {}
     for k in range(n):
         for q in H[:-1]:
             y = y0 + k * w + .1
@@ -291,6 +301,12 @@ def doors(b, I):
             for u0, u1, z0, z1 in ((a0, a0 + .13, z, z + 7.0), (a1 - .13, a1, z, z + 7.0), (a0 + .13, a1 - .13, z + H - .06, z + 7.0)):
                 if q == "x": bx("jamb", "oak_z", u0, c - t - .03, z0, u1, c + t + .03, z1, .006)
                 else: bx("jamb", "oak_z", c - t - .03, u0, z0, c + t + .03, u1, z1, .006)
+            if PF.PLAIN:                                                 # a plain square casing round the opening, both faces
+                for k in (-1, 1):
+                    v0, v1 = sorted((c + k * (t + .001), c + k * (t + .058)))
+                    for u0, u1, z0, z1 in ((a0 - .14, a0 + .07, z, z + 6.93), (a1 - .07, a1 + .14, z, z + 6.93), (a0 - .14, a1 + .14, z + 6.93, z + 7.14)):
+                        if q == "x": bx("casing", "oak_z" if z1 - z0 > 1 else "oak_x", u0, v0, z0, u1, v1, z1, .003)
+                        else: bx("casing", "oak_z" if z1 - z0 > 1 else "oak_y", v0, u0, z0, v1, u1, z1, .003)
         lw = W - .28; f0, f1 = sorted((face + s * .035, face + s * (.035 + lw)))
         if q == "x":
             hx = X(x + w / 2) - .27 if high else X(x - w / 2) + .13; bx("door", "oak_z", hx, f0, z + .03, hx + .14, f1, z + H - .1, .008); lever_y(tube, hx + .07, face + s * (lw - .16), z + 3.25, s)
@@ -319,7 +335,7 @@ def jambs(b):
     for side, l, y0, y1 in ((0, 0, 19.0, 19.34), (0, 1, 18.6, 18.94), (5, 0, 19.0, 19.34), (5, 1, 18.3, 18.64)):
         z0, z1 = (4 * M_, 8 * M_) if l == 0 else (12 * M_, 16 * M_)
         a, c = (X(0) + .86, X(1) + .87) if side == 0 else (X(60) - M_ - .87, X(60) - .86)
-        bx("window_board", "oak_z", a, Y(y0) + .03, z0, c, Y(y1) - .03, z1, .006)
+        bx("window_board", "trim" if PF.PLAIN else "oak_z", a, Y(y0) + .03, z0, c, Y(y1) - .03, z1, .006)
 
 
 # ------------------------------------------------------------ light

@@ -19,6 +19,8 @@ def v2(path, stop, extra=()):
     s = (MAIN / path).read_text(); k = s.rindex(stop); g = {"__file__": str(MAIN / path), "__name__": "v2"}; exec(compile(s[:k], path, "exec"), g); return g
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parent)); import plain as PF
+
 # ------------------------------------------------------------ materials
 def photo(b, name, file, tile, tint=None, rough=1., bump=.3, gain=1., dist=.004, warm=(1, 1, 1), noise=None, sat=1., tool=0., calm=None):
     """A photo of the stone or wood, box mapped, every block its own piece of it (a little lighter or darker by `tint`)."""
@@ -64,6 +66,7 @@ def materials(b):
     g = N("floor"); v = g.coord(); br = g.n("ShaderNodeTexBrick", i_Scale=1.0); br.inputs["Brick Width"].default_value = .9; br.inputs["Row Height"].default_value = .6; br.inputs["Mortar Size"].default_value = .0035; br.inputs["Color1"].default_value = (.40, .385, .36, 1); br.inputs["Color2"].default_value = (.49, .47, .44, 1); br.inputs["Mortar"].default_value = (.25, .24, .22, 1); g.l(v, br.inputs["Vector"])
     nz = g.n("ShaderNodeTexNoise", i_Scale=2.5, i_Detail=9.); g.l(v, nz.inputs["Vector"]); g.set(g.mix(br.outputs["Color"], g.ramp(nz.outputs["Fac"], [(.3, (.84, .83, .81)), (.7, (1.06, 1.05, 1.03))]), 1., "MULTIPLY"), .33)     # honed sandstone flags
     N("wool").set((.62, .59, .54), .95); N("wool_dark").set((.20, .235, .25), .95); N("sofa_v3").set((.58, .54, .48), .95); N("chair_v3").set((.40, .36, .305), .95); N("bed_linen").set((.82, .80, .76), .9); N("throw").set((.27, .33, .34), .95); N("steel_dark").set((.18, .185, .19), .4, .9); N("paper").set((.75, .73, .69), .8); N("lime_joint").set((.50, .485, .46), .95); N("frame_out").set((.085, .088, .092), .42, .75)
+    if PF.PLAIN: PF.materials(b)
 
 
 def recess_outside(g, sx, less):
@@ -78,6 +81,8 @@ def house(b):
     bev = dict(stones_in_sandstone=.02, stones_in_granite=.02, stones_roof=.035, stones_frame=.03, stones_in_recess=.02, porch_chimneys=.04, frames=.012, frames_out=.012, fins=.025)
     for n, q in K.items():
         o = b["mesh"](n, q["v"], q["f"], q["mat"])
+        if n == "stones_roof" and os.environ.get("RH_ROOF"):             # the roof from off-colour rejects (roof.py)
+            sys.path.insert(0, str(Path(__file__).resolve().parent)); import roof; roof.apply({**b, "photo": photo}, o, os.environ["RH_ROOF"])
         if n in bev: e = o.modifiers.new("b", "BEVEL"); e.width = bev[n] * F; e.segments = 2; e.limit_method = "ANGLE"; e.angle_limit = math.radians(28); e.use_clamp_overlap = True
 
 
@@ -106,26 +111,30 @@ def furnish(b, I):
     # ---- dining
     bx("dtable", "oak_y", X(15.6), Y(3.9), 2.28, X(18.4), Y(11.1), 2.48, .03); many("dleg", "oak_z", [(x, y, 0, x + .3, y + .3, 2.28) for x in (X(15.8), X(17.9)) for y in (Y(4.4), Y(10.4))]); [chair(x, Y(4.9 + 1.7 * i), f, "chair_v3") for i in range(4) for x, f in ((X(15.6) - .5, "E"), (X(18.4) + .5, "W"))]; cyl("vase", "white_ceramic", X(17), Y(7.5), 2.48, 3.3, .17, .26, n=28); bx("sideboard", "oak_x", X(13.6), Y(13.35), .4, X(20.4), Y(14.75), 2.7, .02)
     def pend(x, y, low, top, r=.62): cyl("cord", "black", x, y, low + .5, top, .012, n=6, c="lights"); cyl("shade", "linen", x, y, low, low + .5, r, r * .72, n=36, c="lights"); cyl("bulb", "lamp", x, y, low + .06, low + .2, r * .45, n=20, c="lights"); light(x, y, low - .02, r * 1.5, r * 1.5, 12, warm)
-    [pend(X(17), Y(v), 6.1, f1 - .95) for v in (5.2, 7.5, 9.8)]; [pend(X(7.45), Y(v), 6.4, f1 - .95, .45) for v in (4.6, 6.6, 8.6)]
+    [pend(X(17), Y(v), 6.1, f1 - .95) for v in (5.2, 7.5, 9.8)]; [pend(X(7.45), Y(v), 6.4, f1 - .95, .45) for v in ((5.2, 7.9) if PF.KITCHEN else (4.6, 6.6, 8.6))]
     # ---- kitchen: counters west and north, island on the line of the arches
-    xw, yn = X(1.72), Y(14.8); d = 2.1
-    def run(ax, a, b_, z0=.33, z1=2.85, tall=False, n=None):
-        """Cupboards against the west (ax y) or north wall (ax x), from a to b_."""
-        n = n or max(1, round((b_ - a) / 2.0)); w = (b_ - a) / n
-        (bx("carcass", "oak_z", xw + .02, a, z0, xw + d - .08, b_, z1, 0) if ax == "y" else bx("carcass", "oak_z", a, yn - d + .08, z0, b_, yn - .02, z1, 0)); (bx("toe", "black", xw + .02, a, 0, xw + d - .3, b_, z0, 0) if ax == "y" else bx("toe", "black", a, yn - d + .3, 0, b_, yn - .02, z0, 0))
-        for i in range(n):
-            u, v = a + i * w + .015, a + (i + 1) * w - .015; L = [(z0 + .02, z1 - .02)] if tall else [(z0 + .02, 2.05), (2.08, z1 - .02)]
-            for p, q in L: bx("front", "oak_z", xw + d - .08, u, p, xw + d, v, q, .01) if ax == "y" else bx("front", "oak_z", u, yn - d, p, v, yn - d + .08, q, .01)
-            m = (u + v) / 2; h = (3.0, 4.6) if tall else None
-            if tall: bx("pull", "brushed_steel", xw + d, v - .16, h[0], xw + d + .07, v - .11, h[1], .01) if ax == "y" else bx("pull", "brushed_steel", v - .16, yn - d - .07, h[0], v - .11, yn - d, h[1], .01)
-            else: bx("pull", "brushed_steel", xw + d, m - .3, 2.55, xw + d + .07, m + .3, 2.59, .01) if ax == "y" else bx("pull", "brushed_steel", m - .3, yn - d - .07, 2.55, m + .3, yn - d, 2.59, .01)
-    run("y", Y(1.9), Y(10.2)); bx("counter", "counter", xw, Y(1.85), 2.85, xw + d + .08, Y(10.2), 3.0, .01); bx("splash", "counter", xw, Y(1.85), 3.0, xw + .06, Y(10.2), 4.6, 0); bx("fridge", "stainless", xw, Y(10.25), .2, xw + d + .05, Y(12.85), 7.0, .03); bx("fridge_gap", "black", xw + d + .04, Y(11.55) - .015, .25, xw + d + .06, Y(11.55) + .015, 6.95, 0); [bx("fhandle", "brushed_steel", xw + d + .12, Y(11.55) + s, 2.6, xw + d + .2, Y(11.55) + s + .08, 5.4, .02) for s in (-.3, .22)]; run("y", Y(12.9), Y(14.75), tall=True, z1=7.0, n=1); bx("over", "oak_z", xw, Y(10.25), 7.0, xw + d, Y(14.75), 8.2, .01)
-    x0, x1 = X(4.3), X(7.7); run("x", X(3.55), x0 - .03, n=1); run("x", x1 + .03, X(8.2), n=1); bx("range", "stainless", x0, yn - d - .06, .3, x1, yn - .05, 2.95, .02); bx("oven", "black", x0 + .25, yn - d - .09, .8, x1 - .25, yn - d - .05, 2.0, .02); tube([(x0 + .3, yn - d - .2, 2.2), (x1 - .3, yn - d - .2, 2.2)], .035, "brushed_steel"); [cyl("knob", "brushed_steel", x0 + .45 + .62 * i, 2.62, yn - d - .16, yn - d - .05, .07, axis="y", n=14) for i in range(6)]; bx("range_top", "black", x0 + .05, yn - d + .05, 2.95, x1 - .05, yn - .1, 3.02, .01); bx("hood", "plaster", x0 - .1, yn - 1.9, 5.8, x1 + .1, yn - .01, 6.7, .04); bx("hood", "plaster", x0 + .6, yn - 1.5, 6.7, x1 - .6, yn - .01, f1 - .95, .04); bx("hood_lip", "oak_x", x0 - .15, yn - 1.95, 5.65, x1 + .15, yn - .01, 5.82, .02); light((x0 + x1) / 2, yn - 1., 5.6, 2.4, .5, 8, warm)
-    for a, b_ in ((X(3.55), x0), (x1, X(8.2))): bx("counter", "counter", a, yn - d - .08, 2.85, b_, yn - .02, 3.0, .01)
-    bx("splash", "counter", X(3.55), yn - .06, 3.0, X(8.2), yn - .01, 5.6, 0); ix0, ix1, iy0, iy1 = X(6.0), X(8.9), Y(3.2), Y(9.9); bx("island", "oak_z", ix0 + .1, iy0 + .15, .3, ix1 - 1.1, iy1 - .15, 2.83, .01); bx("island_toe", "black", ix0 + .3, iy0 + .3, 0, ix1 - 1.3, iy1 - .3, .3, 0); bx("island_top", "counter", ix0, iy0, 2.83, ix1, iy1, 3.0, .015); [bx("island_end", "oak_z", ix0 + .05, y, 0, ix1 - .05, y + .16, 2.83, .01) for y in (iy0 + .02, iy1 - .18)]; [bx("ifront", "oak_z", ix0 + .03, iy0 + .25 + 1.86 * i, .32, ix0 + .1, iy0 + .25 + 1.86 * i + 1.83, 2.8, .01) for i in range(4)]
-    bx("sink", "black", ix0 + .5, Y(5.6), 2.99, ix0 + 1.8, Y(7.4), 3.005, 0); cyl("tap", "brushed_steel", ix0 + 2.0, Y(6.5), 3.0, 4.3, .045); tube([(ix0 + 2.0, Y(6.5), 4.3), (ix0 + 1.8, Y(6.5), 4.5), (ix0 + 1.4, Y(6.5), 4.5), (ix0 + 1.25, Y(6.5), 4.25)], .04, "brushed_steel"); [stool(ix1 + .15, Y(4.1 + 1.6 * i), 0, "E", 2.2, "chair_v3") for i in range(4)]; cyl("bowl", "white_ceramic", X(7.9), Y(8.6), 3.0, 3.35, .35, .65, n=36)
+    if PF.KITCHEN: PF.kitchen(b, f1)
+    else:
+        xw, yn = X(1.72), Y(14.8); d = 2.1
+        def run(ax, a, b_, z0=.33, z1=2.85, tall=False, n=None):
+            """Cupboards against the west (ax y) or north wall (ax x), from a to b_."""
+            n = n or max(1, round((b_ - a) / 2.0)); w = (b_ - a) / n
+            (bx("carcass", "oak_z", xw + .02, a, z0, xw + d - .08, b_, z1, 0) if ax == "y" else bx("carcass", "oak_z", a, yn - d + .08, z0, b_, yn - .02, z1, 0)); (bx("toe", "black", xw + .02, a, 0, xw + d - .3, b_, z0, 0) if ax == "y" else bx("toe", "black", a, yn - d + .3, 0, b_, yn - .02, z0, 0))
+            for i in range(n):
+                u, v = a + i * w + .015, a + (i + 1) * w - .015; L = [(z0 + .02, z1 - .02)] if tall else [(z0 + .02, 2.05), (2.08, z1 - .02)]
+                for p, q in L: bx("front", "oak_z", xw + d - .08, u, p, xw + d, v, q, .01) if ax == "y" else bx("front", "oak_z", u, yn - d, p, v, yn - d + .08, q, .01)
+                m = (u + v) / 2; h = (3.0, 4.6) if tall else None
+                if tall: bx("pull", "brushed_steel", xw + d, v - .16, h[0], xw + d + .07, v - .11, h[1], .01) if ax == "y" else bx("pull", "brushed_steel", v - .16, yn - d - .07, h[0], v - .11, yn - d, h[1], .01)
+                else: bx("pull", "brushed_steel", xw + d, m - .3, 2.55, xw + d + .07, m + .3, 2.59, .01) if ax == "y" else bx("pull", "brushed_steel", m - .3, yn - d - .07, 2.55, m + .3, yn - d, 2.59, .01)
+        run("y", Y(1.9), Y(10.2)); bx("counter", "counter", xw, Y(1.85), 2.85, xw + d + .08, Y(10.2), 3.0, .01); bx("splash", "counter", xw, Y(1.85), 3.0, xw + .06, Y(10.2), 4.6, 0); bx("fridge", "stainless", xw, Y(10.25), .2, xw + d + .05, Y(12.85), 7.0, .03); bx("fridge_gap", "black", xw + d + .04, Y(11.55) - .015, .25, xw + d + .06, Y(11.55) + .015, 6.95, 0); [bx("fhandle", "brushed_steel", xw + d + .12, Y(11.55) + s, 2.6, xw + d + .2, Y(11.55) + s + .08, 5.4, .02) for s in (-.3, .22)]; run("y", Y(12.9), Y(14.75), tall=True, z1=7.0, n=1); bx("over", "oak_z", xw, Y(10.25), 7.0, xw + d, Y(14.75), 8.2, .01)
+        x0, x1 = X(4.3), X(7.7); run("x", X(3.55), x0 - .03, n=1); run("x", x1 + .03, X(8.2), n=1); bx("range", "stainless", x0, yn - d - .06, .3, x1, yn - .05, 2.95, .02); bx("oven", "black", x0 + .25, yn - d - .09, .8, x1 - .25, yn - d - .05, 2.0, .02); tube([(x0 + .3, yn - d - .2, 2.2), (x1 - .3, yn - d - .2, 2.2)], .035, "brushed_steel"); [cyl("knob", "brushed_steel", x0 + .45 + .62 * i, 2.62, yn - d - .16, yn - d - .05, .07, axis="y", n=14) for i in range(6)]; bx("range_top", "black", x0 + .05, yn - d + .05, 2.95, x1 - .05, yn - .1, 3.02, .01); bx("hood", "plaster", x0 - .1, yn - 1.9, 5.8, x1 + .1, yn - .01, 6.7, .04); bx("hood", "plaster", x0 + .6, yn - 1.5, 6.7, x1 - .6, yn - .01, f1 - .95, .04); bx("hood_lip", "oak_x", x0 - .15, yn - 1.95, 5.65, x1 + .15, yn - .01, 5.82, .02); light((x0 + x1) / 2, yn - 1., 5.6, 2.4, .5, 8, warm)
+        for a, b_ in ((X(3.55), x0), (x1, X(8.2))): bx("counter", "counter", a, yn - d - .08, 2.85, b_, yn - .02, 3.0, .01)
+        bx("splash", "counter", X(3.55), yn - .06, 3.0, X(8.2), yn - .01, 5.6, 0); ix0, ix1, iy0, iy1 = X(6.0), X(8.9), Y(3.2), Y(9.9); bx("island", "oak_z", ix0 + .1, iy0 + .15, .3, ix1 - 1.1, iy1 - .15, 2.83, .01); bx("island_toe", "black", ix0 + .3, iy0 + .3, 0, ix1 - 1.3, iy1 - .3, .3, 0); bx("island_top", "counter", ix0, iy0, 2.83, ix1, iy1, 3.0, .015); [bx("island_end", "oak_z", ix0 + .05, y, 0, ix1 - .05, y + .16, 2.83, .01) for y in (iy0 + .02, iy1 - .18)]; [bx("ifront", "oak_z", ix0 + .03, iy0 + .25 + 1.86 * i, .32, ix0 + .1, iy0 + .25 + 1.86 * i + 1.83, 2.8, .01) for i in range(4)]
+        bx("sink", "black", ix0 + .5, Y(5.6), 2.99, ix0 + 1.8, Y(7.4), 3.005, 0); cyl("tap", "brushed_steel", ix0 + 2.0, Y(6.5), 3.0, 4.3, .045); tube([(ix0 + 2.0, Y(6.5), 4.3), (ix0 + 1.8, Y(6.5), 4.5), (ix0 + 1.4, Y(6.5), 4.5), (ix0 + 1.25, Y(6.5), 4.25)], .04, "brushed_steel"); [stool(ix1 + .15, Y(4.1 + 1.6 * i), 0, "E", 2.2, "chair_v3") for i in range(4)]; cyl("bowl", "white_ceramic", X(7.9), Y(8.6), 3.0, 3.35, .35, .65, n=36)
     # ---- landing library: books on the west wall, two chairs, glass guard to the hall
-    z = f1; x0, y0, y1 = X(23) + .02, Y(15.4), Y(21.4); w = (y1 - y0) / 3; H = [z + .12 + k * 1.2 for k in range(7)]; many("shelf_side", "oak_z", [(x0, y0 + k * w - .04, z, x0 + 1.05, y0 + k * w + .04, z + 7.4) for k in range(4)]); many("shelf", "oak_y", [(x0, y0, h, x0 + 1.05, y1, h + .08) for h in H]); S = {}
+    z = f1; x0, y0, y1 = X(23) + .02, Y(15.4), Y(21.4); w = (y1 - y0) / 3; H = [z + .12 + k * 1.2 for k in range(7)]; S = {}
+    if PF.PLAIN: PF.standards(b, x0, y0, y1, z, H, z + 7.4)
+    else: many("shelf_side", "oak_z", [(x0, y0 + k * w - .04, z, x0 + 1.05, y0 + k * w + .04, z + 7.4) for k in range(4)]); many("shelf", "oak_y", [(x0, y0, h, x0 + 1.05, y1, h + .08) for h in H])
     for k in range(3):
         for h in H[:-1]:
             y = y0 + k * w + .1
