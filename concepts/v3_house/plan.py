@@ -30,7 +30,7 @@ if FRONT == "open":                                              # the front doo
 if FRONT == "mirror":                                            # the foyer runs from wall to wall, oak wardrobe west and bench east; the wash room opens from the west hall beside the mudroom, where washer and dryer stand on each other; the walls beside the set-back glass are lined
     ROOMS |= {"Foyer": (0, [(23, 15, 37, SETBACK)], "hall"), "Library landing": (1, [(23, 15, 37, SETBACK)], "hall"), "Powder": (0, [(19 + P, 19 + P, 22, 23.7)], "bath"), "Mudroom and laundry": (0, [(12, 19 + P, 19, N0), (19, 23.7 + P, 22 - L, N0)], ""), "Gallery": (1, [(12, 21.5 + P, 22, SETBACK), (12, SETBACK, 22 - L, N0)], "hall"), "Stair hall": (0, [(38, 14.8 + P, 48, SETBACK), (38 + L, SETBACK, 48, N0)], "hall"),
               "Bath 2": (1, [(W0, 18.6 + P, 8., N0)], "bath"), "Closet 2": (1, [(W0, 14.3 + P, 8., 18.6)], "closet"), "Lobby 2": (1, [(8. + P, 14.3 + P, 11, N0)], "hall")}; del ROOMS["Coats"]
-    DOORS = [q for q in DOORS if "Coats" not in q and "Powder" not in q]; DOORS = [(l, 8. + P / 2, *q) if x == 7.57 else (l, x, *q) for l, x, *q in DOORS] + [(0, 20.7, 19.17, 2.3, "x", "West hall", "Powder")]
+    DOORS = [q for q in DOORS if "Coats" not in q and "Powder" not in q]; DOORS = [(l, 8. + P / 2, *q) if x == 7.57 else (l, x, *q) for l, x, *q in DOORS] + [(0, 20.5, 19.17, 2.3, "x", "West hall", "Powder")]
 OPENINGS = [("Kitchen", "Dining"), ("Dining", "Great hall"), ("West hall", "Foyer"), ("Foyer", "Great hall"), ("Foyer", "Stair hall"), ("Gallery", "Library landing"), ("Library landing", "Upper stair hall"), ("Loft: games, screen, studio", "Attic hall"), ("Lobby 3", "Closet 3"), ("Stair hall", "Upper stair hall"), ("Upper stair hall", "Attic hall")]
 OUT = [(0, 30, "N", "Foyer"), (0, 17, "N", "Mudroom and laundry"), (0, 30, "S", "Great hall")]
 T = .255 / .36                                                   # a tread, modules
@@ -86,7 +86,7 @@ POCKET = {"Powder"} if FRONT == "mirror" else set()                # doors that 
 if FRONT in DEEP:                                                # clear of the set-back glass: bench and chairs along the bare walls
     swap(0, [("r", 35.6, 20.4, 36.9, 25.2)], [("r", 35.6, 20.4, 36.9, 24)]); swap(1, [("r", 35.8, 18.7, 36.9, 25.9), ("r", 25.4, 22.8, 27.4, 24.9), ("r", 32.6, 22.8, 34.6, 24.9), ("c", 30, 23.8, .8)], [("r", 34.4, 18.7, 36.7, 21.), ("r", 34.4, 22.3, 36.7, 24.6), ("c", 35.9, 21.65, .47)])
 if FRONT == "mirror":
-    swap(0, [("r", 23.2, 24.9, 24.9, 26.1), ("c", 25.7, 25.4, .5), ("r", 20.3, 19.6, 22, 26.1), ("r", 15.9, 19.4, 18, 21.2), ("r", 18, 19.4, 20.1, 21.2), ("e", 54.1, 25, 4.6, 2.1)], [("r", 23.05, 19.25, 24.8, 24.6), ("e", 20.7, 22.8, 1.2, 1.5), ("r", 21.1, 20.2, 21.95, 21.6), ("r", 19.1, 24.15, 21.2, 26.2), ("r", 15.6, 19.4, 18.9, 20.7), ("e", 54, 25, 4.6, 2.1)])
+    swap(0, [("r", 23.2, 24.9, 24.9, 26.1), ("c", 25.7, 25.4, .5), ("r", 20.3, 19.6, 22, 26.1), ("r", 15.9, 19.4, 18, 21.2), ("r", 18, 19.4, 20.1, 21.2), ("e", 54.1, 25, 4.6, 2.1)], [("r", 23.05, 19.25, 24.8, 24.6), ("e", 20.7, 22.8, 1.2, 1.5), ("r", 21.15, 20.05, 22, 21.75), ("r", 19.1, 24.15, 21.2, 26.2), ("r", 15.6, 19.4, 18.9, 20.7), ("e", 54, 25, 4.6, 2.1)])
     swap(1, [("e", 3.2, 25.1, 2.6, 1.8), ("r", 5.4, 23.6, 7.35, 26.2), ("r", 1.8, 19.1, 3.2, 21.8), ("e", 2.5, 22.9, 1.5, 1.2), ("e", 54.6, 25, 4.4, 2)], [("r", 1.75, 23.2, 3.9, 26.25), ("r", 6.5, 21.9, 7.95, 25.2), ("e", 4.6, 19.8, 1.2, 1.5), ("e", 54, 25, 4.4, 2)])
 
 

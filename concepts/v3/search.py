@@ -38,7 +38,7 @@ TARGET = float(sys.argv[2]) if len(sys.argv) > 2 else 5500.
 if __name__ == "__main__":
     G = grid(float(sys.argv[1]) if len(sys.argv) > 1 else 1.); print(len(G), "cases", flush=True)
     with Pool(14) as p: R = [r for r in p.imap_unordered(one, G, chunksize=16) if r]
-    R.sort(key=lambda r: r["total"]); json.dump(R, open(sys.argv[3] if len(sys.argv) > 3 else "/games/Projects/RockHouse-v3/out/v3_search.json", "w")); print(len(R), "stand")
+    R.sort(key=lambda r: r["total"]); json.dump(R, open(sys.argv[3] if len(sys.argv) > 3 else "out/v3_search.json", "w")); print(len(R), "stand")
     f = lambda r: f"${r['total']/1e6:.2f}M n {r['S']['n']} R {r['S']['R']:.0f} ch {r['S']['chord']} t {r['S']['t']} T {r['S']['T']} ta {r['S']['ta']} hn {r['S']['haunch']} L {r['L']} w {r['w']} crown {min(r['crown'])}-{max(r['crown'])} loft {r['loft']} gsf {r['gsf']} snow {r['snow']} bare {r['bare']} q {r['quake']} {r['stones']} pcs {r['kw']} kW shell {r['shell']/1e6:.2f}"
     for hs in HS:
         for lo, hi in ((14, 16), (16, 17.2), (17.2, 18.5), (18.5, 23)):

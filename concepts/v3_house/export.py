@@ -68,10 +68,26 @@ def stones(h):
             if e: G.setdefault("out", []).append(split(box(b[0], b[2], b[3], b[5]), "y", b[1], b[4], e, n)); continue
             if FRONT in DEEP and part in ("W2", "W3") and b[4] > Y(SETBACK) + .5: p["mat"] = "recess"      # the sawn faces beside the set-back door stand in the weather
             m = solid(max(geoms(q.buffer(-.012, join_style=2)), key=lambda r: r.area), "x", b[0], b[3]).to_mesh(); G.setdefault("in_" + p["mat"], []).append((np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts)))
+    lo, hi = h.X[0] - M_ / 2, h.X[-1] + M_ / 2                            # the lime also stands behind the joints round the ends of other walls' stones that show in a face
+    for p in h.S:
+        if p["kind"] in ("slab", "ridge") or p.get("frame"): continue
+        b = p["m"].bounding_box()
+        for k, hit, r in (("S", b[1] < .01, (b[0], b[2], b[3], b[5])), ("N", b[4] > h.D - .01, (b[0], b[2], b[3], b[5])), ("W0", b[0] < lo + .01, (b[1], b[2], b[4], b[5])), ("W5", b[3] > hi - .01, (b[1], b[2], b[4], b[5]))):
+            if hit and p["part"] != k and k in core: core[k].append(box(*r))
     out = {}
     for k, L in G.items(): o = np.cumsum([0] + [len(v) for v, _ in L]); out["stones_" + k] = ({"out": "granite_rough", "roof": "granite_v3", "frame": "granite_v3", "in_recess": "granite_v3", "in_granite": "granite_in", "in_sandstone": "sandstone_v3"}[k], (np.concatenate([v for v, _ in L]), np.concatenate([t + a for (_, t), a in zip(L, o)])))
     for k, L in core.items():                                             # the lime behind the open joints
         g = unary_union([q.buffer(.03, join_style=2) for q in L]).buffer(-.05, join_style=2); i = "SN".find(k); w = M_; g = g if i >= 0 else g.intersection(box(.16, -99, h.D - .16, 99)); out["core_" + k] = ("lime_joint", solid(g, "y", *((.12, w - .1) if i == 0 else (h.D - w + .1, h.D - .12))) if i >= 0 else solid(g, "x", *(lambda x: (x - w / 2 + (.12 if k == "W0" else .05), x + w / 2 - (.12 if k == "W5" else .05)))(h.X[int(k[1])])))
+    for k, L in {q: [p["poly"] for p in h.S if p["part"] == q and p["kind"] not in ("slab", "ridge") and not p.get("frame")] for q in ("W1", "W2", "W3", "W4")}.items():
+        U = unary_union([q.buffer(.02, join_style=2) for q in L])          # a gap between stones that no joint covers (beside the shoulders of the arches): packed with bedding lime, 1/4 in back from the faces
+        gap = [Polygon(r) for q in geoms(U) for r in q.interiors if Polygon(r).area < 1.]
+        if gap: x = h.X[int(k[1])]; out["core_" + k + "p"] = ("lime_joint", solid(unary_union(gap).buffer(.1, join_style=2).difference(unary_union([q.buffer(-.012, join_style=2) for q in L])), "x", x - M_ / 2 + .021, x + M_ / 2 - .021))
+    for k, y, sy in (("Sc", 0., 1), ("Nc", h.D, -1)):                    # and in the four corners, where the two walls' cores do not meet
+        M = None
+        for x, sx in ((lo, 1), (hi, -1)):
+            top = max(b[5] for p, b in ((p, p["m"].bounding_box()) for p in h.S if p["kind"] not in ("slab", "ridge")) if abs((b[0] if sx > 0 else b[3]) - x) < .01 and abs((b[1] if sy > 0 else b[4]) - y) < .01)
+            q = solid(box(min(x + .021 * sx, x + .45 * sx), -1.4, max(x + .021 * sx, x + .45 * sx), top - .03), "y", min(y + .021 * sy, y + .45 * sy), max(y + .021 * sy, y + .45 * sy)); M = q if M is None else M + q
+        out["core_" + k] = ("lime_joint", M)
     return out
 
 
@@ -92,7 +108,7 @@ def windows(h):
         """The set-back front between the two middle walls: a third of it oak boards from the ground to the eaves, the rest glass with the oak door in it."""
         u0, u1, top = X(23), X(37), h.head - .95; w = (u1 - u0) / 6; e = [u0 + w * i for i in range(7)]; fr, mu, hd, f0, f1 = .3, .2, Z(6) + .32, Z(9) + .2, Z(10) + .1; A = box(u0, 0, u1, top)
         if FRONT == "mirror":                                             # oak a sixth wide at both ends, the door in the middle
-            leaf = box(-1.85, .06, 1.85, hd); D_ = unary_union([box(u0 + fr, .08, e[1] - mu / 2, top - fr), box(e[5] + mu / 2, .08, u1 - fr, top - fr), box(e[1] + mu / 2, f0, e[5] - mu / 2, f1), leaf]); bars = [box(u0, 0, u0 + fr, top), box(u1 - fr, 0, u1, top), box(u0, top - fr, u1, top), box(e[1], 0, e[2], .22), box(e[4], 0, e[5], .22), box(e[2], 0, e[4], .06), box(e[1], hd + .08, e[5], hd + .28), box(e[1], f0 - .16, e[5], f0), box(e[1], f1, e[5], f1 + .16), box(e[1], Z(14), e[5], Z(14) + mu), box(e[3] - mu / 2, hd + .1, e[3] + mu / 2, top), leaf.buffer(.14, join_style=2)] + [box(x - mu / 2, 0, x + mu / 2, top) for x in (e[1], e[2], e[4], e[5])]
+            leaf = box(-1.85, .06, 1.85, hd); D_ = unary_union([box(u0 + fr, 0, e[1] - mu / 2, top - fr), box(e[5] + mu / 2, 0, u1 - fr, top - fr), box(e[1] + mu / 2, f0, e[5] - mu / 2, f1), leaf]); bars = [box(u0, 0, u0 + fr, top), box(u1 - fr, 0, u1, top), box(u0, top - fr, u1, top), box(e[1], 0, e[2], .22), box(e[4], 0, e[5], .22), box(e[2], 0, e[4], .06), box(e[1], hd + .08, e[5], hd + .28), box(e[1], f0 - .16, e[5], f0), box(e[1], f1, e[5], f1 + .16), box(e[1], Z(14), e[5], Z(14) + mu), box(e[3] - mu / 2, hd + .1, e[3] + mu / 2, top), leaf.buffer(.14, join_style=2)] + [box(x - mu / 2, 0, x + mu / 2, top) for x in (e[1], e[2], e[4], e[5])]
             F_ = unary_union(bars).intersection(A).difference(D_); return F_, A.difference(F_).difference(D_), D_
         oak_ = [box(u0 + fr, .08, e[2] - mu / 2, top - fr), box(e[2] + mu / 2, f0, u1 - fr, f1)]; leaf = box(-1.85, .06, 1.85, hd); bars = [box(u0, 0, u0 + fr, top), box(u1 - fr, 0, u1, top), box(u0, top - fr, u1, top), box(e[4], 0, u1, .22), box(e[2], 0, e[4], .06), box(e[2], hd + .08, u1, hd + .28), box(e[2], f0 - .16, u1, f0), box(e[2], f1, u1, f1 + .16), box(e[2], Z(14), u1, Z(14) + mu)] + [box(x - mu / 2, 0, x + mu / 2, top) for x in (e[2], e[4], e[5])] + [box(e[3] - mu / 2, hd + .1, e[3] + mu / 2, top), leaf.buffer(.14, join_style=2)]
         D_ = unary_union(oak_ + [leaf]); F_ = unary_union(bars).intersection(A).difference(D_); return F_, A.difference(F_).difference(D_), D_
@@ -128,8 +144,11 @@ def under(h, d):
     L = [tuple(h.P0 + k * h.step + h.sa * h.u) for k in range(h.nr)]; s = h.c / h.r; y0, z0 = L[0]; f = lambda y: z0 + (y - y0) * s - d / math.cos(math.atan(s)) - .2; return Polygon([(M_, 0), (M_, f(M_)), (h.D / 2, f(h.D / 2)), (h.D - M_, f(M_)), (h.D - M_, 0)]).intersection(box(0, h.head, 99, 99))
 
 
+BATH_FLOOR = .025                                                # ft the stone finish of an upper bath stands over the boards
+
+
 def inside(h):
-    out = {}; g = h.g; O = h.open; li = .85; lin, oak = [], []; cl = .10
+    out = {}; g = h.g; O = h.open; li = .85; lin, oak = [], []; cl = 0.                             # in the model solid from the stone to the lining's face: a hollow would be open at every free end and reveal. The design keeps its drained gap of 1 1/4 in (.10 ft) behind the lining
     for i in range(5):                                                    # linings of the long sides, both floors; the great hall is all glass to the lake
         x0, x1 = X(g[i] + 1), X(g[i + 1]); holes = {s: unary_union([box(X(g[i] + 1 + o[0]), o[2], X(g[i] + 1 + o[1]), min(o[3], 90)) for o in O[s][i]]) for s in "SN"}
         for s, a, b in (("S", M_ + cl, M_ + li), ("N", h.D - M_ - li, h.D - M_ - cl)): lin.append(solid(box(x0, 0, x1, h.head).difference(holes[s]), "y", a, b))
@@ -137,16 +156,39 @@ def inside(h):
     for i, a, b in ((0, X(1) + cl, X(1) + li), (5, X(59) - li, X(59) - cl)): lin.append(solid(unary_union([box(M_, 0, h.D - M_, h.head), under(h, .6)]).difference(unary_union([box(o[0] * M_, o[2], o[1] * M_, o[3]) for o in O["walls"][i]])), "x", a, b))
     y1, rec = Y(SETBACK), FRONT in DEEP
     if rec: lin += [cube(X(22) - li, y1, 0, X(22) - cl, h.D - M_ - cl, h.head), cube(X(38) + cl, y1, 0, X(38) + li, h.D - M_ - cl, h.head)]        # the two walls beside the set-back front, lined on their warm side
-    out["lining"] = ("plaster", add(lin)); f1, f2 = h.second, h.head; bay = lambda z0, z1, d=.3: [cube(X(23) - .02, y1 + d, z0, X(37) + .02, h.D + 9, z1)] if rec else []
+    f1, f2 = h.second, h.head; t, fr_ = .06, .87; runs = {0: [], 1: [], 2: []}        # reveals: plaster carried from the lining's face to the frame's (which stands .88 in from the outer face) round every window and door
+    for s, i, axis, out_, sg, u0, u1, z0, z1 in [(s, i, "y", 0. if s == "S" else h.D, 1 if s == "S" else -1, X(g[i] + 1 + o[0]), X(g[i] + 1 + o[1]), o[2], min(o[3], h.head)) for s in "SN" for i in range(5) if (s, i) != ("S", 2) and not (rec and (s, i) == ("N", 2)) for o in O[s][i]] + [
+            ("W", i, "x", X(0) if i == 0 else X(60), 1 if i == 0 else -1, o[0] * M_, o[1] * M_, o[2], min(o[3], h.head)) for i in (0, 5) for o in O["walls"][i]]:
+        d0, d1 = sorted((out_ + sg * fr_, out_ + sg * (M_ + li))); floors = [(l, z) for l, z in enumerate((0., f1, f2)) if z0 - .2 <= z < z1 - .5]
+        side = [box(u0, z0, u0 + t, z1), box(u1 - t, z0, u1, z1), box(u0, z1 - t, u1, z1)] + ([] if any(abs(z0 - z) < .2 for z in (0., f1, f2)) else [box(u0, z0, u1, z0 + t)])
+        lin.append(solid(unary_union(side), axis, d0, d1))
+        e0, e1 = sorted((out_ + sg * fr_, out_ + sg * (M_ + .002)))        # and the floors run out to the frame there
+        for l, z in floors:
+            if (s, i) == ("N", 3) and l: continue                          # the stair well
+            runs[l].append(cube(u0, e0, z - (.4 if l == 0 else .95), u1, e1, z) if axis == "y" else cube(e0, u0, z - (.4 if l == 0 else .95), e1, u1, z))
+    for y0_, y1_ in ((h.D - M_ - li, h.D - M_),):                          # over the stair well the wall's lining goes up to meet the slope
+        lin.append(solid(under(h, 1.0).intersection(box(y0_, h.head - .01, y1_, h.head + 6)), "x", X(38), X(48)))
+    if rec: lin.append(solid(under(h, 1.0).intersection(box(Y(SETBACK), h.head - .01, h.D - M_, h.head + 6)), "x", X(38), X(38) + li))   # and the side lining of the set-back front with it, or its top is a ledge
+    out["lining"] = ("plaster", add(lin)); bay = lambda z0, z1, d=.3: [cube(X(23) - .02, y1 + d, z0, X(37) + .02, h.D + 9, z1)] if rec else []
     if rec: out["paving"] = ("flags_out", cube(X(23) + .01, y1 + .3, -.4, X(37) - .01, h.D + .05, -.06)); out["soffit"] = ("oak_y", cube(X(23) + .01, y1 - .1, h.head - .55, X(37) - .01, h.D - .12, h.head - .4))
     deck = lambda z, holes, t=.95: add([cube(X(g[i] + 1), M_, z - t, X(g[i + 1]), h.D - M_, z) for i in range(5)]) - add(holes)
-    ST = PL.FLIGHTS; well1 = cube(X(38), Y(18.07), f1 - 2, X(48), Y(26.28), f1 + 1); well2 = cube(X(38), Y(18.8), f2 - 2, X(48), Y(25.7), f2 + 1); out["floor"] = ("floor", cube(X(1), M_, -.4, X(59), h.D - M_, 0) - add(bay(-1, 1))); out["deck1"] = ("oak_y", deck(f1, [cube(X(23) - .1, 0, f1 - 2, X(37) + .1, Y(15), f1 + 1), well1] + bay(f1 - 2, f1 + 1, .06))); out["deck2"] = ("oak_y", deck(f2, [well2]))
+    ST = PL.FLIGHTS; well1 = cube(X(38), Y(18.07), f1 - 2, X(48), h.D, f1 + 1); well2 = cube(X(38), Y(18.8), f2 - 2, X(48), h.D, f2 + 1); out["floor"] = ("floor", cube(X(1), M_, -.4, X(59), h.D - M_, 0) - add(bay(-1, 1))); out["deck1"] = ("oak_y", deck(f1, [cube(X(23) - .1, 0, f1 - 2, X(37) + .1, Y(15), f1 + 1), well1] + bay(f1 - 2, f1 + 1, .06))); out["deck2"] = ("oak_y", deck(f2, [well2]) + cube(X(23) + .01, .87, f2 - .95, X(37) - .01, M_ + .002, f2))       # and out to the great hall's tall window, or one sees up past the floor's edge
+    wet, sills = [], []; t = PL.P / 2 * M_                                # the upper baths: honed flags from wall to wall as a thin finish on the boards, a stone threshold in the doorway
+    for n in ("Bath 2", "Bath 3", "Bath 4", "Bath 5"):
+        l, boxes, _ = PL.ROOMS[n]; z = (0, f1, f2)[l]
+        for x0, y0, x1, y1 in boxes: wet.append(cube(X(x0) - .03, Y(1 if l == 2 else y0) - .03, z - .01, X(x1) + .03, Y(y1) + .03, z + BATH_FLOOR))
+        for k, x, y, w, q, *rooms in PL.DOORS:
+            if n in rooms: u, v = (w * M_ / 2 - .13, t + .03) if q == "x" else (t + .03, w * M_ / 2 - .13); sills.append(cube(X(x) - u, Y(y) - v, z - .012, X(x) + u, Y(y) + v, z + .045))
+    out["bath_floors"] = ("floor", add(wet)); out["bath_thresholds"] = ("floor", add(sills))
+    out["stair_fascia"] = ("oak_x", add([cube(X(38), Y(y) - .002, z - .962, X(48), Y(y) + .05, z) for y, z in ((18.07, f1), (18.8, f2))]))   # the floors' edges on the south side of the stair well, grain along the edge
     for l in range(3):                                                    # partitions, as plan.py leaves them between its rooms
         z0, z1 = [(0, f1 - .95), (f1, f2 - .95), (f2, 60)][l]; R = [box(X(b[0]), Y(b[1]), X(b[2]), Y(b[3])) for r in PL.ROOMS.values() if r[0] == l for b in r[1]]; yS, yN = (M_ + li, h.D - M_ - li) if l < 2 else (5 * M_, 23 * M_); clear = unary_union([box(X(a + 1) + (li if a == 0 else 0), yS, X(b) - (li if b == 59 else 0), yN if not rec or a != g[2] or l == 2 else y1 - .1) for a, b in zip(g, g[1:])])
         void = [box(X(23), 0, X(37), Y(15))] if l == 1 else []; void += [box(X(38), Y(18.07), X(48), Y(26.3))] if l == 1 else [box(X(38), Y(18.8), X(48), Y(23))] if l == 2 else []; W = clear.difference(unary_union([r.buffer(.002, join_style=2) for r in R + void])).buffer(-.02, join_style=2).buffer(.02, join_style=2)
         D = [box(X(x - w / 2), Y(y - .6), X(x + w / 2), Y(y + .6)) if q == "x" else box(X(x - .6), Y(y - w / 2), X(x + .6), Y(y + w / 2)) for k, x, y, w, q, *_ in PL.DOORS if k == l]; m = solid(W, "z", z0, z1) - add([solid(d, "z", z0 - .1, z0 + 7.0) for d in D] or [Manifold()])
         if l == 2: m = m ^ solid(under(h, 1.05), "x", -60, 60)
         out[f"partitions{l}"] = ("plaster", m)
+    for l, n in enumerate(("floor", "deck1", "deck2")):
+        if runs[l]: out[n] = (out[n][0], out[n][1] + add(runs[l]))
     fins = []                                                            # stairs: stone fins let into the bare inner walls, landings between them
     for k, x0, x1, y, s, n, z0, z1 in ST:
         r = (z1 - z0) / (n + 1)

@@ -50,6 +50,7 @@ def convert(old, honed=False):
     if n == "honed_black": return [material(n, "counter", (.22, .22, .24), rough=.3)], TILE["counter"], None               # honed black granite: the counter granite, darkened
     if n == "granite_tread": return [material(n, "granite_d", (.6, .6, .62), rough=.62)], TILE["granite"], None          # dark flamed fins: the light granite, tinted
     if n in TILE: return [material(n, n, rough=ROUGH[n])], TILE[n], ax or ("z" if n == "oak_door" else None)
+    if n.startswith("glass_"): return [material(n, None, (.92, .94, .94) if n == "glass_frost" else (.75, .86, .84), .35 if n == "glass_frost" else .03, 0, .55 if n == "glass_frost" else .16)], (1, 1), None      # v3: the switchable panes (bathroom, beside the door) and the one that is always frosted
     if n == "glass": return [material(n, None, (.75, .86, .84), .03, 0, .16)], (1, 1), None
     if n == "screen": return [material(n, None, (0, 0, 0), 1, emit=(.5, .6, .7), es=1.0)], None, None
     if n == "needles": return [material(n, None, (.022, .055, .02), .85)], (1, 1), None

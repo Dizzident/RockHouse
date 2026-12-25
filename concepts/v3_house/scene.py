@@ -7,7 +7,7 @@ from pathlib import Path
 import bpy
 import numpy as np
 from mathutils import Vector
-ROOT = Path(__file__).resolve().parents[2]; MAIN = Path(os.environ.get("RH_MAIN", ROOT.parent / "RockHouse")); FRONT = os.environ.get("RH_FRONT", "mirror"); DEEP = FRONT in ("open", "mirror"); D = ROOT / ("out/v3_house" + ("" if FRONT == "mirror" else "_" + FRONT)); F = .3048; X0 = 56.                      # x of the middle of the house on v2's lot
+ROOT = Path(__file__).resolve().parents[2]; MAIN = Path(os.environ.get("RH_MAIN", ROOT)); FRONT = os.environ.get("RH_FRONT", "mirror"); DEEP = FRONT in ("open", "mirror"); D = ROOT / ("out/v3_house" + ("" if FRONT == "mirror" else "_" + FRONT)); F = .3048; X0 = 56.                      # x of the middle of the house on v2's lot
 A = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []; M_ = .36 / .3048; X = lambda m: (m - 30) * M_; Y = Z = lambda m: m * M_
 # name: eye, target, lens mm, exposure, sun (height, bearing it comes from: 180 = south) or None for the scene's own
 SHOTS = dict(lake=((-50, -74, 5.2), (3, 6, 14.5), 27, .35, (40, 222)), front=((0, -96, 6), (0, 0, 17), 28, .35, (44, 205)), entrance=((40, 96, 5.2), (-1, 33, 14.5), 27, .7, (34, 292)), street=((3, 128, 5.6), (0, 33, 15.5), 30, .7, (34, 300)), door=((13, 62, 5.4), (-1.5, 30, 8.6), 26, .7, (34, 300)), dusk=((3, 128, 5.6), (0, 33, 15.5), 30, 2.4, (-2.0, 292)), porch=((-9, 60, 5.4), (1.0, 30, 9.0), 24, .7, (34, 300)), aerial=((-74, -104, 52), (2, 12, 10), 30, .25, (40, 238)),
@@ -148,13 +148,8 @@ def furnish(b, I):
     if FRONT == "mirror":                                               # the foyer's oak wardrobe opposite the bench; a wash stand and mirror in the main bath, seen when its glass is clear
         yy = [19.25 + 1.78 * k for k in range(4)]; bx("wardrobe", "oak_z", X(23) + .02, Y(19.25), .3, X(24.72), Y(yy[3]), 8.0, .01); bx("wardrobe_toe", "black", X(23) + .02, Y(19.3), 0, X(24.5), Y(yy[3]) - .05, .3, 0)
         for p, q in zip(yy, yy[1:]): bx("wardrobe_door", "oak_z", X(24.72), Y(p) + .012, .32, X(24.72) + .07, Y(q) - .012, 7.98, .008); bx("pull", "brushed_steel", X(24.72) + .07, Y(q) - .2, 3.2, X(24.72) + .13, Y(q) - .16, 4.6, .01)
-        bx("wash_stand", "oak_x", X(50), Y(19.45), 1.0, X(54.6), Y(21.0), 2.75, .02); bx("wash_top", "counter", X(49.95), Y(19.42), 2.75, X(54.65), Y(21.1), 2.88, .01); bx("wash_mirror", "mirror" if "mirror" in MAT else "glass", X(50.3), Y(19.40), 3.9, X(54.3), Y(19.46), 7.0, 0); light(X(5), Y(23.4), f2 - 1., 4, 4, 20, warm)
-    # ---- bedrooms as seen from outside: beds and lamps; light in the rooms
-    for x, y, zz, w in ((X(5), Y(14.2), f1, 5.), (X(55), Y(13.7), f1, 5.)): bx("mattress", "bed_linen", x - w / 2, y - 6.8, zz + .85, x + w / 2, y - .1, zz + 1.7, .14); bx("headboard", "oak_z", x - w / 2 - .2, y - .2, zz, x + w / 2 + .2, y, zz + 3.6, .03)
-    bx("mattress", "bed_linen", X(52.6), Y(4.7), .85, X(58.1), Y(10.1), 1.7, .14); bx("headboard", "oak_z", X(58.05), Y(4.5), 0, X(58.25), Y(10.3), 3.6, .03); bx("mattress", "bed_linen", X(12.2), Y(4.4), f1 + .85, X(17.8), Y(8.8), f1 + 1.7, .14)
-    [lamp(x, y, zz) for x, y, zz in ((X(57.6), Y(4.0), 1.7), (X(57.6), Y(10.8), 1.7), (X(2.3), Y(13.6), f1 + 1.7), (X(12.7), Y(3.7), f1 + 1.7), (X(57.7), Y(13.1), f1 + 1.7), (X(46.6), Y(9.6), f1 + 2.5))]
-    for x, y, zz, sx, sy, p in ((30, 17, f1 - 1., 12, 2, 26), (31.5, 22, f1 - 1., 5, 5, 26), (17, 17, f1 - 1., 8, 1, 12), (43, 21, f2 - 1., 4, 4, 40), (43, 16.5, f1 - 1., 6, 1.5, 14), (43, 8, f1 - 1., 5, 5, 26), (54, 8, f1 - 1., 5, 5, 20), (30, 21, f2 - 1., 8, 4, 40), (30, 8, f2 - 1., 9, 9, 60), (17, 8, f2 - 1., 5, 5, 26), (6, 8, f2 - 1., 5, 5, 26), (43, 8, f2 - 1., 5, 5, 26), (54, 8, f2 - 1., 5, 5, 26), (17, 24, f2 - 1., 6, 1, 14), (6, 8, f1 - 1., 4, 5, 16), (17, 23, f1 - 1., 5, 4, 20), (54, 23, f1 - 1., 5, 4, 20), (54, 23, f2 - 1., 5, 4, 20), (6, 14, f2 + 8., 4, 4, 30), (54, 14, f2 + 8., 4, 4, 30)): light(X(x), Y(y), zz, sx, sy, p, warm)
-    light(0, Y(28) + 3.5, 9.4, 3, 2, 14, warm) if FRONT == "now" else light(0, Y(29.1), Z(8) - .06, 4, .5, 10, warm) if FRONT == "lined" else light(1.5, Y(26.6), Z(18) - .6, 9, .4, 40, warm)
+    # ---- every other room, its doors and the light fittings (rooms.py)
+    if FRONT == "mirror": sys.path.insert(0, str(Path(__file__).parent)); import rooms; rooms.rooms(b, I, MAIN)      # the earlier sketches of the front keep their bare rooms
 
 
 # ------------------------------------------------------------ the lot
