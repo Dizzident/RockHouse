@@ -89,9 +89,9 @@ def build_objects():
 
 
 def arrays(o):
-    """Vertices, loop vertex index, loop start and total per face, normals, smooth flags."""
-    me = o.data; nv, nl, nf = len(me.vertices), len(me.loops), len(me.polygons); v = np.empty(nv * 3, "f4"); me.vertices.foreach_get("co", v); lv = np.empty(nl, "i4"); me.loops.foreach_get("vertex_index", lv); s = np.empty(nf, "i4"); me.polygons.foreach_get("loop_start", s); t = np.empty(nf, "i4"); me.polygons.foreach_get("loop_total", t); n = np.empty(nf * 3, "f4"); me.polygons.foreach_get("normal", n); sm = np.empty(nf, bool); me.polygons.foreach_get("use_smooth", sm)
-    return dict(v=v.reshape(-1, 3).astype("f8"), lv=lv, s=s, t=t, n=n.reshape(-1, 3).astype("f8"), smooth=sm)
+    """Vertices, loop vertex index, loop start and total per face, normals, smooth flags, sharp edges (vertex pairs, lower number first)."""
+    me = o.data; nv, nl, nf = len(me.vertices), len(me.loops), len(me.polygons); v = np.empty(nv * 3, "f4"); me.vertices.foreach_get("co", v); lv = np.empty(nl, "i4"); me.loops.foreach_get("vertex_index", lv); s = np.empty(nf, "i4"); me.polygons.foreach_get("loop_start", s); t = np.empty(nf, "i4"); me.polygons.foreach_get("loop_total", t); n = np.empty(nf * 3, "f4"); me.polygons.foreach_get("normal", n); sm = np.empty(nf, bool); me.polygons.foreach_get("use_smooth", sm); e = np.empty(len(me.edges) * 2, "i4"); me.edges.foreach_get("vertices", e); sh = np.empty(len(me.edges), bool); me.edges.foreach_get("use_edge_sharp", sh)
+    return dict(v=v.reshape(-1, 3).astype("f8"), lv=lv, s=s, t=t, n=n.reshape(-1, 3).astype("f8"), smooth=sm, sharp=np.sort(e.reshape(-1, 2)[sh], 1).astype("i8"))
 
 
 def merged(name, parts, uvs, mats=None, slots=None):
@@ -101,6 +101,7 @@ def merged(name, parts, uvs, mats=None, slots=None):
     for m in slots or []: me.materials.append(m)
     if mats is not None: me.polygons.foreach_set("material_index", np.concatenate(mats).astype("i4"))
     me.polygons.foreach_set("use_smooth", np.concatenate([p["smooth"] for p in parts])); me.update(calc_edges=True); assert not me.validate(), "mesh needed repair"
+    e = np.empty(len(me.edges) * 2, "i4"); me.edges.foreach_get("vertices", e); e = np.sort(e.reshape(-1, 2), 1).astype("i8"); h = np.concatenate([p["sharp"] + nv[i] for i, p in enumerate(parts)]); me.edges.foreach_set("use_edge_sharp", np.isin(e[:, 0] * len(V) + e[:, 1], h[:, 0] * len(V) + h[:, 1])); me.update()       # without them the light is that of a rounded edge: a tub's rim, the joints of a round column (its long faces are then lit with tilted normals over their whole height)
     u = me.uv_layers.new(name="UVLM"); u.data.foreach_set("uv", np.concatenate(uvs).astype("f4").ravel()); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
 
 
@@ -495,9 +496,9 @@ class OIDN:
 
 
 def smooth_seams(o, a, size):
-    """Sample points along edges that are shaded smoothly but cut in UV1: matching texel positions on both sides."""
+    """Sample points along edges that are shaded smoothly (not the sharp ones) but cut in UV1: matching texel positions on both sides."""
     uv = uv_of(o) * size; nf = len(a["s"]); face = np.repeat(np.arange(nf), a["t"]); i = np.arange(len(a["lv"])); last = a["s"] + a["t"] - 1; nx = i + 1; nx[last] = a["s"]; v0, v1 = a["lv"][i], a["lv"][nx]; sw = v0 > v1; key = np.where(sw, v1, v0).astype("i8") * len(a["v"]) + np.where(sw, v0, v1); A_ = np.where(sw[:, None], uv[nx], uv[i]); B_ = np.where(sw[:, None], uv[i], uv[nx])
-    k = np.argsort(key, kind="stable"); e = np.flatnonzero(key[k[1:]] == key[k[:-1]]); p, q = k[e], k[e + 1]; L = lambda z: np.linalg.norm(B_[z] - A_[z], axis=1); gap = np.maximum(np.abs(A_[p] - A_[q]).max(1), np.abs(B_[p] - B_[q]).max(1)); m = a["smooth"][face[p]] & a["smooth"][face[q]] & (gap > .01) & (L(p) > 1e-3) & (L(q) > 1e-3); p, q = p[m], q[m]
+    k = np.argsort(key, kind="stable"); e = np.flatnonzero(key[k[1:]] == key[k[:-1]]); p, q = k[e], k[e + 1]; L = lambda z: np.linalg.norm(B_[z] - A_[z], axis=1); gap = np.maximum(np.abs(A_[p] - A_[q]).max(1), np.abs(B_[p] - B_[q]).max(1)); m = a["smooth"][face[p]] & a["smooth"][face[q]] & ~np.isin(key[p], a["sharp"][:, 0] * len(a["v"]) + a["sharp"][:, 1]) & (gap > .01) & (L(p) > 1e-3) & (L(q) > 1e-3); p, q = p[m], q[m]
     n = np.ceil(np.maximum(L(p), L(q)) * 2).astype(int) + 1; r = np.repeat(np.arange(len(p)), n); t = ((np.arange(len(r)) - np.repeat(np.cumsum(n) - n, n)) / np.repeat(np.maximum(n - 1, 1), n))[:, None]; f = lambda z: A_[z][r] * (1 - t) + B_[z][r] * t - .5; return f(p), f(q)
 
 
