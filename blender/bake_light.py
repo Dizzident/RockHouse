@@ -7,6 +7,7 @@ prep   same meshes as export_viewer.py (its functions are reused), finds faces n
 bake   Cycles: validity (texels buried in other solids), lamps, sky; raw float images go to --work as .npy
 post   copies the .glb to --out, discards buried texels, caps the buried-share correction, OpenImageDenoise lightmap filter, dilation, 3D refit on CURVED materials, half-float EXR, atlases.json, ready.json
 check  rasterises UV1 and counts overlapping texels
+score  (on request) a few hundred faces of every atlas baked by themselves with fine texels, against the finished maps, and with --old DIR against older ones: after any change to post
 Values are irradiance / pi (scene-linear Rec.709): outgoing diffuse radiance = albedo * value."""
 import argparse
 import ctypes
@@ -23,7 +24,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parent.parent; F = .3048
-ap = argparse.ArgumentParser(); ap.add_argument("--quality", default="draft"); ap.add_argument("--stage", default="prep,bake,post,check"); ap.add_argument("--work", default=None); ap.add_argument("--out", default=None); ap.add_argument("--only", default=""); ap.add_argument("--house", default="", help="v3: the folder with model.json and textures/; its lightmaps/ is the default --out")
+ap = argparse.ArgumentParser(); ap.add_argument("--quality", default="draft"); ap.add_argument("--stage", default="prep,bake,post,check"); ap.add_argument("--work", default=None); ap.add_argument("--out", default=None); ap.add_argument("--only", default=""); ap.add_argument("--old", default="", help="score: the folder with the maps to compare with"); ap.add_argument("--house", default="", help="v3: the folder with model.json and textures/; its lightmaps/ is the default --out")
 ap.add_argument("--spp", type=float, default=1, help="multiplies all sample counts"); ap.add_argument("--shots", default=""); ap.add_argument("--size", type=int, default=960)
 A = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []); HOUSE = Path(A.house).resolve() if A.house else None; A.out = A.out or str((HOUSE or ROOT / "out") / "lightmaps"); A.work = A.work or (str(HOUSE / "lightmaps" / "work") if HOUSE else "/tmp/bake_light"); MODEL = (HOUSE or ROOT / "out") / "model.json"; WORK = Path(A.work); OUT = Path(A.out); WORK.mkdir(parents=True, exist_ok=True); OUT.mkdir(parents=True, exist_ok=True)
 DRAFT = A.quality == "draft"; SRC = bpy.data.filepath
@@ -630,7 +631,9 @@ def uv_of(o, layer="UVLM"): a = np.empty(len(o.data.loops) * 2, "f4"); o.data.uv
 def post():
     bpy.ops.wm.open_mainfile(filepath=str(WORK / f"bake_{A.quality}.blend")); info = json.load(open(WORK / f"prep_{A.quality}.json")); dn = OIDN(); files = ["house_lm.glb"]; (OUT / "ready.json").unlink(missing_ok=True); glb = WORK / f"house_lm_{A.quality}.glb"; shutil.copy(glb, OUT / "house_lm.tmp.glb"); os.replace(OUT / "house_lm.tmp.glb", OUT / "house_lm.glb")
     for at, I in info["atlases"].items():
-        o = bpy.data.objects["BAKE_" + at]; a = arrays(o); res = I["resolution"]; who = np.full((res, res), -1, "i4"); cov = coverage(res, uv_of(o), a["s"], a["t"], who); I["overlapping_texels"] = int((cov > 1).sum()); I["covered_texels"] = int((cov > 0).sum()); f, near = np.moveaxis(np.load(WORK / f"{A.quality}_valid_{at}.npy")[..., :2], 2, 0); inside = cov > 0; buried = inside & ((f > .75) | (near > .9)); ok = inside & ~buried; loose = inside & (f <= .75)
+        o = bpy.data.objects["BAKE_" + at]; a = arrays(o); res = I["resolution"]; who = np.full((res, res), -1, "i4"); cov = coverage(res, uv_of(o), a["s"], a["t"], who); I["overlapping_texels"] = int((cov > 1).sum()); I["covered_texels"] = int((cov > 0).sum()); f, near = np.moveaxis(np.load(WORK / f"{A.quality}_valid_{at}.npy")[..., :2], 2, 0); light = {k: np.nan_to_num(np.load(WORK / f"{A.quality}_{k}_{at}.npy"), nan=0, posinf=0, neginf=0) for k in ("lamps", "sky")}
+        edge = (cov == 0) & (f < .15) & (near < .35) & ((light["lamps"].max(2) > 0) | (light["sky"].max(2) > 0)); I["edge_texels"] = int(edge.sum()); inside = (cov > 0) | edge         # Blender also bakes texels that only touch a face, their centre just outside it. In the open they hold light of their own, on a strip two texels wide the only good light there is (a base board's front edge, 2026-12-25); the others are left out: part-buried ones, scaled up, were brighter than the soft shadow along a wall, and one in a crack made its neighbours count as covered
+        buried = inside & ((f > .75) | (near > .9)); ok = inside & ~buried; loose = inside & (f <= .75)
         if not at.startswith("exterior"):                                       # texels half behind a cabinet or panel: take the open side's value
             g = buried.copy()
             for d in ((0, 1), (0, -1), (1, 0), (-1, 0)): g |= np.roll(buried, d, (0, 1))
@@ -641,7 +644,7 @@ def post():
             alone = inside & (f > .3) & (f < .985) & (near < .75) & (open_mean(f[..., None], inside & (f < .15))[1] == 0); lone, close = beside(o, a, res, who, alone, inside & (f < .05)); log("strips in", at, len(lone), "texels")
         x, y, p = I["hidden_patch"]; seams = smooth_seams(o, a, res); sp = surface_points(o, a, res, CURVED, cov); I["curved_texels"] = 0 if sp is None else len(sp["idx"])
         for kind in ("lamps", "sky"):
-            raw = np.nan_to_num(np.load(WORK / f"{A.quality}_{kind}_{at}.npy"), nan=0, posinf=0, neginf=0); top = raw[inside & (f < .05)].max(); nb, nw = open_mean(raw, inside & (f < .02)); cor = raw / np.maximum(1 - f, .2)[..., None]; n2, w2 = open_mean(raw, inside & (f < .15)); dim = raw.mean(2) < .35 * (1 - f) * n2.mean(2)
+            raw = light[kind]; top = raw[inside & (f < .05)].max(); nb, nw = open_mean(raw, inside & (f < .02)); cor = raw / np.maximum(1 - f, .2)[..., None]; n2, w2 = open_mean(raw, inside & (f < .15)); dim = raw.mean(2) < .35 * (1 - f) * n2.mean(2)
             side = np.zeros((0 if lone is None else len(lone), 4), "f8")
             for t, j, w in close: v = raw.reshape(-1, 3)[j]; side += np.stack([np.bincount(t, w * z, len(side)) for z in (*v.T, np.ones(len(j)))], 1)
             raw = np.minimum(np.where(((f > .02) & (nw > 0))[..., None], np.minimum(cor, np.maximum(raw, nb)), cor), top)          # part-buried texels scaled up, but never brighter than their open neighbours (a texel on a concave corner is not buried) or the brightest open texel
@@ -669,6 +672,49 @@ def check():
             if J["objects"][n] != at: continue
             a = arrays(o); uv = uv_of(o, o.data.uv_layers[1].name); c += coverage(r, uv, a["s"], a["t"]); lo, hi = min(lo, uv.min()), max(hi, uv.max())
         log(f"check {at}: covered {int((c > 0).sum())} overlapping {int((c > 1).sum())} uv range {lo:.5f}..{hi:.5f}")
+
+
+# ------------------------------------------------------------------ score: is the finished light right?
+def score():
+    """Some hundred faces of every atlas baked by themselves with fine texels, against the light the game shows there (bilinear look-up in the finished map): mean error, and the share of the area off by over a quarter.
+    Thin faces, and thin ones partly in a wall, are counted apart: a black strip two texels wide does not show in the mean of a map. With --old DIR also the faces that changed most against the maps there, for both. About 40 s an atlas."""
+    import bmesh
+    import OpenImageIO as oi
+    R = 4096; rep = {}; read = lambda d, k, at: oi.ImageBuf(str(Path(d) / f"lm_{k}_{at}.exr")).get_pixels(oi.FLOAT)[::-1, :, :3].mean(2)
+    for at in [q for q in ATLAS if not A.only or q in A.only.split(",")]:
+        rng = np.random.default_rng(1); bpy.ops.wm.open_mainfile(filepath=str(WORK / f"bake_{A.quality}.blend")); gpu(); o = bpy.data.objects["BAKE_" + at]; me = o.data; a = arrays(o); s, t, V, lv = a["s"], a["t"], a["v"], a["lv"]; res = ATLAS[at][0]; uv = uv_of(o) * res
+        maps = {n: {k: read(d, k, at) for k in ("lamps", "sky")} for n, d in (("old", A.old), ("new", OUT)) if d}; lo, hi = np.minimum.reduceat(uv, s), np.maximum.reduceat(uv, s); w, h = (hi - lo).min(1), (hi - lo).max(1); wall = np.load(WORK / f"{A.quality}_valid_{at}.npy", mmap_mode="r")
+        thin = rng.permutation(np.flatnonzero((t <= 4) & (w > .3) & (w < 2.6) & (h > 12)))[:6000]; b = np.c_[np.floor(lo), np.ceil(hi) + 1].astype(int)[thin]; m = np.array([wall[max(y, 0):v, max(x, 0):u, 0].max(initial=0) > .3 for x, y, u, v in b], bool); wide = rng.permutation(np.flatnonzero((t <= 4) & (w > 6) & (h < 60)))
+        pick = [(f, "partly in a wall") for f in thin[m][:450]] + [(f, "thin") for f in thin[~m][:250]] + [(f, "wide") for f in wide[:160]]
+        if A.old:                                                               # texels that changed by over a quarter, by face
+            who = np.full((res, res), -1, "i4"); coverage(res, uv / res, s, t, who); c = np.zeros(len(s))
+            for k, least in (("lamps", .05), ("sky", .006)): p, q = maps["old"][k], maps["new"][k]; c += np.bincount(who[(who >= 0) & (np.abs(q - p) > np.maximum(.25 * np.maximum(p, q), least))], minlength=len(s))
+            j = np.flatnonzero((c > 2) & (t <= 4)); pick = [(f, "changed most") for f in rng.choice(j, min(400, len(j)), False, c[j] / c[j].sum())] + pick if len(j) else pick
+        x = y = 2; row = 0; X, F_, U, M, rec, seen = [], [], [], [], [], set()
+        for f, kind in pick:                                                    # each face laid flat on its longest side
+            P = V[lv[s[f]:s[f] + t[f]]]; e = np.roll(P, -1, 0) - P; i = np.linalg.norm(e, axis=1).argmax(); u = e[i] / np.linalg.norm(e[i]); p2 = np.c_[P @ u, P @ np.cross(a["n"][f], u)]; p2 -= p2.min(0); d = np.maximum(p2.max(0), 1e-6); n = np.maximum(2, np.ceil(d / ((.02, .003) if w[f] < 3 else (.0067, .0067)))).astype(int)
+            if f in seen or n[0] + 4 > R or n[1] > 400 or n[0] * n[1] > 40000: continue
+            if x + n[0] + 4 > R: x, y, row = 2, y + row + 3, 0
+            if y + n[1] + 4 > R: break
+            k = len(X); X += P.tolist(); F_.append(tuple(range(k, k + len(P)))); U += (p2 / d * n + (x, y)).tolist(); M.append(me.polygons[f].material_index); rec.append((kind, x, y, n, d, p2, np.linalg.lstsq(np.c_[p2, np.ones(len(P))], uv[s[f]:s[f] + t[f]], rcond=None)[0])); seen.add(f); x += n[0] + 3; row = max(row, n[1])
+        whiten({m for q in ATLAS for m in bpy.data.objects["BAKE_" + q].data.materials}); bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[int(f)] for f in seen], context="FACES_ONLY"); bm.to_mesh(me); bm.free()
+        q = bpy.data.meshes.new("score"); q.from_pydata(X, [], F_); [q.materials.append(m) for m in me.materials]; q.polygons.foreach_set("material_index", np.array(M, "i4")); q.uv_layers.new(name="UVLM").data.foreach_set("uv", (np.array(U) / R).astype("f4").ravel()); b = bpy.data.objects.new("SCORE", q); bpy.context.scene.collection.objects.link(b)
+        lamps_on(1); world(0, 0); T = dict(lamps=bake(b, R, 512, seed=11).mean(2)); lamps_on(0); world(1); T["sky"] = bake(b, R, 512, seed=11).mean(2)
+        bad = ray_test("valid", lambda t, lp: mnode(t, "MAXIMUM", t.nodes.new("ShaderNodeNewGeometry").outputs["Backfacing"], mnode(t, "LESS_THAN", lp.outputs["Ray Length"], .0015)), lambda t, lp: mnode(t, "LESS_THAN", lp.outputs["Ray Length"], .022))
+        for z in [bpy.data.objects["BAKE_" + q] for q in ATLAS] + [b]: z.data.materials.clear(); z.data.materials.append(bad); z.data.polygons.foreach_set("material_index", np.zeros(len(z.data.polygons), "i4"))
+        world(0, 0); bpy.context.scene.cycles.max_bounces = 1; hid = bake(b, R, 64, seed=3); free = (hid[..., 0] < .02) & (hid[..., 1] < .85); L = {}      # not inside a solid, not in a crack nobody can look into
+        for kind, x, y, n, d, p2, to in rec:
+            i, j = np.meshgrid(np.arange(n[0]), np.arange(n[1])); p = np.c_[(i.ravel() + .5) / n[0], (j.ravel() + .5) / n[1]] * d; e = np.roll(p2, -1, 0) - p2; sg = np.sign((p2[:, 0] * np.roll(p2[:, 1], -1) - np.roll(p2[:, 0], -1) * p2[:, 1]).sum()); ok = free[y:y + n[1], x:x + n[0]].ravel() & np.all([sg * (v[0] * (p[:, 1] - z[1]) - v[1] * (p[:, 0] - z[0])) > 0 for z, v in zip(p2, e)], 0)
+            uvp = np.c_[p, np.ones(len(p))] @ to - .5; c = np.floor(uvp).astype(int); r = uvp - c; look = lambda I: sum(I[np.clip(c[:, 1] + v, 0, res - 1), np.clip(c[:, 0] + u, 0, res - 1)] * (r[:, 0] if u else 1 - r[:, 0]) * (r[:, 1] if v else 1 - r[:, 1]) for u in (0, 1) for v in (0, 1)); cell = (p[:, 0] / .10).astype(int) * 1000 + (p[:, 1] / (.03 if kind == "changed most" else .10)).astype(int)      # in pieces of 10 cm: evens out the noise
+            for k in T:
+                true = T[k][y:y + n[1], x:x + n[0]].ravel(); g = {m: look(maps[m][k]) for m in maps}
+                for z in np.unique(cell[ok & (true > 0)]):
+                    m = ok & (true > 0) & (cell == z)
+                    if m.sum() > 4: L.setdefault((k, kind), []).append((m.sum() * d[0] * d[1] / (n[0] * n[1]), true[m].mean(), *[v[m].mean() for v in g.values()]))
+        for (k, kind), v in sorted(L.items()):
+            v = np.array(v); S = v[:, 0] / v[:, 0].sum(); e = np.abs(v[:, 2:] - v[:, 1:2]) / np.maximum(v[:, 1:2], .05 if k == "lamps" else .01); r = {m: dict(mean_error=round(float((S * e[:, i]).sum()), 3), off=round(float(S[e[:, i] > .25].sum()), 3)) for i, m in enumerate(maps)}; rep[f"{at} {k} {kind}"] = dict(m2=round(float(v[:, 0].sum()), 2), **r)
+            log(f"score {at:15s} {k:5s} {kind:16s} {v[:, 0].sum():6.2f} m2 ", "   ".join(f"{m}: mean error {100 * q['mean_error']:5.1f} %, off by over a quarter {100 * q['off']:5.1f} %" for m, q in r.items()))
+    p = WORK / f"score_{A.quality}.json"; rep = {**(json.load(open(p)) if p.exists() else {}), **rep}; json.dump(rep, open(p, "w"), indent=1)
 
 
 # ------------------------------------------------------------------ preview: lightmapped copy against a direct render
@@ -747,4 +793,4 @@ def compare():
     json.dump(dict(sky=SKY, lamps=LAMP, quality=A.quality, note="light on white surfaces, lightmap / direct path tracing, 6 px blocks", shots=rep), open(pv / f"compare_{A.quality}.json", "w"), indent=1)
 
 
-for st in A.stage.split(","): log("==", st); {"prep": prep, "bake": do_bake, "post": post, "check": check, "preview": preview, "compare": compare}[st]()
+for st in A.stage.split(","): log("==", st); {"prep": prep, "bake": do_bake, "post": post, "check": check, "score": score, "preview": preview, "compare": compare}[st]()
