@@ -13,11 +13,12 @@ from blocks import House, M_
 from quant import Quant
 from rules import feet, slab
 import rain as R
+import parts as L
 h = House(); q = Quant(h); share = lambda snow=0.: slab((h.bays[2] - 1) * M_, h.t, h.w, h.b, snow) / 10.3
 print(json.dumps(dict(price={k: q.price(k)["total"] for k in ("low", "mid", "high")}, counted=q.price(counted=True)["total"], finished=P.finished(), rules=P.rules(), beds=sum(r[2] == "bed" for r in P.ROOMS.values()),
                       shapes=sum("shape_of" not in p for p in q.P), front=[[round(v, 3) for v in p["m"].bounding_box()] for p in h.S if p["kind"] not in ("slab", "ridge") and p["m"].bounding_box()[4] > h.D - .01],
                       hall=share(), hall_snow=share(5.5), rock_kPa=max(k[1] for k in feet(h, 5.5, 2.5).values()),
-                      lap=[R.film(150.)[0], R.film(500.)[0]], gap=[float(R.share(R.outside(1), **k)[:, 1:-1].max()) for k in (dict(uprights=.75), dict(ridge=True, battens=False))])))
+                      lap=[R.film(150.)[0], R.film(500.)[0]], gap=[float(R.share(R.outside(1), **k)[:, 1:-1].max()) for k in (dict(uprights=.75), dict(ridge=True, battens=False))], tread=L.stairs(), landing=L.landing())))
 """
 
 
@@ -44,3 +45,6 @@ def test_roof_slabs_and_rock(v3): assert v3["hall"] < .22 and v3["hall_snow"] < 
 
 
 def test_storms_do_not_blow_through_the_laps(v3): assert v3["lap"][0] == 0 < v3["lap"][1] and v3["gap"][0] < .1 < .3 < v3["gap"][1]      # rain.py: a lap holds at 150 Pa and not at 500; as built hardly any of the wind's pressure stands across the laps by a gable, with the gap open from eave to eave much would
+
+
+def test_stair_treads_hold_without_the_rail(v3): assert v3["tread"]["use"] < 1 / 3 and v3["landing"]["own"] < .2 and v3["landing"]["people"] < 1 / 3      # parts.py: one person on the open end of a tread that only the wall holds
