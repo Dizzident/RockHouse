@@ -428,14 +428,20 @@ def do_bake():
 
 # ------------------------------------------------------------------ post
 def coverage(size, uv, starts, totals):
-    """How many islands cover each texel centre, by scanline over triangles (fan)."""
+    """How many islands cover each texel centre. A face with a corner that turns inwards (a boolean makes them) is counted by its edges to the right, with the same rule on edges: taken as convex, half of v3's
+    one-piece ceiling was "not covered", filled from the coarse pyramid, and black in the game (2026-12-25)."""
     cnt = np.zeros((size, size), "u1"); P = uv * size - .5
     for s, t in zip(starts.tolist(), totals.tolist()):
         q = P[s:s + t]; lo = np.ceil(q.min(0)).astype(int); hi = np.floor(q.max(0)).astype(int)
         if (hi < lo).any(): continue
         xs = np.arange(lo[0], hi[0] + 1)[None, :]; ys = np.arange(lo[1], hi[1] + 1)[:, None]; r = np.roll(q, -1, 0); ar = ((q[:, 0] * r[:, 1] - r[:, 0] * q[:, 1]).sum())
         if abs(ar) < 1e-9: continue
-        sg = 1 if ar > 0 else -1; ins = np.ones((ys.size, xs.size), bool)
+        sg = 1 if ar > 0 else -1; ins = np.ones((ys.size, xs.size), bool); d = r - q; n = np.roll(d, -1, 0)
+        if t > 3 and (sg * (d[:, 0] * n[:, 1] - d[:, 1] * n[:, 0]) < -1e-6 * np.linalg.norm(d, axis=1) * np.linalg.norm(n, axis=1)).any():
+            ins[:] = False
+            for (x0, y0), (x1, y1) in zip(q, r):
+                if y0 != y1: ins ^= (ys > min(y0, y1)) & (ys <= max(y0, y1)) & (xs <= x0 + (ys - y0) * (x1 - x0) / (y1 - y0))
+            cnt[lo[1]:hi[1] + 1, lo[0]:hi[0] + 1] += ins; continue
         for (x0, y0), (x1, y1) in zip(q, r): e = sg * ((x1 - x0) * (ys - y0) - (y1 - y0) * (xs - x0)); ins &= (e > 0) | ((e == 0) & ((sg * (y1 - y0) > 0) | ((y1 == y0) & (sg * (x1 - x0) < 0))))        # top-left rule
         cnt[lo[1]:hi[1] + 1, lo[0]:hi[0] + 1] += ins
     return cnt
