@@ -6,7 +6,7 @@ A granite and sandstone house, with steel only in its floors, for bedrock in Mus
 
 > **Not for construction.** These are unsealed design documents. An Ontario professional engineer must check, correct and seal the structure, and an architect or qualified designer must confirm code compliance, before a permit application or any building work.
 
-This is **v2** (revision C). v1, a 36 ft deep house with two floors, is kept at the git tag `v1`. v2 aims for the most finished floor per dollar. It is 50 ft deep, has a finished attic, and is built from a kit of 238 sawn stone shapes, down from 577 shapes in v2 rev B and 613 in v1.
+This is **v2** (revision C), and beside it [**v3**](#v3-a-smaller-house-for-under-c10m), a smaller house for under C$10M, and [**v4**](#v4-the-same-house-with-plainer-rooms-about-c67m), the same with plainer rooms. v1, a 36 ft deep house with two floors, is kept at the git tag `v1`. v2 aims for the most finished floor per dollar. It is 50 ft deep, has a finished attic, and is built from a kit of 238 sawn stone shapes, down from 577 shapes in v2 rev B and 613 in v1.
 
 ## Renderings
 
@@ -40,6 +40,41 @@ Made from the model on 2026-12-24.
 
 The stone ribs and roof planks that hold up the roof, with no steel.
 
+## v3: a smaller house for under C$10M
+
+A freestanding two-storey house in the same stones, for the same 10,000 years: 4,268 sq ft, five bedrooms, 70 ft 10 in x 33 ft 1 in, 39 ft to the ridge. It stands beside v2 in the game.
+
+| | |
+|---|---|
+| ![v3's entrance side, the mirror image of itself](docs/images/v3_front.jpg)<br>Entrance side, the mirror image of itself | ![v3 from the lake side](docs/images/v3_lake.jpg)<br>Lake side |
+| ![Great hall with the soapstone heater](docs/images/v3_hall.jpg)<br>Great hall with the soapstone heater | ![Half built, in the game's build mode](docs/images/v3_half.jpg)<br>Half built, in the game's build mode |
+
+- **Price:** middle estimate C$9.2M (4.2 to 15.5), the inside counted room by room, at the price book that puts v2 at C$66.1M. At v2's flat rate per square foot it is C$10.0M. Not in either: land, HST, and a general contractor's own fee beyond the 10 to 18% for general conditions.
+- **How it saves:** six stone walls stand across the house, and plain granite slabs lie from wall to wall, lapped like clapboards. The slabs are the roof. They only press down, so the roof needs no arch, no buttress and no steel. 1,155 pieces in 23 shapes; v2 has 24,732 pieces.
+- **What it keeps:** the twisting soapstone heater, bare sandstone, floating stone stairs, light oak, ground-source heat.
+- **What it gives up:** the basement and theater, the whole-house battery (three days of the essentials only), and stone joints that keep the rain out by themselves. A drained gap and a lining that can be renewed do that.
+- **Private at a switch:** the bathroom windows of the entrance side and the glass beside the front door turn from clear to frosted. They are frosted without power.
+- **Checked** with v2's block simulator: no stone falls at 3.15 times the design earthquake, nor at 7 times, the chimney included once the ridge stones are packed tight against it.
+- **Rain:** by calculation no water is blown past the roof's laps in a 1-in-50-year storm, and very little in a 1-in-10,000-year one. Deep snow can build ice at the eaves; the underlay below the slabs is there for that.
+- **Not shown yet:** a roof lap tested under a fan and a hose, how the flue passes the roof lining, a fire that burns out, an engineer's review. The roof is about 40 ft over the ground, and the township allows 35.
+
+Plan, price, checks and the rules it relaxes: [`concepts/v3_house/README.md`](concepts/v3_house/README.md). `concepts/v3/` is an earlier study of a house in a hill, turned down.
+
+## v4: the same house with plainer rooms, about C$6.7M
+
+v3 stone for stone, with the same checks and the same 10,000 years. Only what is renewed anyway is plainer, and the roof is cut from sound granite that quarries refuse for its colour, sorted by tone. In the game v4 stands in v3's place: pick v3 or v4 in the menu while standing in a room and see it both ways.
+
+| | |
+|---|---|
+| ![Main bath in v3](docs/images/v3_bath.jpg)<br>Main bath in v3 | ![Main bath in v4](docs/images/v4_bath.jpg)<br>Main bath in v4 |
+| ![Main bedroom in v3](docs/images/v3_bedroom.jpg)<br>Main bedroom in v3 | ![Main bedroom in v4](docs/images/v4_bedroom.jpg)<br>Main bedroom in v4 |
+
+- **Price:** middle estimate C$6.7M (3.3 to 11.1), before land and HST. Of the C$2.5M between v3 and v4, C$1.5M is plainer work and C$0.2M the roof; the rest is better founded prices and the grounds counted item by item, which would lower v3 as well. A quarry must still confirm refused granite up to 17 ft 8 in long.
+- **Stays:** v3's kitchen, stone floors in the main rooms, heated floors, ground-source heat, the heater, bare sandstone, the glass that turns private at a switch.
+- **Plainer:** painted drywall instead of lime plaster, engineered oak instead of wide solid oak, porcelain and stock vanities in the baths, open wardrobes, one air handler, windows from a window maker's range, a meadow instead of a laid-out garden.
+
+Price list, sources and weak spots: [`concepts/v3_house/V4.md`](concepts/v3_house/V4.md).
+
 ## What is here
 
 | File | Contents |
@@ -49,7 +84,8 @@ The stone ribs and roof planks that hold up the roof, with no steel.
 | `out/RockHouse_calculations.pdf` | Loads and all the checks. Also stone stability without steel, the sawn joints, rain, a v1 / v2 comparison, assumptions and sources |
 | `docs/kit_research.md` | How the stone kit was reduced and what it costs, with what is measured and what is assumed |
 | `out/v1/bill.json`, `out/v2/bill.json` | Every stone type and steel member, with counts, volumes and faces. Price them with `python -m rockhouse.cost out/v2/bill.json` |
-| `docs/images/` | The rendered views below (`blender/stills.py` makes them) |
+| `concepts/v3_house/`, `kit/costs_v3_house.yaml` | v3 and v4: stones, plan, prices, checks and pictures |
+| `docs/images/` | The rendered views (`blender/stills.py` makes v2's; v3's and v4's are from the game) |
 | `out/rockhouse.blend`, `out/rockhouse.glb` | 3D model, 1:1 scale |
 | `out/stl/` | The main stone types. Print a few at reduced scale and test the joints by hand |
 | Releases | Walkthrough video, 1080p |
@@ -174,6 +210,7 @@ A design-stage sizing for the engineers, not a stamped design.
   (ground conductivity 3.0 W/mK ASSUMED: a thermal response test fixes the field). Radiant floors heat and cool every finished room, kept 6 K over the 13 C dew point.
   Concealed fan-coils where the floor cannot hold the room: the kitchen, pantry and mudroom, the theater and its lobby, the hall (into its south floor slot);
   a unit heater in the plant room. The heater is a supplementary source. With one module lost the house holds about 10 C at -30 C, with the heater and a 10 kW element in the buffer tank.
+  - The drilling contractor must hold the ministry's approval for vertical closed loops ([O. Reg. 98/12](https://www.ontario.ca/laws/regulation/120098)).
 - **Air:** a dedicated outdoor-air unit (ERV, chilled-water coil, DX dehumidifying stage, reheat, evaporative humidifier), 248 L/s (ASHRAE 62.2; OBC 155 L/s), 348 L/s in summer.
   The indoor humidity resets from 40% to 30% in cold snaps. The kitchen hood (613 L/s) has its own tempered make-up air unit, interlocked. Eleven CO alarms.
 - **Heater:** its own outdoor air by a damped, insulated duct under the basement floor, and an insulated stainless liner in the stone flue, so that the smoke does not condense on the stone.
@@ -381,25 +418,25 @@ uv run python concepts/transport/plan.py               # trucks a week to keep t
 ## Walk through it (Unreal Engine 5.9, Linux)
 
 ```bash
-unreal/RockHouse/setup.sh /path/to/UE_5.9   # once: makes the landscape, lighting and level, for v2, the original v1 and v3. No window opens
+unreal/RockHouse/setup.sh /path/to/UE_5.9   # once: makes the landscape, lighting and level, for v2, the original v1, v3 and v4. No window opens
 unreal/RockHouse/play.sh                    # ray tracing and HDR on the monitor; add -nohdr to turn HDR off
 unreal/RockHouse/play.sh fast               # lighter rendering
 unreal/RockHouse/play.sh vr                 # headset; not tested yet
 ```
 
-Needs a card with hardware ray tracing. The lighting bake takes about half an hour on an RTX 4080 SUPER for each house; `QUALITY=draft` takes about five minutes.
+Needs a card with hardware ray tracing. The lighting bake takes half an hour to an hour on an RTX 4080 SUPER for each house; `QUALITY=draft` takes about five minutes.
 
-Three houses stand on the site, south faces in line towards the lake: v2 at the original spot, the original v1 (git tag `v1`) 344 ft to the east and v3, the house under C$10M, 265 ft to the west with a drive branch to its door.
-`build_v1.sh` checks out the tag in `out/house_v1` and builds it, `build_v3.sh` builds v3 in `out/house_v3`; `RH_V1=0` or `RH_V3=0 unreal/RockHouse/setup.sh` leaves one out.
-The menu's **House** row shows v2, v1, v3 or all side by side. Places, number keys and build mode act on the house shown, or with all shown, the nearest one.
+Three houses stand on the site, south faces in line towards the lake: v2 at the original spot, the original v1 (git tag `v1`) 344 ft to the east and v3, the house under C$10M, 265 ft to the west with a drive branch to its door. v4 stands in v3's place: the menu swaps the two while you stay in the same room.
+`build_v1.sh` checks out the tag in `out/house_v1` and builds it, `build_v3.sh` builds v3 in `out/house_v3` and `build_v3.sh v4` builds v4 in `out/house_v4`; `RH_V1=0`, `RH_V3=0` or `RH_V4=0 unreal/RockHouse/setup.sh` leaves one out.
+The menu's **House** row shows v2, v1, v3, v4 or all side by side, with v3 in the place it shares with v4. Places, number keys and build mode act on the house shown, or with all shown, the nearest one.
 
 | Key | Gamepad | |
 |---|---|---|
 | WASD, mouse, Shift | Sticks, left shoulder | Walk (1.4 m/s at true size), look, hurry |
 | B | Right face button | Take the house apart into piles of stone and steel, or build it again |
-| Tab | Menu | Season, weather, time of day, house (v2, v1, v3, side by side), privacy glass, places, build speed, house size (1.5 times as the owner likes it, 1.25, or true size), view width (60 to 110 degrees; both kept between runs), HDR peak |
+| Tab | Menu | Season, weather, time of day, house (v2, v1, v3, v4, side by side), privacy glass, places, build speed, house size (1.5 times as the owner likes it, 1.25, or true size), view width (60 to 110 degrees; both kept between runs), HDR peak |
 | L | Left face button | Lightning |
-| G | | v3's switchable glass: clear or frosted (frosted is its state without power, and the start) |
+| G | | v3's and v4's switchable glass: clear or frosted (frosted is its state without power, and the start) |
 | F | Top face button | Torch |
 | 1 to 9, 0 | | Jump to a place in the house in use |
 
