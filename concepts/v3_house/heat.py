@@ -10,8 +10,8 @@ W = .36                                                          # m, thickness 
 def dew(t, rh): g = np.log(rh) + 17.62 * t / (243.12 + t); return 243.12 * g / (17.62 - g)
 
 
-def section(wrap=.75, leaf=.36, ins=.2, wall=True, ks=2.3, to=-26., ti=21., d=.02, half=1.4, deep=3.2, wt=.08, brk=0.):
-    """W/m of joint, both faces, and the coldest inside surface. brk: m of the wall's thickness line cut by cellular glass (not used: nothing that carries may be foam)."""
+def section(wrap=.75, leaf=.36, ins=.2, wall=True, ks=2.3, to=-26., ti=21., d=.02, half=1.4, deep=3.2, wt=.08, brk=0., rse=.04, top=None, thaw=()):
+    """W/m of joint, both faces, and the coldest inside surface. rse: resistance outside, more under snow; top: a list to fill with (x, C, W/m2) along the outer face; thaw: its cells held at 0 C, where snow melts. brk: m of the wall's thickness line cut by cellular glass (not used: nothing that carries may be foam)."""
     x = np.arange(d / 2, half, d); y = np.arange(d / 2, deep, d); X, Y = np.meshgrid(x, y, indexing="ij"); k = np.full(X.shape, np.nan); y0 = leaf + .025; y1 = y0 + ins + .03; inn = X < W / 2
     k[Y < leaf] = 2.8; k[(Y >= leaf) & (Y < y0)] = .025 / .13; k[(Y >= y0) & (Y < y0 + ins)] = .04; k[(Y >= y0 + ins) & (Y < y1)] = .20; k[~inn & (X < W / 2 + wt) & (Y >= y1) & (Y < y1 + wrap)] = .04
     if wall: k[inn & (Y >= leaf)] = ks; k[inn & (Y < leaf)] = 2.8
@@ -23,13 +23,13 @@ def section(wrap=.75, leaf=.36, ins=.2, wall=True, ks=2.3, to=-26., ti=21., d=.0
         for j in range(Mx):
             if room[i, j]: continue
             a = n[i, j]
-            if j == 0: g = d / (.04 + d / 2 / k[i, j]); I.append(a); J.append(a); V.append(g); B[a] += g * to
+            if j == 0: hot = i in thaw; g = d / ((1e-3 if hot else rse) + d / 2 / k[i, j]); e = 0. if hot else to; I.append(a); J.append(a); V.append(g); B[a] += g * e; top is None or top.append((i, a, g, e))
             for u, v in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 p, q = i + u, j + v
                 if not (0 <= p < N and 0 <= q < Mx): continue
                 if room[p, q]: g = d / (.13 + d / 2 / k[i, j]); I.append(a); J.append(a); V.append(g); B[a] += g * ti; S.append((a, g, i, j))
                 else: link(a, n[p, q], 1 / (1 / (2 * k[i, j]) + 1 / (2 * k[p, q])))
-    t = spsolve(coo_matrix((V, (I, J)), shape=(len(B), len(B))).tocsr(), B); q = sum(g * (ti - t[a]) for a, g, *_ in S); ts = [(ti - g * (ti - t[a]) / d * .13, y[j], x[i]) for a, g, i, j in S]; return 2 * q, min(ts)
+    t = spsolve(coo_matrix((V, (I, J)), shape=(len(B), len(B))).tocsr(), B); top is None or top.__setitem__(slice(None), [(x[i], t[a], g * (t[a] - e) / d) for i, a, g, e in top]); q = sum(g * (ti - t[a]) for a, g, *_ in S); ts = [(ti - g * (ti - t[a]) / d * .13, y[j], x[i]) for a, g, i, j in S]; return 2 * q, min(ts)
 
 
 if __name__ == "__main__":
