@@ -233,9 +233,18 @@ def visibility(objs, arr):
     m.data.materials[0] = far; world(1, 1); sc.cycles.max_bounces = 1; far_ = bake(m, size, 64)[..., 0]; cov = coverage(size, np.concatenate(uvs) / size, np.concatenate([arr[o.name]["s"] + q for o, q in zip(objs, np.cumsum([0] + [len(arr[o.name]["lv"]) for o in objs]))]), np.concatenate([arr[o.name]["t"] for o in objs])) > 0; bpy.data.objects.remove(m); gpu()
     blk = lambda a: a[:per * B, :per * B].reshape(per, B, per, B).transpose(0, 2, 1, 3).reshape(-1, B * B)[:n]
     S_, D_, K_ = blk(see), blk(far_), blk(cov); ext = np.concatenate([np.full(len(arr[o.name]["s"]), (atlas_of(o.name) or "").startswith("exterior")) for o in objs]); mean, top = (D_ * K_).sum(1) / np.maximum(K_.sum(1), 1), (D_ * K_).max(1); vis = (S_.max(1) > 0) & np.where(ext, (mean > .06) | (top > .5), top > .02)            # the walls of a 1 cm joint see almost nothing further than 10 cm away
-    out = {}; k = 0
-    for o in objs: nf = len(arr[o.name]["s"]); out[o.name] = vis[k:k + nf]; k += nf
-    return out
+    out = {}; k = back = 0; seen = S_.max(1) > 0
+    for o in objs:
+        a = arr[o.name]; nf = len(a["s"]); v = out[o.name] = vis[k:k + nf]; lost = np.flatnonzero(seen[k:k + nf] & ~v) if atlas_of(o.name) == "interior_stone" else []; k += nf; edge = {}
+        def rim(f): q = a["lv"][a["s"][f]:a["s"][f] + a["t"][f]].tolist(); return [(min(x, y), max(x, y)) for x, y in zip(q, q[1:] + q[:1])]
+        for f in lost:                                                          # bare stone indoors: a big face behind the stones, only its joint lines in sight, looks no further than the wall of a crack. Whether it passed was luck; in v2's great hall 15 % of the joint lines came out black (2026-12-25). It stays if it touches a face that stays, in the same plane
+            for e in rim(f): edge.setdefault(e, []).append(f)
+        todo = [f for f in np.flatnonzero(v) if any(e in edge for e in rim(f))] if edge else []
+        while todo:
+            f = todo.pop()
+            for g in {g for e in rim(f) for g in edge.get(e, ())}:
+                if not v[g] and a["n"][f] @ a["n"][g] > .9998: v[g] = True; back += 1; todo.append(g)
+    log("faces kept because they lie in one plane with a face in sight:", back); return out
 
 
 # ------------------------------------------------------------------ unwrap
