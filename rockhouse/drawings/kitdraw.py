@@ -109,7 +109,7 @@ def counts(h, pre=None, kind=None):
     return Counter(p.code for p in model(h).P if p.code and (pre is None or p.code.startswith(pre)) and (kind is None or p.kind == kind))
 
 
-TONE = "sound granite that quarries refuse for its colour alone, sorted by tone: darkest at the eaves, palest at the ridge, no pink or rusty ones"
+TONE = "the walls' granite, first choice, every stone within the tone range of one approved sample"
 
 
 def bar_words(h):

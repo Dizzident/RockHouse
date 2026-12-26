@@ -111,8 +111,27 @@ def convert():
         n /= np.linalg.norm(n, axis=-1, keepdims=True); sv = lambda x, f: Image.fromarray((x.clip(0, 1) * 255 + .5).astype("u1")).save(DST / f, quality=94)
         sv(c, f"P_{slot}.jpg"); slot == "sandstone" and sv(pale(c), "P_sandstone_pale.jpg"); sv(n * .5 + .5, f"P_{slot}_n.png"); sv(np.repeat(r, 3, -1), f"P_{slot}_r.jpg"); J[slot] = size; print(slot, c.shape, f"{max(size) / c.shape[0] * 1000:.2f} mm a texel")
         del c, n, r
-    json.dump(J, open(DST / "slots.json", "w"), indent=1); ashlar()
+    json.dump(J, open(DST / "slots.json", "w"), indent=1); ashlar(); even()
     used = sorted({v[0] for v in SLOTS.values()}); open(DST / "SOURCES.md", "w").write("# Photographic surfaces (CC0 1.0)\n\n" + "\n".join(f"- {a} ({res(a) // 1024}K): https://{'ambientcg.com/view?id=' if a[0].isupper() else 'polyhaven.com/a/'}{a}" for a in used) + "\n")
+
+
+def even(keep=.35, mean=.245):
+    """v2's one granite (owner, 2026-12-25): P_granite_even from P_granite_a, the same scan with only `keep` of its cloudy streaks, so no pattern repeats across a
+    wall or the roof, brought to one mid grey (`mean`, linear)."""
+    import numpy as np; from PIL import Image; from scipy.ndimage import gaussian_filter
+    Image.MAX_IMAGE_PIXELS = None; S = SLOTS["granite_a"][1][0]
+    lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4); srgb = lambda l: np.where(l <= .0031308, l * 12.92, 1.055 * np.maximum(l, 1e-6) ** (1 / 2.4) - .055)
+    def low(x, cm=1.6):                                                      # x blurred over cm centimetres, the tile's edges joined
+        k = 8; H, W = x.shape; b = gaussian_filter(x.reshape(H // k, k, W // k, k).mean((1, 3)), cm / 100 / S * W / k, mode="wrap"); p = 4; q = np.pad(b, p, mode="wrap").astype(np.float32)
+        return np.asarray(Image.fromarray(q).resize((q.shape[1] * k, q.shape[0] * k), Image.BICUBIC))[p * k:p * k + H, p * k:p * k + W]
+    save = lambda a, n: Image.fromarray((a.clip(0, 1) * 255 + .5).astype("u1")).save(DST / f"P_granite_even{n}.jpg", quality=94)
+    c = lin(np.asarray(Image.open(DST / "P_granite_a.jpg").convert("RGB"), np.float32) / 255).astype(np.float32); o = []
+    for i in range(3): x = c[..., i]; b = low(x); o.append(x * (b.mean() / b) ** (1 - keep))
+    o = np.stack(o, -1); o *= c.mean((0, 1)) / o.mean((0, 1)); o *= mean / o.mean(); save(srgb(o), "")
+    r = np.asarray(Image.open(DST / "P_granite_a_r.jpg").convert("L"), np.float32) / 255; b = low(r); save(np.repeat((r + (b.mean() - b) * (1 - keep))[..., None], 3, -1), "_r")
+    (DST / "P_granite_even_n.png").write_bytes((DST / "P_granite_a_n.png").read_bytes())
+    J = json.load(open(DST / "slots.json")) if (DST / "slots.json").exists() else {}; J["granite_even"] = list(SLOTS["granite_a"][1]); json.dump(J, open(DST / "slots.json", "w"), indent=1)
+    return o.mean((0, 1)).round(4).tolist()
 
 
 def ashlar(asset="sandstone_blocks_08", tint=(1.16, 1.10, 1.00), hw=34, flat=.45):
@@ -168,6 +187,7 @@ def ashlar(asset="sandstone_blocks_08", tint=(1.16, 1.10, 1.00), hw=34, flat=.45
     return len(Y), sum(len(P) for *_, P in X)
 
 
+if __name__ == "__main__" and sys.argv[1:] == ["even"]: print("granite_even: mean linear", even()); sys.exit()
 if __name__ == "__main__" and sys.argv[1:] == ["ashlar"]: print("ashlar: bed joints, perpends removed", ashlar()); sys.exit()
 if __name__ == "__main__":
     names = sys.argv[1:] or sorted({v[0] for v in SLOTS.values()})

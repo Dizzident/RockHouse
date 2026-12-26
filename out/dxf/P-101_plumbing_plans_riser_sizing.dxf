@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461400.7895486113
+2461401.364212963
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461400.789699074
+2461401.3644097224
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{3A320092-2DE4-4FEC-97FD-26276A5506CE}
+{1A5C673F-20E1-460E-BA53-64E0AF2EAA7B}
   9
 $VERSIONGUID
   2
-{9A6F2E55-E2EF-436A-9345-24B492409BFB}
+{F18A8FF1-5D11-4AE0-A86B-0165B77A752A}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -83879,7 +83879,7 @@ AcDbMText
  71
 5
   1
-WALK-IN SHOWER\P5'-9" x 6'-0 1/2"\Pgranite lining to 7'-11"
+WALK-IN SHOWER\P5'-9" x 6'-0 1/2"\Pporcelain tiles to 7'-11"
   7
 Arial
   0
@@ -123837,15 +123837,15 @@ AcDbMText
   3
 1. Stacks rise in drywall chases (CW in the\P   study / laundry and CW2 above it in bedroom\P   2, CE in bedroom 3, each on the stone between\P   two windows; CE dropping in the second-floor\P   zone to CP on the pantry's west wall). No\P   pipe in s
   3
-tone but through the sleeve stones.\P2. Stack vents end in air admittance valves\P   (accessible behind the removable top flag of\P   each attic shower's wet wall); the one open\P   vent leaves below grade through SL-9 and\P   rises in a granite vent
+tone but through the sleeve stones.\P2. Stack vents end in air admittance valves\P   (accessible behind the removable top tile\P   panel of each attic shower's wet wall); the\P   one open vent leaves below grade through SL-9\P   and rises in a granit
   3
- pillar on the site.\P   Both need approval as an alternative solution\P   (OBC 7.5); the roof stays unpierced.\P3. Drains fall 1% in the floor zones (11 in\P   clear under the joists); crossings of the\P   frame beams are designed web openings.\P4. 
+e vent pillar on the\P   site. Both need approval as an alternative\P   solution (OBC 7.5); the roof stays unpierced.\P3. Drains fall 1% in the floor zones (11 in\P   clear under the joists); crossings of the\P   frame beams are designed web openings
   3
-Nothing under the basement floor: the plant\P   room drains and the bar sink are pumped.\P5. Attic baths: each walk-in shower drains by a\P   linear drain along its back wall, trapped\P   under it, through a 2 in branch in the attic\P   floor zone (S
+.\P4. Nothing under the basement floor: the plant\P   room drains and the bar sink are pumped.\P5. Attic baths: each walk-in shower drains by a\P   linear drain along its back wall, trapped\P   under it, through a 2 in branch in the attic\P   floor z
   3
--AW, S-AE) to the head of its\P   stack; the trap arm's vent rises in the wet\P   wall.\P6. Septic flow 10,400 L/day is 104% of the\P   10,000 L/day Part 8 limit, the galleries'\P   floor counted: MINISTRY APPROVAL (ECA)\P   REQUIRED BEFORE CONSTRUCT
+one (S-AW, S-AE) to the head of its\P   stack; the trap arm's vent rises in the wet\P   wall.\P6. Septic flow 10,400 L/day is 104% of the\P   10,000 L/day Part 8 limit, the galleries'\P   floor counted: MINISTRY APPROVAL (ECA)\P   REQUIRED BEFORE CON
   1
-ION.
+STRUCTION.
   7
 Arial
   0
@@ -124955,7 +124955,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-25T23:56:57.752058+00:00
+1.4.5 @ 2026-12-26T13:44:28.177381+00:00
   0
 VISUALSTYLE
   5
@@ -131517,7 +131517,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-25T23:57:10.699479+00:00
+1.4.5 @ 2026-12-26T13:44:45.419709+00:00
   0
 ENDSEC
   0

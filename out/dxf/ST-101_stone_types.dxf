@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461400.788877315
+2461401.3633101853
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461400.789675926
+2461401.364375
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{A37ADF19-3B17-4340-95A7-CCC90BE010E5}
+{F3021324-D7C0-4645-AAEF-4C973357B241}
   9
 $VERSIONGUID
   2
-{145BD00B-DB12-42E4-9BCA-98BED08815D5}
+{7804B8BC-1EA4-4B31-8070-2DACE3F3B69A}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -24401,9 +24401,9 @@ d rebate, lugs and grooves 0.375 in clearance. Ease exposed arrises 1/4 in.\P4. 
   3
 rushed sandstone, for even bearing only: weaker than the stone, and the house stands\P   without it. Planks, keys and struts are set dry.\P5. Reject stone with cracks, mica bands, iron staining or sulphides. Granite absorption 0.40% maximum. Match th
   3
-ermal expansion within about 2 x 10^-6 per C if granites are mixed; one granite per course. Roof bars: sound granite that quarries refuse for its\P   colour alone, sorted by tone: darkest at the eaves, palest at the ridge, no pink or rusty ones.\P6. 
+ermal expansion within about 2 x 10^-6 per C if granites are mixed. All granite that shows comes from one quarry and matches an approved sample, and\P   so does all sandstone that shows. Stone refused for its colour goes only into the footings. Roof 
   1
-Lift with clamps. No lifting holes in an outer face. Spares: 2% of every type, and 5% of baffle strips, stored on site.
+bars: the walls' granite, first choice, every stone within the tone range of one approved sample.\P6. Lift with clamps. No lifting holes in an outer face. Spares: 2% of every type, and 5% of baffle strips, stored on site.
   7
 Arial
   0
@@ -25513,7 +25513,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-25T23:55:59.484972+00:00
+1.4.5 @ 2026-12-26T13:43:10.273027+00:00
   0
 VISUALSTYLE
   5
@@ -32075,7 +32075,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-25T23:57:08.352509+00:00
+1.4.5 @ 2026-12-26T13:44:42.200487+00:00
   0
 ENDSEC
   0

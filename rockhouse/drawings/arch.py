@@ -122,7 +122,7 @@ def draw_walls(h, v, level, zc):
     v.poly(P.difference(unary_union(cuts)) if cuts else P, "grey", "edge")
     # the mid-depth posts (no columns in the walls since 2026-12-22)
     for g in frame_posts(h, level): isec(v, g, h.D / 2)
-    if level == "attic":                                                    # the attic showers' built-in walls (model.attic_baths): stud piers and wet wall, granite lining
+    if level == "attic":                                                    # the attic showers' built-in walls (model.attic_baths): stud piers and wet wall, porcelain lining
         for b in h.attic_baths:
             v.poly(unary_union([sg.box(q[0], q[1], q[3], q[4]) for q in b["backing"]]), "grey", "edge"); v.poly(unary_union([sg.box(q[0], q[1], q[3], q[4]) for q in b["lining"]]), "counter", "edge", lw=.4)
     if zc > h.p["rib"]["spring_z"]:                                         # rib haunches standing in the attic, cut
@@ -911,7 +911,7 @@ def sections(h, proj):
         "5. Rain falling at 45 degrees past the porch drip edge reaches the floor before it reaches the glass. Stronger wind-driven rain can wet the bottom of the glass. See the calculation report.",
         "6. The floors are steel and can be replaced; their beam ends sit in pockets of the stone. The roof and walls do not rely on them. Straps from each floor hold the gables.",
         "7. EXPOSED SANDSTONE (owner, 2026-12-18): the cross walls of the great hall and entry and of the attic rec room, and the basement cross walls beside the spiral stairs, are dressed sandstone left bare, "
-        "floor to ceiling, joints raked in lime mortar; services move to the floor zones, floor boxes and ceilings (M-101). Their outer walls are bare too: "
+        "one colour matched to an approved sample, floor to ceiling, joints raked in lime mortar; services move to the floor zones, floor boxes and ceilings (M-101). Their outer walls are bare too: "
         f"{_xs['wall']['cg_in']:g} in of cellular glass lies outside the sandstone, behind the granite skin (A-502), wall U {_xs['wall']['U']:.2f} W/m2K, the stone's face {_xs['wall']['t_si']:.0f} C at {_xs['t_out']} C. "
         f"The roof planks carry {h.p['roof']['cg_in']:g} in of it under the granite (U {_xs['roof']['U']:.3f}), and the basement floor {h.p['thermal']['base']['slab_cg_in']:g} in. Accepted risk: the glass has an 84-year record, not 10,000 years (A-502 note 1)."]), .11, wrap=110)
     out.append(A)

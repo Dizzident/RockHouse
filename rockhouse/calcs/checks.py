@@ -5,7 +5,8 @@ from pathlib import Path
 import math
 import numpy as np
 from dataclasses import dataclass
-from ..model import House, FT
+from ..model import House, FT, ROOT
+import yaml
 from ..stone import granite_weights, roof_bars, Joint, plank_section, wall_section, pier_edge, SKEW, zstrut_tension
 from .envelope import envelope, es
 
@@ -669,16 +670,16 @@ def run(h=None):
     return C
 
 
-FRAME, SASH, MULL = .2, .15, .2          # ft: outer frame, casement sash, centre mullion (scene.windows draws the frame and mullion)
+FRAME, SASH, MULL = (yaml.safe_load((ROOT / "params.yaml").read_text())["windows"][k] for k in ("frame", "sash", "mull"))   # ft: outer frame, casement sash, mullion and transom (scene.windows draws them)
 
 
-def transom(o): return o.kind == "window" and (o.level == "second" or o.wall in "WE")       # scene.windows: a transom 2 ft 4.8 in over the sill; under it a fixed light
+def transom(o): return o.kind == "window" and (o.level == "second" or o.wall in "WE")       # scene.windows: a transom centred 2 ft 6 in over the sill; under it a fixed light
 
 
 def casement(o):
     """(clear opening m2, width ft, height ft, sill z) of one casement of a window with a centre mullion: two lights, each opening clear of its frame
     and sash. Under a transom the low light is fixed (A-601 "Fixed + casement"): the casement is the light above it."""
-    t = 2.6 if transom(o) else 0.0; cw = o.w / 2 - MULL / 2 - FRAME - 2 * SASH; ch = o.h - t - (FRAME if t else 2 * FRAME) - 2 * SASH
+    t = 2.5 + MULL / 2 if transom(o) else 0.0; cw = o.w / 2 - MULL / 2 - FRAME - 2 * SASH; ch = o.h - t - (FRAME if t else 2 * FRAME) - 2 * SASH
     return (cw * ch * FT * FT if min(cw, ch) * 304.8 >= 380 else 0.0), cw, ch, o.z0 + t
 
 
@@ -703,7 +704,10 @@ def hail_checks(h, add, L):
     add("Water", "Outlet drains: cloudburst with both open", A * H["burst_mm_h"] / 3600, 2 * q, "L/s", f"{H['burst_mm_h']} mm/h, ASSUMED: take the rate from the site's IDF curve")
 
 
-def glass_area(o): return (o.w - 2 * FRAME - MULL) * (o.h - 2 * FRAME - (.2 if transom(o) else 0))
+def glass_area(o):
+    """Unobstructed glass, ft2: the opening inside the frame, less the mullions, the transom and the casement's sash."""
+    n = 2 if o.w > 8 else 1; _, cw, ch, _ = casement(o); lw = o.w / 2 - MULL / 2 - FRAME
+    return (o.w - 2 * FRAME - n * MULL) * (o.h - 2 * FRAME - (MULL if transom(o) else 0)) - (lw * (ch + 2 * SASH) - cw * ch)
 
 
 def bedroom_windows(h):

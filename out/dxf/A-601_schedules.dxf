@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461400.7883796296
+2461401.3626851854
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461400.789652778
+2461401.364351852
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{21E92D87-CC2F-4020-8FBF-5FF59F35E95F}
+{51A6EEF3-BC0F-40D1-AAEE-653215F68209}
   9
 $VERSIONGUID
   2
-{EE6DB448-E5FF-47D3-A02E-81777DF93FFB}
+{E4759912-9C0D-4C92-BD56-FB68714272D6}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -6827,7 +6827,7 @@ AcDbMText
  71
 4
   1
-Oak
+Oak, engineered
   7
 Arial
   0
@@ -7409,7 +7409,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite flags
   7
 Arial
   0
@@ -7437,7 +7437,7 @@ AcDbMText
  71
 4
   1
-Drywall
+Sandstone, exposed
   7
 Arial
   0
@@ -7631,7 +7631,7 @@ AcDbMText
  71
 4
   1
-Acoustic panel
+Painted drywall
   7
 Arial
   0
@@ -9737,7 +9737,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite flags
   7
 Arial
   0
@@ -10125,7 +10125,7 @@ AcDbMText
  71
 4
   1
-Granite tile
+Granite flags
   7
 Arial
   0
@@ -10513,7 +10513,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite flags
   7
 Arial
   0
@@ -11095,7 +11095,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite tile
   7
 Arial
   0
@@ -11871,7 +11871,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite tile
   7
 Arial
   0
@@ -13229,7 +13229,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite tile
   7
 Arial
   0
@@ -14005,7 +14005,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite tile
   7
 Arial
   0
@@ -14393,7 +14393,7 @@ AcDbMText
  71
 4
   1
-Oak
+Oak, engineered
   7
 Arial
   0
@@ -14587,7 +14587,7 @@ AcDbMText
  71
 4
   1
-Oak
+Oak, engineered
   7
 Arial
   0
@@ -14781,7 +14781,7 @@ AcDbMText
  71
 4
   1
-Granite tile
+Porcelain tile
   7
 Arial
   0
@@ -14809,7 +14809,7 @@ AcDbMText
  71
 4
   1
-Drywall
+Drywall, tiled shower
   7
 Arial
   0
@@ -14975,7 +14975,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite tile
   7
 Arial
   0
@@ -15169,7 +15169,7 @@ AcDbMText
  71
 4
   1
-Oak
+Oak, engineered
   7
 Arial
   0
@@ -15363,7 +15363,7 @@ AcDbMText
  71
 4
   1
-Oak
+Oak, engineered
   7
 Arial
   0
@@ -15751,7 +15751,7 @@ AcDbMText
  71
 4
   1
-Granite tile
+Porcelain tile
   7
 Arial
   0
@@ -15779,7 +15779,7 @@ AcDbMText
  71
 4
   1
-Drywall
+Drywall, tiled shower
   7
 Arial
   0
@@ -15945,7 +15945,7 @@ AcDbMText
  71
 4
   1
-Oak
+Oak, engineered
   7
 Arial
   0
@@ -16139,7 +16139,7 @@ AcDbMText
  71
 4
   1
-Oak
+Granite tile
   7
 Arial
   0
@@ -16333,7 +16333,7 @@ AcDbMText
  71
 4
   1
-Oak
+Oak, engineered
   7
 Arial
   0
@@ -16625,11 +16625,13 @@ AcDbMText
   3
 EXPOSED SANDSTONE (owner, 2026-12-18). Great hall and entry (floor to the 24 ft ceiling, gallery walls included), attic rec\Proom (to the roof), the west cross wall of the theater lobby and the lounge and the lounge's east cross wall behind the bar:\
   3
-Pdressed sandstone left bare, no drywall, paint or trim, on every wall, the outer walls included: the cellular glass is\Poutside the sandstone, behind the granite skin (A-502). Joints follow the stone kit (21 in courses, 36/24/18/12 in stones in\Prun
+Pdressed sandstone left bare, one colour matched to an approved sample, no drywall, paint or trim, on every wall, the outer\Pwalls included: the cellular glass is outside the sandstone, behind the granite skin (A-502). Joints follow the stone kit (21
   3
-ning bond), raked back in lime mortar. Every outer opening has a deep sandstone reveal to its frame. No switch, outlet,\Pbox or fixing in these faces: keypads by the doors (wires in the bed joints), floor boxes, ceiling and stair lighting only;\Part 
+\Pin courses, 36/24/18/12 in stones in running bond), raked back in lime mortar. Every outer opening has a deep sandstone\Preveal to its frame. No switch, outlet, box or fixing in these faces: keypads by the doors (wires in the bed joints), floor\Pbo
+  3
+xes, ceiling and stair lighting only; art hangs on stainless pins in the bed joints. Outer walls: U 0.32 W/m2K, stone face\P19 C at -35 C; see the calculation report (section 8) and M-101 note 8.\PAttic and basement (owner, 2026-12-25): plainer finis
   1
-hangs on bronze pins in the bed joints. Outer walls: U 0.32 W/m2K, stone face 19 C at -35 C; see the calculation report\P(section 8) and M-101 note 8.
+h: engineered oak, painted base, solid-core doors, stock vanities,\Pbought racks.
   7
 Arial
   0
@@ -18443,7 +18445,7 @@ AcDbMText
  71
 4
   1
-Exterior, insulated duplex
+Insulated, oak-faced, from a maker's range
   7
 Arial
   0
@@ -19547,7 +19549,7 @@ AcDbMText
  71
 4
   1
-Solid oak in stone
+Solid core, oak faced, in stone
   7
 Arial
   0
@@ -19685,7 +19687,7 @@ AcDbMText
  71
 4
   1
-Solid oak in stone
+Solid core, oak faced, in stone
   7
 Arial
   0
@@ -19823,7 +19825,7 @@ AcDbMText
  71
 4
   1
-Solid oak in stone
+Solid core, oak faced, in stone
   7
 Arial
   0
@@ -19961,7 +19963,7 @@ AcDbMText
  71
 4
   1
-Solid oak in stone
+Solid core, oak faced, in stone
   7
 Arial
   0
@@ -20099,7 +20101,7 @@ AcDbMText
  71
 4
   1
-Solid oak in stone
+Solid core, oak faced, in stone
   7
 Arial
   0
@@ -20237,7 +20239,7 @@ AcDbMText
  71
 4
   1
-Exterior, insulated duplex
+Insulated steel pair, from a maker's range
   7
 Arial
   0
@@ -20265,7 +20267,7 @@ AcDbMText
  71
 4
   1
-Plant room to the areaway: insulated stainless pair, the equipment door and the basement's second way out
+Plant room to the areaway: equipment door, second way out
   7
 Arial
   0
@@ -22039,7 +22041,7 @@ AcDbMText
  71
 1
   1
-INTERIOR DOORS (solid oak)
+INTERIOR DOORS (main and second floor solid oak; attic and basement solid core, oak faced)
   7
 Arial
   0
@@ -29211,7 +29213,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-25T23:55:16.459672+00:00
+1.4.5 @ 2026-12-26T13:42:16.836441+00:00
   0
 VISUALSTYLE
   5
@@ -35773,7 +35775,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-25T23:57:06.753106+00:00
+1.4.5 @ 2026-12-26T13:44:40.145968+00:00
   0
 ENDSEC
   0

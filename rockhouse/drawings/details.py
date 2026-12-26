@@ -408,7 +408,10 @@ def windows(h, proj):
     M = KD.view(h, "x", sx); WN = (-t - 2.7, bot, U1, bot + 9.6 / s2)
     for z0_, z1_ in ((bot, Z), (H, bot + 9.6 / s2)): w.rect(-i1, z0_, -i0, z1_, "insul", "edge", lw=.3, z=1)
     KD.draw(w, KD.cut(h, M, win=WN), None, "edge", lw=.5)
-    w.rect(-wd - .175, Z, -wd + .175, Z + .2, "steel", "steel"); w.rect(-wd - .05, Z + .2, -wd + .05, H - .2, "glass", "glass"); w.rect(-wd - .175, H - .2, -wd + .175, H, "steel", "steel")
+    fw, sa, mu, cl = (h.p["windows"][k] for k in ("frame", "sash", "mull", "clad")); zm = Z + 2.5; xc = -wd - .175 + cl      # the cut is through the casement: clad outside, oak inside
+    w.rect(-wd - .02, Z + fw, -wd + .02, H - fw, "glass", "glass")
+    for z0_, z1_ in ((Z, Z + fw), (zm - mu / 2, zm + mu / 2), (H - fw, H)): w.rect(-wd - .175, z0_, xc, z1_, "steel", "steel", lw=.3); w.rect(xc, z0_, -wd + .175, z1_, "wood", "edge", lw=.3)
+    for z0_, z1_ in ((zm + mu / 2, zm + mu / 2 + sa), (H - fw - sa, H - fw)): w.rect(-wd + .015, z0_, -wd + .205, z1_, "wood", "edge", lw=.3)
     w.rect(.0, bot, .21, Z, "wood", "edge"); w.rect(0, H + .05, .21, top, "wood", "edge")
     for zz, lab in ((Z, f"Sill on a course joint, {ftin(Z)}"), (H, f"Head on a course joint, {ftin(H)}")): w.line([(-t - 2.5, zz), (-t - .4, zz)], "dim", lw=.5); w.text(-t - 2.5, zz + .25, lab, .085, ha="left")
     w.note((-wd, (Z + H) / 2), (.6, (Z + H) / 2), "Frame and glazing in the plane of the\ncellular glass; unit removable from inside", .1); w.note((-1.0, Z - .9), (.6, Z - 1.3), "Sandstone sill course: the deep reveal", .1)
@@ -432,7 +435,7 @@ def windows(h, proj):
     sh.table(12.6, 10.4, ["Wind at wall", "Big window wet up to", f"Wing windows, main floor (sill {ftin(m1.z0)})", f"Wing windows, second floor (sill {ftin(m2.z0)})"],
              [[f"{a_} m/s ({a_ * 3.6:.0f} km/h)", "dry" if b_ <= g["z0"] else f"{ftin(b_ - g['z0'])} above sill", wet(c_, m1), wet(c_, m2)] for a_, b_, c_ in checks.rain_reach(h)], [2.8, 3.2, 3.9, 4.1], h=.12, title="HOW FAR WIND-DRIVEN RAIN REACHES")
     sh.ptext(12.6, 7.2, "\n".join(["1. Table assumes 2 mm drops falling at 6.5 m/s and wind blowing straight at the wall. Side fins shelter the glass from angled wind.", "2. The big window stays dry in ordinary rain and gets wet at the bottom in storms. Wing windows get wet in almost any wind, so their granite sills, end dams and frames are detailed to drain.",
-        f"3. Every window and door sits in the plane of the cellular glass, {ftin(h.win_d)} out from the room face, so the glass wraps its frame (psi about 0.01 W/mK); the sandstone inside it is a deep, bare reveal (A-502). A 1/4 in bronze return of the frame lines the jambs and head for the outer 5 in of the sandstone, over the open ends of the ties' bed slots. The big window's panels are let into the piers' backs, up to {ftin(h.tw + h.p['pier']['hall_depth'] - h.win_d)} behind the pier noses.", "4. Frames are duplex steel with triple glazing. Outer pane laminated, impact-rated for hail (ASTM E1886 / E1996 large missile): level E in the gables, D elsewhere. Expect to replace sealed units every 25 to 40 years. All are removed from inside.", f"5. Mullions M1 span floor to head ({ftin(g['z1'] - g['z0'])}). Transoms at 8'-0\" and 15'-3\". Lower panes must be safety glass.",
+        f"3. Every window and door sits in the plane of the cellular glass, {ftin(h.win_d)} out from the room face, so the glass wraps its frame (psi about 0.01 W/mK); the sandstone inside it is a deep, bare reveal (A-502). A 3/4 in oak board lines the jambs and head for the outer 5 in of the sandstone, over the open ends of the ties' bed slots (a 1/4 in metal return at D22). The big window's panels are let into the piers' backs, up to {ftin(h.tw + h.p['pier']['hall_depth'] - h.win_d)} behind the pier noses.", f"4. Windows and the lights round D01 and D02 come from a maker's range: oak inside (the maker confirms the oak inside face at these widths), aluminium-clad outside, triple glazed, whole window U {h.p['thermal']['window']['U']:g} W/m2K or better, fixed to the stone with duplex anchors. The big window's frames are duplex steel, triple glazed. Outer pane laminated, impact-rated for hail (ASTM E1886 / E1996 large missile): level E in the gables, D elsewhere. Expect to replace sealed units every 25 to 40 years. All are taken out from inside.", f"5. Mullions M1 span floor to head ({ftin(g['z1'] - g['z0'])}). Transoms at 8'-0\" and 15'-3\". Lower panes must be safety glass.",
         f"6. Kit rule: every window fills the skin panel between two granite piers on the 18 in lattice, or stands 6 in in from each pier on granite jamb stubs (WB6, top stub WJ6: the second-floor wing windows, 5 ft wide, owner 2026-12-20, so the drywall casings round the rib haunches stand clear of the glass with 6 in of sandstone between rib and reveal); the sill and the flat-arch head are each one course ({h.course * 12:.0f} in). See ST-104 and ST-105.", "7. One casement per bedroom meets egress size. Big window is fixed; ventilation is mechanical plus casements in the wings."]), .125, wrap=165)
     return sh
 
@@ -481,7 +484,8 @@ def envelope_sheet(h, proj):
     ops = unary_union([wall_opening_rect_(h, q) for q in h.openings if q.wall == "S" and q.z0 < zp < q.z1] or [sg.Polygon()])
     s4 = 1.5; v = View(sh, "Window jamb, plan", (26.0, 16.3), (5.9, 6.2), (xj - 2.0, -3.2), s4, '1 1/2" = 1\'-0"'); u1 = xj - 2.0 + 5.9 / s4; y1 = -3.2 + 6.2 / s4
     ins(v, sg.box(xj - 2.1, -i1, u1, -i0).difference(ops)); cutv(v, "z", zp, (xj - 2.1, -3.3, u1, y1))
-    v.rect(xj - 2.0, -h.win_d - .175, xj, -h.win_d + .175, "steel", "steel", lw=.3); v.line([(xj - 2.0, -h.win_d), (xj - .1, -h.win_d)], "glass", lw=1.4)
+    fw, cl = h.p["windows"]["frame"], h.p["windows"]["clad"]; xc = -h.win_d - .175 + cl
+    v.rect(xj - fw, -h.win_d - .175, xj, xc, "steel", "steel", lw=.3); v.rect(xj - fw, xc, xj, -h.win_d + .175, "wood", "edge", lw=.3); v.line([(xj - 2.0, -h.win_d), (xj - fw, -h.win_d)], "glass", lw=1.4)
     for tip, at, txt in (((xj - .05, -h.win_d), (xj - 1.9, .9), f"Frame in the plane of the glass, sealed to it:\npsi {wi['psi']:.3f} W/mK, jamb {wi['t_jamb']:.1f} C at {E['t_out']} C"), ((xj + .5, -.9), (xj + .4, .9), "Deep sandstone reveal, bare"),
                          ((xj + .4, -(i0 + i1) / 2), (xj + 1.0, -3.0), "Glass stops at the jamb line")):
         v.note(tip, at, txt, .085)
@@ -845,28 +849,34 @@ def ribs(h, proj):
 def schedules(h, proj):
     sh = Sheet("A-601", "Schedules", proj)
     order = {"basement": 0, "main": 1, "second": 2, "attic": 3}; R = sorted(h.rooms, key=lambda r: (order[r.level], r.id))
-    fl = {"Great hall": "Granite flags", "Kitchen": "Granite flags", "Entry": "Granite flags", "Dining": "Oak", "Movie theater": "Carpet", "Ensuite": "Granite tile", "Powder": "Granite tile", "Mudroom": "Granite flags", "Study / laundry": "Oak", "Breakfast / family room": "Oak", "Pantry": "Granite flags", "Attic bath": "Granite tile", "Wine cellar": "Granite flags", "Lounge, bar and wine wall": "Granite flags", "Gym": "Rubber on oak"}
-    wl = lambda r: "Sandstone" if r.finish != "finished" else ("Acoustic panel" if r.name == "Movie theater" else ("Sandstone, exposed" if r.name in ("Great hall", "Entry", "Rec room") else
-        "W stone, drywall" if r.name == "Theater lobby" else "E and W stone, drywall" if r.name == h.LOUNGE else "Drywall"))
-    yr = sh.table(.9, 22.9, ["No.", "Room", "Area sf", "Ceiling", "Floor", "Walls"], [[r.id, r.name, f"{r.area:.0f}", ftin(r.ceiling), "Granite flags" if r.finish != "finished" else fl.get(r.name, "Oak"), wl(r)] for r in R], [.7, 2.7, .85, .95, 1.5, 1.6], h=.115, title="ROOMS", rh=.235)
+    from ..scene import Scene
+    def floor(r):                                                            # as the scene lays them (rockhouse.scene: FLAGS)
+        if r.name in ("Movie theater", "Attic bath", "Gym"): return {"Movie theater": "Carpet", "Attic bath": "Porcelain tile", "Gym": "Rubber on oak"}[r.name]
+        if r.finish != "finished" or r.name in Scene.FLAGS: return "Granite flags" if r.level in ("basement", "main") or r.finish != "finished" else "Granite tile"
+        return "Oak" if r.level in ("main", "second") else "Oak, engineered"
+    wl = lambda r: "Sandstone" if r.finish != "finished" else ("Painted drywall" if r.name == "Movie theater" else ("Sandstone, exposed" if r.name in ("Great hall", "Entry", "Rec room", "Tasting room") else
+        "W stone, drywall" if r.name == "Theater lobby" else "E and W stone, drywall" if r.name == h.LOUNGE else "Drywall, tiled shower" if r.name == "Attic bath" else "Drywall"))
+    yr = sh.table(.9, 22.9, ["No.", "Room", "Area sf", "Ceiling", "Floor", "Walls"], [[r.id, r.name, f"{r.area:.0f}", ftin(r.ceiling), floor(r), wl(r)] for r in R], [.7, 2.7, .85, .95, 1.5, 1.6], h=.115, title="ROOMS", rh=.235)
     from ..calcs.envelope import envelope; xs = envelope(h)
     sh.ptext(.9, yr - .25, "EXPOSED SANDSTONE (owner, 2026-12-18). Great hall and entry (floor to the 24 ft ceiling, gallery walls included), attic rec room (to the roof), "
-             "the west cross wall of the theater lobby and the lounge and the lounge's east cross wall behind the bar: dressed sandstone left bare, no drywall, paint or trim, on every wall, the outer walls included: the cellular glass "
+             "the west cross wall of the theater lobby and the lounge and the lounge's east cross wall behind the bar: dressed sandstone left bare, one colour matched to an approved sample, no drywall, paint or trim, on every wall, the outer walls included: the cellular glass "
              "is outside the sandstone, behind the granite skin (A-502). Joints follow the stone kit (21 in courses, 36/24/18/12 in stones in running bond), raked back in lime mortar. Every outer "
              "opening has a deep sandstone reveal to its frame. No switch, outlet, box or fixing in these faces: keypads by the doors (wires in the bed joints), floor boxes, ceiling and stair lighting only; "
-             f"art hangs on bronze pins in the bed joints. Outer walls: U {xs['wall']['U']:.2f} W/m2K, stone face {xs['wall']['t_si']:.0f} C at {xs['t_out']} C; see the calculation report (section 8) and M-101 note 8.", .1, wrap=125)
+             f"art hangs on stainless pins in the bed joints. Outer walls: U {xs['wall']['U']:.2f} W/m2K, stone face {xs['wall']['t_si']:.0f} C at {xs['t_out']} C; see the calculation report (section 8) and M-101 note 8.\n"
+             "Attic and basement (owner, 2026-12-25): plainer finish: engineered oak, painted base, solid-core doors, stock vanities, bought racks.", .1, wrap=125)
     O = [o for o in h.openings if o.kind in ("window", "bigwindow")]; grp = {}
     for o in O: grp.setdefault((o.w, o.h, o.kind, round(o.z0 - h.lv[o.level], 2)), []).append(o.id)
     y = sh.table(9.6, 22.9, ["Marks", "Size w x h", "Sill above floor", "Type"], [["\n".join([", ".join(v[i:i + 6]) for i in range(0, len(v), 6)]), f"{ftin(k[0])} x {ftin(k[1])}", ftin(k[3]), "Fixed, between stone piers" if k[2] == "bigwindow" else ("Fixed + casement, 6 in jamb stubs" + (", obscured" if k[3] > 3 else "") if k[0] == 5 else "Fixed + casement")] for k, v in grp.items()], [4.1, 2.2, 1.3, 2.5], h=.12, title="WINDOWS (stone opening sizes, on the kit grid)", rh=.72)
     D = [o for o in h.openings if o.kind in ("door", "xdoor", "arch")]; kd = {"door": "Exterior, insulated duplex", "xdoor": "Solid oak in stone", "arch": "Stone arch, no door"}
-    y = sh.table(9.6, y - .5, ["Mark", "Size w x h", "Type", "Note"], [[o.id, f"{ftin(o.w)} x {ftin(o.h)}", kd[o.kind], o.note] for o in D], [.7, 2.1, 3.1, 4.2], h=.115, title="DOORS AND OPENINGS IN STONE", rh=.25)
+    km = {"D02": "Insulated, oak-faced, from a maker's range", "D22": "Insulated steel pair, from a maker's range"}      # (owner, 2026-12-25: windows from a maker's range)
+    y = sh.table(9.6, y - .5, ["Mark", "Size w x h", "Type", "Note"], [[o.id, f"{ftin(o.w)} x {ftin(o.h)}", km.get(o.id, "Solid core, oak faced, in stone" if o.kind == "xdoor" and o.level in ("attic", "basement") else kd[o.kind]), o.note] for o in D], [.7, 2.1, 3.1, 4.2], h=.115, title="DOORS AND OPENINGS IN STONE", rh=.25)
     WF = [["Great hall, entry", "Outer walls, S and N", "Sandstone, exposed; deep reveals", "A-502"], ["", "Cross walls, E and W", "Sandstone, exposed", ""],
           ["Rec room", "Outer walls, S and N, to the roof", "Sandstone, exposed; deep reveals", "A-502"], ["", "Cross walls, E and W", "Sandstone, exposed", ""],
           ["", "Roof planks and ribs overhead", f"Sandstone, exposed; {h.p['roof']['cg_in']:g} in cellular glass above the planks", "A-502"], ["Lobby, lounge", "West cross wall", "Sandstone, exposed; wine vaults stand on it", "A-403"], ["Lounge", "East cross wall", "Sandstone, exposed; the back bar stands on it", "A-403"],
           ["Other finished rooms", "Outer walls", f"{inch(h.fin * 12)} service layer, drywall", "A-302"]]
     sh.table(9.6, y - .5, ["Room", "Wall", "Finish", "Detail"], WF, [1.9, 2.8, 4.6, .8], h=.11, title="WALL FINISHES (owner, 2026-12-18)", rh=.24)
     rows = [[d.id + (" (cased)" if d.cased else ""), LV[d.level], f"{ftin(d.w)} x {ftin(d.h)}"] for d in h.doors]; n = (len(rows) + 1) // 2
-    sh.table(20.4, 22.9, ["Mark", "Level", "Size w x h"], rows[:n], [.9, 1.6, 2.0], h=.115, title="INTERIOR DOORS (solid oak)", rh=.25); sh.table(25.4, 22.9, ["Mark", "Level", "Size w x h"], rows[n:], [.9, 1.6, 2.0], h=.115, title=" ", rh=.25)
+    sh.table(20.4, 22.9, ["Mark", "Level", "Size w x h"], rows[:n], [.9, 1.6, 2.0], h=.115, title="INTERIOR DOORS (main and second floor solid oak; attic and basement solid core, oak faced)", rh=.25); sh.table(25.4, 22.9, ["Mark", "Level", "Size w x h"], rows[n:], [.9, 1.6, 2.0], h=.115, title=" ", rh=.25)
     G = {}                                                               # stones set by the model, by group: count, cu ft
     grp = {"granite_roof": "Roof granite bars", "granite_eave": "Roof granite bars", "granite_verge": "Roof granite bars", "granite_ridge": "Roof granite bars", "granite_plank": "Granite eave planks",
            "granite_wall": "Wall granite skin bars, heads, sills", "granite_head": "Wall granite skin bars, heads, sills", "granite_sill": "Wall granite skin bars, heads, sills", "granite_baffle": "Granite baffle strips",

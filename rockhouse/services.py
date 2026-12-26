@@ -123,7 +123,7 @@ RUNS = [
                                               (98.5, 47.0, -1.7), (98.5, 47.0, -3.0), (98.5, 53.6, -3.0)], what="stack W and the building drain to the sewer"),
     dict(id="S-AW", kind="drain", size=2, pts=[(22.0, 49.04, Z3), (22.0, 46.85, Z3), (16.85, 46.85, Z3)], what="west attic bath: the shower's linear drain (trap under it) to the head of stack W"),
     dict(id="S-AE", kind="drain", size=2, pts=[(88.9, 49.04, Z3), (88.9, 46.85, Z3), (95.15, 46.85, Z3)], what="east attic bath: the shower's linear drain to the head of stack E"),
-    dict(id="V-AW", kind="vent", size=1.5, pts=[(22.0, 49.04, Z3), (22.0, 49.59, Z3), (22.0, 49.59, 34.5)], what="vent of stack W up the west attic shower's wet wall to its air admittance valve, behind the removable top flag of the back lining"),
+    dict(id="V-AW", kind="vent", size=1.5, pts=[(22.0, 49.04, Z3), (22.0, 49.59, Z3), (22.0, 49.59, 34.5)], what="vent of stack W up the west attic shower's wet wall to its air admittance valve, behind the removable top tile panel of the back lining"),
     dict(id="V-AE", kind="vent", size=1.5, pts=[(88.9, 49.04, Z3), (88.9, 49.59, Z3), (88.9, 49.59, 34.5)], what="vent of stack E up the east attic shower's wet wall to its air admittance valve"),
     dict(id="S-L", kind="drain", size=2, pts=[(21.75, 31.4, 1.0), (21.75, 31.4, -1.7), (16.3, 31.4, -1.7), (16.3, 47.0, -1.7), (16.85, 47.0, -1.7)],
          what="study / laundry: the washer's standpipe and the deep basin (in the joinery's basin bay) to the building drain at the foot of stack W"),

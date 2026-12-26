@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "out"; V = OUT / "vi
 TILE = {"soapstone": (2, 2), "granite": (1, 1), "granite_roof": (1, 1), "sandstone": (2.2, 1.2), "ashlar": (1, 1), "oak_floor": (4.2, 1.44), "oak": (1.6, .8), "wood": (1.6, .8), "oak_door": (1.6, .8), "lumber": (1.6, .8), "logs": (.6, .6), "embers": (.6, .6), "flags": (1.82, 1.22), "counter": (.8, .8), "ground": (9, 9), "weave": (.25, .25)}
 ROUGH = {"soapstone": .4, "granite": .5, "granite_roof": .55, "granite_smooth": .35, "sandstone": .85, "ashlar": .85, "mortar": .95, "oak_floor": .35, "oak": .42, "wood": .38, "oak_door": .42, "lumber": .7, "logs": .85, "embers": .9, "flags": .32, "flags_out": .6, "counter": .14, "ground": .95}
 GLOW = {"onyx": ((1.0, .66, .32), 2.5), "arcade_screen": ((.12, .35, 1.0), 1.5), "marquee": ((1.0, .35, .08), 2.0), "fridge_glow": ((.85, .92, 1.0), 2.0), "coin_lit": ((1.0, .18, .05), 3.0), "popcorn_sign": ((1.0, .78, .3), 2.0)}   # emissive colour, strength
-FABRIC = {"fabric", "fabric_dk", "fabric_blue", "linen", "linen_green", "rug", "rug_grey", "carpet"}
+FABRIC = {"fabric", "fabric_dk", "fabric_grey", "fabric_blue", "linen", "linen_green", "rug", "rug_grey", "carpet"}
 new = {}
 # name: [x, y, floor z, yaw] in feet, yaw anticlockwise from east; the same places as RHVisitor::Places()
 SPAWNS = {"Front door": [56, 64, -1.5, 270], "Entry": [56, 44, 0, 270], "Great hall": [56, 25, 0, 270], "Gallery": [56, 25, 14, 270], "Bedroom suite": [97, 8, 14, 65],
@@ -42,9 +42,11 @@ def convert(old, honed=False):
     """Blender material -> (new materials, tile, grain axis)."""
     n = old.name; ax = None
     if n == "counter" and honed: return [material("counter_honed", "counter", rough=.45)], TILE["counter"], None
-    if n[:-2] in ("oak", "wood") and n[-2] == "_": ax = n[-1]; n = n[:-2]
+    if n[:-2] in ("oak", "wood", "pine") and n[-2] == "_": ax = n[-1]; n = "lumber" if n[:-2] == "pine" else n[:-2]
     b = next((x for x in old.node_tree.nodes if x.type == "BSDF_PRINCIPLED"), None)
-    if n == "granite_sorted": n = "granite_roof"                                # v2's sorted roof: the same photo, its stones' tones come with them (tone_colour)
+    if n == "granite_sorted": return [material(f"granite_roof_{k}", "granite_a", rough=ROUGH["granite_roof"]) for k in "abcd"], TILE["granite_roof"], None      # v2's roof: the walls' granite, its stones' tones come with them (tone_colour)
+    if n == "granite_even": return [material(f"granite_{k}", "granite_a", (f, f, f), rough=ROUGH["granite"]) for k, f in zip("abcd", (1, .975, .95, .985))], TILE["granite"], None      # v2: one granite, four shades of it, under the names the game and the light bake know
+    if n == "granite_smooth_even": return [material("granite_smooth", "granite_a", rough=.35)], TILE["granite"], None      # v2's sills and steps: the same granite
     if n in ("granite", "granite_roof"): return [material(f"{n}_{k}", f"{n}_{k}", rough=ROUGH[n]) for k in "abcd"], TILE[n], None
     if n in ("granite_smooth", "detail"): return [material(n, "granite_d", rough=.35)], TILE["granite"], None
     if n == "flags_out": return [material(n, "flags", (.62, .62, .62), rough=.6)], TILE["flags"], None
@@ -173,7 +175,7 @@ def main():
         else: site.append(join("S_" + o.name, [process(o)]))
     site.append(join("S_boulders", boulders)); export(V / "house.glb", house + fur); export(V / "site.glb", site); export(OUT / "rockhouse.glb", house + fur)
     for k, me in protos.items(): o = bpy.data.objects.new(f"T_spruce{k}", me.copy()); bpy.context.scene.collection.objects.link(o); o.data.materials.clear(); o.data.materials.append(material("needles", None, (.022, .055, .02), .85)); export(V / f"spruce{k}.glb", [o])
-    L = [dict(p=[round(x / F, 2) for x in o.location], w=round(o.data.energy, 1), size=round(o.data.size, 2)) for o in C["lights"].objects if o.type == "LIGHT" and o.data.type == "AREA"]
+    L = [dict(p=[round(x / F, 2) for x in o.location], w=round(o.get("watts", o.data.energy), 1), size=round(o.data.size, 2)) for o in C["lights"].objects if o.type == "LIGHT" and o.data.type == "AREA" and not o.name.startswith("globe_light")]
     sun = bpy.data.objects["sun"]; d = sun.matrix_world.to_3x3() @ Vector((0, 0, -1))
     json.dump(dict(units="feet, x east, y north, z up", trees=trees, lights=L, sun_dir=list(d), spawns=SPAWNS), open(V / "layout.json", "w"))
     tri = lambda os: sum(len(p.vertices) - 2 for o in os for p in o.data.polygons); print("VIEWER house objects", len(house), "furniture", len(fur), "tris", tri(house + fur), "site tris", tri(site), "trees", len(trees), "lights", len(L), "draw slots", sum(len(o.data.materials) for o in house + fur))

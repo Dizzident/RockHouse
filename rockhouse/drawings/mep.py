@@ -147,7 +147,7 @@ def p101(h, proj, R):
         if r["id"] in ("S-W", "S-AW"): x, y, _ = r["pts"][0]; v.rect(x - .2, y - .2, x + .2, y + .2, "none", "edge", lw=1.0)
     o = b["outlet"]; d = b["drain"]
     x0_, y0_, x1_, y1_ = b["shower"]; v.text(d[0] + .1, d[1] - .75, "LINEAR DRAIN,\nTRAP UNDER", .065, ha="left", bg=True)
-    v.text((x0_ + x1_) / 2, y0_ + 1.3, f"WALK-IN SHOWER\n{ftin(x1_ - x0_)} x {ftin(y1_ - y0_)}\ngranite lining to {ftin(b['top'])}", .065, bg=True); v.text(o[0] + 1.6, 47.0, "S-AW 2\" TO THE HEAD\nOF STACK W (CW BELOW)", .065, ha="left", color=COL["drain"], bg=True)
+    v.text((x0_ + x1_) / 2, y0_ + 1.3, f"WALK-IN SHOWER\n{ftin(x1_ - x0_)} x {ftin(y1_ - y0_)}\nporcelain tiles to {ftin(b['top'])}", .065, bg=True); v.text(o[0] + 1.6, 47.0, "S-AW 2\" TO THE HEAD\nOF STACK W (CW BELOW)", .065, ha="left", color=COL["drain"], bg=True)
     v.text(o[0] - .6, q[3] + .55, "V-AW UP THE WET WALL TO THE AAV (6'-6\"), TOP FLAG REMOVABLE", .06, color=COL["vent"], bg=True)
     x0, y0 = 17.3, 21.8; zs = {"basement": -14, "main": 0, "second": 14, "attic": 28}; sc = .3                     # riser diagram, not to scale
     sh.ptext(x0, y0 + .9, "RISER DIAGRAM (NOT TO SCALE)", .16, bold=True)
@@ -170,7 +170,7 @@ def p101(h, proj, R):
                                             ["Septic flow", f"{s['Q']:,.0f} L/day (limit {s['limit']:,} without MECP)"], ["Tanks", f"{s['tank']:,.0f} L (2 days), treatment unit (Level IV)"],
                                             ["Bed", f"Type A: stone {s['stone']:.0f} m2, sand {s['sand']:.0f} m2, mantle {h.p['mep']['septic']['mantle_m']:g} m; fill about {s['fill']:.0f} m2"]], [1.4, 4.4], h=.085, title="WATER, DRAINAGE, SEPTIC")
     sh.side_notes(["1. Stacks rise in drywall chases (CW in the study / laundry and CW2 above it in bedroom 2, CE in bedroom 3, each on the stone between two windows; CE dropping in the second-floor zone to CP on the pantry's west wall). No pipe in stone but through the sleeve stones.",
-                   "2. Stack vents end in air admittance valves (accessible behind the removable top flag of each attic shower's wet wall); the one open vent leaves below grade through SL-9 and rises in a granite vent pillar on the site. "
+                   "2. Stack vents end in air admittance valves (accessible behind the removable top tile panel of each attic shower's wet wall); the one open vent leaves below grade through SL-9 and rises in a granite vent pillar on the site. "
                    "Both need approval as an alternative solution (OBC 7.5); the roof stays unpierced.", "3. Drains fall 1% in the floor zones (11 in clear under the joists); crossings of the frame beams are designed web openings.",
                    "4. Nothing under the basement floor: the plant room drains and the bar sink are pumped.", "5. Attic baths: each walk-in shower drains by a linear drain along its back wall, trapped under it, through a 2 in branch in the attic floor zone (S-AW, S-AE) to the head of its stack; the trap arm's vent rises in the wet wall.",
                    f"6. Septic flow {s['Q']:,.0f} L/day is {100 * s['Q'] / s['limit']:.0f}% of the 10,000 L/day Part 8 limit, the galleries' floor counted" + (": MINISTRY APPROVAL (ECA) REQUIRED BEFORE CONSTRUCTION." if s["Q"] > s["limit"] else ".")]); return sh

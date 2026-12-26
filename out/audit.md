@@ -1,6 +1,6 @@
 # RockHouse pre-delivery audit
 
-Run time 74.3 s. Lights: out/viewer/layout.json (309). Allowlist: rockhouse/audit_allow.yaml.
+Run time 84.6 s. Lights: out/viewer/layout.json (309). Allowlist: rockhouse/audit_allow.yaml.
 
 | check | errors | warnings | info | what it guards |
 |---|---|---|---|---|
@@ -121,11 +121,11 @@ Run time 74.3 s. Lights: out/viewer/layout.json (309). Allowlist: rockhouse/audi
 - **a** sandstone_ribs protrudes 0.98 ft into the room (3.39 cu ft) `a:main:Entry:stone in room@62,50`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 1.46 ft into the room (4.43 cu ft) `a:main:Entry:stone in room@62,49`: owner: exposed sandstone in hall (2026-12-18)
 - **a** sandstone_ribs protrudes 0.34 ft into the room (0.48 cu ft) `a:main:Entry:stone in room@62,50`: owner: exposed sandstone in hall (2026-12-18)
-- **e** reached only through Dining (open), Pantry (door 1-pan), Breakfast / family room (open): open it off a hall, corridor, gallery or vestibule `e:main:Kitchen:enfilade@103,13`: owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall
-- **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Dining:pass-through Kitchen@85,13`: owner: one open living area, no doors between (2026-12-18)
+- **e** reached only through Dining (open), Breakfast / family room (open), Pantry (door 1-pan): open it off a hall, corridor, gallery or vestibule `e:main:Kitchen:enfilade@103,13`: owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall
 - **e** also opens straight into Breakfast / family room (open): rooms of different use in a row `e:main:Dining:pass-through Breakfast / family room@85,13`: owner: one open living area, no doors between (2026-12-18)
-- **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Kitchen@88,37`: owner: one open living area, no doors between (2026-12-18)
+- **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Dining:pass-through Kitchen@85,13`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Dining (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Dining@88,37`: owner: one open living area, no doors between (2026-12-18)
+- **e** also opens straight into Kitchen (open): rooms of different use in a row `e:main:Breakfast / family room:pass-through Kitchen@88,37`: owner: one open living area, no doors between (2026-12-18)
 - **e** also opens straight into Study / laundry (door 1-lau): rooms of different use in a row `e:main:Mudroom:pass-through Study / laundry@6,38`: owner chose the mudroom-to-laundry route (2026-12-18)
 - **e** also opens straight into Mudroom (door 1-lau): rooms of different use in a row `e:main:Study / laundry:pass-through Mudroom@24,40`: owner chose the mudroom-to-laundry route (2026-12-18), kept when the laundry and music room became the study / laundry (2026-12-20); the study also opens off the corridor (1-std)
 - **e** also opens straight into Wine cellar (door 0-th): rooms of different use in a row `e:basement:Movie theater:pass-through Wine cellar@18,12`: Owner asked for the basement route to pass through a large wine fridge into the theater

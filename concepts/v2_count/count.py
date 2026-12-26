@@ -1,5 +1,6 @@
-"""v2's price, counted: the rooms, what the price leaves out, scaffold and cranes, and the grounds, item by item at v2's present finish, in place of its flat allowances; then what a plainer finish would save.
-Analysis only: it changes no bill, no price book and no published price.
+"""v2's price, counted: the rooms, what the price leaves out, scaffold and cranes, and the grounds, item by item, in place of its flat allowances; then what other choices would save.
+The rooms are first counted at the finish v2 had until 2026-12-25; the plainer finish of basement and attic, chosen that day, is then taken off (finish, chosen). areas.json is measured on the model of before.
+Analysis only: it changes no bill and no price book.
 python concepts/v2_count/count.py [bill.json]      default: out/v2/bill.json
 Quantities: the plan (rockhouse.model.House), areas.json (measure.py, from the built model), the bill. Prices: v2's, v3's and v4's books where they have the thing, else kit/costs_v2_count.yaml."""
 import json, math, sys
@@ -24,6 +25,12 @@ def at(e, s):
 def marked(x, s):
     for e in C["markups"].values(): x *= 1 + at(e, s)
     return x
+
+
+swap = lambda n, old, new: lambda s: at(n, s) * (at(old, s) - at(new, s))      # dollars saved in scenario s: n of them at the new price, not the old
+gone = lambda n, old: lambda s: at(n, s) * at(old, s)
+add = lambda fs: lambda s: sum(f(s) for f in fs)
+less = lambda f: lambda s: -f(s)
 
 
 class Count:
@@ -78,36 +85,40 @@ class Count:
     def amount(q, row, s): return at(row[2], s) * at(row[4], s)
     def sum(q, part, s): return sum(q.amount(r, s) for r in q.rows if r[0] == part)
     def today(q, part, s): return dict(rooms=q.old(s, "finished rooms") + q.old(s, "unfinished rooms"), missing=0., temporary=q.old(s, "scaffold, cranes"), grounds=q.old(s, "site works"))[part]
-    def counted(q, s): return q.r[s]["direct"] + sum(q.sum(p, s) - q.today(p, s) for p in PARTS)
+    def counted(q, s): return q.r[s]["direct"] + sum(q.sum(p, s) - q.today(p, s) for p in PARTS) - sum(f(s) for _, f in q.chosen())
 
-    # ---- the second table: each entry gives the direct dollars saved in a scenario, against the counted price
+    def finish(q, L):
+        """v4's finish on the floors L in place of the one counted in the rows: {what: the direct dollars saved in a scenario}."""
+        R, F3, FH, I, O, W, E, X = N["rooms"], V3["fitout"], VH["fitout"], V4["inside"], V4["openings"], V4["water"], V4["power"], N["plainer"]; S = C["services"]; rows = {r[1]: r for r in q.rows}; of = lambda d: sum(d[l] for l in L)
+        tile = sum(q.flag[l] for l in L if l in ("second", "attic")); smooth = sum(2 * q.part[l] + q.lin[l] + q.ceil[l] for l in L); low, up, top = "basement" in L, "second" in L, "attic" in L
+        d = dict(floors=add([swap(of(q.oak), FH["floor_ft2"], I["floor_oak_ft2"]), swap(tile, FH["floor_ft2"], I["floor_tile_ft2"])]), walls=gone(smooth, 1.), trim=swap(of(q.trim), FH["trim_ft2"], I["trim_ft2"]), doors=swap(of(q.doors) + of(q.stone_doors), C["int_door"], O["int_door"]),
+                 lamps=swap(of(q.fin), S["lighting_ft2"], E["lighting_ft2"]), network=add([swap(of(q.fin), S["low_voltage_ft2"], E["network_ft2"]), less(gone(int(low), X["av_theater"]))]), closets=swap(of(q.closet), F3["closet_ft"], I["closet_ft"]), taps=swap(q.fix["attic"] * top + (q.fix["all"] - q.fix["attic"]) * up, S["fixture_fitout"], W["fixture"]))
+        if low: d |= dict(theater=add([swap(rows["theater: fabric walls"][2], R["theater_wall_ft2"], R["lining_ft2"]), swap(rows["theater: ceiling"][2], R["theater_ceiling_ft2"], R["ceiling_ft2"]), swap(15, R["theater_seat"], X["seat"])]), racks=swap(rows["reserve cellar: racks"][2], R["wine_rack_ft"], X["rack_ft"]))
+        if top or up: d |= dict(baths=add([swap(2 * top, R["bath_attic"], I["bath"])] + ([swap(4, F3["bath_primary"], I["bath_primary"]), swap(1, F3["powder"], I["powder"])] if up else [])))
+        if "main" in L: d |= dict(pantry=add([lambda s: sum(q.amount(rows[n], s) for n in ("pantry: shelves, cupboards, counter", "walk-in cooler", "walk-in freezer")), less(gone(1, I["pantry"]))]), laundry=swap(1, R["laundry_mud"], I["laundry_mud"]), study=swap(1, F3["office_loft"], X["office"]))
+        return d
+
+    def chosen(q):
+        """The owner's choices of 2026-12-25, built and drawn: what they take off the rows. The windows from a maker's range are in the bill and the price book."""
+        return [("v4's finish in basement and attic", add(list(q.finish(("basement", "attic")).values())))]
+
+    # ---- the second table: each entry gives the direct dollars saved in a scenario, against the counted price of the house as chosen
     def plainer(q):
-        R, F3, FH, I, O, W, E, X = N["rooms"], V3["fitout"], VH["fitout"], V4["inside"], V4["openings"], V4["water"], V4["power"], N["plainer"]; S = C["services"]; swap = lambda n, old, new: lambda s: at(n, s) * (at(old, s) - at(new, s)); gone = lambda n, old: lambda s: at(n, s) * at(old, s); add = lambda fs: lambda s: sum(f(s) for f in fs); less = lambda f: lambda s: -f(s)
-        tile = lambda L: sum(q.flag[l] for l in L if l in ("second", "attic")); smooth = lambda L: sum(2 * q.part[l] + q.lin[l] + q.ceil[l] for l in L); of = lambda d, L: sum(d[l] for l in L)
-        rows = {r[1]: r for r in q.rows}; drop = lambda *names: add([lambda s, n=n: q.amount(rows[n], s) for n in names]); group = lambda g: lambda s: sum(q.r[s]["groups"][g].values())
-        finish = lambda L: dict(floors=add([swap(of(q.oak, L), FH["floor_ft2"], I["floor_oak_ft2"]), swap(tile(L), FH["floor_ft2"], I["floor_tile_ft2"])]), walls=gone(smooth(L), 1.), trim=swap(of(q.trim, L), FH["trim_ft2"], I["trim_ft2"]), doors=swap(of(q.doors, L) + of(q.stone_doors, L), C["int_door"], O["int_door"]),
-                                lamps=swap(of(q.fin, L), S["lighting_ft2"], E["lighting_ft2"]), network=add([swap(of(q.fin, L), S["low_voltage_ft2"], E["network_ft2"]), less(gone(1, X["av_theater"]))]), closets=swap(of(q.closet, L), F3["closet_ft"], I["closet_ft"]),
-                                theater=add([swap(rows["theater: fabric walls"][2], R["theater_wall_ft2"], R["lining_ft2"]), swap(rows["theater: ceiling"][2], R["theater_ceiling_ft2"], R["ceiling_ft2"]), swap(15, R["theater_seat"], X["seat"])]), racks=swap(rows["reserve cellar: racks"][2], R["wine_rack_ft"], X["rack_ft"]),
-                                baths=add([swap(2 * ("attic" in L), R["bath_attic"], I["bath"])] + ([swap(4, F3["bath_primary"], I["bath_primary"]), swap(1, F3["powder"], I["powder"])] if "second" in L else [])), taps=swap(q.fix["attic"] * ("attic" in L) + (q.fix["all"] - q.fix["attic"]) * ("second" in L), S["fixture_fitout"], W["fixture"]),
-                                **(dict(pantry=add([drop("pantry: shelves, cupboards, counter", "walk-in cooler", "walk-in freezer"), less(gone(1, I["pantry"]))]), laundry=swap(1, R["laundry_mud"], I["laundry_mud"]), study=swap(1, F3["office_loft"], X["office"])) if "main" in L else {}))
-        a = finish(("basement", "attic")); b = q.whole = finish(LV); At = q.fin["attic"]
+        R, F3, FH, O, X = N["rooms"], V3["fitout"], VH["fitout"], V4["openings"], N["plainer"]; S = C["services"]; of = lambda d, L: sum(d[l] for l in L); done = lambda l: less(add(list(q.finish((l,)).values())))
+        rows = {r[1]: r for r in q.rows}; drop = lambda *names: add([lambda s, n=n: q.amount(rows[n], s) for n in names]); group = lambda g: lambda s: sum(q.r[s]["groups"][g].values()); q.whole = b = q.finish(("main", "second")); At = q.fin["attic"]
         c = add([drop("inner walls of the attic", "two attic baths", "gym mirrors"), gone(q.lin["attic"], R["lining_ft2"]), gone(q.ceil["attic"], R["ceiling_ft2"]), gone(q.oak["attic"] + q.flag["attic"], FH["floor_ft2"]), gone(363, R["soft_floor_ft2"]), gone(A["thresholds"]["attic"]["up"], R["threshold_ft2"]), gone(q.trim["attic"], FH["trim_ft2"]), gone(q.closet["attic"], F3["closet_ft"]),
-                 gone(q.doors["attic"], C["int_door"]), gone(q.fix["attic"], S["fixture_fitout"]), gone(q.fix["attic"] / 2, S["plumbing_fixture"]), gone(.85 * At, S["lighting_ft2"]), gone(.85 * At, S["low_voltage_ft2"]), gone(.7 * At, S["wiring_ft2"]), gone(.7 * At * F2, S["radiant_m2"]), gone(1000 * .6, F3["stone_inside_m2"]), gone(At, R["backing_ft2"]), gone(At, F3["clean_ft2"]), gone(.25, R["echo"]), gone(.25, R["travel"]), less(gone(1, X["attic_stubs"]))])
-        big = sum(o.w * (o.z1 - o.z0) for o in q.h.openings if o.kind == BIG); u = q.bill["services"]; bat = lambda kwh, kw, s: K.battery(S["battery"], kwh, kw, lambda e: at(e, s)); G = N["grounds"]; G4 = V4["grounds"]
+                 gone(q.doors["attic"], C["int_door"]), gone(q.fix["attic"], S["fixture_fitout"]), gone(q.fix["attic"] / 2, S["plumbing_fixture"]), gone(.85 * At, S["lighting_ft2"]), gone(.85 * At, S["low_voltage_ft2"]), gone(.7 * At, S["wiring_ft2"]), gone(.7 * At * F2, S["radiant_m2"]), gone(1000 * .6, F3["stone_inside_m2"]), gone(At, R["backing_ft2"]), gone(At, F3["clean_ft2"]), gone(.25, R["echo"]), gone(.25, R["travel"]), less(gone(1, X["attic_stubs"])), done("attic"), swap(q.stone_doors["attic"], C["int_door"], O["int_door"])])      # done: what the plainer finish has saved up there already, but for the doors that stay
+        u = q.bill["services"]; bat = lambda kwh, kw, s: K.battery(S["battery"], kwh, kw, lambda e: at(e, s)); G = N["grounds"]; G4 = V4["grounds"]
         small = lambda s: sum(q.old(s, k) for k in ("battery",)) - sum(x for k, x in bat(u["ess_kwh_essentials"], 15, s).items() if not k.startswith(("pad", "install"))) - at(X["battery_fixed"], s)
         base = ("basement",); Ba = q.fin["basement"]
         cellar = add([drop("theater: fabric walls", "theater: ceiling", "theater: platforms", "theater: seats", "theater: screen wall, doors, sealing", "reserve cellar: racks", "reserve cellar: insulation, door", "basement stone floor honed, sealed"), group("basement bar and wine room"), gone(A["floor_theater"]["basement"]["up"], R["soft_floor_ft2"]), gone(of(q.oak, base), FH["floor_ft2"]), gone(q.trim["basement"], FH["trim_ft2"]), gone(q.lin["basement"], R["lining_ft2"]),
-                      gone(q.ceil["basement"], R["ceiling_ft2"]), gone(.85 * Ba, S["lighting_ft2"]), gone(.85 * Ba, S["low_voltage_ft2"]), gone(Ba, R["backing_ft2"]), less(gone(Ba, R["unfinished_ft2"]))])
-        return [("a", "v4's finish in attic and basement only", add(list(a.values())), "engineered oak floors, painted base, plain tiled showers in the attic, ordinary doors and lamps; painted walls and plainer seats in the theater, which keeps its screen and sound; no built-in music elsewhere"),
-                ("b", "v4's finish in the whole house", add(list(b.values())), "the same in every room: porcelain, not granite, in the baths; shelves on brackets, not joinery; no walk-in cooler or freezer. Kitchen, stone walls and stone floors stay"),
+                      gone(q.ceil["basement"], R["ceiling_ft2"]), gone(.85 * Ba, S["lighting_ft2"]), gone(.85 * Ba, S["low_voltage_ft2"]), gone(Ba, R["backing_ft2"]), less(gone(Ba, R["unfinished_ft2"])), done("basement"), gone(2 * q.part["basement"], 1.), swap(q.doors["basement"] + q.stone_doors["basement"], C["int_door"], O["int_door"])])
+        return [("b", "v4's finish on main and second floors too", add(list(b.values())), "engineered oak, painted base, ordinary doors and lamps; porcelain, not granite, in the baths; shelves on brackets, not joinery; no walk-in cooler or freezer. Kitchen, stone walls and stone floors stay"),
                 ("c", "attic left as a shell for later", c, "stairs, sprinklers, joists and capped pipes are there; two bedrooms, two baths, gym, studio, office and the finished rec room are not. Finishing it later costs more than now"),
-                ("b+c", "both", add([c] + list(finish(("basement", "main", "second")).values())), "do not add the lines above: they overlap"),
                 ("d", "battery for the essentials only", small, "in a long power cut lamps, pumps, refrigerators and fans run on the battery, everything else only while the generator does"),
                 ("d", "plain spiral stairs", add([drop(*[k for k in rows if k.startswith("spiral stairs")]), less(gone(6, F3["loft_stair"]))]), "six flights in oak and brushed steel by a stair maker, not granite fins hung in curved glass"),
                 ("d", "a plain masonry heater", lambda s: group("heater")(s) - at(V3["heater"], s), "v3's soapstone heater; no twisted column, no sunken sofas, no round stone room under it"),
-                ("d", "gravel, not setts, on the drive", lambda s: q.amount(rows["granite setts"], s) + q.amount(rows["stone edging"], s), "a gravel drive and court; ruts, raking, stones in the snow plough's way"),
                 ("d", "meadow, not lawn; no garden walls or gate", lambda s: q.amount(rows["lawn"], s) - G["sod"]["n"] * at(G4["meadow_m2"], s) + sum(q.amount(rows[k], s) for k in ("dry-stone walls", "gate piers", "its steps, bench", "watering, weeding")) + .5 * (q.amount(rows["shrubs"], s) + q.amount(rows["ferns"], s)), "native grass and flowers up to the apron, half the shrubs; no gate piers, no low walls"),
-                ("d", "windows from a maker's range", add([swap(q.bill["glazing_ft2"] - big, C["glazing_ft2"], O["glazing_ft2"]), lambda s: 2 * (at(C["ext_door"], s) - 2 * at(O["side_door"], s))]), "wider frames in aluminium or fibreglass, not stainless; the three hall windows stay; two side doors bought"),
                 ("d", "thin stone floors on joists", lambda s: q.amount(rows["steel trays under the 3 in flags"], s) + q.amount(rows["3 in granite flags"], s) - q.flag["main"] * (at(R["joists_ft2"], s) + at(FH["floor_ft2"], s)), "honed granite tiles with joints, not 3 in slabs, in hall, entry and kitchen; they last like tiles, not like stone"),
                 ("d", "basement rooms left as stores", cellar, "no theater, bar, wine rooms or lounge until later")]
 
@@ -129,14 +140,16 @@ def show(q):
     k = lambda x: f"{x / 1e3:9,.1f}"; num = lambda x: f"{x:,.0f}" if x >= 100 or x == round(x) else f"{x:,.1f}"
     span = lambda e: "by the schedule" if isinstance(e, dict) and "v" not in e else f"{num(at(e, 'low'))} - {num(at(e, 'high'))}"; qty = lambda x: f"{at(x, 'low'):,.0f}-{at(x, 'high'):,.0f}" if isinstance(x, dict) else f"{x:,.1f}" if x != round(x) and x < 20 else f"{x:,.0f}"
     guess = lambda r: (r[4].get("src", "ASSUMED") if isinstance(r[4], dict) else "ASSUMED").startswith("ASSUMED"); mark = lambda r: r[5] + ", assumed" * guess(r)
-    print("v2's flat allowances, counted item by item at v2's present finish. Thousands of Canadian dollars before HST and before the markups, unless it says otherwise.\nfrom: whose price it is. v2, v3, v4: that house's price book; new: kit/costs_v2_count.yaml; 'assumed': no published price for this very thing\n")
+    print("v2's flat allowances, counted item by item, the rooms at the finish they had until 2026-12-25. Thousands of Canadian dollars before HST and before the markups, unless it says otherwise.\nfrom: whose price it is. v2, v3, v4: that house's price book; new: kit/costs_v2_count.yaml; 'assumed': no published price for this very thing\n")
     for p, name in PARTS.items():
         print(f"{name:49s} {'quantity':>13s}  {'$ low - high':>19s} {'low':>9s} {'middle':>9s} {'high':>9s}  from")
         for r in q.rows:
             if r[0] == p: print(f"   {r[1]:46s} {qty(r[2]):>8s} {r[3]:6s} {span(r[4]):>17s} " + " ".join(k(q.amount(r, s)) for s in SC) + "  " + mark(r))
         print(f"   {'counted':79s} " + " ".join(k(q.sum(p, s)) for s in SC)); t = [q.today(p, s) for s in SC]; print(f"   {'today' + (', a flat allowance' if t[1] else ', nothing'):79s} " + " ".join(map(k, t))); print(f"   {'counted, with markups':79s} " + " ".join(k(marked(q.sum(p, s), s)) for s in SC)); print(f"   {'today, with markups':79s} " + " ".join(k(marked(x, s)) for x, s in zip(t, SC)) + "\n")
+    print("Chosen on 2026-12-25, off the rows above"); [print(f"   {n:79s} " + " ".join(k(-f(s)) for s in SC)) for n, f in q.chosen()]; print(f"   {'with markups':79s} " + " ".join(k(-marked(sum(f(s) for _, f in q.chosen()), s)) for s in SC) + "\n")
     print(f"{'v2 in millions, with markups':49s} {'low':>8s} {'middle':>8s} {'high':>8s}"); M = lambda x: f"{x / 1e6:8.2f}"
-    print(f"   {'today':46s} " + " ".join(M(q.r[s]["total"]) for s in SC)); print(f"   {'with the four parts counted':46s} " + " ".join(M(marked(q.counted(s), s)) for s in SC))
+    print(f"   {'with flat allowances (rockhouse.cost)':46s} " + " ".join(M(q.r[s]["total"]) for s in SC)); print(f"   {'counted':46s} " + " ".join(M(marked(q.counted(s), s)) for s in SC))
+    print(f"      {'finish of basement and attic':43s} " + " ".join(f"{-marked(sum(f(s) for _, f in q.chosen()), s) / 1e6:+8.2f}" for s in SC))
     for p, name in PARTS.items(): print(f"      {name[3:]:43s} " + " ".join(f"{(marked(q.sum(p, s), s) - marked(q.today(p, s), s)) / 1e6:+8.2f}" for s in SC))
     print(f"   {'if the walls got v3s lime plaster, more':46s} " + " ".join(M(marked(q.lime(s), s)) for s in SC)); print(f"   {'pipes, wiring, tests at published prices, less':46s} " + " ".join(M(marked(sum(f(s) for f in q.founded()), s)) for s in SC))
     print("\nSaved against the counted price, with markups, thousands\n" + f"{'':50s} {'low':>8s} {'middle':>8s} {'high':>8s}   what you would see or miss")

@@ -59,13 +59,44 @@ def tap(w, u, v, z, h=.62, reach=.42, m="chrome"):
     w.tube([(u, v, z), (u, v, z + h - r)] + [(u, v + r - r * math.cos(a), z + h - r + r * math.sin(a)) for a in np.linspace(.2, math.pi, 10)] + [(u, v + reach, z + h - r - .10)], .036, m); w.tube([(u + .05, v, z + .18), (u + .24, v, z + .26)], .022, m)
 
 
-def vanity(x, y, z, out, width, depth, basins=1, mirror=True):
-    """Wall-hung cabinet, granite top, round-cornered basins, mirror above. x, y: middle of the back, on the wall."""
-    w = Wall(x, y, z, out); a = width / 2; d = depth; n = max(2, round(width / 1.35)); s = width / n; w.box("vanity", "cabinet", -a, 0, .62, a, d - .09, 2.62, .01); w.box("vanity_top", "counter", -a - .03, 0, 2.62, a + .03, d + .05, 2.76, .015); w.box("vanity_back", "counter", -a - .03, 0, 2.76, a + .03, .06, 3.06, .01)
+def basin(cx, cy, top, w, d, depth=.38):
+    """A moulded basin filling an opening of w x d in a top: a flat rim out to the square cut, one smooth bowl inside it, a waste (as concepts/v3_house/plain.py)."""
+    n = 64; a, c = w / 2, d / 2
+    def ring(a_, c_, z):
+        q = []
+        for i in range(n):
+            t = 2 * math.pi * i / n; co, si = math.cos(t), math.sin(t); q.append((cx + math.copysign(abs(co) ** .4, co) * a_, cy + math.copysign(abs(si) ** .4, si) * c_, z))
+        return q
+    m = min(a, c); s = min(1., (m - .1) / .27); r = min(.1, .9 * (m - .03 - .27 * s)); lip = ring(a - .03, c - .03, top)
+    edge = [(cx + (x - cx) / max(abs(x - cx) / a, abs(y - cy) / c), cy + (y - cy) / max(abs(x - cx) / a, abs(y - cy) / c), top) for x, y, _ in lip]
+    for u, v in ((a, c), (-a, c), (-a, -c), (a, -c)): edge[min(range(n), key=lambda i: (edge[i][0] - cx - u) ** 2 + (edge[i][1] - cy - v) ** 2)] = (cx + u, cy + v, top)
+    R = [edge, lip] + [ring(a - .03 - i * (s if a < c else 1), c - .03 - j * (s if c <= a else 1), top - k) for i, j, k in ((.012, .012, .012), (.035, .033, .06), (.065, .058, .15), (.11, .095, depth * .68), (.17, .14, depth * .9), (.27, .21, depth))]
+    R.append([(cx + r * math.cos(2 * math.pi * i / n), cy + r * math.sin(2 * math.pi * i / n), top - depth - .012) for i in range(n)])
+    V = [p for q in R for p in q]; Fc = [[k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i] for k in range(len(R) - 1) for i in range(n)]; Fc.append([(len(R) - 1) * n + i for i in range(n)])
+    o = G["mesh"]("basin", V, Fc, "white_ceramic", "furniture")
+    for p in o.data.polygons: p.use_smooth = n <= p.index < len(o.data.polygons) - 1
+    for e in o.data.edges: e.use_edge_sharp = all(n <= v < 2 * n for v in e.vertices)
+    G["cyl"]("basin_waste", "brushed_steel", cx, cy, top - depth - .013, top - depth + .006, .95 * r, n=20)
+
+
+def vanity(x, y, z, out, width, depth, basins=1, mirror=True, moulded=False):
+    """Wall-hung cabinet, granite top, round-cornered basins, mirror above. x, y: middle of the back, on the wall. moulded (the attic baths; owner,
+    2026-12-25: plainer attic and basement): a plain white one-piece top with its basins moulded in, the cabinet open under them."""
+    w = Wall(x, y, z, out); a = width / 2; d = depth; n = max(2, round(width / 1.35)); s = width / n; w.box("vanity", "cabinet", -a, 0, .62, a, d - .09, 2.62 - (.42 if moulded else 0), .01)
+    top = "white_ceramic" if moulded else "counter"
+    if not moulded: w.box("vanity_top", top, -a - .03, 0, 2.62, a + .03, d + .05, 2.76, .015)
+    else:
+        bw, v0, v1 = min(1.7, width / basins - .6), .38, d - .14; U = [(k + .5) * width / basins - a for k in range(basins)]; e = -a - .03
+        for u in U + [None]: w.box("vanity_top", top, e, 0, 2.62, a + .03 if u is None else u - bw / 2, d + .05, 2.76, 0); e = None if u is None else u + bw / 2
+        for u in U:
+            w.box("vanity_top", top, u - bw / 2, 0, 2.62, u + bw / 2, v0, 2.76, 0); w.box("vanity_top", top, u - bw / 2, v1, 2.62, u + bw / 2, d + .05, 2.76, 0)
+            p = w.p(u, (v0 + v1) / 2, 2.76); basin(p[0], p[1], p[2], *((bw, v1 - v0) if out in "NS" else (v1 - v0, bw))); tap(w, u, .20, 2.76, .78, .46)
+        for u in (-a + .03, a - .03): w.box("vanity", "cabinet", u - .03, 0, 2.2, u + .03, d - .09, 2.62, 0)
+    w.box("vanity_back", top, -a - .03, 0, 2.76, a + .03, .06, 3.06, .01)
     for i in range(n):
         u0, u1 = -a + i * s + .015, -a + (i + 1) * s - .015; w.box("vanity_drawer", "cabinet", u0, d - .09, 2.02, u1, d, 2.60, .012); w.box("vanity_door", "cabinet", u0, d - .09, .64, u1, d, 1.99, .012)
         for h in (2.31, 1.86): w.box("pull", "brushed_steel", (u0 + u1) / 2 - .22, d + .05, h - .018, (u0 + u1) / 2 + .22, d + .085, h + .018, .012); [w.box("pull_post", "brushed_steel", (u0 + u1) / 2 + q - .015, d - .01, h - .012, (u0 + u1) / 2 + q + .015, d + .06, h + .012, 0) for q in (-.18, .18)]
-    for k in range(basins):
+    for k in range(0 if moulded else basins):
         u = (k + .5) * width / basins - a; v, t = d * .56, 2.755; c = "white_ceramic"; R = min(.80, .40 * width / basins)
         w.loft("basin", c, [oval(R * .86, .47, t, u, v, 3.4), oval(R * .97, .55, t + .16, u, v, 3.4), oval(R, .57, t + .33, u, v, 3.4), oval(R - .012, .558, t + .352, u, v, 3.4), oval(R - .045, .525, t + .350, u, v, 3.4), oval(R - .07, .50, t + .30, u, v, 3.4), oval(R * .80, .42, t + .12, u, v, 3.2), oval(R * .50, .26, t + .055, u, v, 2.6), oval(.10, .10, t + .04, u, v, 2)])
         w.post("basin_waste", "chrome", u, v, [(.085, t + .04), (.085, t + .058), (.06, t + .064)]); tap(w, u, .20, 2.76, .78, .46)
@@ -109,11 +140,11 @@ def shower(x0, y0, x1, y1, z, back, side, top=8.0, holes=()):
 
 
 def walkin(b):
-    """The attic baths' built-in walk-in shower (rockhouse.model attic_baths): its walls are the scene's piers, wet wall and granite lining; here
-    the granite floor laid to a linear drain at the back, one fixed frameless panel in a floor channel on the wc side (the bench side open),
+    """The attic baths' built-in walk-in shower (rockhouse.model attic_baths): its walls are the scene's piers, wet wall and porcelain lining; here
+    the porcelain floor laid to a linear drain at the back, one fixed frameless panel in a floor channel on the wc side (the bench side open),
     rain head on an arm from the back wall, thermostatic valve and hand spray on its rail by the opening, a shelf in the niche."""
     bx = G["bx"]; z = b["z"]; x0, y0, x1, y1 = b["shower"]; T = b["top"]; s = -1 if b["east"] else 1             # s: +x toward the glass side
-    bx("shower_floor", "flags", x0, y0, z + .004, x1, y1, z + .03, .008)                                           # granite, falls 1:50 to the drain
+    bx("shower_floor", "porc_floor", x0, y0, z + .004, x1, y1, z + .03, .008)                                      # porcelain, falls 1:50 to the drain
     d = b["drain"]; bx("shower_drain", "brushed_steel", d[0], d[1], z + .03, d[2], d[3], z + .036, .004)
     for k in range(1, int((d[2] - d[0]) / .25)): xx = d[0] + k * .25; bx("drain_slot", "black", xx - .06, d[1] + .05, z + .0355, xx + .06, d[3] - .05, z + .0365, 0)
     g0, g1, yg = b["glass"]; bx("shower_glass", "glass", g0, yg - .016, z + .1, g1, yg + .016, z + T - .01, 0)
@@ -128,16 +159,16 @@ def walkin(b):
     k = b["valve"][0] - b["spray"][0]                                                                               # hand spray on its rail, toward the middle
     w.tube([(k, .16, 3.4), (k, .16, 5.9)], .022, "chrome"); w.tube([(k, .16, 5.45), (k, .34, 5.62)], .03, "chrome"); w.disc("hand_spray", "chrome", k, 5.64, [(.05, .28), (.16, .33), (.16, .37), (.12, .38)]); [w.tube([(k, 0, h), (k, .16, h)], .022, "chrome") for h in (3.45, 5.85)]
     w.tube([(k, .30, 5.55), (k + .05, .36, 4.9), (k - .03, .34, 3.6), (k + .15, .20, 3.1), (0, .06, zv - .7)], .018, "chrome")
-    n = b["niche"]; nb = n[2] + (n[5] - n[2]) * .5                                                                  # a granite shelf across the niche, and what stands in it
-    bx("niche_shelf", "flags", n[0], n[1] + .01, nb - .03, n[3], n[4], nb + .03, .006)
+    n = b["niche"]; nb = n[2] + (n[5] - n[2]) * .5                                                                  # a tiled shelf across the niche, and what stands in it
+    bx("niche_shelf", "porc_wall", n[0], n[1] + .01, nb - .03, n[3], n[4], nb + .03, .006)
     for k_, (u, hh, m) in enumerate(((.25, .55, "white_ceramic"), (.55, .45, "linen"), (.85, .5, "white_ceramic"))):
         cx = n[0] + u * (n[3] - n[0]); G["bx"]("bottle", m, cx - .08, n[4] - .28, n[2] + .002, cx + .08, n[4] - .12, n[2] + hh * .9, .05, seg=3) if k_ != 1 else G["bx"]("soap", m, cx - .12, n[4] - .3, nb + .03, cx + .12, n[4] - .12, nb + .1, .03, seg=3)
 
 
 def bench(i, z, side):
-    """Granite bench against a wall: a 2 1/2 in slab on a recessed plinth, towel hooks over it."""
+    """Tiled bench against a wall (owner, 2026-12-25: plainer attic and basement): a 2 1/2 in slab on a recessed plinth, towel hooks over it."""
     o = {"W": (i["x0"], (i["y0"] + i["y1"]) / 2), "E": (i["x1"], (i["y0"] + i["y1"]) / 2)}[side]; out = {"W": "E", "E": "W"}[side]; w = Wall(*o, z, out); a = (i["y1"] - i["y0"]) / 2 - .01; dp = i["x1"] - i["x0"]
-    w.box("bench_top", "counter", -a, 0, 1.29, a, dp, 1.5, .012); w.box("bench_plinth", "flags", -a + .25, 0, 0, a - .25, dp - .3, 1.29, .006)
+    w.box("bench_top", "porc_floor", -a, 0, 1.29, a, dp, 1.5, .012); w.box("bench_plinth", "porc_wall", -a + .25, 0, 0, a - .25, dp - .3, 1.29, .006)
     for u in (-a * .6, 0, a * .6): w.tube([(u, 0, 5.4), (u, .14, 5.4), (u, .2, 5.5)], .025, "chrome"); w.disc("hook_plate", "chrome", u, 5.4, [(.06, 0), (.06, .02), (.03, .03)])
     w.box("towel", "linen", -a * .6 - .45, .12, 4.0, -a * .6 + .45, .26, 5.45, .03, 3)
 
@@ -180,7 +211,7 @@ def install():
         elif kind == "vanity":
             side = backs(i, q, True); out = OPP[side]; ax = 0 if side in "NS" else 1; segs = clip(lv, (i["x0"], i["y0"], i["x1"], i["y1"]), ax, 2.0)
             if not segs: continue
-            a0, a1 = max(segs, key=lambda s: s[1] - s[0]); wd = a1 - a0; dp = min(2.0, (i["y1"] - i["y0"]) if ax == 0 else (i["x1"] - i["x0"])); vanity(*origin(i, q, side, (a0 + a1) / 2), z, out, wd, dp, 2 if wd >= 5 else 1)
+            a0, a1 = max(segs, key=lambda s: s[1] - s[0]); wd = a1 - a0; dp = min(2.0, (i["y1"] - i["y0"]) if ax == 0 else (i["x1"] - i["x0"])); vanity(*origin(i, q, side, (a0 + a1) / 2), z, out, wd, dp, 2 if wd >= 5 else 1, moulded=lv == "attic")
         elif kind == "tub":
             side = backs(i, q, True); out = OPP[side]; o = origin(i, q, side); W, Dp = (i["x1"] - i["x0"], i["y1"] - i["y0"]) if side in "NS" else (i["y1"] - i["y0"], i["x1"] - i["x0"]); bath(*o, z, out, W, Dp)
             w = Wall(*o, z, out); w.box("bath_mat", "rug_grey", -1.4, Dp + .3, 0, 1.4, Dp + 2.1, .05, .02)

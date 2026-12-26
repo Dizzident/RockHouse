@@ -239,7 +239,7 @@ class House:
               Opening("D19", "xdoor", "CW", "attic", D / 2 + .25, 3.5, 28, 28 + hd, "Rec room to gym"), Opening("D20", "xdoor", "CE", "attic", D / 2 + .25, 3.5, 28, 28 + hd, "Rec room to studio"),
               Opening("D12", "xdoor", "CW", "basement", 3.75, 3.5, -14, -14 + hd, "Lobby to theater"), Opening("D21", "xdoor", "CW", "basement", 28.0, 3, -14, -14 + hd, "Wine cellar to the lounge"),
               Opening("D14", "xdoor", "CE", "basement", 27.5, 3, -14, -14 + hd, "Lounge to plant room, beside the bar: solid-core, self-closing, smoke-sealed"),
-              Opening("D22", "door", "E", "basement", 37.0, 6, -14, -14 + hd, "Plant room to the areaway: insulated stainless pair, the equipment door and the basement's second way out"),
+              Opening("D22", "door", "E", "basement", 37.0, 6, -14, -14 + hd, "Plant room to the areaway: equipment door, second way out"),
               Opening("A01", "arch", "CE", "main", 13.0, 20, 0, 11.5, "Open-concept arch, hall to kitchen")]
         return [self._snap(q) for q in o]
 
@@ -555,7 +555,7 @@ class House:
         st = self.stairs[0]; return round(st["c"][1] - st["well"] - .2 - self.p["steel_sections"]["G1"]["b"] / 304.8 / 2, 3)
 
     # ---------- the attic baths (owner, 2026-12-20: "the shower should be built into the wall, and make better use of the space") ----------
-    ATTIC_LINING = .1        # granite flags on the shower walls, 1 1/4 in, on a membrane and cement board
+    ATTIC_LINING = .1        # porcelain tiles on the shower walls (owner, 2026-12-25: plainer attic and basement); 1 1/4 in with their bed, membrane and cement board
     ATTIC_GAP = .02          # the lining and its backing stand 1/4 in clear of the rib stone: nothing is fixed to it, nothing cuts it
     ATTIC_WET = .4           # the wet wall across the back (studs and board: valve, supplies, the niche), in front of the outer wall's finish
 
@@ -564,10 +564,10 @@ class House:
         """Each attic bath (3W2, and 3E3 its mirror) as built: a walk-in shower across the north end, wall to wall between the two rib leaves.
         North of y ~47 the leaves stand on the floor; from there south their haunches rise over the 1 1/4 ft strip between leaf and partition. That
         strip is filled with a stud pier up to the soffit, so the shower's side walls run flush with the leaf faces from the floor; a wet wall
-        closes the back. Every shower wall is lined in granite flags to one datum, the plank's underside at the back wall's face: the back
+        closes the back. Every shower wall is lined in porcelain tiles to one datum, the plank's underside at the back wall's face: the back
         lining meets the planks, the side linings run level from there and end where the rib soffit comes down to the same height, and the
         piers' south faces, lined too, stop under the soffit. In front of the stone the lining stands clear of it (ATTIC_GAP); no stone is cut.
-        South of the shower: a granite bench beside the shower's open side, a double vanity on the bedroom wall, the wc on the opposite wall.
+        South of the shower: a tiled bench beside the shower's open side, a double vanity on the bedroom wall, the wc on the opposite wall.
         Returns one dict a bath in world feet: shower floor, datum top (above the floor), the solids of the backing and lining, niche, glass,
         drain, valve and heads, and the bench, vanity and wc rectangles."""
         A = self.lv["attic"]; t, e, D = self.ATTIC_LINING, self.ATTIC_GAP, self.D; lf, sl = self.p["rib"]["leaf_in"] / 12, self.p["rib"]["slot_in"] / 24
@@ -730,7 +730,7 @@ class House:
         a("screen", "basement", self.fin + .1, 4, self.fin + .3, 21.5, B + 2.5, B + 10.5, m="screen")
         for k, (x0, h) in enumerate([(13, 0.0), (19.5, 1.0), (26, 2.0)]):
             if h: a(f"riser {k}", "basement", x0 - 1, 5.2, 31.2, 24.6, B + h - 1, B + h, m="carpet")
-            for j in range(5): a(f"recliner {k}{j}", "basement", x0, 6.4 + 3.5 * j, x0 + 3, 9.2 + 3.5 * j, B + h, B + h + 1.5, m="leather")
+            for j in range(5): a(f"recliner {k}{j}", "basement", x0, 6.4 + 3.5 * j, x0 + 3, 9.2 + 3.5 * j, B + h, B + h + 1.5, m="fabric")
         # wine cellar 0W3: the 13 C reserve (laying down, cases); racks floor to ceiling round three walls, glass door to the wine room
         a("wine racks W", "basement", 21.0, 32.0, 22.3, D - self.fin, B, B + 9, m="wine"); a("wine racks N", "basement", 22.3, D - 2.0 - o, 35.3, D - self.fin, B, B + 9, m="wine")
         a("wine racks E", "basement", 34.0, 34.0, 35.3, D - 2.0 - o, B, B + 9, m="wine")

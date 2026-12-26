@@ -83,7 +83,7 @@ class Scene:
         self.add("granite_areaway", "granite", P("granite_areaway"))                # the areaway's lining walls at the east gable (pieces.Shell.areaway)
 
     # ---------------------------------------------------------------- interior
-    FLAGS = ("Great hall", "Entry", "Kitchen", "Mudroom", "Pantry", "Powder", "Corridor", "Ensuite", "Attic bath", "Wine cellar",
+    FLAGS = ("Great hall", "Entry", "Kitchen", "Mudroom", "Pantry", "Powder", "Corridor", "Ensuite", "Wine cellar",
              "Storage", "Vestibule", "Lounge, bar and wine wall", "Tasting room")       # the basement lounge and the round room: granite flags (owner 2026-12-20)
 
     def _grown(self, r, level):
@@ -284,7 +284,7 @@ class Scene:
 
     def attic_showers(self, RB, PL):
         """The attic baths' built-in showers (model.attic_baths): stud piers under the rib haunches and the wet wall (attic_shower_backing), and the
-        granite flags on every shower wall (attic_shower_lining), the niche lined too. Both stand ATTIC_GAP clear of the rib stone and stop under
+        porcelain tiles on every shower wall (attic_shower_lining; build_scene draws the joints), the niche lined too (owner, 2026-12-25: plainer attic and basement). Both stand ATTIC_GAP clear of the rib stone and stop under
         the planks; neither touches the stone."""
         h = self.h; e = h.ATTIC_GAP; BK, LN = [], []
         top = self.under.translate((0, 0, -e)) - PL
@@ -293,7 +293,7 @@ class Scene:
             R = RB ^ reg; Rg = union([R] + [R.translate(d) for d in ((e, 0, 0), (-e, 0, 0), (0, 0, -e), (0, -e, 0))])       # the stone, grown by the gap
             N = box(*b["niche"]); t = b["niche_t"]; Ng = box(b["niche"][0] - t, b["yb"], b["niche"][2] - t, b["niche"][3] + t, b["niche"][4] + t, b["niche"][5] + t)
             BK.append(union([box(*q) for q in b["backing"]]) - Rg - Ng); LN.append(union([box(*q) for q in b["lining"]]) - Rg - N + ((Ng - N) ^ box(x0, b["yb"] + h.ATTIC_LINING, 0, x1, h.D, 99)))
-        self.add("attic_shower_backing", "drywall", settle(union(BK) ^ top)); self.add("attic_shower_lining", "flags", settle(union(LN) ^ top))
+        self.add("attic_shower_backing", "drywall", settle(union(BK) ^ top)); self.add("attic_shower_lining", "porc_wall", settle(union(LN) ^ top))
 
     # ---------------------------------------------------------------- exposed sandstone (owner, 2026-12-18)
     JOINT, SKIN, BED = .03, .04, .03                  # ft: joint between dressed faces (3/8 in), raked this deep (1/2 in) to a lime mortar bed this thick
@@ -429,9 +429,9 @@ class Scene:
             up = s["levels"][-1]
             if s["kind"] == "spiral": [holes[l_].append(Manifold.cylinder(4, s["well"], quality=120).translate((s["c"][0], s["c"][1], Z[l_] - 2))) for l_ in s["levels"][1:]]   # every floor it passes
             elif s["kind"] == "straight": x0, y0, x1, y1 = s["rect"]; holes[up].append(box(x0 - .05, y0 - .05, Z[up] - 2, x1 + .05, y1 + .05, Z[up] + 2))
-        FL = {"flags": [], "oak_floor": [], "carpet": []}; TH = []
+        FL = {"flags": [], "oak_floor": [], "carpet": [], "porc_floor": []}; TH = []
         for r in h.rooms:
-            z = Z[r.level]; m = "carpet" if r.name == "Movie theater" else "flags" if r.name in self.FLAGS or r.finish != "finished" else "oak_floor"
+            z = Z[r.level]; m = "carpet" if r.name == "Movie theater" else "porc_floor" if r.name == "Attic bath" else "flags" if r.name in self.FLAGS or r.finish != "finished" else "oak_floor"
             for q in r.rects: g = self._grown(q, r.level); FL[m].append(box(g[0], g[1], z - .17, g[2], g[3], z) - union(holes[r.level]))
         for l in h.window_landings:                                                  # a window landing's floor runs on through the reveal, jamb to jamb, to the window frame
             FL["oak_floor"].append(box(*l["reveal"][:2], Z["second"] - .17, *l["reveal"][2:], Z["second"]))
@@ -450,7 +450,7 @@ class Scene:
         SW = self.parts["sandstone_walls"][1] if "sandstone_walls" in self.parts else self.pieces("sandstone_walls")
         zb = Z["basement"]; ld = lambda e, dz: union([box(x - .5 - e, y - .5 - e, zb - h.p["thermal"]["base"]["lid_in"] / 12 - dz, x + .5 + e, y + .5 + e, zb + (1 if e else 0)) for x, y in h.relief])
         self.add("relief_lids", "granite_smooth", ld(0, 0)); RB = RB + ld(.02, .02)          # loose lids over the flood relief shafts
-        self.add("floor_flags", "flags", union(FL["flags"]) - RB); self.add("floor_oak", "oak_floor", union(FL["oak_floor"]) - RB); self.add("floor_theater", "carpet", union(FL["carpet"])); self.add("thresholds", "flags", union(TH) - SW)
+        self.add("floor_flags", "flags", union(FL["flags"]) - RB); self.add("floor_oak", "oak_floor", union(FL["oak_floor"]) - RB); self.add("floor_theater", "carpet", union(FL["carpet"])); self.add("floor_porc", "porc_floor", union(FL["porc_floor"]) - RB); self.add("thresholds", "flags", union(TH) - SW)
         # ceilings: flat in the rooms, one at 24 ft over the hall; the attic shows the sandstone planks and ribs
         CE, DK = [], []
         for r in h.rooms:
@@ -546,7 +546,7 @@ class Scene:
         slots = [box(x0, y0, z - .25, x1, y1, z - .01) for x0, y0, x1, y1, z in SV.SLOTS]; self.add("services_slots", "stainless", union(slots)); self.add("services_grilles", "black_steel", union(grilles))
         up = union([box(b[0] - .02, b[1] - .02, b[2], b[3] + .02, b[4] + .02, b[5]) for r in SV.RUNS for b in SV.segments(r) if b[6] == 2])
         holes = up + union([box(x0 - .01, y0 - .01, z - .3, x1 + .01, y1 + .01, z + .05) for x0, y0, x1, y1, z in SV.SLOTS] + [box(g[0] - .01, g[1] - .01, g[2] - .2, g[3] + .01, g[4] + .01, .05) for g in [f["grille"] for z, f in SV.FANCOIL_SPOTS.items() if z in fit and f["grille"]] if g[5] <= 0 <= g[5] + .1])
-        for n in ("floor_flags", "floor_oak", "floor_theater", "thresholds", "joists_basement", "ceilings"): cut(n, holes)
+        for n in ("floor_flags", "floor_oak", "floor_theater", "floor_porc", "thresholds", "joists_basement", "ceilings"): cut(n, holes)
         cut("cavity_insulation", union([box(*q["box"]) for q in SV.SLEEVES]))
         S = SV.SITE; g = self.h.lv["grade"]; st = S["snorkels"]
         eq = [box(*S[k]["box"][:2], g - .5 if k != "pedestal" else g, *S[k]["box"][2:], g + S[k]["h"]) for k in ("generator", "ess", "service", "pedestal")]
@@ -565,7 +565,7 @@ class Scene:
         self.add("site_granite", "granite_smooth", union([box(*q["box"][:2], g, *q["box"][2:], q["top"]) - box(q["box"][0] + .4, q["box"][1] + .4, g - 1, q["box"][2] - .4, q["box"][3] - .4, q["top"] - .8) for q in st] + [box(*S["vent"]["box"][:2], g, *S["vent"]["box"][2:], g + S["vent"]["h"])]))
 
     def liner(self, o, t=.02):
-        """The frame's return: a 1/4 in bronze liner on the jambs and head of an outer opening, from the frame's room face over the cellular glass to
+        """The frame's return: a liner (1/4 in bronze at D22; a 3/4 in oak board, t .06, at the maker's frames) on the jambs and head of an outer opening, from the frame's room face over the cellular glass to
         LINER past the sandstone's outer face, so the open ends of the sandstone's bed rebates (the ties' slot, sawn the bar's length) and the glass's
         edge are not seen from the room. The rest of the reveal is bare sandstone."""
         h = self.h; d = h.win_d - .175; e = h.ts - self.LINER; a, b, z0, z1 = o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1
@@ -576,36 +576,55 @@ class Scene:
     LINER = .45                                                                     # ft past the sandstone's outer face: its bed rebate is 4 3/8 in deep
 
     def windows(self):
-        h = self.h; F, G, MU = [], [], []; w = .2
+        """Every window and the glazed frames round D01 and D02 come from a maker's range (owner, 2026-12-25: windows from a maker's range): light oak
+        inside, dark aluminium cladding on the outer face, one casement a window with an oak sash and a lever handle, an oak board on jambs and head.
+        The areaway door D22 and the great hall's tall windows keep duplex frames."""
+        h = self.h; G, MU, OUT_, IN, LN, HD, F, RL = [], [], [], [], [], [], [], {"x": [], "y": []}; W = h.p["windows"]; w, sa, cl, m2 = W["frame"], W["sash"], W["clad"], W["mull"] / 2
+        def at(o, u0, u1, v0, v1, z0, z1):                                            # u along the wall (plan coordinate), v outward from the glass's mid plane
+            s = -1 if o.wall in "SW" else 1; m = {"S": -h.win_d, "N": h.D + h.win_d, "W": -h.win_d, "E": h.L + h.win_d}[o.wall]; p, q = sorted((m + s * v0, m + s * v1))
+            return box(u0, p, z0, u1, q, z1) if o.wall in "SN" else box(p, u0, z0, q, u1, z1)
         for o in h.openings:
-            if o.wall not in "SN" or o.kind == "bigwindow": continue
-            yw = -h.win_d if o.wall == "S" else h.D + h.win_d; y0, y1 = yw - .175, yw + .175; a, b, z0, z1 = o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1   # in the plane of the cellular glass
-            fr = box(a, y0, z0, b, y1, z1) - box(a + w, y0 - 1, z0 + (w if o.kind == "window" else 0), b - w, y1 + 1, z1 - w)
-            if o.kind == "window":
-                for k in range(1, 3 if o.w > 8 else 2): x = a + k * o.w / (3 if o.w > 8 else 2); fr += box(x - .1, y0, z0, x + .1, y1, z1)
-                if o.level == "second": fr += box(a, y0, o.z0 + 2.4, b, y1, o.z0 + 2.6)
-            elif o.w > 8:
-                for x in (o.c - 3.1, o.c + 3.1): fr += box(x - .1, y0, 0, x + .1, y1, z1)
-                fr += box(a, y0, 8.0, b, y1, 8.2)
-            else: fr += box(o.c + 1.5, y0, 0, o.c + 1.7, y1, z1) + box(a, y0, 8.0, b, y1, 8.2) + box(o.c - 1.7, y0, 0, o.c - 1.5, y1, z1)
-            F.append(fr + self.liner(o)); ym = (y0 + y1) / 2; pane = box(a + .1, ym - .02, z0 + .05, b - .1, ym + .02, z1 - .1)
-            if o.kind == "door": pane = pane - box(o.c - (3.1 if o.w > 8 else 1.6), ym - 1, -1, o.c + (3.1 if o.w > 8 else 1.6), ym + 1, 8.1)
+            if o.kind == "bigwindow" or o.wall not in "SNWE": continue
+            a, b, z0, z1 = o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1; bar = lambda u0, u1, zb, zt: at(o, u0, u1, -.175, .175, zb, zt)   # in the plane of the cellular glass
+            pane = at(o, a + .1, b - .1, -.02, .02, z0 + .05, z1 - .1)
+            if o.kind == "door" and o.level == "basement":                              # the areaway door (D22): a stainless frame, an insulated pair of leaves
+                F.append(bar(a, b, z0, z1) - at(o, a + .2, b - .2, -1, 1, z0 - 1, z1 - .2) + self.liner(o)); continue
+            LN.append(self.liner(o, .06)); R = RL["x" if o.wall in "SN" else "y"]                 # R: where the oak lies flat (rails, head boards), so its grain runs along
+            rail = lambda u0, u1, zb, zt: R.append(at(o, u0, u1, -1, 1, zb, zt)); rail(a + .06, b - .06, z1 - .06, z1)
+            if o.kind == "door":                                                       # D01, D02: the leaves stand between sidelights under a light; the bars' inner edges stay on the leaves' edges
+                half = 3.0 if o.w > 8 else 1.5
+                fr = bar(a, b, z0, z1) - at(o, a + w, b - w, -1, 1, z0 - 1, z1 - w) + bar(a, b, 8.0, 8.0 + 2 * m2)
+                for s in (-1, 1): fr += bar(*sorted((o.c + s * half, o.c + s * (half + 2 * m2))), z0, z1)
+                pane = pane - at(o, o.c - half - .1, o.c + half + .1, -1, 1, -1, 8.1); rail(a + w, b - w, z1 - w, z1 - .06)
+                for u0, u1 in ((a + w, o.c - half - 2 * m2), (o.c - half, o.c + half), (o.c + half + 2 * m2, b - w)): rail(u0, u1, 8.0, 8.0 + 2 * m2)
+            else:
+                n = 3 if o.w > 8 else 2; C = [a + k * o.w / n for k in range(1, n)]; tr = o.level == "second" or o.wall in "WE"; zm = z0 + 2.5
+                fr = bar(a, b, z0, z1) - at(o, a + w, b - w, -1, 1, z0 + w, z1 - w)
+                for x in C: fr += bar(x - m2, x + m2, z0, z1)
+                if tr: fr += bar(a, b, zm - m2, zm + m2)
+                rail(a + w, b - w, z0, z0 + w); rail(a + w, b - w, z1 - w, z1 - .06)
+                if tr: [rail(u0, u1, zm - m2, zm + m2) for u0, u1 in zip([a + w] + [x + m2 for x in C], [x - m2 for x in C] + [b - w])]
+                # the casement: the right-hand light seen from the room, or, where a partition ends on the window, the one on the bedroom's side
+                L_ = list(zip([a + w] + [x + m2 for x in C], [x - m2 for x in C] + [b - w])); l0, l1 = L_[0 if o.wall in "SE" else -1]
+                for _, x0, x1 in [m for m in h.mullions if m[0] == o.id]:
+                    y = h.fin + .1 if o.wall == "S" else h.D - h.fin - .1
+                    for x, side in ((x0 - .1, [q for q in L_ if sum(q) / 2 < x0]), (x1 + .1, [q for q in L_ if sum(q) / 2 > x1])):
+                        if side and any("bedroom" in r.name.lower() and r.level == o.level and any(q[0] <= x <= q[2] and q[1] <= y <= q[3] for q in r.rects) for r in h.rooms): l0, l1 = side[-1] if x < x0 else side[0]
+                zb, zt = (zm + m2 if tr else z0 + w), z1 - w
+                fr += at(o, l0, l1, -.205, -.015, zb, zt) - at(o, l0 + sa, l1 - sa, -1, 1, zb + sa, zt - sa)      # the sash, 3/8 in proud of the frame
+                rail(l0 + sa, l1 - sa, zb, zb + sa); rail(l0 + sa, l1 - sa, zt - sa, zt)
+                u = l1 - sa / 2 if (l0 + l1) / 2 < o.c else l0 + sa / 2; zh = h.lv[o.level] + 3.75              # the handle on the stile next to the mullion
+                if not (zb + sa + .25 <= zh <= zt - sa - .25): zh = (zb + zt) / 2
+                HD.append(at(o, u - .035, u + .035, -.235, -.2, zh + .13, zh + .26) + at(o, u - .022, u + .022, -.29, -.23, zh + .17, zh + .22) + at(o, u - .025, u + .025, -.315, -.28, zh - .2, zh + .22))
             for _, m0, m1 in [m for m in h.mullions if m[0] == o.id]:                 # a partition dies into a solid mullion from the room face to the frame
+                y0, y1 = (-h.win_d - .175, -h.win_d + .175) if o.wall == "S" else (h.D + h.win_d - .175, h.D + h.win_d + .175)
                 yr = (y1 - .02, h.fin) if o.wall == "S" else (h.D - h.fin, y0 + .02); MU.append(box(m0, yr[0] + (.02 if o.wall == "S" else 0), z0 + .01, m1, yr[1] - (.02 if o.wall == "N" else 0), z1 - .01)); pane = pane - box(m0, -1, z0 - 1, m1, h.D + 1, z1 + 1)
-            G.append(pane)
+            clad = at(o, a - 1, b + 1, .175 - cl, 1, z0 - 1, z1 + 1); OUT_.append(fr ^ clad); IN.append(fr - clad); G.append(pane)
         DL = []
         for o in h.openings:
-            if o.wall not in "WE": continue
-            xw = -h.win_d if o.wall == "W" else h.L + h.win_d; x0, x1 = xw - .175, xw + .175; a, b, z0, z1 = o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1
-            if o.kind == "door" and o.level == "main":                                     # the mudroom door (D02): an oak leaf between sidelights, a light over it
-                fr = box(x0, a, z0, x1, b, z1) - box(x0 - 1, a + w, z0 - 1, x1 + 1, b - w, z1 - w) + box(x0, a, 8.0, x1, b, 8.2) + box(x0, o.c + 1.5, z0, x1, o.c + 1.7, z1) + box(x0, o.c - 1.7, z0, x1, o.c - 1.5, z1)
-                F.append(fr + self.liner(o)); G.append(box(xw - .02, a + .1, z0 + .05, xw + .02, b - .1, z1 - .1) - box(xw - 1, o.c - 1.6, -1, xw + 1, o.c + 1.6, 8.1)); continue
-            if o.kind == "door":                                                          # the areaway door (D22): a stainless frame, an insulated pair of leaves
-                F.append(box(x0, a, z0, x1, b, z1) - box(x0 - 1, a + w, z0 - 1, x1 + 1, b - w, z1 - w) + self.liner(o)); m = (a + b) / 2
-                DL += [box(xw - .09, a + w + .02, z0 + .05, xw + .09, m - .015, z1 - w - .02), box(xw - .09, m + .015, z0 + .05, xw + .09, b - w - .02, z1 - w - .02)]
-                continue
-            fr = box(x0, a, z0, x1, b, z1) - box(x0 - 1, a + w, z0 + w, x1 + 1, b - w, z1 - w); m = (a + b) / 2; fr += box(x0, m - .1, z0, x1, m + .1, z1) + box(x0, a, z0 + 2.4, x1, b, z0 + 2.6)
-            F.append(fr + self.liner(o)); xm = (x0 + x1) / 2; G.append(box(xm - .02, a + .1, z0 + .05, xm + .02, b - .1, z1 - .1))
+            if o.wall == "E" and o.kind == "door":
+                a, b, z0, z1 = o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1; m = (a + b) / 2; xw = h.L + h.win_d
+                DL += [box(xw - .09, a + .22, z0 + .05, xw + .09, m - .015, z1 - .22), box(xw - .09, m + .015, z0 + .05, xw + .09, b - .22, z1 - .22)]
         g = h.glass; Z0, Z1, yg = g["z0"], g["z1"], g["y"]; fr, gb, e = [], [], .04             # e: frame let into a rebate in the pier
         SP = {(x0, x1): (z0, z1) for _, x0, x1, z0, z1 in h.spandrels}; sp = []                  # a window landing's floor runs to a stainless panel in the glass plane
         for a, b in h.glass_bays:
@@ -613,7 +632,9 @@ class Scene:
             fr += [box(a + k * (b - a) / 3 - .1, yg - .2, Z0, a + k * (b - a) / 3 + .1, yg + .2, Z1) for k in (1, 2)] + [box(a, yg - .14, z - .08, b, yg + .16, z + .08) for z in ((8,) if (a, b) in SP else (8, 15.25))]
             mu = union([box(a + k * (b - a) / 3 - .1, yg - .2, Z0, a + k * (b - a) / 3 + .1, yg + .2, Z1) for k in (1, 2)])
             band = box(a + .14, yg - .12, SP[a, b][0], b - .14, yg + .2, SP[a, b][1]) - mu if (a, b) in SP else Manifold(); sp.append(band); gb.append(box(a, yg - .02, Z0, b, yg + .02, Z1) - band)   # flush with the mullions' room face
-        self.add("window_frames", "bronze", union(F + fr)); self.add("glass", "glass", union(G)); self.add("glass_big", "glass", union(gb)); self.add("spandrels", "stainless", union(sp)); self.add("window_mullions", "stainless", union(MU))
+        self.add("window_frames", "bronze", union(F + fr)); self.add("window_frames_out", "bronze", union(OUT_)); IN, LN = union(IN), union(LN) - union(MU); R = union(RL["x"] + RL["y"]); self.add("window_frames_in", "oak", IN - R); self.add("window_liners", "oak", LN - R)
+        for k, q in RL.items(): self.add(f"window_frames_in_{k}", "oak", IN ^ union(q)); self.add(f"window_liners_{k}", "oak", LN ^ union(q))
+        self.add("window_handles", "brushed_steel", union(HD)); self.add("glass", "glass", union(G)); self.add("glass_big", "glass", union(gb)); self.add("spandrels", "stainless", union(sp)); self.add("window_mullions", "stainless", union(MU))
         self.add("granite_sills", "granite_smooth", self.pieces("granite_sills"))            # one-piece sills and thresholds through the wall
         D_ = h.D; fd = next(o for o in h.openings if o.id == "D01"); md = next(o for o in h.openings if o.id == "D02")
         yd = D_ + h.win_d - .1                                                             # the leaves hang in the frames, in the insulation plane

@@ -1,5 +1,6 @@
 """The loose stones and steel of the build view: they must fit together without sharing space, and all find room in the yards."""
 import itertools
+import json
 from collections import defaultdict
 import numpy as np
 import pytest
@@ -8,7 +9,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from rockhouse import rejects
 from rockhouse.model import House, ROOT
-from rockhouse.pieces import PHASE, Shell, hits, lay, marks, schedule
+from rockhouse.pieces import HEAD, PHASE, Shell, hits, lay, marks, schedule, stale
 from rockhouse.scene import Scene
 from rockhouse.stone import roof_bars, Kit, bay_layout, bay_rows
 from rockhouse import heater as HT
@@ -88,23 +89,23 @@ def test_bay_bars_break_joint_and_end_near_a_support():
     assert max(q["n"] for q in bars) <= h.p["roof"]["bay"]["max_in"]
 
 
-def test_refused_granite_on_the_roof(shell):
-    """Every roof stone is its own island of the scene file with one tone; those of the colour kinds are sorted, darkest at the eaves, palest at the ridge; the
-    planks among them share one grey and carry no mark; no other piece is marked at all."""
-    S = Scene(House()); S._shell = shell; kinds = set(yaml.safe_load((ROOT / "kit/stones.yaml").read_text())["reject"]["colour"]["kinds"])
-    S.parts = {n: None for n in rejects.PARTS}; files = S.roof_stones(); top, tone, grey = [], [], []
+def test_one_granite_on_the_roof(shell):
+    """The owner (2026-12-25): stone people can see has one colour. Every roof stone is its own island of the scene file with one tone, the walls' granite, all within 4% of one mean, one
+    hue, no vein, knot or rust; no other piece is marked at all; and the game is told to give all of v2's granite one photo."""
+    kinds = yaml.safe_load((ROOT / "kit/stones.yaml").read_text())["reject"]["colour"]["kinds"]; assert kinds == []
+    S = Scene(House()); S._shell = shell; S.parts = {n: None for n in rejects.PARTS}; files = S.roof_stones(); tone = []
     for n, d in files.items():
         P = [p for p in shell.P if p.part == n]; v, f, rj = d["v"], d["f"], d["rj"]; e = np.c_[f[:, [0, 1]].T, f[:, [1, 2]].T]
         k, lab = connected_components(coo_matrix((np.ones(e.shape[1]), (e[0], e[1])), shape=(len(v), len(v))), directed=False); assert k == len(P), n
         for i, p in enumerate(P):
             q = rj[lab == i]; assert np.ptp(q, 0).max() == 0, (n, p.kind)
-            if p.kind in kinds: top.append(p.m.bounding_box()[5]); tone.append(q[0, 0].mean())
-            else: assert p.kind == "granite_plank" and not q[0, 1:].any(); grey.append(q[0, 0])
-    assert len(tone) == sum(p.kind in kinds for p in shell.P) and np.ptp(grey, 0).max() == 0
-    T = np.array(tone)[np.argsort(top, kind="stable")]; h = np.sort(top); means = [T[(h >= a) & (h < b)].mean() for a, b in itertools.pairwise(np.linspace(h[0], h[-1] + .01, 7))]
-    assert np.all(np.diff(means) > 0), np.round(means, 3)
+            assert np.ptp(q[0, 0]) == 0 and not q[0, 1:].any(), (n, p.kind); tone.append(float(q[0, 0, 0]))
+    T = np.array(tone); assert len(T) == sum(p.part in rejects.PARTS for p in shell.P) and T.max() / T.min() < 1.04 / .96 + 1e-6 and np.ptp(T) > .05 * T.mean() and abs(T.mean() - 1) < .01
     D = marks(shell.P); w = D[:, 0::rejects.MARKS, 3].ravel()[:len(shell.P)]
     assert [i for i, p in enumerate(shell.P) if w[i] != (p.part in rejects.PARTS)] == []
-    kind = D[:, 2::rejects.MARKS, 1].ravel()[:len(shell.P)]; assert set(np.round(kind.astype(float), 3).tolist()) == {-1., 0., round(rejects.VEIN, 3)}
-    stones = [(q[:, :3] * .3048, t) for q, t in ((np.asarray(m.vert_properties, float), np.asarray(m.tri_verts, int)) for m in (p.m.to_mesh() for p in shell.P if p.kind in kinds))]
-    assert {A["vein"][3] for A in rejects.lay(stones, "sorted")[2]} == {-1, 0, 1}          # v4's marks come from lay(): full strength, whatever VEIN is
+    assert not D[:, 2::rejects.MARKS, 1].any() and not any(D[:, k::rejects.MARKS, 3].any() for k in (3, 4, 5))
+    assert HEAD["one_granite"] == "granite_even"
+    f = ROOT / "out/pieces/pieces.json"
+    if f.exists() and not stale(): assert json.loads(f.read_text())["one_granite"] == "granite_even"
+    stones = [(q[:, :3] * .3048, t) for q, t in ((np.asarray(m.vert_properties, float), np.asarray(m.tri_verts, int)) for m in (p.m.to_mesh() for p in shell.P if p.part in rejects.PARTS and p.kind != "granite_plank"))]
+    assert {A["vein"][3] for A in rejects.lay(stones, "sorted")[2]} == {-1, 0, 1}          # v4's marks come from lay()

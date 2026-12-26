@@ -15,6 +15,12 @@
    "hall": 36.0,
    "cross_wall": 2.0
   },
+  "windows": {
+   "frame": 0.2,
+   "sash": 0.15,
+   "mull": 0.33,
+   "clad": 0.08
+  },
   "wall": {
    "sandstone": 2.0,
    "granite": 1.5,
@@ -1914,7 +1920,7 @@
    "w": 6.0,
    "z0": -14.0,
    "z1": -5.25,
-   "note": "Plant room to the areaway: insulated stainless pair, the equipment door and the basement's second way out",
+   "note": "Plant room to the areaway: equipment door, second way out",
    "inset": 0.0
   },
   {
@@ -4883,7 +4889,7 @@
    "y1": 9.2,
    "z0": -14.0,
    "z1": -12.5,
-   "mat": "leather"
+   "mat": "fabric"
   },
   {
    "name": "recliner 01",
@@ -4894,7 +4900,7 @@
    "y1": 12.7,
    "z0": -14.0,
    "z1": -12.5,
-   "mat": "leather"
+   "mat": "fabric"
   },
   {
    "name": "recliner 02",
@@ -4905,7 +4911,7 @@
    "y1": 16.2,
    "z0": -14.0,
    "z1": -12.5,
-   "mat": "leather"
+   "mat": "fabric"
   },
   {
    "name": "recliner 03",
@@ -4916,7 +4922,7 @@
    "y1": 19.7,
    "z0": -14.0,
    "z1": -12.5,
-   "mat": "leather"
+   "mat": "fabric"
   },
   {
    "name": "recliner 04",
@@ -4927,7 +4933,7 @@
    "y1": 23.2,
    "z0": -14.0,
    "z1": -12.5,
-   "mat": "leather"
+   "mat": "fabric"
   },
   {
    "name": "riser 1",
@@ -4949,7 +4955,7 @@
    "y1": 9.2,
    "z0": -13.0,
    "z1": -11.5,
-   "mat": "leather"
+   "mat": "fabric"
   },
   {
    "name": "recliner 11",
@@ -4960,7 +4966,7 @@
    "y1": 12.7,
    "z0": -13.0,
    "z1": -11.5,
-   "mat": "leather"
+   "mat": "fabric"
   },
   {
    "name": "recliner 12",
@@ -4971,7 +4977,7 @@
    "y1": 16.2,
    "z0": -13.0,
    "z1": -11.5,
-   "mat": "leather"
+   "mat": "fabric"
   },
   {
    "name": "recliner 13",
@@ -4982,7 +4988,7 @@
    "y1": 19.7,
    "z0": -13.0,
    "z1": -11.5,
-   "mat": "leather"
+   "mat": "fabric"
   },
   {
    "name": "recliner 14",
@@ -4993,7 +4999,7 @@
    "y1": 23.2,
    "z0": -13.0,
    "z1": -11.5,
-   "mat": "leather"
+   "mat": "fabric"
   },
   {
    "name": "riser 2",
@@ -5015,7 +5021,7 @@
    "y1": 9.2,
    "z0": -12.0,
    "z1": -10.5,
-   "mat": "leather"
+   "mat": "fabric"
   },
   {
    "name": "recliner 21",
@@ -5026,7 +5032,7 @@
    "y1": 12.7,
    "z0": -12.0,
    "z1": -10.5,
-   "mat": "leather"
+   "mat": "fabric"
   },
   {
    "name": "recliner 22",
@@ -5037,7 +5043,7 @@
    "y1": 16.2,
    "z0": -12.0,
    "z1": -10.5,
-   "mat": "leather"
+   "mat": "fabric"
   },
   {
    "name": "recliner 23",
@@ -5048,7 +5054,7 @@
    "y1": 19.7,
    "z0": -12.0,
    "z1": -10.5,
-   "mat": "leather"
+   "mat": "fabric"
   },
   {
    "name": "recliner 24",
@@ -5059,7 +5065,7 @@
    "y1": 23.2,
    "z0": -12.0,
    "z1": -10.5,
-   "mat": "leather"
+   "mat": "fabric"
   },
   {
    "name": "wine racks W",

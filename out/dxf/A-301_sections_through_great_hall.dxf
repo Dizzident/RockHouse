@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461400.7882291665
+2461401.3625115743
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461400.78962963
+2461401.36431713
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{78FB66DC-A959-42CA-8228-2A1ED0C69775}
+{4D1F260E-2F0D-48EF-9AC7-A125051414B9}
   9
 $VERSIONGUID
   2
-{5E32C113-9A46-43F8-AA93-A65110F62716}
+{ABB50181-C3E8-4F11-98CE-B895CE27C6DC}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -261673,11 +261673,11 @@ he gallery tips over the entry, basement to attic.\P5. Rain falling at 45 degree
   3
 he floors are steel and can be replaced; their beam ends sit in pockets of the stone. The roof and walls\P   do not rely on them. Straps from each floor hold the gables.\P7. EXPOSED SANDSTONE (owner, 2026-12-18): the cross walls of the great hall and
   3
- entry and of the attic rec\P   room, and the basement cross walls beside the spiral stairs, are dressed sandstone left bare, floor to\P   ceiling, joints raked in lime mortar; services move to the floor zones, floor boxes and ceilings (M-101).\P   T
+ entry and of the attic rec\P   room, and the basement cross walls beside the spiral stairs, are dressed sandstone left bare, one colour\P   matched to an approved sample, floor to ceiling, joints raked in lime mortar; services move to the floor\P   
   3
-heir outer walls are bare too: 6.5 in of cellular glass lies outside the sandstone, behind the granite\P   skin (A-502), wall U 0.32 W/m2K, the stone's face 19 C at -35 C. The roof planks carry 13 in of it under\P   the granite (U 0.176), and the bas
+zones, floor boxes and ceilings (M-101). Their outer walls are bare too: 6.5 in of cellular glass lies\P   outside the sandstone, behind the granite skin (A-502), wall U 0.32 W/m2K, the stone's face 19 C at -35 C.\P   The roof planks carry 13 in of i
   1
-ement floor 8 in. Accepted risk: the glass has an 84-year record, not\P   10,000 years (A-502 note 1).
+t under the granite (U 0.176), and the basement floor 8 in. Accepted risk:\P   the glass has an 84-year record, not 10,000 years (A-502 note 1).
   7
 Arial
   0
@@ -262787,7 +262787,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-25T23:55:03.306957+00:00
+1.4.5 @ 2026-12-26T13:42:01.071384+00:00
   0
 VISUALSTYLE
   5
@@ -269349,7 +269349,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-25T23:57:04.735120+00:00
+1.4.5 @ 2026-12-26T13:44:37.170712+00:00
   0
 ENDSEC
   0

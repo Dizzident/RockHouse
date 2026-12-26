@@ -1,13 +1,11 @@
-"""Which refused block goes where on a roof of granite that quarries refuse for its colour, and what marks it carries. One answer for Blender's pictures, the
-game's finished house and its loose stones: v4 (concepts/v3_house: roof.py, pieces.py) and v2 (roof_v2, used by scene.py and pieces.py). No Blender here and
-nothing heavy, so that Blender's own Python can import it too. A stone is (V, T): its points in metres, z up, and its triangles. Stones are taken in the order of
-their centres, and every mark is found on the stone's shape (a plumb line on to its weather face), so neither the mesher's numbering nor its triangles change
-anything."""
+"""The stones of a roof: which refused block goes where on v4's (concepts/v3_house: roof.py, pieces.py), a roof of granite that quarries refuse for its colour,
+and what marks it carries; and v2's (roof_v2), first-choice granite of one colour. One answer for Blender's pictures, the game's finished house and its loose
+stones (scene.py and pieces.py for v2). No Blender here and nothing heavy, so that Blender's own Python can import it too. A stone is (V, T): its points in metres,
+z up, and its triangles. Stones are taken in the order of their centres, and every mark is found on the stone's shape (a plumb line on to its weather face), so
+neither the mesher's numbering nor its triangles change anything."""
 import math, random
-from pathlib import Path
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
 ATTRS = ("rj_tone", "rj_vn", "rj_vein", "rj_k1", "rj_k2", "rj_kr", "rj_rust")     # the point attributes in Blender; values() gives them in this order
 MARKS = 8                                                                          # texels a stone in marks.exr
 FT = .3048
@@ -121,28 +119,17 @@ def texels(D, r, k, A):
 
 # ------------------------------------------------------------ v2
 PARTS = ("granite_roof_S", "granite_roof_N", "granite_ridge")
-DIM = .90            # v2: the sorted roof on average as dark as the chosen granite it replaces (its photo times its tone against the four shades it had)
-VEIN = .40           # v2's pale veins: at full strength they read as chalk strokes over a roof as big as its
-
-
+DIM = 1.0            # v2: the roof's stones are the walls' granite (one quarry, one colour), so their tone does not darken it
 def plain(tone):
     """No vein, knot or bloom."""
     zero = np.zeros(3); return dict(tone=(tone,) * 3, vein=(zero, 0., 0., 0), knots=[(zero, 0.), (zero, 0.)], rust=(zero, 0.))
 
 
 def roof_v2(P):
-    """P: the pieces of v2 (pieces.Shell(h).P) -> {index in P: features}, metres, the model's axes, for every stone of the three roof parts. The kinds cut from
-    refused granite (kit/stones.yaml reject.colour) are sorted: darkest at the eaves, palest at the ridge. The planks among them stay chosen granite, one quiet
-    grey, the mean of the sorted ones."""
-    import yaml
-    kinds = set(yaml.safe_load((ROOT / "kit/stones.yaml").read_text())["reject"]["colour"]["kinds"])
-    I = [i for i, p in enumerate(P) if p.part in PARTS]; R = [i for i in I if P[i].kind in kinds]; S = []
-    for i in R:
-        q = P[i].m.to_mesh(); S.append((np.asarray(q.vert_properties)[:, :3].astype(float) * FT, np.asarray(q.tri_verts).astype(int)))
-    F = lay(S, "sorted", height=[float(V[:, 2].max()) for V, _ in S])[2]      # by the top: a verge bar's leg hangs below the course it belongs to
-    for A in F:
-        A["tone"] = tuple(DIM * c for c in A["tone"]); vn, off, half, kind = A["vein"]
-        if kind > 0: A["vein"] = (vn, off, half, VEIN * kind)
-    mean = float(np.mean([A["tone"] for A in F])); out = dict(zip(R, F))
-    out.update({i: plain(mean) for i in I if i not in out})
-    return out
+    """P: the pieces of v2 (pieces.Shell(h).P) -> {index in P: features}, metres, the model's axes, for every stone of the three roof parts. One stone colour for
+    everything people see (owner, 2026-12-25): the walls' granite, first choice, each stone's tone within 4% of DIM, no hue, vein, knot or rust. Drawn in the order of the
+    stones' centres, as lay() takes them, so a new numbering of the mesh or the pieces changes nothing."""
+    I = [i for i, p in enumerate(P) if p.part in PARTS]; B = [P[i].m.bounding_box() for i in I]
+    C = [[(b[a] + b[a + 3]) / 2 * FT for a in range(3)] for b in B]; rnd = random.Random(29)
+    canon = sorted(range(len(I)), key=lambda k: tuple(int(math.floor(C[k][a] / .05 + .317)) for a in (2, 1, 0)))
+    return {I[k]: plain(DIM * (1 + rnd.uniform(-.04, .04))) for k in canon}

@@ -34,8 +34,8 @@ OUT = ROOT / "out"; ALLOW = ROOT / "rockhouse" / "audit_allow.yaml"
 LEVELS = ("basement", "main", "second", "attic")
 STONE = {"sandstone", "granite", "granite_roof", "granite_hidden", "ashlar", "mortar", "insulation"}  # ashlar, mortar: dressed faces and joints of the bare sandstone; insulation: the cellular glass
 LINING = ("cavity_insulation", "roof_insulation", "granite_ties", "granite_struts", "roof_keys")   # the envelope (Scene.envelope): cellular glass, and the stone that crosses it
-INTERIOR = {"drywall", "ceiling", "oak", "oak_floor", "flags", "theater_wall", "dark_panel", "carpet", "black_steel", "glass", "stainless", "lumber", "brushed_steel", "granite_tread", "carborundum"}
-FLOORS = {"flags", "oak_floor", "carpet"}
+INTERIOR = {"drywall", "ceiling", "oak", "oak_floor", "flags", "theater_wall", "dark_panel", "carpet", "black_steel", "glass", "stainless", "lumber", "brushed_steel", "granite_tread", "carborundum", "porc_wall", "porc_floor"}
+FLOORS = {"flags", "oak_floor", "carpet", "porc_floor"}
 CIRC = ("Great hall", "Entry", "Corridor", "Gallery", "Bridge", "Vestibule", "Theater lobby", "Rec room")      # halls every room should open onto
 OWNED = {"Ensuite": ("bedroom",), "Walk-in closet": ("bedroom",), "Closet": ("bedroom",), "Pantry": ("kitchen",), "AV": ("theater",),
          "Wine cellar": ("lounge",)}   # the reserve cellar belongs to the lounge's wine wall (owner 2026-12-20; H walkway)   # child: parents it may open off
@@ -817,7 +817,7 @@ def predicted_lights(h):
                 q0, r0, q1, r1 = s["rect"]
                 if q0 - 1 < x < q1 + 1 and r0 - 1 < y < r1 + 1: x = q0 - 1.5 if x - q0 < q1 - x else q1 + 1.5
         return SV.off_chase(x, y, z)                                         # and out of the service chases (rockhouse.services)
-    def grid(x0, y0, x1, y1, z, step=8.5, dots=True, hang=None):
+    def grid(x0, y0, x1, y1, z, step=8.5, dots=True, hang=None, hall=False):
         nx, ny = max(1, round((x1 - x0) / step)), max(1, round((y1 - y0) / step))
         for i in range(nx):
             for j in range(ny):
@@ -826,7 +826,7 @@ def predicted_lights(h):
                     for f in h.frames:
                         if abs(x - f) < 2.2: x = f + (2.2 if x >= f else -2.2)
                     x, y = off_well(x, y, LV["attic"])
-                    top = z(y); zz = min(top - .8, LV["attic"] + 10.5); out.append(dict(x=x, y=y, z=zz - .3, top=zz, mount=top, kind="pendant"))       # globe zz-.3..zz on a cord
+                    top = z(y); zz = min(top - (1.4 if top - 1.7 - LV["attic"] >= 80 / 12 else .8), LV["attic"] + 10.5); zz = max(zz, min(LV["attic"] + 9.3, top - .8)) if hall else zz; out.append(dict(x=x, y=y, z=zz - .3, top=zz, mount=top, kind="pendant"))       # globe zz-.3..zz on a cord
                 elif hang is not None:                                                # unfinished basement: caged bulb on a cord from the subfloor, between joists, off the beams
                     x, y = off_well(x, y, z)
                     for f in h.frames:
@@ -849,7 +849,7 @@ def predicted_lights(h):
         for q in r.rects if r.lit is None else r.lit:                               # as lighting(): the round room's neighbours by their untrimmed rects, the room by its own fittings
             if (q[2] - q[0]) * (q[3] - q[1]) < 4: continue
             bare = r.level == "basement" and r.finish == "unfinished"
-            grid(*q, h.z_plank if r.level == "attic" and r.name != "Corridor" else LV[r.level] + r.ceiling, 8.5, not bare, LV["main"] - .17 if bare else None)
+            grid(*q, h.z_plank if r.level == "attic" and r.name != "Corridor" else LV[r.level] + r.ceiling, 8.5, not bare, LV["main"] - .17 if bare else None, r.name.startswith(CIRC))
     return out
 
 

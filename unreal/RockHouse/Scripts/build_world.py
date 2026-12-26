@@ -1,7 +1,7 @@
 """Builds every asset and the level from out/lightmaps, out/landscape and out/sounds (and out/house_v1, out/house_v3, out/house_v4).
 setup.sh runs it in an editor with no window. It needs an open level, so the pythonscript commandlet will not do.
 RH_STAGES=comma list limits the work: house,sounds,land,plants,level"""
-import importlib, json, os, sys, random, struct
+import importlib, json, os, re, sys, random, struct
 import unreal as U
 sys.path.insert(0, os.path.join(U.Paths.convert_relative_path_to_full(U.Paths.project_dir()), "Scripts"))
 import rh, materials; importlib.reload(rh); importlib.reload(materials)
@@ -42,11 +42,16 @@ STEEL = dict(metal=1., tint=(.34, .40, .50), rough=.36)
 if os.environ.get("RH_STEEL"): q = [float(v) for v in os.environ["RH_STEEL"].split(",")]; STEEL = dict(metal=q[0], tint=tuple(q[1:4]), rough=q[4])   # "metal,r,g,b,rough"
 
 
+def one_granite(out):
+    """The photo every granite of this house wears, when its pieces.json names one (v2: one stone colour, owner 2026-12-25); else None."""
+    f = out + "/pieces/pieces.json"; return json.load(open(f)).get("one_granite") if has(f) else None
+
+
 def house(h):
     """One house with its baked light. h from rh.houses(): v2's assets go to House, Bake and MI/<slot>; v1's to House1, Bake1 and MI/v1_<slot>, v3's and v4's likewise."""
     if not has(h["out"] + "/lightmaps/ready.json"): U.log_warning(f"RH {h['label']}: no light bake yet, house not imported"); return
     sx, LM, OUTH = h["n"], h["out"] + "/lightmaps", h["out"]; pre = h["label"] + "_" if sx else ""; own = sx != "1"           # v2 and v3 share the pale sandstone and the flame cards
-    noise = noise_tex(); M = materials.house(noise); glass = materials.glass(); private = materials.privacy_glass(); materials.fire(); flame = EAL.load_asset(f"{W}/M_Fire"); src = LM + "/house_lm.glb"; J = glb_json(src); A = json.load(open(LM + "/atlases.json")); ob = A["objects"]; ms = meshes(src, "House" + sx, prune=True); mats = {}
+    one = one_granite(OUTH); noise = noise_tex(); M = materials.house(noise); glass = materials.glass(); private = materials.privacy_glass(); materials.fire(); flame = EAL.load_asset(f"{W}/M_Fire"); src = LM + "/house_lm.glb"; J = glb_json(src); A = json.load(open(LM + "/atlases.json")); ob = A["objects"]; ms = meshes(src, "House" + sx, prune=True); mats = {}
     bake = {a: (texture(f"{LM}/lm_lamps_{a}.exr", "Bake" + sx, "hdr", False), texture(f"{LM}/lm_sky_{a}.exr", "Bake" + sx, "hdr", False)) for a in A["atlases"]}
     img = {i: im.get("name", "") for i, im in enumerate(J.get("images", []))}; G = {m["name"]: m for m in J["materials"]}
     toned = {J["materials"][p["material"]]["name"] for me in J["meshes"] for p in me["primitives"] if "COLOR_0" in p["attributes"]}      # v4's sorted roof: each stone's tone is in its corners
@@ -62,7 +67,7 @@ def house(h):
         m = G[slot]; p = m.get("pbrMetallicRoughness", {}); tx = {}; tint = srgb_factor(m); base = None
         scale = (1, 1)
         if "baseColorTexture" in p:
-            base = img[J["textures"][p["baseColorTexture"]["index"]]["source"]]; f = f"{OUTH}/textures/{base}.jpg"; base = base.split(".")[0]; ph = json.load(open(PH + "/slots.json")); scale = (1, 1)
+            base = img[J["textures"][p["baseColorTexture"]["index"]]["source"]]; f = f"{OUTH}/textures/{base}.jpg"; base = base.split(".")[0]; base = one if one and re.fullmatch(r"V_granite_([abcd]|smooth|roof_[abcd])", slot) else base; ph = json.load(open(PH + "/slots.json")); scale = (1, 1)
             if base in ph:
                 tx.update(Tex=texture(f"{PH}/P_{base}{'_pale' if base == 'sandstone' and own else ''}.jpg", kind="color_hq"), Nrm=texture(f"{PH}/P_{base}_n.png", kind="normal_dx"), Rgh=texture(f"{PH}/P_{base}_r.jpg", kind="mask")); scale = [o / n for o, n in zip(TILE.get(base, (1, 1)), ph[base])]
             else: tx["Tex"] = texture(f, "Tex" + sx)
@@ -74,7 +79,7 @@ def house(h):
         if own and atlas == "furniture" and slot in ("V_brushed_steel", "V_chrome"): tint = SILVER["tint"]; sc["Rough"] = SILVER["rough"]
         if own and slot == "V_stainless": tint = STEEL["tint"]; sc.update(Rough=STEEL["rough"], Metal=STEEL["metal"])
         warm = {}
-        if slot in toned: sc["Tone"] = 1; warm = dict(ToneTint=(*ROOF_WARM, 1))
+        if slot in toned: sc["Tone"] = 1; warm = dict(ToneTint=(*((1, 1, 1) if one else ROOF_WARM), 1))
         mats[key] = instance(key, M, tx, sc, dict(**warm, UVScale=(*scale, 0, 0), Tint=(*tint, 1), Glow=(*[g * s for g in glow], 0))); return mats[key]
     for n, me in ms.items():
         a = ob.get(n) or ob.get(n.replace("H_", "H_", 1)); a = a.get("atlas") if isinstance(a, dict) else a
@@ -127,15 +132,16 @@ def pieces(h):
     if pieces_fresh(h["out"]) is False: raise RuntimeError(f"RH {h['out']}/pieces was made from an older house: run  uv run python -m rockhouse.pieces  (v3: ./build_v3.sh)")
     n = h["n"]; D = h["out"] + "/pieces"; data = texture(D + "/data.exr", "Tex" + n, kind="data"); M = materials.piece(texture(OUT + "/pieces/data.exr", kind="data"), noise_tex()); ph = json.load(open(PH + "/slots.json")); tint = dict(stainless=(.60, .61, .63, 1))
     own = dict(Slot={"": 0, "1": 1, "3": 2, "4": 3}[n]); at = dict(Offset=(h["dx"] * FT, 0, 0, 0))
-    f = json.load(open(D + "/pieces.json")).get("marks"); marks = texture(f"{D}/{f}", "Tex" + n, kind="data") if f else None
+    f = json.load(open(D + "/pieces.json")).get("marks"); one = one_granite(h["out"]); marks = texture(f"{D}/{f}", "Tex" + n, kind="data") if f else None
     for nm, me in meshes(D + "/pieces.glb", "Pieces" + n, prune=True).items():
         roof, sorted_ = {}, {}
         if marks and nm[2:].startswith("granite_roof"):      # the marked stones wear one photo whatever their slot's shade, so only their tone tells them apart
-            roof = dict(Marks=marks, RoofTex=texture(f"{PH}/P_granite_roof_a.jpg", kind="color_hq"), RoofNrm=texture(f"{PH}/P_granite_roof_a_n.png", kind="normal_dx"), RoofRgh=texture(f"{PH}/P_granite_roof_a_r.jpg", kind="mask"))
-            sorted_ = dict(RoofUV=(1 / ph["granite_roof_a"][0], 1 / ph["granite_roof_a"][1], 0, 0), RoofTint=(*ROOF_WARM, 1))
+            rp = one or "granite_roof_a"; roof = dict(Marks=marks, RoofTex=texture(f"{PH}/P_{rp}.jpg", kind="color_hq"), RoofNrm=texture(f"{PH}/P_{rp}_n.png", kind="normal_dx"), RoofRgh=texture(f"{PH}/P_{rp}_r.jpg", kind="mask"))
+            sorted_ = dict(RoofUV=(1 / ph[rp][0], 1 / ph[rp][1], 0, 0), RoofTint=(*((1, 1, 1) if one else ROOF_WARM), 1))
         k = nm[2:]; t = {"granite_smooth": "granite_d", "granite_sawn": "granite_d"}.get(k, k); name = f"piece{n}_{k}"
+        if one and re.fullmatch(r"granite_([abcd]|smooth|sawn|roof_[abcd])", k): t = one
         if t == "sandstone": i = instance(name, M, dict(Data=data, Tex=texture(D + "/P_sawn.jpg", "Tex" + n), Nrm=texture(D + "/P_sawn_n.png", "Tex" + n, kind="normal"), Rgh=texture(D + "/P_sawn_r.jpg", "Tex" + n, kind="mask")), dict(Rough=1, **own), dict(UVScale=(1 / 1.6, 1 / 1.6, 0, 0), **at))
-        elif t in ph: i = instance(name, M, dict(Data=data, Tex=texture(f"{PH}/P_{t}.jpg", kind="color_hq"), Nrm=texture(f"{PH}/P_{t}_n.png", kind="normal_dx"), Rgh=texture(f"{PH}/P_{t}_r.jpg", kind="mask"), **roof), dict(Rough=SHINE.get(k[:-2], 1), MinRough=.80 if "roof" in k else .74, Marked=int(bool(roof)), **own), dict(UVScale=(1 / ph[t][0], 1 / ph[t][1], 0, 0), **at, **sorted_))
+        elif t in ph: i = instance(name, M, dict(Data=data, Tex=texture(f"{PH}/P_{t}.jpg", kind="color_hq"), Nrm=texture(f"{PH}/P_{t}_n.png", kind="normal_dx"), Rgh=texture(f"{PH}/P_{t}_r.jpg", kind="mask"), **roof), dict(Rough=SHINE.get(k[:-2], 1), MinRough=.80 if "roof" in k else .74, Marked=int(bool(roof)), **own, **(dict(Vary=.04) if one else {})), dict(UVScale=(1 / ph[t][0], 1 / ph[t][1], 0, 0), **at, **sorted_))
         else: i = instance(name, M, dict(Data=data), dict(Rough=.32, Metal=1, **own), dict(Tint=tint[k], **at))
         [me.set_material(j, i) for j in range(len(me.get_editor_property("static_materials")))]; me.set_editor_property("positive_bounds_extension", U.Vector(9000, 9000, 3000)); me.set_editor_property("negative_bounds_extension", U.Vector(9000, 9000, 3000)); EAL.save_loaded_asset(me)
     G = info()["ground"]["bedrock"]; R = instance("rock_cut", materials.ground(noise_tex()), tset(G), dict(Puddles=0, Tile=G["metre_uv_scale"]))

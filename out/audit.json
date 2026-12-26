@@ -51,18 +51,18 @@
    "info": 44
   }
  },
- "seconds": 74.33999037742615,
+ "seconds": 84.60103631019592,
  "check_seconds": {
-  "a": 9.86,
-  "b": 4.85,
-  "c": 2.39,
-  "d": 0.26,
-  "e": 0.07,
-  "f": 1.77,
-  "g": 15.17,
-  "h": 0.15,
-  "i": 3.02,
-  "j": 2.57
+  "a": 12.37,
+  "b": 5.19,
+  "c": 2.84,
+  "d": 0.32,
+  "e": 0.08,
+  "f": 1.97,
+  "g": 15.1,
+  "h": 0.17,
+  "i": 3.33,
+  "j": 2.51
  },
  "light_source": "out/viewer/layout.json",
  "rationale": {
@@ -440,7 +440,7 @@
    "sev": "error",
    "level": "main",
    "room": "Kitchen",
-   "msg": "reached only through Dining (open), Pantry (door 1-pan), Breakfast / family room (open): open it off a hall, corridor, gallery or vestibule",
+   "msg": "reached only through Dining (open), Breakfast / family room (open), Pantry (door 1-pan): open it off a hall, corridor, gallery or vestibule",
    "at": [
     94.0,
     0.21,
@@ -451,23 +451,6 @@
    ],
    "key": "e:main:Kitchen:enfilade@103,13",
    "allowed": "owner: one open living area, no doors between (2026-12-18). Kitchen, dining and breakfast-family are one open zone off the hall"
-  },
-  {
-   "check": "e",
-   "sev": "warning",
-   "level": "main",
-   "room": "Dining",
-   "msg": "also opens straight into Kitchen (open): rooms of different use in a row",
-   "at": [
-    76.7,
-    0.21,
-    0.0,
-    94.0,
-    25.0,
-    12.0
-   ],
-   "key": "e:main:Dining:pass-through Kitchen@85,13",
-   "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {
    "check": "e",
@@ -490,17 +473,17 @@
    "check": "e",
    "sev": "warning",
    "level": "main",
-   "room": "Breakfast / family room",
+   "room": "Dining",
    "msg": "also opens straight into Kitchen (open): rooms of different use in a row",
    "at": [
     76.7,
-    25.0,
+    0.21,
     0.0,
-    99.0,
-    49.79,
+    94.0,
+    25.0,
     12.0
    ],
-   "key": "e:main:Breakfast / family room:pass-through Kitchen@88,37",
+   "key": "e:main:Dining:pass-through Kitchen@85,13",
    "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {
@@ -518,6 +501,23 @@
     12.0
    ],
    "key": "e:main:Breakfast / family room:pass-through Dining@88,37",
+   "allowed": "owner: one open living area, no doors between (2026-12-18)"
+  },
+  {
+   "check": "e",
+   "sev": "warning",
+   "level": "main",
+   "room": "Breakfast / family room",
+   "msg": "also opens straight into Kitchen (open): rooms of different use in a row",
+   "at": [
+    76.7,
+    25.0,
+    0.0,
+    99.0,
+    49.79,
+    12.0
+   ],
+   "key": "e:main:Breakfast / family room:pass-through Kitchen@88,37",
    "allowed": "owner: one open living area, no doors between (2026-12-18)"
   },
   {

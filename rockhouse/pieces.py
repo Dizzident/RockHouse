@@ -781,6 +781,9 @@ def sawn_sandstone(n=1024):
     Image.fromarray((np.clip(rgb, 0, 1) * 255).astype("u1")).save(OUT / "P_sawn.jpg", quality=93); Image.fromarray(((N * .5 + .5) * 255).astype("u1")).save(OUT / "P_sawn_n.png"); Image.fromarray((np.clip(.86 + .05 * grain, 0, 1) * 255).astype("u1")).save(OUT / "P_sawn_r.jpg", quality=93)
 
 
+HEAD = dict(marks="marks.exr", one_granite="granite_even")      # one_granite: every granite that shows takes this photo, the roof untinted (owner, 2026-12-25)
+
+
 def marks(P):
     """marks.exr: rejects.MARKS texels a piece, COLS pieces to a row, as data.exr is laid out: tone and marks (rejects.texels) of the roof's stones, metres,
     x east, y north, z up. The rest have tone 1 1 1, w 0: they keep their slot's photo."""
@@ -801,7 +804,7 @@ def main():
     C = Counter(p.kind for p in P); vol = Counter()
     for p in P: vol[p.mat] += p.m.volume()
     write_exr(OUT / "marks.exr", marks(P))
-    json.dump(dict(marks="marks.exr", source=fingerprint(), source_files=list(SOURCES), count=N, cols=COLS, rows=D.shape[0], kinds=C, types=len({p.code for p in P if p.code}), stacked_perpends=s.stacked, volume_cf={k: round(v) for k, v in vol.items()}, yards=YARDS, phases=PHASE), open(OUT / "pieces.json", "w"), indent=1); np.savez(OUT / "check.npz", pos=pos, c=c, R=Rs, t0=t0, dur=dur); print(N, "pieces", tri, "triangles", dict(C), "no room for", full); return P, pos, Rs, c, t0
+    json.dump(dict(**HEAD, source=fingerprint(), source_files=list(SOURCES), count=N, cols=COLS, rows=D.shape[0], kinds=C, types=len({p.code for p in P if p.code}), stacked_perpends=s.stacked, volume_cf={k: round(v) for k, v in vol.items()}, yards=YARDS, phases=PHASE), open(OUT / "pieces.json", "w"), indent=1); np.savez(OUT / "check.npz", pos=pos, c=c, R=Rs, t0=t0, dur=dur); print(N, "pieces", tri, "triangles", dict(C), "no room for", full); return P, pos, Rs, c, t0
 
 
 if __name__ == "__main__":

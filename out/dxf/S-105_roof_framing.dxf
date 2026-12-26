@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461400.788425926
+2461401.3627430554
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461400.789664352
+2461401.364363426
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{5A4505AB-BB96-4260-9F18-32A6ABDAA020}
+{4F79B1AB-F544-4E2A-B17E-01FE4BBF8A5B}
   9
 $VERSIONGUID
   2
-{D03D6E42-D594-4942-9EE1-1A36CFF96E1A}
+{2B51CE98-53B8-4CAF-A10D-93944D9AD3F7}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -85899,9 +85899,9 @@ Sandstone roof planks (drawn as set by the\P   model), 14 in thick (17.5 in over
   3
 ve). Ends meet on the middle of\P   the rib.\P3. Each plank end sits on a level seat sawn in a\P   rib wedge (6 in deep), so nothing relies on\P   friction to stay on the slope. See ST-105.\P4. Gables and cross walls carry planks directly.\P5. Granit
   3
-e roof bars over the planks: 36 to 120\P   in long, 368 of the 441 two courses high in\P   one stone, most of those from rib to rib;\P   courses of 27.66 in on the slope, sawn side\P   lap. They are sound granite that quarries\P   refuse for its colo
+e roof bars over the planks: 36 to 120\P   in long, 368 of the 441 two courses high in\P   one stone, most of those from rib to rib;\P   courses of 27.66 in on the slope, sawn side\P   lap. They are the walls' granite, first\P   choice, every stone w
   1
-ur alone, sorted by tone:\P   darkest at the eaves, palest at the ridge, no\P   pink or rusty ones. See ST-101 to ST-103.
+ithin the tone range of\P   one approved sample. See ST-101 to ST-103.
   7
 Arial
   0
@@ -87011,7 +87011,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-25T23:55:20.087094+00:00
+1.4.5 @ 2026-12-26T13:42:21.427792+00:00
   0
 VISUALSTYLE
   5
@@ -93573,7 +93573,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-25T23:57:07.370959+00:00
+1.4.5 @ 2026-12-26T13:44:41.017318+00:00
   0
 ENDSEC
   0

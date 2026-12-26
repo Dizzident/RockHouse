@@ -88,8 +88,33 @@ def sorted_roof(o, rj):
     """A roof part whose stones carry their own tone (rockhouse.scene roof_stones). The material is made here, not in mats(): v3 and v4 run this script's text
     for its materials and never come this way."""
     sys.path.append(str(ROOT / "blender")); import roof_rejects
-    if "granite_sorted" not in MAT: sorted_granite("granite_sorted", (.312, .293, .285), .48)      # as dark on average as granite_roof (the stones' mean tone is .91), as warm as the game's (ROOF_WARM)
+    if "granite_sorted" not in MAT: sorted_granite("granite_sorted", (.333, .330, .325), .48)      # the walls' granite; each stone's tone is near 1
     roof_rejects.write(o.data, rj); o.data.materials[0] = MAT["granite_sorted"]
+
+
+def v2_mats():
+    """v2's own materials, made or repainted after mats(): v3 and v4 run this script's text for mats() and never come this way."""
+    MAT["granite"] = granite("granite_even", [(0, (.326, .323, .318)), (1, (.340, .337, .332))], .42)      # one mid grey granite for everything people see, walls and roof (owner, 2026-12-25)
+    MAT["granite_smooth"] = granite("granite_smooth_even", [(0, (.326, .323, .318)), (1, (.340, .337, .332))], .35, island=False)
+    def paint(n, c, rough):
+        b = next(x for x in MAT[n].node_tree.nodes if x.type == "BSDF_PRINCIPLED"); b.inputs["Base Color"].default_value = (*c, 1); b.inputs["Roughness"].default_value = rough
+    for n in ("flags", "flags_out"): next(x for x in MAT[n].node_tree.nodes if x.type == "TEX_BRICK").inputs["Color2"].default_value = (.95, .95, .95, 1)      # not a chequer of two tones
+    paint("theater_wall", (.17, .165, .16), .9); paint("dark_panel", (.17, .165, .16), .9); paint("carpet", (.055, .055, .058), 1.0)
+    for n, c, rough in (("porc_wall", (.50, .485, .455), .25), ("porc_floor", (.34, .325, .30), .42), ("porc_wall_grout", (.40, .388, .364), .8), ("porc_floor_grout", (.26, .248, .23), .8)): N(n).set(c, rough)      # the attic baths' stone-look porcelain (owner, 2026-12-25: plainer attic and basement)
+
+
+def theater_faces():
+    """Every wall face that looks into the theater is its dark grey, the partitions' too (the panels that hid them are gone)."""
+    x0, y0, x1, y1 = next(r for r in M["rooms"] if r["name"] == "Movie theater")["rects"][0]; z0, z1 = LV["basement"], LV["main"]
+    for o in bpy.data.objects:
+        if not o.name.startswith(("partitions_basement", "drywall_shell")): continue
+        me = o.data; me.materials.append(MAT["theater_wall"]); k = len(me.materials) - 1; b = bmesh.new(); b.from_mesh(me)
+        for ax, q in ((0, x0), (0, x1), (1, y0), (1, y1)): co = [0., 0., 0.]; co[ax] = q * F; no = [0., 0., 0.]; no[ax] = 1.; bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=co, plane_no=no, dist=1e-5)
+        b.normal_update()
+        for f in b.faces:
+            p = (f.calc_center_median() + f.normal * .02) / F
+            if abs(f.normal.z) < .3 and x0 < p.x < x1 and y0 < p.y < y1 and z0 < p.z < z1: f.material_index = k
+        b.to_mesh(me); b.free()
 
 
 def mats():
@@ -120,11 +145,12 @@ def mats():
         g.set(c, rough)
     wood("oak_floor", (.36, .21, .10), (.52, .33, .17), .32, plank=True); [wood("oak_" + a, (.38, .22, .11), (.54, .34, .18), .4, axis=x) for a, x in (("x", (1, 12, 12)), ("y", (12, 1, 12)), ("z", (12, 12, 1)))]; [wood("wood_" + a, (.26, .14, .07), (.38, .22, .12), .35, axis=x) for a, x in (("x", (1, 12, 12)), ("y", (12, 1, 12)), ("z", (12, 12, 1)))]; MAT["oak"] = MAT["oak_x"]; wood("oak_door", (.30, .16, .07), (.42, .24, .12), .4, axis=(14, 14, 1)); wood("lumber", (.62, .46, .28), (.78, .62, .42), .7); MAT["wood"] = MAT["wood_x"]
     N("drywall").set((.83, .81, .77), .9); N("theater_wall").set((.10, .11, .155), .95); N("ceiling").set((.88, .87, .85), .95); N("dark_panel").set((.055, .055, .07), .9); N("carpet").set((.10, .075, .115), 1.0); N("cabinet").set((.055, .085, .09), .42); N("cabinet_light").set((.70, .67, .60), .5)
+    [wood("pine_" + a, (.62, .46, .28), (.78, .62, .42), .7, axis=x) for a, x in (("x", (1, 12, 12)), ("y", (12, 1, 12)), ("z", (12, 12, 1)))]      # bought racks in the reserve cellar
     g = N("brushed_steel"); nz = g.n("ShaderNodeTexNoise", i_Scale=6.0, i_Detail=12.0); g.l(g.coord((900, 900, 2.5)), nz.inputs["Vector"]); g.bump(nz.outputs["Fac"], .06, .002)      # brushed stainless: stairs, rods, guard shoes, caps, rails
     g.set((.62, .66, .72), .38, 1.0, Anisotropic=.55)      # a touch cool and more brushed: at .3 it mirrored the sandstone and read gold in the game (owner 2026-12-20: silver)
     granite("granite_tread", [(0, (.16, .16, .17)), (.5, (.22, .22, .23)), (.8, (.27, .25, .25)), (1, (.19, .19, .21))], .62, spk=260); N("carborundum").set((.05, .05, .055), .95)     # dark flamed granite fins; grit line
     N("stainless").set((.62, .63, .65), .27, 1.0); N("painted_steel").set((.34, .36, .37), .5); N("duct").set((.56, .57, .58), .38, 1.0); N("black_steel").set((.025, .025, .028), .38, .7); N("bronze").set((.06, .05, .045), .4, .8); N("brass").set((.75, .52, .22), .25, 1.0); N("black").set((.01, .01, .01), .35); N("white_ceramic").set((.84, .84, .83), .12); N("chrome").set((.80, .81, .83), .07, 1.0); N("mirror").set((.88, .89, .89), .02, 1.0); N("display").set((.03, .10, .12), .15); N("wine").set((.012, .035, .018), .05)
-    for n, c in (("fabric", (.46, .42, .36)), ("fabric_blue", (.10, .16, .24)), ("linen", (.80, .77, .71)), ("linen_green", (.20, .27, .22)), ("leather", (.16, .05, .03)), ("leather_green", (.025, .075, .05)), ("rug", (.24, .17, .12)), ("rug_grey", (.50, .49, .47)), ("bark", (.10, .07, .05)), ("book1", (.35, .08, .06)), ("book2", (.08, .15, .25)), ("book3", (.45, .36, .2)), ("food", (.6, .45, .2))): g = N(n); nz = g.n("ShaderNodeTexNoise", i_Scale=120.0); g.bump(nz.outputs["Fac"], .15, .003); g.set(c, .4 if n.startswith("leather") else .9)
+    for n, c in (("fabric", (.46, .42, .36)), ("fabric_grey", (.07, .072, .076)), ("fabric_blue", (.10, .16, .24)), ("linen", (.80, .77, .71)), ("linen_green", (.20, .27, .22)), ("leather", (.16, .05, .03)), ("leather_green", (.025, .075, .05)), ("rug", (.24, .17, .12)), ("rug_grey", (.50, .49, .47)), ("bark", (.10, .07, .05)), ("book1", (.35, .08, .06)), ("book2", (.08, .15, .25)), ("book3", (.45, .36, .2)), ("food", (.6, .45, .2))): g = N(n); nz = g.n("ShaderNodeTexNoise", i_Scale=120.0); g.bump(nz.outputs["Fac"], .15, .003); g.set(c, .4 if n.startswith("leather") else .9)
     g = N("needles"); geo = g.n("ShaderNodeObjectInfo"); g.set(g.ramp(geo.outputs["Random"], [(0, (.012, .035, .014)), (1, (.035, .07, .022))]), .8)
     g = N("ground"); nz = g.n("ShaderNodeTexNoise", i_Scale=.12, i_Detail=10.0); g.l(g.coord(), nz.inputs["Vector"]); n2 = g.n("ShaderNodeTexNoise", i_Scale=6.0, i_Detail=8.0); g.l(g.coord(), n2.inputs["Vector"]); gr = g.ramp(n2.outputs["Fac"], [(.3, (.035, .06, .015)), (.7, (.10, .13, .04))]); rk = g.ramp(n2.outputs["Fac"], [(.3, (.16, .15, .145)), (.7, (.32, .29, .28))]); g.bump(n2.outputs["Fac"], .5, .06); g.set(g.mix(gr, rk, g.ramp(nz.outputs["Fac"], [(.55, (0, 0, 0)), (.60, (1, 1, 1))])), .95)
     g = N("water"); nz = g.n("ShaderNodeTexNoise", i_Scale=.6, i_Detail=5.0); g.l(g.coord(), nz.inputs["Vector"]); g.bump(nz.outputs["Fac"], .12, .1); g.set((.01, .03, .04), .05)
@@ -180,7 +206,7 @@ def mesh(name, v, f, mat, c="house", uv=None):
 
 
 def bx(name, mat, x0, y0, z0, x1, y1, z1, bev=.02, c="furniture", seg=2):
-    if mat in ("oak", "wood"): d = (x1 - x0, y1 - y0, z1 - z0); mat += "_" + "xyz"[d.index(max(d))]         # grain runs along the piece
+    if mat in ("oak", "wood", "pine"): d = (x1 - x0, y1 - y0, z1 - z0); mat += "_" + "xyz"[d.index(max(d))]         # grain runs along the piece
     v = [(x, y, z) for z in (z0, z1) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]; o = mesh(name, v, [[3, 2, 1, 0], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], mat, c)
     if bev:
         b = o.modifiers.new("b", "BEVEL"); b.width = min(bev, .45 * min(x1 - x0, y1 - y0, z1 - z0)) * F; b.segments = seg
@@ -201,6 +227,16 @@ def cyl(name, mat, x, y, z0, z1, r, r1=None, n=20, c="furniture", axis="z"):
 def light(x, y, z, sx, sy, power, color=(1, .92, .83), rot=(0, 0, 0), c="lights"):
     d = bpy.data.lights.new("area", "AREA"); d.shape = "RECTANGLE"; d.size, d.size_y = sx * F, sy * F; d.energy = power; d.color = color; o = bpy.data.objects.new("area", d); o.location = (x * F, y * F, z * F); o.rotation_euler = rot; o.visible_camera = o.visible_glossy = False; col(c).objects.link(o); return o
 
+
+def globe_lights(x, y, z, top, power, color):
+    """The light of an attic pendant: an opal glass shade, open at the top; the owner chose lamps that light the stone above (2026-12-25), so that the bare
+    sandstone reads one colour. An area light down as before, one up out of the open top, and a faint point each side for the glow through the glass (no brown
+    band at lamp height). top: the planks above; a lamp close under them sends little up, or it would burn a spot there. watts: what the game's live lamp takes."""
+    n = min(1, max(0, (top - z) / 5)); light(x, y, z - .4, 1.4, 1.4, (1 - .35 * n) * power, color)["watts"] = power
+    light(x, y, z + .1, 1.4, 1.4, .45 * n * power, color, rot=(math.pi, 0, 0)).name = "globe_light_up"
+    for dx in (-.36, .36):
+        d = bpy.data.lights.new("globe_light", "POINT"); d.energy = .175 * n * power; d.color = color; d.shadow_soft_size = .06 * F; o = bpy.data.objects.new("globe_light", d); o.location = ((x + dx) * F, y * F, (z - .15) * F)
+        o.visible_camera = o.visible_glossy = False; col("lights").objects.link(o)
 
 
 def many(name, mat, boxes, c="furniture"):
@@ -383,7 +419,7 @@ def house():
     for p in sorted((OUT / "scene").glob("*.npz")):
         if p.stem == "heater_column": heater_column(); continue
         if p.stem == "heater_fire": heater_flames(); continue
-        d = np.load(p, allow_pickle=False); c = "detail" if p.stem.startswith("detail") else ("site" if str(d["mat"]) == "flags_out" else "house"); mt = str(d["mat"]); mt = ("oak_z" if "trim" in p.stem else "oak_y" if "stringer" in p.stem else "oak_x") if mt == "oak" else mt; o = mesh(p.stem, *(grid_cut(d["v"], d["f"]) if p.stem.startswith(("drywall", "partitions", "theater_walls", "ceilings")) else (d["v"], d["f"])), mt, c)
+        d = np.load(p, allow_pickle=False); c = "detail" if p.stem.startswith("detail") else ("site" if str(d["mat"]) == "flags_out" else "house"); mt = str(d["mat"]); mt = ("oak_z" if "trim" in p.stem or p.stem.startswith("window_") and p.stem[-2] != "_" else "oak_y" if "stringer" in p.stem or p.stem.endswith("_y") else "oak_x") if mt == "oak" else mt; o = mesh(p.stem, *(grid_cut(d["v"], d["f"]) if p.stem.startswith(("drywall", "partitions", "theater_walls", "ceilings")) else (d["v"], d["f"])), mt, c)
         if "rj" in d.files: sorted_roof(o, d["rj"])
     for s in "LR":                                                       # front door pulls move with the leaves
         o = bpy.data.objects.get("door_front_" + s)
@@ -407,6 +443,29 @@ def grid_cut(v, f, step=3.0):
         c = [p.co[ax] for p in b.verts]; n = [0., 0., 0.]; n[ax] = 1.
         for q in np.arange(math.ceil(min(c) / step) * step + .37, max(c), step): o = [0., 0., 0.]; o[ax] = q; bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=o, plane_no=n, dist=1e-4)
     bmesh.ops.triangulate(b, faces=b.faces); b.verts.index_update(); r = [tuple(p.co) for p in b.verts], [[q.index for q in t.verts] for t in b.faces]; b.free(); return r
+
+
+def porcelain():
+    """The attic baths' porcelain (owner, 2026-12-25: plainer attic and basement): 24 x 48 in on the shower walls, 24 in square on the floors and the
+    bench, 1/8 in joints, set out in each bath from the shower's back corner. The faces are cut along the joints and the strips take the grout."""
+    J = .0104
+    for o in bpy.data.objects:
+        n = o.name.split(".")[0]
+        if n not in ("attic_shower_lining", "floor_porc", "shower_floor", "niche_shelf", "bench_top", "bench_plinth"): continue
+        mod = (4.0, 4.0, 2.0) if n in ("attic_shower_lining", "niche_shelf") else (2.0, 2.0, 2.0); me = o.data; me.materials.append(MAT[("porc_floor" if me.materials[0].name.startswith("porc_floor") else "porc_wall") + "_grout"]); gi = len(me.materials) - 1
+        org = [(b["shower"][2] if b["east"] else b["shower"][0], b["shower"][3], LV["attic"]) for b in M["attic_baths"]]
+        b = bmesh.new(); b.from_mesh(me); bmesh.ops.dissolve_limit(b, angle_limit=math.radians(.2), verts=b.verts, edges=b.edges)
+        for ax in range(3):
+            c = [p.co[ax] / F for p in b.verts]; lo, hi = min(c), max(c); no = [0., 0., 0.]; no[ax] = 1.
+            for g in org:
+                for k in range(math.floor((lo - g[ax]) / mod[ax]), math.ceil((hi - g[ax]) / mod[ax]) + 1):
+                    for q in (g[ax] + k * mod[ax] - J / 2, g[ax] + k * mod[ax] + J / 2):
+                        if lo + 1e-3 < q < hi - 1e-3: co = [0., 0., 0.]; co[ax] = q * F; bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=co, plane_no=no, dist=1e-5)
+        b.normal_update()
+        for f in b.faces:
+            c = f.calc_center_median() / F; g = min(org, key=lambda g: abs(g[0] - c[0])); nn = max(range(3), key=lambda k: abs(f.normal[k]))
+            if any(abs((c[k] - g[k] + mod[k] / 2) % mod[k] - mod[k] / 2) < J / 2 - 1e-4 for k in range(3) if k != nn): f.material_index = gi
+        b.to_mesh(me); b.free()
 
 
 # ------------------------------------------------------------ furniture builders (feet)
@@ -933,13 +992,15 @@ def basement():
                 for x in np.arange(q[0] + 3.3, q[2] - 4, 5.2):
                     box = footprint(q, side, x, x + 4, .16)
                     if any(ov(box, d) for d in doorways("basement", 1.0)): continue
-                    bx("apanel", "dark_panel", *box[:2], Bz + 1, *box[2:], Bz + 10, .02); w = wall_at(q, side, x - .6, Bz); p = w.p(0, .25, 6.2); cyl("sconce", "lamp", p[0], p[1], Bz + 6.2, Bz + 7, .1)
+                    w = wall_at(q, side, x - .6, Bz); p = w.p(0, .25, 6.2); cyl("sconce", "lamp", p[0], p[1], Bz + 6.2, Bz + 7, .1); bx("sconce_arm", "brushed_steel", *wb(w, -.03, 0, 6.45, .03, .18, 6.53), 0)      # painted walls (owner, 2026-12-25: plainer attic and basement)
     for i in items("riser", "basement"):
         x0, y0, x1, y1 = B(i); bx("riser", "carpet", x0, y0, i["z0"], x1, y1, i["z1"], .02); bx("strip", "lamp", x0 - .03, y0 + .1, i["z1"] - .12, x0, y1 - .1, i["z1"] - .08, 0)
     for i in items("recliner", "basement"):
         x0, y0, x1, y1 = B(i); z = i["z0"]; back = "E" if sc is None or mid(sc)[0] < x0 else "W"; s = 1 if back == "E" else -1; xa, xb = (x0, x1) if s > 0 else (x1, x0)
-        bx("seat", "leather", *sorted((xa, xa + s * 2.4))[:1], y0 + .35, z + .3, sorted((xa, xa + s * 2.4))[1], y1 - .35, z + 1.5, .18, seg=4); bx("sback", "leather", *sorted((xa + s * 2.1, xa + s * 2.9))[:1], y0 + .3, z + .8, sorted((xa + s * 2.1, xa + s * 2.9))[1], y1 - .3, z + 3.5, .22, seg=4)
-        for qy in (y0, y1 - .4): bx("sarm", "leather", *sorted((xa - s * .1, xa + s * 2.8))[:1], qy, z + .1, sorted((xa - s * .1, xa + s * 2.8))[1], qy + .4, z + 2.0, .12, seg=3)
+        X_ = lambda u0, u1: sorted((xa + s * u0, xa + s * u1)); part = lambda n, u0, u1, v0, v1, z0, z1, bev: bx(n, "fabric_grey", X_(u0, u1)[0], v0, z0, X_(u0, u1)[1], v1, z1, bev, seg=2)      # a plain recliner
+        bx("rbase", "black", X_(.15, 2.5)[0], y0 + .2, z, X_(.15, 2.5)[1], y1 - .2, z + .32, 0)
+        part("seat", 0, 2.4, y0 + .38, y1 - .38, z + .3, z + 1.5, .1); part("sback", 2.1, 2.85, y0 + .38, y1 - .38, z + .3, z + 3.4, .12)
+        for qy in (y0, y1 - .4): part("sarm", -.05, 2.85, qy, qy + .4, z + .3, z + 1.95, .08)
     lobby(); wine_room(); bar(); lounge()
     wine_cellar(); storage(); mechanical()
     round_room()
@@ -1279,11 +1340,11 @@ def wine_cellar():
     for i in items("wine racks", "basement"):
         r, q = room_at(*mid(i), "basement"); side = backs(i, q, True); ax = 0 if side in "NS" else 1; dep = min(i["x1"] - i["x0"], i["y1"] - i["y0"]); top = i["z1"] - i["z0"]
         for a0, a1 in clip("basement", B(i), ax, 1.0):
-            w = wall_at(q, side, (a0 + a1) / 2, i["z0"]); h = (a1 - a0) / 2; bx("rack_back", "wood", *wb(w, -h, 0, 0, h, .1, top), 0); bx("rack_top", "wood", *wb(w, -h, 0, top - .1, h, dep, top), 0); bx("rack_toe", "wood", *wb(w, -h, .1, 0, h, dep - .1, .35), 0)
+            w = wall_at(q, side, (a0 + a1) / 2, i["z0"]); h = (a1 - a0) / 2      # bought open racks in light pine: posts and shelves (owner, 2026-12-25: plainer attic and basement)
             n = max(1, round((a1 - a0) / 1.0)); cw = (a1 - a0) / n; e1 = tuple(w.u) + (0,); e2 = (0, 0, 1); ev = tuple(w.v) + (0,)
-            for k in range(n + 1): u = -h + k * cw; bx("rack_post", "wood", *wb(w, max(-h, u - .04), .1, 0, min(h, u + .04), dep, top), 0)
+            for k in range(n + 1): u = min(h - .05, max(-h + .05, -h + k * cw)); [bx("rack_post", "pine", *wb(w, u - .05, v, 0, u + .05, v + .1, top), 0) for v in (.1, dep - .1)]
             for zz in np.arange(.35, top - .5, .95):
-                bx("rack_shelf", "wood", *wb(w, -h, .1, zz, h, dep, zz + .05), 0)
+                bx("rack_shelf", "pine", *wb(w, -h, .1, zz, h, dep, zz + .05), 0)
                 for k in range(n):
                     for cu in range(3):
                         for cz in range(3):
@@ -1291,6 +1352,7 @@ def wine_cellar():
                             u = -h + k * cw + .06 + (cu + .5) * (cw - .12) / 3; zc = zz + .05 + .135 + cz * .27
                             if zc + .14 > top - .1: continue
                             p0 = w.p(u, .15, zc); p1 = w.p(u, dep - .45, zc); p2 = w.p(u, dep - .08, zc); glass.append((p0, p1, .125, e1, e2)); glass.append((p1, p2, .045, e1, e2)); bot[random.choice(list(bot))].append((w.p(u, dep - .2, zc), w.p(u, dep - .06, zc), .052, e1, e2))
+            bx("rack_shelf", "pine", *wb(w, -h, .1, top - .05, h, dep, top), 0)      # the top shelf, where the posts end
     rods("bottles", "wine", glass, 7)
     for m, R in bot.items(): rods("capsules_" + m, m, R, 7)
 
@@ -1431,9 +1493,10 @@ def lighting():
         cyl("cage_cap", "black", x, y, zb + .32, zb + .4, .1, .07, n=12, c="lights"); cyl("pend_cord", "black", x, y, zb + .4, top, .015, n=6, c="lights"); cyl("canopy", "black", x, y, top - .06, top + .02, .2, n=16, c="lights")
         for k in range(6): a = k * math.pi / 3; ca, sa = math.cos(a), math.sin(a); tube([(x + .15 * ca, y + .15 * sa, zb + .02), (x + .15 * ca, y + .15 * sa, zb + .26), (x + .1 * ca, y + .1 * sa, zb + .34)], .008, "black", c="lights")
 
-    def grid(x0, y0, x1, y1, z, dens, step=8.5, dots=True, hang=None):
+    def grid(x0, y0, x1, y1, z, dens, step=8.5, dots=True, hang=None, hall=False):
         """Ceiling downlights over a rectangle; z: ceiling height or a function of y (attic). dens: watts per sq ft.
-        hang: no ceiling (unfinished basement): caged bulbs on cords from the subfloor at z hang, between the joists and clear of the steel beams."""
+        hang: no ceiling (unfinished basement): caged bulbs on cords from the subfloor at z hang, between the joists and clear of the steel beams.
+        hall: a room one passes through, where a pendant stays up over the door heads."""
         nx, ny = max(1, round((x1 - x0) / step)), max(1, round((y1 - y0) / step)); pw = dens * (x1 - x0) * (y1 - y0) / (nx * ny)
         for i in range(nx):
             for j in range(ny):
@@ -1442,7 +1505,7 @@ def lighting():
                     for f in M["frames"]:                                    # the twin rib leaves stand f +- .5..1.5: the globe (r .28) hangs clear of both
                         if abs(x - f) < 2.2: x = f + (2.2 if x >= f else -2.2)
                     x, y = off_well(x, y, LV["attic"])
-                    top = z(y); zz = min(top - .8, LV["attic"] + 10.5); light(x, y, zz - .4, 1.4, 1.4, pw, warm); cyl("pend_cord", "black", x, y, zz, top + .2, .015, n=6, c="lights"); cyl("globe", "downlight", x, y, zz - .3, zz, .28, .2, n=16, c="lights")
+                    top = z(y); drop = 1.4 if top - 1.7 - LV["attic"] >= 80 / 12 else .8; zz = min(top - drop, LV["attic"] + 10.5); zz = max(zz, min(LV["attic"] + 9.3, top - .8)) if hall else zz; globe_lights(x, y, zz, top, pw, warm); cyl("pend_cord", "black", x, y, zz, top + .2, .015, n=6, c="lights"); cyl("globe", "downlight", x, y, zz - .3, zz, .28, .2, n=16, c="lights")
                 elif hang is not None:
                     x, y = off_well(x, y, z)
                     for f in M["frames"]:                                    # off the beam's bottom flange (and its post)
@@ -1469,7 +1532,7 @@ def lighting():
         for q in r["rects"] if r.get("lit") is None else r["lit"]:         # lit: the rectangles before the round room trimmed them; [] for the round room (round_room())
             if (q[2] - q[0]) * (q[3] - q[1]) < 4: continue
             bare = lv == "basement" and r["finish"] == "unfinished"
-            grid(*q, plank if lv == "attic" and r["name"] != "Corridor" else z0 + r["ceiling"], dn, 8.5, not bare, LV["main"] - .17 if bare else None)
+            grid(*q, plank if lv == "attic" and r["name"] != "Corridor" else z0 + r["ceiling"], dn, 8.5, not bare, LV["main"] - .17 if bare else None, r["name"] in ("Corridor", "Rec room"))
     sc = item("screen")
     if sc: light(sc["x1"] + .05, (sc["y0"] + sc["y1"]) / 2, (sc["z0"] + sc["z1"]) / 2, sc["z1"] - sc["z0"] + 1.4, sc["y1"] - sc["y0"] - .3, 60, (.62, .78, 1.0), (0, -math.pi / 2, 0))
     for o in M["openings"]:
@@ -1480,9 +1543,9 @@ def lighting():
 
 def main():
     global fx
-    mats(); house(); sys.path.insert(0, str(ROOT / "blender")); import fixtures as fx_; fx = fx_
-    fx.G.update(dict(mesh=mesh, bx=bx, tube=tube, MAT=MAT, M=M, LV=LV, room_at=room_at, clip=clip, spot=spot, plank=plank, mid=mid, backs=backs, wall_at=wall_at, ov=ov, doorways=doorways))
-    kitchen(); great_hall(); dining(); west_wing(); study(); east_wing(); fx.install(); bedrooms(); attic(); basement(); art(); doors(); site(); lighting()
+    mats(); v2_mats(); house(); theater_faces(); sys.path.insert(0, str(ROOT / "blender")); import fixtures as fx_; fx = fx_
+    fx.G.update(dict(mesh=mesh, bx=bx, cyl=cyl, tube=tube, MAT=MAT, M=M, LV=LV, room_at=room_at, clip=clip, spot=spot, plank=plank, mid=mid, backs=backs, wall_at=wall_at, ov=ov, doorways=doorways))
+    kitchen(); great_hall(); dining(); west_wing(); study(); east_wing(); fx.install(); bedrooms(); attic(); basement(); porcelain(); art(); doors(); site(); lighting()
     cd = bpy.data.cameras.new("cam"); cd.clip_start = .05; cd.clip_end = 4000; cd.lens = 22; cam = bpy.data.objects.new("cam", cd); SC.collection.objects.link(cam); SC.camera = cam
     d = col("detail"); bpy.context.view_layer.layer_collection.children["detail"].exclude = True
     SC.render.engine = "CYCLES"; r = SC.render; r.resolution_x, r.resolution_y = 1920, 1080; r.fps = 24; SC.view_settings.view_transform = "AgX"

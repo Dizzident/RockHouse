@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461400.788148148
+2461401.3624074073
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461400.7896064813
+2461401.3642824073
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{474AA028-36EF-4905-8A28-2E9689E70982}
+{93CFE558-C808-4B80-9E16-376B212B8FC0}
   9
 $VERSIONGUID
   2
-{59418CDE-DDE2-4981-8392-D5C6F3F30564}
+{0DF2C46E-EA3D-48EC-97A0-514C6A73A036}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -82125,11 +82125,11 @@ ise in 18 in run).\P2. The range hood leaves through the east gable, over the DO
   3
 nly flue.\P3. Roof build-up, outside in: 18 in lapped granite bars, 1 in drained cavity, 13 in cellular glass, 14 in sandstone planks (18 in over the hall) on\P   level seats, on solid 36 in stone ribs, no steel.\P4. Roof bars 36 to 120 in long, 368 
   3
-of the 441 two courses high in one stone, most of those from rib to rib; courses of 27.66 in up the slope (18 in\P   on plan, one wall course of rise). They are sound granite that quarries refuse for its colour alone, sorted by tone: darkest at the e
+of the 441 two courses high in one stone, most of those from rib to rib; courses of 27.66 in up the slope (18 in\P   on plan, one wall course of rise). They are the walls' granite, first choice, every stone within the tone range of one approved sampl
   3
-aves, palest\P   at the ridge, no pink or rusty ones. Every bar drawn is placed by the model.\P5. No gutters. Water falls from the drip edge to a granite splash apron falling 5% away from the building.\P6. The attic is finished: the sandstone planks 
+e. Every bar\P   drawn is placed by the model.\P5. No gutters. Water falls from the drip edge to a granite splash apron falling 5% away from the building.\P6. The attic is finished: the sandstone planks are its ceiling. Ice dams are the main way wate
   1
-are its ceiling. Ice dams are the main way water could rise above the laps; keep the attic side of the\P   planks dry and the cavity vented.
+r could rise above the laps; keep the attic side of the\P   planks dry and the cavity vented.
   7
 Arial
   0
@@ -83267,7 +83267,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-25T23:54:56.030182+00:00
+1.4.5 @ 2026-12-26T13:41:52.132842+00:00
   0
 VISUALSTYLE
   5
@@ -89829,7 +89829,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-25T23:57:02.967671+00:00
+1.4.5 @ 2026-12-26T13:44:34.893557+00:00
   0
 ENDSEC
   0

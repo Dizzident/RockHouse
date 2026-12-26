@@ -24,7 +24,7 @@ stones:
   grey_granite_reclaimed: {class: granite, gamma: 26.5, fc: 131, mor: 10.3, E: 50000, alpha: 8.0e-6, weather: 8.7, freeze: A,
                    price: [80, 350], yield: [0.45, 0.30], inspect: [15, 60],
                    src: "rejected blocks; about 50% of extracted dimension stone is waste for shape (MDPI Sustainability 2024); price ASSUMED from aggregate value"}
-  # Refused for its colour only: sound, as long as the roof needs (10 ft 8 in), so rarer than an odd block.
+  # Refused for its colour only: sound and up to 10 ft 8 in long, so rarer than an odd block. For the footings.
   grey_granite_offcolour: {class: granite, gamma: 26.5, fc: 131, mor: 10.3, E: 50000, alpha: 8.0e-6, weather: 8.7, freeze: A,
                    price: [160, 700], yield: [0.45, 0.30], inspect: [15, 60],
                    src: "ASSUMED: twice the price of a rejected block, at its yield, as in kit/costs_v4.yaml (roof_rejects); no quarry asked yet"}
@@ -40,15 +40,15 @@ slots:
   backing: {default: quartz_sandstone, kinds: [sandstone_wall, sandstone_rib, sandstone_plank]}
   footing: {default: grey_granite, kinds: [footing]}      # drawn and checked in granite; priced as sandstone by mistake until 2026-12-25 (0.3M too low in the middle)
 # Quarry waste (owner, 2026-12-22). A bill made by rockhouse.bill marks the types that follow these rules; v1's frozen bill has no marks.
-reject:                       # stone in compression comes from rejected blocks; stone that bends or hangs stays prime, but for the roof's bars (colour, below)
+reject:                       # stone in compression comes from rejected blocks; stone that bends or hangs stays prime, but for the footings (colour, below)
   block_m: [1.5, 1.0, 0.8]    # a sound rejected block, m (docs/kit_research.md 5.3)
   kinds: [footing, sandstone_wall, granite_pier, granite_wall, granite_head]      # not the ribs: they are the whole roof once the steel is gone, at 86% of their stress limit and a safety factor of 1.75 to 2
   not: [lintel]               # words in a type's name that keep it prime
   suffix: _reclaimed          # the stone above to price it with: each piece is sounded for cracks (inspect)
-  # The roof (owner, 2026-12-25): sound blocks that a quarry sets aside for their colour alone. As strong as prime stone, so they may bend and shed water, at any
-  # length. Every one is sounded, and the yard sorts them by tone: darkest at the eaves, palest at the ridge, no pink or rusty ones (rockhouse/rejects.py)
-  # long: kinds that take such a block only where no odd one holds them: the 96 in footing blocks bend, and nobody sees them, so any tone will do.
-  colour: {suffix: _offcolour, kinds: [granite_roof, granite_eave, granite_verge, granite_ridge], long: [footing]}
+  # One stone colour (owner, 2026-12-25): stone people can see has one consistent colour, so sound blocks refused for their colour go only where nobody sees
+  # them. kinds: cut from such blocks at any length (none: the roof is first choice). long: kinds that take such a block only where no odd one holds them: the
+  # 96 in footing blocks bend, and they are buried. Every one is sounded.
+  colour: {suffix: _offcolour, kinds: [], long: [footing]}
   # blocks beside an arch, a flat arch or a rib springer are sawn on every face: thrust crosses their ends
   split:                      # faces nobody sees and no load crosses, split and not sawn, with a sawn margin where they meet a visible joint. Beds are always sawn.
     footing:        {course: least, share: 1.0}               # four sides, all buried; course: the height, in

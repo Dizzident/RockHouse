@@ -96,7 +96,7 @@ def block_types(h, proj):
         "2. Every profile is a bar: sawn to section by full-length passes, then cross-cut to length. Work on a single piece is limited to kerfs, skewbacks, seats and rake cuts (the positioned faces on ST-106).",
         f"3. Outer faces honed. Joint faces sawn. Tolerance +/- 1/16 in on lands, heels, ties and kerfs; ties have {inch(W.play)} play in kerf and rebate, lugs and grooves {W.gap:g} in clearance. Ease exposed arrises 1/4 in.",
         f"4. All granite joints are dry and {W.gap:g} in open. Do not fill, caulk or grout them. Sandstone walls and ribs are bedded on about {h.p['bedding']['bed_mm']} mm of hot-mixed quicklime, metakaolin and crushed sandstone, for even bearing only: weaker than the stone, and the house stands without it. Planks, keys and struts are set dry.",
-        "5. Reject stone with cracks, mica bands, iron staining or sulphides. Granite absorption 0.40% maximum. Match thermal expansion within about 2 x 10^-6 per C if granites are mixed; one granite per course. Roof bars: " + KD.TONE + ".",
+        "5. Reject stone with cracks, mica bands, iron staining or sulphides. Granite absorption 0.40% maximum. Match thermal expansion within about 2 x 10^-6 per C if granites are mixed. All granite that shows comes from one quarry and matches an approved sample, and so does all sandstone that shows. Stone refused for its colour goes only into the footings. Roof bars: " + KD.TONE + ".",
         "6. Lift with clamps. No lifting holes in an outer face. Spares: 2% of every type, and 5% of baffle strips, stored on site."]), .12, wrap=260)
     return sh
 
@@ -357,6 +357,6 @@ def catalogue(h, proj):
     st = sum(p["count"] for p in P); prog = sum("shape_of" not in p for p in P); pairs = sum("mirror" in p for p in P) // 2; ft3 = sum(p["count"] * p["ft3"] for p in P)
     sh.ptext(.8, 23.45, f"{st:,} STONES OF {len(P)} TYPES, {prog} PROGRAMS ({pairs} LEFT AND RIGHT PAIRS), {ft3:,.0f} CU FT, FROM {f.relative_to(ROOT)}", .15, bold=True)
     sh.ptext(.8, 1.05, "Set: pieces in the model. Faces: plane faces of the solid. Posn: faces that need a positioned cut (kerf, skewback, seat, notch); the rest are through saw passes. "
-             "Block, the quarry block a stone may come from: reject = an odd block (stone only squeezed, fits 1.5 x 1.0 x 0.8 m, sounded for cracks); colour = a sound block refused for its colour alone (up to 10 ft 8 in long, sounded; the roof's sorted by tone: darkest at the eaves, palest at the ridge, no pink or rusty ones; the footings' of any tone); prime = the rest. "
+             "Block, the quarry block a stone may come from: reject = an odd block (stone only squeezed, fits 1.5 x 1.0 x 0.8 m, sounded for cracks); colour = a sound block refused for its colour alone (up to 10 ft 8 in long, sounded; footings only, which nobody sees); prime = the rest, first choice. "
              "Program: a type cut by another type's program (same shape), or the other hand of a left/right pair. Shaded rows are group totals. Sizes are in rockhouse.stone.Kit, the main types also in out/stl.", .1, wrap=300)
     return sh

@@ -15,7 +15,7 @@ def bill(): return build()
 
 
 def test_only_stone_in_compression_comes_from_odd_rejects(bill):
-    """An odd block (any reason to refuse it, sounded) gives stone that is only squeezed. The roof's bars bend: they come from blocks refused for their colour alone (below)."""
+    """An odd block (any reason to refuse it, sounded) gives stone that is only squeezed. Stone that bends is first choice, but for the longest footing blocks (below)."""
     env = sorted(v / FT for v in cost.STONES["reject"]["block_m"]); R = [t for t in bill["pieces"] if t.get("reject") is True]; assert R
     for t in R:
         assert t["kind"] in ("footing", "sandstone_wall", "granite_pier", "granite_wall", "granite_head") and "lintel" not in t["name"].lower()
@@ -24,14 +24,14 @@ def test_only_stone_in_compression_comes_from_odd_rejects(bill):
     v = lambda L: sum(t["ft3"] * t["count"] for t in L); assert least < v(R) / v([t for t in bill["pieces"] if t["kind"] != "steel"]) < .75       # .60 until the 96 in footing blocks (earthquake pressure on the rock, 2026-12-22): they bend, and no reject block is that long
 
 
-def test_the_roof_is_cut_from_blocks_refused_for_their_colour(bill):
-    """The owner's roof (2026-12-25): every bar, ridge stone and saddle, none laid longer than 10 ft (10 ft 8 in with its lap), priced as sound rejects; nothing else is but the footing blocks too long for an odd block, and the plates under them stay prime."""
-    A = [t for t in bill["pieces"] if t.get("reject") == "colour"]; C = [t for t in A if t["kind"] != "footing"]; kinds = set(cost.STONES["reject"]["colour"]["kinds"]); assert {t["kind"] for t in C} == kinds == {t["kind"] for t in bill["pieces"] if t["kind"] in kinds}
-    env = max(cost.STONES["reject"]["block_m"]) / FT; F = [t for t in bill["pieces"] if t["kind"] == "footing"]; assert all((t["reject"] == "colour") == (max(t["dims"]) > env) for t in F) and any(t["reject"] == "colour" for t in F)
-    assert sum(t["count"] for t in C) == sum(t["count"] for t in bill["pieces"] if t["kind"] in kinds); assert max(max(t["dims"]) for t in C) < 10.7
-    g = cost.price(bill, "mid")["groups"]; assert "stone: skin (grey_granite_offcolour)" in g and g["stone: skin (grey_granite_offcolour)"]["inspection"] > 0
+def test_stone_refused_for_its_colour_goes_only_where_nobody_sees_it(bill):
+    """The owner (2026-12-25): stone people can see has one consistent colour. So only the footing blocks too long for an odd block are cut from sound blocks refused for their colour; the roof's bars, eave, verge and ridge stones are first choice."""
+    assert cost.STONES["reject"]["colour"]["kinds"] == []
+    A = [t for t in bill["pieces"] if t.get("reject") == "colour"]; assert A and {t["kind"] for t in A} == {"footing"}
+    env = max(cost.STONES["reject"]["block_m"]) / FT; F = [t for t in bill["pieces"] if t["kind"] == "footing"]; assert all((t["reject"] == "colour") == (max(t["dims"]) > env) for t in F)
+    R = [t for t in bill["pieces"] if t["kind"] in ("granite_roof", "granite_eave", "granite_verge", "granite_ridge")]; assert R and not any(t.get("reject") for t in R); assert max(max(t["dims"]) for t in R) < 10.7
+    g = cost.price(bill, "mid")["groups"]; assert "stone: skin (grey_granite)" in g and [k for k in g if "_offcolour" in k] == ["stone: footing (grey_granite_offcolour)"]
     a, b = (cost.STONES["stones"]["grey_granite" + k] for k in ("", "_offcolour")); assert all(a[k] == b[k] for k in ("gamma", "fc", "mor", "E", "alpha", "weather", "freeze"))      # as strong, as lasting
-    v = lambda L: sum(t["ft3"] * t["count"] for t in L); assert .70 < v([t for t in bill["pieces"] if t.get("reject")]) / v([t for t in bill["pieces"] if t["kind"] != "steel"]) < .85
 
 
 def test_every_stone_is_priced_as_what_it_is(bill):

@@ -372,7 +372,7 @@ def unwrap(objs, arr, vis):
 
 
 def prep():
-    t0 = time.time(); objs, orig = build_objects(); log("objects", len(objs), f"{time.time() - t0:.0f} s"); arr = {o.name: arrays(o) for o in objs}; keep = {o.name for o in objs}; lamps = [o.name for o in bpy.data.collections["lights"].objects if o.type == "LIGHT" and o.data.type == "AREA"]
+    t0 = time.time(); objs, orig = build_objects(); log("objects", len(objs), f"{time.time() - t0:.0f} s"); arr = {o.name: arrays(o) for o in objs}; keep = {o.name for o in objs}; lamps = [o.name for o in bpy.data.collections["lights"].objects if o.type == "LIGHT" and (o.data.type == "AREA" or o.name.startswith("globe_light"))]
     vl = bpy.context.view_layer.layer_collection.children
     for c in vl: c.exclude = True
     vl["lights"].exclude = False
@@ -404,12 +404,12 @@ def whiten(mats):
 
 
 def lamps_on(k):
-    """Area lights, the heater's spot uplights and emissive fixtures times k; the theater screen, stove flames and the heater's fire, embers, logs and light always off."""
+    """Area lights, the attic pendants' point lights, the heater's spot uplights and emissive fixtures times k; the theater screen, stove flames and the heater's fire, embers, logs and light always off."""
     for n in ("lamp", "downlight", "screen", "flame", "fire", "embers", "logs"):
         m = bpy.data.materials.get(n)
         if m: b = next(q for q in m.node_tree.nodes if q.type == "BSDF_PRINCIPLED").inputs["Emission Strength"]; m["es"] = m.get("es", b.default_value); b.default_value = m["es"] * k if n in ("lamp", "downlight") else 0
     for o in bpy.data.collections["lights"].objects:
-        if o.type == "LIGHT" and o.data.type in ("AREA", "SPOT"): o["e"] = o.get("e", o.data.energy); o.data.energy = o["e"] * k; o.hide_render = k == 0
+        if o.type == "LIGHT" and (o.data.type in ("AREA", "SPOT") or o.name.startswith("globe_light")): o["e"] = o.get("e", o.data.energy); o.data.energy = o["e"] * k; o.hide_render = k == 0
         if o.name.startswith("heater_fire_light"): o.hide_render = True                                     # the fire's light is live in Unreal
 
 
