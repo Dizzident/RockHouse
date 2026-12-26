@@ -32,7 +32,7 @@ def glb_json(p):
 def srgb_factor(m): return m.get("pbrMetallicRoughness", {}).get("baseColorFactor", [1, 1, 1, 1])[:3]
 
 
-WINDOW_OAK = (1.08, 1.14, 1.34)      # P_oak_floor's mean over P_oak's, a little paler as in Blender (frames stand in shaded reveals)
+WINDOW_OAK = (1.20, 1.36, 1.70)      # P_oak_floor's mean over P_oak's was (1.08, 1.14, 1.34): in the game's photographs the frames, in their shaded reveals, still came out redder and darker than the floor
 ROOF_WARM = (1.029, .980, .941)      # v4's sorted roof: a touch warmer than v3's (roof.py: warm (1.05, 1, .96) at gain 1.13 against 1.15)
 # taps, range knobs and island lights (2026-12-25, the owner: softer silver): darker and more satin than the model's steel, or they read white
 SILVER = dict(tint=(.40, .43, .47), rough=.33)      # brushed silver: at .42 and above it reads white; the tint is cool against the warm rooms

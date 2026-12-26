@@ -1,5 +1,6 @@
 """The pre-delivery audit (rockhouse.audit): it runs, it still catches what the owner found by walking the house, and the house passes it."""
 import copy
+from pathlib import Path
 import pytest
 import yaml
 from rockhouse import audit as au
@@ -110,3 +111,12 @@ def test_spiral_bottom_landings_clear(A):
     a = fresh(); a.h = copy.copy(a.h); lv, z, P = a.spiral_landing(sp[0]); x, y = P.centroid.coords[0]
     a.h.__dict__["items"] = list(a.h.items) + [Item("test stool", "basement", x - .6, y - .6, x + .6, y + .6, z, z + 2.5, "leather")]
     a.f_stairs(); assert any("test stool" in f.msg and "bottom landing" in f.msg for f in a.f if f.check == "f" and f.sev == "error")
+
+
+def test_second_materials_reach_the_models():
+    """A mesh with two materials keeps both on its way to the viewer and the game: the theater's side of the basement partition is dark, the attic baths' tiles have joints (2026-12-26: the exporter gave every face the first)."""
+    import json, struct
+    f = open(Path(__file__).resolve().parent.parent / "out/rockhouse.glb", "rb"); head = f.read(20)
+    if head[:4] != b"glTF": pytest.skip("out/rockhouse.glb is a Git LFS pointer here")
+    J = json.loads(f.read(struct.unpack("<I", head[12:16])[0])); S = {m["name"]: {J["materials"][p["material"]]["name"] for p in m["primitives"]} for m in J["meshes"]}
+    for mesh, slots in {"H_partitions_basement": {"V_drywall", "V_theater_wall"}, "H_attic_shower_lining": {"V_porc_wall", "V_porc_wall_grout"}, "H_floor_porc": {"V_porc_floor", "V_porc_floor_grout"}}.items(): assert S[mesh] == slots, mesh

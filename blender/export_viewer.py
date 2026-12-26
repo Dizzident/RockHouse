@@ -117,9 +117,10 @@ def process(o):
     for ms, *_ in conv: base.append(len(slots)); slots += ms
     each = [m.name == "ashlar" or o.name == "floor_boards" for m in olds]  # exposed sandstone: every stone its own piece of the photo (Unreal P_ashlar, 3 m tile); v4's floor boards too, or the grain runs on through the next board
     uv = me.uv_layers.active if keep_uv else me.uv_layers.new(name="UVMap"); isl = islands(me) if any(len(c[0]) > 1 for c in conv) or any(each) else None; rng = np.random.default_rng(5); shade = {}
+    own = np.zeros(len(me.polygons), "i4"); me.polygons.foreach_get("material_index", own)      # read first: clear() sets every face to 0 (the theater's partition lost its dark grey and the attic baths their joints, 2026-12-26)
     me.materials.clear(); [me.materials.append(m) for m in slots]
     for p in me.polygons:
-        k = min(p.material_index, len(conv) - 1); ms, tile, ax = conv[k]
+        k = min(int(own[p.index]), len(conv) - 1); ms, tile, ax = conv[k]
         p.material_index = base[k] + (shade.setdefault(isl[p.index], int(rng.choice(4, p=[.38, .24, .14, .24]))) if len(ms) > 1 else 0)
         if tile is None or keep_uv: continue
         n = [abs(c) for c in p.normal]; d = n.index(max(n)); a, b = {0: (1, 2), 1: (0, 2), 2: (0, 1)}[d]

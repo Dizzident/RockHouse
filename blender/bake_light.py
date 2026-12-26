@@ -7,6 +7,7 @@ prep   same meshes as export_viewer.py (its functions are reused), finds faces n
 bake   Cycles: validity (texels buried in other solids), lamps, sky; raw float images go to --work as .npy
 post   copies the .glb to --out, discards buried texels, caps the buried-share correction, OpenImageDenoise lightmap filter, dilation, 3D refit on CURVED materials, half-float EXR, atlases.json, ready.json
 check  rasterises UV1 and counts overlapping texels
+glb    (on request) writes house_lm.glb again from the blend with the light layout of the bake in --work, after a change to materials only: stops if a face or point moved
 score  (on request) a few hundred faces of every atlas baked by themselves with fine texels, against the finished maps, and with --old DIR against older ones: after any change to post
 Values are irradiance / pi (scene-linear Rec.709): outgoing diffuse radiance = albedo * value."""
 import argparse
@@ -403,6 +404,20 @@ def prep():
     for o in objs: bpy.data.objects.remove(o)
     for n in lamps: bpy.data.objects[n].hide_render = False
     json.dump(dict(source=dict(blend=SRC, sha1=hashlib.sha1(Path(SRC).read_bytes()).hexdigest(), modified=time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(os.path.getmtime(SRC)))), atlases=info, objects={k: atlas_of(k) for k in uv1}, lamps=len(lamps)), open(WORK / f"prep_{A.quality}.json", "w")); bpy.ops.wm.save_as_mainfile(filepath=str(WORK / f"bake_{A.quality}.blend")); log(f"prep done in {time.time() - t0:.0f} s")
+
+
+def again():
+    """--stage glb: the .glb of prep once more with the UVLM of the bake scene; for a change of material names or slots, which needs no new light."""
+    objs, _ = build_objects(); arr = {o.name: arrays(o) for o in objs}; scene = str(WORK / f"bake_{A.quality}.blend")
+    with bpy.data.libraries.load(scene) as (src, dst): dst.objects = [n for n in src.objects if n in {"BAKE_" + a for a in (*ATLAS, "glass")}]
+    B = {o.name.split(".")[0]: o.data for o in dst.objects}
+    for at in [*ATLAS, None]:
+        g = [o for o in objs if atlas_of(o.name) == at]; me = B["BAKE_" + (at or "glass")]; v = np.empty(len(me.vertices) * 3, "f4"); me.vertices.foreach_get("co", v); lv = np.empty(len(me.loops), "i4"); me.loops.foreach_get("vertex_index", lv); uv = np.empty(len(me.loops) * 2, "f4"); me.uv_layers["UVLM"].data.foreach_get("uv", uv); v, uv = v.reshape(-1, 3)[lv], uv.reshape(-1, 2); k = 0
+        now = np.concatenate([arr[o.name]["v"][arr[o.name]["lv"]] for o in g]); assert len(now) == len(v) and np.abs(now - v).max() < 1e-4, f"{at}: the geometry is not the baked one, bake again"
+        for o in g: n = len(arr[o.name]["lv"]); l = o.data.uv_layers.new(name="UVLM", do_init=False); l.data.foreach_set("uv", uv[k:k + n].ravel()); k += n; o.data.uv_layers.active_index = 0; o.data.uv_layers[0].active_render = True
+        log("same geometry", at, len(g), "objects")
+    f = WORK / f"house_lm_{A.quality}.glb"; viewer_module()["export"](f, objs); OUT.mkdir(parents=True, exist_ok=True); shutil.copy2(f, OUT / "house_lm.glb"); r = OUT / "ready.json"
+    if r.exists(): J = json.load(open(r)); J["bytes"]["house_lm.glb"] = f.stat().st_size; json.dump(J, open(r, "w"), indent=1)
 
 
 # ------------------------------------------------------------------ bake
@@ -802,4 +817,4 @@ def compare():
     json.dump(dict(sky=SKY, lamps=LAMP, quality=A.quality, note="light on white surfaces, lightmap / direct path tracing, 6 px blocks", shots=rep), open(pv / f"compare_{A.quality}.json", "w"), indent=1)
 
 
-for st in A.stage.split(","): log("==", st); {"prep": prep, "bake": do_bake, "post": post, "check": check, "score": score, "preview": preview, "compare": compare}[st]()
+for st in A.stage.split(","): log("==", st); {"prep": prep, "bake": do_bake, "post": post, "check": check, "score": score, "preview": preview, "compare": compare, "glb": again}[st]()
