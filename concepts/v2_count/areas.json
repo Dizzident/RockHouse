@@ -1,0 +1,111 @@
+{
+ "drywall_shell": {
+  "basement": { "up": 41, "down": 41, "side": 3338, "thick_in": 138.7 },
+  "main": { "up": 105, "down": 105, "side": 5247, "thick_in": 91.5 },
+  "second": { "up": 134, "down": 142, "side": 6058, "thick_in": 100.0 },
+  "attic": { "up": 92, "down": 128, "side": 4612, "thick_in": 85.8 }
+ },
+ "partitions_basement": {
+  "basement": { "up": 39, "down": 39, "side": 1769, "thick_in": 130.3 }
+ },
+ "partitions_main": {
+  "main": { "up": 88, "down": 88, "side": 4005, "thick_in": 134.0 }
+ },
+ "partitions_second": {
+  "second": { "up": 146, "down": 151, "side": 6808, "thick_in": 134.5 }
+ },
+ "partitions_attic": {
+  "attic": { "up": 69, "down": 118, "side": 7992, "thick_in": 257.9 }
+ },
+ "ceilings": {
+  "basement": { "up": 1355, "down": 1355, "side": 36, "thick_in": 1.2 },
+  "main": { "up": 3585, "down": 3585, "side": 46, "thick_in": 1.2 },
+  "second": { "up": 5113, "down": 5115, "side": 70, "thick_in": 1.2 },
+  "attic": { "up": 234, "down": 234, "side": 10, "thick_in": 1.2 }
+ },
+ "ceiling_theater": {
+  "basement": { "up": 895, "down": 895, "side": 12, "thick_in": 1.2 }
+ },
+ "gallery_deck_under": {
+  "main": { "up": 0, "down": 740, "side": 0, "thick_in": 0 },
+  "second": { "up": 740, "down": 0, "side": 439, "thick_in": 0 }
+ },
+ "theater_walls": {
+  "basement": { "up": 30, "down": 30, "side": 2003, "thick_in": 135.4 }
+ },
+ "rib_casings": {
+  "second": { "up": 5, "down": 0, "side": 799, "thick_in": 0 }
+ },
+ "well_linings": {
+  "basement": { "up": 0, "down": 38, "side": 7, "thick_in": 0 },
+  "main": { "up": 38, "down": 0, "side": 273, "thick_in": 0 },
+  "second": { "up": 0, "down": 38, "side": 278, "thick_in": 0 },
+  "attic": { "up": 38, "down": 0, "side": 282, "thick_in": 0 }
+ },
+ "services_chases": {
+  "main": { "up": 13, "down": 13, "side": 266, "thick_in": 144.0 },
+  "second": { "up": 9, "down": 9, "side": 211, "thick_in": 144.0 }
+ },
+ "floor_flags": {
+  "basement": { "up": 4041, "down": 4041, "side": 101, "thick_in": 2.0 },
+  "main": { "up": 2594, "down": 2594, "side": 121, "thick_in": 2.0 },
+  "second": { "up": 1372, "down": 1372, "side": 62, "thick_in": 2.0 },
+  "attic": { "up": 611, "down": 611, "side": 34, "thick_in": 2.0 }
+ },
+ "floor_oak": {
+  "basement": { "up": 319, "down": 319, "side": 14, "thick_in": 2.0 },
+  "main": { "up": 2269, "down": 2269, "side": 63, "thick_in": 2.0 },
+  "second": { "up": 2964, "down": 2964, "side": 116, "thick_in": 2.0 },
+  "attic": { "up": 4446, "down": 4448, "side": 163, "thick_in": 2.0 }
+ },
+ "floor_theater": {
+  "basement": { "up": 900, "down": 900, "side": 21, "thick_in": 2.0 }
+ },
+ "thresholds": {
+  "basement": { "up": 53, "down": 53, "side": 13, "thick_in": 0.8 },
+  "main": { "up": 147, "down": 147, "side": 30, "thick_in": 0.8 },
+  "second": { "up": 62, "down": 62, "side": 20, "thick_in": 1.2 },
+  "attic": { "up": 38, "down": 38, "side": 12, "thick_in": 1.1 }
+ },
+ "gallery_fascia": {
+  "main": { "up": 0, "down": 23, "side": 0, "thick_in": 0 },
+  "second": { "up": 23, "down": 0, "side": 491, "thick_in": 0 }
+ },
+ "gallery_well_fascia": {
+  "main": { "up": 0, "down": 1, "side": 0, "thick_in": 0 },
+  "second": { "up": 1, "down": 0, "side": 92, "thick_in": 0 }
+ },
+ "sandstone_ashlar": {
+  "basement": { "up": 44, "down": 44, "side": 1868, "thick_in": 6.5 },
+  "main": { "up": 590, "down": 594, "side": 5095, "thick_in": 1.2 },
+  "second": { "up": 606, "down": 585, "side": 4749, "thick_in": 2.2 },
+  "attic": { "up": 1103, "down": 1076, "side": 8994, "thick_in": 12.4 }
+ },
+ "sandstone_planks": {
+  "second": { "up": 68, "down": 131, "side": 3869, "thick_in": -1.1 },
+  "attic": { "up": 1185, "down": 1189, "side": 49355, "thick_in": 6.7 }
+ },
+ "sandstone_ribs": {
+  "second": { "up": 116, "down": 208, "side": 1180, "thick_in": 4.7 },
+  "attic": { "up": 802, "down": 524, "side": 7243, "thick_in": -2.5 }
+ },
+ "attic_shower_lining": {
+  "attic": { "up": 5, "down": 6, "side": 658, "thick_in": 62.9 }
+ },
+ "bannister_glass": {
+  "main": { "up": 3, "down": 3, "side": 388, "thick_in": 40.8 },
+  "second": { "up": 9, "down": 9, "side": 1126, "thick_in": 40.8 },
+  "attic": { "up": 3, "down": 3, "side": 388, "thick_in": 40.8 }
+ },
+ "entry_steps": {
+  "basement": { "up": 0, "down": 77, "side": 0, "thick_in": 0 },
+  "main": { "up": 77, "down": 0, "side": 77, "thick_in": 0 }
+ },
+ "areaway_steps": {
+  "basement": { "up": 78, "down": 92, "side": 469, "thick_in": 83.6 },
+  "main": { "up": 13, "down": 0, "side": 4, "thick_in": 0 }
+ },
+ "ceilings_hall": {
+  "second": { "up": 1585, "down": 1586, "side": 27, "thick_in": 1.2 }
+ }
+}

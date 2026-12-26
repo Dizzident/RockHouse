@@ -1,6 +1,7 @@
 {
  "lime_bed_m2": 2394,
  "footing_pad_m3": 35.7,
+ "plate_bed_m2": 10.6,
  "version": "v2",
  "pieces": [
   {
@@ -15,6 +16,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 4.5,
    "dims": [
     2.25,
     2.5,
@@ -36,6 +38,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 8.0,
    "dims": [
     2.25,
     2.5,
@@ -56,6 +59,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 3.0,
    "dims": [
     0.96,
     1.75,
@@ -77,6 +81,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 3.0,
    "dims": [
     2.25,
     2.5,
@@ -98,6 +103,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     0.96,
     1.75,
@@ -119,6 +125,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 2.35,
    "dims": [
     0.02,
     0.23,
@@ -138,6 +145,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 1.59,
    "dims": [
     0.02,
     0.23,
@@ -146,61 +154,109 @@
    "chiral": false
   },
   {
-   "id": "REF",
-   "code": "REF",
-   "name": "Roof eave bar",
+   "id": "RE108",
+   "code": "RE108",
+   "name": "Roof eave bar, 108 in, weeps 18, 90 in from the left end",
    "kind": "granite_eave",
    "mat": "granite_roof",
-   "count": 72,
-   "ft3": 14.566,
-   "ft2": 55.61,
+   "count": 12,
+   "ft3": 43.916,
+   "ft2": 131.3,
+   "faces": 73,
+   "passes": 29,
+   "positioned": 44,
+   "run_ft": 9.67,
+   "dims": [
+    1.5,
+    4.57,
+    9.67
+   ],
+   "chiral": false,
+   "reject": "colour"
+  },
+  {
+   "id": "RE120",
+   "code": "RE120",
+   "name": "Roof eave bar, 120 in, weeps 18, 102 in from the left end",
+   "kind": "granite_eave",
+   "mat": "granite_roof",
+   "count": 8,
+   "ft3": 48.832,
+   "ft2": 143.97,
+   "faces": 73,
+   "passes": 29,
+   "positioned": 44,
+   "run_ft": 10.67,
+   "dims": [
+    1.5,
+    4.57,
+    10.67
+   ],
+   "chiral": false,
+   "reject": "colour"
+  },
+  {
+   "id": "RE36",
+   "code": "RE36",
+   "name": "Roof eave bar, 36 in, weep 18 in from the left end",
+   "kind": "granite_eave",
+   "mat": "granite_roof",
+   "count": 6,
+   "ft3": 14.416,
+   "ft2": 55.28,
    "faces": 65,
    "passes": 24,
    "positioned": 41,
+   "run_ft": 3.67,
    "dims": [
     1.5,
     3.67,
     4.57
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
-   "id": "REFj",
-   "code": "REFj",
-   "name": "Roof eave bar, right lip cut to lie on the lower hall roof",
+   "id": "RE78j",
+   "code": "RE78j",
+   "name": "Roof eave bar, 78 in, right lip cut to lie on the lower hall roof, weeps 18, 60 in from the left end",
    "kind": "granite_eave",
    "mat": "granite_roof",
    "count": 1,
-   "ft3": 14.157,
-   "ft2": 55.04,
-   "faces": 66,
-   "passes": 24,
-   "positioned": 42,
-   "dims": [
-    1.5,
-    3.67,
-    4.57
-   ],
-   "chiral": false
-  },
-  {
-   "id": "REH",
-   "code": "REH",
-   "name": "Roof eave bar, half",
-   "kind": "granite_eave",
-   "mat": "granite_roof",
-   "count": 1,
-   "ft3": 7.116,
-   "ft2": 36.49,
-   "faces": 57,
-   "passes": 10,
+   "ft3": 31.214,
+   "ft2": 99.05,
+   "faces": 74,
+   "passes": 27,
    "positioned": 47,
+   "run_ft": 7.17,
    "dims": [
     1.5,
-    2.17,
-    4.57
+    4.57,
+    7.17
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
+  },
+  {
+   "id": "RE96",
+   "code": "RE96",
+   "name": "Roof eave bar, 96 in, weeps 18, 78 in from the left end",
+   "kind": "granite_eave",
+   "mat": "granite_roof",
+   "count": 1,
+   "ft3": 38.999,
+   "ft2": 118.63,
+   "faces": 73,
+   "passes": 29,
+   "positioned": 44,
+   "run_ft": 8.67,
+   "dims": [
+    1.5,
+    4.57,
+    8.67
+   ],
+   "chiral": false,
+   "reject": "colour"
   },
   {
    "id": "HVLe",
@@ -214,6 +270,7 @@
    "faces": 13,
    "passes": 6,
    "positioned": 7,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     2.08,
@@ -235,6 +292,7 @@
    "faces": 13,
    "passes": 6,
    "positioned": 7,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     2.08,
@@ -256,6 +314,7 @@
    "faces": 13,
    "passes": 10,
    "positioned": 3,
+   "run_ft": 3.5,
    "dims": [
     1.0,
     2.33,
@@ -276,6 +335,7 @@
    "faces": 13,
    "passes": 10,
    "positioned": 3,
+   "run_ft": 2.5,
    "dims": [
     1.0,
     2.33,
@@ -296,6 +356,7 @@
    "faces": 13,
    "passes": 5,
    "positioned": 8,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     2.08,
@@ -317,6 +378,7 @@
    "faces": 13,
    "passes": 5,
    "positioned": 8,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     2.08,
@@ -336,8 +398,9 @@
    "ft3": 0.206,
    "ft2": 2.47,
    "faces": 10,
-   "passes": 4,
-   "positioned": 6,
+   "passes": 10,
+   "positioned": 0,
+   "run_ft": 1.06,
    "dims": [
     0.46,
     0.53,
@@ -352,15 +415,16 @@
    "kind": "granite_key",
    "mat": "granite",
    "count": 490,
-   "ft3": 0.086,
-   "ft2": 1.25,
+   "ft3": 0.082,
+   "ft2": 1.19,
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 0.71,
    "dims": [
     0.33,
     0.36,
-    0.75
+    0.71
    ],
    "chiral": false
   },
@@ -374,8 +438,9 @@
    "ft3": 0.214,
    "ft2": 2.47,
    "faces": 10,
-   "passes": 4,
-   "positioned": 6,
+   "passes": 10,
+   "positioned": 0,
+   "run_ft": 0.7,
    "dims": [
     0.46,
     0.7,
@@ -393,8 +458,9 @@
    "ft3": 0.22,
    "ft2": 2.56,
    "faces": 10,
-   "passes": 4,
-   "positioned": 6,
+   "passes": 10,
+   "positioned": 0,
+   "run_ft": 0.99,
    "dims": [
     0.46,
     0.61,
@@ -414,6 +480,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 3.0,
    "dims": [
     1.75,
     2.0,
@@ -435,6 +502,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 3.0,
    "dims": [
     1.75,
     3.0,
@@ -456,6 +524,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.75,
     2.0,
@@ -477,6 +546,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 3.0,
    "dims": [
     1.5,
     1.75,
@@ -498,6 +568,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.5,
     1.75,
@@ -519,6 +590,7 @@
    "faces": 32,
    "passes": 10,
    "positioned": 22,
+   "run_ft": 1.75,
    "dims": [
     1.75,
     3.0,
@@ -540,6 +612,7 @@
    "faces": 16,
    "passes": 6,
    "positioned": 10,
+   "run_ft": 3.0,
    "dims": [
     1.5,
     1.75,
@@ -561,6 +634,7 @@
    "faces": 22,
    "passes": 10,
    "positioned": 12,
+   "run_ft": 1.75,
    "dims": [
     1.0,
     1.75,
@@ -582,6 +656,7 @@
    "faces": 32,
    "passes": 10,
    "positioned": 22,
+   "run_ft": 1.75,
    "dims": [
     1.5,
     1.75,
@@ -603,6 +678,7 @@
    "faces": 22,
    "passes": 10,
    "positioned": 12,
+   "run_ft": 1.75,
    "dims": [
     1.75,
     2.0,
@@ -624,6 +700,7 @@
    "faces": 16,
    "passes": 6,
    "positioned": 10,
+   "run_ft": 3.0,
    "dims": [
     1.75,
     3.0,
@@ -645,6 +722,7 @@
    "faces": 22,
    "passes": 10,
    "positioned": 12,
+   "run_ft": 1.75,
    "dims": [
     1.5,
     1.75,
@@ -666,6 +744,7 @@
    "faces": 21,
    "passes": 7,
    "positioned": 14,
+   "run_ft": 1.5,
    "dims": [
     1.5,
     1.75,
@@ -687,6 +766,7 @@
    "faces": 22,
    "passes": 10,
    "positioned": 12,
+   "run_ft": 1.75,
    "dims": [
     1.5,
     1.75,
@@ -708,6 +788,7 @@
    "faces": 22,
    "passes": 10,
    "positioned": 12,
+   "run_ft": 1.75,
    "dims": [
     1.75,
     2.0,
@@ -729,6 +810,7 @@
    "faces": 22,
    "passes": 10,
    "positioned": 12,
+   "run_ft": 1.75,
    "dims": [
     1.75,
     3.0,
@@ -750,6 +832,7 @@
    "faces": 14,
    "passes": 8,
    "positioned": 6,
+   "run_ft": 1.75,
    "dims": [
     1.5,
     1.75,
@@ -771,6 +854,7 @@
    "faces": 14,
    "passes": 8,
    "positioned": 6,
+   "run_ft": 1.75,
    "dims": [
     1.5,
     1.75,
@@ -792,6 +876,7 @@
    "faces": 14,
    "passes": 8,
    "positioned": 6,
+   "run_ft": 1.75,
    "dims": [
     1.75,
     2.0,
@@ -813,6 +898,7 @@
    "faces": 16,
    "passes": 6,
    "positioned": 10,
+   "run_ft": 3.0,
    "dims": [
     1.75,
     2.0,
@@ -834,6 +920,7 @@
    "faces": 14,
    "passes": 8,
    "positioned": 6,
+   "run_ft": 1.75,
    "dims": [
     1.75,
     3.0,
@@ -855,6 +942,7 @@
    "faces": 22,
    "passes": 10,
    "positioned": 12,
+   "run_ft": 1.75,
    "dims": [
     1.75,
     2.0,
@@ -876,6 +964,7 @@
    "faces": 22,
    "passes": 10,
    "positioned": 12,
+   "run_ft": 1.75,
    "dims": [
     1.0,
     1.75,
@@ -897,6 +986,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 1.75,
    "dims": [
     1.5,
     1.5,
@@ -918,6 +1008,7 @@
    "faces": 8,
    "passes": 6,
    "positioned": 2,
+   "run_ft": 2.0,
    "dims": [
     1.5,
     1.75,
@@ -939,6 +1030,7 @@
    "faces": 8,
    "passes": 6,
    "positioned": 2,
+   "run_ft": 3.0,
    "dims": [
     1.5,
     1.75,
@@ -960,6 +1052,7 @@
    "faces": 14,
    "passes": 8,
    "positioned": 6,
+   "run_ft": 1.75,
    "dims": [
     1.75,
     2.0,
@@ -981,6 +1074,7 @@
    "faces": 14,
    "passes": 8,
    "positioned": 6,
+   "run_ft": 1.75,
    "dims": [
     1.75,
     2.0,
@@ -1002,6 +1096,7 @@
    "faces": 10,
    "passes": 6,
    "positioned": 4,
+   "run_ft": 3.0,
    "dims": [
     1.75,
     2.0,
@@ -1023,6 +1118,7 @@
    "faces": 14,
    "passes": 8,
    "positioned": 6,
+   "run_ft": 1.75,
    "dims": [
     1.0,
     1.75,
@@ -1045,6 +1141,7 @@
    "faces": 14,
    "passes": 8,
    "positioned": 6,
+   "run_ft": 1.75,
    "dims": [
     1.0,
     1.75,
@@ -1067,6 +1164,7 @@
    "faces": 8,
    "passes": 6,
    "positioned": 2,
+   "run_ft": 2.0,
    "dims": [
     1.75,
     2.0,
@@ -1089,6 +1187,7 @@
    "faces": 14,
    "passes": 8,
    "positioned": 6,
+   "run_ft": 1.75,
    "dims": [
     1.0,
     1.75,
@@ -1111,6 +1210,7 @@
    "faces": 14,
    "passes": 8,
    "positioned": 6,
+   "run_ft": 1.75,
    "dims": [
     1.0,
     1.75,
@@ -1133,6 +1233,7 @@
    "faces": 8,
    "passes": 6,
    "positioned": 2,
+   "run_ft": 3.0,
    "dims": [
     1.75,
     2.0,
@@ -1155,6 +1256,7 @@
    "faces": 24,
    "passes": 8,
    "positioned": 16,
+   "run_ft": 1.75,
    "dims": [
     1.75,
     3.0,
@@ -1176,6 +1278,7 @@
    "faces": 24,
    "passes": 8,
    "positioned": 16,
+   "run_ft": 1.75,
    "dims": [
     1.75,
     3.0,
@@ -1197,6 +1300,7 @@
    "faces": 8,
    "passes": 6,
    "positioned": 2,
+   "run_ft": 2.0,
    "dims": [
     1.75,
     2.0,
@@ -1219,6 +1323,7 @@
    "faces": 24,
    "passes": 8,
    "positioned": 16,
+   "run_ft": 1.75,
    "dims": [
     1.5,
     1.75,
@@ -1240,6 +1345,7 @@
    "faces": 24,
    "passes": 8,
    "positioned": 16,
+   "run_ft": 1.75,
    "dims": [
     1.5,
     1.75,
@@ -1261,6 +1367,7 @@
    "faces": 8,
    "passes": 6,
    "positioned": 2,
+   "run_ft": 3.0,
    "dims": [
     1.75,
     2.0,
@@ -1278,11 +1385,12 @@
    "kind": "granite_plank",
    "mat": "granite_roof",
    "count": 8,
-   "ft3": 22.423,
-   "ft2": 84.85,
+   "ft3": 22.274,
+   "ft2": 85.02,
    "faces": 32,
    "passes": 11,
    "positioned": 21,
+   "run_ft": 8.97,
    "dims": [
     1.17,
     3.62,
@@ -1297,11 +1405,12 @@
    "kind": "granite_plank",
    "mat": "granite_roof",
    "count": 5,
-   "ft3": 37.909,
-   "ft2": 140.69,
+   "ft3": 37.651,
+   "ft2": 141.05,
    "faces": 36,
    "passes": 9,
    "positioned": 27,
+   "run_ft": 15.22,
    "dims": [
     1.17,
     3.62,
@@ -1317,11 +1426,12 @@
    "kind": "granite_plank",
    "mat": "granite_roof",
    "count": 5,
-   "ft3": 37.909,
-   "ft2": 140.69,
+   "ft3": 37.651,
+   "ft2": 141.05,
    "faces": 36,
    "passes": 9,
    "positioned": 27,
+   "run_ft": 15.22,
    "dims": [
     1.17,
     3.62,
@@ -1337,11 +1447,12 @@
    "kind": "granite_plank",
    "mat": "granite_roof",
    "count": 4,
-   "ft3": 24.79,
-   "ft2": 93.94,
+   "ft3": 24.624,
+   "ft2": 94.14,
    "faces": 32,
    "passes": 11,
    "positioned": 21,
+   "run_ft": 9.97,
    "dims": [
     1.17,
     3.62,
@@ -1356,11 +1467,12 @@
    "kind": "granite_plank",
    "mat": "granite_roof",
    "count": 2,
-   "ft3": 30.167,
-   "ft2": 110.5,
+   "ft3": 29.966,
+   "ft2": 110.75,
    "faces": 32,
    "passes": 11,
    "positioned": 21,
+   "run_ft": 11.97,
    "dims": [
     1.17,
     3.62,
@@ -1375,11 +1487,12 @@
    "kind": "granite_plank",
    "mat": "granite_roof",
    "count": 2,
-   "ft3": 32.534,
-   "ft2": 119.59,
+   "ft3": 32.316,
+   "ft2": 119.87,
    "faces": 32,
    "passes": 11,
    "positioned": 21,
+   "run_ft": 12.97,
    "dims": [
     1.17,
     3.62,
@@ -1394,11 +1507,12 @@
    "kind": "granite_plank",
    "mat": "granite_roof",
    "count": 2,
-   "ft3": 33.055,
-   "ft2": 122.11,
+   "ft3": 32.832,
+   "ft2": 122.41,
    "faces": 29,
    "passes": 10,
    "positioned": 19,
+   "run_ft": 13.22,
    "dims": [
     1.17,
     3.62,
@@ -1414,11 +1528,12 @@
    "kind": "granite_plank",
    "mat": "granite_roof",
    "count": 2,
-   "ft3": 33.055,
-   "ft2": 122.11,
+   "ft3": 32.832,
+   "ft2": 122.41,
    "faces": 29,
    "passes": 10,
    "positioned": 19,
+   "run_ft": 13.22,
    "dims": [
     1.17,
     3.62,
@@ -1439,6 +1554,7 @@
    "faces": 12,
    "passes": 10,
    "positioned": 2,
+   "run_ft": 13.22,
    "dims": [
     0.97,
     2.54,
@@ -1458,12 +1574,14 @@
    "faces": 21,
    "passes": 9,
    "positioned": 12,
+   "run_ft": 3.67,
    "dims": [
     2.89,
     2.93,
     3.67
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
    "id": "SD18",
@@ -1477,12 +1595,14 @@
    "faces": 18,
    "passes": 7,
    "positioned": 11,
+   "run_ft": 1.5,
    "dims": [
     1.5,
     2.89,
     2.93
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
    "id": "SDa",
@@ -1496,145 +1616,329 @@
    "faces": 12,
    "passes": 9,
    "positioned": 3,
+   "run_ft": 3.67,
    "dims": [
     2.89,
     2.93,
     3.67
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
-   "id": "RF",
-   "code": "RF",
-   "name": "Roof bar",
+   "id": "RD120",
+   "code": "RD120",
+   "name": "Roof bar of two courses, 120 in, weeps 18, 102 in from the left end",
    "kind": "granite_roof",
    "mat": "granite_roof",
-   "count": 1734,
-   "ft3": 10.408,
-   "ft2": 46.67,
+   "count": 132,
+   "ft3": 71.16,
+   "ft2": 186.43,
+   "faces": 67,
+   "passes": 23,
+   "positioned": 44,
+   "run_ft": 10.67,
+   "dims": [
+    1.58,
+    7.1,
+    10.67
+   ],
+   "chiral": false,
+   "reject": "colour"
+  },
+  {
+   "id": "RD108",
+   "code": "RD108",
+   "name": "Roof bar of two courses, 108 in, weeps 18, 90, 96 in from the left end",
+   "kind": "granite_roof",
+   "mat": "granite_roof",
+   "count": 116,
+   "ft3": 63.998,
+   "ft2": 170.12,
+   "faces": 75,
+   "passes": 23,
+   "positioned": 52,
+   "run_ft": 9.67,
+   "dims": [
+    1.58,
+    7.1,
+    9.67
+   ],
+   "chiral": false,
+   "reject": "colour"
+  },
+  {
+   "id": "RD36",
+   "code": "RD36",
+   "name": "Roof bar of two courses, 36 in, weep 18 in from the left end",
+   "kind": "granite_roof",
+   "mat": "granite_roof",
+   "count": 72,
+   "ft3": 21.034,
+   "ft2": 72.3,
    "faces": 59,
    "passes": 18,
    "positioned": 41,
+   "run_ft": 3.67,
    "dims": [
-    1.39,
+    1.58,
     3.67,
-    5.02
+    7.1
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
-   "id": "RRF",
-   "code": "RRF",
-   "name": "Roof bar of the top course",
+   "id": "RR120",
+   "code": "RR120",
+   "name": "Roof bar of the top course, 120 in",
    "kind": "granite_roof",
    "mat": "granite_roof",
-   "count": 76,
-   "ft3": 11.362,
-   "ft2": 43.68,
+   "count": 12,
+   "ft3": 38.27,
+   "ft2": 120.17,
+   "faces": 31,
+   "passes": 15,
+   "positioned": 16,
+   "run_ft": 10.67,
+   "dims": [
+    1.58,
+    4.61,
+    10.67
+   ],
+   "chiral": false,
+   "reject": "colour"
+  },
+  {
+   "id": "RR108",
+   "code": "RR108",
+   "name": "Roof bar of the top course, 108 in",
+   "kind": "granite_roof",
+   "mat": "granite_roof",
+   "count": 8,
+   "ft3": 34.422,
+   "ft2": 109.25,
+   "faces": 31,
+   "passes": 15,
+   "positioned": 16,
+   "run_ft": 9.67,
+   "dims": [
+    1.58,
+    4.61,
+    9.67
+   ],
+   "chiral": false,
+   "reject": "colour"
+  },
+  {
+   "id": "RR36",
+   "code": "RR36",
+   "name": "Roof bar of the top course, 36 in",
+   "kind": "granite_roof",
+   "mat": "granite_roof",
+   "count": 4,
+   "ft3": 11.335,
+   "ft2": 43.72,
    "faces": 31,
    "passes": 14,
    "positioned": 17,
+   "run_ft": 3.67,
    "dims": [
     1.67,
     3.67,
     4.6
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
-   "id": "RRFRv",
-   "code": "RRFRv",
-   "name": "Roof bar of the top course, right end square, with verge leg: cut on the ridge line",
+   "id": "RR36R",
+   "code": "RR36R",
+   "name": "Roof bar of the top course, 36 in, right end square, cut on the ridge line",
    "kind": "granite_roof",
    "mat": "granite_roof",
    "count": 2,
-   "ft3": 9.633,
-   "ft2": 37.68,
+   "ft3": 9.605,
+   "ft2": 37.73,
    "faces": 25,
    "passes": 12,
    "positioned": 13,
+   "run_ft": 3.0,
    "dims": [
     1.58,
     3.0,
     4.67
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
-   "id": "RRJLv",
-   "code": "RRJLv",
-   "name": "Roof bar of the top course, one and a half, left end square, with verge leg: cut on the ridge line",
+   "id": "RR39Rs",
+   "code": "RR39Rs",
+   "name": "Roof bar of the top course, 39 in, right end square",
    "kind": "granite_roof",
    "mat": "granite_roof",
    "count": 2,
-   "ft3": 20.761,
-   "ft2": 65.45,
+   "ft3": 10.113,
+   "ft2": 39.48,
+   "faces": 22,
+   "passes": 12,
+   "positioned": 10,
+   "run_ft": 3.25,
+   "dims": [
+    1.67,
+    3.25,
+    4.6
+   ],
+   "chiral": false,
+   "reject": "colour"
+  },
+  {
+   "id": "RR54L",
+   "code": "RR54L",
+   "name": "Roof bar of the top course, 54 in, left end square, cut on the ridge line",
+   "kind": "granite_roof",
+   "mat": "granite_roof",
+   "count": 2,
+   "ft3": 20.72,
+   "ft2": 65.54,
    "faces": 25,
    "passes": 14,
    "positioned": 11,
+   "run_ft": 5.17,
    "dims": [
     1.58,
     4.74,
     5.17
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
-   "id": "RFR",
-   "code": "RFR",
-   "name": "Roof bar, right end square",
+   "id": "RR57Ls",
+   "code": "RR57Ls",
+   "name": "Roof bar of the top course, 57 in, left end square",
    "kind": "granite_roof",
    "mat": "granite_roof",
-   "count": 1,
-   "ft3": 8.881,
-   "ft2": 40.61,
-   "faces": 41,
+   "count": 2,
+   "ft3": 20.461,
+   "ft2": 66.55,
+   "faces": 22,
+   "passes": 13,
+   "positioned": 9,
+   "run_ft": 5.42,
+   "dims": [
+    1.58,
+    4.61,
+    5.42
+   ],
+   "chiral": false,
+   "reject": "colour"
+  },
+  {
+   "id": "RS108",
+   "code": "RS108",
+   "name": "Roof bar, 108 in, weeps 18, 90 in from the left end",
+   "kind": "granite_roof",
+   "mat": "granite_roof",
+   "count": 2,
+   "ft3": 31.441,
+   "ft2": 116.9,
+   "faces": 67,
+   "passes": 23,
+   "positioned": 44,
+   "run_ft": 9.67,
+   "dims": [
+    1.39,
+    5.02,
+    9.67
+   ],
+   "chiral": false,
+   "reject": "colour"
+  },
+  {
+   "id": "RS36",
+   "code": "RS36",
+   "name": "Roof bar, 36 in, weep 18 in from the left end",
+   "kind": "granite_roof",
+   "mat": "granite_roof",
+   "count": 2,
+   "ft3": 10.332,
+   "ft2": 46.51,
+   "faces": 59,
    "passes": 18,
-   "positioned": 23,
+   "positioned": 41,
+   "run_ft": 3.67,
    "dims": [
     1.39,
-    3.0,
+    3.67,
     5.02
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
-   "id": "RH",
-   "code": "RH",
-   "name": "Roof bar, half",
+   "id": "RS114",
+   "code": "RS114",
+   "name": "Roof bar, 114 in, weeps 18, 96 in from the left end",
    "kind": "granite_roof",
    "mat": "granite_roof",
    "count": 1,
-   "ft3": 5.094,
-   "ft2": 29.01,
-   "faces": 52,
-   "passes": 4,
-   "positioned": 48,
+   "ft3": 33.201,
+   "ft2": 122.77,
+   "faces": 67,
+   "passes": 23,
+   "positioned": 44,
+   "run_ft": 10.17,
    "dims": [
     1.39,
-    2.17,
-    5.02
+    5.02,
+    10.17
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
-   "id": "RJL",
-   "code": "RJL",
-   "name": "Roof bar, one and a half, left end square",
+   "id": "RS54",
+   "code": "RS54",
+   "name": "Roof bar, 54 in, weeps 18, 24, 36 in from the left end",
    "kind": "granite_roof",
    "mat": "granite_roof",
    "count": 1,
-   "ft3": 17.473,
-   "ft2": 66.12,
-   "faces": 48,
+   "ft3": 15.608,
+   "ft2": 64.1,
+   "faces": 75,
    "passes": 19,
-   "positioned": 29,
+   "positioned": 56,
+   "run_ft": 5.17,
    "dims": [
     1.39,
     5.02,
     5.17
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
+  },
+  {
+   "id": "RS66",
+   "code": "RS66",
+   "name": "Roof bar, 66 in, weeps 18, 24, 48 in from the left end",
+   "kind": "granite_roof",
+   "mat": "granite_roof",
+   "count": 1,
+   "ft3": 19.126,
+   "ft2": 75.84,
+   "faces": 75,
+   "passes": 20,
+   "positioned": 55,
+   "run_ft": 6.17,
+   "dims": [
+    1.39,
+    5.02,
+    6.17
+   ],
+   "chiral": false,
+   "reject": "colour"
   },
   {
    "id": "SL72",
@@ -1648,6 +1952,7 @@
    "faces": 11,
    "passes": 11,
    "positioned": 0,
+   "run_ft": 6.0,
    "dims": [
     1.25,
     1.75,
@@ -1667,6 +1972,7 @@
    "faces": 11,
    "passes": 11,
    "positioned": 0,
+   "run_ft": 5.0,
    "dims": [
     1.25,
     1.75,
@@ -1686,6 +1992,7 @@
    "faces": 11,
    "passes": 11,
    "positioned": 0,
+   "run_ft": 9.0,
    "dims": [
     1.25,
     1.75,
@@ -1705,6 +2012,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 9.0,
    "dims": [
     1.25,
     1.75,
@@ -1724,10 +2032,31 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 6.0,
    "dims": [
     1.25,
     1.75,
     6.0
+   ],
+   "chiral": false
+  },
+  {
+   "id": "RBD",
+   "code": "RBD",
+   "name": "Loose strip across the side joint of a two-course roof bar, 0.25 in thick",
+   "kind": "granite_strip",
+   "mat": "granite",
+   "count": 344,
+   "ft3": 0.031,
+   "ft2": 3.17,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "run_ft": 5.43,
+   "dims": [
+    0.02,
+    0.27,
+    5.43
    ],
    "chiral": false
   },
@@ -1737,12 +2066,13 @@
    "name": "Loose strip across a roof bar's side joint, 0.25 in thick",
    "kind": "granite_strip",
    "mat": "granite",
-   "count": 1857,
+   "count": 38,
    "ft3": 0.018,
    "ft2": 1.83,
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 3.13,
    "dims": [
     0.02,
     0.27,
@@ -1756,12 +2086,13 @@
    "name": "Loose strip across a roof bar's side joint, 0.25 in thick, short: top course, and where the next course has its joint straight above",
    "kind": "granite_strip",
    "mat": "granite",
-   "count": 77,
+   "count": 28,
    "ft3": 0.009,
    "ft2": 0.97,
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 1.65,
    "dims": [
     0.02,
     0.27,
@@ -1770,59 +2101,102 @@
    "chiral": false
   },
   {
-   "id": "RTu",
-   "code": "RTu",
-   "name": "Roof strut: granite plate 4.5 x 0.75 in, leaning up the slope from a plank's rebate to the slot under a roof bar",
+   "id": "RTA",
+   "code": "RTA",
+   "name": "Roof strut under a two-course bar: granite plate 7.5 x 1.18 in, leaning up the slope from a plank's rebate to the slot under the bar",
    "kind": "granite_strut",
    "mat": "granite",
-   "count": 1989,
-   "ft3": 0.064,
-   "ft2": 2.48,
+   "count": 736,
+   "ft3": 0.195,
+   "ft2": 4.85,
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 0.62,
    "dims": [
-    0.06,
-    0.38,
-    2.8
+    0.1,
+    0.63,
+    3.31
+   ],
+   "chiral": false
+  },
+  {
+   "id": "RTB",
+   "code": "RTB",
+   "name": "Roof strut under a two-course bar: granite plate 7.5 x 1.18 in, leaning down the slope from a plank's rebate to the slot under the bar",
+   "kind": "granite_strut",
+   "mat": "granite",
+   "count": 736,
+   "ft3": 0.107,
+   "ft2": 2.72,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "run_ft": 0.62,
+   "dims": [
+    0.1,
+    0.63,
+    1.83
    ],
    "chiral": false
   },
   {
    "id": "RTd",
    "code": "RTd",
-   "name": "Roof strut: granite plate 4.5 x 0.75 in, leaning down the slope from a plank's rebate to the slot under a roof bar",
+   "name": "Roof strut: granite plate 7.5 x 1.18 in, leaning down the slope from a plank's rebate to the slot under a roof bar",
    "kind": "granite_strut",
    "mat": "granite",
-   "count": 1987,
-   "ft3": 0.046,
-   "ft2": 1.76,
+   "count": 144,
+   "ft3": 0.121,
+   "ft2": 2.99,
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 0.62,
    "dims": [
-    0.06,
-    0.38,
-    1.97
+    0.1,
+    0.63,
+    1.99
+   ],
+   "chiral": false
+  },
+  {
+   "id": "RTu",
+   "code": "RTu",
+   "name": "Roof strut: granite plate 7.5 x 1.18 in, leaning up the slope from a plank's rebate to the slot under a roof bar",
+   "kind": "granite_strut",
+   "mat": "granite",
+   "count": 144,
+   "ft3": 0.17,
+   "ft2": 4.18,
+   "faces": 6,
+   "passes": 6,
+   "positioned": 0,
+   "run_ft": 0.62,
+   "dims": [
+    0.1,
+    0.63,
+    2.83
    ],
    "chiral": false
   },
   {
    "id": "RTr",
    "code": "RTr",
-   "name": "Roof strut under a top-course bar: plumb granite plate 4.5 x 0.75 in, ridge-plank channel to the bar's slot",
+   "name": "Roof strut under a top-course bar: plumb granite plate 7.5 x 1.18 in, ridge-plank channel to the bar's slot",
    "kind": "granite_strut",
    "mat": "granite",
-   "count": 154,
-   "ft3": 0.055,
-   "ft2": 2.09,
+   "count": 64,
+   "ft3": 0.146,
+   "ft2": 3.56,
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 2.38,
    "dims": [
-    0.06,
-    0.38,
-    2.34
+    0.1,
+    0.62,
+    2.38
    ],
    "chiral": false
   },
@@ -1838,6 +2212,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 2.99,
    "dims": [
     0.19,
     2.41,
@@ -1857,6 +2232,7 @@
    "faces": 14,
    "passes": 14,
    "positioned": 0,
+   "run_ft": 0.13,
    "dims": [
     0.13,
     0.26,
@@ -1876,6 +2252,7 @@
    "faces": 12,
    "passes": 12,
    "positioned": 0,
+   "run_ft": 0.38,
    "dims": [
     0.38,
     0.59,
@@ -1895,6 +2272,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 0.42,
    "dims": [
     0.13,
     0.42,
@@ -1903,270 +2281,298 @@
    "chiral": false
   },
   {
-   "id": "RFRv",
-   "code": "RFRv",
-   "name": "Roof bar, right end square, with verge leg",
+   "id": "RDv36L",
+   "code": "RDv36L",
+   "name": "Roof bar of two courses, 36 in, left end square, with verge leg, weep 18 in from the left end",
    "kind": "granite_verge",
    "mat": "granite_roof",
-   "count": 22,
-   "ft3": 11.555,
-   "ft2": 54.76,
-   "faces": 49,
-   "passes": 18,
-   "positioned": 31,
-   "dims": [
-    3.0,
-    4.04,
-    4.74
-   ],
-   "chiral": false
-  },
-  {
-   "id": "RJLv",
-   "code": "RJLv",
-   "name": "Roof bar, one and a half, left end square, with verge leg",
-   "kind": "granite_verge",
-   "mat": "granite_roof",
-   "count": 22,
-   "ft3": 20.147,
-   "ft2": 80.27,
-   "faces": 56,
-   "passes": 10,
-   "positioned": 46,
-   "dims": [
-    4.04,
-    4.74,
-    5.17
-   ],
-   "chiral": false
-  },
-  {
-   "id": "RFLv",
-   "code": "RFLv",
-   "name": "Roof bar, left end square, with verge leg",
-   "kind": "granite_verge",
-   "mat": "granite_roof",
-   "count": 21,
-   "ft3": 14.832,
-   "ft2": 62.61,
+   "count": 10,
+   "ft3": 29.986,
+   "ft2": 98.33,
    "faces": 56,
    "passes": 7,
    "positioned": 49,
+   "run_ft": 3.67,
    "dims": [
     3.67,
-    4.04,
-    4.74
+    3.96,
+    7.18
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
-   "id": "RJRv",
-   "code": "RJRv",
-   "name": "Roof bar, one and a half, right end square, with verge leg",
+   "id": "RDv36R",
+   "code": "RDv36R",
+   "name": "Roof bar of two courses, 36 in, right end square, with verge leg, weep 18 in from the left end",
    "kind": "granite_verge",
    "mat": "granite_roof",
-   "count": 21,
-   "ft3": 16.871,
-   "ft2": 72.42,
+   "count": 10,
+   "ft3": 23.385,
+   "ft2": 87.6,
    "faces": 49,
-   "passes": 20,
-   "positioned": 29,
+   "passes": 18,
+   "positioned": 31,
+   "run_ft": 3.0,
    "dims": [
-    4.04,
-    4.5,
-    4.74
+    3.0,
+    3.96,
+    7.18
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
-   "id": "REFLv",
-   "code": "REFLv",
-   "name": "Roof eave bar, left end square, with verge leg",
+   "id": "RDv54L",
+   "code": "RDv54L",
+   "name": "Roof bar of two courses, 54 in, left end square, with verge leg, weeps 18, 36 in from the left end",
    "kind": "granite_verge",
    "mat": "granite_roof",
-   "count": 2,
-   "ft3": 21.87,
-   "ft2": 78.41,
-   "faces": 57,
+   "count": 10,
+   "ft3": 40.726,
+   "ft2": 122.79,
+   "faces": 64,
    "passes": 10,
-   "positioned": 47,
+   "positioned": 54,
+   "run_ft": 5.17,
    "dims": [
-    3.67,
-    3.88,
-    4.57
+    3.96,
+    5.17,
+    7.18
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
-   "id": "REJRv",
-   "code": "REJRv",
-   "name": "Roof eave bar, one and a half, right end square, with verge leg",
+   "id": "RDv54R",
+   "code": "RDv54R",
+   "name": "Roof bar of two courses, 54 in, right end square, with verge leg, weeps 18, 36 in from the left end",
    "kind": "granite_verge",
    "mat": "granite_roof",
-   "count": 2,
-   "ft3": 25.485,
-   "ft2": 91.29,
-   "faces": 52,
-   "passes": 26,
-   "positioned": 26,
-   "dims": [
-    3.88,
-    4.5,
-    4.57
-   ],
-   "chiral": false
-  },
-  {
-   "id": "RFLvT",
-   "code": "RFLvT",
-   "name": "Roof bar, left end square, with verge leg, leg stopped at the ridge",
-   "kind": "granite_verge",
-   "mat": "granite_roof",
-   "count": 2,
-   "ft3": 13.519,
-   "ft2": 55.61,
-   "faces": 54,
-   "passes": 8,
-   "positioned": 46,
-   "dims": [
-    3.43,
-    3.67,
-    4.46
-   ],
-   "chiral": false
-  },
-  {
-   "id": "RJRvT",
-   "code": "RJRvT",
-   "name": "Roof bar, one and a half, right end square, with verge leg, leg stopped at the ridge",
-   "kind": "granite_verge",
-   "mat": "granite_roof",
-   "count": 2,
-   "ft3": 15.558,
-   "ft2": 65.41,
-   "faces": 47,
+   "count": 10,
+   "ft3": 34.126,
+   "ft2": 112.06,
+   "faces": 57,
    "passes": 20,
-   "positioned": 27,
+   "positioned": 37,
+   "run_ft": 4.5,
    "dims": [
-    3.43,
-    4.46,
-    4.5
+    3.96,
+    4.5,
+    7.18
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
-   "id": "REFRv",
-   "code": "REFRv",
-   "name": "Roof eave bar, right end square, with verge leg",
+   "id": "RDv36LT",
+   "code": "RDv36LT",
+   "name": "Roof bar of two courses, 36 in, left end square, with verge leg, leg stopped at the ridge, weep 18 in from the left end",
    "kind": "granite_verge",
    "mat": "granite_roof",
-   "count": 1,
-   "ft3": 18.034,
-   "ft2": 72.17,
+   "count": 2,
+   "ft3": 28.69,
+   "ft2": 91.64,
+   "faces": 56,
+   "passes": 8,
+   "positioned": 48,
+   "run_ft": 3.67,
+   "dims": [
+    3.67,
+    3.99,
+    7.1
+   ],
+   "chiral": false,
+   "reject": "colour"
+  },
+  {
+   "id": "RDv54RT",
+   "code": "RDv54RT",
+   "name": "Roof bar of two courses, 54 in, right end square, with verge leg, leg stopped at the ridge, weeps 18, 36 in from the left end",
+   "kind": "granite_verge",
+   "mat": "granite_roof",
+   "count": 2,
+   "ft3": 32.83,
+   "ft2": 105.37,
+   "faces": 57,
+   "passes": 20,
+   "positioned": 37,
+   "run_ft": 4.5,
+   "dims": [
+    3.99,
+    4.5,
+    7.1
+   ],
+   "chiral": false,
+   "reject": "colour"
+  },
+  {
+   "id": "REv36R",
+   "code": "REv36R",
+   "name": "Roof eave bar, 36 in, right end square, with verge leg, weep 18 in from the left end",
+   "kind": "granite_verge",
+   "mat": "granite_roof",
+   "count": 2,
+   "ft3": 17.907,
+   "ft2": 71.98,
    "faces": 52,
    "passes": 24,
    "positioned": 28,
+   "run_ft": 3.0,
    "dims": [
     3.0,
     3.88,
     4.57
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
-   "id": "REJLv",
-   "code": "REJLv",
-   "name": "Roof eave bar, one and a half, left end square, with verge leg",
+   "id": "REv54L",
+   "code": "REv54L",
+   "name": "Roof eave bar, 54 in, left end square, with verge leg, weeps 18, 36 in from the left end",
    "kind": "granite_verge",
    "mat": "granite_roof",
-   "count": 1,
-   "ft3": 29.322,
-   "ft2": 97.53,
-   "faces": 57,
+   "count": 2,
+   "ft3": 29.119,
+   "ft2": 97.23,
+   "faces": 65,
    "passes": 10,
-   "positioned": 47,
+   "positioned": 55,
+   "run_ft": 4.57,
    "dims": [
     3.88,
     4.57,
     5.17
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
-   "id": "RFLvS",
-   "code": "RFLvS",
-   "name": "Roof bar, left end square, with verge leg, leg stopped under the wing eave",
+   "id": "RDv36LS",
+   "code": "RDv36LS",
+   "name": "Roof bar of two courses, 36 in, left end square, with verge leg, leg stopped under the wing eave, weep 18 in from the left end",
    "kind": "granite_verge",
    "mat": "granite_roof",
    "count": 1,
-   "ft3": 13.211,
-   "ft2": 54.1,
+   "ft3": 25.628,
+   "ft2": 78.87,
    "faces": 56,
-   "passes": 7,
-   "positioned": 49,
+   "passes": 8,
+   "positioned": 48,
+   "run_ft": 3.67,
    "dims": [
-    3.33,
+    3.54,
     3.67,
-    4.26
+    7.1
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
-   "id": "RFRvS3",
-   "code": "RFRvS3",
-   "name": "Roof bar, right end square, with verge leg, leg stopped under the wing eave a course lower down",
+   "id": "RDv36RS4",
+   "code": "RDv36RS4",
+   "name": "Roof bar of two courses, 36 in, right end square, with verge leg, leg stopped under the wing eave, weep 18 in from the left end",
    "kind": "granite_verge",
    "mat": "granite_roof",
    "count": 1,
-   "ft3": 11.498,
-   "ft2": 54.22,
+   "ft3": 23.328,
+   "ft2": 87.06,
    "faces": 50,
    "passes": 18,
    "positioned": 32,
+   "run_ft": 3.0,
    "dims": [
     3.0,
-    4.04,
-    4.74
+    3.96,
+    7.16
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
-   "id": "RJLvS3",
-   "code": "RJLvS3",
-   "name": "Roof bar, one and a half, left end square, with verge leg, leg stopped under the wing eave a course lower down",
+   "id": "RDv54LS4",
+   "code": "RDv54LS4",
+   "name": "Roof bar of two courses, 54 in, left end square, with verge leg, leg stopped under the wing eave, weeps 18, 36 in from the left end",
    "kind": "granite_verge",
    "mat": "granite_roof",
    "count": 1,
-   "ft3": 20.09,
-   "ft2": 79.73,
+   "ft3": 40.669,
+   "ft2": 122.25,
+   "faces": 65,
+   "passes": 10,
+   "positioned": 55,
+   "run_ft": 5.17,
+   "dims": [
+    3.96,
+    5.17,
+    7.16
+   ],
+   "chiral": false,
+   "reject": "colour"
+  },
+  {
+   "id": "RDv54RS",
+   "code": "RDv54RS",
+   "name": "Roof bar of two courses, 54 in, right end square, with verge leg, leg stopped under the wing eave, weeps 18, 36 in from the left end",
+   "kind": "granite_verge",
+   "mat": "granite_roof",
+   "count": 1,
+   "ft3": 29.768,
+   "ft2": 92.59,
+   "faces": 57,
+   "passes": 19,
+   "positioned": 38,
+   "run_ft": 4.5,
+   "dims": [
+    3.54,
+    4.5,
+    7.1
+   ],
+   "chiral": false,
+   "reject": "colour"
+  },
+  {
+   "id": "REv36L",
+   "code": "REv36L",
+   "name": "Roof eave bar, 36 in, left end square, with verge leg, weep 18 in from the left end",
+   "kind": "granite_verge",
+   "mat": "granite_roof",
+   "count": 1,
+   "ft3": 21.745,
+   "ft2": 78.22,
    "faces": 57,
    "passes": 10,
    "positioned": 47,
+   "run_ft": 4.57,
    "dims": [
-    4.04,
-    4.74,
-    5.17
+    3.67,
+    3.88,
+    4.57
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
-   "id": "RJRvS",
-   "code": "RJRvS",
-   "name": "Roof bar, one and a half, right end square, with verge leg, leg stopped under the wing eave",
+   "id": "REv54R",
+   "code": "REv54R",
+   "name": "Roof eave bar, 54 in, right end square, with verge leg, weeps 18, 36 in from the left end",
    "kind": "granite_verge",
    "mat": "granite_roof",
    "count": 1,
-   "ft3": 15.25,
-   "ft2": 63.9,
-   "faces": 49,
-   "passes": 20,
-   "positioned": 29,
+   "ft3": 25.281,
+   "ft2": 90.98,
+   "faces": 60,
+   "passes": 26,
+   "positioned": 34,
+   "run_ft": 4.5,
    "dims": [
-    3.33,
-    4.26,
-    4.5
+    3.88,
+    4.5,
+    4.57
    ],
-   "chiral": false
+   "chiral": false,
+   "reject": "colour"
   },
   {
    "id": "WB36",
@@ -2180,6 +2586,7 @@
    "faces": 23,
    "passes": 17,
    "positioned": 6,
+   "run_ft": 3.0,
    "dims": [
     0.93,
     2.33,
@@ -2200,6 +2607,7 @@
    "faces": 23,
    "passes": 17,
    "positioned": 6,
+   "run_ft": 1.5,
    "dims": [
     0.93,
     1.5,
@@ -2220,6 +2628,7 @@
    "faces": 23,
    "passes": 17,
    "positioned": 6,
+   "run_ft": 0.5,
    "dims": [
     0.5,
     0.93,
@@ -2240,6 +2649,7 @@
    "faces": 18,
    "passes": 12,
    "positioned": 6,
+   "run_ft": 1.5,
    "dims": [
     0.93,
     1.5,
@@ -2260,6 +2670,7 @@
    "faces": 23,
    "passes": 17,
    "positioned": 6,
+   "run_ft": 2.0,
    "dims": [
     0.93,
     2.0,
@@ -2280,6 +2691,7 @@
    "faces": 23,
    "passes": 17,
    "positioned": 6,
+   "run_ft": 3.5,
    "dims": [
     0.93,
     2.33,
@@ -2300,6 +2712,7 @@
    "faces": 20,
    "passes": 8,
    "positioned": 12,
+   "run_ft": 4.0,
    "dims": [
     0.93,
     2.33,
@@ -2321,6 +2734,7 @@
    "faces": 20,
    "passes": 8,
    "positioned": 12,
+   "run_ft": 4.0,
    "dims": [
     0.93,
     2.33,
@@ -2342,6 +2756,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 0.5,
    "dims": [
     0.5,
     0.93,
@@ -2362,6 +2777,7 @@
    "faces": 18,
    "passes": 12,
    "positioned": 6,
+   "run_ft": 3.0,
    "dims": [
     0.93,
     1.73,
@@ -2382,6 +2798,7 @@
    "faces": 22,
    "passes": 14,
    "positioned": 8,
+   "run_ft": 1.5,
    "dims": [
     0.93,
     1.5,
@@ -2403,6 +2820,7 @@
    "faces": 22,
    "passes": 14,
    "positioned": 8,
+   "run_ft": 1.5,
    "dims": [
     0.93,
     1.5,
@@ -2424,6 +2842,7 @@
    "faces": 22,
    "passes": 14,
    "positioned": 8,
+   "run_ft": 3.0,
    "dims": [
     0.93,
     2.33,
@@ -2445,6 +2864,7 @@
    "faces": 22,
    "passes": 14,
    "positioned": 8,
+   "run_ft": 3.0,
    "dims": [
     0.93,
     2.33,
@@ -2466,6 +2886,7 @@
    "faces": 17,
    "passes": 7,
    "positioned": 10,
+   "run_ft": 5.0,
    "dims": [
     0.93,
     2.33,
@@ -2480,11 +2901,12 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 176,
-   "ft3": 22.085,
-   "ft2": 86.62,
+   "ft3": 21.936,
+   "ft2": 86.79,
    "faces": 40,
    "passes": 10,
    "positioned": 30,
+   "run_ft": 8.97,
    "dims": [
     1.17,
     3.62,
@@ -2499,11 +2921,12 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 90,
-   "ft3": 39.19,
-   "ft2": 136.71,
+   "ft3": 38.972,
+   "ft2": 136.98,
    "faces": 40,
    "passes": 10,
    "positioned": 30,
+   "run_ft": 12.97,
    "dims": [
     1.46,
     3.96,
@@ -2518,11 +2941,12 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 88,
-   "ft3": 24.452,
-   "ft2": 95.71,
+   "ft3": 24.286,
+   "ft2": 95.91,
    "faces": 40,
    "passes": 10,
    "positioned": 30,
+   "run_ft": 9.97,
    "dims": [
     1.17,
     3.62,
@@ -2537,11 +2961,12 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 49,
-   "ft3": 36.721,
-   "ft2": 126.23,
+   "ft3": 36.52,
+   "ft2": 126.49,
    "faces": 40,
    "passes": 10,
    "positioned": 30,
+   "run_ft": 11.97,
    "dims": [
     1.46,
     3.96,
@@ -2556,11 +2981,12 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 34,
-   "ft3": 33.039,
-   "ft2": 123.07,
+   "ft3": 32.815,
+   "ft2": 123.37,
    "faces": 37,
    "passes": 9,
    "positioned": 28,
+   "run_ft": 13.22,
    "dims": [
     1.17,
     3.62,
@@ -2576,11 +3002,12 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 34,
-   "ft3": 33.039,
-   "ft2": 123.07,
+   "ft3": 32.815,
+   "ft2": 123.37,
    "faces": 37,
    "passes": 9,
    "positioned": 28,
+   "run_ft": 13.22,
    "dims": [
     1.17,
     3.62,
@@ -2596,11 +3023,12 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 10,
-   "ft3": 32.717,
-   "ft2": 123.88,
+   "ft3": 32.494,
+   "ft2": 124.18,
    "faces": 37,
    "passes": 9,
    "positioned": 28,
+   "run_ft": 13.22,
    "dims": [
     1.17,
     3.62,
@@ -2616,11 +3044,12 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 10,
-   "ft3": 32.717,
-   "ft2": 123.88,
+   "ft3": 32.494,
+   "ft2": 124.18,
    "faces": 37,
    "passes": 9,
    "positioned": 28,
+   "run_ft": 13.22,
    "dims": [
     1.17,
     3.62,
@@ -2636,11 +3065,12 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 8,
-   "ft3": 16.725,
-   "ft2": 75.76,
+   "ft3": 16.576,
+   "ft2": 75.93,
    "faces": 44,
    "passes": 8,
    "positioned": 36,
+   "run_ft": 8.97,
    "dims": [
     1.14,
     3.12,
@@ -2655,11 +3085,12 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 4,
-   "ft3": 18.495,
-   "ft2": 83.82,
+   "ft3": 18.329,
+   "ft2": 84.03,
    "faces": 44,
    "passes": 8,
    "positioned": 36,
+   "run_ft": 9.97,
    "dims": [
     1.14,
     3.12,
@@ -2674,11 +3105,12 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 4,
-   "ft3": 36.762,
-   "ft2": 133.0,
+   "ft3": 36.545,
+   "ft2": 133.28,
    "faces": 40,
    "passes": 10,
    "positioned": 30,
+   "run_ft": 12.97,
    "dims": [
     1.39,
     3.86,
@@ -2698,6 +3130,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 8.97,
    "dims": [
     0.97,
     2.54,
@@ -2712,11 +3145,12 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 2,
-   "ft3": 25.14,
-   "ft2": 107.86,
+   "ft3": 24.916,
+   "ft2": 108.15,
    "faces": 41,
    "passes": 8,
    "positioned": 33,
+   "run_ft": 1.14,
    "dims": [
     1.14,
     3.12,
@@ -2732,11 +3166,12 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 2,
-   "ft3": 25.14,
-   "ft2": 107.86,
+   "ft3": 24.916,
+   "ft2": 108.15,
    "faces": 41,
    "passes": 8,
    "positioned": 33,
+   "run_ft": 1.14,
    "dims": [
     1.14,
     3.12,
@@ -2752,11 +3187,12 @@
    "kind": "sandstone_plank",
    "mat": "sandstone",
    "count": 2,
-   "ft3": 34.48,
-   "ft2": 122.79,
+   "ft3": 34.28,
+   "ft2": 123.04,
    "faces": 40,
    "passes": 10,
    "positioned": 30,
+   "run_ft": 11.97,
    "dims": [
     1.39,
     3.86,
@@ -2776,6 +3212,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 9.97,
    "dims": [
     0.97,
     2.54,
@@ -2795,6 +3232,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 12.97,
    "dims": [
     0.97,
     2.54,
@@ -2814,6 +3252,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 11.97,
    "dims": [
     0.97,
     2.54,
@@ -2833,6 +3272,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 3.0,
    "dims": [
     1.75,
     2.0,
@@ -2853,6 +3293,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 3.0,
    "dims": [
     1.0,
     1.75,
@@ -2872,6 +3313,7 @@
    "faces": 8,
    "passes": 8,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     2.8,
@@ -2891,6 +3333,7 @@
    "faces": 8,
    "passes": 8,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     2.0,
     2.8,
@@ -2910,6 +3353,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     2.0,
     3.0,
@@ -2929,6 +3373,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     3.0,
@@ -2948,6 +3393,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     2.42,
@@ -2967,6 +3413,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     2.0,
     2.42,
@@ -2986,6 +3433,7 @@
    "faces": 8,
    "passes": 8,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     2.0,
     2.07,
@@ -3005,6 +3453,7 @@
    "faces": 8,
    "passes": 8,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     2.07,
@@ -3024,6 +3473,7 @@
    "faces": 21,
    "passes": 11,
    "positioned": 10,
+   "run_ft": 3.0,
    "dims": [
     1.75,
     2.36,
@@ -3043,6 +3493,7 @@
    "faces": 20,
    "passes": 11,
    "positioned": 9,
+   "run_ft": 1.75,
    "dims": [
     1.75,
     2.99,
@@ -3062,6 +3513,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 3.0,
    "dims": [
     1.65,
     1.75,
@@ -3081,6 +3533,7 @@
    "faces": 10,
    "passes": 6,
    "positioned": 4,
+   "run_ft": 3.0,
    "dims": [
     1.75,
     2.33,
@@ -3100,6 +3553,7 @@
    "faces": 24,
    "passes": 14,
    "positioned": 10,
+   "run_ft": 1.75,
    "dims": [
     1.75,
     3.0,
@@ -3119,6 +3573,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     1.75,
@@ -3138,6 +3593,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.75,
     2.0,
@@ -3157,6 +3613,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.75,
     2.0,
@@ -3176,6 +3633,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     1.75,
@@ -3195,6 +3653,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     1.75,
@@ -3214,6 +3673,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.75,
     2.0,
@@ -3233,6 +3693,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     2.23,
@@ -3252,6 +3713,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     2.0,
     2.23,
@@ -3271,6 +3733,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     2.0,
     2.25,
@@ -3290,6 +3753,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     2.25,
@@ -3309,6 +3773,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     2.26,
@@ -3328,6 +3793,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     2.0,
     2.26,
@@ -3347,6 +3813,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     2.0,
     2.28,
@@ -3366,6 +3833,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     2.28,
@@ -3385,6 +3853,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     2.29,
@@ -3404,6 +3873,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     2.0,
     2.29,
@@ -3423,6 +3893,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     2.0,
     2.3,
@@ -3442,6 +3913,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     2.3,
@@ -3461,6 +3933,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     2.3,
@@ -3480,6 +3953,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     2.0,
     2.3,
@@ -3499,6 +3973,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     2.0,
     2.29,
@@ -3518,6 +3993,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     2.29,
@@ -3537,6 +4013,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     2.26,
@@ -3556,6 +4033,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     2.0,
     2.26,
@@ -3575,6 +4053,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     2.0,
     2.14,
@@ -3594,6 +4073,7 @@
    "faces": 9,
    "passes": 9,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     2.14,
@@ -3613,6 +4093,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.75,
     2.0,
@@ -3632,6 +4113,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     1.75,
@@ -3651,6 +4133,7 @@
    "faces": 13,
    "passes": 10,
    "positioned": 3,
+   "run_ft": 2.0,
    "dims": [
     1.75,
     2.0,
@@ -3670,6 +4153,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     1.75,
@@ -3690,6 +4174,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 3.0,
    "dims": [
     1.75,
     2.0,
@@ -3712,6 +4197,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 3.0,
    "dims": [
     1.75,
     2.0,
@@ -3733,6 +4219,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 1.5,
    "dims": [
     1.5,
     1.75,
@@ -3754,6 +4241,7 @@
    "faces": 20,
    "passes": 12,
    "positioned": 8,
+   "run_ft": 1.75,
    "dims": [
     1.75,
     2.0,
@@ -3775,6 +4263,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.5,
     1.75,
@@ -3797,6 +4286,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.75,
     2.0,
@@ -3818,6 +4308,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.75,
     2.0,
@@ -3840,6 +4331,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 0.5,
    "dims": [
     0.5,
     1.75,
@@ -3861,6 +4353,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 2.5,
    "dims": [
     1.75,
     2.0,
@@ -3882,6 +4375,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     1.75,
@@ -3903,6 +4397,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 2.5,
    "dims": [
     1.75,
     2.0,
@@ -3924,6 +4419,7 @@
    "faces": 11,
    "passes": 11,
    "positioned": 0,
+   "run_ft": 3.0,
    "dims": [
     1.75,
     2.0,
@@ -3945,6 +4441,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.0,
     1.75,
@@ -3966,6 +4463,7 @@
    "faces": 14,
    "passes": 10,
    "positioned": 4,
+   "run_ft": 2.0,
    "dims": [
     2.0,
     3.5,
@@ -3985,6 +4483,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.0,
     1.29,
@@ -4004,6 +4503,7 @@
    "faces": 24,
    "passes": 16,
    "positioned": 8,
+   "run_ft": 1.75,
    "dims": [
     1.75,
     2.0,
@@ -4025,6 +4525,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 4.5,
    "dims": [
     1.75,
     2.0,
@@ -4046,6 +4547,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 3.0,
    "dims": [
     1.33,
     1.75,
@@ -4067,6 +4569,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 3.0,
    "dims": [
     0.67,
     1.75,
@@ -4088,6 +4591,7 @@
    "faces": 11,
    "passes": 11,
    "positioned": 0,
+   "run_ft": 1.5,
    "dims": [
     1.5,
     1.75,
@@ -4109,6 +4613,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     3.5,
@@ -4128,6 +4633,7 @@
    "faces": 14,
    "passes": 10,
    "positioned": 4,
+   "run_ft": 11.0,
    "dims": [
     1.0,
     3.5,
@@ -4147,6 +4653,7 @@
    "faces": 11,
    "passes": 11,
    "positioned": 0,
+   "run_ft": 1.33,
    "dims": [
     1.33,
     2.49,
@@ -4168,6 +4675,7 @@
    "faces": 11,
    "passes": 11,
    "positioned": 0,
+   "run_ft": 0.67,
    "dims": [
     0.67,
     2.49,
@@ -4189,6 +4697,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 4.0,
    "dims": [
     2.0,
     3.5,
@@ -4208,6 +4717,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.75,
     2.0,
@@ -4229,6 +4739,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 1.75,
    "dims": [
     1.0,
     1.5,
@@ -4250,6 +4761,7 @@
    "faces": 12,
    "passes": 10,
    "positioned": 2,
+   "run_ft": 8.5,
    "dims": [
     2.0,
     3.5,
@@ -4270,6 +4782,7 @@
    "faces": 12,
    "passes": 10,
    "positioned": 2,
+   "run_ft": 8.5,
    "dims": [
     2.0,
     3.5,
@@ -4290,6 +4803,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 4.5,
    "dims": [
     2.0,
     3.5,
@@ -4309,6 +4823,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 1.75,
    "dims": [
     1.33,
     1.5,
@@ -4330,6 +4845,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 1.75,
    "dims": [
     0.67,
     1.5,
@@ -4351,6 +4867,7 @@
    "faces": 11,
    "passes": 11,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.75,
     2.0,
@@ -4372,6 +4889,7 @@
    "faces": 11,
    "passes": 11,
    "positioned": 0,
+   "run_ft": 2.5,
    "dims": [
     1.75,
     2.0,
@@ -4393,6 +4911,7 @@
    "faces": 7,
    "passes": 7,
    "positioned": 0,
+   "run_ft": 1.33,
    "dims": [
     1.33,
     1.75,
@@ -4414,6 +4933,7 @@
    "faces": 7,
    "passes": 7,
    "positioned": 0,
+   "run_ft": 0.67,
    "dims": [
     0.67,
     1.75,
@@ -4435,6 +4955,7 @@
    "faces": 7,
    "passes": 7,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.75,
     2.0,
@@ -4456,6 +4977,7 @@
    "faces": 7,
    "passes": 7,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.75,
     2.0,
@@ -4477,6 +4999,7 @@
    "faces": 7,
    "passes": 7,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.43,
     2.0,
@@ -4498,6 +5021,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.33,
     1.75,
@@ -4519,6 +5043,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     0.67,
     1.75,
@@ -4540,6 +5065,7 @@
    "faces": 10,
    "passes": 10,
    "positioned": 0,
+   "run_ft": 4.5,
    "dims": [
     1.75,
     2.0,
@@ -4561,6 +5087,7 @@
    "faces": 11,
    "passes": 11,
    "positioned": 0,
+   "run_ft": 1.0,
    "dims": [
     1.0,
     1.75,
@@ -4582,6 +5109,7 @@
    "faces": 11,
    "passes": 11,
    "positioned": 0,
+   "run_ft": 4.5,
    "dims": [
     1.75,
     2.0,
@@ -4603,6 +5131,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.25,
     2.0,
@@ -4624,6 +5153,7 @@
    "faces": 10,
    "passes": 7,
    "positioned": 3,
+   "run_ft": 2.0,
    "dims": [
     1.25,
     2.0,
@@ -4645,6 +5175,7 @@
    "faces": 7,
    "passes": 7,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.75,
     2.0,
@@ -4666,6 +5197,7 @@
    "faces": 9,
    "passes": 8,
    "positioned": 1,
+   "run_ft": 1.75,
    "dims": [
     1.75,
     2.0,
@@ -4687,6 +5219,7 @@
    "faces": 7,
    "passes": 7,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     2.0,
     2.24,
@@ -4708,6 +5241,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 2.0,
    "dims": [
     1.92,
     2.0,
@@ -4729,6 +5263,7 @@
    "faces": 10,
    "passes": 6,
    "positioned": 4,
+   "run_ft": 4.0,
    "dims": [
     2.0,
     3.5,
@@ -4748,6 +5283,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 4.5,
    "dims": [
     1.33,
     1.75,
@@ -4769,6 +5305,7 @@
    "faces": 6,
    "passes": 6,
    "positioned": 0,
+   "run_ft": 4.5,
    "dims": [
     0.67,
     1.75,
@@ -5200,15 +5737,15 @@
    "id": "S026",
    "kind": "granite_stack",
    "code": "HS3",
-   "name": "Heater stack piece, 0.8 x 1.7 x 4.0 ft",
+   "name": "Heater stack piece, 0.8 x 1.5 x 4.0 ft",
    "mat": "granite",
    "count": 2,
-   "ft3": 1.995,
-   "ft2": 17.56,
-   "faces": 26,
+   "ft3": 1.984,
+   "ft2": 16.93,
+   "faces": 8,
    "dims": [
     0.79,
-    1.73,
+    1.54,
     3.98
    ],
    "chiral": false
@@ -5217,18 +5754,18 @@
    "id": "S027",
    "kind": "granite_stack",
    "code": "HS4",
-   "name": "Heater stack piece, 3.0 x 3.2 x 6.0 ft",
+   "name": "Heater stack piece, 2.8 x 3.2 x 6.0 ft",
    "mat": "granite",
    "count": 2,
-   "ft3": 25.807,
-   "ft2": 83.87,
-   "faces": 100,
+   "ft3": 25.816,
+   "ft2": 83.88,
+   "faces": 52,
    "dims": [
-    2.96,
+    2.81,
     3.25,
     6.0
    ],
-   "chiral": true
+   "chiral": false
   },
   {
    "id": "S028",
@@ -5358,7 +5895,7 @@
   "soapstone_blocks": 104,
   "sofa_quadrants": 4,
   "glass_guard_ft": 39.2,
-  "roof_trims": 38,
+  "roof_trims": 14,
   "mass_t": 224.5,
   "round_wall_stones": 134,
   "round_wall_types": 19,
@@ -5390,7 +5927,7 @@
   "service_a": 320,
   "gen_kw": 48,
   "propane_usg": 1000,
-  "ess_kwh": 2605,
+  "ess_kwh": 2589,
   "ess_kwh_essentials": 306,
   "pcs_kw": 45,
   "sleeves": 18,

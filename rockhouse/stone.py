@@ -16,6 +16,7 @@ Sandstone   a rebated bar behind the skin, plain blocks elsewhere; planks are ba
 
 The functions block(), backing(), special(), make() return the same solids in the axes the shop drawings were written for
 (u along, s up, n inward), as before."""
+import copy
 import math
 import os
 from functools import lru_cache
@@ -31,6 +32,9 @@ SKEW = 9.0                                                                  # fl
 
 
 def _xf(m, T): return m.transform(T)
+
+
+def roof_bars(h): return os.environ.get("RH_ROOF_BARS") or h.p["roof"].get("bars", "short")
 
 
 def _ccw(p):
@@ -73,8 +77,9 @@ class Joint:
         d = (math.cos(f) * math.sin(a) - math.sin(f) * math.cos(a), math.cos(f) * math.cos(a) + math.sin(f) * math.sin(a))
         self.slope = d[1] / d[0]                                               # ds/dn along the shoulder
         self.cs, self.sn = math.cos(a), math.sin(a); self.tanf = math.tan(f)
-        r = h.p["roof"]; self.plank_t, self.cavity = r["plank_in"], (r["cavity_in"] if kind == "roof" else self.u.get("cavity", .5))
+        r = h.p["roof"]; self.courses = 1; self.plank_t, self.cavity = r["plank_in"], (r["cavity_in"] if kind == "roof" else self.u.get("cavity", .5))
         self.cg = r.get("cg_in", 0.0) if kind == "roof" else self.cavity - self.u.get("drain", self.cavity); self.strut = r.get("strut_in", 1.25); self.plate_w = r.get("strut_w", self.strut); self.lean = r.get("strut_lean"); self.strut_at = r.get("strut_at", 9.0)   # cellular glass; roof strut, square
+        if kind == "roof" and roof_bars(h) == "bay": self.bay = b = r["bay"]; self.strut, self.plate_w, self.lean, self.heel = b["strut_in"], b["strut_w"], b["strut_lean"], b["heel"]
         self.pier_back = self.u.get("pier_back", self.u["t"] + self.cavity)                                      # back of a pier block from the skin face
         self.sand = self.u["t"] + self.cavity                                                                     # the sandstone face, from the skin face
         self.cover = self.side_lip - self.rib - self.gap                       # stone in front of the side-joint water stop
@@ -204,6 +209,7 @@ def strut_rows(J, kind):
     +1 for the right one, which leans down. Field bars: one row, both feet in the one rebate of the plank under the bar's back, the land of the bar
     below carrying the lower end; eave bars: a second row a course lower; top bars: plumb, in the channel of the ridge plank."""
     K = J.sn / J.cs; step = 18.0; under = (J.t + J.cavity + J.cg) / J.cs; m = STRUT_Y + J.strut / 2              # bar face to plank top, plumb
+    if J.courses == 2: fl = K * 2 * step - under - J.heel_stop; L = J.bay["double"]; return [(q, L["foot"][i], L["head"][i], fl + i * step * K) for i, q in enumerate((-1, 1))]      # a two-course bar (params roof.bay)
     if kind == "ridge": return [(q, m - 4, m - 4, K * (2 * step - 6) - under - (J.heel_stop - 1)) for q in (-1, 1)]
     fl = K * 2 * step - under - J.heel_stop; L = J.lean or dict(foot=(m, m), head=(m, m)); rows = [(q, L["foot"][i], L["head"][i], fl) for i, q in enumerate((-1, 1))]
     return rows + [(q, f - step, t - step, l - step * K) for q, f, t, l in rows] if kind == "eave" else rows
@@ -215,9 +221,12 @@ def strut_head(J, y):
 
 
 def strut_slot(J, row):
-    """The slot sawn along a roof bar's underside for a strut's head (n, s): level at the top, its sides leaning with the strut."""
+    """The slot sawn along a roof bar's underside for a strut's head (n, s): level at the top, its sides leaning with the strut (bay roof: one of them). d: how far under the underside the cut's
+    outline is closed; a leg that leans 0.3 needs more than one that leans 0.17, or a skin of stone is left. Two legs with one head share a slot that flares."""
     _, yf, yh, fl = row; K = J.sn / J.cs; zu = lambda y: K * y - J.t / J.cs; p = .1875; zt = strut_head(J, yh); k = (yh - yf) / (zt - fl); ya, yb = yh - J.strut / 2 - p, yh + J.strut / 2 + p
-    za = zu(ya) - 1; zb = zu(yb) - 1; return [J.ns(ya - k * (zt - za), za), J.ns(ya, zt), J.ns(yb, zt), J.ns(yb - k * (zt - zb), zb)]
+    d = 2 * J.courses - 1; za = zu(ya) - d; zb = zu(yb) - d; ka = kb = k
+    if getattr(J, "bay", None): ka, kb = max(k, 0), min(k, 0)      # the bay roof: the wall that would strike the plate's head as the bar comes down is plumb, the other leans with the plate
+    return [J.ns(ya - ka * (zt - za), za), J.ns(ya, zt), J.ns(yb, zt), J.ns(yb - kb * (zt - zb), zb)]
 
 
 def roof_strut(J, kind="field", side=-1):
@@ -358,8 +367,10 @@ def roof_bar(J, kind="field", L=None, left=True, right=True, leg=None, top=False
     if end and not left: m += bar(roof_section(J, kind, J.ridge_gap - g / 2), 0, 6)
     if end and not right: m = bar(roof_section(J, kind, end), 0, w - 6 - g) + bar(roof_section(J, kind), w - 6 - g - .01, w)
     if kind != "ridge":                                                  # weep through the land, where the gutter of the course above empties
-        a = lp / 2 + g + 1 - J.groove_w / 2 + (joint or w / 2); hw = max(.75, J.groove_w / 2); n0, n1 = J.lip - J.land - .01, J.lip + .01
-        if w > 30: m -= bar([(n0, c + k * n0 - .01), (n1, c + k * n1 - .01), (n1, c + k * n1 + g + .1), (n0, c + k * n0 + g + .1)], a - hw, a + hw)
+        many = isinstance(joint, (list, tuple)); hw = max(.75, J.groove_w / 2); n0, n1 = J.lip - J.land - .01, J.lip + .01
+        for q in joint if many else [joint or w / 2]:
+            a = lp / 2 + g + 1 - J.groove_w / 2 + q
+            if many or w > 30: m -= bar([(n0, c + k * n0 - .01), (n1, c + k * n1 - .01), (n1, c + k * n1 + g + .1), (n0, c + k * n0 + g + .1)], a - hw, a + hw)
     if right and J.u.get("drip_d") and kind != "ridge":                  # kerfs across the wash, falling outward with it, one each side of the open inner joint
         for x, n1 in ((w - g - J.drip_x - J.drip_w, J.lip + g), (w + J.drip_x, sl + .01)): m -= bar([(-.01, c - .01 * k - J.drip_d), (n1, c + k * n1 - J.drip_d), (n1, c + k * n1 + .05), (-.01, c + .05)], x, x + J.drip_w)
     if right and J.u.get("tip_d"): x = w + lp / 2 + g + 1 - J.tip_w; m -= cube(x, sl - J.tip_d, S0, x + J.tip_w, sl + .01, S1)      # the drip kerf under the lip
@@ -375,7 +386,7 @@ def roof_bar(J, kind="field", L=None, left=True, right=True, leg=None, top=False
         if left: m -= cube(-1, q["n"], S0, q["d"], q["n"] + q["kerf"], S1)
         if right: m -= cube(w - g - q["d"], q["n"], S0, w + lp + 1, q["n"] + q["kerf"], S1)
     if leg:                                                              # an eave bar's leg starts at the nose
-        s0 = 0 if kind == "eave" else k * (J.lip + g) + J.lap + g + .2; x0 = 0 if leg == "L" else w - 6; yc = 54 - J.ridge_gap - 2.8 if top is True else top
+        s0 = 0 if kind == "eave" else k * (J.lip + g) + J.lap + g + .2; x0 = 0 if leg == "L" else w - 6; yc = 36 + 18 * J.courses - J.ridge_gap - 2.8 if top is True else top
         q = cube(x0, J.t - .01, s0, x0 + 6, J.t + J.cavity + J.cg + J.plank_t + (1. if top is True else .5), c + k * (J.lip + g) + J.lap)    # the last leg under the ridge hangs half an inch lower: it closes the corner between the apex stone, the ridge plank and the top plank
         hl, ho = J.u.get("leg_lap", 0), J.u.get("leg_out", 0)
         if hl:                                                           # half lap from leg to leg: water blown at a joint has to climb hl up the slope behind the outer half
@@ -385,6 +396,79 @@ def roof_bar(J, kind="field", L=None, left=True, right=True, leg=None, top=False
         for r_ in strut_rows(J, kind): m += bar(_cs(strut_slot(J, r_)) ^ _cs([(0, -99), (J.t, -99), (J.t, 199), (0, 199)]), x0, x0 + 6)      # the strut slot stops at the leg: run through, it was open at the gable
         m += q ^ bar([J.ns(-99, -99), J.ns(yc, -99), J.ns(yc, 199), J.ns(-99, 199)], x0 - 1, x0 + 7) if top else q
     return m
+
+
+def two_course(J):
+    """The joint of a bar two courses high: the same section on a doubled course, its struts by params roof.bay.double."""
+    j = copy.copy(J); j.course = 2 * J.course; j.courses = 2; return j
+
+
+def bay_rows(h):
+    """The rows of bay-long bars (params roof.bars: bay): (roof half, plan y of the bar's lower corner, courses high, kinds and joints), y and the joints in
+    inches in the half's own frame. A joint stands 9 in to one side of a rib or cross-wall line, to the other side in the next row, so that every gutter
+    empties on to the wash of a whole stone and never on a joint. The ridge row is cut at the stack."""
+    from .heater import STACK
+    lines = sorted(round(g * 12) for g in list(h.frames) + list(h.cross_lines)); Z = [[round(v * 12) for v in z] for z in h.roof_zones]; x0, x1, e = Z[0][0], Z[-1][1], Z[0][2]; a, b, low = Z[1][:3]; ridge = e + 18 * (round((h.D * 6 - e) / 18) - 2)
+    def js(s, a=x0, b=x1): return [a, a + 45 + s] + [l + s for l in lines if a + 60 < l < b - 60] + [b - 45 + s, b]      # 36 or 54 in verge stones
+    full = js(9); w, e_ = h.p["roof"]["bay"]["hall_sides"]; own = [a, a + w] + [q for q in full if a + 60 < q < b - e_] + [b - e_, b]      # the hall's one-course row in line with the wing eaves
+    B = h.p["roof"]["bay"]
+
+    def cut(j, s, below):                               # a run over max_in: a short stone at the rib, on the other end if the row below has a joint too near
+        out = j[:1]
+        for u, v in zip(j, j[1:]):
+            if v - u > B["max_in"]:
+                c, d = (u + B["short_in"], v - B["short_in"])[::1 if s < 0 else -1]; out.append(d if any(abs(c - q) < 18 for q in below) else c)
+            out.append(v)
+        return out
+
+    south = [q for q in full if q < a] + own + [q for q in full if q > b]; sx = [round(v * 12) for v in STACK["x"]]
+    up = [(y, 2, [("field", js(-9 if k % 2 == 0 else 9))]) for k, y in enumerate(range(e + 18, ridge, 36))] + [(ridge, 1, [("ridge", sorted([q for q in full if not sx[0] <= q <= sx[1]] + sx))])]
+    hall = [(low, 1, [("eave", js(-9, a, b))]), (low + 18, 2, [("field", js(9, a, b))]), (low + 54, 2, [("field", js(-9, a, b))])]
+    kinds = [("eave", [q for q in south if q <= a]), ("field", own), ("eave", [q for q in south if q >= b])]
+    rows = []
+    for side, part in (("HS", hall + [(e, 1, kinds)] + up), ("HN", [(e, 1, [("eave", full)])] + up)):
+        below = []
+        for y, c, runs in part:
+            runs = [(k, cut(j, -9 if j[1] - j[0] == 36 or any(l - 9 in j for l in lines) else 9, below)) for k, j in runs]
+            rows.append((side, y, c, runs)); below = [q for _, j in runs for q in j]
+    return rows
+
+
+def bay_layout(h):
+    """Every bar of bay_rows as a stone: (bars, types). bars: dict(side, x, y, n, courses, kind, code, legs: (side, x along the bar) of its plates). types: code ->
+    what roof_bar() needs. A code is kind and courses (RD two-course, RS one-course field, RE eave, RR ridge), v: verge leg, length, the square end, how its
+    leg stops (T at the ridge; S, S4 under the wing eave, from two and four courses down), j: lip cut to the lower hall roof. Every bar under the ridge row has a
+    weep 18 in from BOTH ends, so that nobody has to tell two stones of one length apart; where a joint above stands elsewhere (three hall bars) the code has
+    it as well."""
+    from .heater import STACK
+    R = h.p["roof"]; B = R["bay"]; g = h.p["stone_unit"]["roof"]["gap"]; Z = [[round(v * 12) for v in z] for z in h.roof_zones]; x0, x1, e = Z[0][0], Z[-1][1], Z[0][2]; a, b = Z[1][:2]; sx = [round(v * 12) for v in STACK["x"]]
+    rows = bay_rows(h); ridge = max(r[1] for r in rows); wing = 18 * 13 - 372                              # the lowest bed of the wing planks
+    J = {(s, y): {q for _, js in runs for q in js[1:-1] if not (y == ridge and q in sx)} | {js[0] for _, js in runs[1:]} for s, y, c, runs in rows}; bars = []
+    w, (l0, l1) = B["strut_w"], B["lanes"]
+    for side, y, courses, runs in rows:
+        for kind, js in runs:
+            for u, v in zip(js, js[1:]):
+                if kind == "ridge" and u == sx[0]: continue
+                n = v - u; vl, vr = (u == x0 or y < e and u == a), (v == x1 or y < e and v == b); cl, cr = (kind == "ridge" and u == sx[1]), (kind == "ridge" and v == sx[0])
+                leg = "" if kind == "ridge" or not (vl or vr) else "L" if vl else "R"
+                top = True if leg and kind == "field" and y + 18 * courses == ridge else wing - y - g if leg and kind == "field" and y < e else False
+                over = side == "HS" and kind == "eave" and v == a
+                weeps = () if kind == "ridge" else tuple(q - u for q in sorted(J[side, y + 18 * courses]) if u < q < v)
+                ol, or_ = B["verge"] if vl else l0, B["verge"] if vr else l0                      # from an outer end the lane stands clear of the leg
+                if courses == 1 and kind != "ridge" and not leg and {u, v} & {a, b}: ol, or_ = ol + B["step_in"], or_ + B["step_in"]      # beside the hall's low roof
+                if courses == 2: legs = [(q, x) for x in (ol, n - or_ - w) for q in (-1, 1)]         # one lane an end, plate A below plate B up the slope: all over the ribs
+                elif kind == "ridge": legs = [(-1, ol), (-1, n - or_ - w)]                           # one plate an end, in the outer lane: a pair carried no more
+                elif n <= 36 and (vl or vr): p = [(-1, B["verge"]), (1, B["verge"] + l1 - l0)]; legs = p if vl else [(q, n - x - w) for q, x in p]
+                else: legs = [(-1, ol), (1, ol + l1 - l0), (1, n - or_ - (l1 - l0) - w), (-1, n - or_ - w)]      # one course: both feet in one rebate, so two lanes
+                pre = dict(eave="RE", ridge="RR", field="RD" if courses == 2 else "RS")[kind]; sq = "L" if vl or cl else "R" if vr or cr else ""
+                stop = "" if not top else "T" if top is True else "S" if top < 60 else "S4"
+                base = f"{pre}{'v' if leg else ''}{n}{sq}{stop}{'j' if over else ''}{'s' if cl or cr else ''}"
+                spec = (kind, courses, n, sq, leg, top, over, kind == "ridge" and (vl or vr))
+                bars.append(dict(side=side, x=u, y=y, n=n, courses=courses, kind=kind, sq=sq, legs=legs, code=base, spec=spec, weeps=weeps))
+    cut = {}; types = {}
+    for q in bars: cut.setdefault(q["code"], set() if q["kind"] == "ridge" else {18, q["n"] - 18}).update(q.pop("weeps"))
+    for q in bars: spec = q.pop("spec") + (tuple(sorted(cut[q["code"]])),); assert types.setdefault(q["code"], spec) == spec, q["code"]      # one code, one stone
+    return bars, types
 
 
 def side_strip(J, kind="field"):
@@ -673,7 +757,8 @@ class Kit:
         fr, cr, e = 18.25, 30.25, 51 - g / 2; og, op, hp = (e - 24.25, e + .25), (e - h.tw * 12 - .25, e + 18.25), 57.25; neg = lambda q: (-q[1], -q[0]); th = R.plank_hall
         P = [("P108", 108, None, ((0, fr), (-fr, 0))), ("P120", 120, None, ((0, cr), (-cr, 0))), ("P159gL", 159, None, (og, (-fr, 0))), ("P159gR", 159, None, ((0, fr), neg(og))), ("P159pL", 159, None, (op, (-fr, 0))), ("P159pR", 159, None, ((0, fr), neg(op))),
              ("PH144", 144, th, ((0, fr), (-fr, 0))), ("PH156", 156, th, ((0, cr), (-cr, 0)))]
-        DK = self.deck = h.p["deck"]; cl = DK["key"]["clear"]; ks_ = lambda L, s0, s1: (s0 + cl - g / 2, L - s1 - cl - g / 2)      # keys just clear of the seats, whose inner ends lie s0 and s1 in from the plank's ends
+        DK = h.p["deck"]; x_ = R.heel - R.u["heel"]; DK = self.deck = dict(DK, tongue=dict(DK["tongue"], y0=DK["tongue"]["y0"] + x_)) if x_ else DK      # a wider rebate (roof.bay.heel): the tongue starts as much higher, clear of it
+        cl = DK["key"]["clear"]; ks_ = lambda L, s0, s1: (s0 + cl - g / 2, L - s1 - cl - g / 2)      # keys just clear of the seats, whose inner ends lie s0 and s1 in from the plank's ends
         E_ = lambda code: "R" if "L" in code[4:] else "L" if "R" in code[4:] else "LR"; run = lambda code: (max(op[1], og[1]), fr) if "L" in code[4:] else (fr, max(op[1], og[1])) if "R" in code[4:] else {108: (fr, fr), 144: (fr, fr), 120: (cr, cr), 156: (cr, cr)}[int(code[-3:])]
         self.keys = {code: ks_(L, *run(code)) for code, L, *_ in P}
         for code, L, t, seats in P: add(code, f"Roof plank, {L} in" + (f", {th:g} in thick" if t else ""), "sandstone_plank", "sandstone", lambda L=L, t=t, seats=seats, code=code: plank(R, L - g, t, seats, deck=DK, keys=self.keys[code], ends=E_(code)), lie="n")
@@ -714,6 +799,21 @@ class Kit:
             for L in (36, 18): add(f"RZ{L}", f"Loose ridge strip, {L} in: closes the cavity between the two slopes", "granite_strut", "granite", lambda L=L: cuboid(L - .125, rs, hs_))
         add("SD", "Ridge saddle", "granite_ridge", "granite_roof", lambda: saddle(h, R), "zyx"); add("SDa", "Ridge saddle, first of the run", "granite_ridge", "granite_roof", lambda: saddle(h, R, left=False), "zyx")
         add("SD18", "Ridge saddle, last of the run", "granite_ridge", "granite_roof", lambda: saddle(h, R, 18.0, right=False), "zyx")
+        self.bay = None
+        if roof_bars(h) == "bay": self.bay_kit(add)
+
+    def bay_kit(self, add):
+        """The stones of the roof of bay-long bars (params roof.bars: bay); their plates are longer and thicker, and two-course bars have their own."""
+        R = self.R; D = two_course(R); self.bay, types = bay_layout(self.h)
+        for code, (kind, courses, n, sq, leg, top, over, gable, weeps) in sorted(types.items()):
+            name = dict(eave="Roof eave bar", ridge="Roof bar of the top course", field="Roof bar")[kind] + (" of two courses" if courses == 2 else "") + f", {n} in"
+            name += (f", {'left' if sq == 'L' else 'right'} end square" if sq else "") + (", with verge leg" if leg else "") + (", cut on the ridge line" if gable else "")
+            name += ("" if not top else ", leg stopped at the ridge" if top is True else ", leg stopped under the wing eave") + (", right lip cut to lie on the lower hall roof" if over else "")
+            name += f", weep{'s' if len(weeps) > 1 else ''} {', '.join(map(str, weeps))} in from the left end" if weeps else ""
+            add(code, name, "granite_verge" if leg else "granite_eave" if kind == "eave" else "granite_roof", "granite_roof", lambda J=D if courses == 2 else R, kind=kind, n=n, sq=sq, leg=leg, top=top, over=over, gable=gable, weeps=weeps:
+                roof_bar(J, kind, n, sq != "L", sq != "R", leg or None, top=top, end=gable, over=over, joint=list(weeps)), lie="n")
+        for q_, sfx, way in ((-1, "A", "up"), (1, "B", "down")): add("RT" + sfx, f"Roof strut under a two-course bar: granite plate {R.plate_w:g} x {R.strut:g} in, leaning {way} the slope from a plank's rebate to the slot under the bar", "granite_strut", "granite", lambda q_=q_: roof_strut(D, side=q_), "zxy")
+        add("RBD", f"Loose strip across the side joint of a two-course roof bar, {R.u['strip']['t']:g} in thick", "granite_strip", "granite", lambda: side_strip(D), lie="n")
 
     def solid(self, code):
         if code not in self._m: self._m[code] = self.types[code]["fn"]()
@@ -769,7 +869,11 @@ TYPES = [("R1", "Roof bar", "roof", None), ("R2", "Roof eave bar", "roof", "eave
          ("W3", "Window sill", "wall", "sill")]
 
 
+BAY_MAIN = dict(R1="RD120", R2="RE108", R3="RDv54L")                     # under the roof of bay-long bars the main roof types are these stones of the kit
+
+
 def make(h, code):
+    if code in BAY_MAIN and roof_bars(h) == "bay": return Kit(h).solid(BAY_MAIN[code]).transform(SWAP)
     _, _, fam, sp = next(t for t in TYPES if t[0] == code); J = Joint(h, fam)
     return special(h, J, sp) if sp else block(J)
 
@@ -818,15 +922,17 @@ def verify(h, kind, erode=0.0):
 @lru_cache(maxsize=4)
 def _weights(key):
     h = key.h; R, W = Joint(h, "roof"), Joint(h, "wall"); r1 = volume(roof_bar(R)) / 1728; w1 = volume(wall_bar(W)) / 1728; ft = R.width / 12
+    bay = {}
+    if roof_bars(h) == "bay": D = two_course(R); bay["roof_factor"] = volume(roof_bar(D, "field", 120, joint=[18, 102])) / (D.t * D.course * 120)      # bay-long bars: most are two courses
     leg = (volume(roof_bar(R, left=False, leg="L")) - volume(roof_bar(R, left=False))) / 1728 / (R.course / 12)
     pl = volume(plank(R, 108.0, seats=())) / (108 * (18 - R.gap) * R.plank_t / R.cs)                         # rebated plank against a plain slab of its thickness
     return dict(roof_factor=r1 / (R.t * R.course * R.width / 1728), wall_factor=w1 / (W.t * W.course * W.width / 1728), plank_factor=pl * (18 - R.gap) / 18,
-                ridge=volume(saddle(h, R)) / 1728 / ft, eave=(volume(roof_bar(R, "eave")) / 1728 - r1) / ft, verge=leg, ridge_plank=volume(ridge_plank(R, 12.0)) / 1728)
+                ridge=volume(saddle(h, R)) / 1728 / ft, eave=(volume(roof_bar(R, "eave")) / 1728 - r1) / ft, verge=leg, ridge_plank=volume(ridge_plank(R, 12.0)) / 1728) | bay
 
 
 class _Key:
     """Hash a House by the parameters that shape the stones."""
-    def __init__(self, h): self.h = h; self.k = repr((h.p["stone_unit"], h.p["roof"], h.p["wall"]))
+    def __init__(self, h): self.h = h; self.k = repr((h.p["stone_unit"], h.p["roof"], h.p["wall"], roof_bars(h)))
     def __hash__(self): return hash(self.k)
     def __eq__(self, o): return self.k == o.k
 
@@ -859,6 +965,7 @@ def verify_corner(h):
 
 def export_stl(h, out=ROOT / "out" / "stl"):
     out.mkdir(parents=True, exist_ok=True); rows = []
+    for f in out.glob("*.stl"): f.unlink()                                       # no file of a shape that no longer exists
     for code, name, fam, sp in TYPES:
         m = to_trimesh(make(h, code)); m.export(out / f"{code}_{name.replace(' ', '_').lower()}.stl"); rows.append((code, name, m))
     for k in ("roof", "wall"):

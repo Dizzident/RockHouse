@@ -22,7 +22,7 @@ import export as E
 import rejects as RJ
 
 OUT = Path(os.environ.get("RH_OUT") or MAIN / "out/house_v3").resolve() / "pieces"      # as game.py
-SOURCES = (HERE / "blocks.py", HERE / "export.py", HERE / "pieces.py") + ((HERE / "rejects.py",) if RJ.MODE else ())
+SOURCES = (HERE / "blocks.py", HERE / "export.py", HERE / "pieces.py") + ((HERE / "rejects.py", HERE.parents[1] / "rockhouse/rejects.py") if RJ.MODE else ())
 PHASE = dict(foot=(.0, .06, .030), wall=(.06, .70, .034), slab=(.70, .93, .036), ridge=(.93, .965, .036), chimney=(.965, 1.0, .030))      # start, end, flight time of one stone
 
 
@@ -228,9 +228,7 @@ def marks(S):
         m = E.roof_drawn(S[i]["m"]).to_mesh(); G.append((np.asarray(m.vert_properties)[:, :3].astype(float) * .3048, np.asarray(m.tri_verts).astype(int)))
     _, course, F = RJ.lay(G)
     for i, A in zip(I, F):
-        r, k = i // cols, i % cols * MARKS; vn, off, half, kind = A["vein"]
-        D[r, k] = (*A["tone"], 1); D[r, k + 1] = (*vn, off); D[r, k + 2] = (half, kind, 0, 0)
-        for t, (p, rad) in enumerate((*A["knots"], A["rust"])): D[r, k + 3 + t] = (*p, rad)
+        RJ.R.texels(D, i // cols, i % cols * MARKS, A)
     return D, {i: c for i, c in zip(I, course)}
 
 

@@ -121,6 +121,7 @@ def pieces_fresh(out):
     import hashlib; J = json.load(open(out + "/pieces/pieces.json")); h = hashlib.sha1(); root = os.path.dirname(out)
     if "source" not in J: return None
     for f in J["source_files"]: q = os.path.join(root, f); h.update(f.encode() + b"\0" + (open(q, "rb").read() if os.path.exists(q) else b"-") + b"\0")
+    if os.environ.get("RH_ROOF_BARS"): h.update(os.environ["RH_ROOF_BARS"].encode())
     return J["source"] == h.hexdigest()
 
 

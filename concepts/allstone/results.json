@@ -413,5 +413,186 @@
    4.5
   ],
   "note": "One-way records, no vertical shaking; the loose strip in each side joint leaves the bars 0.14 in of play along the house"
+ },
+ "shake_bay": {
+  "1.0": {
+   "runs": 16,
+   "fallen": 0,
+   "max_mm": 0.7,
+   "median_mm": 0.6,
+   "typical_mm": 0.5
+  },
+  "2.1": {
+   "runs": 16,
+   "fallen": 0,
+   "max_mm": 48.2,
+   "median_mm": 37.5,
+   "typical_mm": 26.6
+  },
+  "3.15": {
+   "runs": 5,
+   "fallen": 0,
+   "max_mm": 76.5,
+   "median_mm": 71.5,
+   "typical_mm": 45.1
+  },
+  "hall": {
+   "1.0": {
+    "runs": 5,
+    "fallen": 0,
+    "max_mm": 9.6,
+    "median_mm": 7.5,
+    "typical_mm": 0.6
+   },
+   "2.1": {
+    "runs": 5,
+    "fallen": 0,
+    "max_mm": 43.7,
+    "median_mm": 39.4,
+    "typical_mm": 23.0
+   },
+   "3.15": {
+    "runs": 5,
+    "fallen": 0,
+    "max_mm": 71.8,
+    "median_mm": 64.9,
+    "typical_mm": 45.9
+   }
+  },
+  "now": {
+   "1.0": {
+    "runs": 5,
+    "fallen": 0,
+    "max_mm": 28.8,
+    "median_mm": 22.6,
+    "typical_mm": 14.3
+   },
+   "2.1": {
+    "runs": 5,
+    "fallen": 0,
+    "max_mm": 74.1,
+    "median_mm": 56.8,
+    "typical_mm": 41.0
+   }
+  },
+  "layout": "both plates of an end in one lane over the rib, heads at 46.5 and 49.75 in; ridge stones one plate an end",
+  "plate_in": [
+   1.18,
+   7.5
+  ],
+  "lean_g": {
+   "now": {
+    "down": {
+     "5": 0.165,
+     "25": 0.184,
+     "falls": 0.204
+    },
+    "up": {
+     "5": 0.123,
+     "25": 0.156,
+     "falls": 0.189
+    },
+    "east": {
+     "5": 0.155,
+     "25": 0.177,
+     "falls": 0.218
+    }
+   },
+   "bay": {
+    "down": {
+     "5": 0.303,
+     "25": 0.32,
+     "falls": 0.337
+    },
+    "up": {
+     "5": 0.28,
+     "25": 0.301,
+     "falls": 0.32
+    },
+    "east": {
+     "5": 0.295,
+     "25": 0.31
+    }
+   },
+   "hall": {
+    "down": {
+     "5": 0.303,
+     "25": 0.32,
+     "falls": 0.337
+    },
+    "up": {
+     "5": 0.279,
+     "25": 0.301,
+     "falls": 0.32
+    },
+    "east": {
+     "5": 0.296,
+     "25": 0.31
+    }
+   }
+  },
+  "variants": {
+   "noA": {
+    "what": "one plate missing under every stone (A, left)",
+    "2.1": {
+     "runs": 5,
+     "fallen": 0,
+     "max_mm": 78.0,
+     "median_mm": 76.6,
+     "typical_mm": 29.2
+    }
+   },
+   "noB": {
+    "what": "one plate missing under every stone (B, left)",
+    "2.1": {
+     "runs": 5,
+     "fallen": 0,
+     "max_mm": 65.7,
+     "median_mm": 62.5,
+     "typical_mm": 34.3
+    }
+   },
+   "crackA": {
+    "what": "every two-course stone cracked right through at mid-length and one plate (A, left) missing",
+    "2.1": {
+     "runs": 5,
+     "fallen": 0,
+     "max_mm": 159.1,
+     "median_mm": 137.1,
+     "typical_mm": 26.1
+    }
+   },
+   "hall_noA": {
+    "what": "over the hall, one plate missing under every stone (A, left)",
+    "2.1": {
+     "runs": 5,
+     "fallen": 0,
+     "max_mm": 48.2,
+     "median_mm": 45.6,
+     "typical_mm": 26.2
+    }
+   },
+   "mu4": {
+    "what": "over the hall, friction .4",
+    "2.1": {
+     "runs": 5,
+     "fallen": 0,
+     "max_mm": 67.0,
+     "median_mm": 51.0,
+     "typical_mm": 42.6
+    }
+   },
+   "short_2mm": {
+    "what": "every plate cut up to 2 mm short, at random",
+    "2.1": {
+     "runs": 3,
+     "fallen": 0,
+     "max_mm": 39.7,
+     "median_mm": 33.6,
+     "typical_mm": 24.6
+    }
+   }
+  },
+  "note": "A whole slope from eave to ridge, stones of 10 ft, three wide; hall: 36 in stones across the ribs and 9 ft ones between them (concepts/v2_roof/slope.py); three-way records matched to the site through a stiff 0.2 s building, x 1.5 at the roof, friction 0.5; the ridge row has no stop against the other slope"
  }
 }

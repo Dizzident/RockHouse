@@ -1,22 +1,22 @@
 {
- "what": "this house, bill /games/Projects/RockHouse/out/v2/bill.json",
+ "what": "this house, bill /games/Projects/RockHouse-roof/out/v2/bill.json",
  "tonnes": {
-  "granite": 5356.1,
-  "sandstone": 4272.7,
-  "steel": 68.4,
+  "granite": 5393.1,
+  "sandstone": 4267.4,
+  "steel": 70.3,
   "glass": 113.1,
-  "stone": 9629,
-  "other": 3471,
-  "inbound": 13281
+  "stone": 9661,
+  "other": 3546,
+  "inbound": 13390
  },
  "loads": {
-  "granite": 154,
+  "granite": 172,
   "glass": 18,
-  "sandstone": 119,
+  "sandstone": 121,
   "steel": 8,
-  "stone": 273,
-  "other": 124,
-  "inbound": 423
+  "stone": 293,
+  "other": 125,
+  "inbound": 444
  },
  "spoil": {
   "t": 7424,
@@ -25,96 +25,96 @@
  },
  "lines": {
   "stone low": {
-   "fixed": 164989,
-   "per_km": 1226,
-   "loads": 273
+   "fixed": 176937,
+   "per_km": 1314,
+   "loads": 293
   },
   "all low": {
-   "fixed": 233963,
-   "per_km": 1898,
-   "loads": 423
+   "fixed": 246508,
+   "per_km": 1991,
+   "loads": 444
   },
   "stone mid": {
-   "fixed": 267510,
-   "per_km": 1668,
-   "loads": 273
+   "fixed": 286869,
+   "per_km": 1787,
+   "loads": 293
   },
   "all mid": {
-   "fixed": 378354,
-   "per_km": 2579,
-   "loads": 423
+   "fixed": 398680,
+   "per_km": 2705,
+   "loads": 444
   },
   "stone high": {
-   "fixed": 447738,
-   "per_km": 2295,
-   "loads": 273
+   "fixed": 480122,
+   "per_km": 2460,
+   "loads": 293
   },
   "all high": {
-   "fixed": 634894,
-   "per_km": 3553,
-   "loads": 423
+   "fixed": 668896,
+   "per_km": 3726,
+   "loads": 444
   }
  },
  "by_km": {
   "25": {
    "low": {
-    "stone": 221142,
-    "all": 313285
+    "stone": 227266,
+    "all": 320182
    },
    "mid": {
-    "stone": 351697,
-    "all": 498027
+    "stone": 361425,
+    "all": 508984
    },
    "high": {
-    "stone": 533820,
-    "all": 756220
+    "stone": 548590,
+    "all": 772855
    },
-   "loads": 432
+   "loads": 441
   },
   "50": {
    "low": {
-    "stone": 229663,
-    "all": 332234
+    "stone": 240284,
+    "all": 343672
    },
    "mid": {
-    "stone": 356105,
-    "all": 512539
+    "stone": 372566,
+    "all": 530266
    },
    "high": {
-    "stone": 570824,
-    "all": 820873
+    "stone": 597214,
+    "all": 849293
    },
-   "loads": 427
+   "loads": 441
   },
   "100": {
    "low": {
-    "stone": 287619,
-    "all": 423787
+    "stone": 308377,
+    "all": 445582
    },
    "mid": {
-    "stone": 434278,
-    "all": 636302
+    "stone": 465611,
+    "all": 669200
    },
    "high": {
-    "stone": 677208,
-    "all": 990150
+    "stone": 726090,
+    "all": 1041474
    },
-   "loads": 423
+   "loads": 444
   },
   "200": {
    "low": {
-    "stone": 407099,
-    "all": 610461
+    "stone": 429338,
+    "all": 634177
    },
    "mid": {
-    "stone": 596428,
-    "all": 889632
+    "stone": 629002,
+    "all": 924369
    },
    "high": {
-    "stone": 899726,
-    "all": 1338454
+    "stone": 948896,
+    "all": 1390890
    },
-   "loads": 421
+   "loads": 437
   }
  },
  "per_load": {
@@ -151,58 +151,58 @@
  },
  "stone_tonne_km": {
   "low": [
-   0.127,
-   0.299
+   0.136,
+   0.319
   ],
   "mid": [
-   0.173,
-   0.451
+   0.185,
+   0.482
   ],
   "high": [
-   0.238,
-   0.703
+   0.255,
+   0.752
   ]
  },
  "co2": {
-  "kg_a_tonne_km": 0.0547,
-  "t": 52.7
+  "kg_a_tonne_km": 0.0575,
+  "t": 55.5
  },
  "plan": {
-  "loads": 299,
-  "trucks": 473733,
-  "money_and_moves": 74614,
-  "total": 548347,
-  "peak_yard_m2": 1969
+  "loads": 319,
+  "trucks": 505066,
+  "money_and_moves": 71658,
+  "total": 576724,
+  "peak_yard_m2": 2402
  },
- "floor": 501939,
- "gap": 0.092,
+ "floor": 510976,
+ "gap": 0.129,
  "baselines": {
   "full": {
-   "loads": 362,
-   "trucks": 575076,
-   "money_and_moves": 35135,
-   "total": 610211,
-   "peak_yard_m2": 289,
-   "most_loads_a_day": 3
+   "loads": 393,
+   "trucks": 624459,
+   "money_and_moves": 35730,
+   "total": 660189,
+   "peak_yard_m2": 368,
+   "most_loads_a_day": 5
   },
   "family": {
-   "loads": 304,
-   "trucks": 482488,
-   "money_and_moves": 594089,
-   "total": 1076578,
-   "peak_yard_m2": 5534,
+   "loads": 310,
+   "trucks": 492046,
+   "money_and_moves": 625246,
+   "total": 1117293,
+   "peak_yard_m2": 5565,
    "most_loads_a_day": 75
   },
   "daily": {
-   "loads": 889,
-   "trucks": 1390371,
-   "money_and_moves": 16416,
-   "total": 1406787,
-   "peak_yard_m2": 178,
-   "most_loads_a_day": 4
+   "loads": 880,
+   "trucks": 1379351,
+   "money_and_moves": 17630,
+   "total": 1396982,
+   "peak_yard_m2": 302,
+   "most_loads_a_day": 5
   }
  },
- "freight_in_cost_py_mid": 903780,
+ "freight_in_cost_py_mid": 906793,
  "per_family": [
   {
    "family": "cellular glass",
@@ -216,43 +216,43 @@
   },
   {
    "family": "steel",
-   "pieces": 76,
-   "t": 68.4,
-   "t_a_load": 17.2,
+   "pieces": 82,
+   "t": 70.3,
+   "t_a_load": 17.5,
    "full_by": "deck",
-   "per_t": 91,
-   "per_m3": 709,
+   "per_t": 89,
+   "per_m3": 697,
    "share_of_price": 0.009
   },
   {
    "family": "granite_verge",
-   "pieces": 100,
-   "t": 124.2,
-   "t_a_load": 21.1,
+   "pieces": 54,
+   "t": 127.4,
+   "t_a_load": 27.6,
    "full_by": "deck",
-   "per_t": 76,
-   "per_m3": 204,
-   "share_of_price": 0.014
+   "per_t": 58,
+   "per_m3": 156,
+   "share_of_price": 0.008
   },
   {
    "family": "granite_strut",
-   "pieces": 4166,
-   "t": 22.0,
-   "t_a_load": 28.2,
+   "pieces": 1860,
+   "t": 25.8,
+   "t_a_load": 29.6,
    "full_by": "deck",
-   "per_t": 57,
-   "per_m3": 160,
-   "share_of_price": 0.007
+   "per_t": 54,
+   "per_m3": 152,
+   "share_of_price": 0.002
   },
   {
-   "family": "granite_stack",
-   "pieces": 17,
-   "t": 18.6,
-   "t_a_load": 29.8,
+   "family": "sandstone_rib",
+   "pieces": 812,
+   "t": 630.0,
+   "t_a_load": 30.2,
    "full_by": "deck",
    "per_t": 53,
-   "per_m3": 145,
-   "share_of_price": 0.014
+   "per_m3": 124,
+   "share_of_price": 0.028
   },
   {
    "family": "granite_baffle",
@@ -262,7 +262,7 @@
    "full_by": "deck",
    "per_t": 52,
    "per_m3": 152,
-   "share_of_price": 0.002
+   "share_of_price": 0.0
   },
   {
    "family": "granite_ridge",
@@ -272,7 +272,7 @@
    "full_by": "deck",
    "per_t": 49,
    "per_m3": 132,
-   "share_of_price": 0.015
+   "share_of_price": 0.003
   },
   {
    "family": "granite_head",
@@ -282,7 +282,17 @@
    "full_by": "deck",
    "per_t": 48,
    "per_m3": 130,
-   "share_of_price": 0.013
+   "share_of_price": 0.004
+  },
+  {
+   "family": "granite_stack",
+   "pieces": 17,
+   "t": 21.7,
+   "t_a_load": 34.7,
+   "full_by": "deck",
+   "per_t": 46,
+   "per_m3": 124,
+   "share_of_price": 0.002
   },
   {
    "family": "granite_wall",
@@ -292,7 +302,7 @@
    "full_by": "deck",
    "per_t": 45,
    "per_m3": 122,
-   "share_of_price": 0.01
+   "share_of_price": 0.008
   },
   {
    "family": "footing",
@@ -302,7 +312,7 @@
    "full_by": "weight",
    "per_t": 43,
    "per_m3": 116,
-   "share_of_price": 0.103
+   "share_of_price": 0.043
   },
   {
    "family": "granite_pier",
@@ -312,12 +322,12 @@
    "full_by": "weight",
    "per_t": 43,
    "per_m3": 116,
-   "share_of_price": 0.038
+   "share_of_price": 0.031
   },
   {
    "family": "granite_tie",
-   "pieces": 3275,
-   "t": 22.7,
+   "pieces": 3254,
+   "t": 22.6,
    "t_a_load": 37.0,
    "full_by": "weight",
    "per_t": 43,
@@ -327,7 +337,7 @@
   {
    "family": "granite_key",
    "pieces": 1532,
-   "t": 20.7,
+   "t": 20.6,
    "t_a_load": 37.0,
    "full_by": "weight",
    "per_t": 43,
@@ -337,42 +347,42 @@
   {
    "family": "granite_plank",
    "pieces": 32,
-   "t": 74.6,
+   "t": 74.1,
    "t_a_load": 37.0,
    "full_by": "weight",
    "per_t": 43,
    "per_m3": 116,
-   "share_of_price": 0.014
+   "share_of_price": 0.004
   },
   {
    "family": "granite_strip",
-   "pieces": 1934,
-   "t": 2.8,
+   "pieces": 410,
+   "t": 0.9,
    "t_a_load": 37.0,
    "full_by": "weight",
    "per_t": 43,
    "per_m3": 123,
-   "share_of_price": 0.002
+   "share_of_price": 0.0
   },
   {
    "family": "granite_eave",
-   "pieces": 74,
-   "t": 81.8,
+   "pieces": 28,
+   "t": 82.2,
    "t_a_load": 37.0,
    "full_by": "weight",
    "per_t": 43,
    "per_m3": 116,
-   "share_of_price": 0.008
+   "share_of_price": 0.005
   },
   {
    "family": "granite_roof",
-   "pieces": 1817,
-   "t": 1453.6,
+   "pieces": 359,
+   "t": 1482.8,
    "t_a_load": 37.0,
    "full_by": "weight",
    "per_t": 43,
    "per_m3": 116,
-   "share_of_price": 0.006
+   "share_of_price": 0.017
   },
   {
    "family": "granite_sill",
@@ -382,44 +392,34 @@
    "full_by": "weight",
    "per_t": 43,
    "per_m3": 116,
-   "share_of_price": 0.018
+   "share_of_price": 0.003
   },
   {
    "family": "sandstone_wall",
-   "pieces": 3162,
-   "t": 2644.7,
+   "pieces": 4121,
+   "t": 2647.1,
    "t_a_load": 37.0,
    "full_by": "weight",
    "per_t": 43,
    "per_m3": 101,
-   "share_of_price": 0.087
-  },
-  {
-   "family": "sandstone_rib",
-   "pieces": 448,
-   "t": 631.4,
-   "t_a_load": 37.0,
-   "full_by": "weight",
-   "per_t": 43,
-   "per_m3": 101,
-   "share_of_price": 0.049
+   "share_of_price": 0.058
   },
   {
    "family": "sandstone_plank",
    "pieces": 522,
-   "t": 996.6,
+   "t": 990.3,
    "t_a_load": 37.0,
    "full_by": "weight",
    "per_t": 43,
    "per_m3": 101,
-   "share_of_price": 0.029
+   "share_of_price": 0.021
   }
  ],
  "groups": {
   "Imported fill": {
    "loads": 58,
-   "t": 2112.0468423734496,
-   "m3": 1307.1817764834045,
+   "t": 2138.9253423734494,
+   "m3": 1323.471776483404,
    "cost": 57544.700000000055
   },
   "Temporary works": {
@@ -429,10 +429,10 @@
    "cost": 25158.0
   },
   "Services": {
-   "loads": 8,
-   "t": 132.527125,
-   "m3": 300.27599999999995,
-   "cost": 12804.25
+   "loads": 9,
+   "t": 176.20187499999997,
+   "m3": 311.95799999999997,
+   "cost": 14369.5
   },
   "Stone not in the bill": {
    "loads": 18,
@@ -442,14 +442,14 @@
   },
   "Heater and round room": {
    "loads": 8,
-   "t": 199.04954972251574,
-   "m3": 133.3658912096256,
+   "t": 203.04681467262805,
+   "m3": 136.08430848245763,
    "cost": 13081.0
   },
   "Floors and fit-out": {
    "loads": 10,
-   "t": 167.8116098086924,
-   "m3": 535.1630693896828,
+   "t": 168.2882500853927,
+   "m3": 539.4187861459357,
    "cost": 15365.75
   },
   "Mortar and lime": {
@@ -502,10 +502,10 @@
   },
   "Black granite: hearth, toes, table, oculus ring": {
    "loads": 1,
-   "t": 5.62526713949945,
-   "m3": 3.0446273455718407,
+   "t": 5.692234605445872,
+   "m3": 3.0808729092096008,
    "cost": 1761.5,
-   "per_t": 313
+   "per_t": 309
   },
   "Soapstone, black granite, sandstone": {
    "loads": 2,
@@ -514,19 +514,12 @@
    "cost": 3523.0,
    "per_t": 207
   },
-  "Battery, 2,058 kWh, with racks and inverter": {
-   "loads": 2,
-   "t": 20.580000000000002,
-   "m3": 45.275999999999996,
-   "cost": 3523.0,
-   "per_t": 171
-  },
   "Kitchen, cabinets, baths, appliances, furniture": {
    "loads": 3,
-   "t": 26.29610725107267,
-   "m3": 208.00095759886312,
+   "t": 26.772747527772992,
+   "m3": 212.256674355116,
    "cost": 4488.75,
-   "per_t": 171
+   "per_t": 168
   },
   "Windows: triple glass, laminated outer pane, stainless frames": {
    "loads": 2,
@@ -534,6 +527,13 @@
    "m3": 159.49129392,
    "cost": 2992.5,
    "per_t": 150
+  },
+  "Battery, 2,589 kWh, with racks and inverter": {
+   "loads": 2,
+   "t": 25.89,
+   "m3": 56.958,
+   "cost": 3523.0,
+   "per_t": 136
   },
   "Heat pumps, tanks, air unit, ducts, pipe, wiring, panels": {
    "loads": 2,
@@ -570,13 +570,6 @@
    "cost": 1593.0,
    "per_t": 99
   },
-  "Bore grout, loop pipe, well casing": {
-   "loads": 3,
-   "t": 63.547125,
-   "m3": 45.0,
-   "cost": 4695.75,
-   "per_t": 74
-  },
   "Joists, subfloor, straps, stone trays": {
    "loads": 2,
    "t": 42.40957140584533,
@@ -590,6 +583,13 @@
    "m3": 202.51168774404312,
    "cost": 5985.0,
    "per_t": 62
+  },
+  "Bore grout, loop pipe, well casing": {
+   "loads": 4,
+   "t": 101.911875,
+   "m3": 45.0,
+   "cost": 6261.0,
+   "per_t": 61
   },
   "Floor flags, 3 in granite (hall, entry, kitchen, mudroom, pantry)": {
    "loads": 2,
@@ -628,10 +628,10 @@
   },
   "Sandstone: round wall, piers, basin, pit, shell": {
    "loads": 5,
-   "t": 176.02687076887486,
-   "m3": 120.12685928644608,
+   "t": 179.95716825304075,
+   "m3": 122.80903099564034,
    "cost": 7965.0,
-   "per_t": 45
+   "per_t": 44
   },
   "Clear stone: under the floor, round the walls, drain trenches": {
    "loads": 15,
@@ -642,10 +642,10 @@
   },
   "Septic bed sand and stone": {
    "loads": 19,
-   "t": 678.3479999999996,
-   "m3": 411.11999999999995,
+   "t": 705.2264999999996,
+   "m3": 427.40999999999985,
    "cost": 18850.85,
-   "per_t": 28
+   "per_t": 27
   },
   "Driveway, crane pads, lay-down base": {
    "loads": 24,
@@ -656,21 +656,21 @@
   }
  },
  "cut_where": {
-  "raw_per_finished": 2.23,
+  "raw_per_finished": 2.36,
   "at_quarry": {
-   "t": 9629,
-   "cost": 432075,
+   "t": 9661,
+   "cost": 433498,
    "per_finished_t": 45
   },
   "on_site": {
-   "t": 33247,
-   "cost": 1126372,
-   "per_finished_t": 117
+   "t": 35867,
+   "cost": 1205251,
+   "per_finished_t": 125
   },
   "in_town": {
-   "t": 31067,
-   "cost": 1234120,
-   "per_finished_t": 128
+   "t": 32424,
+   "cost": 1285729,
+   "per_finished_t": 133
   }
  }
 }

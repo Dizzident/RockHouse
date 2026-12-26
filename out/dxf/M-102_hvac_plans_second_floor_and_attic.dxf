@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.5881018518
+2461400.7895486113
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.588252315
+2461400.789699074
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{1250EEB6-0C2D-45BB-9E74-8283DE3210DE}
+{B6DECDF8-F97D-4FE8-9F3C-7E71BE4DA7EB}
   9
 $VERSIONGUID
   2
-{C426962D-B48A-4574-9A6D-F985C165DAB9}
+{EB6A888C-466D-4DF7-BAA7-7B768E95B618}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -57161,7 +57161,7 @@ AcDbMText
  71
 5
   1
-CORRIDOR\PH 0.3 / C 0.1 kW
+CORRIDOR\PH 0.2 / C 0.1 kW
   7
 Arial
   0
@@ -57187,7 +57187,7 @@ AcDbMText
  71
 5
   1
-CORRIDOR\PH 0.3 / C 0.1 kW
+CORRIDOR\PH 0.2 / C 0.1 kW
   7
 Arial
   0
@@ -57213,7 +57213,7 @@ AcDbMText
  71
 5
   1
-ATTIC BEDROOM WEST\PH 5.7 / C 2.0 kW
+ATTIC BEDROOM WEST\PH 5.6 / C 2.0 kW
   7
 Arial
   0
@@ -57291,7 +57291,7 @@ AcDbMText
  71
 5
   1
-LINEN CLOSET\PH 0.6 / C 0.1 kW
+LINEN CLOSET\PH 0.5 / C 0.1 kW
   7
 Arial
   0
@@ -57317,7 +57317,7 @@ AcDbMText
  71
 5
   1
-REC ROOM\PH 5.6 / C 1.9 kW
+REC ROOM\PH 5.3 / C 1.8 kW
   7
 Arial
   0
@@ -57369,7 +57369,7 @@ AcDbMText
  71
 5
   1
-OFFICE\PH 0.6 / C 0.4 kW
+OFFICE\PH 0.5 / C 0.4 kW
   7
 Arial
   0
@@ -57421,7 +57421,7 @@ AcDbMText
  71
 5
   1
-ATTIC BEDROOM EAST\PH 5.7 / C 2.0 kW
+ATTIC BEDROOM EAST\PH 5.6 / C 2.0 kW
   7
 Arial
   0
@@ -58745,7 +58745,7 @@ AcDbMText
  71
 1
   1
-Date: 2026-12-18\PVersion: v2    Revision: C\PDrawn: RockHouse parametric model
+Date: 2026-12-25\PVersion: v2    Revision: D\PDrawn: RockHouse parametric model
   7
 Arial
   0
@@ -61869,7 +61869,7 @@ AcDbMText
  71
 4
   1
-0.27
+0.25
   7
 Arial
   0
@@ -62147,7 +62147,7 @@ AcDbMText
  71
 4
   1
-0.27
+0.25
   7
 Arial
   0
@@ -62425,7 +62425,7 @@ AcDbMText
  71
 4
   1
-5.75
+5.58
   7
 Arial
   0
@@ -62481,7 +62481,7 @@ AcDbMText
  71
 4
   1
-1.98
+1.96
   7
 Arial
   0
@@ -62703,7 +62703,7 @@ AcDbMText
  71
 4
   1
-1.23
+1.16
   7
 Arial
   0
@@ -62759,7 +62759,7 @@ AcDbMText
  71
 4
   1
-0.57
+0.56
   7
 Arial
   0
@@ -62981,7 +62981,7 @@ AcDbMText
  71
 4
   1
-0.61
+0.58
   7
 Arial
   0
@@ -63259,7 +63259,7 @@ AcDbMText
  71
 4
   1
-0.58
+0.55
   7
 Arial
   0
@@ -63315,7 +63315,7 @@ AcDbMText
  71
 4
   1
-0.10
+0.09
   7
 Arial
   0
@@ -63537,7 +63537,7 @@ AcDbMText
  71
 4
   1
-5.65
+5.32
   7
 Arial
   0
@@ -63593,7 +63593,7 @@ AcDbMText
  71
 4
   1
-1.85
+1.82
   7
 Arial
   0
@@ -63815,7 +63815,7 @@ AcDbMText
  71
 4
   1
-1.23
+1.16
   7
 Arial
   0
@@ -63871,7 +63871,7 @@ AcDbMText
  71
 4
   1
-0.51
+0.50
   7
 Arial
   0
@@ -64093,7 +64093,7 @@ AcDbMText
  71
 4
   1
-0.58
+0.55
   7
 Arial
   0
@@ -64149,7 +64149,7 @@ AcDbMText
  71
 4
   1
-0.40
+0.39
   7
 Arial
   0
@@ -64371,7 +64371,7 @@ AcDbMText
  71
 4
   1
-0.61
+0.58
   7
 Arial
   0
@@ -64649,7 +64649,7 @@ AcDbMText
  71
 4
   1
-5.75
+5.58
   7
 Arial
   0
@@ -64705,7 +64705,7 @@ AcDbMText
  71
 4
   1
-1.98
+1.96
   7
 Arial
   0
@@ -66275,7 +66275,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T19:06:52.771637+00:00
+1.4.5 @ 2026-12-25T23:56:57.431284+00:00
   0
 VISUALSTYLE
   5
@@ -72837,7 +72837,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T19:07:05.742084+00:00
+1.4.5 @ 2026-12-25T23:57:10.304871+00:00
   0
 ENDSEC
   0

@@ -128,6 +128,7 @@ def crates(rows, cfg):
     C = cfg["packing"]; c = C["crate"]; U = []; box = {}; wide = cfg["fleet"]; tall = min(f["deck_m"][2] for f in wide.values() if f["deck_m"][2] > 2)
     for n, r in enumerate(rows):
         lay = r["layers"] or C["stackable"] if "layers" in r else C["layers"].get(r["kind"], 2)
+        if r.get("kind") in ("granite_roof", "granite_eave") and r["l"] > C["long_bar"]["over_m"]: lay = C["long_bar"]["layers"]
         if r["source"] == "steel" and C["split_wide_steel"] and r["w"] > 2.55: r = dict(r, w=r["w"] / 2, h=r["h"] * 2)                               # a ring wider than a truck, in two bolted halves
         if r["t"] * 1000 > C["crate_kg"] or r["source"] == "steel": U.append(dict(parts=[n], t=r["t"], h=r["h"], w=r["w"], l=r["l"], layers=lay, source=r["source"], fam=r["kind"])); continue
         q = (r["kind"], r["source"]); b = box.get(q)
@@ -356,6 +357,9 @@ def prepare(cfg):
         if cfg["pieces"]["house"]: os.environ["ROCKHOUSE_ROOT"] = str(cfg["pieces"]["house"])
         import takeoff as TK
         path = Path(cfg["pieces"]["bill"]); path = path if path.is_absolute() else TK.ROOT / path; bill = json.loads(path.read_text()); rows, B, P, h = TK.stone_and_steel(cfg, bill); val, freight = TK.values(bill); X.update(what=f"this house, bill {path}", bill=bill, B=B, P=P, h=h, val=val, freight=freight, TK=TK)
+    K = cfg["site"]; lift = [r for r in rows if r["t"] * 1.1 > K["forklift_t"]]                     # with slings: the telehandler cannot take these off a truck, the site crane does
+    for r in lift: r["extra_h"] += K["crane_lift_h"]
+    X["by_crane"] = dict(pieces=len(lift), tonnes=round(sum(r["t"] for r in lift), 1), codes=sorted({r["code"] for r in lift}), crew_hours=round(len(lift) * K["crane_lift_h"]))
     set_hours(rows, cfg); H, days, per, crews = programme(rows, cfg, cal); X.update(rows=rows, hours=H, days=days, per=per, crews=crews); U = crates(rows, cfg); src = defaultdict(list)
     for u in U: src[u["source"]].append(u)
     value = {}
@@ -369,8 +373,7 @@ def prepare(cfg):
     if new: print(f"note: no source called {', '.join(new)} in the inputs; using the distance and trucks of 'default'")
     X["streams"] = [Stream(o, sorted(u, key=lambda u: (u["day"], u["parts"][0])), cfg, value.get(o)) for o, u in src.items()]; X["kinds"] = [v for v in cfg["fleet"] if any(v in s.veh for s in X["streams"])]
     K = cfg["site"]; big = max(rows, key=lambda r: r["t"]); X["heaviest"] = dict(code=big["code"], t=round(big["t"], 2)); X["warn"] = []
-    for name, lim in (("crane at full reach", K["crane_t"]), ("telehandler", K["forklift_t"])):
-        if big["t"] * 1.1 > lim: X["warn"].append(f"{big['code']} weighs {big['t']:.1f} t ({big['t'] * 1.1:.1f} with slings): over the {lim} t of the {name}")
+    if big["t"] * 1.1 > K["crane_t"]: X["warn"].append(f"{big['code']} weighs {big['t']:.2f} t ({big['t'] * 1.1:.2f} with slings): over the {K['crane_t']} t of the crane at full reach")
     return X
 
 
@@ -396,12 +399,12 @@ def verify(X, L):
     return done
 
 
-def verify_house(X):
+def verify_house(X):                                                                # the heater stack carries no stone: its box only reaches under the planks notched round it
     rows, bill, TK, B, P = X["rows"], X["bill"], X["TK"], X["B"], X["P"]; stone = [t for t in bill["pieces"] if t["kind"] != "steel"]; C = Counter(r["code"] for r in rows if r["source"] != "steel"); T = {t["code"]: t["count"] for t in stone if t["kind"] != "granite_stack"}
     assert all(C[k] == n for k, n in T.items()) and sum(C.values()) == sum(t["count"] for t in stone); ft3 = sum(r["m3"] for r in rows if r["source"] != "steel") / TK.M3; want = sum(t["count"] * t["ft3"] for t in stone); assert abs(ft3 - want) < 2e-4 * want and len(rows) - sum(C.values()) == sum(t["count"] for t in bill["pieces"] if t["kind"] == "steel")
     pos = np.empty(len(P), int); pos[[r["piece"] for r in rows]] = np.arange(len(rows)); pairs = 0; ok = np.array([p.kind not in ("steel", "granite_sill") for p in P])
     for i in np.nonzero(ok)[0]:
-        c = np.nonzero(np.abs(B[:, 5] - B[i, 2]) < .07)[0]; ox = np.minimum(B[c, 3], B[i, 3]) - np.maximum(B[c, 0], B[i, 0]); oy = np.minimum(B[c, 4], B[i, 4]) - np.maximum(B[c, 1], B[i, 1]); c = c[(ox > .3) & (oy > .3) & (np.array([P[k].kind != "granite_sill" for k in c], bool) if len(c) else True)]; pairs += len(c); assert (pos[c] < pos[i]).all(), f"{P[i].code} is set before the stone under it"
+        c = np.nonzero(np.abs(B[:, 5] - B[i, 2]) < .07)[0]; ox = np.minimum(B[c, 3], B[i, 3]) - np.maximum(B[c, 0], B[i, 0]); oy = np.minimum(B[c, 4], B[i, 4]) - np.maximum(B[c, 1], B[i, 1]); c = c[(ox > .3) & (oy > .3) & (np.array([P[k].kind not in ("granite_sill", "granite_stack") for k in c], bool) if len(c) else True)]; pairs += len(c); assert (pos[c] < pos[i]).all(), f"{P[i].code} is set before the stone under it"
     return [f"the bill: {sum(C.values()):,} stones of {len(T)} catalogue types and {ft3:,.0f} ft3 (bill {want:,.0f}) match", f"build order: in {pairs:,} pairs where one stone bears flat on another, the lower is set first"]
 
 
@@ -453,7 +456,7 @@ def write(X, L, out):
     for name, q in (("days.csv", T), ("rates.csv", R)):
         with open(out / name, "w", newline="") as f: w = csv.DictWriter(f, q[0].keys()); w.writeheader(); w.writerows(q)
     chart(X, T, out / "stock.png"); work = [t for t in T if t["setting"]]; c = cost(L, cfg, cal); lb = bound(X["streams"], cfg, cal); dy = Counter(q for *_, q in L)
-    S = dict(what=X["what"], pieces=len(rows), tonnes=round(sum(r["t"] for r in rows), 1), heaviest=X["heaviest"], warnings=X["warn"], crews=round(X["crews"], 2), crew_hours=round(X["hours"]), working_days=X["days"], first=iso(rows[0]["day"]), last=iso(rows[-1]["day"]), tonnes_set_a_working_day=round(sum(r["t"] for r in rows) / X["days"], 2), loads=len(L), loads_by_truck=dict(Counter(v for *_, v, q in L)), loads_by_source=dict(Counter(s.name for s, *_ in L)),
+    S = dict(what=X["what"], pieces=len(rows), tonnes=round(sum(r["t"] for r in rows), 1), heaviest=X["heaviest"], by_crane=X["by_crane"], warnings=X["warn"], crews=round(X["crews"], 2), crew_hours=round(X["hours"]), working_days=X["days"], first=iso(rows[0]["day"]), last=iso(rows[-1]["day"]), tonnes_set_a_working_day=round(sum(r["t"] for r in rows) / X["days"], 2), loads=len(L), loads_by_truck=dict(Counter(v for *_, v, q in L)), loads_by_source=dict(Counter(s.name for s, *_ in L)),
              rates=R, busiest_week=peak, busiest_day=max(dy.values()), trucks_given={v: cfg["fleet"][v]["count"] for v in X["kinds"]}, trucks_needed=trucks_needed(X, L), median_stock_t=float(np.median([t["stock_t"] for t in work])), median_working_days_ahead=float(np.median([t["working_days_ahead"] for t in work])), peak_stock_t=max(t["stock_t"] for t in T), peak_yard_m2=round(float(yard_use(L, cal).max())), cost_mid={k: round(v) for k, v in c.items()}, trucks_low_mid_high=[round(cost(L, cfg, cal, k)["trucks"]) for k in CASE], floor=round(lb), gap=round((c["total"] - lb) / lb, 3))
     return S
 
@@ -464,6 +467,8 @@ def show(S, cfg):
     for r in S["rates"]: print(f"  {r['stage']:{w}}  {r['start']} {r['end']}  {r['tonnes_a_week']:6.0f}  " + "  ".join(f"{r[v + '_a_week']:.1f} ({r[v + '_most_in_a_week']})".rjust(18) for v in used))
     p = S["busiest_week"]; print(f"\nPEAK      week of {p['week_of']}: {p['loads']} loads (" + ", ".join(f"{n} {N[v]}" for v, n in p["by_truck"].items()) + f"). Most in a day: {S['busiest_day']}"); print("TRUCKS    " + ", ".join(f"{N[v]}: {S['trucks_needed'].get(v, '?')} needed, {S['trucks_given'][v]} given" for v in used))
     print(f"STOCK     usually {S['median_stock_t']:,.0f} t, {S['median_working_days_ahead']:g} working days ahead. Most: {S['peak_stock_t']:,.0f} t, {S['peak_yard_m2']:,} m2 of yard"); a, b, c = S["trucks_low_mid_high"]; print(f"COST      {S['loads']} loads, ${b:,} for trucks and lifting (${a:,} to ${c:,}). With money tied up in stock: ${S['cost_mid']['total']:,}. No plan can be under ${S['floor']:,} ({S['gap']:.0%} below)")
+    c = S["by_crane"]
+    if c["pieces"]: print(f"UNLOAD    {c['pieces']:,} pieces, {c['tonnes']:,.0f} t, are over the telehandler's {cfg['site']['forklift_t']} t with slings: the site crane takes them off the truck ({c['crew_hours']} crew hours, counted)")
     for q in S["warnings"]: print("WARNING   " + q)
 
 

@@ -27,8 +27,9 @@ REJECT = yaml.safe_load((ROOT / "kit/stones.yaml").read_text())["reject"]
 
 def waste_rules(t):
     """What the quarry-waste rules (kit/stones.yaml: reject) let this type do: `reject` if it can be cut from a rejected block (it works in
-    compression only and fits the block), `split_ft2` the area of its faces nobody sees and nothing bears on, left as split."""
+    compression only and fits the block; "colour": from a sound block refused for its colour alone, which may bend and be long), `split_ft2` the area of its faces nobody sees and nothing bears on, left as split."""
     out = {}; d = sorted(t["dims"]); env = sorted(v / FT for v in REJECT["block_m"]); k = t["kind"]
+    if k in REJECT["colour"]["kinds"]: return dict(reject="colour")
     if any(w in t["name"].lower() for w in REJECT["not"]): return out                      # a lintel bends
     if k in REJECT["kinds"] and all(a <= e for a, e in zip(d, env)): out["reject"] = True
     r = REJECT["split"].get(k)
@@ -53,19 +54,19 @@ def shape(m):
     return float(m.volume()), float(t.area), faces, I, s, dims
 
 
-def cuts(m, tol=.02):
-    """(through passes, positioned faces) of a solid. Its planar faces are sorted about the axis that leaves the fewest
-    positioned: a face along the axis that runs at least 80% of the length is one pass of the saw, a face square to the
-    axis at an end is a cross-cut, anything else stops inside the piece."""
+def cuts(m, tol=.02, taper=.053):
+    """(through passes, positioned faces, run) of a solid. Its planar faces are sorted about the axis that leaves the fewest
+    positioned: a face along the axis (or within 3 degrees of it: the taper of a key) that runs at least 80% of the length is one pass of the saw,
+    a face square to the axis at an end is a cross-cut, anything else stops inside the piece. run: the length along that axis."""
     g = m.to_mesh(); t = trimesh.Trimesh(np.asarray(g.vert_properties)[:, :3], np.asarray(g.tri_verts), process=True)
     F = [list(f) for f in t.facets]; used = {i for f in F for i in f}; F += [[i] for i in range(len(t.faces)) if i not in used]; best = None
     for ax in range(3):
         lo, hi = t.vertices[:, ax].min(), t.vertices[:, ax].max(); L = hi - lo; thru = 0
         for f in F:
             n = t.face_normals[f[0]]; v = t.vertices[np.unique(t.faces[f])][:, ax]
-            thru += (abs(n[ax]) < tol and v.max() - v.min() > .8 * L) or (abs(n[ax]) > 1 - tol and (v.max() < lo + tol * L or v.min() > hi - tol * L))
+            thru += (abs(n[ax]) < taper and v.max() - v.min() > .8 * L) or (abs(n[ax]) > 1 - tol and (v.max() < lo + tol * L or v.min() > hi - tol * L))
         if best is None or (len(F) - thru, -L) < best[:2]: best = (len(F) - thru, -L, thru)
-    return best[2], best[0]
+    return best[2], best[0], -best[1]
 
 
 TURNS = [R for R in (np.array([[s * (j == q) for j in range(3)] for q, s in zip(perm, sg)], float) for perm in itertools.permutations(range(3)) for sg in itertools.product((1, -1), repeat=3)) if np.linalg.det(R) > 0]
@@ -83,6 +84,7 @@ def same(a, b, mirror=False):
 
 TRIM = [31]                                                                 # roof stones trimmed round the heater's stack (Shell.trimmed), set by pieces()
 
+FEET = [0]                                                                 # m2 of lime bed under the feet of the plates of bay-long roof bars
 LIME = [0, 0]                                                              # m2 of lime bed and m3 of levelling layer under the footings, set by pieces()
 
 
@@ -94,7 +96,7 @@ def lime(h, S):
 
 def pieces(h):
     from .pieces import Shell
-    S = Shell(h); TRIM[0] = S.trimmed; LIME[:] = lime(h, S); K = S.kit; n = defaultdict(int); types = defaultdict(lambda: dict(n=0, hands=set())); steel_ft3 = floor_ft3 = 0; out = []
+    S = Shell(h); TRIM[0] = S.trimmed; LIME[:] = lime(h, S); K = S.kit; FEET[0] = round(sum(p.part == "granite_struts" for p in S.P) * K.R.plate_w * K.R.strut * .0254 ** 2, 1) if K.bay else 0; n = defaultdict(int); types = defaultdict(lambda: dict(n=0, hands=set())); steel_ft3 = floor_ft3 = 0; out = []
     for p in S.P:
         if p.code: n[p.code] += 1; continue
         v, a, f, I, s, dims = shape(p.m); floor = p.kind == "steel" and p.key[0] == 1       # pieces.Shell.steel: 1 = floors, posts and curbs; the roof has none since 2026-12-22
@@ -102,8 +104,8 @@ def pieces(h):
         t = types[k]; t.update(kind=p.kind, mat=p.mat, ft3=v, ft2=a, faces=f, dims=dims, grade="floor" if floor else "frame"); t["n"] += 1
         if s: t["hands"].add(s)
     for code in sorted(n, key=lambda c: (K.types[c]["kind"], -n[c], c)):
-        t = K.types[code]; m = K.solid(code).scale((1 / 12,) * 3); v, a, f, I, s, dims = shape(m); thru, pos = cuts(m)
-        out.append(dict(id=code, code=code, name=t["name"], kind=t["kind"], mat=t["mat"], count=n[code], ft3=round(v, 3), ft2=round(a, 2), faces=f, passes=int(thru), positioned=int(pos),
+        t = K.types[code]; m = K.solid(code).scale((1 / 12,) * 3); v, a, f, I, s, dims = shape(m); thru, pos, run = cuts(m)
+        out.append(dict(id=code, code=code, name=t["name"], kind=t["kind"], mat=t["mat"], count=n[code], ft3=round(v, 3), ft2=round(a, 2), faces=f, passes=int(thru), positioned=int(pos), run_ft=round(float(run), 2),
                         dims=[round(d, 2) for d in dims], chiral=False)); out[-1].update(waste_rules(out[-1]))
     for i, q in enumerate(out):                                           # the other hand in the same stone; the same shape in the other stone
         for r in out[:i]:
@@ -207,7 +209,7 @@ def kitchen(h):
 
 def build(h=None):
     h = h or House(); P, steel, floor = pieces(h)
-    return dict(**({"lime_bed_m2": LIME[0]} if LIME[0] else {}), **({"footing_pad_m3": LIME[1]} if LIME[1] else {}), version=h.p["project"].get("version", "v1"), pieces=P, steel_ft3=steel, steel_floor_ft3=floor, heater=heater(h), services=services(h), fitout=fitout(h), kitchen=kitchen(h), **rest(h))
+    return dict(**({"lime_bed_m2": LIME[0]} if LIME[0] else {}), **({"footing_pad_m3": LIME[1]} if LIME[1] else {}), **({"plate_bed_m2": FEET[0]} if FEET[0] else {}), version=h.p["project"].get("version", "v1"), pieces=P, steel_ft3=steel, steel_floor_ft3=floor, heater=heater(h), services=services(h), fitout=fitout(h), kitchen=kitchen(h), **rest(h))
 
 
 if __name__ == "__main__":

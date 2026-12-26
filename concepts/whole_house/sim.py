@@ -6,7 +6,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT)); OUT = Path(os.environ.get("WH_OUT") or ROOT / "out/whole_house"); G = 9.81; F = .3048
 KN, KT, BETA = 5e9, .4, 1e-4        # joint stiffness (Pa/m, ASSUMED: sawn dry joints 1 to 10 GPa/m), shear share, damping of the joints (s): about 0.3% at 10 Hz, so friction does the damping
 _so, _cu = OUT / "dem.so", Path(__file__).with_name("dem.cu")
-if not _so.exists() or _so.stat().st_mtime < _cu.stat().st_mtime: subprocess.run(["nvcc", "-O3", "-shared", "-Xcompiler", "-fPIC", "-o", str(_so), str(_cu)], check=True)
+if not _so.exists() or _so.stat().st_mtime < _cu.stat().st_mtime: OUT.mkdir(parents=True, exist_ok=True); subprocess.run(["nvcc", "-O3", "-shared", "-Xcompiler", "-fPIC", "-o", str(_so), str(_cu)], check=True)
 C = ctypes.CDLL(str(_so)); f4 = lambda a: np.ascontiguousarray(a, np.float32); p = lambda a: a.ctypes.data_as(ctypes.c_void_p) if a is not None else None; cf = ctypes.c_float
 
 
@@ -46,8 +46,21 @@ def house(mu=.6, snow_kpa=.8, floors=True, live=0.):
     def put(i, kg, down=True): m[i] += kg; load[i, 2] -= kg * G * down
     # the roof skin on the planks under it
     pl = np.nonzero(np.char.endswith(kind.astype(str), "plank"))[0]; tp = cKDTree(np.c_[cen[pl][:, :2]]); w = 0
+    bars = []                                                 # bay-long bars (over 60 in) do not rest at their middle: each plate's share goes to the plank its foot stands on
+    if S.kit.bay:
+        from rockhouse.calcs.bayroof import facts
+        Fc = facts(h); bars = [(i, b) for i, b in enumerate(Fc["bars"]) if b["n"] > 60]
+        for i, b in bars:
+            mine = [p for p in Fc["plates"] if p["bar"] == i]
+            for p in mine:
+                c = np.array(S.F[p["side"]].at(p["u"], p["foot"], 0))[:2, 3] / 12 * F; near = np.nonzero((box[pl][:, 0] <= c[0]) & (c[0] <= box[pl][:, 3]))[0]
+                kg = b["weight"] / G * 1000 / len(mine); put(pl[near[np.argmin(np.abs(cen[pl][near, 1] - c[1]))]], kg); w += kg
+    moved = {b["piece"] for _, b in bars}; assert len(moved) == len(bars), "two bars under one key"
     for q in S.P:
-        if q.part in ("granite_roof_S", "granite_roof_N", "granite_struts", "roof_strips", "granite_eave", "granite_verge", "granite_ridge") and q.kind != "granite_plank": b = np.array(q.m.bounding_box()) * F; c = (b[:3] + b[3:]) / 2; kg = q.m.volume() * F ** 3 * 26.5 / G * 1000; put(pl[tp.query(c[:2])[1]], kg); w += kg
+        if q.part in ("granite_roof_S", "granite_roof_N", "granite_struts", "roof_strips", "granite_eave", "granite_verge", "granite_ridge") and q.kind != "granite_plank":
+            b = np.array(q.m.bounding_box()) * F; c = (b[:3] + b[3:]) / 2; kg = q.m.volume() * F ** 3 * 26.5 / G * 1000
+            if (q.kind, str(q.key)) in moved: continue
+            put(pl[tp.query(c[:2])[1]], kg); w += kg
     info["roof skin t"] = w / 1000; pa = (box[pl][:, 3] - box[pl][:, 0]) * (box[pl][:, 4] - box[pl][:, 1]); 
     for i, a in zip(pl, pa): put(i, a * snow_kpa * 1000 / G)
     info["snow t"] = pa.sum() * snow_kpa / G

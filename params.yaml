@@ -1,6 +1,6 @@
 # RockHouse parameters. Lengths in FEET unless the key says otherwise. x = east, y = north, z = up.
 # Origin: inner sandstone face of the west gable / south wall, z = 0 at finished main floor.
-project: {name: RockHouse, version: v2, address: "Muskoka / Canadian Shield, Ontario (site to be confirmed)", rev: C, date: "2026-12-18",
+project: {name: RockHouse, version: v2, address: "Muskoka / Canadian Shield, Ontario (site to be confirmed)", rev: D, date: "2026-12-25",
   status: "ISSUED FOR ENGINEERING REVIEW - NOT FOR CONSTRUCTION"}
 
 plan: {length: 112.0, depth: 50.0, wing: 36.0, hall: 36.0, cross_wall: 2.0}
@@ -21,8 +21,19 @@ levels: {grade: -1.5, rock: -3.5, basement: -14.0, main: 0.0, second: 14.0, atti
 # strut_*: under each roof bar two granite plates, strut_in thick and strut_w wide along the bar, strut_at either side of its middle, both feet in the plank's one
 # rebate, one leaning up the slope and one down (plan y of the middle of foot and head from the bar's lower nose): they hold the bar in an earthquake
 # with no glass and no steel (concepts/allstone/shake.py). Under the ridge the plates stand plumb in the ridge plank's channel.
-roof: {pitch_deg: 49.398705355, plank_z0: 35.0833333, plank_in: 14.0, plank_hall_in: 17.5, cavity_in: 1.0, cg_in: 13.0, strut_in: 0.75, strut_w: 4.5, strut_lean: {foot: [36.8125, 37.25], head: [42.3, 34.0]}, strut_at: 8.0, ridge_strip: 2.25, boards: {top: 6.5, lap: 4.0, side: 3.0, slot: 0.5, chan: 1.5, chan_d: 0.75}, eave_break_in: 4.0, eave_break_hall_in: 1.0, granite_in: 18.0, overhang: 1.5, wing_overhang: 1.5,
-  verge: 1.25, hall_past: 0.25, course: 2.3048861, seat_in: 6.0, seat_rise_in: 7.0}
+roof: {pitch_deg: 49.398705355, plank_z0: 35.0833333, plank_in: 14.0, plank_hall_in: 17.5, cavity_in: 1.0, cg_in: 13.0, strut_in: 0.75, strut_w: 4.5, strut_lean: {foot: [36.8125, 37.25], head: [42.3, 34.0]}, strut_at: 8.0, ridge_strip: 2.25, boards: {top: 6.5, lap: 4.0, side: 3.0, slot: 0.5, chan: 1.5, chan_d: 0.75}, eave_break_in: 4.0, eave_break_hall_in: 1.0, granite_in: 18.0,
+  bars: bay, overhang: 1.5, wing_overhang: 1.5,
+  verge: 1.25, hall_past: 0.25, course: 2.3048861, seat_in: 6.0, seat_rise_in: 7.0,
+  # bars (owner, 2026-12-25): bay = most bars two courses high and as long as a rib bay; short = the 36 in bars of before, one course high (RH_ROOF_BARS tries one without editing).
+  # bay: the same section, joints, gables, eaves, ridge and stack; only the bars are bigger. strut_*: heavier plates (1.18 in: a stock 30 mm slab; 7.5 in wide: narrower ones let the stones slide along the roof in the design earthquake, 2 cm at 6.5).
+  # dU_gaps: ISO 6946 Annex F level 1 for this roof's U (BR 443 4.8.1: level 2 is for air that can circulate between the warm and cold sides; here two layers of boards, joints staggered, lie on the planks). lanes: where a plate
+  # starts from its bar's end (verge: from an outer end, clear of the 6 in leg). strut_lean: one-course bars, two lanes an end with A in the outer one (their two feet share one
+  # rebate). double: two-course bars, both plates of an end in ONE lane, so that all stand over the ribs: plate A in the bar's own rebate leaning up the slope, plate B in the
+  # next one up leaning down, each head in its own slot (plan in from the bar's lower corner; lean .26 both, .28 g and more either way along the slope). heel: the plank's
+  # rebate, 8 3/4 in up from the lower bed so that A clears its riser. step_in: at the two joints beside the hall's low roof the one-course bars' plates stand so much
+  # further in, at both ends: the planks there hang 33 in past a rib. max_in, short_in: no roof stone is longer than max_in; a longer run between two joints is cut into
+  # a short_in stone at the rib and the rest, so that a 3.3 m block, an ordinary bridge saw and the transport plan's crane will do. hall_sides: the two joints of the hall's one-course row from the hall roof's two sides
+  bay: {strut_in: 1.18, strut_w: 7.5, dU_gaps: 0.01, heel: 2.5, lanes: [1.0, 9.0], verge: 7.0, step_in: 9.0, max_in: 120, short_in: 36, strut_lean: {foot: [36.725, 36.98], head: [42.3, 34.0]}, double: {foot: [36.69, 55.25], head: [46.5, 49.75]}, hall_sides: [54, 66]}}
 # deck (owner, 2026-12-22: no steel): loose granite pieces, driven tight, make each roof slope one plate from gable to gable. key: a dovetail wedge dropped in grooves
 # sawn plumb through the beds of two planks, two a joint, just clear of the bearings, where a plank bends least (clear: from the seat to the key's middle): waist and end widths, depth into each plank, taper a side, z range over the
 # upper plank's lower bed (it stays inside both sloping planks). tongue: a level wedge in the ends of two planks over a rib or a cross wall: height, depth into each, length, taper, z

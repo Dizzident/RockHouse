@@ -3,9 +3,14 @@ import itertools
 from collections import defaultdict
 import numpy as np
 import pytest
-from rockhouse.model import House
-from rockhouse.pieces import PHASE, Shell, hits, lay, schedule
-from rockhouse.stone import Kit
+import yaml
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from rockhouse import rejects
+from rockhouse.model import House, ROOT
+from rockhouse.pieces import PHASE, Shell, hits, lay, marks, schedule
+from rockhouse.scene import Scene
+from rockhouse.stone import roof_bars, Kit, bay_layout, bay_rows
 from rockhouse import heater as HT
 
 
@@ -45,7 +50,7 @@ def test_every_piece_comes_from_the_catalogue(shell):
         assert p.code in K.types, p.kind; t = K.types[p.code]; used.add(p.code); assert (t["kind"], t["mat"]) == (p.kind, p.mat)
         R = np.asarray(p.T)[:, :3] * 12; assert np.allclose(R @ R.T, np.eye(3), atol=1e-9) and np.linalg.det(R) > 0, p.code
         m = K.solid(p.code).transform(p.T); v = m.volume(); assert abs(p.m.volume() - v) < 1e-6 * v and (m ^ p.m).volume() > v * (1 - 1e-6), p.code
-    assert len(used) <= 238                                                 # 238 on trial 2026-12-24: 30 in closers and the arch's legs in bonded halves (8 more shapes), window beams whole again; 200 since the top-course baffle BFc, 201 since the 96 in footing block (2026-12-22): on trial 233 with the beams in halves and 30 in closers, 227 with the four stone fixes (2026-12-23: ribs and kitchen arch in bonded halves, deep lintels, split arch fillers): the kit stays a kit: one kerfed pier block for both hands (2026-12-22)
+    assert len(used) <= (256 if roof_bars(House()) == "bay" else 238)       # bay-long roof bars: 253 when they came, a code for each length and end. Short bars: 238 on trial 2026-12-24: 30 in closers and the arch's legs in bonded halves (8 more shapes), window beams whole again; 200 since the top-course baffle BFc, 201 since the 96 in footing block (2026-12-22): on trial 233 with the beams in halves and 30 in closers, 227 with the four stone fixes (2026-12-23: ribs and kitchen arch in bonded halves, deep lintels, split arch fillers): the kit stays a kit: one kerfed pier block for both hands (2026-12-22)
 
 
 def test_every_stone_rests_on_something(shell):
@@ -68,3 +73,38 @@ def test_fingerprint_follows_the_house(tmp_path):
     from rockhouse.pieces import SOURCES, fingerprint
     for f in SOURCES: (tmp_path / f).parent.mkdir(parents=True, exist_ok=True); (tmp_path / f).write_text("a")
     a = fingerprint(tmp_path); (tmp_path / "out/model.json").write_text("b"); assert fingerprint(tmp_path) != a
+
+
+def test_bay_bars_break_joint_and_end_near_a_support():
+    """The roof of bay-long bars (params roof.bars: bay): no joint within 12 in of one in the row below, no stone over max_in, and every bar ends within 27 in of
+    a rib's line or 39 of a cross wall's (a short stone's far end; a cross wall is 60 in thick), over a gable wall, at a gable's verge or on the stack. One
+    short stone stands at the other end of its run, to keep its joint off the one below: its end is 45 in from a rib."""
+    h = House(); R = bay_rows(h); bars, _ = bay_layout(h); ribs, cross = [12 * g for g in h.frames], [12 * g for g in h.cross_lines]; J = {(s, y): [q for _, js in runs for q in js] for s, y, c, runs in R}
+    for s, y, c, _ in R:
+        if (s, y + 18 * c) in J: assert min(abs(a - b) for a in J[s, y][1:-1] for b in J[s, y + 18 * c][1:-1] if a != b or a not in (411, 933)) >= 12, (s, y)
+    ends = {v for q in bars for v in (q["x"], q["x"] + q["n"])}; free = {min(ends), max(ends), *(round(12 * v) for v in HT.STACK["x"])}
+    gable = lambda v: -12 * h.tw <= v <= 0 or 0 <= v - 12 * h.L <= 12 * h.tw
+    assert [v for v in ends - free if not (gable(v) or any(abs(v - q) <= 27 for q in ribs) or any(abs(v - q) <= 39 for q in cross))] == [555]
+    assert max(q["n"] for q in bars) <= h.p["roof"]["bay"]["max_in"]
+
+
+def test_refused_granite_on_the_roof(shell):
+    """Every roof stone is its own island of the scene file with one tone; those of the colour kinds are sorted, darkest at the eaves, palest at the ridge; the
+    planks among them share one grey and carry no mark; no other piece is marked at all."""
+    S = Scene(House()); S._shell = shell; kinds = set(yaml.safe_load((ROOT / "kit/stones.yaml").read_text())["reject"]["colour"]["kinds"])
+    S.parts = {n: None for n in rejects.PARTS}; files = S.roof_stones(); top, tone, grey = [], [], []
+    for n, d in files.items():
+        P = [p for p in shell.P if p.part == n]; v, f, rj = d["v"], d["f"], d["rj"]; e = np.c_[f[:, [0, 1]].T, f[:, [1, 2]].T]
+        k, lab = connected_components(coo_matrix((np.ones(e.shape[1]), (e[0], e[1])), shape=(len(v), len(v))), directed=False); assert k == len(P), n
+        for i, p in enumerate(P):
+            q = rj[lab == i]; assert np.ptp(q, 0).max() == 0, (n, p.kind)
+            if p.kind in kinds: top.append(p.m.bounding_box()[5]); tone.append(q[0, 0].mean())
+            else: assert p.kind == "granite_plank" and not q[0, 1:].any(); grey.append(q[0, 0])
+    assert len(tone) == sum(p.kind in kinds for p in shell.P) and np.ptp(grey, 0).max() == 0
+    T = np.array(tone)[np.argsort(top, kind="stable")]; h = np.sort(top); means = [T[(h >= a) & (h < b)].mean() for a, b in itertools.pairwise(np.linspace(h[0], h[-1] + .01, 7))]
+    assert np.all(np.diff(means) > 0), np.round(means, 3)
+    D = marks(shell.P); w = D[:, 0::rejects.MARKS, 3].ravel()[:len(shell.P)]
+    assert [i for i, p in enumerate(shell.P) if w[i] != (p.part in rejects.PARTS)] == []
+    kind = D[:, 2::rejects.MARKS, 1].ravel()[:len(shell.P)]; assert set(np.round(kind.astype(float), 3).tolist()) == {-1., 0., round(rejects.VEIN, 3)}
+    stones = [(q[:, :3] * .3048, t) for q, t in ((np.asarray(m.vert_properties, float), np.asarray(m.tri_verts, int)) for m in (p.m.to_mesh() for p in shell.P if p.kind in kinds))]
+    assert {A["vein"][3] for A in rejects.lay(stones, "sorted")[2]} == {-1, 0, 1}          # v4's marks come from lay(): full strength, whatever VEIN is

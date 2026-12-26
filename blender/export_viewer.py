@@ -44,6 +44,7 @@ def convert(old, honed=False):
     if n == "counter" and honed: return [material("counter_honed", "counter", rough=.45)], TILE["counter"], None
     if n[:-2] in ("oak", "wood") and n[-2] == "_": ax = n[-1]; n = n[:-2]
     b = next((x for x in old.node_tree.nodes if x.type == "BSDF_PRINCIPLED"), None)
+    if n == "granite_sorted": n = "granite_roof"                                # v2's sorted roof: the same photo, its stones' tones come with them (tone_colour)
     if n in ("granite", "granite_roof"): return [material(f"{n}_{k}", f"{n}_{k}", rough=ROUGH[n]) for k in "abcd"], TILE[n], None
     if n in ("granite_smooth", "detail"): return [material(n, "granite_d", rough=.35)], TILE["granite"], None
     if n == "flags_out": return [material(n, "flags", (.62, .62, .62), rough=.6)], TILE["flags"], None
@@ -129,7 +130,7 @@ def process(o):
 
 
 def tone_colour(me):
-    """v4's sorted roof: rj_tone (roof.py) as a vertex colour that reaches the .glb, rgb = tone / 1.5 and alpha 0 to tell it from the white of everything else."""
+    """The sorted roofs of v2 and v4: rj_tone (roof_rejects.py) as a vertex colour that reaches the .glb, rgb = tone / 1.5 and alpha 0 to tell it from the white of everything else."""
     t = np.empty(len(me.vertices) * 3, "f4"); me.attributes["rj_tone"].data.foreach_get("vector", t); c = np.c_[t.reshape(-1, 3) / 1.5, np.zeros(len(me.vertices))].astype("f4")
     me.color_attributes.new("tone", "FLOAT_COLOR", "POINT").data.foreach_set("color", c.ravel())
     for p in me.polygons: p.material_index = 0                               # one granite (V_granite_roof_a) for every stone: the tone is what tells them apart

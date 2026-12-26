@@ -107,3 +107,14 @@ def counts(h, pre=None, kind=None):
     """{code: count} of the stones set, optionally only codes starting with `pre` or of one kind."""
     from collections import Counter
     return Counter(p.code for p in model(h).P if p.code and (pre is None or p.code.startswith(pre)) and (kind is None or p.kind == kind))
+
+
+TONE = "sound granite that quarries refuse for its colour alone, sorted by tone: darkest at the eaves, palest at the ridge, no pink or rusty ones"
+
+
+def bar_words(h):
+    """The roof bars in a phrase, from the model."""
+    from ..stone import roof_bars
+    if roof_bars(h) != "bay": return f"{h.p['stone_unit']['roof']['width']:.0f} in long, one course high"
+    B = model(h).K.bay; n = [q["n"] for q in B]; two = sum(q["courses"] == 2 for q in B)
+    return f"{min(n)} to {max(n)} in long, {two} of the {len(B)} two courses high in one stone, most of those from rib to rib"
