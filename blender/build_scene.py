@@ -1487,6 +1487,8 @@ def main():
     d = col("detail"); bpy.context.view_layer.layer_collection.children["detail"].exclude = True
     SC.render.engine = "CYCLES"; r = SC.render; r.resolution_x, r.resolution_y = 1920, 1080; r.fps = 24; SC.view_settings.view_transform = "AgX"
     c = SC.cycles; c.samples = 48; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = "OPTIX"; c.max_bounces = 7; c.diffuse_bounces = 4; c.glossy_bounces = 3; c.transparent_max_bounces = 12; c.sample_clamp_indirect = 4; c.caustics_reflective = c.caustics_refractive = False; r.use_persistent_data = True
+    for sp in (q for w in bpy.data.screens for r in w.areas for q in r.spaces if q.type == "FILE_BROWSER" and q.params):
+        for d in (b"/" + b"-" * 200, b"//"): sp.params.directory = d        # Blender saves the last folder of its file window (the maker's home folder) in this public file; written over, then emptied
     print("objects", len(bpy.data.objects), "lights", sum(o.type == "LIGHT" for o in bpy.data.objects)); bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "rockhouse.blend"), compress=True)
     if "--glb" in sys.argv:
         for o in list(col("site").objects) + list(col("lights").objects): o.hide_render = o.hide_viewport = True
