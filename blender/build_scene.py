@@ -96,11 +96,14 @@ def v2_mats():
     """v2's own materials, made or repainted after mats(): v3 and v4 run this script's text for mats() and never come this way."""
     MAT["granite"] = granite("granite_even", [(0, (.326, .323, .318)), (1, (.340, .337, .332))], .42)      # one mid grey granite for everything people see, walls and roof (owner, 2026-12-25)
     MAT["granite_smooth"] = granite("granite_smooth_even", [(0, (.326, .323, .318)), (1, (.340, .337, .332))], .35, island=False)
+    for a in "xyz":                                   # the windows' oak in the light floor's tone (owner, 2026-12-26): the floor's colours, a little paler
+        m = MAT["oak_window_" + a] = MAT["oak_" + a].copy(); m.name = "oak_window_" + a      # than the floor's own numbers, as frames stand in shaded reveals
+        for e, c in zip(next(x for x in m.node_tree.nodes if x.type == "VALTORGB").color_ramp.elements, ((.38, .25, .148), (.555, .388, .237))): e.color = (*c, 1)
     def paint(n, c, rough):
         b = next(x for x in MAT[n].node_tree.nodes if x.type == "BSDF_PRINCIPLED"); b.inputs["Base Color"].default_value = (*c, 1); b.inputs["Roughness"].default_value = rough
     for n in ("flags", "flags_out"): next(x for x in MAT[n].node_tree.nodes if x.type == "TEX_BRICK").inputs["Color2"].default_value = (.95, .95, .95, 1)      # not a chequer of two tones
-    paint("theater_wall", (.17, .165, .16), .9); paint("dark_panel", (.17, .165, .16), .9); paint("carpet", (.055, .055, .058), 1.0)
-    for n, c, rough in (("porc_wall", (.50, .485, .455), .25), ("porc_floor", (.34, .325, .30), .42), ("porc_wall_grout", (.40, .388, .364), .8), ("porc_floor_grout", (.26, .248, .23), .8)): N(n).set(c, rough)      # the attic baths' stone-look porcelain (owner, 2026-12-25: plainer attic and basement)
+    paint("theater_wall", (.075, .075, .075), .9); paint("dark_panel", (.075, .075, .075), .9); paint("carpet", (.055, .055, .058), 1.0)
+    for n, c, rough in (("porc_wall", (.42, .405, .375), .35), ("porc_floor", (.30, .287, .265), .42), ("porc_wall_grout", (.17, .163, .15), .8), ("porc_floor_grout", (.13, .125, .115), .8)): N(n).set(c, rough)      # the attic baths' stone-look porcelain (owner, 2026-12-25: plainer attic and basement)
 
 
 def theater_faces():
@@ -419,7 +422,7 @@ def house():
     for p in sorted((OUT / "scene").glob("*.npz")):
         if p.stem == "heater_column": heater_column(); continue
         if p.stem == "heater_fire": heater_flames(); continue
-        d = np.load(p, allow_pickle=False); c = "detail" if p.stem.startswith("detail") else ("site" if str(d["mat"]) == "flags_out" else "house"); mt = str(d["mat"]); mt = ("oak_z" if "trim" in p.stem or p.stem.startswith("window_") and p.stem[-2] != "_" else "oak_y" if "stringer" in p.stem or p.stem.endswith("_y") else "oak_x") if mt == "oak" else mt; o = mesh(p.stem, *(grid_cut(d["v"], d["f"]) if p.stem.startswith(("drywall", "partitions", "theater_walls", "ceilings")) else (d["v"], d["f"])), mt, c)
+        d = np.load(p, allow_pickle=False); c = "detail" if p.stem.startswith("detail") else ("site" if str(d["mat"]) == "flags_out" else "house"); mt = str(d["mat"]); mt = ("oak_z" if "trim" in p.stem or p.stem.startswith("window_") and p.stem[-2] != "_" else "oak_y" if "stringer" in p.stem or p.stem.endswith("_y") else "oak_x") if mt == "oak" else mt; mt = mt.replace("oak", "oak_window") if p.stem.startswith(("window_frames_in", "window_liners")) else mt; o = mesh(p.stem, *(grid_cut(d["v"], d["f"]) if p.stem.startswith(("drywall", "partitions", "theater_walls", "ceilings")) else (d["v"], d["f"])), mt, c)
         if "rj" in d.files: sorted_roof(o, d["rj"])
     for s in "LR":                                                       # front door pulls move with the leaves
         o = bpy.data.objects.get("door_front_" + s)
@@ -447,8 +450,8 @@ def grid_cut(v, f, step=3.0):
 
 def porcelain():
     """The attic baths' porcelain (owner, 2026-12-25: plainer attic and basement): 24 x 48 in on the shower walls, 24 in square on the floors and the
-    bench, 1/8 in joints, set out in each bath from the shower's back corner. The faces are cut along the joints and the strips take the grout."""
-    J = .0104
+    bench, 3/16 in joints, set out in each bath from the shower's back corner. The faces are cut along the joints and the strips take the grout."""
+    J = .0156
     for o in bpy.data.objects:
         n = o.name.split(".")[0]
         if n not in ("attic_shower_lining", "floor_porc", "shower_floor", "niche_shelf", "bench_top", "bench_plinth"): continue

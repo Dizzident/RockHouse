@@ -32,6 +32,7 @@ def glb_json(p):
 def srgb_factor(m): return m.get("pbrMetallicRoughness", {}).get("baseColorFactor", [1, 1, 1, 1])[:3]
 
 
+WINDOW_OAK = (1.08, 1.14, 1.34)      # P_oak_floor's mean over P_oak's, a little paler as in Blender (frames stand in shaded reveals)
 ROOF_WARM = (1.029, .980, .941)      # v4's sorted roof: a touch warmer than v3's (roof.py: warm (1.05, 1, .96) at gain 1.13 against 1.15)
 # taps, range knobs and island lights (2026-12-25, the owner: softer silver): darker and more satin than the model's steel, or they read white
 SILVER = dict(tint=(.40, .43, .47), rough=.33)      # brushed silver: at .42 and above it reads white; the tint is cool against the warm rooms
@@ -77,6 +78,7 @@ def house(h):
         if slot in ("V_embers", "V_logs") and own: sc.update(GlowTex=1, GlowLamps=0); glow = [FIRE[slot[2:]]] * 3; s = 1          # their colour is their glow, lamps on or off
         if slot == "V_screen": tx["Tex"] = texture(OUT + "/stills/exterior_south.png"); sc["GlowTex"] = 1; glow = [1.2, 1.2, 1.2]; tint = [1, 1, 1]; s = 1
         if own and atlas == "furniture" and slot in ("V_brushed_steel", "V_chrome"): tint = SILVER["tint"]; sc["Rough"] = SILVER["rough"]
+        if own and slot == "V_oak_window": tint = WINDOW_OAK     # v2's windows: the oak photo brought to the light floor photo's tone (owner, 2026-12-26)
         if own and slot == "V_stainless": tint = STEEL["tint"]; sc.update(Rough=STEEL["rough"], Metal=STEEL["metal"])
         warm = {}
         if slot in toned: sc["Tone"] = 1; warm = dict(ToneTint=(*((1, 1, 1) if one else ROOF_WARM), 1))

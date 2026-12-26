@@ -409,9 +409,9 @@ def windows(h, proj):
     for z0_, z1_ in ((bot, Z), (H, bot + 9.6 / s2)): w.rect(-i1, z0_, -i0, z1_, "insul", "edge", lw=.3, z=1)
     KD.draw(w, KD.cut(h, M, win=WN), None, "edge", lw=.5)
     fw, sa, mu, cl = (h.p["windows"][k] for k in ("frame", "sash", "mull", "clad")); zm = Z + 2.5; xc = -wd - .175 + cl      # the cut is through the casement: clad outside, oak inside
-    w.rect(-wd - .02, Z + fw, -wd + .02, H - fw, "glass", "glass")
+    w.rect(-wd - .02, Z + fw, -wd + .124, H - fw, "glass", "glass")
     for z0_, z1_ in ((Z, Z + fw), (zm - mu / 2, zm + mu / 2), (H - fw, H)): w.rect(-wd - .175, z0_, xc, z1_, "steel", "steel", lw=.3); w.rect(xc, z0_, -wd + .175, z1_, "wood", "edge", lw=.3)
-    for z0_, z1_ in ((zm + mu / 2, zm + mu / 2 + sa), (H - fw - sa, H - fw)): w.rect(-wd + .015, z0_, -wd + .205, z1_, "wood", "edge", lw=.3)
+    for z0_, z1_ in ((zm + mu / 2, zm + mu / 2 + sa), (H - fw - sa, H - fw)): w.rect(-wd + .015, z0_, -wd + .205, z1_, "wood", "edge", lw=.3); w.rect(-wd - .155, z0_, -wd - .02, z1_, "steel", "steel", lw=.3)      # the sash and its cladding
     w.rect(.0, bot, .21, Z, "wood", "edge"); w.rect(0, H + .05, .21, top, "wood", "edge")
     for zz, lab in ((Z, f"Sill on a course joint, {ftin(Z)}"), (H, f"Head on a course joint, {ftin(H)}")): w.line([(-t - 2.5, zz), (-t - .4, zz)], "dim", lw=.5); w.text(-t - 2.5, zz + .25, lab, .085, ha="left")
     w.note((-wd, (Z + H) / 2), (.6, (Z + H) / 2), "Frame and glazing in the plane of the\ncellular glass; unit removable from inside", .1); w.note((-1.0, Z - .9), (.6, Z - 1.3), "Sandstone sill course: the deep reveal", .1)

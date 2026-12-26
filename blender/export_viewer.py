@@ -42,7 +42,8 @@ def convert(old, honed=False):
     """Blender material -> (new materials, tile, grain axis)."""
     n = old.name; ax = None
     if n == "counter" and honed: return [material("counter_honed", "counter", rough=.45)], TILE["counter"], None
-    if n[:-2] in ("oak", "wood", "pine") and n[-2] == "_": ax = n[-1]; n = "lumber" if n[:-2] == "pine" else n[:-2]
+    if n[:-2] in ("oak", "oak_window", "wood", "pine") and n[-2] == "_": ax = n[-1]; n = "lumber" if n[:-2] == "pine" else n[:-2]
+    if n == "oak_window": return [material(n, "oak", (.88, .94, 1.0), rough=ROUGH["oak"])], TILE["oak"], ax      # v2's windows: the oak, in the light floor's tone
     b = next((x for x in old.node_tree.nodes if x.type == "BSDF_PRINCIPLED"), None)
     if n == "granite_sorted": return [material(f"granite_roof_{k}", "granite_a", rough=ROUGH["granite_roof"]) for k in "abcd"], TILE["granite_roof"], None      # v2's roof: the walls' granite, its stones' tones come with them (tone_colour)
     if n == "granite_even": return [material(f"granite_{k}", "granite_a", (f, f, f), rough=ROUGH["granite"]) for k, f in zip("abcd", (1, .975, .95, .985))], TILE["granite"], None      # v2: one granite, four shades of it, under the names the game and the light bake know

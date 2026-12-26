@@ -578,15 +578,16 @@ class Scene:
     def windows(self):
         """Every window and the glazed frames round D01 and D02 come from a maker's range (owner, 2026-12-25: windows from a maker's range): light oak
         inside, dark aluminium cladding on the outer face, one casement a window with an oak sash and a lever handle, an oak board on jambs and head.
-        The areaway door D22 and the great hall's tall windows keep duplex frames."""
-        h = self.h; G, MU, OUT_, IN, LN, HD, F, RL = [], [], [], [], [], [], [], {"x": [], "y": []}; W = h.p["windows"]; w, sa, cl, m2 = W["frame"], W["sash"], W["clad"], W["mull"] / 2
+        The areaway door D22 and the great hall's tall windows keep duplex frames. From outside no oak shows (owner, 2026-12-26): the sash is clad too,
+        and the dark runs in to the glazing unit's room face, so only the bead's thin edge is oak behind the glass."""
+        h = self.h; G, MU, OUT_, IN, LN, HD, F, RL = [], [], [], [], [], [], [], {"x": [], "y": []}; W = h.p["windows"]; w, sa, m2 = W["frame"], W["sash"], W["mull"] / 2; gi = -.124
         def at(o, u0, u1, v0, v1, z0, z1):                                            # u along the wall (plan coordinate), v outward from the glass's mid plane
             s = -1 if o.wall in "SW" else 1; m = {"S": -h.win_d, "N": h.D + h.win_d, "W": -h.win_d, "E": h.L + h.win_d}[o.wall]; p, q = sorted((m + s * v0, m + s * v1))
             return box(u0, p, z0, u1, q, z1) if o.wall in "SN" else box(p, u0, z0, q, u1, z1)
         for o in h.openings:
             if o.kind == "bigwindow" or o.wall not in "SNWE": continue
             a, b, z0, z1 = o.c - o.w / 2, o.c + o.w / 2, o.z0, o.z1; bar = lambda u0, u1, zb, zt: at(o, u0, u1, -.175, .175, zb, zt)   # in the plane of the cellular glass
-            pane = at(o, a + .1, b - .1, -.02, .02, z0 + .05, z1 - .1)
+            pane = at(o, a + .1, b - .1, gi, .02, z0 + .05, z1 - .1)            # the glazing unit, 1 3/4 in (triple), its room face at gi
             if o.kind == "door" and o.level == "basement":                              # the areaway door (D22): a stainless frame, an insulated pair of leaves
                 F.append(bar(a, b, z0, z1) - at(o, a + .2, b - .2, -1, 1, z0 - 1, z1 - .2) + self.liner(o)); continue
             LN.append(self.liner(o, .06)); R = RL["x" if o.wall in "SN" else "y"]                 # R: where the oak lies flat (rails, head boards), so its grain runs along
@@ -612,6 +613,7 @@ class Scene:
                         if side and any("bedroom" in r.name.lower() and r.level == o.level and any(q[0] <= x <= q[2] and q[1] <= y <= q[3] for q in r.rects) for r in h.rooms): l0, l1 = side[-1] if x < x0 else side[0]
                 zb, zt = (zm + m2 if tr else z0 + w), z1 - w
                 fr += at(o, l0, l1, -.205, -.015, zb, zt) - at(o, l0 + sa, l1 - sa, -1, 1, zb + sa, zt - sa)      # the sash, 3/8 in proud of the frame
+                fr += at(o, l0, l1, .02, .155, zb, zt) - at(o, l0 + sa, l1 - sa, -1, 1, zb + sa, zt - sa)             # its cladding, the sash's whole width outside, 1/4 in back of the frame's
                 rail(l0 + sa, l1 - sa, zb, zb + sa); rail(l0 + sa, l1 - sa, zt - sa, zt)
                 u = l1 - sa / 2 if (l0 + l1) / 2 < o.c else l0 + sa / 2; zh = h.lv[o.level] + 3.75              # the handle on the stile next to the mullion
                 if not (zb + sa + .25 <= zh <= zt - sa - .25): zh = (zb + zt) / 2
@@ -619,7 +621,7 @@ class Scene:
             for _, m0, m1 in [m for m in h.mullions if m[0] == o.id]:                 # a partition dies into a solid mullion from the room face to the frame
                 y0, y1 = (-h.win_d - .175, -h.win_d + .175) if o.wall == "S" else (h.D + h.win_d - .175, h.D + h.win_d + .175)
                 yr = (y1 - .02, h.fin) if o.wall == "S" else (h.D - h.fin, y0 + .02); MU.append(box(m0, yr[0] + (.02 if o.wall == "S" else 0), z0 + .01, m1, yr[1] - (.02 if o.wall == "N" else 0), z1 - .01)); pane = pane - box(m0, -1, z0 - 1, m1, h.D + 1, z1 + 1)
-            clad = at(o, a - 1, b + 1, .175 - cl, 1, z0 - 1, z1 + 1); OUT_.append(fr ^ clad); IN.append(fr - clad); G.append(pane)
+            clad = at(o, a - 1, b + 1, gi, 1, z0 - 1, z1 + 1); OUT_.append(fr ^ clad); IN.append(fr - clad); G.append(pane)
         DL = []
         for o in h.openings:
             if o.wall == "E" and o.kind == "door":

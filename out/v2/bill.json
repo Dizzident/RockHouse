@@ -5926,6 +5926,8 @@
  "glazing_ft2": 2861.25,
  "ext_doors": 3,
  "int_doors": 31,
+ "glazing_tall_ft2": 614.25,
+ "side_doors": 2,
  "soil_ft3": 14278.0,
  "basement_floor_ft3": 5119.9,
  "basement_gravel_ft3": 1706.6,
