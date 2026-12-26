@@ -1,6 +1,6 @@
 # A simpler roof skin for v2 (study, 2026-12-25; a proposal, nothing adopted)
 
-**Since this study, v2 took the roof of `concepts/v2_roof` on 2026-12-25 (the house is 23.31 / 52.32 / 90.49 million now); the figures below are from before.**
+**Since this study, v2 took the roof of `concepts/v2_roof` on 2026-12-25 (the house is 23.4 / 52.6 / 91.2 million now); the figures below are from before.**
 
 **v2's granite roof skin is 30% of the price of the house: $19.8M of $66.1M (middle, markups in).** It is 1,991 bars of 0.65 m2 with about 40 sawn faces each that stop inside the stone, on 4,166 small plates. v3's roof, plain lapped slabs, does the same job with six faces and a few straight saw cuts. This study puts v3's roof on v2.
 

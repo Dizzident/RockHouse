@@ -357,6 +357,6 @@ def catalogue(h, proj):
     st = sum(p["count"] for p in P); prog = sum("shape_of" not in p for p in P); pairs = sum("mirror" in p for p in P) // 2; ft3 = sum(p["count"] * p["ft3"] for p in P)
     sh.ptext(.8, 23.45, f"{st:,} STONES OF {len(P)} TYPES, {prog} PROGRAMS ({pairs} LEFT AND RIGHT PAIRS), {ft3:,.0f} CU FT, FROM {f.relative_to(ROOT)}", .15, bold=True)
     sh.ptext(.8, 1.05, "Set: pieces in the model. Faces: plane faces of the solid. Posn: faces that need a positioned cut (kerf, skewback, seat, notch); the rest are through saw passes. "
-             "Block, the quarry block a stone may come from: reject = an odd block (stone only squeezed, fits 1.5 x 1.0 x 0.8 m, sounded for cracks); colour = a sound block refused for its colour alone (up to 10 ft 8 in long, sounded, sorted by tone: darkest at the eaves, palest at the ridge, no pink or rusty ones); prime = the rest. "
+             "Block, the quarry block a stone may come from: reject = an odd block (stone only squeezed, fits 1.5 x 1.0 x 0.8 m, sounded for cracks); colour = a sound block refused for its colour alone (up to 10 ft 8 in long, sounded; the roof's sorted by tone: darkest at the eaves, palest at the ridge, no pink or rusty ones; the footings' of any tone); prime = the rest. "
              "Program: a type cut by another type's program (same shape), or the other hand of a left/right pair. Shaded rows are group totals. Sizes are in rockhouse.stone.Kit, the main types also in out/stl.", .1, wrap=300)
     return sh

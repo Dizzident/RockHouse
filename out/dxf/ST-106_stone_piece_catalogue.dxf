@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461400.7895486113
+2461400.838217593
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461400.7896875
+2461400.838449074
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{6B038175-3B71-4683-B7E2-73C7D82D8460}
+{F7F2C2BF-FA70-4B8F-9588-199EF3F1FDD5}
   9
 $VERSIONGUID
   2
-{D489276A-AD95-4FAA-AEE3-83EEF3EAA9D9}
+{08DB5B4D-661D-4896-AB0D-4CC4A13292D0}
   9
 $EXTNAMES
 290
@@ -25717,7 +25717,7 @@ AcDbMText
  71
 4
   1
-prime
+colour
   7
 Arial
   0
@@ -77609,9 +77609,9 @@ AcDbMText
   3
 Set: pieces in the model. Faces: plane faces of the solid. Posn: faces that need a positioned cut (kerf, skewback, seat, notch); the rest are through saw passes. Block, the quarry block a stone may come from: reject = an odd block (stone only squeeze
   3
-d, fits 1.5 x 1.0 x 0.8 m, sounded for cracks);\Pcolour = a sound block refused for its colour alone (up to 10 ft 8 in long, sounded, sorted by tone: darkest at the eaves, palest at the ridge, no pink or rusty ones); prime = the rest. Program: a type
+d, fits 1.5 x 1.0 x 0.8 m, sounded for cracks);\Pcolour = a sound block refused for its colour alone (up to 10 ft 8 in long, sounded; the roof's sorted by tone: darkest at the eaves, palest at the ridge, no pink or rusty ones; the footings' of any to
   1
- cut by another type's program (same shape), or the other hand of a left/right pair. Shaded rows\Pare group totals. Sizes are in rockhouse.stone.Kit, the main types also in out/stl.
+ne); prime = the rest. Program: a type cut by another type's program (same shape), or the other\Phand of a left/right pair. Shaded rows are group totals. Sizes are in rockhouse.stone.Kit, the main types also in out/stl.
   7
 Arial
   0
@@ -78721,7 +78721,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-25T23:56:57.023649+00:00
+1.4.5 @ 2026-12-26T01:07:02.718387+00:00
   0
 VISUALSTYLE
   5
@@ -85283,7 +85283,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-25T23:57:09.836337+00:00
+1.4.5 @ 2026-12-26T01:07:22.013277+00:00
   0
 ENDSEC
   0

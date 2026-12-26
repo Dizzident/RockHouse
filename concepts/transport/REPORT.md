@@ -18,7 +18,7 @@ Most prices are ASSUMED or come from a provincial rate schedule. None is a quote
 | 25 | $320,000 | **$509,000** | $773,000 | $361,000 | $37 (24 to 57) |
 | 50 | $344,000 | **$530,000** | $849,000 | $373,000 | $39 (25 to 62) |
 | 100 | $446,000 | **$669,000** | $1,041,000 | $466,000 | $48 (32 to 75) |
-| 200 | $634,000 | **$924,000** | $1,391,000 | $629,000 | $65 (44 to 98) |
+| 200 | $636,000 | **$927,000** | $1,394,000 | $631,000 | $65 (45 to 99) |
 
 The table puts every supplier at the same distance. If the quarry and the other suppliers differ, use the shell-stone rule for the quarry, and $112,000 + $920 x km for the rest.
 
@@ -66,15 +66,15 @@ At 100 km, mid prices, each shipped only with its own kind.
 
 ### Where the stone is cut matters more than the distance
 
-About 2.36 t of raw block goes into 1 t of finished stone, at the yields in `kit/stones.yaml`.
+About 2.40 t of raw block goes into 1 t of finished stone, at the yields in `kit/stones.yaml`.
 
 | Cut where | Tonnes hauled | Haulage at 100 km | $ a finished tonne |
 |---|---|---|---|
 | **At the quarry** | 9,700 | **$433,000** | **$45** |
-| On site, waste tipped 15 km away | 35,900 | $1,205,000 | $125 |
-| In a town shop 60 km from the quarry | 32,400 | $1,286,000 | $133 |
+| On site, waste tipped 15 km away | 36,600 | $1,228,000 | $127 |
+| In a town shop 60 km from the quarry | 32,800 | $1,300,000 | $135 |
 
-**Cut at the quarry.** It saves about $770,000 or more in trucking, and the waste stays where it can be crushed and sold.
+**Cut at the quarry.** It saves about $790,000 or more in trucking, and the waste stays where it can be crushed and sold.
 
 ### The rock you dig out
 
@@ -83,11 +83,11 @@ About 2.36 t of raw block goes into 1 t of finished stone, at the yields in `kit
 
 ## The freight price already in the cost file
 
-`kit/costs.yaml` has $40 to $150 a tonne, "quarry to plant to site", or about $907,000 at mid.
+`kit/costs.yaml` has $40 to $150 a tonne, "quarry to plant to site", or about $918,000 at mid.
 
 - **It is too high if the stone is cut at the quarry.** At 100 km I get $32 to $75, mid $48. Its $95 mid matches a quarry about 350 km away.
-- **It is about right if the stone is cut in a town shop:** $133 at mid. But it is multiplied by finished tonnes only, so it hides why.
-- **My suggestion:** use $30 + $0.18 x km a finished tonne at mid, for stone cut at the quarry. At 100 km that takes about $440,000 off the mid price before markups. I have not changed the file.
+- **It is about right if the stone is cut in a town shop:** $135 at mid. But it is multiplied by finished tonnes only, so it hides why.
+- **My suggestion:** use $30 + $0.18 x km a finished tonne at mid, for stone cut at the quarry. At 100 km that takes about $450,000 off the mid price before markups. I have not changed the file.
 
 ## What the planning program does
 

@@ -32,6 +32,7 @@ def waste_rules(t):
     if k in REJECT["colour"]["kinds"]: return dict(reject="colour")
     if any(w in t["name"].lower() for w in REJECT["not"]): return out                      # a lintel bends
     if k in REJECT["kinds"] and all(a <= e for a, e in zip(d, env)): out["reject"] = True
+    elif k in REJECT["colour"].get("long", []): out["reject"] = "colour"
     r = REJECT["split"].get(k)
     if r:
         z = r["course"]; z = min(d) if z == "least" else min(d, key=lambda q: abs(q - z / 12)); p = list(d); p.remove(z)

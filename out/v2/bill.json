@@ -45,6 +45,7 @@
     8.0
    ],
    "chiral": false,
+   "reject": "colour",
    "split_ft2": 47.25
   },
   {

@@ -34,7 +34,7 @@ Every bar under the ridge row has a weep 18 in from both ends, so a length has o
 | roof bars of refused granite sorted by tone: roof | 6.84 / 17.89 / 32.32 | 2.60 / 6.72 / 12.27 |
 | the same: house | 27.86 / 64.23 / 111.62 | 23.59 / 52.99 / 91.42 |
 
-**The final prices**, with the price book as it now is, low / mid / high, C$M: the house 23.31 / 52.32 / 90.49, of which the roof 2.86 / 7.66 / 14.30. The price rows above and below this line were made with the price book as it was before two corrections (the tapered sides of the keys count as passes of the saw; a pass is priced by the length of its run).
+**The final prices**, with the price book as it now is, low / mid / high, C$M: the house 23.31 / 52.32 / 90.49, of which the roof 2.86 / 7.66 / 14.30. (Since then the footings are priced as granite, which they are, and not as sandstone: the house 23.39 / 52.64 / 91.21.) The price rows above and below this line were made with the price book as it was before two corrections (the tapered sides of the keys count as passes of the saw; a pass is priced by the length of its run).
 
 With stones up to 13 ft the roof would cost 3.18 / 7.97 / 14.68 and the house 24.17 / 54.25 / 93.85: that is what the shorter stones cost.
 All prices are estimates from kit/costs.yaml. Long prime bars are priced per m3 like short ones, which a quarry has not confirmed.

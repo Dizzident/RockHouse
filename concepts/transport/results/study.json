@@ -1,5 +1,5 @@
 {
- "what": "this house, bill /games/Projects/RockHouse-roof/out/v2/bill.json",
+ "what": "this house, bill out/v2/bill.json",
  "tonnes": {
   "granite": 5393.1,
   "sandstone": 4267.4,
@@ -103,18 +103,18 @@
   },
   "200": {
    "low": {
-    "stone": 429338,
-    "all": 634177
+    "stone": 430871,
+    "all": 635710
    },
    "mid": {
-    "stone": 629002,
-    "all": 924369
+    "stone": 631248,
+    "all": 926616
    },
    "high": {
-    "stone": 948896,
-    "all": 1390890
+    "stone": 952282,
+    "all": 1394276
    },
-   "loads": 437
+   "loads": 438
   }
  },
  "per_load": {
@@ -170,39 +170,39 @@
  "plan": {
   "loads": 319,
   "trucks": 505066,
-  "money_and_moves": 71658,
-  "total": 576724,
+  "money_and_moves": 72181,
+  "total": 577247,
   "peak_yard_m2": 2402
  },
- "floor": 510976,
- "gap": 0.129,
+ "floor": 511531,
+ "gap": 0.128,
  "baselines": {
   "full": {
    "loads": 393,
    "trucks": 624459,
-   "money_and_moves": 35730,
-   "total": 660189,
+   "money_and_moves": 35916,
+   "total": 660375,
    "peak_yard_m2": 368,
    "most_loads_a_day": 5
   },
   "family": {
    "loads": 310,
    "trucks": 492046,
-   "money_and_moves": 625246,
-   "total": 1117293,
+   "money_and_moves": 628858,
+   "total": 1120905,
    "peak_yard_m2": 5565,
    "most_loads_a_day": 75
   },
   "daily": {
    "loads": 880,
    "trucks": 1379351,
-   "money_and_moves": 17630,
-   "total": 1396982,
+   "money_and_moves": 17755,
+   "total": 1397106,
    "peak_yard_m2": 302,
    "most_loads_a_day": 5
   }
  },
- "freight_in_cost_py_mid": 906793,
+ "freight_in_cost_py_mid": 917748,
  "per_family": [
   {
    "family": "cellular glass",
@@ -312,7 +312,7 @@
    "full_by": "weight",
    "per_t": 43,
    "per_m3": 116,
-   "share_of_price": 0.043
+   "share_of_price": 0.036
   },
   {
    "family": "granite_pier",
@@ -656,21 +656,21 @@
   }
  },
  "cut_where": {
-  "raw_per_finished": 2.36,
+  "raw_per_finished": 2.4,
   "at_quarry": {
    "t": 9661,
    "cost": 433498,
    "per_finished_t": 45
   },
   "on_site": {
-   "t": 35867,
-   "cost": 1205251,
-   "per_finished_t": 125
+   "t": 36622,
+   "cost": 1227838,
+   "per_finished_t": 127
   },
   "in_town": {
-   "t": 32424,
-   "cost": 1285729,
-   "per_finished_t": 133
+   "t": 32802,
+   "cost": 1300008,
+   "per_finished_t": 135
   }
  }
 }

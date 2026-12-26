@@ -37,7 +37,8 @@ stones:
 # skin: faces the weather for 10,000 years. backing: sheltered structure (walls, ribs, planks).
 slots:
   skin:    {default: grey_granite, kinds: [granite_wall, granite_pier, granite_roof, granite_eave, granite_verge, granite_ridge, granite_sill, granite_head, granite_baffle, granite_plank, granite_tie, granite_key, granite_strip, granite_strut, granite_stack]}
-  backing: {default: quartz_sandstone, kinds: [sandstone_wall, sandstone_rib, sandstone_plank, footing]}
+  backing: {default: quartz_sandstone, kinds: [sandstone_wall, sandstone_rib, sandstone_plank]}
+  footing: {default: grey_granite, kinds: [footing]}      # drawn and checked in granite; priced as sandstone by mistake until 2026-12-25 (0.3M too low in the middle)
 # Quarry waste (owner, 2026-12-22). A bill made by rockhouse.bill marks the types that follow these rules; v1's frozen bill has no marks.
 reject:                       # stone in compression comes from rejected blocks; stone that bends or hangs stays prime, but for the roof's bars (colour, below)
   block_m: [1.5, 1.0, 0.8]    # a sound rejected block, m (docs/kit_research.md 5.3)
@@ -46,7 +47,8 @@ reject:                       # stone in compression comes from rejected blocks;
   suffix: _reclaimed          # the stone above to price it with: each piece is sounded for cracks (inspect)
   # The roof (owner, 2026-12-25): sound blocks that a quarry sets aside for their colour alone. As strong as prime stone, so they may bend and shed water, at any
   # length. Every one is sounded, and the yard sorts them by tone: darkest at the eaves, palest at the ridge, no pink or rusty ones (rockhouse/rejects.py)
-  colour: {suffix: _offcolour, kinds: [granite_roof, granite_eave, granite_verge, granite_ridge]}
+  # long: kinds that take such a block only where no odd one holds them: the 96 in footing blocks bend, and nobody sees them, so any tone will do.
+  colour: {suffix: _offcolour, kinds: [granite_roof, granite_eave, granite_verge, granite_ridge], long: [footing]}
   # blocks beside an arch, a flat arch or a rib springer are sawn on every face: thrust crosses their ends
   split:                      # faces nobody sees and no load crosses, split and not sawn, with a sawn margin where they meet a visible joint. Beds are always sawn.
     footing:        {course: least, share: 1.0}               # four sides, all buried; course: the height, in

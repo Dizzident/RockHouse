@@ -25,12 +25,20 @@ def test_only_stone_in_compression_comes_from_odd_rejects(bill):
 
 
 def test_the_roof_is_cut_from_blocks_refused_for_their_colour(bill):
-    """The owner's roof (2026-12-25): every bar, ridge stone and saddle, none laid longer than 10 ft (10 ft 8 in with its lap), priced as sound rejects; nothing else is, and the plates under them stay prime."""
-    C = [t for t in bill["pieces"] if t.get("reject") == "colour"]; kinds = set(cost.STONES["reject"]["colour"]["kinds"]); assert {t["kind"] for t in C} == kinds == {t["kind"] for t in bill["pieces"] if t["kind"] in kinds}
+    """The owner's roof (2026-12-25): every bar, ridge stone and saddle, none laid longer than 10 ft (10 ft 8 in with its lap), priced as sound rejects; nothing else is but the footing blocks too long for an odd block, and the plates under them stay prime."""
+    A = [t for t in bill["pieces"] if t.get("reject") == "colour"]; C = [t for t in A if t["kind"] != "footing"]; kinds = set(cost.STONES["reject"]["colour"]["kinds"]); assert {t["kind"] for t in C} == kinds == {t["kind"] for t in bill["pieces"] if t["kind"] in kinds}
+    env = max(cost.STONES["reject"]["block_m"]) / FT; F = [t for t in bill["pieces"] if t["kind"] == "footing"]; assert all((t["reject"] == "colour") == (max(t["dims"]) > env) for t in F) and any(t["reject"] == "colour" for t in F)
     assert sum(t["count"] for t in C) == sum(t["count"] for t in bill["pieces"] if t["kind"] in kinds); assert max(max(t["dims"]) for t in C) < 10.7
     g = cost.price(bill, "mid")["groups"]; assert "stone: skin (grey_granite_offcolour)" in g and g["stone: skin (grey_granite_offcolour)"]["inspection"] > 0
     a, b = (cost.STONES["stones"]["grey_granite" + k] for k in ("", "_offcolour")); assert all(a[k] == b[k] for k in ("gamma", "fc", "mor", "E", "alpha", "weather", "freeze"))      # as strong, as lasting
-    v = lambda L: sum(t["ft3"] * t["count"] for t in L); assert .70 < v([t for t in bill["pieces"] if t.get("reject")]) / v([t for t in bill["pieces"] if t["kind"] != "steel"]) < .80
+    v = lambda L: sum(t["ft3"] * t["count"] for t in L); assert .70 < v([t for t in bill["pieces"] if t.get("reject")]) / v([t for t in bill["pieces"] if t["kind"] != "steel"]) < .85
+
+
+def test_every_stone_is_priced_as_what_it_is(bill):
+    """The stone a type is drawn in is the stone it is priced in: the granite footings were priced as sandstone until 2026-12-25."""
+    S = cost.STONES; D = {s: S["stones"][d["default"]]["class"] for s, d in S["slots"].items()}
+    for t in bill["pieces"]:
+        if t["kind"] != "steel": assert t["mat"].startswith(D[cost.slot_of(t["kind"])]), (t["id"], t["mat"])
 
 
 def test_a_pass_of_the_saw_is_priced_by_its_length(bill):

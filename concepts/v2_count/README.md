@@ -1,15 +1,15 @@
 # v2's price, counted
 
 Large parts of v2's price are flat allowances: so much a square foot for the rooms, a share of the stone work for scaffold and cranes, one sum for the grounds. Some things are not in it at all. Here all of these are counted item by item, at the finish v2 has now.
-This is a study. The house, the price books and the published price are unchanged.
+This is a study: it changes neither the house nor its price book. The main README names both prices.
 
-**Counted, v2 comes to about C$48.6M instead of 52.3M** (range 21.9 to 83.5; today 23.3 to 90.5). Canadian dollars before sales tax, with the roof of 2026-12-25.
+**Counted, v2 comes to about C$48.9M instead of 52.6M** (range 22.0 to 84.2; today 23.4 to 91.2). Canadian dollars before sales tax, with the roof of 2026-12-25.
 
 | Millions, middle estimate | Today | Counted | Today, with markups | Counted, with markups | Change |
 |---|---|---|---|---|---|
 | Rooms | 7.28 | 3.27 (1.85 to 4.69) | 10.41 | 4.67 | -5.74 |
 | Never priced until now | 0 | 1.50 (0.85 to 2.15) | 0 | 2.15 | +2.15 |
-| Scaffold and cranes | 2.08 | 1.19 (0.56 to 2.41) | 2.97 | 1.70 | -1.27 |
+| Scaffold and cranes | 2.10 | 1.19 (0.56 to 2.42) | 3.00 | 1.70 | -1.30 |
 | Grounds | 0.63 | 1.42 (0.84 to 2.01) | 0.89 | 2.03 | +1.14 |
 
 ## Why the figures move
