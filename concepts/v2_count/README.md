@@ -9,7 +9,7 @@ This is a study. The house, the price books and the published price are unchange
 |---|---|---|---|---|---|
 | Rooms | 7.28 | 3.27 (1.85 to 4.69) | 10.41 | 4.67 | -5.74 |
 | Never priced until now | 0 | 1.50 (0.85 to 2.15) | 0 | 2.15 | +2.15 |
-| Scaffold and cranes | 2.08 | 1.16 (0.56 to 2.41) | 2.97 | 1.66 | -1.31 |
+| Scaffold and cranes | 2.08 | 1.19 (0.56 to 2.41) | 2.97 | 1.70 | -1.27 |
 | Grounds | 0.63 | 1.42 (0.84 to 2.01) | 0.89 | 2.03 | +1.14 |
 
 ## Why the figures move
