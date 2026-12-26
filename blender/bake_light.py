@@ -47,10 +47,11 @@ REL = {"H_joists_basement": 2, "H_steel_beams_basement": 2, "H_sandstone_walls":
 # v3 (--house): its object names (concepts/v3_house/game.py)
 V3_ROOF = ("H_granite_roof", "H_granite_chimney"); V3_EXTERIOR = ("H_granite_out", "H_granite_frame", "H_granite_recess", "H_granite_sills", "H_frames_out", "H_lake_door_out", "H_paving", "H_joint_core_S", "H_joint_core_N", "H_joint_core_W0", "H_joint_core_W5")
 V3_STONE = ("H_sandstone_", "H_granite_in", "H_joint_core_W", "H_stair_fins", "H_heater_column")
+if not HOUSE: ATLAS["furniture_basement"] = ATLAS["furniture"]              # v2: the bottles of the glass wine walls are half of all its furniture's faces; in one atlas with the rest they would coarsen the light on everything (2026-12-26)
 if HOUSE: ROOF, EXTERIOR, STONE, ENVELOPE, REL = V3_ROOF, V3_EXTERIOR, V3_STONE, (), {}
 
 
-def atlas_of(n): return None if glassy(n) else "furniture" if n.startswith("F_") else "exterior_roof" if n.startswith(ROOF) else "exterior" if n.startswith(EXTERIOR + ENVELOPE) else "interior_stone" if n.startswith(STONE) else "interior"     # outside stone in two atlases of about equal area: walls, piers and ribs; roof, gables and planks. Inside, the bare sandstone (blocks, joints, well linings) has its own
+def atlas_of(n): return None if glassy(n) else "furniture_basement" if n.startswith("F_B_") and not HOUSE else "furniture" if n.startswith("F_") else "exterior_roof" if n.startswith(ROOF) else "exterior" if n.startswith(EXTERIOR + ENVELOPE) else "interior_stone" if n.startswith(STONE) else "interior"     # outside stone in two atlases of about equal area: walls, piers and ribs; roof, gables and planks. Inside, the bare sandstone (blocks, joints, well linings) has its own
 
 
 def log(*a): print(f"[{time.strftime('%H:%M:%S')}]", *a, flush=True)
@@ -215,6 +216,13 @@ def outside_solids(objs, P):
     log("viewer positions", len(P), "->", len(keep)); return keep
 
 
+def clear_faces(o):
+    """Per face: glass? The doors of the kitchen's glass cabinets, the wine walls and the popcorn cabinet are part of a furniture mesh: taken for solid, they hid all that stands
+    behind them, and it stayed black in the game (2026-12-26)."""
+    if glassy(o.name): return np.ones(len(o.data.polygons), int)
+    k = np.zeros(len(o.data.polygons), "i4"); o.data.polygons.foreach_get("material_index", k); g = np.array([bool(m) and m.name.startswith("V_glass") for m in o.data.materials] or [False]); return g[np.minimum(k, len(g) - 1)].astype(int)
+
+
 def visibility(objs, arr):
     """Per face: can any viewer position see it, and is it more than the inside of a thin crack?"""
     n = sum(len(arr[o.name]["s"]) for o in objs); B = 6; side = math.ceil(math.sqrt(n)); size = math.ceil(side * B / 64) * 64; per = size // B; log(f"visibility: {n} faces, {size}px");      # as big as needed: rounded up to a power of 2 it was 16384 px and took over 40 GB (2026-12-22)
@@ -227,7 +235,7 @@ def visibility(objs, arr):
         for f in np.flatnonzero(a["t"] > 4): q = np.arange(a["t"][f]) * 2 * np.pi / a["t"][f]; uv[a["s"][f]:a["s"][f] + a["t"][f]] = org[f] + (np.stack([np.cos(q), np.sin(q)], 1) * .5 + .5) * w
         uvs.append(uv); k += nf
     sc = bpy.context.scene; wm = simple("vis_white", lambda t: white_first(t, None)); gm = simple("vis_glass", lambda t: t.nodes.new("ShaderNodeBsdfTransparent").outputs[0]); far = ray_test("vis_far", lambda t, lp: mnode(t, "GREATER_THAN", lp.outputs["Ray Length"], .10))
-    idx = [np.full(len(arr[o.name]["s"]), int(glassy(o.name))) for o in objs]; m = merged("vis", [arr[o.name] for o in objs], [u / size for u in uvs], idx, [wm, gm]); col = bpy.data.collections.new("eyes"); sc.collection.children.link(col)
+    idx = [clear_faces(o) for o in objs]; m = merged("vis", [arr[o.name] for o in objs], [u / size for u in uvs], idx, [wm, gm]); col = bpy.data.collections.new("eyes"); sc.collection.children.link(col)
     for p in eyes(objs): d = bpy.data.lights.new("eye", "POINT"); d.energy = 100; d.shadow_soft_size = 0; q = bpy.data.objects.new("eye", d); q.location = p; col.objects.link(q)
     world(0, 0); sc.cycles.max_bounces = 0; see = bake(m, size, 128 if DRAFT else 1024).max(2)
     bpy.data.batch_remove(list(col.objects)); bpy.data.batch_remove([d for d in bpy.data.lights if d.name.startswith("eye")])
@@ -351,7 +359,7 @@ def unwrap(objs, arr, vis):
     for at, (res, fine) in ATLAS.items():
         L = []
         for o in objs:
-            if atlas_of(o.name) == at: L += [(o.name, REL.get(o.name, 1), *c) for c in (grid_chart(o, arr[o.name], vis[o.name]) if o.name in GRIDDED else charts(arr[o.name], vis[o.name], at == "furniture" or o.name.startswith(SOFT), .03 if at.startswith("exterior") else .012))]
+            if atlas_of(o.name) == at: L += [(o.name, REL.get(o.name, 1), *c) for c in (grid_chart(o, arr[o.name], vis[o.name]) if o.name in GRIDDED else charts(arr[o.name], vis[o.name], at.startswith("furniture") or o.name.startswith(SOFT), .03 if at.startswith("exterior") else .012))]
         for attempt in range(5):
             dim = np.array([c[5][2:] - c[5][:2] for c in L]); rel = np.array([c[1] for c in L])[:, None]
             def layout(ts): n = np.maximum(1, np.ceil(dim / (ts * rel) - 1e-6)).astype(int); rot = n[:, 1] > n[:, 0]; w = np.where(rot[:, None], n[:, ::-1], n); p = pack([(patch, patch)] + [tuple(q) for q in (w + 1 + 2 * PAD).tolist()], res); return n, rot, p

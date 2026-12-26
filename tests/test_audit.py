@@ -120,3 +120,23 @@ def test_second_materials_reach_the_models():
     if head[:4] != b"glTF": pytest.skip("out/rockhouse.glb is a Git LFS pointer here")
     J = json.loads(f.read(struct.unpack("<I", head[12:16])[0])); S = {m["name"]: {J["materials"][p["material"]]["name"] for p in m["primitives"]} for m in J["meshes"]}
     for mesh, slots in {"H_partitions_basement": {"V_drywall", "V_theater_wall"}, "H_attic_shower_lining": {"V_porc_wall", "V_porc_wall_grout"}, "H_floor_porc": {"V_porc_floor", "V_porc_floor_grout"}}.items(): assert S[mesh] == slots, mesh
+
+
+def test_bottles_are_not_inside_out():
+    """Every bottle's faces look outward: the game draws only a face's front, and the reserve cellar's bottles showed their hollow inner sides (2026-12-26)."""
+    import json, struct
+    import numpy as np
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    f = open(Path(__file__).resolve().parent.parent / "out/rockhouse.glb", "rb"); head = f.read(20)
+    if head[:4] != b"glTF": pytest.skip("out/rockhouse.glb is a Git LFS pointer here")
+    J = json.loads(f.read(struct.unpack("<I", head[12:16])[0])); f.read(8); D = f.read(); n = 0
+    def read(i, w, t): a = J["accessors"][i]; v = J["bufferViews"][a["bufferView"]]; return np.frombuffer(D, t, a["count"] * w, v.get("byteOffset", 0) + a.get("byteOffset", 0)).reshape(-1, w)
+    for m in J["meshes"]:
+        for p in m["primitives"]:
+            if J["materials"][p["material"]]["name"] not in ("V_wine", "V_amber", "V_bottle_clear"): continue
+            P = read(p["attributes"]["POSITION"], 3, "<f4").astype(float); T = read(p["indices"], 1, {5123: "<u2", 5125: "<u4"}[J["accessors"][p["indices"]]["componentType"]]).reshape(-1, 3).astype(int)
+            g = connected_components(coo_matrix((np.ones(2 * len(T)), (np.r_[T[:, 0], T[:, 1]], np.r_[T[:, 1], T[:, 2]])), (len(P), len(P))), False)[1][T[:, 0]]
+            k = np.maximum(np.bincount(g), 1); c = np.stack([np.bincount(g, P[T].mean(1)[:, i]) / k for i in range(3)], 1); N = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
+            out = np.bincount(g, ((P[T[:, 0]] - c[g]) * N).sum(1)); n += len(T); assert out.min() > -1e-9, (m["name"], J["materials"][p["material"]]["name"], int((out < -1e-9).sum()))
+    assert n > 50000

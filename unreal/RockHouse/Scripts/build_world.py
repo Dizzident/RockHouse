@@ -77,7 +77,7 @@ def house(h):
         photo = "Nrm" in tx; sc = dict(Rough=SHINE.get(k, 1) if photo else p.get("roughnessFactor", 1), MinRough=FINISH.get(slot, 0), Metal=p.get("metallicFactor", 1), Bump=1 if photo else 0, Outdoor=1, Live=str(atlas).startswith("exterior"), LampScale=A["atlases"][atlas].get("lamp_scale", 1) if atlas in bake else 1, GlowLamps=1)
         if slot in ("V_embers", "V_logs") and own: sc.update(GlowTex=1, GlowLamps=0); glow = [FIRE[slot[2:]]] * 3; s = 1          # their colour is their glow, lamps on or off
         if slot == "V_screen": tx["Tex"] = texture(OUT + "/stills/exterior_south.png"); sc["GlowTex"] = 1; glow = [1.2, 1.2, 1.2]; tint = [1, 1, 1]; s = 1
-        if own and atlas == "furniture" and slot in ("V_brushed_steel", "V_chrome"): tint = SILVER["tint"]; sc["Rough"] = SILVER["rough"]
+        if own and str(atlas).startswith("furniture") and slot in ("V_brushed_steel", "V_chrome"): tint = SILVER["tint"]; sc["Rough"] = SILVER["rough"]
         if own and slot == "V_oak_window": tint = WINDOW_OAK     # v2's windows: the oak photo brought to the light floor photo's tone (owner, 2026-12-26)
         if own and slot == "V_stainless": tint = STEEL["tint"]; sc.update(Rough=STEEL["rough"], Metal=STEEL["metal"])
         warm = {}

@@ -258,7 +258,8 @@ def rods(name, mat, R, n=8, c="furniture"):
     for p0, p1, r, e1, e2 in R:
         k = len(V)
         for p in (p0, p1): V += [tuple(p[j] + r * (a * e1[j] + b * e2[j]) for j in range(3)) for a, b in A]
-        Fc += [[k + i, k + (i + 1) % n, k + n + (i + 1) % n, k + n + i] for i in range(n)] + [[k + n + i for i in range(n)]]
+        q = [[k + i, k + (i + 1) % n, k + n + (i + 1) % n, k + n + i] for i in range(n)] + [[k + n + i for i in range(n)]]
+        Fc += q if np.dot(np.cross(e1, e2), np.subtract(p1, p0)) > 0 else [f[::-1] for f in q]      # e1, e2 and the axis left-handed: turned back, or the rod is inside out and the game shows its inner side (the reserve cellar's bottles, 2026-12-26)
     o = mesh(name, V, Fc, mat, c)
     for p in o.data.polygons: p.use_smooth = len(p.vertices) == 4
     return o
