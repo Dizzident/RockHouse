@@ -1,0 +1,108 @@
+# Prices for counting v2's four flat allowances item by item (concepts/v2_count/count.py): the rooms, what v2's price leaves out, scaffold and cranes, the grounds. Analysis only: rockhouse.cost does not read this file.
+# Only what no other book has. The rest comes from kit/costs.yaml (v2), costs_v3.yaml and costs_v3_house.yaml (v3's finish), costs_v4.yaml (published prices, plainer finish); count.py says which.
+# Canadian dollars of 2026, installed, before HST, [low, high]; the middle is the mean. US prices at 1.38, British at 1.85 (both ASSUMED).
+#   low:  what a good trade charges for ordinary work of this kind.   high: a one-off in a big stone house far from town.
+#   ASSUMED in src: no published price found for this very item; how it was built up is said.
+# Pages opened and read: buildersontario.com (it says 'checked October 2026'), renohouse.ca (2026), the price guide of spiral.uk.com (file made in January 2019), OPSS.PROV 127 of Ontario's transport ministry (draft of July 2026).
+# Everything else was read only in a search engine's summary in December 2026, the page itself not opened; it is marked (s), with the date the summary gave, if any.
+
+rooms:                           # in place of 'finished rooms' at $250-600/ft2 and 'unfinished rooms' at $40-80/ft2
+  partition_ft2:  {v: [18.7, 32.5], unit: "$/ft2 (one side; both faces in it): studs, stone wool, painted 5/8 in drywall, walls 12 ft high, both faces smooth",
+                   src: "kit/costs_v4.yaml partition_ft2 (16-29, published drywall, taping, paint and sound prices) and a face more: smooth finish 1.00, work above 9 ft 6 in 0.35-0.75 (buildersontario.com Oct 2026)"}
+  partition_attic_ft2: {v: [22.5, 45], unit: "$/ft2 (one side): the same up to the stone roof, 19 ft on average and 35 ft at the ridge, heads cut to the slope and round the ribs, from towers", src: "ASSUMED: 20 to 40% over partition_ft2"}
+  lining_ft2:     {v: [9.6, 17.9], unit: "$/ft2: 2 1/2 in studs and painted smooth drywall on the outer and cross walls", src: "kit/costs_v4.yaml drywall_ft2 (6-10.5), smooth finish and height as above 1.35-1.75, studs kit/costs_v3_house.yaml studs_m2 (2.3-5.6 a ft2)"}
+  ceiling_ft2:    {v: [7.5, 14], unit: "$/ft2: painted smooth drywall ceiling, on sound hangers at the high end", src: "kit/costs_v4.yaml ceiling_ft2 (6.5-12), smooth finish 1.00 (buildersontario.com Oct 2026), hangers 0-1"}
+  ceiling_hall_ft2: {v: [12, 25], unit: "$/ft2: the same under the great hall and entry, 24 ft up, from towers", src: "ASSUMED: half again to 80% more"}
+  liner_ft2:      {v: [15, 32], unit: "$/ft2: drywall boxes round the rib ends in the bedrooms, curved linings of the stair wells", src: "ASSUMED: twice a plain lining"}
+  joists_ft2:     {v: [12, 26], unit: "$/ft2 of floor: joists at 16 in between the steel beams (9 to 13 ft), hangers, 3/4 in plywood glued and screwed, stone wool, blocking. The steel beams are in the bill; joists are not",
+                   src: "ASSUMED from I-joists at $4-9 a foot (3-7 a ft2), plywood 3.5-6, wool 1.5-3, labour 4-10; whole frames cost $30-60 a ft2 (buildersontario.com Oct 2026)"}
+  tray_ft2:       {v: [33, 125], unit: "$/ft2: duplex steel trays that carry the 3 in granite flags of the main floor (drawing S-201). Not drawn or weighed by anybody yet; the steel's bill says they are not in it",
+                   src: "ASSUMED: 30 to 45 kg/m2 at kit/costs.yaml steel_t (12,000-30,000 $/t)"}
+  flag_ft2:       {v: [30, 75], unit: "$/ft2: 3 in granite flags, honed, laid on the trays", src: "ASSUMED: block 80-340, sawing 130-300, honing 50-130, laying 60-150 $/m2, at the rates of kit/costs.yaml and kit/stones.yaml"}
+  soft_floor_ft2: {v: [5, 14], unit: "$/ft2: carpet and pad in the theater, rubber over the oak in the gym", src: "carpet $4.00-7.50 (buildersontario.com Oct 2026); wool and rubber up to 14 ASSUMED"}
+  threshold_ft2:  {v: [70, 160], unit: "$/ft2: granite thresholds in doors and arches", src: "granite counters $85-120 a ft2 (buildersontario.com Oct 2026); small pieces up to a third more ASSUMED"}
+  fascia_ft2:     {v: [60, 150], unit: "$/ft2: solid oak along the edges of galleries, bridge and wells, partly curved", src: ASSUMED}
+  theater_wall_ft2: {v: [25, 70], unit: "$/ft2: fabric over sound-absorbing panels", src: "US$95-380 a 2 x 4 ft panel installed = C$16-66 a ft2 (beatstorapon.com 2026 (s)); better makes US$30-75 a ft2 (latestcost.com (s))"}
+  theater_ceiling_ft2: {v: [12, 30], unit: "$/ft2: dark sound-absorbing ceiling", src: "sprayed or trowelled sound-absorbing finish US$4-35 a ft2, typically 11-14 (beatstorapon.com 2026 (s)), on a drywall ceiling; ASSUMED"}
+  riser_ft2:      {v: [25, 50], unit: "$/ft2: two platforms for the seats, framed, filled with wool", src: ASSUMED}
+  theater_seat:   {v: [1000, 3500], unit: "$ each of 15 leather recliners", src: "C$1,000-1,800 mid-range, 600-3,500 in all (mattressmiracle.ca (s))"}
+  theater_rest:   {v: [8000, 22000], unit: "$: wall behind the screen, masking, second layer of drywall and sealed doors. Screen, projector and sound are in 'network, AV, security'", src: ASSUMED}
+  pantry_joinery: {v: [9000, 22000], unit: "$: 18 ft of shelving 8 ft high, 9 ft of base cupboards with a granite counter", src: "ASSUMED: shelving $200-600 a ft, cupboards 380-1,000 a ft and granite $85-160 a ft2 (buildersontario.com Oct 2026)"}
+  cooler:         {v: [15000, 35000], unit: "$: walk-in cooler 6.8 x 6.5 ft, set and running", src: "US$12,000-25,000 for a standard one (latestcost.com (s)); 6 x 8 ft US$10,000-25,000 (mymortuarycooler.com (s))"}
+  freezer:        {v: [25000, 60000], unit: "$: walk-in freezer 6.8 x 10.5 ft, set and running", src: "15 to 35% over a cooler, larger ones US$30,000-60,000 (latestcost.com (s))"}
+  bath_attic:     {v: [23000, 60000], unit: "$ each of two attic baths: shower 5.8 x 6.1 ft lined with granite slabs, glass, 6 ft double vanity, granite bench, mirrors; pipes and fixtures are in services, the floor is in floors",
+                   src: "ASSUMED: lining 167 ft2 at $55-170 (slabs US$50-120 and labour US$40-90 a ft2, latestcost.com and oneanddoneprep.com (s)), waterproofing 2,500-6,000, glass 1,200-3,000, vanity 7,500-16,000, bench, mirrors, fittings 2,600-6,600"}
+  laundry_mud:    {v: [22000, 60000], unit: "$: 13 ft of oak doors 8 ft high over washer, dryer, basin and hanging space, the two machines, benches and lockers in the mudroom", src: "ASSUMED: kit/costs_v3.yaml laundry_mud (15,000-45,000), machines 2,000-6,000, larger rooms"}
+  wine_rack_ft:   {v: [500, 1900], unit: "$/ft of wooden racks 9 ft high in the reserve cellar, about 88 bottles a foot. The glass vaults and the cooling have their own lines",
+                   src: "custom racks US$3.50-20 a bottle (iwawine.com (s)) = C$425-2,400 a foot; small show cellars in Toronto $35-140 a bottle (renohouse.ca 2026)"}
+  wine_room:      {v: [13000, 30000], unit: "$: insulation and vapour barrier round the cellar, about 1,280 ft2, and its tight door", src: "ASSUMED: $8-18 a ft2, door 2,500-7,000 (US$600-3,000 bare, iwawine.com (s))"}
+  echo:           {v: [45000, 125000], unit: "$: sound-absorbing plaster on the ceiling of hall and entry and under the galleries (2,400 ft2), wool felt in the rec room", src: "US$4-35 a ft2, typically 11-14 (beatstorapon.com 2026 (s)); felt ASSUMED. kit/costs_v3.yaml quiet: 15,000-50,000 for one hall"}
+  mirrors:        {v: [3500, 8000], unit: "$: 140 ft2 of mirror in the gym", src: "ASSUMED: $25-55 a ft2"}
+  backing_ft2:    {v: [1.5, 4], unit: "$/ft2 finished: blocking behind cupboards, rails and screens, access panels to pipes and valves, touching up after the other trades", src: ASSUMED}
+  travel:         {v: [40000, 130000], unit: "$: room, board and travel for finishers from further away: about 700 of 2,000 working days at $60-185", src: ASSUMED}
+  waste:          {v: [12000, 30000], unit: "$: bins, boards over finished floors and stairs while others work", src: ASSUMED}
+  unfinished_ft2: {v: [22, 48], unit: "$/ft2: plant, store and AV rooms: lights and sockets (the wiring and lamps in services go by finished area only), paint, sealed stone floor, pads, steel shelves", src: "ASSUMED; the bare stone and the partitions are counted elsewhere"}
+
+missing:                         # what v2's price has never had
+  fin:            {v: [800, 1950], unit: "$ each of 144 treads of flamed granite, 120 mm thick, 200 to 220 kg, cut to a fin, grip strip let in, set on the post", src: "ASSUMED: stone and freight 120-480, sawing and shaping 300-830, flaming 65-195, setting 250-450. Stone treads US$1,500-3,000 each (luxcalculator (s))"}
+  helix_ft:       {v: [600, 1500], unit: "$/ft along the slope: curved laminated glass 21.5 mm thick and 4 ft high, no posts", src: "ASSUMED: kit/costs.yaml glass_guard_ft (500-1,100) and a fifth to a third more for the slope. Curved glass US$200-700 a ft2 installed (latestcost.com (s)) would be two to three times that; straight glass guards on stairs US$500-850 a ft (homeadvisor.com (s))"}
+  rail_ft:        {v: [120, 300], unit: "$/ft: handrail rolled to the helix, brushed stainless", src: ASSUMED}
+  stair_set:      {v: [15000, 40000], unit: "$ each of two: shop drawings, a trial load, lifting a post 49 ft long in one piece, or a joint in it", src: ASSUMED}
+  pump:           {v: [12000, 36000], unit: "$: sprinkler pump on the back-up power, valves, alarm, on the house's own cisterns; its own tank at the high end", src: "ASSUMED; about US$7,000 more for tank and pump in one house (finehomebuilding.com (s)). The pipes: kit/costs_v3_house.yaml sprinkler_ft2; new houses C$2.06-4.12 a ft2 on a town main (homeserve.com (s))"}
+  proof_stone:    {v: [80, 220], unit: "$ for each roof plank: loaded on the quarry floor before it leaves. The granite bars lie on the planks and are sounded in the bill", src: "ASSUMED: a quarter to a third of an hour of two people and a machine"}
+  proof_bay:      {v: [25000, 75000], unit: "$: one rib bay at about a fifth of its size, tilted and shaken until it falls. Once: later houses share it", src: "ASSUMED; kit/costs_v3_house.yaml proof (35,000-110,000 with v3's 75 slabs)"}
+  proof_rest:     {v: [30000, 90000], unit: "$: friction on the real stone, a panel of the wall and the roof with real joints under a spray, the report for the building official and an outside engineer's review", src: "ASSUMED; the README asks for them. Rock tests and the design are in the markup for design"}
+  areaway:        {v: [35000, 90000], unit: "$: the way out of the basement: 21 granite steps 4 ft wide, 135 ft2 of flags, drain, 42 ft of glass guard, 110 m3 of rock. Its walls are in the bill",
+                   src: "ASSUMED: steps 600-1,400 each (US$450-900 installed, oneanddoneprep.com (s)), flags 2,500-6,300, drain 1,500-6,000, guard 300-700 a ft, rock 70-200 $/m3"}
+  entry_steps:    {v: [7000, 17000], unit: "$: 77 ft2 of granite steps at the front door", src: "ASSUMED: $90-220 a ft2"}
+
+temporary:                       # in place of 8 to 15% of all stone work
+  days:           {hours: 8, weather: 0.85, month: 20.8, crews: 2, steel_h: 76, frame_h: 128, unload_h: 42, src: "concepts/transport/REPORT.md, 2026-12-25: two crews, two cranes, no setting in January and February; crew hours for the floor steel, for moving the frame of the ribs and for the bars too heavy for the telehandler. It has 406 working days"}
+  mason_h:        {v: [65, 120], unit: "$/h, one of the four masons in kit/costs.yaml crew_h (550-750); the rest of that price is the crane with its operator, 270-290 an hour", src: "kit/costs.yaml, setting"}
+  crane_month:    {v: [18000, 29000], unit: "$ a month: rough-terrain crane of 65 to 100 t (the heaviest bar is 6 t with its slings, 19 m away), fuel, upkeep, insurance, no operator", src: "listed at US$11,000-14,000 a month for 65 to 100 t (machinerytrader.eu, cranetrader.com, Dec 2026 (s)) = C$15,200-19,300, and 2,800-9,700 for the rest ASSUMED. The ministry pays $331 an hour of work for 65 t without an operator (OPSS.PROV 127, draft of July 2026)"}
+  operator_month: {v: [11500, 17500], unit: "$ a month: 177 h at $65-99 with all charges", src: "wage C$40.70 (jooble.org, July 2026 (s)); charges ASSUMED"}
+  tail_months:    {v: [1, 2], unit: "months a crane stands there besides the setting: arriving, leaving, joists, windows, tanks, the stairs' posts, the heater's blocks", src: ASSUMED}
+  crane_move:     {v: [3500, 9000], unit: "$ for one crane one way, 45 t on a float with permits, counterweights on a second truck, set up and inspected. Off hire each winter", src: "ASSUMED; two winter months of rent would be 36,000-58,000 a crane"}
+  handler_month:  {v: [6000, 8500], unit: "$ a month: telehandler of 4.5 t with fuel and cover", src: "$6,202 a month (simplex.ca (s)), 5,250-5,760 for four weeks (dozr.com, Ontario and Quebec (s)); fuel and cover ASSUMED"}
+  handler_hand:   {v: [5500, 14000], unit: "$ a month: who drives it, half to full time, brings the stones in order and keeps the yard", src: "ASSUMED: $62-80 an hour. PLAN.md gives such jobs to helpers; here they are paid"}
+  handler_tail:   {v: [2, 4], unit: "months for the inside, after the last stone", src: ASSUMED}
+  scaffold_m2:    {v: [35, 75], unit: "$/m2 of face: mason's scaffold brought, put up as the wall grows, tied, taken down", src: "ASSUMED: 0.35 to 0.6 h at $70-95, trucks and boards 10-18. Ontario trades add $1.50-3.00 a ft2 = 16-32 $/m2 for walls over 20 ft on small jobs (buildersontario.com Oct 2026); no Ontario rate for a long hire found"}
+  scaffold_month: {v: [3, 7], unit: "$/m2 a month of hire", src: "ASSUMED; a frame C$9.99-19 a month (simplex.ca (s))"}
+  scaffold_share: {v: [0.5, 0.65], unit: "of the months on the site that a square metre stands, on average", src: ASSUMED}
+  scaffold_design: {v: [5000, 15000], unit: "$: an engineer's drawing and inspections; the house is 71 ft high", src: ASSUMED}
+  inside:         {v: [60000, 160000], unit: "$: planked working decks on the floor beams, moved up floor by floor 25-60k, stair tower 10-28k, towers for hall and attic 8-20k, guard rails and nets 9-27k, platforms along the eaves 8-25k", src: ASSUMED}
+  centring:       {v: [20000, 55000], unit: "$: timber centre for the 20 ft arch 6-18k, a dozen small ones used again under 59 flat arches, set and struck", src: ASSUMED}
+  weather:        {v: [60000, 180000], unit: "$: two shelters over the lime beds, covers for the open house in two winters, heaters for four cold months, boards over finished stone, the bench shop's tent", src: ASSUMED}
+
+grounds:                         # in place of 'site works'. n: quantity, measured from landscape/world.py, hardscape.py and placement.py, what stands in the game around v2; v: $ a unit. as: a price from another book
+  clearing:       {n: 7900, as: clearing_m2, unit: "m2 of trees and stumps: a strip of 60 ft round the house, stone yards, septic bed, bores, drive"}
+  base:           {n: 165, as: drive_m, unit: "m of drive base for the block trucks: 122 m to the ring, 43 m to the mudroom"}
+  court:          {n: 270, as: yard_m2, unit: "m2 of base under the ring before the house"}
+  yard:           {n: 2500, as: yard_m2, unit: "m2 of crane stand and stone yard, lawn afterwards"}
+  setts:          {n: 880, v: [280, 700], unit: "m2 of granite setts on drive, ring and spur", src: "US$18-50 a ft2 = C$267-743 a m2 with an ordinary base (angi.com (s)), US$40-75 a ft2 (inchcalculator.com (s)); setts alone GBP 50-65 a m2 (pavingslabsuk.co.uk 2026 (s))"}
+  kerbs:          {n: 456, v: [60, 150], unit: "m of low rough stone edging", src: ASSUMED}
+  apron:          {n: 650, as: terrace_m2, unit: "m2 of stone apron round the house; it takes the roof's water, there are no gutters"}
+  walks:          {n: 173, as: terrace_m2, unit: "m2 of stone walks to the two doors"}
+  path:           {n: 132, as: paths_m2, unit: "m2 of flagstone path to the lake"}
+  path_steps:     {n: 9, v: [900, 2600], unit: "granite slabs of 0.9 t: eight steps in the path and a bench by the lake", src: ASSUMED}
+  walls:          {n: 312, v: [50, 130], unit: "ft2 of face of low dry-stone walls: before the house, by the garden, at the gate, by the path", src: "$20-125 a ft2 in Canada (renoquotes.com 2026 (s)), US$40-100 (angi.com (s))"}
+  gate_piers:     {n: 2, v: [6000, 16000], unit: "granite gate piers 3.5 ft square, 8.5 ft high", src: ASSUMED}
+  topsoil:        {n: 990, as: topsoil_m3, unit: "m3 of topsoil, 6 in under the lawns and more in ten beds"}
+  sod:            {n: 5736, v: [16, 32], unit: "m2 of lawn, laid", src: "Ontario $1.50-3.00 a ft2 (homestars.com, no date (s))"}
+  grading:        {n: 6000, as: grading_m2, unit: "m2 of backfill and grading"}
+  shrubs:         {n: 632, as: shrubs, unit: "junipers, blueberries, sweetfern, serviceberries"}
+  ferns:          {n: 620, v: [12, 30], unit: "ferns", src: "ASSUMED; a small plant and its planting"}
+  trees:          {n: 18, v: [450, 1600], unit: "larger trees, planted by machine", src: "ASSUMED; kit/costs_v4.yaml trees (230-650) for small ones"}
+  boulders:       {n: 35, v: [90, 260], unit: "boulders from the dig, placed", src: ASSUMED}
+  care:           {n: 1, v: [6000, 18000], unit: "two summers of watering and weeding", src: ASSUMED}
+  culvert:        {n: 1, as: culvert, unit: "culvert and entrance permit at the road"}
+  power_line:     {n: 130, as: power_line_m, unit: "m of the utility's line and a telephone conduit"}
+  protection:     {n: 1, v: [3000, 9000], unit: "silt fence, fences round trees that stay", src: "ASSUMED: kit/costs_v4.yaml protection for a larger site"}
+
+plainer:                         # for the second table only: what stands in place of v2's own, where kit/costs_v4.yaml has no price that fits
+  office:         {v: [7000, 18000], unit: "$: oak shelves on steel standards, three bought desks", src: "kit/costs_v4.yaml office (5,000-13,000) for a third more"}
+  seat:           {v: [700, 1600], unit: "$ each: a plain recliner", src: "C$600-1,800 (mattressmiracle.ca (s))"}
+  rack_ft:        {v: [250, 600], unit: "$/ft: bought pine or metal racks", src: "US$4-5 a bottle bare (wineracksamerica.com (s)) = C$490-610 a foot when full height; ASSUMED lower for fewer rows"}
+  av_theater:     {v: [15000, 40000], unit: "$: screen, projector and sound for the theater, which v4's network price does not hold", src: ASSUMED}
+  attic_stubs:    {v: [20000, 50000], unit: "$: pipes, ducts and cables ended and capped in the attic, a few lights, a guard at the wells", src: ASSUMED}
+  battery_fixed:  {v: [23000, 70000], unit: "$: pad, installation and permit for the small battery", src: "kit/costs_v3_house.yaml battery_small"}

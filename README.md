@@ -6,7 +6,7 @@ A granite and sandstone house, with steel only in its floors, for bedrock in Mus
 
 > **Not for construction.** These are unsealed design documents. An Ontario professional engineer must check, correct and seal the structure, and an architect or qualified designer must confirm code compliance, before a permit application or any building work.
 
-This is **v2** (revision D), and beside it [**v3**](#v3-a-smaller-house-for-under-c10m), a smaller house for under C$10M, and [**v4**](#v4-the-same-house-with-plainer-rooms-about-c67m), the same with plainer rooms. v1, a 36 ft deep house with two floors, is kept at the git tag `v1`. v2 aims for the most finished floor per dollar. It is 50 ft deep, has a finished attic, and is built from about 19,400 pieces in 260 sawn stone shapes; v2 rev B had 577 shapes and v1 613. Middle estimate, before land and HST: C$52.3M (23.3 to 90.5).
+This is **v2** (revision D), and beside it [**v3**](#v3-a-smaller-house-for-under-c10m), a smaller house for under C$10M, and [**v4**](#v4-the-same-house-with-plainer-rooms-about-c67m), the same with plainer rooms. v1, a 36 ft deep house with two floors, is kept at the git tag `v1`. v2 aims for the most finished floor per dollar. It is 50 ft deep, has a finished attic, and is built from about 19,400 pieces in 260 sawn stone shapes; v2 rev B had 577 shapes and v1 613. Middle estimate, before land and HST: C$52.3M (23.3 to 90.5), with flat allowances for rooms, scaffold and grounds. Counted item by item, spiral stairs and glass guards included, it is C$48.6M (21.9 to 83.5): [`concepts/v2_count/`](concepts/v2_count/README.md).
 
 ## Renderings
 
@@ -49,7 +49,7 @@ A freestanding two-storey house in the same stones, for the same 10,000 years: 4
 | ![v3's entrance side, the mirror image of itself](docs/images/v3_front.jpg)<br>Entrance side, the mirror image of itself | ![v3 from the lake side](docs/images/v3_lake.jpg)<br>Lake side |
 | ![Great hall with the soapstone heater](docs/images/v3_hall.jpg)<br>Great hall with the soapstone heater | ![Half built, in the game's build mode](docs/images/v3_half.jpg)<br>Half built, in the game's build mode |
 
-- **Price:** middle estimate C$9.2M (4.2 to 15.6), the inside counted room by room, at the price book that puts v2 at C$52.3M. At v2's flat rate per square foot it is C$10.1M. Not in either: land, HST, and a general contractor's own fee beyond the 10 to 18% for general conditions.
+- **Price:** middle estimate C$9.2M (4.2 to 15.6), the inside counted room by room, at v2's price book (v2 counted that way is C$48.6M). At v2's flat rate per square foot it is C$10.1M. Not in either: land, HST, and a general contractor's own fee beyond the 10 to 18% for general conditions.
 - **How it saves:** six stone walls stand across the house, and plain granite slabs lie from wall to wall, lapped like clapboards. The slabs are the roof. They only press down, so the roof needs no arch, no buttress and no steel. 1,155 pieces in 23 shapes; v2 has 19,352 stones.
 - **What it keeps:** the twisting soapstone heater, bare sandstone, floating stone stairs, light oak, ground-source heat.
 - **What it gives up:** the basement and theater, the whole-house battery (three days of the essentials only), and stone joints that keep the rain out by themselves. A drained gap and a lining that can be renewed do that.
@@ -85,6 +85,7 @@ Price list, sources and weak spots: [`concepts/v3_house/V4.md`](concepts/v3_hous
 | `docs/kit_research.md` | How the stone kit was reduced and what it costs, with what is measured and what is assumed |
 | `out/v1/bill.json`, `out/v2/bill.json` | Every stone type and steel member, with counts, volumes and faces. Price them with `python -m rockhouse.cost out/v2/bill.json` |
 | `concepts/v3_house/`, `kit/costs_v3_house.yaml` | v3 and v4: stones, plan, prices, checks and pictures |
+| `concepts/v2_count/`, `kit/costs_v2_count.yaml` | v2's rooms, stairs, guards, scaffold, cranes and grounds counted item by item, and what plainer finishes would save |
 | `docs/images/` | The rendered views (`blender/stills.py` makes v2's; v3's and v4's are from the game) |
 | `out/rockhouse.blend`, `out/rockhouse.glb` | 3D model, 1:1 scale |
 | `out/stl/` | The main stone types. Print a few at reduced scale and test the joints by hand |
@@ -335,7 +336,7 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
   Ice hardness, chipping (10 mm), hail depth and the cloudburst rate are ASSUMED, and the glass rating is a timber test, so a sample window needs an ice test. Slush in the roof's own small outlets was not modelled: the leak study's blocked-outlet cases cost at most 6 mm of its 48 mm head.
 - **Also:** the heater's surface reaches 83 C with two firings a day (limit 80, ASSUMED); (the essentials battery and the attic rooms' heat are settled in the corrected services); friction 0.6 is an average, not a safe low value.
 - **Not reviewed:** most single rooms' heating and cooling; for checks 77-83, 168-170 and 176-178 only the formulas were read.
-- **Cost:** the kerfs' sliver faces are priced as cuts (too high), and sales tax, the spiral stairs and most guards are left out (too low).
+- **Cost:** the kerfs' sliver faces are priced as cuts (too high). The published C$52.3M leaves out the spiral stairs, most guards, sprinklers and tests of the stones; [`concepts/v2_count/`](concepts/v2_count/README.md) has them and still comes to less, C$48.6M, because the flat rates for rooms and scaffold were too high. Sales tax is in neither.
 
 ## Known limits
 
