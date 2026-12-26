@@ -1,6 +1,6 @@
 # Roof of bay-long bars
 
-**Adopted on 2026-12-25: this is v2's roof now** (`roof.bars: bay` in params.yaml, the default), cut from sound granite that quarries refuse for its colour, sorted by tone, darkest at the eaves. The old 36 in bars stay behind the switch only (`roof.bars: short`, or `RH_ROOF_BARS=short`). Below, "before" and "today's" mean that old roof.
+**Adopted on 2026-12-25: this is v2's roof now** (`roof.bars: bay` in params.yaml, the default). Later the same day the owner chose one colour for all stone that shows, so the bars are first-choice granite, the same as the walls, not refused granite sorted by tone. The old 36 in bars stay behind the switch only (`roof.bars: short`, or `RH_ROOF_BARS=short`). Below, "before" and "today's" mean that old roof.
 
 ## Why
 The roof of 36 in bars is about 8,100 stones: each bar with two plates and two strips. Most bars here run from rib to rib, two courses high, so there are about 2,800.
@@ -34,7 +34,7 @@ Every bar under the ridge row has a weep 18 in from both ends, so a length has o
 | roof bars of refused granite sorted by tone: roof | 6.84 / 17.89 / 32.32 | 2.60 / 6.72 / 12.27 |
 | the same: house | 27.86 / 64.23 / 111.62 | 23.59 / 52.99 / 91.42 |
 
-**The final prices**, with the price book as it now is, low / mid / high, C$M: the house 23.31 / 52.32 / 90.49, of which the roof 2.86 / 7.66 / 14.30. (Since then the footings are priced as granite, which they are, and not as sandstone: the house 23.39 / 52.64 / 91.21.) The price rows above and below this line were made with the price book as it was before two corrections (the tapered sides of the keys count as passes of the saw; a pass is priced by the length of its run).
+**The final prices**, with the price book as it now is, low / mid / high, C$M: the house 23.31 / 52.32 / 90.49, of which the roof 2.86 / 7.66 / 14.30. (Since then the footings are priced as granite, which they are, and not as sandstone: the house 23.39 / 52.64 / 91.21. Those prices are with refused granite; in first-choice granite of one colour the house is 24.11 / 54.06 / 93.62, the roof about 1.3 more in the middle by the count in `concepts/v2_count`.) The price rows above and below this line were made with the price book as it was before two corrections (the tapered sides of the keys count as passes of the saw; a pass is priced by the length of its run).
 
 With stones up to 13 ft the roof would cost 3.18 / 7.97 / 14.68 and the house 24.17 / 54.25 / 93.85: that is what the shorter stones cost.
 All prices are estimates from kit/costs.yaml. Long prime bars are priced per m3 like short ones, which a quarry has not confirmed.
@@ -71,4 +71,4 @@ The furthest roof stones, at the ridge, are about 17.7 m from it in plan and abo
 ## Open
 - A price from one shop for one RD120.
 - A real joint of this length, built and spray-tested.
-- Prime or refused blocks of about 10.7 ft confirmed by a quarry.
+- Blocks of about 10.7 ft of one even granite confirmed by a quarry.

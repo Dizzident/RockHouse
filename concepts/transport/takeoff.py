@@ -126,5 +126,5 @@ def values(bill):
     for k in sorted({t["kind"] for t in bill["pieces"] if t["kind"] != "steel"}):
         g = price(dict(bill, pieces=[t for t in bill["pieces"] if t["kind"] == k]), "mid")["groups"]
         out[k] = sum(v for s, q in g.items() if s.startswith("stone: ") and "temporary" not in s for a, v in q.items() if a not in ("freight", "setting"))
-    out["steel"] = G0["steel"]["galvanized floor steel"]; out["glass"] = sum(G0["insulation"].values()); out["windows"] = G0["openings"]["glazing"] + G0["openings"]["laminated outer panes (hail)"]
+    out["steel"] = G0["steel"]["galvanized floor steel"]; out["glass"] = sum(G0["insulation"].values()); out["windows"] = G0["openings"]["glazing"] + G0["openings"]["laminated outer panes (hail)"] + G0["openings"].get("windows from a maker's range", 0)
     return out, sum(q.get("freight", 0) for s, q in G0.items() if s.startswith("stone: "))

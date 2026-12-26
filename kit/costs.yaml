@@ -56,10 +56,13 @@ kitchen:          # over the fit-out allowance above (owner, 2026-12-22)
   fittings:       {v: [1500, 4500], unit: "$ LED strips over the counters, waste pull-out", src: ASSUMED}
 cellular_glass_m3: {v: [700, 1600], unit: "$/m3 cellular glass board, supplied and laid dry behind the skin and on the planks (owner, 2026-12-18; an accepted risk, see README)",
                    src: "ASSUMED; a premium board, priced well above foam plastics"}
-glazing_ft2:     {v: [140, 325], unit: "$/ft2 triple-glazed custom units in stainless frames", src: ASSUMED}
+glazing_ft2:     {v: [140, 325], unit: "$/ft2 triple-glazed custom units in stainless frames; since 2026-12-25 only the great hall's three tall windows", src: ASSUMED}
+glazing_maker_ft2: {v: [105, 190], unit: "$/ft2 of opening: triple glazed, a maker's own frames, dark aluminium or fibreglass outside, oak inside: every other window (owner, 2026-12-25)",
+                    src: "kit/costs_v4.yaml openings.glazing_ft2, from published prices (buildersontario.com Oct 2026)"}
 glazing_hail_ft2: {v: [12, 35], unit: "$/ft2 extra for a laminated, impact-rated outer pane (owner, 2026-12-22)", src: ASSUMED}
 outlet_drain_m:  {v: [300, 800], unit: "$/m of 10 x 10 in granite channel, cover slabs and trench", src: ASSUMED}
 ext_door:        {v: [15000, 60000], unit: "$ each", src: ASSUMED}
+side_door:       {v: [6000, 14000], unit: "$ each of two, bought: the mudroom's door with its glass, the areaway's pair of leaves", src: "two leaves each at kit/costs_v4.yaml openings.side_door: fibreglass $3,500 (buildersontario.com Oct 2026), $1,200-3,000 (renohouse.ca 2026); setting in stone ASSUMED"}
 int_door:        {v: [1500, 5000], unit: "$ each", src: ASSUMED}
 site:            {v: [250000, 1000000], unit: "$: driveway, grading, landscape, the utility's line to the lot (the septic, well, bores and site power are in services)", src: ASSUMED}
 services:                         # building services, itemized from rockhouse.calcs.mep (owner, 2026-12-19); CAD unless a line says USD

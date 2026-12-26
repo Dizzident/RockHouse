@@ -94,7 +94,7 @@ float k = saturate((Build - a.w) / b.w), f = smoothstep(0, .74, k), g = smoothst
 """
 
 
-# The marks of the sorted roofs' refused granite, v2's and v4's (pieces/marks.exr, 8 texels a stone): tone, one vein, two knots, a rusty bloom, as blender/roof_rejects.py draws them
+# The marks of v4's sorted roof of refused granite (pieces/marks.exr, 8 texels a stone): tone, one vein, two knots, a rusty bloom, as blender/roof_rejects.py draws them
 # in Blender. p: metres, x east, y north, z up, the point where the stone sits, so the marks ride with it. Octaves finer than a pixel fade to their mean (w: a
 # pixel's size). The mark colours are Blender's times .72, as the game's roof photo is that much darker than the one Blender uses.
 ROOFMARKS = """

@@ -123,7 +123,7 @@ def rest(h):
     """Everything that is not a stone piece."""
     area = defaultdict(float)
     for r in h.rooms: area[f'{r.level}:{r.finish}'] += r.area
-    glaze = sum(o.w * o.h for o in h.openings if o.kind in ("window", "bigwindow"))
+    glaze = sum(o.w * o.h for o in h.openings if o.kind in ("window", "bigwindow")); tall = sum(o.w * o.h for o in h.openings if o.kind == "bigwindow")
     ext_doors = sum(1 for o in h.openings if o.kind == "door"); int_doors = len(h.doors)
     out_w, out_d = h.L + 2 * h.tw + 2, h.D + 2 * h.tw + 2                     # dig 1 ft past the granite all round
     top, rock, base = h.lv["grade"], h.lv["rock"], h.lv["basement"] - 2
@@ -143,6 +143,7 @@ def rest(h):
     if r.get("eave_break_in"): out["eave_break"] = round(2 * (h.roof_zones[-1][1] - h.roof_zones[0][1] + h.roof_zones[0][1] - h.roof_zones[0][0]) * (r["eave_break_in"] + .375) / 12 * r["plank_in"] / 12 / c, 1)
     from .calcs.stairs import run as stair_run
     return dict(stair_extra_t=round(stair_run(h)["extra_t"], 2), stone_roof=dict(frame=1, gable_ties=72) if h.p.get("deck") else {}, floor_ft2=dict(area), glazing_ft2=glaze, ext_doors=ext_doors, int_doors=int_doors,
+                **(dict(glazing_tall_ft2=tall, side_doors=ext_doors - 1) if h.p.get("windows") else {}),      # the rest of the glass and the two side doors come from a maker's range (owner, 2026-12-25)
                 soil_ft3=soil, basement_floor_ft3=round(nf * tb, 1), basement_gravel_ft3=round(nf * B["gravel_in"] / 12, 1) if B else 0, rock_ft3=rock_cut, footprint_ft2=out_w * out_d, cg_ft3=out,
                 outlet_drain_m=round((2 * (h.L + h.D + 4 * h.tw + 34 + h.p["pier"]["hall_depth"] + h.p["pier"]["depth"]) + 2 * math.hypot(36, 34)) * .3048, 1))   # the loop, and two outlets as far as G-002 draws them: the run to the low point is unknown
 

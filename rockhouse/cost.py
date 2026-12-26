@@ -77,7 +77,9 @@ def price(bill, scenario="low", choice=None, C=COST):
     if "services" in bill and "services" in C: services(out, bill["services"], C["services"], v, fin)
     else: out["interior"]["mechanical, electrical"] = fin * v(C["interior"]["mep_ft2"])
     if "outlet_drain_m" in bill: out["openings"]["laminated outer panes (hail)"] = bill["glazing_ft2"] * v(C["glazing_hail_ft2"]); out["site"]["perimeter and outlet drains"] = bill["outlet_drain_m"] * v(C["outlet_drain_m"])
-    out["openings"]["glazing"] = bill["glazing_ft2"] * v(C["glazing_ft2"]); out["openings"]["exterior doors"] = bill["ext_doors"] * v(C["ext_door"])
+    tall, side = bill.get("glazing_tall_ft2", bill["glazing_ft2"]), bill.get("side_doors", 0)      # what a maker's range does not give: the great hall's three tall windows, the front door (owner, 2026-12-25)
+    out["openings"]["glazing"] = tall * v(C["glazing_ft2"]); out["openings"]["exterior doors"] = (bill["ext_doors"] - side) * v(C["ext_door"])
+    if side: out["openings"]["windows from a maker's range"] = (bill["glazing_ft2"] - tall) * v(C["glazing_maker_ft2"]); out["openings"]["side doors, bought"] = side * v(C["side_door"])
     out["openings"]["interior doors"] = bill["int_doors"] * v(C["int_door"]); out["site"]["site works"] = v(C["site"])
     if "heater" in bill and "heater" in C:                                                     # the masonry heater (its stack is priced with the skin stone, its steel with the steel)
         b, c = bill["heater"], C["heater"]; g = out["heater"]

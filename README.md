@@ -6,7 +6,7 @@ A granite and sandstone house, with steel only in its floors, for bedrock in Mus
 
 > **Not for construction.** These are unsealed design documents. An Ontario professional engineer must check, correct and seal the structure, and an architect or qualified designer must confirm code compliance, before a permit application or any building work.
 
-This is **v2** (revision D), and beside it [**v3**](#v3-a-smaller-house-for-under-c10m), a smaller house for under C$10M, and [**v4**](#v4-the-same-house-with-plainer-rooms-about-c67m), the same with plainer rooms. v1, a 36 ft deep house with two floors, is kept at the git tag `v1`. v2 aims for the most finished floor per dollar. It is 50 ft deep, has a finished attic, and is built from about 19,400 pieces in 260 sawn stone shapes; v2 rev B had 577 shapes and v1 613. Middle estimate, before land and HST: C$52.6M (23.4 to 91.2), with flat allowances for rooms, scaffold and grounds. Counted item by item, spiral stairs and glass guards included, it is C$48.9M (22.0 to 84.2): [`concepts/v2_count/`](concepts/v2_count/README.md).
+This is **v2** (revision D), and beside it [**v3**](#v3-a-smaller-house-for-under-c10m), a smaller house for under C$10M, and [**v4**](#v4-the-same-house-with-plainer-rooms-about-c67m), the same with plainer rooms. v1, a 36 ft deep house with two floors, is kept at the git tag `v1`. v2 aims for the most finished floor per dollar. It is 50 ft deep, has a finished attic, and is built from about 19,400 pieces in 260 sawn stone shapes; v2 rev B had 577 shapes and v1 613. Middle estimate, before land and HST: C$48.9M (22.2 to 84.1), counted item by item: [`concepts/v2_count/`](concepts/v2_count/README.md).
 
 ## Renderings
 
@@ -16,7 +16,7 @@ Made from the model on 2026-12-24; the three that show the roof on 2026-12-25, w
 
 | | |
 |---|---|
-| ![From the south-west: granite skin, stone chimney, and the roof of long granite bars sorted by tone](docs/images/aerial.jpg)<br>From the south-west: granite skin, stone chimney, and the roof of long granite bars sorted by tone | ![North side, with the entrance](docs/images/exterior_north.jpg)<br>North side, with the entrance |
+| ![From the south-west: walls and roof in one grey granite, stone chimney](docs/images/aerial.jpg)<br>From the south-west: walls and roof in one grey granite, stone chimney | ![North side, with the entrance](docs/images/exterior_north.jpg)<br>North side, with the entrance |
 | ![Front door between the granite piers](docs/images/entry.jpg)<br>Front door between the granite piers | |
 
 ### Great hall
@@ -62,7 +62,7 @@ Plan, price, checks and the rules it relaxes: [`concepts/v3_house/README.md`](co
 
 ## v4: the same house with plainer rooms, about C$6.7M
 
-v3 stone for stone, with the same checks and the same 10,000 years. Only what is renewed anyway is plainer, and the roof is cut, like v2's, from sound granite that quarries refuse for its colour, sorted by tone. In the game v4 stands in v3's place: pick v3 or v4 in the menu while standing in a room and see it both ways.
+v3 stone for stone, with the same checks and the same 10,000 years. Only what is renewed anyway is plainer, and the roof is cut from sound granite that quarries refuse for its colour, sorted by tone (v2's is one colour). In the game v4 stands in v3's place: pick v3 or v4 in the menu while standing in a room and see it both ways.
 
 | | |
 |---|---|
@@ -108,11 +108,12 @@ The insulation moved out of the rooms into the walls (2026-12-18), which gave ba
 - **Great hall:** 24 ft ceiling. The two-storey south window sits behind a 14 ft deep stone porch: three panels, 9 ft x 22 ft 9 in, each set between stone piers.
 - **Kitchen:** on the left as you come in, open to the hall. It has an island with a sink, a 5 ft gas range, a large refrigerator, granite sinks cut into the counters, and an open walk-in pantry with a walk-in cooler and a walk-in freezer (2026-12-20; the service stair came out). Since 2026-12-22: the island stands 4 1/2 ft from the range, a dishwasher beside each sink, a waste pull-out, a 6 ft hood over one granite slab, light oak cabinets to the ceiling with lit glass doors and a rolling ladder, light over the counters, brushed silver metal (no brass or gold anywhere in the house), and bare sandstone on the kitchen side of the arch wall. The bare stone is a pale sandstone (owner, 2026-12-22), not the golden one shown before; whether quarries hold enough pale rejects is **open**. **Dolostone was tried and is not a straight swap:** it is 13% heavier and carries more heat (k 3.5 against 2.3, ASSUMED), and 5 of 267 checks fail: rock pressure under cross wall CE in the earthquake (1,046 of 1,000 kPa), bending of its footing blocks (1.36 times the limit), wall U (1.8% over), roof U (1.1% over) and drying time (2.9 times the limit, on assumed values). It would need a bigger footing there and more insulation. **Open:** the hood moves about 1,300 cfm and the fresh-air unit can replace about 740, so it needs its own tempered make-up intake, interlocked with the hood; the mechanical engineer must size it and place its sleeve, or the masonry heater could draw smoke back into the house.
 - **Second floor:** a suite in each corner. Each has a 421 sq ft bedroom with a 12 ft ceiling, a 226 sq ft ensuite (three times v1's) and a 99 sq ft walk-in closet.
+- **Finish** (owner, 2026-12-25): attic and basement are plainer than the two floors between: engineered oak, painted base, tiled showers, ordinary doors and lamps, painted walls in the theater.
 - **Attic:** a finished floor with a 1,730 sq ft rec room under the stone ribs, two bedrooms, a gym, two baths, a studio, an office and storage.
   - **Attic baths** (owner, 2026-12-20): each has a walk-in shower, 5 ft 9 in x 6 ft, built in across the north end between the two rib leaves.
-    Its walls are lined in granite flags to 7 ft 11 in, the height where the lining meets the roof planks at the back and the rib soffit at the front.
+    Its walls are lined in porcelain tile, in the tone of pale stone, to 7 ft 11 in, the height where the lining meets the roof planks at the back and the rib soffit at the front.
     Stud piers fill under the rib haunches, and the lining stands 1/4 in clear of the stone. The shower has a linear drain, a niche and one glass panel.
-    South of it are a granite bench by the shower's open side, a double vanity and the wc.
+  - **Lamps** (owner, 2026-12-25): the pendants under the stone roof are opal glass, open at the top, so they light the stone above as well as the floor.
 - **Basement:**
   - The north half is one lounge, bar and wine wall (H walkway, owner 2026-12-20), open to the theater lobby; the spirals come down in its north corners.
     - Glass-fronted wine vaults at 13 C in dressed sandstone frames on the north wall between the stairs and on the west wall (and the lobby's), about 1,600 bottles. The old wine cellar is kept as the 13 C reserve.
@@ -247,11 +248,13 @@ A design-stage sizing for the engineers, not a stamped design.
   - Between the skin and the sandstone: a 3/8 in drained gap, then 6 1/2 in of cellular glass laid dry (an accepted risk, see Risks). The bar is 11 1/8 in thick, so its lip passes the upper weathering rate.
   - A loose granite strip in a saw slot closes every vertical joint.
   - Windows and outer doors sit in the plane of the cellular glass, with deep sandstone reveals inside, and every opening has a stone flat arch over it.
+  - **Windows** (owner, 2026-12-25): from a maker's range, triple glazed, light oak inside, dark metal outside. Only the great hall's three tall windows and the areaway door keep custom metal frames.
+    Drawn with the widths [one Canadian maker](https://buildersshow.com/assets/docs/ibs/pressReleases/ExhibitorProductLit_46227_cascadiauniversalseriesbcw2111.pdf) publishes: frame 58 mm, opening sash 105 mm with its frame, mullion 99 mm. They keep 96% of the clear glass the thin custom frames had. A maker must confirm the oak face at these widths.
   - The second-floor windows on the long walls are 5 ft wide, set 6 in in from the piers on granite jamb stubs, full height, so the drywall casings round the rib haunches inside stand beside the glass like pilasters, never in front of it (owner, 2026-12-20).
   - The sandstone is warm (19 C on its room face at -35 C outside) and bare in the hall, entry and rec room. Other rooms get a 2 1/2 in service layer and drywall.
 - **Roof** (new on 2026-12-25: [why, numbers, tests](concepts/v2_roof/README.md)):
   - 18 in of lapped granite in long bars that run from rib to rib, most of them two courses high (42 in of rise): 441 bars where there were 1,991 short ones. None is longer than 10 ft between its joints; the heaviest weighs 5.4 t. The site needs an 80 US ton crane for them ([`concepts/transport/REPORT.md`](concepts/transport/REPORT.md)).
-  - The bars and ridge saddles are cut from sound granite that quarries refuse for its colour. The blocks are sorted by tone, darkest at the eaves and palest at the ridge; pink and rusty ones are left out.
+  - The bars and ridge saddles are first-choice granite, the same stone as the walls ("One colour", below).
   - Under them is a 1 in drained cavity, 13 in of cellular glass, then 14 in sandstone planks (17 1/2 in over the hall). The roof's U is 0.176 where the code's prescriptive limit is 0.1992, water channels counted. That rests on a smaller allowance for air gaps
     in the glass (ISO 6946 level 1: two layers of boards, joints staggered, tight on the planks). At the level used for the old roof it would read 0.203, just over the limit.
   - At each long wall the warm plank row is cut back 4 in (1 in over the hall) at the line of the wall glass and the joint filled with glass: the eave bridge is broken, stone only.
@@ -261,6 +264,9 @@ A design-stage sizing for the engineers, not a stamped design.
   - **No steel in the roof or the walls** (owner, 2026-12-22). Solid 36 in sandstone ribs, one ring of wedges each, carry the roof as arches braced by granite piers. Galvanized steel carries the floors only.
   - Loose granite keys across the plank joints and tongues across the plank ends turn each roof slope into one plate. In an earthquake it hands the ribs' push to the cross walls and gables (sheet S-106).
   - The piers stand outside the cellular glass; the rib's thrust crosses the glass on granite struts at the frame piers.
+- **One colour** (owner, 2026-12-25): all stone that shows has one consistent colour. Outside, walls, piers, sills and roof are one mid grey granite from one quarry, every stone within the tone range of an approved sample; inside, one pale sandstone.
+  - Such a granite exists: [Stanstead Grey](https://dev2.polycor.com/wp-content/uploads/2023/03/StansteadGrey-Granite-SpecSheet-EN-2021-05-11.pdf) from southern Quebec is sold as "highly consistent in color". Its data sheet gives 180 MPa in compression and 12.7 MPa in bending; the checks here use 131 and 10.3. No quarry has quoted, and the length of its blocks is not published.
+  - The house needs about 4,300 m3 of it in raw blocks, two thirds of them odd sizes. That sheet gives 7,000 m3 and more a year for the whole quarry, so it has to be ordered early.
 - **Water:** the new roof keeps the old one's joints, with about a fifth as many upright ones. Every joint falls outward 10 degrees. In the wall and roof bed joints the upstand is taller than the full design gust can push water (143 mm). The whole roof joint model leaks sooner:
   it takes 78 mm of wind head in the field (38 with its gutters blocked), 48 at a corner, 33 at the gables and 12.5 at the hall step, whose path starts outside the wall and drains out. Anything that gets past drains out through the cavity.
   - Studied in `concepts/roof_water` (2026-12-22): each roof side joint has a 2 1/2 x 1 in gutter, a 1/2 in drip kerf under the lip above it and two kerfs in the wash beside the inner joint;
@@ -277,8 +283,8 @@ The owner's brief of 2026-12-22: the lowest cost that keeps the 10,000-year shel
 
 - **Rule:** stone that is only squeezed may come from rejected blocks: walls, skin bars, piers, footings and flat arches
   that fit a 1.5 x 1.0 x 0.8 m block. Stone that bends stays prime (planks, lintels, sills, ties), and so do the ribs, which
-  hold the whole roof. The roof bars must be sound too, but since 2026-12-25 they come from blocks refused only for their colour (482 stones, 642 m3), and so do the 96 in footing blocks, which bend and are too long for an odd block (144, 183 m3).
-  In all about 78% of the stone is quarry waste: 56% odd blocks, 22% refused for colour.
+  hold the whole roof, and the roof bars, which bend and shed the water. The 96 in footing blocks bend too and are too long for an odd block, but nobody sees them: they come from sound blocks refused only for their colour (144, 183 m3).
+  In all about 61% of the stone is quarry waste: 56% odd blocks, 5% refused for colour. The first version of the long roof bars used refused granite too (78%); one colour for all stone that shows costs about C$1.3M more in the middle.
   Every reject piece is sounded for cracks. Sheet ST-106 marks each type `reject` or `prime`; the rule is `reject` in `kit/stones.yaml`.
 - **Split faces:** faces nobody sees and no load crosses are split, not sawn, with a sawn margin at visible joints: about 29% of the faces of the footings,
   piers and sandstone walls. Beds are always sawn.
@@ -291,7 +297,7 @@ The owner's brief of 2026-12-22: the lowest cost that keeps the 10,000-year shel
   **The long roof bars (2026-12-25)** take it from 24,732 stones to 19,352: 1,550 bars, 2,306 plates and 1,524 joint strips fewer. A new roof joint (`concepts/roof_joint/`, not
   adopted) would remove most of the 14 verge types.
 - **Raw stone is less than a tenth of the direct cost.** Cutting and setting are most of the rest, so simpler cuts matter more than free stone.
-- **Not proven:** the reject prices, yields and splitting rates are ASSUMED, a quarry must confirm refused granite in blocks about 11 ft long, and no accept / reject threshold for sounding a block was found.
+- **Not proven:** the reject prices, yields and splitting rates are ASSUMED, a quarry must confirm one even granite in blocks about 11 ft long, with enough odd-sized ones of the same stone for the walls, and no accept / reject threshold for sounding a block was found.
 
 ## Where this design applies
 
@@ -324,7 +330,7 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
   - **Snow and weak stone:** the hall planks went from 15 to 17 1/2 in. All checks pass under 10,000-year snow and with sandstone 20% weaker (the steel roof failed that by 15%). With it 45% weaker the planks bend up to 1.43 times their limit (1.68 before; the wing planks got worse, 1.06 to 1.43).
   - **It depends on:** a geotechnical engineer proving the rock (1,000 kPa, 1,380 if friction is as low as 0.5); friction measured at 0.6 or more on the real stone; every key and tongue driven tight; the upright joints beside the rib jambs packed; the level pier struts behind the east cross wall packed; every ring stone sounded for seams; gables strapped to the floors (72 straps; without them they rock but do not fall); attic sprinklers; and a structural engineer accepting dry stone with no ductility and the factor of 1.5.
   - **Building it:** one 8 t rolling support frame builds all eight ribs. Springers from RS14 up lean inward and need props until the ring closes. Never brace the first rib to a gable; shore the gables; never strip a whole roof slope at once.
-  - **Costs:** about the same as with the steel roof: $27.4M low, $63.3M mid, $110.3M high (with the 96 in footings), against $27.0M, $62.0M and $107.7M. The steel saved is spent on small granite parts. The four stone fixes of 2026-12-23 add $0.33M / $0.91M / $1.68M: $27.8M, $64.3M and $112.2M. With the second round and the corrected services of 2026-12-24: $28.7M, $66.1M and $115.2M. With the new roof of 2026-12-25: $23.3M, $52.3M and $90.5M. Of the C$13.8M less in the middle, about C$12.4M is the roof; about C$1.4M is two corrections to how cuts are counted, which lower the old roof's price as well. (An earlier study of the same roof guessed about equal.) With the footings priced as the granite they are drawn in, not as sandstone (a mistake found the same day): **$23.4M, $52.6M and $91.2M.** The wider plates cost about 12% more heat through the roof.
+  - **Costs:** about the same as with the steel roof: $27.4M low, $63.3M mid, $110.3M high (with the 96 in footings), against $27.0M, $62.0M and $107.7M. The steel saved is spent on small granite parts. The four stone fixes of 2026-12-23 add $0.33M / $0.91M / $1.68M: $27.8M, $64.3M and $112.2M. With the second round and the corrected services of 2026-12-24: $28.7M, $66.1M and $115.2M. With the new roof of 2026-12-25: $23.3M, $52.3M and $90.5M. Of the C$13.8M less in the middle, about C$12.4M is the roof; about C$1.4M is two corrections to how cuts are counted, which lower the old roof's price as well. (An earlier study of the same roof guessed about equal.) With the footings priced as the granite they are drawn in, not as sandstone (a mistake found the same day): $23.4M, $52.6M and $91.2M. With the roof in first-choice granite of one colour and windows from a maker's range (the same day): $24.0M, $53.7M and $93.0M. All of these use flat allowances for rooms, scaffold and grounds. **Counted item by item, with the plainer attic and basement: $22.2M, $48.9M and $84.1M.** The wider plates cost about 12% more heat through the roof.
 - **Skin plinth over the basement cut:** a real conflict. The plinth needs rock from y -2.54 ft; the cut is at -4.0 ft on the drawing and -5.0 in the model. A rock joint dipping about 46 to 63 degrees under a pier, if one exists there, would slide (factor about 0.6).
 - **Life safety:** the spiral stairs' crown ring spokes, the flue shell over the rec room and the oculus girder were redesigned and are now checked (2026-12-23: deeper spokes and seated fins, a slower rake, a boxed ring curb with four ties). The spirals are still missing from the price. The heater now takes its air from outdoors.
 - **Code:** the attic has no legal way out but spiral stairs; bedroom window openings start 1.33 m over the floor (limit 1.0); the building area, 630 m2, is probably past Part 9's limit.
@@ -336,7 +342,7 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
   Ice hardness, chipping (10 mm), hail depth and the cloudburst rate are ASSUMED, and the glass rating is a timber test, so a sample window needs an ice test. Slush in the roof's own small outlets was not modelled: the leak study's blocked-outlet cases cost at most 6 mm of its 48 mm head.
 - **Also:** the heater's surface reaches 83 C with two firings a day (limit 80, ASSUMED); (the essentials battery and the attic rooms' heat are settled in the corrected services); friction 0.6 is an average, not a safe low value.
 - **Not reviewed:** most single rooms' heating and cooling; for checks 77-83, 168-170 and 176-178 only the formulas were read.
-- **Cost:** the kerfs' sliver faces are priced as cuts (too high). The published C$52.6M leaves out the spiral stairs, most guards, sprinklers and tests of the stones; [`concepts/v2_count/`](concepts/v2_count/README.md) has them and still comes to less, C$48.9M, because the flat rates for rooms and scaffold were too high. Sales tax is in neither.
+- **Cost:** the kerfs' sliver faces are priced as cuts (too high). Until 2026-12-25 the published price used flat rates for rooms, scaffold and grounds; they were too high, and they left out the spiral stairs, most guards, sprinklers and tests of the stones. The price is now [counted item by item](concepts/v2_count/README.md). Sales tax is not in it.
 
 ## Known limits
 
@@ -354,7 +360,7 @@ Ten reviewers recomputed the calculations (reports in `docs/review_2026-12-22/`)
 9. The big window stays dry in rain at 45 degrees. Stronger wind can wet the bottom of the glass.
 10. **The basement drains by gravity, so the lot needs a point lower than about 16.5 ft below the main floor,** with room for two separate outlets. Without one, raise or omit the basement.
 11. **The ridge is about 71 ft above grade.** A zoning variance is likely.
-12. **Hall roof planks are 13 ft long,** more than a usual quarry block. They and the planks over 12 ft come from large prime blocks. The longest roof bars are 10 ft 8 in with their lap, from refused granite: a quarry must confirm both.
+12. **Hall roof planks are 13 ft long,** more than a usual quarry block. They and the planks over 12 ft come from large prime blocks. The longest roof bars are 10 ft 8 in with their lap: a quarry must confirm both.
 13. **Stair values to confirm** against the current Ontario Building Code text: the spiral stair limits (ASSUMED: rise <= 240 mm,
     run >= 190 mm at 300 mm from the narrow edge, width >= 860 mm, headroom >= 1980 mm). The spirals are not the only way out of the
     basement; the second is the plant room and the stone-lined areaway stair at the east gable (door D22), which is also the plant's
@@ -466,8 +472,9 @@ still. `rockhouse/photo_textures.py` picks 2K or 4K for each scan to meet that l
 | Framing lumber (rec room bench, racks) | oak_veneer_01 | 4K | 1.6 | 0.39 | 1.5 m | procedural 1K, 1.56 |
 | Heater soapstone | Marble009, recoloured | 4K | 2.0 | 0.49 | 1.5 m (the sofas) | procedural 1K, 1.95 |
 | Counters, black honed plinths | Granite003A | 4K | 1.4 | 0.34 | 0.6 m | 2K, 0.68 |
-| Granite skin a, d; flamed fins | Granite002A | 4K | 1.1, 0.8 | 0.27, 0.20 | 1.5 m | 2K (d at 0.39) |
-| Granite skin b, c | Granite001A, Granite005A | 2K | 1.1, 1.3 | 0.54, 0.63 | 1.5 m | same |
+| v2's walls and roof, one granite | Granite002A, its cloudy streaks evened out, brought to one mid grey (`P_granite_even`) | 4K | 1.1 | 0.27 | 1.5 m | four scans side by side |
+| Granite skin a, d (v1, v3, v4); flamed fins | Granite002A | 4K | 1.1, 0.8 | 0.27, 0.20 | 1.5 m | 2K (d at 0.39) |
+| Granite skin b, c (v1, v3, v4) | Granite001A, Granite005A | 2K | 1.1, 1.3 | 0.54, 0.63 | 1.5 m | same |
 | Upholstery, rugs, carpet | Fabric036 | 2K | 0.5 | 0.24 | 0.6 m | same |
 
 - **Every slot has all three maps:** colour, normal (DirectX) and roughness. The fabric's normal map gives the weave its relief.
