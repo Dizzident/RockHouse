@@ -10,7 +10,7 @@ This is **v2** (revision D), and beside it [**v3**](#v3-a-smaller-house-for-unde
 
 ## Renderings
 
-Made from the model on 2026-12-24, the outdoor ones on 2026-12-25 with the new roof.
+Made from the model on 2026-12-24; the three that show the roof on 2026-12-25, with the new one.
 
 ### Outside
 
@@ -428,7 +428,7 @@ unreal/RockHouse/play.sh fast               # lighter rendering
 unreal/RockHouse/play.sh vr                 # headset; not tested yet
 ```
 
-Needs a card with hardware ray tracing. The lighting bake takes half an hour to an hour on an RTX 4080 SUPER for each house; `QUALITY=draft` takes about five minutes.
+Needs a card with hardware ray tracing. The lighting bake took about 1 h 45 min for v2 and 50 minutes each for v3 and v4 on an RTX 4080 SUPER, with other work running; `QUALITY=draft` takes about five minutes.
 
 Three houses stand on the site, south faces in line towards the lake: v2 at the original spot, the original v1 (git tag `v1`) 344 ft to the east and v3, the house under C$10M, 265 ft to the west with a drive branch to its door. v4 stands in v3's place: the menu swaps the two while you stay in the same room.
 `build_v1.sh` checks out the tag in `out/house_v1` and builds it, `build_v3.sh` builds v3 in `out/house_v3` and `build_v3.sh v4` builds v4 in `out/house_v4`; `RH_V1=0`, `RH_V3=0` or `RH_V4=0 unreal/RockHouse/setup.sh` leaves one out.
